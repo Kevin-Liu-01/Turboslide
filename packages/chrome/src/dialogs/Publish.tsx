@@ -16,8 +16,10 @@ import './share.css';
  * `/deck/<id>?p=<token>&present=1` and the embed `/embed/<id>?p=<token>`, minted once by
  * `deck.publish`; the dialog shows the Link and Embed tabs with a size dropdown, "Stop publishing"
  * (`deck.unpublish`, after which the URL answers 410), and reads "Anyone with the published link
- * can view the current version; every edit is published". Auto-advance and Start slideshow stay
- * Later inside the dialog. On a deck with no access record the round one present link stands in.
+ * can view the current version; every edit is published". Start slideshow stays Later inside the
+ * dialog; the player has no auto-advance, since a slide moves only on a click or a key (Kevin,
+ * 2026-11-16: "presentations shouldnt have autoplay"). On a deck with no access record the round
+ * one present link stands in.
  */
 const SIZES = [
   { id: 'small', label: DIALOGS.publish.small, w: 480, h: 270 },
@@ -220,14 +222,6 @@ export function PublishDialog({ tab: initialTab = 'link' }: { tab?: 'link' | 'em
           </div>
         </>
       )}
-      <DialogCheck
-        label="Auto-advance slides"
-        checked={false}
-        onChange={() => undefined}
-        disabled
-        control="dialog.publish.autoAdvance"
-        doc={stubClause('The player advances on a click or a key')}
-      />
       <DialogCheck
         label="Start slideshow as soon as the player loads"
         checked={false}

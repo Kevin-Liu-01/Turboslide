@@ -10580,7 +10580,7 @@
     {
       "id": "home.story.chapters",
       "feature": "decks",
-      "interaction": "At 1440 in the light appearance each of the four sections after the hero, scrolled into view, loads a live editor that plays its chapter in the hero's deck: Claude Code adds a story-light slide with a pattern of the shader library behind it and Codex places Cape Hatteras Light; Codex adds a story-chart slide with its chart while Claude Code tries three themes; people and agents of the title visit the title slide; the slideshow runs and steps through the deck. The hero's editor stays at rest, and back at the top the last section's editor unloads",
+      "interaction": "At 1440 in the light appearance each of the four sections after the hero, scrolled into view, loads a live editor that plays its chapter in the hero's deck: Claude Code adds a story-light slide with a pattern of the shader library behind it and Codex places Cape Hatteras Light; Codex adds a story-chart slide with its chart while Claude Code tries three themes; people and agents of the title visit the title slide; the slideshow starts on the title slide and stays there with no input until a click or an arrow key moves it. The hero's editor stays at rest, and back at the top the last section's editor unloads",
       "driver": "core/home.spec.ts",
       "today": "not driven",
       "evidence": "docs/SITE.md 5 (The chapters); apps/studio/src/try/story.test.ts holds the chapters' scripts to the action table and the director's moves",

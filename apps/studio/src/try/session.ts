@@ -347,16 +347,23 @@ function createTrySession(options: { win: Window; still: boolean }): TrySession 
       present: (on) => {
         void visitorController?.invoke('view.present', { on }).catch(() => undefined);
       },
-      activeSlide: () => view.activeSlide(),
     },
     visit: (visit) => press(visit),
     hush: () => {
       say(TRY_AGENTS.claude.author.principalId, null);
       say(TRY_AGENTS.codex.author.principalId, null);
     },
+    rest: () => {
+      for (const controller of controllers.values())
+        controller.reportPresence({
+          pointer: undefined,
+          selection: undefined,
+          drag: undefined,
+          pointerOn: false,
+        });
+    },
     setTimeout: (run, ms) => win.setTimeout(run, ms),
     clearTimeout: (id) => win.clearTimeout(id),
-    reducedMotion,
   });
   story = told;
 

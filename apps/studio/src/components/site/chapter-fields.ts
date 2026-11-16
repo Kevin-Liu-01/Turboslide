@@ -92,11 +92,10 @@ export const CHAPTER_FIELDS: Readonly<
   present: {
     art: 'play',
     source: [
-      line({ action: 'slide.transition', transition: { name: 'blur-swipe', durationMs: 700 } }),
       line({ action: 'view.present', on: true }),
-      line({ action: 'view.goto', slideId: 'agenda' }),
       line({ key: 'ArrowRight' }),
-      line({ action: 'view.goto', slideId: 'numbers' }),
+      line({ key: ' ' }),
+      line({ key: 'ArrowLeft' }),
       line({ key: 'S', opens: 'presenter view' }),
       line({ key: 'Escape' }),
     ].join(''),

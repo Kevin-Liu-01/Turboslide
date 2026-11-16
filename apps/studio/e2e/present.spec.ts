@@ -224,9 +224,9 @@ test('the presenting keys, the blank slides, the laser and the toolbar on the au
   await expect(list).toBeHidden();
   await expect(show).toHaveAttribute('data-index', String(total - 1));
 
-  // the Options menu in Google's order; its Later stubs (Auto-play, Turn on the pen, More > Download
-  // as PDF) are hidden in the default view (docs/FOCUS.md 3.1) and read behind the switch in the
-  // test below
+  // the Options menu in Google's order with no Auto-play (Kevin, 2026-11-16: "presentations
+  // shouldnt have autoplay"); its Later stubs (Turn on the pen, More > Download as PDF) are hidden
+  // in the default view (docs/FOCUS.md 3.1) and read behind the switch in the test below
   await page.locator('[data-control="present.options"]').click();
   const menu = page.getByRole('menu', { name: 'Options' });
   await expect(menu).toBeVisible();
@@ -450,7 +450,7 @@ test("the presenter window's studio handle arrives within the bound, its documen
   await console_.close();
 });
 
-test('the two Later stubs of the Options menu return behind Tools > Advanced tools, disabled with the stub sentence', async ({
+test('the Later stubs of the Options menu return behind Tools > Advanced tools, disabled with the stub sentence', async ({
   context,
 }) => {
   /* the switch is remembered per browser (docs/FOCUS.md 3.1) and the show reads it; the pages here
@@ -481,7 +481,6 @@ test('the two Later stubs of the Options menu return behind Tools > Advanced too
     .evaluateAll((els) => els.map((el) => el.textContent.trim()));
   expect(labels).toEqual([
     'Open speaker notes',
-    'Auto-play',
     'Turn on the laser pointer',
     'Enter full screen',
     'Play animated patterns',
@@ -489,7 +488,7 @@ test('the two Later stubs of the Options menu return behind Tools > Advanced too
     'More',
     'Exit',
   ]);
-  await expect(menu.locator('[data-menu-item="present.options.autoPlay"]')).toHaveAttribute(
+  await expect(menu.locator('[data-menu-item="present.options.pen"]')).toHaveAttribute(
     'aria-disabled',
     'true',
   );

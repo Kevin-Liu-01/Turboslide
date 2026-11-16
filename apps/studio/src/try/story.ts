@@ -27,15 +27,17 @@ import type { AgentScript, Step } from './script';
  *    two people of the title and OpenClaw and Hermes visit the slide (guests.ts), OpenClaw and
  *    Hermes leaving a comment each.
  *
- * Chapter 4 gives the deck a transition and starts the slideshow, which steps through the deck;
- * under reduced motion it stays on the title slide (Kevin, 2026-11-09). A chapter's script starts
- * again while its section stays on screen. While the section is off screen
- * or the tab is hidden the chapter waits: its runner pauses, and the third chapter's visits and the
- * slideshow's steps hold the time they have left and carry on from there.
+ * Chapter 4 starts the slideshow on the title slide, with the deck's own transition (hero-deck.ts),
+ * and leaves it to the visitor: the slide changes only on their click, arrow key or Space, and both
+ * agents put their pointers and selections down (Kevin, 2026-11-16: "presentations shouldnt have
+ * autoplay ... agents dont need to be editing stuff in that specific area"). A chapter's script
+ * starts again while its section stays on screen. While the section is off screen or the tab is
+ * hidden the chapter waits: its runner pauses, and the third chapter's visits hold the time they
+ * have left and carry on from there.
  *
  * Every chapter leaves the deck as it found it: the slides a chapter adds carry the `story-`
  * prefix, and leaving the chapter waits for its agents to stop, then removes those slides and puts
- * back the theme, the title's lead and the deck's transition; leaving the slideshow ends it.
+ * back the theme and the title's lead; leaving the slideshow ends it.
  * Should a frame be named chapters faster than they play, the director moves from the chapter it
  * plays to the last one named, one at a time.
  */
@@ -139,9 +141,6 @@ const THEMES = [
   { id: 'night', name: 'Night' },
   { id: 'mint', name: 'Mint' },
 ] as const;
-
-/** The transition the fourth chapter gives the deck before its slideshow. */
-export const STORY_TRANSITION = { name: 'blur-swipe', durationMs: 700 } as const;
 
 /** Steps that only show the slide as it stands. */
 const look = (slide: string, ms = 1800): Step[] => [
@@ -739,31 +738,28 @@ export const STORY_VISITS: readonly StoryVisit[] = [
 const VISIT_EVERY_MS = 1400;
 /** The time after which the third chapter's visits start again (a visit lasts twelve seconds). */
 const VISITS_AGAIN_MS = 16_000;
-/** The time each slide of the fourth chapter's slideshow stays. */
-export const SLIDESHOW_MS = 2600;
 
 export type StoryOptions = {
   /** the agents' loop of the hero at rest */
   main: Pick<Runner, 'pause' | 'resume'>;
   /** a runner of the two agents over a chapter's script (session.ts) */
   runner: (script: AgentScript) => Runner;
-  /** the agent whose controller writes the transition and puts back what a chapter changed */
+  /** the agent whose controller puts back what a chapter changed */
   tidy: Pick<AgentHandle, 'invoke' | 'document' | 'revision'>;
   /** the visitor's editor */
   visitor: {
     goto: (slideId: string) => void;
     present: (on: boolean) => void;
-    activeSlide: () => string | null;
   };
   visit: (visit: StoryVisit) => void;
   /** clears the words both agents' flags show, so a chapter's step never names the next one's */
   hush: () => void;
+  /** both agents put their pointers and selections down, so the slideshow shows no agent at work */
+  rest: () => void;
   setTimeout: (run: () => void, ms: number) => number;
   clearTimeout: (id: number) => void;
   /** the clock the held timers measure what they have left by; Date.now unless set */
   now?: () => number;
-  /** reduced motion: the slideshow does not step */
-  reducedMotion?: () => boolean;
 };
 
 export type Story = {
@@ -783,7 +779,7 @@ export type Story = {
 
 /**
  * A timer of the story: armed while the frame is on screen and its document visible, held with
- * the time it has left otherwise, so the visits and the slideshow carry on from where they were.
+ * the time it has left otherwise, so the visits carry on from where they were.
  */
 type Timer = { run: () => void; left: number; due: number; id: number | null };
 
@@ -858,23 +854,12 @@ export function createStory(options: StoryOptions): Story {
         path: '/text',
         value: TITLE_LEAD,
       });
-    if ((document().deck as { transition?: unknown }).transition !== undefined)
-      await write('slide.transition', { transition: null });
   };
 
   /** the third chapter's visits, again every VISITS_AGAIN_MS while it plays */
   const visits = (): void => {
     STORY_VISITS.forEach((visit, i) => later(() => options.visit(visit), i * VISIT_EVERY_MS));
     later(visits, VISITS_AGAIN_MS);
-  };
-
-  /** the fourth chapter's slideshow: the next slide of the deck every SLIDESHOW_MS */
-  const step = (): void => {
-    const order = options.tidy.document().deck.sections.flatMap((section) => section.slideIds);
-    const at = order.indexOf(options.visitor.activeSlide() ?? '');
-    const next = order[(at + 1) % order.length];
-    if (next !== undefined) options.visitor.goto(next);
-    later(step, SLIDESHOW_MS);
   };
 
   const leave = async (chapter: number): Promise<void> => {
@@ -907,10 +892,10 @@ export function createStory(options: StoryOptions): Story {
       }
       return;
     }
-    void write('slide.transition', { transition: STORY_TRANSITION });
+    /* the slideshow waits on the visitor: no timer moves a slide, and no agent is at work */
+    options.rest();
     options.visitor.goto(title);
     options.visitor.present(true);
-    if (options.reducedMotion?.() !== true) later(step, SLIDESHOW_MS);
   };
 
   /* read through a call, since stop() sets it while a move awaits */

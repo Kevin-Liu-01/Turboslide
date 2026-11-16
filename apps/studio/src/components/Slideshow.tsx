@@ -159,14 +159,6 @@ function optionsItems(state: { laser: boolean; fullscreen: boolean }): MenuItem[
       doc: 'Opens Presenter view in a second window',
     },
     {
-      id: 'present.options.autoPlay',
-      label: PRESENT_TEXT.autoPlay,
-      icon: 'play',
-      status: 'later',
-      stubReason: PRESENT_TEXT.autoPlayStub,
-      google: 'Auto advance options',
-    },
-    {
       id: 'present.options.laser',
       label: state.laser ? PRESENT_TEXT.laserOff : PRESENT_TEXT.laserOn,
       status: 'now',
@@ -755,7 +747,7 @@ export function Slideshow({
   };
 
   /* Tools > Advanced tools is remembered per browser (docs/FOCUS.md 3.1); the show reads it once
-     it is on the client so its two Later stubs (Auto-play, More > Download as PDF) hide and show
+     it is on the client so its Later stubs (Turn on the pen, More > Download as PDF) hide and show
      with the editor's rows. The Options menu is built only when opened, so no server markup reads it. */
   const [advancedTools, setAdvancedTools] = useState(false);
   /* View > Play shaders (docs/archive/rounds/FEATURES.md 5.6): read once on the client, written on a pick, so

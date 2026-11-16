@@ -8,14 +8,7 @@ import { TRY_CHAPTERS } from '../components/site/try-frame';
 import { fill, takesBase } from './agents';
 import type { Runner } from './agents';
 import { HERO_THEME, heroDocument } from './hero-deck';
-import {
-  SLIDESHOW_MS,
-  STORY_SCRIPTS,
-  STORY_TRANSITION,
-  STORY_VISITS,
-  createStory,
-  isStorySlide,
-} from './story';
+import { STORY_SCRIPTS, STORY_VISITS, createStory, isStorySlide } from './story';
 import type { AgentScript } from './script';
 import type { StoryVisit } from './story';
 
@@ -24,9 +17,10 @@ import type { StoryVisit } from './story';
 // prefix, every `after` has the other agent's `signal`, and every action a section's glyph field
 // names is one its chapter runs (components/site/chapter-fields.ts). The director pauses the
 // hero's loop for a chapter and resumes it at rest, runs one runner a chapter, puts back what a
-// chapter changed once its runner has stopped, hosts the third chapter's visits and steps the
-// fourth chapter's slideshow (on the title alone under reduced motion), holds both while the
-// frame is off screen or hidden, and moves one chapter at a time to the last one the page named.
+// chapter changed once its runner has stopped, hosts the third chapter's visits and holds them
+// while the frame is off screen or hidden, starts the fourth chapter's slideshow on the title with
+// both agents at rest and leaves every move to the visitor, and moves one chapter at a time to the
+// last one the page named.
 
 const scripts = Object.entries(STORY_SCRIPTS);
 /* the threads a chapter's comment opens, as the runner saves them for its later steps */
@@ -76,8 +70,8 @@ describe("the story's scripts", () => {
       agents: actionsOf(STORY_SCRIPTS[1]),
       features: actionsOf(STORY_SCRIPTS[2]),
       together: actionsOf(STORY_SCRIPTS[3]),
-      /* the fourth chapter is the director's: the transition, then the slideshow it steps */
-      present: new Set(['slide.transition', 'view.present', 'view.goto']),
+      /* the fourth chapter is the director's: the slideshow on the title, then the visitor's keys */
+      present: new Set(['view.goto', 'view.present']),
     };
     for (const [id, field] of Object.entries(CHAPTER_FIELDS))
       for (const match of field.source.matchAll(/"action":"([A-Za-z.]+)"/g))
@@ -137,13 +131,12 @@ function fakeRunner(log: string[], script: AgentScript): Runner {
   };
 }
 
-function harness({ reduced = false }: { reduced?: boolean } = {}) {
+function harness() {
   const log: string[] = [];
   const timers = new Map<number, { run: () => void; at: number }>();
   let now = 0;
   let next = 1;
   let document: DeckDocument = heroDocument('try-test');
-  let active = 'title';
   const visits: StoryVisit[] = [];
   const story = createStory({
     main: { pause: () => log.push('pause main'), resume: () => log.push('resume main') },
@@ -158,31 +151,18 @@ function harness({ reduced = false }: { reduced?: boolean } = {}) {
         }
         if (action === 'deck.set')
           document = { ...document, deck: { ...document.deck, theme: HERO_THEME } };
-        if (action === 'slide.transition') {
-          const { transition } = input as { transition: unknown };
-          const { transition: _was, ...deck } = document.deck as typeof document.deck & {
-            transition?: unknown;
-          };
-          document = {
-            ...document,
-            deck: (transition === null ? deck : { ...deck, transition }) as typeof document.deck,
-          };
-        }
         return Promise.resolve({});
       },
       document: () => document,
       revision: () => 7,
     },
     visitor: {
-      goto: (slideId) => {
-        active = slideId;
-        log.push(`goto ${slideId}`);
-      },
+      goto: (slideId) => log.push(`goto ${slideId}`),
       present: (on) => log.push(`present ${on}`),
-      activeSlide: () => active,
     },
     visit: (visit) => visits.push(visit),
     hush: () => log.push('hush'),
+    rest: () => log.push('rest'),
     setTimeout: (run, ms) => {
       timers.set(next, { run, at: now + ms });
       return next++;
@@ -191,7 +171,6 @@ function harness({ reduced = false }: { reduced?: boolean } = {}) {
       timers.delete(id);
     },
     now: () => now,
-    reducedMotion: () => reduced,
   });
   /** runs every timer due by `ms` from now, in order */
   const advance = (ms: number): void => {
@@ -248,30 +227,17 @@ describe("the story's director", () => {
     expect(h.story.chapter()).toBe(0);
   });
 
-  it('starts the slideshow on the title, steps it, and ends it on leaving', async () => {
+  it('starts the slideshow on the title, leaves every move to the visitor, and ends it', async () => {
     const h = harness();
     h.story.set(4);
     await h.story.settled();
-    expect(h.log).toEqual([
-      'hush',
-      'pause main',
-      `slide.transition ${JSON.stringify({ transition: STORY_TRANSITION, baseRevision: 7 })}`,
-      'goto title',
-      'present true',
-    ]);
-    h.advance(SLIDESHOW_MS * 2);
-    const order = h.doc().deck.sections.flatMap((section) => section.slideIds);
-    expect(h.log.slice(5)).toEqual([`goto ${order[1]}`, `goto ${order[2]}`]);
+    expect(h.log).toEqual(['hush', 'pause main', 'rest', 'goto title', 'present true']);
+    expect(h.armed()).toBe(0);
+    h.advance(600_000);
+    expect(h.log).toHaveLength(5);
     h.story.set(0);
     await h.story.settled();
-    expect(h.log.slice(7)).toEqual([
-      'present false',
-      'slide.transition {"transition":null,"baseRevision":7}',
-      'hush',
-      'resume main',
-    ]);
-    h.advance(SLIDESHOW_MS * 3);
-    expect(h.log).toHaveLength(11);
+    expect(h.log.slice(5)).toEqual(['present false', 'hush', 'resume main']);
   });
 
   it('hosts the visits of the third chapter while the frame is on screen', async () => {
@@ -283,43 +249,6 @@ describe("the story's director", () => {
     expect(h.visits).toEqual(STORY_VISITS);
     h.story.setOnScreen(false);
     expect(h.story.hosting()).toBe(false);
-  });
-
-  it('keeps the slideshow on the title slide under reduced motion', async () => {
-    const h = harness({ reduced: true });
-    h.story.set(4);
-    await h.story.settled();
-    expect(h.log.slice(-2)).toEqual(['goto title', 'present true']);
-    expect(h.armed()).toBe(0);
-    h.advance(SLIDESHOW_MS * 5);
-    expect(h.log.filter((line) => line.startsWith('goto'))).toEqual(['goto title']);
-  });
-
-  it('holds the slideshow off screen or hidden and carries on with the time it had left', async () => {
-    const h = harness();
-    h.story.set(4);
-    await h.story.settled();
-    const gotos = (): string[] => h.log.filter((line) => line.startsWith('goto'));
-    const order = h.doc().deck.sections.flatMap((section) => section.slideIds);
-    h.advance(SLIDESHOW_MS / 2);
-    for (const [away, back] of [
-      [() => h.story.setOnScreen(false), () => h.story.setOnScreen(true)],
-      [() => h.story.setVisible(false), () => h.story.setVisible(true)],
-    ] as const) {
-      const shown = gotos().length;
-      away();
-      expect(h.armed()).toBe(0);
-      h.advance(SLIDESHOW_MS * 20);
-      expect(gotos()).toHaveLength(shown);
-      back();
-      expect(h.armed()).toBe(1);
-      h.advance(SLIDESHOW_MS / 2 - 1);
-      expect(gotos()).toHaveLength(shown);
-      h.advance(1);
-      expect(gotos()).toHaveLength(shown + 1);
-      h.advance(SLIDESHOW_MS / 2);
-    }
-    expect(gotos()).toEqual(['goto title', `goto ${order[1]}`, `goto ${order[2]}`]);
   });
 
   it('holds the visits of the third chapter off screen and goes on with the next one', async () => {

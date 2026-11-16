@@ -27,8 +27,6 @@ export const PRESENT_TEXT = {
   options: 'Options',
   /** the options menu */
   openNotes: 'Open speaker notes',
-  autoPlay: 'Auto-play',
-  autoPlayStub: 'Auto-play comes in a later round',
   pen: 'Turn on the pen',
   penStub: 'The pen comes in a later round',
   more: 'More',

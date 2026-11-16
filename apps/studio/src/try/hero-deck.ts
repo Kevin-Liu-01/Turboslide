@@ -254,6 +254,12 @@ const SLIDES: readonly Slide[] = [
   },
 ] as unknown as readonly Slide[];
 
+/**
+ * The deck's transition, which the slideshow of the story's fourth chapter plays (story.ts): the
+ * deck carries it from the start, so no agent writes it there.
+ */
+export const HERO_TRANSITION = { name: 'blur-swipe', durationMs: 700 } as const;
+
 /** The document under `deckId`, at revision 0, stamped now. */
 export function heroDocument(deckId: string, now: Date = new Date()): DeckDocument {
   const stamp = now.toISOString();
@@ -263,7 +269,7 @@ export function heroDocument(deckId: string, now: Date = new Date()): DeckDocume
       id: deckId,
       title: HERO_DECK_TITLE,
       theme: HERO_THEME,
-      defaults: { appearance: 'light' },
+      defaults: { appearance: 'light', transition: { ...HERO_TRANSITION } },
       sections: [{ id: 'deck', name: 'Deck', slideIds: SLIDES.map((slide) => slide.id) }],
       assets: structuredClone(ASSETS),
       revision: 0,

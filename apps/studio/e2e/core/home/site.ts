@@ -650,13 +650,33 @@ export function rows(): void {
               timeout: 20_000,
             })
             .toBeGreaterThan(0);
-        if (i === 3)
+        if (i === 3) {
           await expect
             .poll(
               () => frame.evaluate(() => document.querySelector('.pt-viewer.is-present') !== null),
               { timeout: 15_000 },
             )
             .toBe(true);
+          /* the slideshow waits on the visitor (Kevin, 2026-11-16: "presentations shouldnt have
+             autoplay"): the title stays with no input, then a click and the keys move it */
+          const show = frame.locator('[data-control="present.show"]');
+          await expect(show).toHaveAttribute('data-index', '0');
+          await page.waitForTimeout(6_000);
+          await expect(show, 'the show stays on the title with no input').toHaveAttribute(
+            'data-index',
+            '0',
+          );
+          /* the slide's own stage takes the hit test over the show, so the click is the pointer's
+             at the show's centre, as present.spec.ts clicks it */
+          await show.scrollIntoViewIfNeeded();
+          const at = (await show.boundingBox())!;
+          await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+          await expect(show).toHaveAttribute('data-index', '1');
+          await page.keyboard.press('ArrowRight');
+          await expect(show).toHaveAttribute('data-index', '2');
+          await page.keyboard.press('ArrowLeft');
+          await expect(show).toHaveAttribute('data-index', '1');
+        }
       }
       /* the hero's editor stayed at rest, with no slide a chapter adds */
       await page.evaluate(() => window.scrollTo(0, 0));

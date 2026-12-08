@@ -7,7 +7,7 @@ import { TurboslideMark } from './TurboslideMark';
 /**
  * The app bar lockup of /decks and /decks/trash (gslides-parity SPEC-4 0.16, 1.2, 1.10): the
  * 16 px solid mark as one link to the files page and the word "Turboslide" as a second link to
- * the product page, 22 px type with a 10 px gap (brand.css `.ts-brand-lockup`). The route passes
+ * the product page, 22 px type with a 7 px gap (brand.css `.ts-brand-lockup`). The route passes
  * the router's `Link` through `linkComponent` so the chrome stays router free and the transition
  * is same document; without it the lockup renders plain anchors, which is what a server render
  * without the router's context or a test gets. Both links carry the Tooltip primitive: the mark

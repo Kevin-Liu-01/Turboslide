@@ -214,18 +214,18 @@ pixels (`docs/gslides-parity/round1/sheet/marks/bearing.json`, load 19.60):
 | The T's left bearing, of 2048 | 90  | 86  | 82  | 76  | 72  | 68  | 61  | 57  | 53  | 49  |
 
 The space after the mark is half the cap less that bearing. The product draws one lockup size: the
-23 px word beside the 24 px placement (`.ts-brand-lockup` in `packages/chrome/src/brand.css`,
+22 px word beside the 24 px placement (`.ts-brand-lockup` in `packages/chrome/src/brand.css`,
 `AppBarBrand.tsx`), in Katagami Text 500 since 2026-11-01 (section 10, "The interface faces").
-Katagami Text has Inter's line metrics with a lower cap, read from the release file's own tables:
-2048 units to the em, a cap of 1430 units, typo ascender and descender 1984 and 494 with
-`USE_TYPO_METRICS` set. It has no optical size axis, and its T's left bearing at weight 500 is 74
-units. The word is 23 px so its cap meets the mark's 16 px: the cap is 16.06 px, the bearing
-0.83 px and the square leaves 0.23 px right of the mark's ink, which gives 6.97 px; the flex gap
+Katagami Text 1.9.2 has Inter's line metrics and Inter's cap, read from the release file's own
+tables: 2048 units to the em, a cap of 1490 units, typo ascender and descender 1984 and 494 with
+`USE_TYPO_METRICS` set. It has no optical size axis, and its T's left bearing at weight 500 is 77
+units. The word is 22 px so its cap meets the mark's 16 px: the cap is 16.01 px, the bearing
+0.83 px and the square leaves 0.23 px right of the mark's ink, which gives 6.95 px; the flex gap
 is 7 px. Both links are 24 px tall with their content centred, so the word's baseline (0.8638 em
-under the top of a line height of 1, 20.37 px) lands on row 20 of the box with the mark's. The word keeps the face's own spacing. The README pair, the card and the wordmark
+under the top of a line height of 1, 20.00 px) lands on row 20 of the box with the mark's. The word keeps the face's own spacing. The README pair, the card and the wordmark
 file below keep Inter, which `scripts/build-brand.ts` sets.
 
-The 23 px word is the smallest lockup. An 18 px word would ask for a 13 px cap, which the size
+The 22 px word is the smallest lockup. An 18 px word would ask for a 13 px cap, which the size
 steps do not draw. The README pair and the card draw the lockup at a 66 px word (a 48 px cap)
 with the mark's box and the baseline on whole pixels (sheet-judge.md fix 9);
 `packages/theme/brand/wordmark.svg` is that lockup with the word as live text.
@@ -530,13 +530,14 @@ brand kit's faces where a kit sets them.
   stack on `:root`, each with its metric matched fallback face second. `tokens.css` keeps every
   `--pt-` name and value. `--pt-numerals` stays `tabular-nums`: Katagami Text carries `tnum` and
   `zero`.
-- The files. `scripts/fonts/subset-katagami.py` cuts the Text and Mono release files into a core and an
+- The files. `scripts/fonts/subset-katagami.py` cuts the Text and Mono release files (Katagami
+  1.9.2 since 2026-12-08; Kevin: "use the new katagami") into a core and an
   extended file per face (`apps/studio/src/components/site/fonts/`, the record `katagami.json`),
   from every character of the chrome, the viewer, the studio's client code, the docs and the list
   pickers' bullet glyphs. The core holds ASCII, the common punctuation, the four arrows and the
-  seven key symbols a Mac menu prints (⌘ ⌃ ⌥ ⇧ ↩ ⇥ ⌫): Text 27,680 B, Mono 20,212 B. Katagami
+  seven key symbols a Mac menu prints (⌘ ⌃ ⌥ ⇧ ↩ ⇥ ⌫): Text 27,508 B, Mono 20,096 B. Katagami
   Round draws one word, so its cut is the core alone with the axis pinned at the title's weight
-  500: 15,480 B. Every route preloads the Text core; a route that draws a slide also preloads
+  500: 15,444 B. Every route preloads the Text core; a route that draws a slide also preloads
   Inter's Latin subset, `/home`, `/docs` and `/deck/<id>` the Mono core, and `/home` the Round core
   (`apps/studio/src/routes/__root.tsx`). Each face has a metric matched fallback over Arial or
   Menlo, so a swap moves no line.

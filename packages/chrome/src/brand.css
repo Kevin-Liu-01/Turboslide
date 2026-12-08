@@ -98,14 +98,14 @@
 
 /* The lockup (docs/NEXT.md 4.1.2; brand-a 32 to 43): the mark at the word's cap, the baselines
    met, half the cap between the mark's ink and the word's T. The product draws one size, the
-   23 px word beside the mark's 24 px placement (AppBarBrand.tsx, size 24), in Katagami Text 500
-   since 2026-11-01. Read from the release file's own tables (KatagamiText.woff2, 2048 units to
-   the em, the wght axis at 500): the cap is 1430 units, 16.06 px at 23 px, the mark's cap on rows
-   4 to 20 of its 24 px square. Both links are 24 px tall with their content centred, so the
+   22 px word beside the mark's 24 px placement (AppBarBrand.tsx, size 24), in Katagami Text 500
+   since 2026-11-01. Read from the release file's own tables (KatagamiText.woff2 1.9.2, 2048 units
+   to the em, the wght axis at 500): the cap is 1490 units, 16.01 px at 22 px, the mark's cap on
+   rows 4 to 20 of its 24 px square. Both links are 24 px tall with their content centred, so the
    word's baseline lands on row 20 with the mark's: the typo ascender and descender (1984 and 494,
-   USE_TYPO_METRICS set) put it 0.8638 em under the top of a line height of 1, 20.37 px in the
-   box. The gap is half the cap (8.03 px) less the T's left bearing (74 units, 0.83 px; the face
-   has no optical size axis) less the 0.23 px of the square right of the mark's ink: 6.97 px,
+   USE_TYPO_METRICS set) put it 0.8638 em under the top of a line height of 1, 20.00 px in the
+   box. The gap is half the cap (8.00 px) less the T's left bearing (77 units, 0.83 px; the face
+   has no optical size axis) less the 0.23 px of the square right of the mark's ink: 6.95 px,
    drawn 7 px. The word keeps the face's own spacing. The mark keeps its own width and height
    attributes, so a size that is not the 24 px step draws its own crisp step centred in the 24 px
    box. The mark links to the files page and the word to the product page; focus is the shell's
@@ -138,7 +138,7 @@
 .ts-brand-lockup-word {
   font-family: var(--pt-display);
   font-weight: 500;
-  font-size: 23px;
+  font-size: 22px;
   line-height: 1;
   white-space: nowrap;
 }

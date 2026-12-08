@@ -20,10 +20,11 @@ Each face is cut to what the interface draws:
               editor and components, the docs' content and the list pickers' bullet glyphs (the
               files listed in CONTENT below, less EXCLUDE), plus Latin-1 Supplement, Latin
               Extended-A and the general punctuation block, so new copy rarely needs a rerun
-  weights     the wght axis kept whole, 100 to 900; limiting it to the 400 and 500 the stylesheets
-              set saves 14.5 KB on the two core files but rounds the outlines at 500 again, which
-              moves the antialiased edges of every heading (the pixel diff of 2026-10-30), so it
-              waits for Kevin's approval (the brief: any visual change is a regression)
+  weights     the wght axis kept whole, 100 to 900 (Mono's ends at 700); limiting it to the 400
+              and 500 the stylesheets set saves 15.5 KB on the two core files but rounds the
+              outlines at 500 again, which moves the antialiased edges of every heading (the pixel
+              diff of 2026-10-30), so it waits for Kevin's approval (the brief: any visual change
+              is a regression)
   features    the shaper's defaults (calt, ccmp, locl, kern, mark, mkmk) and the three the
               stylesheets ask for (case, tnum, zero); every stylistic set, character variant and
               the rest are dropped, which the brand lint forbids outside the slides anyway
@@ -38,9 +39,9 @@ faces (Katagami Text Fallback and Katagami Round Fallback over Arial, Katagami M
 Menlo) come first in the block, so no fallback rule sits between a face's two files.
 
 Katagami Round draws one word, the title's "people" at weight 500 (site.css `.t-display`), so its
-cut is the core file alone with the axis pinned at 500: 15,480 bytes where the whole axis is
-36,056, preloaded on /home. Another weight of it would be synthesized, so a stylesheet that sets one
-reruns this script with that weight added.
+cut is the core file alone with the axis pinned at 500: 15,444 bytes where the whole axis is
+36,272 (Katagami 1.9.2), preloaded on /home. Another weight of it would be synthesized, so a
+stylesheet that sets one reruns this script with that weight added.
 
 A character the release lacks falls through the stack to the system's face, as it did under
 Inter, whose Latin subset lacks the same ones: the half discs of the theme button, the midline
@@ -85,7 +86,7 @@ SOURCE_URL = 'https://katagami.kevinliu.studio/fonts/'
 # extended file; Katagami Round draws the title's one word at 500 and needs the core alone
 FACES = {
     'text': {'file': 'KatagamiText.woff2', 'family': 'Katagami Text', 'weights': (100, 900), 'parts': ('ext', 'core')},
-    'mono': {'file': 'KatagamiMono.woff2', 'family': 'Katagami Mono', 'weights': (100, 900), 'parts': ('ext', 'core')},
+    'mono': {'file': 'KatagamiMono.woff2', 'family': 'Katagami Mono', 'weights': (100, 700), 'parts': ('ext', 'core')},
     'round': {'file': 'KatagamiRound.woff2', 'family': 'Katagami Round', 'weights': (500, 500), 'parts': ('core',)},
 }
 FEATURES = ['calt', 'ccmp', 'locl', 'kern', 'mark', 'mkmk', 'case', 'tnum', 'zero']

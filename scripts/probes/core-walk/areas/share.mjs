@@ -55,6 +55,56 @@ const fingerprintOf = (read) => canonical(read);
 export const slidesApart = (a, b) =>
   [...new Set([...a.ids, ...b.ids])].filter((id) => a.slides[id] !== b.slides[id]);
 
+/** The block of a run key `<blockId>/<pointer>` (Selection.tsx `parseRunAttr`): `heading/text` is the block `heading`. */
+export const runBlock = (run) => (run.includes('/') ? run.slice(0, run.indexOf('/')) : run);
+
+/** The ops that write a run's text: the inline session's splice, a whole replace. */
+const TEXT_WRITES = new Set(['text.splice', 'text.replace']);
+
+/**
+ * The two versions `versions.show-changes-marks` picks, from the log `version.list` answers: the
+ * newest record that inserted the box and the newest that wrote the heading's text (a splice or a
+ * replace naming its block, or an older client's `slide.set` of a title field such as
+ * `/heading`). Show changes draws the selected version's own edits against the record before it
+ * (SPEC-3 5.7; research-3 08 6.2: `version.diff { from: previous record, to: selected }`), so an
+ * edit is marked on the version that made it. A named record is never picked: `version.save`
+ * writes it with no edits at the revision it names, so its diff is empty by construction.
+ */
+export function changeVersions(log, { boxId, headBlock }) {
+  const newest = (test) =>
+    [...log]
+      .reverse()
+      .find((record) => record.note === '' && (record.mutations ?? []).some(test)) ?? null;
+  return {
+    box: newest((m) => m.op === 'block.insert' && m.block?.id === boxId),
+    heading: newest(
+      (m) =>
+        (TEXT_WRITES.has(m.op) && m.blockId === headBlock) ||
+        (m.op === 'slide.set' && m.path === `/${headBlock}`),
+    ),
+  };
+}
+
+/**
+ * The picks in panel order, one per version with the blocks its marks must hold. The room's
+ * checkpoint writes one record for the ops of a quiet period (2 s on the memory and do tiers), so
+ * the heading edit and the box can land in one record: that version is picked once and marks
+ * both, since a second click on a picked row clears the pick (VersionsPanel.tsx `onSelect`).
+ */
+export function pickPlan(picks, { boxId, headBlock }) {
+  const plan = [];
+  for (const [version, blockId] of [
+    [picks.box, boxId],
+    [picks.heading, headBlock],
+  ]) {
+    if (!version) continue;
+    const entry = plan.find((row) => row.version.n === version.n);
+    if (entry) entry.blocks.push(blockId);
+    else plan.push({ version, blocks: [blockId] });
+  }
+  return plan;
+}
+
 export async function run(t) {
   const { page } = t;
   await t.clickCard(t.deck.titleSlide);
@@ -356,30 +406,47 @@ export async function run(t) {
       };
     },
   );
+  /* Show changes draws the selected version's own edits against the record before it (SPEC-3
+     5.7; research-3 08 6.2; EditorShell.tsx `selectVersion`), so each edit is marked on the
+     version that made it. Until 2026-12-08 the row picked the named version before the edits:
+     `version.save` writes that record with no edits at the revision it names, its diff is empty
+     by construction, and every guard pass read 0 marks (`changeVersions`, `pickPlan`) */
   await t.step(
     'versions.show-changes-marks',
-    'a heading edit and an added box after the named version; pick the older version with Show changes on; then off',
-    'the changed heading and the added box carry change marks (at least two); none with it off',
+    'a heading edit and an added box after the named version; with Show changes on, pick the newer version that made each edit (one pick when both landed in one record); then Show changes off',
+    'the changed heading and the added box carry change marks (two counted); none with Show changes off',
     async () => {
       await t.clearAll();
       if (await t.visible('panel.versionHistory.close'))
         await t.clickControl('panel.versionHistory.close');
       const T = t.deck.titleSlide;
-      await t.clickCard(T);
       const head = t.deck.head;
-      if (head) {
-        await t.openRun(head);
-        await t.press('End');
-        await t.typeHuman(' changed');
-        await t.press('Escape');
-        await t.settled();
-      }
+      if (!head) return { ok: false, observed: 'no heading run on the title slide to edit' };
+      await t.clickCard(T);
+      await t.openRun(head);
+      await t.press('End');
+      await t.typeHuman(' changed');
+      await t.press('Escape');
+      await t.settled();
       const box = await t.placeBlock(T, {
         id: 'changed-box',
         type: 'text',
         text: 'Added after the version',
         pos: { x: 200, y: 700, w: 500, h: 100 },
       });
+      if (!box) return { ok: false, observed: 'the box was not placed on the title slide' };
+      /* the log once both writes landed, read from the server through the window API, which also
+         refreshes the panel's rows, so a row's number is its record's */
+      await t.stableRevision();
+      const log = await t.invoke('version.list');
+      const headBlock = runBlock(head);
+      const picks = changeVersions(log, { boxId: box.id, headBlock });
+      const named = log.findLast((version) => version.note !== '') ?? null;
+      if (!picks.box || !picks.heading)
+        return {
+          ok: false,
+          observed: `${log.length} records; the box's version ${picks.box?.n ?? 'none'} (${box.id}), the heading edit's version ${picks.heading?.n ?? 'none'} (${headBlock})`,
+        };
       await t.clearAll();
       await openHistory();
       if (!(await t.visible('versionHistory.showChanges'))) {
@@ -387,41 +454,67 @@ export async function run(t) {
         t.deck.advanced = true;
       }
       if ((await showChangesState()) === null) await t.clickControl('versionHistory.showChanges');
-      await t.pollUntil(showChangesState, (x) => x !== null, 5000).catch(() => undefined);
-      await expandWindows();
-      const picks = await versionRows();
-      const named = await page.evaluate(() => {
-        const rows = [
-          ...document.querySelectorAll('[data-control^="versionHistory."][data-control$=".pick"]'),
-        ];
-        return (
-          rows
-            .find((el) =>
-              /Before the customer copy/.test(
-                el.closest('li, .ts-version, [data-version]')?.textContent ?? el.textContent ?? '',
-              ),
-            )
-            ?.getAttribute('data-control') ?? null
-        );
-      });
-      const target = named ?? picks[1] ?? picks[picks.length - 1];
-      if (!target) return { ok: false, observed: 'no version row to pick' };
-      await t.clickControl(target);
+      const on = await t.pollUntil(showChangesState, (x) => x !== null, 5000);
+      /* a mark is a change group whose hatched plate has a box; the group itself is an inline
+         span around absolute children, so its plate is what is read */
       const marks = () =>
         page.evaluate(() =>
-          [...document.querySelectorAll('.ts-change-group, [data-change], .ts-change')]
-            .filter((e) => e.getClientRects().length > 0)
-            .map((e) => e.getAttribute('data-block') ?? e.className),
+          [...document.querySelectorAll('.ts-change-group')]
+            .filter((group) => {
+              const r = group.querySelector('.ts-change-plate')?.getBoundingClientRect();
+              return Boolean(r && r.width > 0 && r.height > 0);
+            })
+            .map((group) => group.getAttribute('data-block') ?? ''),
         );
-      const on = await t.pollUntil(marks, (m) => m.length >= 2, 10_000).catch(marks);
+      /* a version's row is drawn inside its window, and an older window is folded */
+      const showRow = async (control) => {
+        const heads = await page.evaluate(() =>
+          [...document.querySelectorAll('[data-control^="versionHistory.window."]')].map((el) =>
+            el.getAttribute('data-control'),
+          ),
+        );
+        for (const h of heads) {
+          if (await t.visible(control)) return true;
+          await t.clickControl(h).catch(() => undefined);
+          await t.sleep(300);
+        }
+        return t.visible(control);
+      };
+      /* a row an earlier step left picked is not clicked again: the click would clear the pick */
+      const isPicked = (control) =>
+        page.evaluate(
+          (c) =>
+            document
+              .querySelector(`[data-control="${c}"]`)
+              ?.closest('li.ts-version')
+              ?.classList.contains('is-picked') ?? false,
+          control,
+        );
+      const reads = [];
+      for (const { version, blocks } of pickPlan(picks, { boxId: box.id, headBlock })) {
+        const control = `versionHistory.${version.n}.pick`;
+        if (!(await showRow(control))) {
+          reads.push({ control, blocks, drawn: null });
+          continue;
+        }
+        if (!(await isPicked(control))) await t.clickControl(control);
+        const drawn = await t.pollUntil(marks, (m) => blocks.every((b) => m.includes(b)), 15_000);
+        reads.push({ control, blocks, drawn });
+      }
       await t.clickControl('versionHistory.showChanges');
-      const off = await t.pollUntil(marks, (m) => m.length === 0, 5000).catch(marks);
+      const off = await t.pollUntil(marks, (m) => m.length === 0, 5000);
       if (await t.visible('panel.versionHistory.close'))
         await t.clickControl('panel.versionHistory.close');
       else await t.press('Escape');
+      const markedOn = (blockId) =>
+        reads.some((r) => r.blocks.includes(blockId) && r.drawn?.includes(blockId) === true);
+      const boxMarked = markedOn(box.id);
+      const headMarked = markedOn(headBlock);
+      const said = ({ control, blocks, drawn }) =>
+        `${control} for ${blocks.join(' and ')}: ${drawn === null ? 'not drawn in the panel' : `marks ${drawn.length} (${drawn.join(', ')})`}`;
       return {
-        ok: Boolean(box) && on.length >= 2 && off.length === 0,
-        observed: `picked ${target} (named row ${named}); marks with Show changes on ${on.length} (${on.join(', ')}); off ${off.length}`,
+        ok: on !== null && boxMarked && headMarked && off.length === 0,
+        observed: `Show changes ${on !== null ? 'on' : 'off'}; ${reads.map(said).join('; ')}; marked: the box ${boxMarked}, the heading ${headMarked}; off ${off.length}; the named version ${named ? `versionHistory.${named.n}` : 'none'} not picked`,
       };
     },
   );

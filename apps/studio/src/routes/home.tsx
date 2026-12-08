@@ -2,11 +2,9 @@ import { useRef } from 'react';
 
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 
-import { SITE } from '@turboslide/theme/brand/site';
-
 import { Chapters } from '../components/site/Chapters';
 import { Hero } from '../components/site/Hero';
-import { HOME_META } from '../components/site/meta';
+import { HOME_META, siteHead } from '../components/site/meta';
 import { SiteBar } from '../components/site/SiteBar';
 import { SiteFooter } from '../components/site/SiteFooter';
 import fieldToneUrl from '../components/site/pictures/lighthouse-tone.webp?url';
@@ -21,7 +19,8 @@ import { useMountEffect } from '../components/useMountEffect';
  * each a heading and a sentence beside a live editor that plays one chapter in the hero's deck
  * (agents editing beside you, the features, editing together, the slideshow; Kevin, 2026-11-03:
  * "the hero's presentation is used to show a bunch of things", then "just make it sectioned off
- * like before"); the footer. The page's own stylesheet is linked from its head (`site.css?url`),
+ * like before"); the footer. The head is meta.ts siteHead, as on /features, /faq and /about: the
+ * title, the description, the canonical address and the page's own stylesheet (`site.css?url`),
  * so no rule of it reaches another route (routes/-home-css.test.ts). The page imports no editor
  * module (components/site/graph.test.ts).
  *
@@ -40,21 +39,18 @@ import { useMountEffect } from '../components/useMountEffect';
  * pointer rests on it (`moderate`), as the router's intent preload did.
  */
 export const Route = createFileRoute('/home')({
-  head: () => ({
-    meta: [
-      { title: HOME_META.title },
-      { name: 'description', content: HOME_META.description },
-      { property: 'og:title', content: HOME_META.title },
-      { property: 'og:description', content: HOME_META.description },
-      { property: 'og:url', content: `${SITE.origin()}${HOME_META.path}` },
-    ],
-    links: [
-      { rel: 'stylesheet', href: siteCss },
-      /* the hero field's tone picture (13 KB), fetched at low priority beside the HTML so the field
-         prints itself as soon as the page hydrates (SiteField.tsx) */
-      { rel: 'preload', href: fieldToneUrl, as: 'image', fetchPriority: 'low' },
-    ],
-  }),
+  head: () => {
+    const head = siteHead(HOME_META, siteCss);
+    return {
+      ...head,
+      links: [
+        ...head.links,
+        /* the hero field's tone picture (13 KB), fetched at low priority beside the HTML so the
+           field prints itself as soon as the page hydrates (SiteField.tsx) */
+        { rel: 'preload', href: fieldToneUrl, as: 'image', fetchPriority: 'low' },
+      ],
+    };
+  },
   component: HomePage,
 });
 

@@ -37,7 +37,11 @@ describe("the landing's stylesheet", () => {
   it('is linked from the head of /home and imported as a module by no site file', () => {
     const route = readFileSync(join(here, 'home.tsx'), 'utf8');
     expect(cssImports(route)).toEqual(['../components/site/site.css?url']);
-    expect(route).toContain("{ rel: 'stylesheet', href: siteCss }");
+    /* the head is meta.ts siteHead, which links the sheet it is given */
+    expect(route).toContain('siteHead(HOME_META, siteCss)');
+    expect(readFileSync(join(SITE, 'meta.ts'), 'utf8')).toContain(
+      "{ rel: 'stylesheet', href: stylesheet }",
+    );
     /* a `?url` import is the file's address and injects nothing: Not found links the sheet as a
        React stylesheet resource where it draws (NotFoundPage.tsx) */
     for (const name of readdirSync(SITE).filter((file) => /\.tsx?$/.test(file)))

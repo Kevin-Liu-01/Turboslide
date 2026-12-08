@@ -51,11 +51,15 @@ export type DocsPageData = {
   html?: string;
 };
 
+/** The documentation's name: the index page's own title, and the end of every other page's. */
+const DOCS_NAME = 'Turboslide documentation';
+
 /** A docs page's head: the title, the description, the canonical address and the twin. */
 export function docsHead(data: DocsPageData | undefined) {
-  if (data === undefined) return { meta: [{ title: 'Not found | Turboslide documentation' }] };
+  if (data === undefined) return { meta: [{ title: `Not found | ${DOCS_NAME}` }] };
   const url = `${SITE.origin()}${data.url}`;
-  const title = `${data.title} | Turboslide documentation`;
+  /* the index is titled with the documentation's name (DocsSidebar.tsx), so its tab says it once */
+  const title = data.title === DOCS_NAME ? DOCS_NAME : `${data.title} | ${DOCS_NAME}`;
   return {
     meta: [
       { title },

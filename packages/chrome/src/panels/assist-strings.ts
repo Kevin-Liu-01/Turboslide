@@ -51,7 +51,7 @@ export const ASSIST = {
   /** "Slide 2: Pricing"; an untitled slide reads "Slide 2" alone, where it read "Slide 2: Slide 2" */
   slideLabel: (n: number, title: string) =>
     title.trim() === '' || title.trim() === `Slide ${n}` ? `Slide ${n}` : `Slide ${n}: ${title}`,
-  failed: (reason: string) => `The assistant could not answer: ${reason}`,
+  failed: (reason: string) => `The assistant didn’t answer: ${reason}`,
 } as const;
 
 export const TAILOR = {

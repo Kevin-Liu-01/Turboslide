@@ -15,7 +15,7 @@ export type EditorTabOnly = {
 
 /**
  * The snackbar's words and button for a message: a message that carries the tab's sentence,
- * whichever path said it ("The picture could not be uploaded: <sentence>"), shows the sentence with
+ * whichever path said it ("The picture didn’t upload: <sentence>"), shows the sentence with
  * the tab's button; every other message is shown as it was said.
  */
 export function tabSnack(

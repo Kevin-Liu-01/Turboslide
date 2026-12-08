@@ -120,7 +120,7 @@ export function assistErrorResponse(error: unknown): Response {
   return json(
     {
       error: 'error',
-      message: status >= 500 ? 'The assistant could not answer; try again' : message,
+      message: status >= 500 ? 'The assistant didn’t answer. Try again' : message,
     },
     status,
     status >= 500 ? { 'retry-after': '5' } : {},

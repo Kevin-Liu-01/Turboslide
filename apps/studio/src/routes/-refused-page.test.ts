@@ -80,7 +80,7 @@ describe('RefusedPage', () => {
 });
 
 // The Round 1 follow-up, lane C item 3: /edit/Not_A_Slug drew the store's words, "deckId must be a
-// slug.", under "This presentation could not be opened", with Reload. An address whose id is not a
+// slug.", under "This presentation didn’t open", with Reload. An address whose id is not a
 // slug names no presentation: the page says so in the product's words, with Your Presentations as
 // its one action and no Reload, since the same address refuses the same way.
 describe('the address that names no presentation', () => {

@@ -83,7 +83,7 @@ export function deckCardMeta(deck: {
   picture?: DeckCardPicture | null;
 }): { title?: string; name?: string; property?: string; content?: string }[] {
   const url = `${SITE.origin()}/deck/${encodeURIComponent(deck.id)}`;
-  const description = `A presentation of ${deck.slides} slide${deck.slides === 1 ? '' : 's'}, opened in Turboslide in the browser.`;
+  const description = `This presentation has ${deck.slides} slide${deck.slides === 1 ? '' : 's'}. The link opens it in Turboslide.`;
   const meta: { title?: string; name?: string; property?: string; content?: string }[] = [
     { title: `${deck.title}, Turboslide` },
     { property: 'og:title', content: deck.title },

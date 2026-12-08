@@ -19,14 +19,14 @@ export const HOME_META = {
 export const FEATURES_META = {
   title: 'Turboslide features',
   description:
-    'With Turboslide, you make, present, share and download presentations in the browser. An agent can run every menu command, and you can run the studio yourself.',
+    'Make, present, share and download presentations in the browser with Turboslide. An agent can run every menu command, and you can run the studio yourself.',
   path: '/features',
 } as const;
 
 export const FAQ_META = {
   title: 'Turboslide questions and answers',
   description:
-    'This page answers questions about accounts, storage, access, downloads, offline work, agents, limits, backups and running Turboslide yourself.',
+    'Turboslide needs no account and costs nothing. This page answers where presentations live, who can see them, what agents can do and how to run it yourself.',
   path: '/faq',
 } as const;
 

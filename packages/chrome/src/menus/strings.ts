@@ -48,7 +48,7 @@ export const REFUSALS = {
   nameTaken: 'That name is already in use in this presentation',
   nameReserved: 'That name is reserved',
   /* the shape rule of 0.19 (identity's NAME_REFUSALS.invalid; build-3/b3.md request 5) */
-  nameInvalid: 'Use 1 to 40 letters or digits in one script',
+  nameInvalid: 'Use 1 to 40 letters or digits from one writing system',
   viewOnly: 'You can view this presentation',
   requestEditAccess: 'Request edit access',
   notAvailable: 'This presentation is not available to you, or does not exist.',
@@ -64,12 +64,12 @@ export const REFUSALS = {
   apply: 'Apply',
   discard: 'Discard',
   copyText: 'Copy Text',
-  alreadyChanged: (name: string) => `That change was already changed by ${name}`,
+  alreadyChanged: (name: string) => `${name} changed it after you, so there is nothing to undo`,
   inviteFromShare: 'Invite them from Share',
   tooManyEditors: 'This presentation has too many editors right now',
   noLongerPublished: 'This presentation is no longer published',
   notSignedInOwner:
-    'Not signed in. Sign in, or copy an edit link, to get back to this presentation from another browser',
+    'You are not signed in. To open this presentation from another browser, sign in or copy an edit link',
   signInToUpload: 'Sign in to upload a picture',
 } as const;
 
@@ -237,7 +237,7 @@ export const ACCOUNT = {
   signOut: 'Sign out',
   forget: 'Forget this browser',
   forgetConfirm:
-    'Your name, avatar and unsaved changes in this browser are cleared. Earlier edits keep the old name.',
+    'This clears your name, avatar and unsaved changes from this browser. Earlier edits keep the old name.',
   /* the confirming button, Title Case as every button is (docs/POLISH-2.md 4.5) */
   forgetButton: 'Forget This Browser',
   /* the row opens the Profile dialog, so it reads Profile (docs/POLISH-2.md 4.3; research-auth S8) */
@@ -266,8 +266,8 @@ export const ACCOUNT = {
     name: 'Name',
     email: 'Email',
     trust: {
-      label: 'You are known by a label',
-      guest: 'You are known by the name you typed',
+      label: 'Others see a label for you',
+      guest: 'Others see the name you typed',
       verified: (email: string) => `Signed in as ${email}, verified`,
     },
     sessions: 'Sessions',
@@ -275,9 +275,9 @@ export const ACCOUNT = {
     signOut: 'Sign out',
     signOutEverywhereElse: 'Sign out everywhere else',
     /** beside Sign out everywhere else: how soon another device stops (HR-SA#7, AUTH-6) */
-    signedOutWithinMinute: 'Other devices are signed out within a minute',
+    signedOutWithinMinute: 'Other devices sign out within a minute',
     keys: 'API keys',
-    keyShownOnce: 'A key is shown once; copy it now',
+    keyShownOnce: 'You see a key only once. Copy it now',
     revoke: 'Revoke',
     deleteAccount: 'Delete account',
     deleteRefused: 'Other people hold access to presentations you own. Transfer them first',
@@ -285,7 +285,7 @@ export const ACCOUNT = {
     deleteAccountConfirm: {
       title: 'Delete your account?',
       sentence: (who: string) =>
-        `Your sessions, avatar and notifications as ${who} are deleted. Your edits stay in the presentations.`,
+        `This deletes your sessions, avatar and notifications as ${who}. Your edits stay in the presentations.`,
       ok: 'Delete Account',
     },
   },
@@ -309,7 +309,7 @@ export const ACCOUNT = {
       'Your picture shows on every presentation you open while signed in, to people invited by email. People who arrive by a link see a role initial instead',
     cache:
       'A replaced or removed picture can stay readable at its old address for up to a year in caches',
-    unreadable: 'That picture could not be read. Choose another picture',
+    unreadable: 'Turboslide can’t read that picture. Choose another picture',
     formats: 'JPEG, PNG, WebP or GIF',
   },
 } as const;
@@ -392,14 +392,14 @@ export const SNACKBARS = {
     `Applied ${layout}. ${count} ${things} did not fit this layout`,
   rowAdded: 'Row added',
   linkCopied: 'Link copied',
-  autosaved: 'All changes are saved automatically',
-  reapplied: 'Someone else changed this slide. Your change was reapplied',
+  autosaved: 'Turboslide saves every change as you make it',
+  reapplied: 'Someone else changed this slide. Turboslide applied your change to their version',
   skipped: (count: number) => `Skipped ${count} slides`,
   retiredLetter: (letter: string, item: string, menu: string) =>
     `${letter} now ${item} from the ${menu} menu`,
   undo: 'Undo',
-  pdfUnavailable: 'PDF is not available on this deployment yet. Use Print and Save as PDF',
-  audienceTools: 'Audience tools are not available in Turboslide',
+  pdfUnavailable: 'This studio can’t make a PDF yet. Use Print, then Save as PDF',
+  audienceTools: 'Turboslide has no audience tools',
   /* an Insert row on a slide whose layout has no place for blocks (a Title slide, a Statement) */
   needsBody: (what: string) =>
     `${what} needs a layout with a body. Apply Title and body or Blank first`,
@@ -455,7 +455,7 @@ export const DIALOGS = {
     copyLink: 'Copy Link',
     anyoneCanEdit: 'Anyone with this link can edit',
     noAccounts: 'Turboslide has no accounts yet. Anyone who has a link can open it',
-    stripped: 'Skipped slides and speaker notes are not included in the view and present links',
+    stripped: 'View and present links leave out skipped slides and speaker notes',
     done: 'Done',
     /* SPEC-3 6.5, 15: Google's two halves in Turboslide's words */
     addPeople: 'Add people by email',
@@ -496,7 +496,7 @@ export const DIALOGS = {
       viewersCanSeeComments: 'Viewers can see comments',
       showNamesToLinkVisitors: 'Show names to people with the link',
       allowHtmlBlocks: 'Allow embedded HTML blocks in this shared presentation',
-      downloadNote: 'A screenshot or the browser’s own print command cannot be stopped',
+      downloadNote: 'Turboslide can’t stop a screenshot or the browser’s own print command',
     },
     footer:
       'Speaker notes never travel with a view or comment link, and skipped slides never travel with a view link',
@@ -523,7 +523,7 @@ export const DIALOGS = {
     reachable: 'Every Turboslide presentation is reachable by anyone who has its link',
     /* SPEC-3 6.4, 15 */
     published:
-      'Anyone with the published link can view the current version; every edit is published',
+      'Anyone with the published link sees the current version. Each edit publishes as you make it',
     publish: 'Publish',
     stopPublishing: 'Stop publishing',
     notPublished: 'This presentation is not published',
@@ -583,7 +583,7 @@ export const DIALOGS = {
     push: 'Push',
     pull: 'Pull',
     copy: 'Copy',
-    token: 'A token is required and is never shown here',
+    token: 'Agents need a token, which this dialog never shows',
   },
   help: { title: 'Help' },
   keyboardShortcuts: { title: 'Keyboard shortcuts', search: 'Search shortcuts' },
@@ -633,7 +633,7 @@ export const DIALOGS = {
     from: 'From',
     apply: 'Apply to all',
     applyToSelected: 'Apply to selected',
-    durationRange: 'Duration is a number of seconds from 0 to 3',
+    durationRange: 'Use a duration from 0 to 3 seconds',
   },
 } as const;
 
@@ -881,7 +881,7 @@ export const FORMAT = {
     /* the vector round (docs/archive/rounds/VECTOR.md 4.4): crop has no vector meaning, so the menu row, the
        toolbar's Crop button and the viewer's double click refuse an svg picture with one sentence;
        the viewer keeps its own copy of the words (it cannot import the chrome) and a test pins both */
-    svgCrop: 'An SVG picture cannot be cropped. Resize it instead',
+    svgCrop: 'You can’t crop an SVG picture. Resize it instead',
   },
   adjustments: {
     transparency: 'Transparency',
@@ -905,7 +905,7 @@ export const FORMAT = {
     dash: 'Dash',
     bend: 'Bend',
     points: 'Points',
-    pointsNote: 'Points are edited by drawing the line again',
+    pointsNote: 'To change the points, draw the line again',
     attached: (end: string, target: string) => `${end} is attached to ${target}`,
   },
   shape: { shape: 'Shape', adjust: 'Adjust' },
@@ -917,7 +917,7 @@ export const FORMAT = {
     level: 'Level',
   },
   alt: { description: 'Description', doc: 'The description a screen reader reads for this object' },
-  chartSlot: 'The chart data grid opens here once it is wired',
+  chartSlot: 'The chart’s data grid is not available here',
   detach: 'Detach',
   ruled: 'Ruled',
   changeShape: 'Change shape',
@@ -1042,11 +1042,11 @@ export const PANELS = {
     logoEverySlide: 'Your logo is on every slide',
     logoRemoved: 'The logo is off every slide',
     logoDefault: (theme: string) => `The ${theme} theme’s logo is on every slide`,
-    uploadFailed: (reason: string) => `The logo could not be uploaded: ${reason}`,
+    uploadFailed: (reason: string) => `The logo didn’t upload: ${reason}`,
     useOnEverySlide: 'Use on every slide',
     useOnEverySlideDoc:
       'Makes this picture the logo on the title slide and in the footer of every slide',
-    noKitYet: 'The theme cannot be changed here yet',
+    noKitYet: 'You can’t change the theme here yet',
   },
   formatOptions: {
     title: 'Format options',
@@ -1142,7 +1142,7 @@ export const FILMSTRIP = {
 
 /** The PowerPoint import refusal (SPEC 12 "Import"). */
 export const IMPORT_PPTX =
-  'PowerPoint import is not available in Turboslide yet. Import a Turboslide file (.zip), or copy the text from the file and paste it';
+  'Turboslide can’t open PowerPoint files yet. Import a Turboslide file (.zip), or copy the text from the file and paste it';
 
 /** Present mode and Presenter view (SPEC 12 "Present mode"). */
 export const PRESENT = {
@@ -1195,8 +1195,7 @@ export const LOGO_DIALOG = {
   noMarkReplace: 'The theme mark cannot replace a picture. Pick a logo or upload a file',
   noEditor: SNACKBARS.noFilePicker,
   /** the sentence a route answer that is not JSON or not 200 reads as */
-  routeFailed: (status: number) =>
-    `thesvg.org’s index did not answer (${status}); try again in a minute`,
+  routeFailed: (status: number) => `thesvg.org didn’t answer (${status}). Try again in a minute`,
 } as const;
 
 /** The words of Tailor's Find the logo slot (docs/archive/rounds/FEATURES.md 4.5; build/b1.md R3). */
@@ -1239,7 +1238,8 @@ export const SHADER_GALLERY = {
   optionsDoc: 'Opens Format options at the Shader section',
   currentDoc: 'The shader behind this slide',
   /* the one failure sentence of 5.5 (the server's RenderError answers the same words) */
-  placeFailed: 'The frame could not be rendered. Try again, or place the shader without a frame',
+  placeFailed:
+    'Turboslide couldn’t render the frame. Try again, or place the shader without a frame',
   pickWords: (label: string, preset: string) => `${label}, ${preset}`,
 } as const;
 

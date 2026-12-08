@@ -109,7 +109,7 @@ export function ConnectCard({ url, tokenRequired, deckId, className }: ConnectCa
           : 'This studio has no bearer token set, so the commands need no --token from localhost; a deployed studio requires one.'}{' '}
         A taken id gets a free sibling unless --replace is passed; --as names another id. The same
         bundles move through the Upload and Download buttons on this page.
-        {failed ? ' The clipboard is not available here; select the command and copy it.' : ''}
+        {failed ? ' The clipboard isn’t available here. Select the command and copy it.' : ''}
       </p>
     </section>
   );

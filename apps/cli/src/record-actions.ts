@@ -199,7 +199,7 @@ export function basicNormalizeName(
   const name = input.normalize('NFC').replace(/\s+/g, ' ').trim();
   const points = [...name].length;
   if (points < 1 || points > 40 || !/\p{L}|\p{Nd}/u.test(name) || BIDI_OR_CONTROL.test(name)) {
-    return { ok: false, message: 'Use 1 to 40 letters or digits in one script' };
+    return { ok: false, message: 'Use 1 to 40 letters or digits from one writing system' };
   }
   const key = name.toLowerCase();
   if (RESERVED_BASIC.includes(key) || key.startsWith('agent:'))

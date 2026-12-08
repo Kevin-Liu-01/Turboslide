@@ -116,8 +116,8 @@ export const STORY = {
     },
     {
       id: 'features',
-      heading: 'Every Feature You Reach For',
-      lead: `The editor has charts, tables, shapes, animation and ${SITE_FACTS.themes} themes, and every deck downloads as PowerPoint with its text still editable.`,
+      heading: 'Charts, Tables and Themes',
+      lead: `Codex adds a chart, a table and a flow. Claude Code animates the chart, lines up the flow and tries three of the ${SITE_FACTS.themes} themes. Every deck downloads as PowerPoint with its text still editable.`,
     },
     {
       id: 'together',

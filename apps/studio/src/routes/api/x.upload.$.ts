@@ -61,7 +61,7 @@ export const Route = createFileRoute('/api/x/upload/$')({
         if (match === null) return json({ error: 'not_found' }, 404);
         const result = await receiveUpload(match[1] ?? '', request.body);
         // `reason` is the seller's sentence (server/upload.ts UPLOAD_REASONS): the chrome shows
-        // "The picture could not be uploaded: <reason>" and never the API's line or a code
+        // "The picture didn’t upload: <reason>" and never the API's line or a code
         if (!result.ok)
           return json(
             { error: 'upload_refused', message: result.reason, reason: result.sellerReason },

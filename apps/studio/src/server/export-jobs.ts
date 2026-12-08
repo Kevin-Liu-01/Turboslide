@@ -169,9 +169,9 @@ export function progressOfLog(log: readonly string[]): ExportProgress | null {
 // The refusals the page shows, in the product's words (the dialog's error line, kept open with
 // its controls; the core specs' download helper reads "could not be made" as a refusal)
 export const EXPORT_JOB_MISSING =
-  'The export could not be found on this server, so the file could not be made. Try the download again.';
+  'This server has no record of the export, so the file could not be made. Try the download again.';
 export const EXPORT_JOB_LOST =
-  'The export was interrupted before it finished, so the file could not be made. Try the download again.';
+  'The export stopped before it finished, so the file could not be made. Try the download again.';
 export const EXPORT_JOB_FILES_GONE =
   'The export finished on a server that no longer holds its file, so the file could not be made. Try the download again.';
 export const EXPORT_JOB_NO_REPORT = 'the export job finished without an export report';

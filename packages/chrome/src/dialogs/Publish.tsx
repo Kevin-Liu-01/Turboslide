@@ -16,7 +16,7 @@ import './share.css';
  * `/deck/<id>?p=<token>&present=1` and the embed `/embed/<id>?p=<token>`, minted once by
  * `deck.publish`; the dialog shows the Link and Embed tabs with a size dropdown, "Stop publishing"
  * (`deck.unpublish`, after which the URL answers 410), and reads "Anyone with the published link
- * can view the current version; every edit is published". Start slideshow stays Later inside the
+ * sees the current version. Each edit publishes as you make it". Start slideshow stays Later inside the
  * dialog; the player has no auto-advance, since a slide moves only on a click or a key (Kevin,
  * 2026-11-16: "presentations shouldnt have autoplay"). On a deck with no access record the round
  * one present link stands in.

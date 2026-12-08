@@ -21,14 +21,14 @@ describe('deckCardMeta', () => {
 
   it('says what the link opens in one sentence', () => {
     expect(read('og:description')).toBe(
-      'A presentation of 12 slides, opened in Turboslide in the browser.',
+      'This presentation has 12 slides. The link opens it in Turboslide.',
     );
     expect(read('twitter:description')).toBe(read('og:description'));
     expect(
       deckCardMeta({ id: 'one', title: 'One', slides: 1 }).find(
         (e) => e.property === 'og:description',
       )?.content,
-    ).toBe('A presentation of 1 slide, opened in Turboslide in the browser.');
+    ).toBe('This presentation has 1 slide. The link opens it in Turboslide.');
   });
 
   it('encodes the id in the address', () => {

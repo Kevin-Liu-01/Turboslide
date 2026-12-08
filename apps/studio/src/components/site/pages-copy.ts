@@ -140,13 +140,13 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     features: [
       {
         name: 'Slides and layouts',
-        sentence: `You can add, duplicate, skip and move slides. Each slide uses one of ${F.layouts} layouts.`,
+        sentence: `Add, duplicate, skip and move slides. Each slide uses one of ${F.layouts} layouts.`,
         href: '/docs/editor/slides',
       },
       {
         name: 'Text, pictures and shapes',
         sentence:
-          'You can write and format text, add pictures and logos, and draw shapes, lines and connectors. You can also edit tables and charts.',
+          'Write and format text, add pictures and logos, and draw shapes, lines and connectors. Tables and charts keep their data in cells you edit.',
         href: '/docs/editor/objects',
       },
       {
@@ -162,13 +162,13 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       {
         name: 'Speaker notes',
         sentence:
-          'The notes pane under the slide holds what you will say. Presenter view shows the notes. A PDF or PowerPoint file can include them.',
+          'Write what you will say in the notes pane under the slide. Presenter view shows your notes, and a PDF or PowerPoint file can include them.',
         href: '/docs/editor#speaker-notes',
       },
       {
         name: 'Version history',
         sentence:
-          'Turboslide saves every change as you make it. Version history restores any earlier version.',
+          'Turboslide saves every change as you make it. Version history brings back any earlier version.',
         href: '/docs/editor#version-history',
       },
       {
@@ -179,7 +179,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       },
       {
         name: 'Search the menus',
-        sentence: 'Help > Search the menus finds any command by its name.',
+        sentence: 'Help > Search the menus (Alt+/) finds any command by its name.',
         href: '/docs/editor#the-menus',
       },
     ],
@@ -198,7 +198,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       {
         name: 'Slideshow',
         sentence:
-          'A slideshow starts from the current slide or from the first slide. It leaves out skipped slides.',
+          'Start a slideshow from the current slide or from the first one. Skipped slides stay out of it.',
         href: '/docs/presenting#start-a-slideshow',
       },
       {
@@ -210,7 +210,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       {
         name: 'Keys',
         sentence:
-          'You can use the keyboard to go to a slide by number, turn on the laser pointer or show a black or white slide.',
+          'Type a slide number and press Enter to go to it. L turns on the laser pointer, and B or W shows a black or white slide.',
         href: '/docs/presenting#keys-during-a-slideshow',
       },
       {
@@ -221,7 +221,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       },
       {
         name: 'Print',
-        sentence: 'File > Print prints the presentation with one slide on each page.',
+        sentence: 'File > Print prints one slide on each page.',
         href: '/docs/export#print',
       },
     ],
@@ -240,36 +240,36 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       {
         name: 'Links',
         sentence:
-          'A link gives anyone who has it the role of viewer, commenter or editor. You can rotate or revoke a link.',
+          'A link makes anyone who has it a viewer, commenter or editor. You can rotate or revoke it.',
         href: '/docs/sharing#share-by-link',
       },
       {
         name: 'People by name',
         sentence:
-          'When you are signed in, you can add people by email with a role and an expiration date. A person without access can request it.',
+          'Once you sign in, add people by email with a role and an expiration date. Anyone without access can ask for it.',
         href: '/docs/sharing#share-with-people-by-name',
       },
       {
         name: 'Editing together',
         sentence:
-          'Several people can edit one presentation at the same time. The title row shows a chip for each person. Live pointers show where each person points.',
+          'Several people can edit one presentation at once. The title row shows a chip for each of them, and live pointers show where each one points.',
         href: '/docs/sharing#work-together',
       },
       {
         name: 'Follow',
-        sentence: 'When you follow a person, your stage shows the slide that person has open.',
+        sentence: 'Follow someone, and your stage shows the slide they have open.',
         href: '/docs/sharing#work-together',
       },
       {
         name: 'Comments',
         sentence:
-          'You can comment on an object, a text selection, a table cell or a whole slide. You reply in the Comments panel.',
+          'Comment on an object, a text selection, a table cell or a whole slide, and reply in the Comments panel.',
         href: '/docs/sharing#comments',
       },
       {
         name: 'Signing in',
         sentence:
-          'You can make and present without an account. With an account, you can open your presentations on another computer.',
+          'You can make and present without an account. Sign in to open your presentations on another computer.',
         href: '/docs/sharing#signing-in',
       },
     ],
@@ -288,17 +288,17 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       {
         name: 'PowerPoint',
         sentence:
-          'In the Pictures mode, each slide is one picture that matches Turboslide. In the Editable text mode, you can change the text in PowerPoint.',
+          'Pictures mode turns each slide into one picture that matches the screen. Editable text mode keeps the words editable in PowerPoint.',
         href: '/docs/export#powerpoint-pictures-or-editable-text',
       },
       {
         name: 'PDF',
-        sentence: 'A PDF has one slide on each page and can include the speaker notes.',
+        sentence: 'A PDF puts one slide on each page and can include your speaker notes.',
         href: '/docs/export#options',
       },
       {
         name: 'Pictures',
-        sentence: 'You can download the current slide as a JPEG or PNG file.',
+        sentence: 'Download the current slide as a JPEG or PNG file.',
         href: '/docs/export#formats',
       },
       {
@@ -362,7 +362,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       {
         name: 'Revisions and leases',
         sentence:
-          'Each write names the revision it read. The server refuses the write with 409 if the presentation changed since then. A lease reserves a slide for ten minutes.',
+          'Each write names the revision it read, and the server answers 409 if the presentation changed since. A lease holds a slide for ten minutes.',
         href: '/docs/agents#rules-every-agent-follows',
       },
     ],
@@ -403,13 +403,13 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       {
         name: 'Storage',
         sentence:
-          'The studio stores presentations in a folder, a temporary folder or Vercel Blob. An optional private store can hold the documents.',
+          'The studio keeps presentations in a folder, a temporary folder or Vercel Blob. An optional private store holds the documents.',
         href: '/docs/self-hosting#where-presentations-are-stored',
       },
       {
         name: 'Accounts',
         sentence:
-          'You can turn on sign in with Google, GitHub or email. Cloudflare D1 or SQLite stores the accounts.',
+          'Turn on sign in with Google, GitHub or email. The accounts live in Cloudflare D1 or SQLite.',
         href: '/docs/self-hosting#sign-in-and-accounts',
       },
       {
@@ -510,8 +510,8 @@ export const QUESTIONS: readonly Question[] = [
     id: 'account',
     question: 'Do I need an account?',
     answer: [
-      'You do not need an account. You can make, present and download a presentation without one.',
-      'A presentation that you make without an account belongs to this browser. Sign in to open it on another computer or to share it with people by name.',
+      'You don’t need one. You can make, present and download a presentation without signing in.',
+      'A presentation you make without an account belongs to this browser. Sign in to open it on another computer or to share it with people by name.',
     ],
     links: [{ label: 'Signing in', href: '/docs/sharing#signing-in' }],
   },
@@ -519,8 +519,8 @@ export const QUESTIONS: readonly Question[] = [
     id: 'cost',
     question: 'What is free to use?',
     answer: [
-      'Everything on the features page is free. Turboslide has no paid plans and asks for no payment.',
-      'To share with people by name, you must sign in with Google. Every person has the daily limits listed below.',
+      'Every feature is free. Turboslide has no paid plans and never asks for payment.',
+      'To share with people by name, sign in with Google. Everyone gets the daily limits listed below.',
     ],
     links: [{ label: 'Limits and switches', href: '/docs/self-hosting#limits-and-switches' }],
   },
@@ -528,8 +528,8 @@ export const QUESTIONS: readonly Question[] = [
     id: 'storage',
     question: 'Where are my presentations stored?',
     answer: [
-      "On turboslide.com, the studio stores your presentations on its server. Without an account, a presentation belongs to this browser. If you clear the browser's site data, you lose access to it.",
-      'When you run the studio from the repository, it stores each presentation as a folder under `decks/`.',
+      "On turboslide.com, your presentations live on the studio's server. Without an account, a presentation belongs to this browser. If you clear this browser's site data, you lose access to it.",
+      'Run the studio from the repository, and it keeps each presentation as a folder under `decks/`.',
     ],
     links: [
       {
@@ -543,7 +543,7 @@ export const QUESTIONS: readonly Question[] = [
     question: 'Who can see my presentation?',
     answer: [
       'Only you can see a new presentation until you share it.',
-      'Share gives access to anyone with the link or to people by name. Each person gets the role of viewer, commenter or editor. Only editors and the owner can see the speaker notes.',
+      'Share opens it to anyone with the link or to people by name, each as a viewer, commenter or editor. Only editors and the owner see the speaker notes.',
     ],
     links: [{ label: 'Sharing and people', href: '/docs/sharing' }],
   },
@@ -560,7 +560,7 @@ export const QUESTIONS: readonly Question[] = [
     id: 'offline',
     question: 'Does it work offline?',
     answer: [
-      'The editor needs a connection to the studio to open a presentation. If the connection drops while a presentation is open, this browser keeps up to 1 MB of changes. The editor sends them when the connection returns.',
+      'The editor needs a connection to open a presentation. If the connection drops while you edit, this browser keeps up to 1 MB of changes and sends them when it comes back.',
     ],
     links: [{ label: 'Saving offline and limits', href: '/docs/editor#saving-offline-and-limits' }],
   },
@@ -568,7 +568,7 @@ export const QUESTIONS: readonly Question[] = [
     id: 'agents',
     question: 'What can agents do?',
     answer: [
-      `An agent can do everything that a person can do from the menus. Each menu command is one of ${F.actions} actions, which an agent runs over the command line, MCP, HTTP or an open page.`,
+      `An agent can do anything you can do from the menus. Each menu command is one of ${F.actions} actions, which an agent runs over the command line, MCP, HTTP or an open page.`,
       'Each write names the revision it read, so an agent never writes over a change it has not seen.',
     ],
     links: [
@@ -580,7 +580,7 @@ export const QUESTIONS: readonly Question[] = [
     id: 'connect',
     question: 'How do I connect Claude Code or Codex?',
     answer: [
-      'Add `turboslide mcp --deck <folder>` to the agent’s MCP servers to work on a presentation folder.',
+      'To work on a presentation folder, add `turboslide mcp --deck <folder>` to the agent’s MCP servers.',
       'For turboslide.com, run `turboslide login --to https://www.turboslide.com` to get an API key. The agent then calls `/mcp` or the HTTP actions with that key. Give the agent the turboslide-api skill.',
     ],
     links: [
@@ -592,7 +592,7 @@ export const QUESTIONS: readonly Question[] = [
     id: 'collaborate',
     question: 'Can several people edit at once?',
     answer: [
-      'Changes from other people appear as they make them. The title row shows a chip for each person. View > Live pointers shows where each person points.',
+      'Several people can edit at once, and you see their changes as they make them. The title row shows a chip for each person, and View > Live pointers shows where each one points.',
     ],
     links: [{ label: 'Work together', href: '/docs/sharing#work-together' }],
   },
@@ -617,7 +617,7 @@ export const QUESTIONS: readonly Question[] = [
     id: 'license',
     question: 'What is the license?',
     answer: [
-      'Turboslide is open source under the MIT License. The repository holds the studio, the command line and every package they use. The third party notices list the code that it includes from other projects.',
+      'Turboslide is open source under the MIT License. The repository holds the studio, the command line and every package they use. The third party notices list the code it includes from other projects.',
     ],
     links: [
       { label: 'MIT License', href: `${GITHUB_FILE}/LICENSE` },
@@ -628,8 +628,8 @@ export const QUESTIONS: readonly Question[] = [
     id: 'limits',
     question: 'What are the limits?',
     answer: [
-      'A slide holds at most 200 kB. Without an account, a person can download 5 times a day. A signed in person can download 30 times a day. Downloads run one at a time.',
-      'The assistant answers 20 requests a day without an account and 300 requests a day with one.',
+      'A slide holds at most 200 kB. You can download 5 times a day without an account and 30 times a day signed in, one download at a time.',
+      'The assistant answers 20 requests a day without an account and 300 with one.',
     ],
     links: [
       { label: 'Who can download', href: '/docs/export#who-can-download' },
@@ -640,8 +640,8 @@ export const QUESTIONS: readonly Question[] = [
     id: 'backups',
     question: 'Are there backups?',
     answer: [
-      'Turboslide saves every change as you make it. Version history restores any earlier version.',
-      'A studio with a backup store copies the documents of every presentation to it each night. To keep your own copy, use File > Download > More formats > Turboslide file.',
+      'Turboslide saves every change as you make it, and Version history brings back any earlier version.',
+      'A studio with a backup store copies the documents of every presentation to it each night. For a copy of your own, use File > Download > More formats > Turboslide file.',
     ],
     links: [
       { label: 'Version history', href: '/docs/editor#version-history' },
@@ -655,7 +655,7 @@ export const QUESTIONS: readonly Question[] = [
     id: 'before-sign-in',
     question: 'What happens to the presentations I made before I signed in?',
     answer: [
-      'The sign in page asks you first. Add Them moves them to your account. Keep Them Separate keeps them in this browser only.',
+      'The sign in page asks you. Add Them moves them to your account, and Keep Them Separate leaves them in this browser.',
     ],
     links: [{ label: 'Signing in', href: '/docs/sharing#signing-in' }],
   },
@@ -663,7 +663,7 @@ export const QUESTIONS: readonly Question[] = [
     id: 'delete-account',
     question: 'How do I delete my account?',
     answer: [
-      'In the editor, open Profile from your account and choose Delete account. Turboslide removes the account after you confirm.',
+      'In the editor, open Profile from your account and choose Delete account. Turboslide deletes the account once you confirm.',
     ],
     links: [{ label: 'Signing in', href: '/docs/sharing#signing-in' }],
   },
@@ -718,7 +718,7 @@ export const ABOUT_BLOCKS: readonly AboutBlock[] = [
     heading: 'Slides in the Browser',
     keys: ['Browser'],
     body: [
-      'You start a presentation at turboslide.com/new, present it full screen and send the link. Turboslide saves it as you type.',
+      'Start a presentation at turboslide.com/new, present it full screen and send the link. Turboslide saves it as you type.',
       'A slide is a layout with typed blocks in named slots on a sheet of 1600 by 900 pixels. A program can read and write it as data.',
     ],
     links: [
@@ -731,8 +731,8 @@ export const ABOUT_BLOCKS: readonly AboutBlock[] = [
     heading: 'Every Command Is an Action',
     keys: ['Action'],
     body: [
-      `Turboslide keeps every operation in one table of ${F.actions} actions. The menus, the command line, MCP, HTTP and the page API all come from that table. An agent can therefore do everything that a person can do.`,
-      'Each action checks its input the same way on every transport. A write names the revision it read. The server refuses the write if the presentation changed since that revision.',
+      `Turboslide keeps every operation in one table of ${F.actions} actions. The menus, the command line, MCP, HTTP and the page API all come from that table, so an agent can do everything a person can.`,
+      'Each action checks its input the same way on every transport. A write names the revision it read, and the server refuses it if the presentation changed since.',
     ],
     links: [{ label: 'Agents', href: '/docs/agents', external: false }],
   },
@@ -749,12 +749,12 @@ export const ABOUT_BLOCKS: readonly AboutBlock[] = [
       {
         name: 'Plain files',
         sentence:
-          'A presentation is a folder of JSON files. It holds `deck.json` and one file for each slide. A Turboslide file carries the folder and its pictures.',
+          'A presentation is a folder with `deck.json` and one JSON file for each slide. A Turboslide file carries the folder and its pictures.',
       },
       {
         name: 'Your data',
         sentence:
-          'Only you can see a new presentation until you share it. You can download it as a PowerPoint file, a PDF or a Turboslide file.',
+          'Only you can see a new presentation until you share it. You can download it as PowerPoint, PDF or a Turboslide file.',
       },
     ],
   },

@@ -7,7 +7,7 @@ import { tipProps } from '../Tooltip';
 /**
  * Extensions > Agent access (gslides-parity SPEC 2.9, 12 "Dialogs"): the MCP address, the API
  * address, the push and pull commands with this deployment's origin, a Copy button each, and the
- * sentence "A token is required and is never shown here". The Connect card of /decks lives here
+ * sentence "Agents need a token, which this dialog never shows". The Connect card of /decks lives here
  * now. The one dialog allowed the words agent and MCP (SPEC 12).
  */
 export function agentAddresses(origin: string, deckId: string, tokenRequired: boolean) {

@@ -1,11 +1,11 @@
 ---
 title: Turboslide documentation
-description: Turboslide is a slides editor in the browser. Make a presentation, present it and send the link, or have an agent run the same actions. No account is needed.
+description: Turboslide is a slides editor in the browser. Make a presentation, present it and send the link, or have an agent do the same work. You don't need an account.
 ---
 
 <Figure
   name="editor-top"
-  alt="The top of the Turboslide editor: the title row with the presentation's name, the menus File, Edit, View, Insert, Format, Slide, Arrange, Tools and Help, and the toolbar."
+  alt="The top of the Turboslide editor shows the title row with the presentation's name, then the nine menus from File to Help and the toolbar."
   caption="The title row, the menus and the toolbar. Help > Search the menus (Alt+/) finds any command by its name."
 />
 
@@ -22,62 +22,54 @@ Open [turboslide.com/new](/new) to start a blank presentation. Turboslide saves 
     move a slide.
   </Step>
   <Step title="Write on the slide">
-    Click a text box and type. Under the slide, click the line that reads Click to add speaker
-    notes, then type what you will say.
+    Click a text box and type. For speaker notes, click the line under the slide that reads Click to
+    add speaker notes.
   </Step>
   <Step title="Present it">Click Slideshow, or press Cmd+Enter (Ctrl+F5 on Windows).</Step>
 </Steps>
 
 ## Use Turboslide
 
-These pages are for people who make presentations. They describe the editor, presenting, sharing and downloads.
-
 <Cards>
   <Card title="The editor" href="/docs/editor">
-    The parts of the editor window, what each menu holds, and where to find speaker notes, Find and
-    replace and Version history.
+    Find every command in the editor, write speaker notes, replace text across slides and bring
+    back an earlier version.
   </Card>
   <Card title="Slides and layouts" href="/docs/editor/slides" sub>
-    Add, duplicate, skip, move and delete slides, pick a layout for each slide, and bring slides in
-    from another presentation.
+    Add, skip, move and delete slides, pick a layout and bring in slides from another presentation.
   </Card>
   <Card title="Text, pictures and shapes" href="/docs/editor/objects" sub>
-    Write and format text, add and replace pictures and logos, draw shapes and lines, edit tables
-    and charts, and place animated patterns.
+    Format text, add pictures and logos, draw shapes and lines, and edit tables, charts and
+    animated patterns.
   </Card>
   <Card title="Advanced tools" href="/docs/editor/advanced-tools" sub>
-    The Tools > Advanced tools switch shows more commands in the menus, on the toolbar and in the
-    right click menus.
+    Tools > Advanced tools shows more commands in the menus, on the toolbar and in the right click
+    menus.
   </Card>
   <Card title="Presenting" href="/docs/presenting">
-    Present a presentation full screen, use Presenter view with your notes and a timer, and the keys
-    that control a slideshow.
+    Present full screen, keep your notes and a timer in Presenter view, and run the slideshow from
+    the keyboard.
   </Card>
   <Card title="Sharing and people" href="/docs/sharing">
-    Share a presentation by link or with people by name, set what each person can do, and work on
-    one presentation together.
+    Share by link or with people by name, give each person a role, and edit together.
   </Card>
   <Card title="Themes and brand kits" href="/docs/themes">
-    Pick one of nine themes for every slide, and set your own logo, colors, fonts and footer in a
-    brand kit.
+    Pick one of nine themes, and add your logo, colors, fonts and footer with a brand kit.
   </Card>
   <Card title="Download and export" href="/docs/export">
-    Download a presentation as PowerPoint, PDF, pictures, a web page or a Turboslide file, with or
-    without speaker notes and skipped slides.
+    Download a presentation as PowerPoint, PDF, pictures, a web page or a Turboslide file.
   </Card>
   <Card title="Keyboard shortcuts" href="/docs/shortcuts">
-    Every keyboard shortcut the editor answers in its default view, with the key on a Mac and on
-    Windows.
+    Look up any keyboard shortcut of the editor, with the key on a Mac and on Windows.
   </Card>
   <Card title="Run Turboslide yourself" href="/docs/self-hosting">
-    Run the Turboslide studio from its repository on your own computer or server, and choose where
-    presentations are stored.
+    Run Turboslide on your own computer or server, and choose where it keeps presentations.
   </Card>
 </Cards>
 
 ## Agents
 
-Every command in the menus is also an action that a program or an AI agent can run. The command line, MCP, HTTP and the page API come from one table of actions. Each of them checks its input in the same way.
+Every command in the menus is also an action an agent can run. The command line, MCP, HTTP and the page API all come from one table of actions, so each one checks input the same way.
 
 ```sh
 turboslide info --json
@@ -86,38 +78,37 @@ turboslide slide new --layout split --after title
 
 <Cards>
   <Card title="Agents" href="/docs/agents">
-    Every command in Turboslide is an action that a program or an AI agent can run, over the command
+    Every command in Turboslide is an action that an agent or a script can run over the command
     line, MCP, HTTP or an open page.
   </Card>
   <Card title="The command line" href="/docs/agents/cli">
-    Run every action from a terminal with the turboslide command, read its JSON output and exit
-    codes, and move presentations to and from a studio.
+    Run any action from a terminal with the turboslide command, and move presentations to and from a
+    studio.
   </Card>
   <Card title="MCP" href="/docs/agents/mcp">
-    Use Turboslide's actions as MCP tools, over standard input and output from the command line or
-    over HTTP from a hosted studio.
+    Use every action as an MCP tool, over standard input and output or over HTTP from a hosted
+    studio.
   </Card>
   <Card title="HTTP actions" href="/docs/agents/http">
-    Call any action with one POST request, read its contract, and render slides and export files
-    over HTTP.
+    Run any action with one POST request, and render slides and download files over HTTP.
   </Card>
   <Card title="Skills" href="/docs/agents/skills">
-    Four skills that teach an AI agent how to write slides, call the actions, drive an open page and
-    check its work.
+    Four skills teach an agent to write slides, call the actions, drive an open page and check its
+    work.
   </Card>
   <Card title="Deck grammar" href="/docs/agents/grammar">
     How a slide is written as data, with the slide kinds, the layouts and the block types an agent
     writes.
   </Card>
   <Card title="The page API" href="/docs/agents/browser">
-    Drive an open editor or viewer page with window.turboslide.studio, the same actions with access
-    to the page's controls and view.
+    Drive an open editor or viewer page with window.turboslide.studio, which runs the same actions
+    and reaches the page's controls.
   </Card>
 </Cards>
 
 ## Action reference
 
-The reference lists every action by group, with its input fields and its name on each transport. Each number is the count of actions that a transport runs.
+The table counts the actions of each group and how many of them each transport runs.
 
 | Group                                       | Actions | Command line | MCP | HTTP | Page |
 | ------------------------------------------- | ------: | -----------: | --: | ---: | ---: |

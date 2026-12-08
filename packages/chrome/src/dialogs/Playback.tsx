@@ -27,7 +27,7 @@ export function PlaybackDialog() {
 
   const write = (mutations: Mutation[], label: string) => {
     if (input.commit === undefined) {
-      setError('Playback cannot be changed here');
+      setError('You can’t change playback here');
       return;
     }
     input

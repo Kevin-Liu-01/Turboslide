@@ -49,16 +49,18 @@ describe('the refusals of SPEC-3 6.8', () => {
       'Unsaved changes from Oct 7',
     );
     expect(REFUSALS.copyText).toBe('Copy Text');
-    expect(REFUSALS.alreadyChanged('Maya')).toBe('That change was already changed by Maya');
+    expect(REFUSALS.alreadyChanged('Maya')).toBe(
+      'Maya changed it after you, so there is nothing to undo',
+    );
     expect(REFUSALS.inviteFromShare).toBe('Invite them from Share');
     expect(REFUSALS.tooManyEditors).toBe('This presentation has too many editors right now');
     expect(REFUSALS.noLongerPublished).toBe('This presentation is no longer published');
     expect(REFUSALS.notSignedInOwner).toBe(
-      'Not signed in. Sign in, or copy an edit link, to get back to this presentation from another browser',
+      'You are not signed in. To open this presentation from another browser, sign in or copy an edit link',
     );
     expect(REFUSALS.signInToUpload).toBe('Sign in to upload a picture');
     /* the third name sentence of identity's NAME_REFUSALS (build-3/b3.md request 5) */
-    expect(REFUSALS.nameInvalid).toBe('Use 1 to 40 letters or digits in one script');
+    expect(REFUSALS.nameInvalid).toBe('Use 1 to 40 letters or digits from one writing system');
     /* the fifteen sentences of 6.8 left after HR-C#8 removed presenceNeedsRedis (two of them with a variable), plus the persisted queue's Apply and Discard, the View only button's second sentence and the name shape rule, and the old queue's sentence and Copy Text (HR-RC#5c) */
     expect(Object.keys(REFUSALS)).toHaveLength(21);
   });
@@ -98,7 +100,7 @@ describe('the default view strings of SPEC-3 15', () => {
       'This presentation has no owner yet. Claim it to decide who can open and edit it.',
     );
     expect(DIALOGS.publish.published).toBe(
-      'Anyone with the published link can view the current version; every edit is published',
+      'Anyone with the published link sees the current version. Each edit publishes as you make it',
     );
     /* the roadmap sentence left the product with the greyed passkey row (docs/NEXT.md 3.2 H4) */
     expect(Object.values(ACCOUNT.signInDialog)).not.toContain(

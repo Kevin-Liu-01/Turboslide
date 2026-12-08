@@ -53,7 +53,7 @@ export type NameResult =
 export const NAME_REFUSALS = {
   reserved: 'That name is reserved',
   inUse: 'That name is already in use in this presentation',
-  invalid: 'Use 1 to 40 letters or digits in one script',
+  invalid: 'Use 1 to 40 letters or digits from one writing system',
 } as const;
 
 export type NormalizeNameOptions = {

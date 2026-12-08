@@ -85,10 +85,10 @@ export const TEMPLATES = {
   opening: 'Opening',
   back: HOME.back,
   deleteTitle: (name: string) => `Delete the template ${name}?`,
-  deleteSentence: 'Presentations made from it are not changed. This cannot be undone.',
+  deleteSentence: 'Presentations made from it stay as they are. This cannot be undone.',
   deleteOk: 'Delete',
   cancel: 'Cancel',
-  nowUsed: (name: string) => `${name} is used for new presentations`,
+  nowUsed: (name: string) => `New presentations now start from ${name}`,
   deleted: (name: string) => `Deleted the template ${name}`,
   renamed: (name: string) => `Renamed the template to ${name}`,
 } as const;

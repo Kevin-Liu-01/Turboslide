@@ -1,14 +1,14 @@
 ---
 title: Slides and layouts
-description: Add, duplicate, skip, move and delete slides, pick a layout for each slide, and bring slides in from another presentation.
+description: Add, skip, move and delete slides, pick a layout and bring in slides from another presentation.
 ---
 
-A presentation is a list of slides. The filmstrip on the left shows them in order. Every command on this page also has a row in the Slide menu.
+A presentation is a list of slides, shown in order in the filmstrip. Every command on this page is also a row in the Slide menu.
 
 ## Add a slide
 
 - **Slide > New slide** (Ctrl+M) adds a slide with the same layout after the current slide.
-- The arrow beside New slide on the toolbar lists every layout. Use it to add a slide with a different layout.
+- The arrow beside New slide on the toolbar adds a slide with any other layout.
 - Right click a card in the filmstrip and choose New slide to add a slide after that card.
 
 ## Duplicate, delete and skip
@@ -36,20 +36,20 @@ Drag a card in the filmstrip to a new place, or use these keys:
 
 A layout places the title, the body and the pictures on a slide. Turboslide has 22 layouts: Title slide, Section header, Title and body, Title and two columns, Title only, One column text, Main point, Section title and description, Caption, Big number, Blank, Title, subtitle and body, Ruled rows, Ruled statement list, Title and table, Figure, Pair of figures, Tile grid, Detail grid, Status board, Matrix and Closing.
 
-**Slide > Apply layout** moves the selected slides to another layout. Your content stays on the slide. The title, the body, the lists, the tables and the pictures move into the matching places of the new layout. Content without a matching place stays on the slide. A Section header starts a new section that holds the slides after it.
+**Slide > Apply layout** moves the selected slides to another layout. The title, the body, the lists, the tables and the pictures move into the matching places of the new layout, and anything without a match stays on the slide. A Section header starts a new section that holds the slides after it.
 
 <Callout title="Change every slide at once">
-  A layout changes the position of the content on one slide. A theme changes the colors, the fonts
-  and the frame of every slide. See [Themes and brand kits](/docs/themes).
+  A layout arranges one slide. A theme sets the colors, the fonts and the frame of every slide. See
+  [Themes and brand kits](/docs/themes).
 </Callout>
 
 ## Change the background
 
-**Slide > Change background** sets a color or a picture behind the selected slides. Reset to Theme restores the background of the theme. Add to Theme uses the color on every slide.
+**Slide > Change background** sets a color or a picture behind the selected slides. Reset to Theme brings back the theme's background. Add to Theme uses the color on every slide.
 
 ## Transitions
 
-**Slide > Transition** sets how a slide enters in the slideshow and the shared view. Choose a transition and a duration from 0 to 3 seconds. For a transition that moves in from a side, also choose that side. Apply to selected sets the transition on the selected slides. Apply to all sets it for the whole presentation. A slide without its own transition uses the transition of the presentation. A presentation without a transition uses Standard, the quick fade and rise of the slideshow.
+**Slide > Transition** sets how a slide enters in the slideshow and the shared view. Pick a transition and a duration from 0 to 3 seconds, and a side for the ones that move in from a side. Apply to selected sets it on the selected slides, and Apply to all sets it for the whole presentation. A slide without its own transition uses the presentation's, and a presentation without one uses Standard, the slideshow's quick fade and rise.
 
 | Transition      | How the slide enters                  |
 | --------------- | ------------------------------------- |
@@ -65,7 +65,7 @@ A layout places the title, the body and the pictures on a slide. Turboslide has 
 | Rotate and fade | Turns upright as it fades in.         |
 | Drift and fade  | Drifts into place as it fades in.     |
 
-An agent sets the same field with `slide.transition`. It sets a timed advance with `slide.advance`. With a timed advance, the slideshow moves to the next slide by itself a set time after the last animation of the slide ends.
+An agent sets the same field with `slide.transition`, and a timed advance with `slide.advance`. With a timed advance, the slideshow moves on by itself a set time after the slide's last animation ends.
 
 ## Import slides from another presentation
 
@@ -74,9 +74,9 @@ An agent sets the same field with `slide.transition`. It sets a timed advance wi
     Choose File > Import slides. The dialog lists your presentations. To use a Turboslide file (.zip), click Upload and pick the file.
   </Step>
   <Step title="Pick the slides">
-    Choose a presentation. Then click the slides that you want, or click All.
+    Choose a presentation, then click the slides you want, or click All.
   </Step>
   <Step title="Import them">
-    Click Import slides. The copies go after the current slide and take the theme of this presentation. Turboslide also copies the pictures that they use.
+    Click Import slides. The copies go after the current slide, take this presentation's theme and bring their pictures with them.
   </Step>
 </Steps>

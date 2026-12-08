@@ -187,11 +187,11 @@ export function recordUpdater(
 
 /** The sentence a deletion refused while the deployment is read only answers. */
 export const DELETE_READ_ONLY =
-  'Turboslide is read only right now, so your account was not deleted. Try again later.';
+  'Turboslide is read only right now, so it can’t delete your account. Try again later.';
 
 /** The sentence a deletion answers when a step failed; the account stays. */
 export const DELETE_NOT_DONE =
-  'Your account was not deleted, because its presentations and pictures could not all be removed. Try again in a minute.';
+  'Turboslide couldn’t remove all of your presentations and pictures, so your account is still here. Try again in a minute.';
 
 /** Where the hook finds the account's ids and the stores the four steps run over. */
 export type AccountDeleteDeps = {

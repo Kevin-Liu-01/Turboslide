@@ -182,9 +182,7 @@ export function ProfileDialog() {
                       onClick={() =>
                         run(
                           account?.signOut?.(session.id),
-                          session.current
-                            ? undefined
-                            : 'That browser is signed out within a minute',
+                          session.current ? undefined : 'That browser signs out within a minute',
                         )
                       }
                       {...tipProps({

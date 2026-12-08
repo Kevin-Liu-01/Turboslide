@@ -1,21 +1,21 @@
 ---
 title: The editor
-description: The parts of the editor window, what each menu holds, and where to find speaker notes, Find and replace and Version history.
+description: Find every command in the editor, write speaker notes, replace text across slides and bring back an earlier version.
 ---
 
-The editor opens at `/edit/<id>` for a presentation that you own or can edit. It opens at `/new` for a new presentation. The editor has four areas. The title row and the menus are at the top, and the toolbar is under them. The filmstrip is on the left, and the slide is in the middle. The speaker notes are under the slide.
+A new presentation opens at `/new`, and one you own or can edit opens at `/edit/<id>`. The title row, the menus and the toolbar run across the top. The filmstrip is on the left, the slide is in the middle, and the speaker notes are under the slide.
 
 <Figure
   name="editor-top"
-  alt="The top of the Turboslide editor: the title row with the presentation's name, the menus File, Edit, View, Insert, Format, Slide, Arrange, Tools and Help, and the toolbar."
+  alt="The top of the Turboslide editor shows the title row with the presentation's name, then the nine menus from File to Help and the toolbar."
   caption="The title row, the menus and the toolbar."
 />
 
 ## The title row
 
-The title row shows the name of the presentation. Click the name to rename the presentation. The right end of the row shows the people who have the presentation open, Share and Slideshow.
+Click the presentation's name to rename it. The right end of the row shows who has the presentation open, then Share and Slideshow.
 
-- **Share** opens the sharing dialog. The dialog holds the view and edit links and the people that you invited by name.
+- **Share** opens the sharing dialog, with the view and edit links and the people you invited by name.
 - **Slideshow** presents from the current slide. The arrow beside it holds Presenter view and Start from beginning.
 
 ## The menus
@@ -34,61 +34,61 @@ Every command is a row in one of nine menus. Help > Search the menus (Alt+/) fin
 | Tools   | Preferences, Tailor for a customer, Check slides and Advanced tools.                                                                                                                    |
 | Help    | Search the menus, Help, Help Turboslide improve and Keyboard shortcuts.                                                                                                                 |
 
-A row that cannot run on the current selection is grey. Its tooltip gives the reason.
+A row that can't run on the current selection is grey, and its tooltip says why.
 
 ## The toolbar
 
-The toolbar starts with the same controls for every selection. These are Search the menus, New slide with its layout arrow, Undo, Redo, Print, Paint format and the zoom box. After a divider, the toolbar shows the controls for the selection. A text box gets text controls, a picture gets crop and replace, and a shape gets fill and border. Point at a control to see its name and its key.
+The toolbar always starts with Search the menus, New slide with its layout arrow, Undo, Redo, Print, Paint format and the zoom box. After a divider come the controls for the selection. A text box gets text controls, a picture gets crop and replace, and a shape gets fill and border. Point at a control to see its name and its key.
 
 ## The filmstrip
 
-The filmstrip on the left shows every slide as a card, in order.
+The filmstrip shows every slide as a card, in order.
 
 - Click a card to show that slide. Shift click selects a range. Cmd click (Ctrl click on Windows) adds one card.
 - Drag a card to move the slide. Cmd+Up and Cmd+Down (Ctrl+Up and Ctrl+Down on Windows) move the selected slides one place.
-- Right click a card to see New slide, Duplicate slide, Delete slide, Skip slide and the layouts.
+- Right click a card for New slide, Duplicate slide, Delete slide, Skip slide and the layouts.
 - A skipped slide stays in the filmstrip as a shaded card. The slideshow and the downloads leave it out.
 
 View > Show filmstrip hides and shows the filmstrip.
 
 ## The slide
 
-Click an object on the slide to select it. Drag the object to move it, and drag a handle to resize it. Type to replace the text of a selected text box. Shift click adds an object to the selection. A drag on an empty part of the slide selects every object that the drag touches.
+Click an object to select it. Drag it to move it, or drag a handle to resize it. Typing replaces the text of a selected text box, and a double click puts the caret where you clicked. Shift click adds an object to the selection, and a drag across an empty part of the slide selects every object it touches.
 
 - The arrow keys move the selection one pixel at a time. Shift and an arrow key move it by a larger step.
 - Cmd+D duplicates the selection, Delete removes it, and Cmd+Z undoes the last change.
-- Right click an object to see Cut, Copy, Paste, Order, Align and the commands for that kind of object.
+- Right click an object for Cut, Copy, Paste, Order, Align and the commands for that kind of object.
 - Format > Format options opens a panel with the size, position and every setting of the selection.
 
 The zoom box on the toolbar and View > Zoom set the zoom from 25% to 1600%. View > Zoom > Fit shows the whole slide.
 
 ## Speaker notes
 
-The notes pane under the slide holds what you will say for that slide. Click the line that reads Click to add speaker notes, then type. Drag the line above the pane to make the pane taller. The notes show in Presenter view. You can include them in a PDF or PowerPoint download. View > Show speaker notes hides and shows the pane.
+The notes pane under the slide holds what you'll say. Click the line that reads Click to add speaker notes and type. Drag the line above the pane to make it taller. Your notes show in Presenter view, and a PDF or PowerPoint download can include them. View > Show speaker notes hides and shows the pane.
 
 ## Find and replace
 
-Edit > Find and replace (Cmd+Shift+H, or Ctrl+H on Windows) finds text on every slide and in the speaker notes. Type the text to find and the replacement text. Next and Prev step through the matches. Replace changes the current match. Replace all changes every match in one step, and Undo reverses that step.
+Edit > Find and replace (Cmd+Shift+H, or Ctrl+H on Windows) searches every slide and the speaker notes. Next and Prev step through the matches. Replace changes the current match. Replace all changes every match in one step, and Undo reverses that step.
 
 ## Assist
 
-Click **Assist** in the title row (Cmd+J) to open the assistant beside the slide. When a slide is selected, the assistant offers three commands. Make it shorter and Write speaker notes send a request to the assistant. Tailor for a customer opens a dialog and sends no request. You can also type a request about the slide.
+Click **Assist** in the title row (Cmd+J) to open the assistant beside the slide. With a slide selected, it offers Make it shorter, Write speaker notes and Tailor for a customer. The first two ask the assistant. Tailor for a customer opens its own dialog and asks the assistant nothing. You can also type your own request about the slide.
 
-The assistant replies with a card. The card shows the text before and after the change, with the changed words marked. Nothing changes until you click Accept. The change is one step, and Undo reverses it. Dismiss removes the card. The assistant changes only the text and the speaker notes of the slide in the request.
+The assistant answers with a card that shows the text before and after, with the changed words marked. Nothing changes until you click Accept, and Undo reverses the whole change. Dismiss removes the card. The assistant only changes the text and the speaker notes of the slide you asked about.
 
-Commenters and editors can use the assistant. Without an account, a person can send 20 requests a day, unless the studio sets another number. A signed in person can send 300 requests a day. If the admin of a studio turns the assistant off, the studio shows "The assistant is off on this Turboslide".
+Commenters and editors can use the assistant. You can send 20 requests a day without an account, unless the studio sets another number, and 300 a day signed in. If the studio's admin turns the assistant off, the Assist panel shows "The assistant is off on this Turboslide".
 
 ## Version history
 
-Turboslide saves every change as you make it, so there is no Save button. File > Version history > See version history (Cmd+Option+Shift+H) lists the saved versions. Each version shows the time and the person who made the change. Click a version to see the presentation as it was. Click Restore this version to bring that version back. File > Version history > Name current version gives the current version a name, so you can find it later.
+Turboslide saves every change as you make it, so there is no Save button. File > Version history > See version history (Cmd+Option+Shift+H) lists the saved versions, each with its time and who made it. Click a version to see the presentation as it was, and click Restore this version to bring it back. File > Version history > Name current version names the current version so you can find it later.
 
-Editors and the owner can open version history. An editor who may not share sees stand-ins in place of the names of other authors. See [What other people see](/docs/sharing#what-other-people-see).
+Editors and the owner can open version history. An editor who may not share sees stand-ins for the other authors' names. See [What other people see](/docs/sharing#what-other-people-see).
 
 ## Saving offline and limits
 
-When the editor cannot reach the studio, your changes wait in this browser. The editor sends them when it reconnects. The editor shows the count of waiting changes, for example "3 unsaved changes from this browser". Up to 1 MB of changes can wait. Past that limit, the editor shows "Unsaved changes are full. Reconnect to save them." Changes that waited more than 24 hours come back as "Unsaved changes from Oct 7", with Copy Text and Discard. Copy Text lets you keep their text without writing over newer work.
+When the editor can't reach the studio, your changes wait in this browser and go out when it reconnects. The editor counts them, for example "3 unsaved changes from this browser". Up to 1 MB of changes can wait. Past that, the editor shows "Unsaved changes are full. Reconnect to save them." Changes that waited more than 24 hours come back as "Unsaved changes from Oct 7", with Copy Text and Discard. Copy Text keeps their text without writing over newer work.
 
-A slide holds at most 200 kB. A change that would pass this limit is refused with the message "This slide would pass 200 kB. Split the text into another slide."
+A slide holds at most 200 kB. The editor refuses a change past that limit with "This slide would pass 200 kB. Split the text into another slide."
 
 ## Modes
 
@@ -98,4 +98,4 @@ View > Mode switches between three modes:
 - **Commenting** lets you add and answer comments without moving anything.
 - **Viewing** is read only.
 
-A person with view access or comment access gets the matching mode.
+People with view or comment access get the matching mode.

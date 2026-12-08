@@ -2536,7 +2536,7 @@ export function changeWords(mutations: ReadonlyArray<{ op: string }>): string {
 }
 
 /** The one sentence a refused write from a chrome control says (docs/archive/rounds/FEATURES.md 2.2 rank 8). */
-const CONTROL_REFUSED = 'The change could not be applied to this object';
+const CONTROL_REFUSED = 'This object can’t take that change';
 
 /**
  * True for a reject notice the refusal card never shows (docs/archive/rounds/FEATURES.md 2.2 rank 8): the room

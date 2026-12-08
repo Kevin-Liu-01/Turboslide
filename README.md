@@ -5,19 +5,19 @@
   <img alt="The Turboslide mark, a slanted T with three bars under its left arm, beside the word Turboslide" src="docs/readme/brand/lockup-dark.png" width="477">
 </picture>
 
-Turboslide is a slides editor in the browser. People and agents edit the same presentation: agents run the same 203 actions over the command line, MCP and HTTP.
+Turboslide is a slides editor in the browser. People and agents edit the same presentation. Every menu command is an action, and agents run the same 203 actions over the command line, MCP and HTTP.
 
-Use it at https://www.turboslide.com. No account is needed.
+Use it at https://www.turboslide.com. You don't need an account.
 
 ## Features
 
-- The editor has menus, a toolbar, keyboard shortcuts and Search the menus (Alt+/), with a filmstrip, layouts, speaker notes and find and replace. It saves as you type, and Version history brings back any earlier version.
+- The editor has menus, a toolbar, keyboard shortcuts, a filmstrip, layouts, speaker notes and find and replace. Search the menus (Alt+/) finds any command by name. It saves as you type, and Version history brings back any earlier version.
 - Slides hold text, pictures and logos, shapes and lines, tables, charts and animated patterns, which you can align, group and arrange.
 - Nine themes each have a light and a dark appearance, and a brand kit sets your logo, colors, fonts and footer.
 - A slideshow runs full screen, and Presenter view shows your notes, the next slide and a timer.
-- You share by link or with people by name, with a role for each. Several people can edit at once, follow each other and leave comments.
+- Share by link or with people by name, with a role for each. Several people can edit at once, follow each other and leave comments.
 - The assistant shortens a slide's text, writes its speaker notes or tailors the slide for a customer. Nothing changes until you accept its card.
-- Downloads are PowerPoint (each slide as a picture, or editable text), PDF, JPEG, PNG, a web page that presents itself, and a Turboslide file that opens again.
+- Downloads are PowerPoint, PDF, JPEG, PNG, a web page that presents itself and a Turboslide file that opens again. PowerPoint carries each slide as a picture or as editable text.
 
 Tools > Advanced tools shows more commands in the menus. The [documentation](https://www.turboslide.com/docs) covers each feature.
 

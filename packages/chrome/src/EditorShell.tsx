@@ -1297,7 +1297,7 @@ export function EditorShell({
           return;
         }
         default:
-          say(`${item.label} is not available for the current selection`);
+          say(`${item.label} doesn’t apply to this selection`);
       }
     },
     [closePanel, openDialog, openPanel, panel, reopenPanel, runPlan, say, zoomStep],

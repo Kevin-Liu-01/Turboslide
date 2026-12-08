@@ -24,7 +24,7 @@ const TALL =
 /** The upload's cap and its sentence, as the studio's upload.ts hands them to the sanitizer. */
 const CAP = 2 * 1024 * 1024;
 const CAP_SENTENCE = 'The SVG file is over 2 MB';
-const BROKEN_SENTENCE = 'This SVG file could not be read';
+const BROKEN_SENTENCE = 'Turboslide can’t read this SVG file';
 
 /**
  * A stand in for the studio's sanitizer (apps/studio/src/server/logo-sanitize.ts): the cap before

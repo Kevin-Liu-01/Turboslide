@@ -706,7 +706,7 @@ test(title('images.upload.failure-snackbar'), async () => {
           .filter(Boolean)
           .join(' | ') || null,
     );
-    if (said && /could not be uploaded/.test(said)) break;
+    if (said && /didn’t upload/.test(said)) break;
     await page.waitForTimeout(200);
   }
   await page.waitForTimeout(1000);
@@ -721,7 +721,7 @@ test(title('images.upload.failure-snackbar'), async () => {
     description: `snackbar "${said ?? 'none'}" after ${Date.now() - t0} ms; placeholders left ${placeholders}; pictures ${before} -> ${await pictureCount(slideId)}`,
   });
   expect(said ?? '', 'the failure sentence names the reason').toMatch(
-    /The picture could not be uploaded: the file is not a picture/,
+    /The picture didn’t upload: the file is not a picture/,
   );
   expect(placeholders, 'no placeholder is left').toBe(0);
   expect(await pictureCount(slideId), 'no picture landed').toBe(before);

@@ -1,37 +1,36 @@
 ---
 title: Presenting
-description: Present a presentation full screen, use Presenter view with your notes and a timer, and the keys that control a slideshow.
+description: Present full screen, keep your notes and a timer in Presenter view, and run the slideshow from the keyboard.
 ---
 
-A slideshow shows the slides full screen, one at a time, in order. It leaves out skipped slides.
+A slideshow shows the slides full screen, one at a time, and leaves out skipped slides.
 
 ## Start a slideshow
 
 <Steps>
   <Step title="Choose where to start">
-    To start from the current slide, click Slideshow in the title row. To start from the first
-    slide, open the arrow beside Slideshow and choose Start from beginning. Cmd+Enter (Ctrl+F5 on
-    Windows) also starts from the current slide. Cmd+Shift+Enter (Ctrl+Shift+F5 on Windows) starts
-    from the first slide.
+    Click Slideshow in the title row to start from the current slide, or press Cmd+Enter (Ctrl+F5 on
+    Windows). To start from the first slide, open the arrow beside Slideshow and choose Start from
+    beginning, or press Cmd+Shift+Enter (Ctrl+Shift+F5 on Windows).
   </Step>
   <Step title="Move through the slides">
-    Press the Right arrow, Space or Enter, or click the slide. This plays the next animation step of
-    the slide. When all its steps are done, it goes to the next slide. Press the Left arrow or
-    Backspace to go back one step.
+    Press the Right arrow, Space or Enter, or click the slide, to play the next animation step.
+    After the slide's last step, the same keys go to the next slide. The Left arrow or Backspace
+    goes back one step.
   </Step>
   <Step title="Stop">Press Esc to end the slideshow and return to the editor.</Step>
 </Steps>
 
 ## Presenter view
 
-Presenter view opens a second window that shows these items while you speak:
+Presenter view opens a second window that shows you these while you speak:
 
 - The current slide, and a list of all slides that you can jump to.
 - The previous slide and the next slide.
 - Your speaker notes, with buttons that make the text larger or smaller.
 - A timer with Pause and Reset, and the time of day.
 
-To open it, choose it from the arrow beside Slideshow, or press S during a slideshow. The two windows always show the same slide. A move in one window also moves the other window.
+Open it from the arrow beside Slideshow, or press S during a slideshow. The two windows always show the same slide, so a move in either one moves both.
 
 <Callout title="Presenting over a call">
   Open Presenter view. In your call, share only the slideshow window. The audience sees the slides,
@@ -56,16 +55,18 @@ To open it, choose it from the arrow beside Slideshow, or press S during a slide
 | Cmd+Shift+F or F11 (F11 on Windows)                           | Turns full screen on or off.          |
 | Cmd+P (Ctrl+P on Windows)                                     | Prints the presentation.              |
 
-The animations of a slide play in steps. An effect that starts On click waits for the next click or key. The effects that start with it or after it follow automatically. See [Animations](/docs/editor/objects#animations). A step back shows the slide as it was after the previous step. From the first step, a step back shows the previous slide in its final state. Home, End and a slide number open a slide at its start. The transition of a slide plays as the slide enters. See [Transitions](/docs/editor/slides#transitions). A slide with a timed advance moves to the next slide by itself after its last step ends.
+A slide's animations play in steps. An effect that starts On click waits for the next click or key, and the effects that start with it or after it follow on their own. See [Animations](/docs/editor/objects#animations). A step back shows the slide as it was after the previous step, and from the first step it shows the previous slide in its final state. Home, End and a slide number open a slide at its start.
 
-The toolbar at the bottom left of a slideshow holds the slide list and an Options menu. The Options menu holds speaker notes, the laser pointer, full screen, print and Exit.
+A slide's transition plays as it enters. See [Transitions](/docs/editor/slides#transitions). A slide with a timed advance moves on by itself after its last step.
+
+The toolbar at the bottom left of a slideshow holds the slide list and an Options menu with speaker notes, the laser pointer, full screen, print and Exit.
 
 ## Present from a link
 
-A view link opens the presentation in the viewer. Anyone with the link can present it there. Add `?present=1` to the link to start the slideshow when the page opens.
+A view link opens the presentation in the viewer, where anyone with the link can present it. Add `?present=1` to the link to start the slideshow as the page opens.
 
 <Figure
   name="viewer-bar"
-  alt="The right end of the viewer's bar: the Slide, Grid and Book views, Theme, Present, full screen, Copy link and Help."
+  alt="The right end of the viewer's bar holds the Slide, Grid and Book views, Theme, Present, full screen, Copy link and Help."
   caption="The right end of the viewer's bar. Present starts the slideshow."
 />

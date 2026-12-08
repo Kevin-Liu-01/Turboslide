@@ -92,7 +92,7 @@ export function refusalSentence(status: number, body: string): string {
     }
   }
   const plain = text !== '' && text.length <= 120 && !text.includes('<') ? `: ${text}` : '';
-  return `The file could not be downloaded (HTTP ${status}${plain})`;
+  return `The download failed (HTTP ${status}${plain})`;
 }
 
 /** True for an address the page's own origin answers: a path of ours, or an absolute URL on `origin`. */

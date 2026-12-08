@@ -317,7 +317,7 @@ function PrintPage() {
           onClick={() => window.print()}
           {...tipProps({
             name: 'Print',
-            doc: "The browser's print dialog; Save as PDF lives there too.",
+            doc: "Opens the browser's print dialog, which also has Save as PDF.",
             key: 'Cmd P',
           })}
         >

@@ -1,9 +1,9 @@
 ---
 title: HTTP actions
-description: Call any action with one POST request, read its contract, and render slides and export files over HTTP.
+description: Run any action with one POST request, and render slides and download files over HTTP.
 ---
 
-Every action has an HTTP endpoint: `POST /api/actions/<id>`. The request body is the input of the action, as one JSON object.
+Every action has an HTTP endpoint, `POST /api/actions/<id>`, and the request body is its input as one JSON object.
 
 ```sh
 curl -X POST "https://www.turboslide.com/api/actions/slide.list?deck=<id>" \
@@ -22,11 +22,11 @@ curl -X POST "https://www.turboslide.com/api/actions/slide.list?deck=<id>" \
 | Force        | `?force=1` writes to a slide another author has leased. Without it, that write is refused with 409 and the holder.                                                    |
 | Size         | A request body can be at most 1 MB.                                                                                                                                   |
 
-The scopes of an API key limit what it can do. The scopes are `read`, `comment`, `write`, `export`, `share` and `admin`. A key without the `share` scope reads the ids of other people as stand-ins. A stand-in is `ref_` followed by 22 characters. The [account reference](/docs/reference/account) lists the actions for API keys.
+An API key's scopes limit what it can do. They are `read`, `comment`, `write`, `export`, `share` and `admin`. A key without `share` reads other people's ids as stand-ins, `ref_` followed by 22 characters. The [account reference](/docs/reference/account) lists the actions for API keys.
 
 A picture can be up to 25 MB without an account and up to 50 MB when you are signed in. A hosted studio refuses SVG, re-encodes every picture and flattens an animated GIF to its first frame. Every studio refuses HEIF and JXL.
 
-`GET /api/actions/<id>` returns the contract of the action. The contract holds the input and output JSON Schema, the transports and whether this studio runs the action. `/openapi.json` is the OpenAPI 3.1 document of every endpoint. `/api/agent` describes the studio.
+`GET /api/actions/<id>` returns the action's contract, with its input and output JSON Schema, its transports and whether this studio runs it. `/openapi.json` is the OpenAPI 3.1 document of every endpoint, and `/api/agent` describes the studio.
 
 ## Errors
 
@@ -46,7 +46,7 @@ An action error returns `{ "error": { "name", "status", "message", "code", "poin
 
 ## Send a write again
 
-A write can succeed even when its request times out. To send such a write again safely, use the `Idempotency-Key` header. Use one value per write, such as a UUID. Send the same key with the same body on the resend. If the first write succeeded, the studio does not apply it again. It returns 200 with the response of the first write and the header `idempotent-replayed: true`.
+A write can succeed even when its request times out. To send it again safely, add an `Idempotency-Key` header with one value per write, such as a UUID, and resend the same key with the same body. If the first write succeeded, the studio doesn't apply it twice. It returns 200 with the first write's response and the header `idempotent-replayed: true`.
 
 | Response                        | Means                                                         |
 | ------------------------------- | ------------------------------------------------------------- |
@@ -54,11 +54,11 @@ A write can succeed even when its request times out. To send such a write again 
 | 400 `idempotency_not_supported` | The action does not take a key.                               |
 | 422 `idempotency_key_reused`    | The key was already sent with another action or another body. |
 
-The writes to slides, objects, text, sections, pictures and the settings of the presentation take the key. `version.restore`, `fix.run` and `assist.accept` also take it. The OpenAPI document names the header on each of these actions. The other writes do not take the key. These are the writes that make, copy, trash or share a presentation, and the writes to templates, named versions, comments, leases, presence, accounts and administration.
+Writes to slides, objects, text, sections, pictures and the presentation's settings take the key, and so do `version.restore`, `fix.run` and `assist.accept`. The OpenAPI document names the header on each of them. The writes that make, copy, trash or share a presentation don't take it, and neither do writes to templates, named versions, comments, leases, presence, accounts and administration.
 
 ## Renders and downloads
 
 - `GET /api/render/<slideId>?deck=<id>&theme=light&scale=1` returns the slide as a PNG. `?format=json` returns the render record instead. A full size render needs the bearer header.
 - `GET /api/render/<slideId>?deck=<id>&w=320` returns a thumbnail that is 160, 320 or 640 pixels wide. Anyone who can open the presentation can get it.
 - `POST /api/export/<id>?sync=1` with the `export.run` input returns the file. Always send `?sync=1`, because a hosted studio always exports synchronously.
-- A file over 4.5 MB cannot be returned directly. On a studio with a Blob store, the response is a 302 redirect to `/api/download/s.<token>`. This address is signed for the caller and works for ten minutes. After that, it returns 410. On a studio without a Blob store, the response is 413. In that case, export one theme or fewer slides.
+- A file over 4.5 MB can't come back directly. On a studio with a Blob store, the response is a 302 redirect to `/api/download/s.<token>`, signed for the caller. That address works for ten minutes and returns 410 after that. On a studio without a Blob store, the response is 413, so export one theme or fewer slides.

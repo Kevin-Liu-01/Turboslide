@@ -220,7 +220,7 @@ export function ImageByUrlDialog({ target }: { target?: PictureTarget }) {
             alt=""
             style={{ objectFit: 'contain', height: 200 }}
             data-control="dialog.imageByUrl.preview"
-            onError={() => setError('The picture could not be loaded from this address')}
+            onError={() => setError('Turboslide couldn’t load a picture from this address')}
             onLoad={() => setError(null)}
           />
         </div>

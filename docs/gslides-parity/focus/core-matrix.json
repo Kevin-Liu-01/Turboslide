@@ -5333,7 +5333,7 @@
     {
       "id": "images.upload.failure-snackbar",
       "feature": "images",
-      "interaction": "A file the upload refuses (a text file renamed .png) shows \"The picture could not be uploaded: the file is not a picture\" and leaves no placeholder",
+      "interaction": "A file the upload refuses (a text file renamed .png) shows \"The picture didn’t upload: the file is not a picture\" and leaves no placeholder",
       "driver": "core/images.spec.ts",
       "today": "not driven",
       "evidence": "audit-brand 12"
@@ -7724,7 +7724,7 @@
     {
       "id": "svg.render.picture-gestures",
       "feature": "svg",
-      "interaction": "On the svg picture: a drag from inside moves it 80 by 40; the se handle with Shift keeps the aspect; the rotation handle writes 15 degrees; Mask image (ellipse), Border weight 2 and Drop shadow each write and draw; a PNG dropped on it replaces the asset in the same box; Crop image is disabled with \"An SVG picture cannot be cropped. Resize it instead\"; each undoes",
+      "interaction": "On the svg picture: a drag from inside moves it 80 by 40; the se handle with Shift keeps the aspect; the rotation handle writes 15 degrees; Mask image (ellipse), Border weight 2 and Drop shadow each write and draw; a PNG dropped on it replaces the asset in the same box; Crop image is disabled with \"You can’t crop an SVG picture. Resize it instead\"; each undoes",
       "driver": "core/svg.spec.ts",
       "today": "not driven",
       "evidence": "4.4; AMENDMENTS.md A1",
@@ -7827,7 +7827,7 @@
     {
       "id": "svg.sanitize.cap",
       "feature": "svg",
-      "interaction": "A 2.1 MB svg uploads: within 5 s the snackbar reads \"The picture could not be uploaded: The SVG file is over 2 MB\" and nothing lands",
+      "interaction": "A 2.1 MB svg uploads: within 5 s the snackbar reads \"The picture didn’t upload: The SVG file is over 2 MB\" and nothing lands",
       "driver": "core/svg.spec.ts",
       "today": "not driven",
       "evidence": "4.2; upload.ts 47 to 63 (the sentence shape)",
@@ -7839,7 +7839,7 @@
     {
       "id": "svg.sanitize.broken",
       "feature": "svg",
-      "interaction": "A file that opens with <svg and is not well formed XML uploads: the snackbar reads \"The picture could not be uploaded: This SVG file could not be read\" and nothing lands",
+      "interaction": "A file that opens with <svg and is not well formed XML uploads: the snackbar reads \"The picture didn’t upload: Turboslide can’t read this SVG file\" and nothing lands",
       "driver": "core/svg.spec.ts",
       "today": "not driven",
       "evidence": "4.2; logo-sanitize.ts 233 to 254",
@@ -10400,7 +10400,7 @@
     {
       "id": "home.page.layout",
       "feature": "decks",
-      "interaction": "At 1440 and 390 in both appearances /home draws the 56 px bar with the vector mark, one h1, the four chapters' headings in order (Agents Edit Beside You, Every Feature You Reach For, Edit Together, Present from the Editor), five figures (the hero's editor and one editor in each chapter) and the footer's four columns with the vector mark; nothing is wider than the viewport; every corner on the ladder (0, 4, 6, 8 px, round) and no shadow with a blur or an offset outside the title's avatars",
+      "interaction": "At 1440 and 390 in both appearances /home draws the 56 px bar with the vector mark, one h1, the four chapters' headings in order (Agents Edit Beside You; Charts, Tables and Themes; Edit Together; Present from the Editor), five figures (the hero's editor and one editor in each chapter) and the footer's four columns with the vector mark; nothing is wider than the viewport; every corner on the ladder (0, 4, 6, 8 px, round) and no shadow with a blur or an offset outside the title's avatars",
       "driver": "core/home.spec.ts",
       "today": "not driven",
       "evidence": "docs/SITE.md A; the brief's problems L1 to L13 of the landing before it",

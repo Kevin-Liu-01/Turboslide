@@ -705,7 +705,7 @@ const LATER_CLAUSES = new Set<string>([
   'Set the indent under Text fitting',
   'Group the members instead',
   'The footer mark, the slide counter and the rails belong to the GT theme',
-  'Points are edited by drawing the line again',
+  'To change the points, draw the line again',
   'Border colour applies to the selected cells',
   'Search by name or browse the categories',
   'Presenter view opens a second window you can drag to another screen',
@@ -3306,7 +3306,7 @@ describe('the vector round: the seven Shape rows, the icons on the visual rows, 
   });
 
   it('disables Crop image on an svg picture with the one sentence, and keeps the plain doc otherwise', () => {
-    expect(FORMAT.picture.svgCrop).toBe('An SVG picture cannot be cropped. Resize it instead');
+    expect(FORMAT.picture.svgCrop).toBe('You can’t crop an SVG picture. Resize it instead');
     const crop = itemById('format.image.cropImage');
     const raster: MenuContext = {
       ...OFF,

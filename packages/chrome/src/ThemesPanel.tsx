@@ -509,7 +509,7 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
   const pickAppearance = (appearance: Appearance) => {
     if (appearance === current) return;
     if (commit === undefined) {
-      onNotice?.('The appearance cannot be changed here yet');
+      onNotice?.('You can’t change the appearance here yet');
       return;
     }
     commit(

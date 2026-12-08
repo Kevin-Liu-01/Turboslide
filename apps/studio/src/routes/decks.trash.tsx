@@ -482,7 +482,7 @@ function TrashRow({
             onClick={onDelete}
             {...tipProps({
               name: HOME.deleteForever,
-              doc: 'Deletes the presentation after asking; nothing brings it back.',
+              doc: 'Deletes the presentation after asking. Nothing brings it back.',
             })}
           >
             <Icon name="trash" />

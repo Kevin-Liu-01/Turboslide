@@ -5062,7 +5062,7 @@ export function Editor({
                 : uploadFailureSentence(
                     uploadFailureOf(error),
                     Math.round(PICTURE_MAX_BYTES / (1024 * 1024)),
-                  ).replace('The picture could not be uploaded: ', '');
+                  ).replace('The picture didn’t upload: ', '');
       throw new Error(urlFailureSentence(reason));
     }
     const outcome = await placePictureAsset(asset, where);

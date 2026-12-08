@@ -1,6 +1,6 @@
 ---
 title: Run Turboslide yourself
-description: Run the Turboslide studio from its repository on your own computer or server, and choose where presentations are stored.
+description: Run Turboslide on your own computer or server, and choose where it keeps presentations.
 ---
 
 Turboslide is open source under the MIT license. The repository holds the studio, the command line and every package they use.
@@ -18,7 +18,7 @@ pnpm exec playwright-core install --with-deps chromium
 pnpm dev
 ```
 
-`pnpm dev` starts the studio at http://localhost:4321. Each presentation is a folder under `decks/` in the repository. The studio writes every change there.
+`pnpm dev` starts the studio at http://localhost:4321. Each presentation is a folder under `decks/`, and the studio writes every change there.
 
 ## Build it for a server
 
@@ -29,7 +29,7 @@ node apps/studio/.output/server/index.mjs
 
 The build writes a Node server to `apps/studio/.output`. The same build with `NITRO_PRESET=vercel` writes a Vercel deployment. Behind a proxy, set `TURBOSLIDE_TRUST_PROXY` on a `node-server` build so that the studio reads the forwarded host. Do not set it on Vercel.
 
-On SIGTERM or Ctrl+C, the server stops taking requests, saves the edits that it still holds and exits within 10 seconds. A process manager can therefore restart it without waiting for its kill timeout.
+On SIGTERM or Ctrl+C, the server stops taking requests, saves the edits it still holds and exits within 10 seconds, so a process manager can restart it without waiting for its kill timeout.
 
 ## Where presentations are stored
 
@@ -43,7 +43,7 @@ The studio picks one store when it starts:
 
 To choose the store yourself, set `TURBOSLIDE_STORE` to `file`, `tmp` or `blob`. `TURBOSLIDE_OVERLAY_DIR` sets the location of the temporary folder.
 
-The `blob` store can use a second, private Blob store, set with `TURBOSLIDE_BLOB_PRIVATE_TOKEN`. With it, the documents of every presentation are private. These documents are the slides, the versions, the comments and the sharing records. Only pictures and produced files stay on the public store, under a random key for each presentation. Without the private store, the studio keeps everything on the one public store. `turboslide admin migrate-storage` moves an existing store to the private layout one resumable step at a time. The steps are `plan`, `copy`, `verify`, `rekey`, `cutover` and `delete`. `rollback` is available before the cutover.
+The `blob` store can use a second, private Blob store, set with `TURBOSLIDE_BLOB_PRIVATE_TOKEN`. It keeps the slides, the versions, the comments and the sharing records of every presentation private. Only pictures and produced files stay on the public store, under a random key for each presentation. Without it, the studio keeps everything on the one public store. `turboslide admin migrate-storage` moves an existing store to the private layout one resumable step at a time. The steps are `plan`, `copy`, `verify`, `rekey`, `cutover` and `delete`, and `rollback` works until the cutover.
 
 A nightly backup copies the documents to a third private store, set with `TURBOSLIDE_BACKUP_BLOB_READ_WRITE_TOKEN`. The backup does not copy pictures.
 
@@ -83,9 +83,9 @@ The link and the six digit code in a sign in email sign in only the browser that
 
 ## Limits and switches
 
-Every request counts against a quota per person. The quotas cover writes per minute per presentation, renders per hour, downloads per day, new presentations per day, pictures per day and the assistant's calls. A refused request returns 429 with `Retry-After` and a sentence such as "Too many slide renders this hour. Try again later". The quotas count across instances when the accounts database is the database of the realtime Worker, set with `TURBOSLIDE_ACCOUNTS=d1`. Without that database, each server instance counts on its own, so a quota holds only on a single process.
+Each person has quotas for writes per minute per presentation, renders per hour, downloads per day, new presentations per day, pictures per day and the assistant's calls. A refused request returns 429 with `Retry-After` and a sentence such as "Too many slide renders this hour. Try again later". The quotas count across instances when the accounts database is the database of the realtime Worker, set with `TURBOSLIDE_ACCOUNTS=d1`. Without that database, each instance counts on its own, so a quota only holds on a single process.
 
-The studio no longer reads `DATABASE_URL`, `REDIS_URL` or the Upstash pair. A studio that sets `DATABASE_URL` without `TURBOSLIDE_ACCOUNTS=d1` fails at its first request. The error names `TURBOSLIDE_ACCOUNTS=d1`. A studio that sets `REDIS_URL` or the Upstash pair writes one `config.degraded` log line that names them.
+The studio no longer reads `DATABASE_URL`, `REDIS_URL` or the Upstash pair. A studio that sets `DATABASE_URL` without `TURBOSLIDE_ACCOUNTS=d1` fails at its first request with an error that names `TURBOSLIDE_ACCOUNTS=d1`. A studio that sets `REDIS_URL` or the Upstash pair writes one `config.degraded` log line that names them.
 
 The admin can turn a feature off without a deploy:
 
@@ -95,7 +95,7 @@ turboslide admin flag exports --on false
 
 The thirteen switches are `realtime`, `presence`, `comments`, `invites`, `email`, `exports`, `uploads`, `renderThumbs`, `materialize`, `htmlBlocks`, `signup`, `readOnly` and `assist`. A feature that is switched off returns 503 with `Retry-After: 60` and one sentence, such as "Downloads are paused right now. Try again in a few minutes".
 
-With the realtime Worker, set with `TURBOSLIDE_ROOM_HOST` and `TURBOSLIDE_ROOM_BEARER`, the Worker's database keeps the switches. Every instance reads a change within 5 seconds. Without the Worker, each instance keeps its own switches in `.turboslide/flags.json`. While the Worker does not respond, every switch except `realtime` reads as on.
+With the realtime Worker, set with `TURBOSLIDE_ROOM_HOST` and `TURBOSLIDE_ROOM_BEARER`, the Worker's database keeps the switches. Every instance reads a change within 5 seconds. Without the Worker, each instance keeps its own switches in `.turboslide/flags.json`. While the Worker doesn't respond, every switch except `realtime` reads as on.
 
 ## Health and error reports
 
@@ -113,7 +113,7 @@ The realtime Worker reads `/api/health` every five minutes. It sends one email t
 | `TURBOSLIDE_ALERT_TO`         | The addresses that receive an alert, as a comma-separated list.                           |
 | `TURBOSLIDE_ALERT_FROM`       | The sender. When it is not set, the sender is Resend's test address.                      |
 
-Set these variables as secrets of the Worker. The studio does not use them. Emails of one kind are at least an hour apart. An alert that stays open sends no second email. Without the key or an address, the Worker writes the alert to its log.
+Set these variables as secrets of the Worker. The studio doesn't use them. Emails of one kind are at least an hour apart. An alert that stays open sends no second email. Without the key or an address, the Worker writes the alert to its log.
 
 The pages send their errors to `POST /api/x/errors`. The browser removes presentation text, email and network addresses, tokens and cookies from a report. The server removes them again before it writes the report to its log as one line. A report is at most 4 KB. One address can send 30 reports a minute. Each report also adds one to a daily count by kind and page in the accounts database. The database keeps these counts for 30 days.
 

@@ -89,7 +89,7 @@ describe('the sessions list says how soon other devices sign out (HR-SA#7)', () 
       signOut,
     });
     expect(q('dialog.profile.signOutWithin')?.textContent).toBe(
-      'Other devices are signed out within a minute',
+      'Other devices sign out within a minute',
     );
     await act(async () => {
       fireEvent.click(q('dialog.profile.signOutOthers')!);

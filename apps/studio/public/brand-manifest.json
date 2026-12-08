@@ -107,8 +107,8 @@
       "kind": "built"
     },
     "apps/studio/public/manifest.webmanifest": {
-      "bytes": 987,
-      "sha256": "527795383f721ad97eef3e8b568deaf9ec2691fcf165e15a143d3e037c12ece3",
+      "bytes": 965,
+      "sha256": "26d99b971bdcae3a5a74ea761ff6bc785ac52521a30d7be8609e0810df21e38d",
       "kind": "built"
     },
     "apps/studio/public/og/turboslide.png": {

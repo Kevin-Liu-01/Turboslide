@@ -66,7 +66,7 @@ async function tokensEntry(zip: Uint8Array): Promise<Uint8Array> {
     found.find((candidate) => /(^|\/)tokens\/tokens\.json$/.test(candidate.name)) ?? found[0];
   if (entry === undefined) throw new RangeError('This ZIP holds no tokens.json');
   if (view.getUint32(entry.local, true) !== 0x04034b50)
-    throw new RangeError('This ZIP’s tokens.json could not be read');
+    throw new RangeError('Turboslide can’t read this ZIP’s tokens.json');
   const start =
     entry.local +
     30 +

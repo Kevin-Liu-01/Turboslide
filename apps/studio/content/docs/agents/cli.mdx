@@ -1,9 +1,9 @@
 ---
 title: The command line
-description: Run every action from a terminal with the turboslide command, read its JSON output and exit codes, and move presentations to and from a studio.
+description: Run any action from a terminal with the turboslide command, and move presentations to and from a studio.
 ---
 
-The `turboslide` command works on a presentation folder. A presentation folder holds a `deck.json` file and its `slides/` folder. The command looks for the folder from the current directory upward, or uses `--deck <dir>`. In a checkout of the repository, run it as `pnpm exec turboslide`.
+The `turboslide` command works on a presentation folder, which holds a `deck.json` file and a `slides/` folder. It looks for one from the current directory upward, or takes `--deck <dir>`. In a checkout of the repository, run it as `pnpm exec turboslide`.
 
 ```sh
 turboslide info --json
@@ -51,8 +51,8 @@ turboslide export pptx --mode flatten --theme both --out exports
 
 ## Connect to a studio
 
-`turboslide login --to <url>` connects the command line to a hosted studio. The command prints a code and the address `<url>/device`. Open that address while you are signed in. Check that the code matches, then click Approve. The page shows what the code asks for, such as "This code asks to read decks and edit decks". It also shows when the code was made. The command line then stores an API key for that studio, with the scopes that the code asked for. `turboslide logout --to <url>` revokes the key.
+`turboslide login --to <url>` connects the command line to a hosted studio. It prints a code and the address `<url>/device`. Open that address while you're signed in, check that the code matches and click Approve. The page shows what the code asks for, such as "This code asks to read decks and edit decks", and when it was made. The command line then stores an API key for that studio with the scopes the code asked for. `turboslide logout --to <url>` revokes the key.
 
-The key expires 90 days after it is made. After that, every command to the studio prints "Your sign in expired. Run turboslide login." and exits with code 1. To continue, run `turboslide login --to <url>` again.
+The key expires 90 days after it's made. After that, every command to the studio prints "Your sign in expired. Run turboslide login." and exits with code 1 until you run `turboslide login --to <url>` again.
 
 `deck push <id> --to <url>` uploads a presentation folder to a studio. `deck pull <id> --from <url>` downloads a presentation from a studio.

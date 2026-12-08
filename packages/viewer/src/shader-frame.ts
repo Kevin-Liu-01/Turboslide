@@ -392,7 +392,7 @@ export const FRAME_UPLOAD_ABOVE_BYTES = 3 * 1024 * 1024;
  * times and nothing said so). The controller wires it to the snackbar through `onError`.
  */
 export const SHADER_FRAME_FAILED_SENTENCE =
-  'The shader’s frame could not be saved. Change the shader to try again';
+  'The shader’s frame didn’t save. Change the shader to try again';
 
 /**
  * One capturer per editor (5.5, the shared editor rule): debounced per block, one capture at a

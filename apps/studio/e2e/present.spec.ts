@@ -188,7 +188,7 @@ test('the presenting keys, the blank slides, the laser and the toolbar on the au
   // A is inert with the snackbar once per show; the reading keys are inert while presenting
   await body.press('a');
   await expect(page.locator('[data-control="snackbar"]')).toHaveText(
-    /Audience tools are not available in Turboslide/,
+    /Turboslide has no audience tools/,
   );
   await body.press('g');
   await expect(viewer).toHaveAttribute('data-mode', 'slide');

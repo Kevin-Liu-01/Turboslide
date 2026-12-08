@@ -255,7 +255,7 @@ describe('the picture by URL', () => {
 
   it('reads the failure as one sentence with its reason', () => {
     expect(urlFailureSentence('the address did not answer')).toBe(
-      'The picture could not be loaded from this address: the address did not answer',
+      'Turboslide couldn’t load a picture from this address: the address did not answer',
     );
   });
 });
@@ -298,13 +298,13 @@ describe('sniffPictureKind', () => {
 describe('the failure sentence', () => {
   it('names the reason as a sentence, never a code', () => {
     expect(uploadFailureSentence('not-a-picture', 25)).toBe(
-      'The picture could not be uploaded: the file is not a picture',
+      'The picture didn’t upload: the file is not a picture',
     );
     expect(uploadFailureSentence('too-large', 25)).toBe(
-      'The picture could not be uploaded: the file is over 25 MB',
+      'The picture didn’t upload: the file is over 25 MB',
     );
     expect(uploadFailureSentence('did-not-finish', 25)).toBe(
-      'The picture could not be uploaded: the upload did not finish',
+      'The picture didn’t upload: the upload did not finish',
     );
   });
 
@@ -322,17 +322,17 @@ describe('the failure sentence', () => {
 
   it('reads the sanitizer’s two svg sentences whole and never as a raster reason (docs/archive/rounds/VECTOR.md 4.2)', () => {
     expect(SVG_TOO_LARGE_SENTENCE).toBe('The SVG file is over 2 MB');
-    expect(SVG_BROKEN_SENTENCE).toBe('This SVG file could not be read');
+    expect(SVG_BROKEN_SENTENCE).toBe('Turboslide can’t read this SVG file');
     /* the server's line carries the sentence with the action's prefix; "over 2 MB" must not read as the 25 MB refusal */
     expect(uploadFailureOf(new Error('asset.add: The SVG file is over 2 MB'))).toBe(
       'svg-too-large',
     );
-    expect(uploadFailureOf(new Error('This SVG file could not be read'))).toBe('svg-broken');
+    expect(uploadFailureOf(new Error('Turboslide can’t read this SVG file'))).toBe('svg-broken');
     expect(uploadFailureSentence('svg-too-large', 25)).toBe(
-      'The picture could not be uploaded: The SVG file is over 2 MB',
+      'The picture didn’t upload: The SVG file is over 2 MB',
     );
     expect(uploadFailureSentence('svg-broken', 25)).toBe(
-      'The picture could not be uploaded: This SVG file could not be read',
+      'The picture didn’t upload: Turboslide can’t read this SVG file',
     );
     /* the features round's sentence and reason are gone with the flag (docs/archive/rounds/VECTOR.md 4.7) */
     expect(

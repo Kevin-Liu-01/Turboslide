@@ -307,7 +307,7 @@ describe('the sanitizer (4.7)', () => {
   it('runs under the caller’s cap with the caller’s words: the upload’s 2 MB and its two sentences', () => {
     const words = {
       tooLarge: (cap: number) => `The SVG file is over ${Math.round(cap / (1024 * 1024))} MB`,
-      broken: 'This SVG file could not be read',
+      broken: 'Turboslide can’t read this SVG file',
     };
     const cap = 2 * 1024 * 1024;
     const big = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path d="${'M0 0h1v1z'.repeat(240_000)}"/></svg>`;
@@ -339,7 +339,7 @@ describe('the sanitizer (4.7)', () => {
         error = e;
       }
       expect(error, broken).toBeInstanceOf(LogoBrokenError);
-      expect((error as Error).message, broken).toBe('This SVG file could not be read');
+      expect((error as Error).message, broken).toBe('Turboslide can’t read this SVG file');
     }
     /* without options the picker's words and cap stand, byte for byte */
     expect(() => sanitizeLogoSvg('not xml at all')).toThrow(LOGO_WORDS.broken);

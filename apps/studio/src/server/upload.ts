@@ -46,7 +46,7 @@ export const PRESIGN_THRESHOLD_BYTES = 3 * 1024 * 1024;
 /**
  * The reason a refused upload carries for the seller (the product round, docs/archive/rounds/PRODUCT.md section
  * 2 rank 10; research 07 rule 22: a sentence, never a code or an action id). The chrome reads
- * `reason` off the route's JSON and shows "The picture could not be uploaded: <reason>"; `message`
+ * `reason` off the route's JSON and shows "The picture didn’t upload: <reason>"; `message`
  * stays the API's own line. Three sentences cover every refusal of a raster: the file is not a
  * picture (the declared type is not one of the five, or the bytes are not what was declared), the
  * file is over the tier's cap, the upload did not finish (a missing body, an expired token, a
@@ -62,7 +62,7 @@ export const UPLOAD_REASONS = {
   tooLarge: (maxBytes: number): string => `the file is over ${Math.round(maxBytes / MB)} MB`,
   unfinished: 'the upload did not finish',
   svgTooLarge: (maxBytes: number): string => `The SVG file is over ${Math.round(maxBytes / MB)} MB`,
-  svgBroken: 'This SVG file could not be read',
+  svgBroken: 'Turboslide can’t read this SVG file',
 } as const;
 
 const MB = 1024 * 1024;

@@ -200,7 +200,7 @@ describe('the shared strings of SPEC 12', () => {
       'S now hides the filmstrip from the View menu',
     );
     expect(DIALOGS.share.stripped).toBe(
-      'Skipped slides and speaker notes are not included in the view and present links',
+      'View and present links leave out skipped slides and speaker notes',
     );
   });
 

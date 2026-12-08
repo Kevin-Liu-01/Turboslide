@@ -10,11 +10,11 @@
  */
 export const REFUSAL_WORDS = {
   /** a 429 from the store, or its sentence for one */
-  storeBusy: 'The store is busy. Try again in a minute.',
+  storeBusy: 'Turboslide is busy. Try again in a minute.',
   /** any other sentence of the store's */
-  storeRefused: 'The store refused the request.',
+  storeRefused: 'Turboslide refused the request.',
   /** an error with no message, or one that is not an Error */
-  unknown: 'The page met an error it could not recover from.',
+  unknown: 'The page hit an error it can’t recover from.',
 } as const;
 
 /** The status a server function's serialized error may carry (`DeniedError` and its kin). */

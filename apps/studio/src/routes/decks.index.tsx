@@ -968,7 +968,7 @@ function HomePage() {
                 data-control="home.gallery"
                 {...tipProps({
                   name: HOME.gallery,
-                  doc: 'Every template a presentation can start from, the ones saved here included.',
+                  doc: 'Every template you can start from, including the ones saved here.',
                 })}
               >
                 <span className="ts-template-plate" data-field-call="2">

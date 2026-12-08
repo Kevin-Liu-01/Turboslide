@@ -126,7 +126,7 @@ afterEach(() => {
 describe('the hosted capture’s bound (docs/archive/rounds/FEATURES.md 5.5; audit-shaders 1)', () => {
   it('reads the one sentence B1’s dialog shows, and the bound is 30 s', () => {
     expect(RENDER_ERROR_SENTENCE).toBe(
-      'The frame could not be rendered. Try again, or place the shader without a frame',
+      'Turboslide couldn’t render the frame. Try again, or place the shader without a frame',
     );
     expect(CAPTURE_BOUND_MS).toBe(30_000);
     const error = new RenderError(

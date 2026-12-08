@@ -66,7 +66,7 @@ export function TransitionDialog() {
       return;
     }
     if (input.commit === undefined) {
-      setError('Transitions cannot be changed here');
+      setError('You can’t change transitions here');
       return;
     }
     input

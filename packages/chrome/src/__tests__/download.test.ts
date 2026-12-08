@@ -94,13 +94,11 @@ describe('refusalSentence', () => {
         }),
       ),
     ).toBe('You have reached today’s export limit');
-    expect(refusalSentence(404, 'Not found')).toBe(
-      'The file could not be downloaded (HTTP 404: Not found)',
-    );
+    expect(refusalSentence(404, 'Not found')).toBe('The download failed (HTTP 404: Not found)');
     expect(refusalSentence(401, '<!doctype html><html>…</html>')).toBe(
-      'The file could not be downloaded (HTTP 401)',
+      'The download failed (HTTP 401)',
     );
-    expect(refusalSentence(500, '')).toBe('The file could not be downloaded (HTTP 500)');
+    expect(refusalSentence(500, '')).toBe('The download failed (HTTP 500)');
   });
 });
 
@@ -200,7 +198,7 @@ describe('downloadFromPage', () => {
   it('rejects with the status when a refused address carries a plain body', async () => {
     const fetchImpl: typeof fetch = async () => new Response('Not found', { status: 404 });
     await expect(downloadFromPage('/api/download/spent', { io: io(fetchImpl).io })).rejects.toThrow(
-      'The file could not be downloaded (HTTP 404: Not found)',
+      'The download failed (HTTP 404: Not found)',
     );
   });
 

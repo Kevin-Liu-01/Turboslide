@@ -353,7 +353,7 @@ export function pictureNameOf(address: string, mime: string): string {
  * itself.
  */
 export function urlFailureSentence(reason: string): string {
-  return `The picture could not be loaded from this address: ${reason}`;
+  return `Turboslide couldn’t load a picture from this address: ${reason}`;
 }
 
 /** The reasons the failure sentence names (rank 10: a sentence, never a code or an action id). */
@@ -367,10 +367,10 @@ export type UploadFailure =
  * sentence for an svg.
  */
 export const SVG_TOO_LARGE_SENTENCE = 'The SVG file is over 2 MB';
-export const SVG_BROKEN_SENTENCE = 'This SVG file could not be read';
+export const SVG_BROKEN_SENTENCE = 'Turboslide can’t read this SVG file';
 
 /** The sentence of a crop asked for on an svg picture (docs/archive/rounds/VECTOR.md 4.4): the toolbar's Crop, the menu row and the double click all read it. */
-export const SVG_CROP_SENTENCE = 'An SVG picture cannot be cropped. Resize it instead';
+export const SVG_CROP_SENTENCE = 'You can’t crop an SVG picture. Resize it instead';
 
 /** The one sentence of a refused upload, with its reason (rank 10; the snackbar `snackbar.upload.failed`). */
 export function uploadFailureSentence(reason: UploadFailure, maxMb: number): string {
@@ -384,7 +384,7 @@ export function uploadFailureSentence(reason: UploadFailure, maxMb: number): str
           : reason === 'svg-broken'
             ? SVG_BROKEN_SENTENCE
             : 'the upload did not finish';
-  return `The picture could not be uploaded: ${why}`;
+  return `The picture didn’t upload: ${why}`;
 }
 
 /**

@@ -3345,7 +3345,7 @@ test.describe('polish two: every surface on the plate (docs/POLISH-2.md 4.3, 6.4
       const button = (await ctl(page, 'dialog.forgetBrowser.confirm').textContent()) ?? '';
       readings.push(`Forget: "${lede}" with "${button}"`);
       expect(lede).toBe(
-        'Your name, avatar and unsaved changes in this browser are cleared. Earlier edits keep the old name.',
+        'This clears your name, avatar and unsaved changes from this browser. Earlier edits keep the old name.',
       );
       expect(button.trim()).toBe('Forget This Browser');
       await page.keyboard.press('Escape');

@@ -75,9 +75,9 @@ describe('the seller’s reason of a refused upload', () => {
     // docs/archive/rounds/VECTOR.md 4.2, 4.7: the sanitizer's words for an upload, whole sentences with a capital
     expect(SVG_UPLOAD_MAX_BYTES).toBe(2 * 1024 * 1024);
     expect(UPLOAD_REASONS.svgTooLarge(SVG_UPLOAD_MAX_BYTES)).toBe('The SVG file is over 2 MB');
-    expect(UPLOAD_REASONS.svgBroken).toBe('This SVG file could not be read');
+    expect(UPLOAD_REASONS.svgBroken).toBe('Turboslide can’t read this SVG file');
     expect(SVG_UPLOAD_WORDS.tooLarge(SVG_UPLOAD_MAX_BYTES)).toBe('The SVG file is over 2 MB');
-    expect(SVG_UPLOAD_WORDS.broken).toBe('This SVG file could not be read');
+    expect(SVG_UPLOAD_WORDS.broken).toBe('Turboslide can’t read this SVG file');
     for (const sentence of [
       UPLOAD_REASONS.svgTooLarge(SVG_UPLOAD_MAX_BYTES),
       UPLOAD_REASONS.svgBroken,

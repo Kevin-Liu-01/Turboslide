@@ -235,7 +235,7 @@ function DeckRefused({ error }: { error: unknown }) {
     );
   return (
     <main className="ts-home ts-access-page">
-      <h1>{gone ? REFUSALS.noLongerPublished : 'This presentation could not be opened'}</h1>
+      <h1>{gone ? REFUSALS.noLongerPublished : 'This presentation didn’t open'}</h1>
       {gone ? null : <p>{refusalSentence(error)}</p>}
     </main>
   );

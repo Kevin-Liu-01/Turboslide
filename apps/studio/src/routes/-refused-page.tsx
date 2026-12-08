@@ -34,14 +34,14 @@ import { RouterLinkSlot } from './-link-slot';
  * left, so the lockup is the page's one mark.
  *
  * The Round 1 follow-up (lane C item 3): an address whose deck id is not a slug (/edit/Not_A_Slug)
- * drew the store's words, "deckId must be a slug.", under "This presentation could not be opened".
+ * drew the store's words, "deckId must be a slug.", under "This presentation didn’t open".
  * Such an address names no presentation, so the page says that in the product's words, drops
  * Reload (the same address refuses the same way) and makes Your Presentations its one action.
  */
 export const REFUSED_PAGE = {
   editorStopped: 'The editor stopped',
-  notOpened: 'This presentation could not be opened',
-  pageNotShown: 'This page could not be shown',
+  notOpened: 'This presentation didn’t open',
+  pageNotShown: 'This page didn’t load',
   notAnAddress: 'This address is not a presentation',
   addressSentence:
     'A presentation’s address ends in lower case letters, digits and hyphens. Open the presentation from Your Presentations.',

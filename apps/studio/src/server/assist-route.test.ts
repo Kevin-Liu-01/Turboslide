@@ -297,7 +297,7 @@ describe('the dispatch and the errors', () => {
       expect(body.error).toBe(code);
       expect(body.message).not.toMatch(/\n    at /);
       if (code === 'conflict') expect(body.currentRevision).toBe(9);
-      if (code === 'error') expect(body.message).toBe('The assistant could not answer; try again');
+      if (code === 'error') expect(body.message).toBe('The assistant didn’t answer. Try again');
     }
     expect(assistErrorResponse(unavailable).headers.get('retry-after')).toBe('60');
     expect(assistErrorResponse(model).headers.get('retry-after')).toBe('5');

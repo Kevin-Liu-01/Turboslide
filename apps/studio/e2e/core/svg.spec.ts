@@ -742,7 +742,7 @@ test(title('svg.render.picture-gestures'), async () => {
     .getAttribute('data-tip-doc', { timeout: 3000 })
     .catch(() => null);
   const words = `${rowWords} ${toolbarDoc ?? ''}`;
-  const sentence = /An SVG picture cannot be cropped\. Resize it instead/;
+  const sentence = /You can’t crop an SVG picture\. Resize it instead/;
   results['crop disabled'] =
     disabled && (sentence.test(words) || sentence.test(toolbarWords ?? ''));
   facts.push(
@@ -860,7 +860,7 @@ async function refusedUpload(bytes: Buffer, name: string, slideId: string, befor
   const t0 = await uploadThrough(bytes, name);
   let said: string | null = null;
   let landed = false;
-  while (Date.now() - t0 < 10_000 && !landed && !(said && /could not be uploaded/.test(said))) {
+  while (Date.now() - t0 < 10_000 && !landed && !(said && /didn’t upload/.test(said))) {
     landed = (await pictures(slideId)).length > before;
     said = await snackbarText(page);
     if (!landed) await page.waitForTimeout(200);
@@ -882,7 +882,7 @@ test(title('svg.sanitize.cap'), async () => {
   expect(r.landed, 'nothing lands').toBe(false);
   expect(r.ms, 'within 5 s').toBeLessThan(5000);
   expect(r.said ?? '', 'the cap sentence').toMatch(
-    /The picture could not be uploaded: The SVG file is over 2 MB/,
+    /The picture didn’t upload: The SVG file is over 2 MB/,
   );
 });
 
@@ -898,7 +898,7 @@ test(title('svg.sanitize.broken'), async () => {
   });
   expect(r.landed, 'nothing lands').toBe(false);
   expect(r.said ?? '', 'the sentence').toMatch(
-    /The picture could not be uploaded: This SVG file could not be read/,
+    /The picture didn’t upload: Turboslide can’t read this SVG file/,
   );
 });
 

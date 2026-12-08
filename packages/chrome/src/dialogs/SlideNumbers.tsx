@@ -45,7 +45,7 @@ export function SlideNumbersDialog() {
 
   const write = (mutations: Mutation[], label: string) => {
     if (input.commit === undefined) {
-      setError('Slide numbers cannot be changed here yet');
+      setError('You can’t change slide numbers here yet');
       return;
     }
     input

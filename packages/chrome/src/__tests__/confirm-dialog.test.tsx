@@ -251,7 +251,7 @@ describe("Profile's Delete account on ConfirmDialog", () => {
     const card = ctl('dialog.profile.deleteAccount.confirm')!;
     expect(card.getAttribute('role')).toBe('alertdialog');
     expect(card.querySelector('h2')?.textContent).toBe('Delete your account?');
-    expect(card.textContent).toContain('as maya@example.test are deleted');
+    expect(card.textContent).toContain('notifications as maya@example.test.');
     /* inside the profile card, so its trap counts the confirm's buttons */
     expect(ctl('dialog.profile')?.contains(card)).toBe(true);
     expect(document.activeElement).toBe(ctl('dialog.profile.deleteAccount.confirm.cancel'));

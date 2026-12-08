@@ -1,13 +1,13 @@
 ---
 title: Sharing and people
-description: Share a presentation by link or with people by name, set what each person can do, and work on one presentation together.
+description: Share by link or with people by name, give each person a role, and edit together.
 ---
 
-Click **Share** in the title row to open the sharing dialog. The sharing options depend on whether you are signed in.
+Click **Share** in the title row to open the sharing dialog. What it offers depends on whether you're signed in.
 
 <Figure
   name="title-row-share"
-  alt="The right end of the editor's title row: Assist, the comments, the side panel, Slideshow, Share and Sign In."
+  alt="The right end of the editor's title row holds Assist, the comments, the side panel, Slideshow, Share and Sign In."
   caption="The right end of the title row. Share sits between Slideshow and Sign In."
 />
 
@@ -15,19 +15,19 @@ Click **Share** in the title row to open the sharing dialog. The sharing options
 
 <Steps>
   <Step title="Choose who can open it">
-    Under General access, choose Restricted or Anyone with the link. Restricted gives access only to
-    you and the people that you add.
+    Under General access, choose Restricted or Anyone with the link. Restricted lets in only you and
+    the people you add.
   </Step>
   <Step title="Choose what they can do">Beside it, choose Viewer, Commenter or Editor.</Step>
   <Step title="Copy the link">
-    Click Copy link and send the address. The first Copy link makes the address. A second Copy link
-    copies the same address.
+    Click Copy link and send the address. The first click makes the address, and later clicks copy
+    the same one.
   </Step>
 </Steps>
 
 <Figure
   name="share-dialog"
-  alt="The sharing dialog: General access set to Anyone with the link with the role Viewer, Copy Link, the Open as a slideshow box, the owner's row and More."
+  alt="The sharing dialog sets General access to Anyone with the link, with the role Viewer. It also shows Copy Link, the Open as a slideshow box, the owner's row and More."
   caption="The sharing dialog with Anyone with the link and Viewer chosen."
 />
 
@@ -37,59 +37,59 @@ Click **Share** in the title row to open the sharing dialog. The sharing options
 | Commenter | Everything a viewer can do, and add and answer comments. | No              |
 | Editor    | Everything a commenter can do, and change the slides.    | Yes             |
 
-Only editors and the owner see the speaker notes. Commenters, editors and the owner see skipped slides. A viewer's copy of the presentation leaves out the skipped slides.
+Only editors and the owner see the speaker notes. Commenters, editors and the owner see skipped slides, and a viewer's copy of the presentation leaves them out.
 
-Under More, the dialog also makes three fixed links: a view link, a present link that opens the slideshow and an edit link. You can rotate or revoke each link, so that an old address stops working. A link never lets its holder share the presentation, change the sharing settings, or trash or remove the presentation.
+Under More, the dialog also makes three fixed links. A view link opens the viewer, a present link opens the slideshow and an edit link opens the editor. Rotate or revoke a link to make its old address stop working. A link never lets its holder share the presentation, change the sharing settings, or trash or remove the presentation.
 
 ## Share with people by name
 
-When you are signed in, click More in the sharing dialog. Add people by email and pick a role for each person. The people list shows the owner first, then each person with their role. Use the menu on a person's row to change the role, set an expiration date or remove access.
+When you're signed in, click More in the sharing dialog, add people by email and pick a role for each. The list shows the owner first, then each person with their role. The menu on a person's row changes the role, sets an expiration date or removes access.
 
-A person without access who opens a restricted presentation sees a page where they can request access. The owner sees the request in the sharing dialog and can approve it there. A request that nobody answers expires after 30 days.
+Someone without access who opens a restricted presentation can request access from the page they see. The owner can approve it in the sharing dialog. A request nobody answers expires after 30 days.
 
-The owner can always share. An editor can share while the setting **Editors can change permissions and share** is on. This setting is one of the five settings under the gear in the sharing dialog.
+The owner can always share. An editor can share while **Editors can change permissions and share** is on, one of the five settings under the gear in the sharing dialog.
 
 ## What other people see
 
-A person who may not share sees only their own access and their own request in the people list. They see no links, no pending owner and no address of another person. This applies to every viewer and commenter, to everyone who opened the presentation by a link, and to editors while editors cannot share.
+Someone who may not share sees only their own access and their own request in the people list, with no links, no pending owner and no one else's address. That covers every viewer and commenter, everyone who opened the presentation by a link, and editors while editors can't share.
 
-When a response names another person, such a reader gets a stand-in in place of that person's id. A stand-in is `ref_` followed by 22 characters. The stand-in for one person stays the same on one presentation and is different on every other presentation. Version authors, comment authors, the people who have the presentation open and the activity rows use the same stand-ins.
+When a response names another person, such a reader gets a stand-in for that person's id, `ref_` followed by 22 characters. A person's stand-in stays the same within one presentation and differs on every other one. Version authors, comment authors, the people who have the presentation open and the activity rows all use the same stand-ins.
 
 ## Version history and copies
 
-Viewers and commenters cannot open version history. The same rule applies to an API key with their access. Such a key cannot list versions, watch the changes of the presentation or compare two revisions. A viewer's live connection starts from the presentation as it was handed over, with no earlier changes. Editors can open version history. An editor who may not share sees the other authors as stand-ins.
+Viewers and commenters can't open version history, and neither can an API key with their access. Such a key can't list versions, watch the presentation's changes or compare two revisions. A viewer's live connection starts from the presentation as it was handed over, with no earlier changes. Editors can open version history, and an editor who may not share sees the other authors as stand-ins.
 
-Make a copy with Copy comments needs the right to share. Without that right, Make a copy shows "Only people who may share this presentation can copy its comments. Make the copy without Copy comments."
+Make a copy with Copy comments needs the right to share. Without it, Make a copy shows "Only people who may share this presentation can copy its comments. Make the copy without Copy comments."
 
 ## Pictures in a restricted presentation
 
-The studio serves the thumbnails of a restricted presentation only to people who can open it. Only their own browser keeps a copy. The studio serves its pictures under the presentation's own key or to its readers. A request for the same picture by its file name returns not found.
+The studio serves a restricted presentation's thumbnails only to people who can open it, and only their own browser keeps a copy. It serves the pictures under the presentation's own key or to its readers. A request for the same picture by its file name returns not found.
 
 ## Work together
 
-Several people can edit one presentation at the same time. Changes from other people appear as they make them. The title row shows a chip for each person who has the presentation open. View > Live pointers shows where their pointers are on the slide.
+Several people can edit one presentation at once, and their changes appear as they make them. The title row shows a chip for each person who has the presentation open, and View > Live pointers shows where their pointers are on the slide.
 
-Click a person's chip to go to the slide that they have open. To keep following them, click the people button after the chips and choose Follow on their row. The people button reads Collaborators, or +N when more than four people are present. While you follow, the stage shows Following, their name and Stop. Every editor and owner can follow, including people who opened an edit link without an account. An agent cannot follow.
+Click a person's chip to jump to the slide they have open. To keep following them, click the people button after the chips and choose Follow on their row. The button reads Collaborators, or +N when more than four people are present. While you follow, the stage shows Following, their name and Stop. Every editor and the owner can follow, including people who opened an edit link without an account. An agent can't follow.
 
 ## Comments
 
-To comment on an object, some text or a table cell, select it and choose Insert > Comment (Cmd+Option+M). You can also comment on the whole slide. View > Comments shows, expands, minimizes or hides the comments. The Comments panel lists every comment with its replies.
+Select an object, some text or a table cell and choose Insert > Comment (Cmd+Option+M) to comment on it, or comment on the whole slide. View > Comments shows, expands, minimizes or hides the comments. The Comments panel lists every comment with its replies.
 
 ## Signing in
 
-You do not need an account to make or present a presentation. On turboslide.com, you sign in with Continue with Google. Signing in adds three things:
+You don't need an account to make or present a presentation. On turboslide.com, you sign in with Continue with Google, which adds three things:
 
 - You can open your presentations on another computer.
 - You can share a presentation with people by name.
 - Your name and picture show to the people you work with.
 
-If this browser made presentations before you signed in, the sign in page asks what to do with them. For example, it asks "This browser has 3 decks made before you signed in. Add them to name@example.com?" Add Them moves the presentations to your account. Keep Them Separate keeps them only in this browser, and the page does not ask again. When you sign out, this browser keeps the presentations that it made on its own.
+If this browser made presentations before you signed in, the sign in page asks what to do with them, for example "This browser has 3 decks made before you signed in. Add them to name@example.com?" Add Them moves them to your account. Keep Them Separate keeps them in this browser only, and the page doesn't ask again. When you sign out, this browser keeps the presentations it made on its own.
 
-A presentation made without an account belongs to this browser. If you clear the site data of the browser, you lose access to it. To keep a copy, download a Turboslide file under File > Download.
+A presentation made without an account belongs to this browser. If you clear this browser's site data, you lose access to it. To keep a copy, download a Turboslide file under File > Download > More formats.
 
-Your profile lists your sessions and your API keys. Sign out everywhere else signs out your other devices within a minute. This browser stays signed in.
+Your profile lists your sessions and your API keys. Sign out everywhere else signs out your other devices within a minute, and this browser stays signed in.
 
-Delete account removes the account after you confirm. Every presentation that the account owns moves to the trash. Turboslide does not remove it from the trash on a schedule. The admin of the studio removes it permanently. The account's access to other people's presentations and its profile picture are removed.
+Delete account removes the account after you confirm. Every presentation it owns moves to the trash, where it stays until the studio's admin deletes it permanently. The account loses its access to other people's presentations, and its profile picture is removed.
 
 <Callout title="On a studio that signs in by email">
   The link and the six digit code in a sign in email sign in only the browser that asked for them. A
@@ -99,7 +99,7 @@ Delete account removes the account after you confirm. Every presentation that th
 
 ## Share from an agent
 
-The actions of the sharing dialog also run on the command line, over MCP and over HTTP. An agent acts as the person who owns its API key. Each write is recorded under that person as `agent:<tokenId>`. The scopes of the key limit what it can do. The scopes are read, comment, write, export, share and admin. A key without the share scope gets the ids of other people as stand-ins.
+The sharing dialog's actions also run on the command line, over MCP and over HTTP. An agent acts as the person who owns its API key, and each write is recorded under that person as `agent:<tokenId>`. The key's scopes limit what it can do. They are read, comment, write, export, share and admin. A key without the share scope gets other people's ids as stand-ins.
 
 ```sh
 turboslide share access <id> --mode link --role viewer
@@ -107,4 +107,4 @@ turboslide share invite <id> --email name@example.com --role commenter
 turboslide share get <id>
 ```
 
-The `x-turboslide-author` header and `--author` only label a run. They do not change the person under whom the write is recorded.
+The `x-turboslide-author` header and `--author` only label a run. They never change whose write it is.

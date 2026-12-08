@@ -45,7 +45,7 @@ export const AUTH_WORDS = {
   /** the mail's link, opened in a browser that did not ask for it (HR-SA#2a) */
   confirm: {
     heading: 'Confirm this browser',
-    lede: 'This link was asked for in another browser. To sign in here, enter the code that browser shows under Check your email.',
+    lede: 'You asked for this link in another browser. To sign in here, enter the code that browser shows under Check your email.',
     code: 'Code from the other browser',
     submit: 'Sign In Here',
     restart: 'Start Again',
@@ -66,7 +66,7 @@ export const AUTH_WORDS = {
     'address-invalid': 'That is not an email address. Check it and try again.',
     'address-quota':
       'That address had three messages in the last 10 minutes. Wait, then send another.',
-    'request-failed': 'The message could not be sent. Try again.',
+    'request-failed': 'Turboslide couldn’t send the message. Try again.',
   } satisfies Record<AddressProblem, string>,
 
   error: {
@@ -93,7 +93,7 @@ export const AUTH_WORDS = {
     add: (decks: number) => (decks === 1 ? 'Add It' : 'Add Them'),
     keep: (decks: number) => (decks === 1 ? 'Keep It Separate' : 'Keep Them Separate'),
     foot: 'Decks you keep separate stay open in this browser and do not join the account.',
-    failed: 'The answer was not saved. Try again.',
+    failed: 'Turboslide couldn’t save your answer. Try again.',
   },
 
   device: {

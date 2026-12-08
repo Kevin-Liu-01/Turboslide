@@ -226,6 +226,12 @@ const INNER_HTML_ALLOW = [
   'packages/viewer/standalone/runtime.ts',
   'packages/identity/src/names.ts',
   'apps/studio/src/server/decks.ts',
+  // reads a fetched docs page's body, HTML prerendered from apps/studio/content/docs (HR-PC#5)
+  'apps/studio/src/components/docs/static-body.ts',
+  // sets that body on a move between docs pages: the site's own build output, no user text
+  'apps/studio/src/components/docs/DocsArticle.tsx',
+  // the site pages' JSON-LD: their own data with every `<` escaped, in a script that never runs
+  'apps/studio/src/components/site/JsonLd.tsx',
 ];
 const OVERWRITE_ALLOW = [
   'apps/studio/src/server/export-batch.ts',
@@ -278,6 +284,10 @@ const OVERWRITE_ALLOW = [
   // prefix, never under a deck's public asset prefix (the integrator, ship one; check step 6 named
   // the two sites)
   'apps/studio/src/server/logo-index.ts',
+  // the nightly backup's cursor, done and drill records on the private backup store (O#1a)
+  'apps/studio/src/server/backup.ts',
+  // the migration window's race simulation (HR-K1#4b): puts on in-memory fake stores only
+  'packages/store/src/migrate-sim.ts',
 ];
 
 // MILESTONES.md, M1 acceptance, in order. `needs` marks the environment a step depends on.

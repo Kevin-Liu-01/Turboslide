@@ -1866,12 +1866,16 @@ describe('the focus through a Share write (final pass 3, F1)', () => {
     stop = focusFixup();
     const scrolled = scrolls();
     const { dispatch, answer } = writes();
+    /* asked a day before the run: the dialog drops a request asked 30 days or more before now
+       (REQUEST_PENDING_MS, packages/schema/src/access.ts), so a fixed date stops drawing both
+       requests a month after it was written. The clock stays real because focusDuring loops on
+       Date.now(), which vi.setSystemTime without fake timers would freeze. */
     const ana = {
       id: 'req_a',
       principalId: null,
       email: 'ana@example.test',
       role: 'editor' as const,
-      askedAt: '2026-10-01T00:00:00Z',
+      askedAt: new Date(Date.now() - 86_400_000).toISOString(),
       respondedAt: null,
     };
     const ben = { ...ana, id: 'req_b', email: 'ben@example.test', role: 'commenter' as const };

@@ -13,9 +13,9 @@ import { AVATAR_PRESS, CARET, FOOTER, HERO, NAV, STORY, TITLE_TEXT } from './cop
 import { HOME_META } from './meta';
 
 // The landing's words (docs/SITE.md A.1; plain technical English): no em dash, en dash or
-// exclamation mark, no metaphor word, no "X, not Y" pair, sentence case for every sentence and
-// label with the product's names and tokens allowed, Title Case on every button, the h1 as Kevin
-// wrote it, and no sentence of more than 30 words.
+// exclamation mark, no metaphor word, no "X, not Y" pair, sentence case for every heading,
+// sentence and label with the product's names and tokens allowed, Title Case on every button, the
+// h1 as Kevin wrote it, and no sentence of more than 30 words.
 
 /**
  * The proper names and tokens of these words: tools, transports, the company, the poster deck's
@@ -58,6 +58,11 @@ const sentences: ReadonlyArray<[string, string]> = [
   ['hero.figure.alt', HERO.figure.alt],
   ['avatar.person', AVATAR_PRESS.person.sentence],
   ['avatar.agent', AVATAR_PRESS.agent.sentence],
+  /* the chapters' headings (Kevin, 2026-12-08: "make the headers all sentence case") */
+  ...STORY.chapters.map((chapter): [string, string] => [
+    `story.${chapter.id}.heading`,
+    chapter.heading,
+  ]),
   ...STORY.chapters.map((chapter): [string, string] => [`story.${chapter.id}`, chapter.lead]),
   ...FOOTER.columns.flatMap((column): Array<[string, string]> => [
     [`footer.${column.id}`, column.title],
@@ -68,10 +73,7 @@ const sentences: ReadonlyArray<[string, string]> = [
   ['footer.appearance', FOOTER.appearance.name],
 ];
 
-/* the story's headings are short phrases in Title Case (Kevin, 2026-10-30: "Feature Parity for
-   Agents"), checked with the buttons */
 const buttons: ReadonlyArray<string> = [
-  ...STORY.chapters.map((chapter) => chapter.heading),
   NAV.skip,
   NAV.newPresentation.label,
   HERO.primary.label,
@@ -113,7 +115,7 @@ describe('the landing’s copy', () => {
     }
   });
 
-  it('writes every button and chapter heading in Title Case', () => {
+  it('writes every button in Title Case', () => {
     for (const label of buttons) {
       expect(label.includes(EM_DASH) || label.endsWith('.'), label).toBe(false);
       const small = new Set(['a', 'an', 'the', 'to', 'of', 'and', 'or', 'in', 'on', 'for', 'from']);

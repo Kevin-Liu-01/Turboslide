@@ -6,14 +6,14 @@ import { SITE_FACTS } from './facts';
  * Every word of /home in one module (docs/SITE.md A.1), so copy.test.ts and the competitor guard
  * read one file. Plain technical English in the manner of ASD-STE100 (Kevin, 2026-10-30): one idea
  * per sentence, active voice, present tense, complete sentences in sentence case, no em dash, no
- * metaphor. Each screen's heading is a short phrase in Title Case (Kevin, 2026-10-30: "Feature
- * Parity for Agents"), as the buttons are (DECK-GRAMMAR.md:22). Names, table heads and diagram labels
- * stay noun phrases. The h1 stays "Presentations for people and agents" (Kevin, 2026-10-14). The
- * header names no product, since the bar above it does (Kevin, 2026-11-12, on the hero: "make the
- * header better. it's turboslide", then "no turboslide shouldnt be in the header"): the lead
- * begins with what a visitor does, and the name stays in the bar, the page's title and its
- * description (meta.ts). The counts come from facts.ts and the recorded commands from run.ts;
- * nothing here types a number the tree holds.
+ * metaphor. Each screen's heading is a short phrase in sentence case (Kevin, 2026-12-08: "make the
+ * headers all sentence case"), and only the buttons are Title Case (DECK-GRAMMAR.md:22). Names,
+ * table heads and diagram labels stay noun phrases. The h1 stays "Presentations for people and
+ * agents" (Kevin, 2026-10-14). The header names no product, since the bar above it does (Kevin,
+ * 2026-11-12, on the hero: "make the header better. it's turboslide", then "no turboslide shouldnt
+ * be in the header"): the lead begins with what a visitor does, and the name stays in the bar, the
+ * page's title and its description (meta.ts). The counts come from facts.ts and the recorded
+ * commands from run.ts; nothing here types a number the tree holds.
  */
 
 const REPOSITORY = SITE.repository;
@@ -103,7 +103,7 @@ export const HERO = {
 /**
  * The chapters after the hero (Chapters.tsx): one section each, its heading and one sentence
  * beside a live editor that plays the chapter in the deck (try/story.ts). Each heading is a short
- * Title Case phrase, as the screens' were; each sentence says what that editor shows.
+ * phrase in sentence case; each sentence says what that editor shows.
  */
 export const STORY = {
   /** each chapter's editor frame, named for the screen reader */
@@ -111,22 +111,22 @@ export const STORY = {
   chapters: [
     {
       id: 'agents',
-      heading: 'Agents Edit Beside You',
+      heading: 'Agents edit beside you',
       lead: 'Claude Code and Codex build a slide while you watch, ask each other in comments and answer with edits.',
     },
     {
       id: 'features',
-      heading: 'Charts, Tables and Themes',
+      heading: 'Charts, tables and themes',
       lead: `Codex adds a chart, a table and a flow. Claude Code animates the chart, lines up the flow and tries three of the ${SITE_FACTS.themes} themes. Every deck downloads as PowerPoint with its text still editable.`,
     },
     {
       id: 'together',
-      heading: 'Edit Together',
+      heading: 'Edit together',
       lead: 'People and agents open the same link, each with a pointer, and talk in comments on the slide.',
     },
     {
       id: 'present',
-      heading: 'Present from the Editor',
+      heading: 'Present from the editor',
       lead: 'The slideshow starts from any slide with its transitions, and the deck you edit is the deck you show.',
     },
   ],

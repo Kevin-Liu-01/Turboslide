@@ -72,7 +72,7 @@ export const Route = createFileRoute('/decks/templates')({
 /** The gallery's words (docs/archive/rounds/PRODUCT.md 4.3; sentence case, headings without a period). */
 export const TEMPLATES = {
   title: HOME.gallery,
-  organisation: 'Your Organisation',
+  organisation: 'Your organisation',
   turboslide: 'Turboslide',
   empty: 'Templates saved with File > Save as template appear here.',
   usedForNew: 'Used for new presentations',

@@ -129,8 +129,8 @@ export const FEATURE_COUNTS = [
 export const FEATURE_GROUPS: readonly FeatureGroup[] = [
   {
     id: 'make',
-    heading: 'Make Slides in the Browser',
-    keys: ['Browser'],
+    heading: 'Make slides in the browser',
+    keys: ['browser'],
     docs: { label: 'The editor', href: '/docs/editor' },
     figure: {
       kind: 'crop',
@@ -186,8 +186,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
   },
   {
     id: 'present',
-    heading: 'Present Full Screen',
-    keys: ['Full Screen'],
+    heading: 'Present full screen',
+    keys: ['full screen'],
     docs: { label: 'Presenting', href: '/docs/presenting' },
     figure: {
       kind: 'crop',
@@ -228,8 +228,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
   },
   {
     id: 'share',
-    heading: 'Share and Edit Together',
-    keys: ['Together'],
+    heading: 'Share and edit together',
+    keys: ['together'],
     docs: { label: 'Sharing and people', href: '/docs/sharing' },
     figure: {
       kind: 'crop',
@@ -276,8 +276,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
   },
   {
     id: 'export',
-    heading: 'Downloads That Match the Slide',
-    keys: ['Match'],
+    heading: 'Downloads that match the slide',
+    keys: ['match'],
     docs: { label: 'Download and export', href: '/docs/export' },
     figure: {
       kind: 'crop',
@@ -316,8 +316,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
   },
   {
     id: 'agents',
-    heading: 'Feature Parity for Agents',
-    keys: ['Agents'],
+    heading: 'Feature parity for agents',
+    keys: ['agents'],
     docs: { label: 'Agents', href: '/docs/agents' },
     figure: {
       kind: 'code',
@@ -369,8 +369,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
   },
   {
     id: 'self-hosting',
-    heading: 'Run It Yourself',
-    keys: ['Yourself'],
+    heading: 'Run it yourself',
+    keys: ['yourself'],
     docs: { label: 'Run Turboslide yourself', href: '/docs/self-hosting' },
     figure: {
       kind: 'code',
@@ -715,8 +715,8 @@ export const KEVIN_LIU = 'https://kevinliu.studio';
 export const ABOUT_BLOCKS: readonly AboutBlock[] = [
   {
     id: 'what',
-    heading: 'Slides in the Browser',
-    keys: ['Browser'],
+    heading: 'Slides in the browser',
+    keys: ['browser'],
     body: [
       'Start a presentation at turboslide.com/new, present it full screen and send the link. Turboslide saves it as you type.',
       'A slide is a layout with typed blocks in named slots on a sheet of 1600 by 900 pixels. A program can read and write it as data.',
@@ -728,8 +728,8 @@ export const ABOUT_BLOCKS: readonly AboutBlock[] = [
   },
   {
     id: 'agents',
-    heading: 'Every Command Is an Action',
-    keys: ['Action'],
+    heading: 'Every command is an action',
+    keys: ['action'],
     body: [
       `Turboslide keeps every operation in one table of ${F.actions} actions. The menus, the command line, MCP, HTTP and the page API all come from that table, so an agent can do everything a person can.`,
       'Each action checks its input the same way on every transport. A write names the revision it read, and the server refuses it if the presentation changed since.',
@@ -738,8 +738,8 @@ export const ABOUT_BLOCKS: readonly AboutBlock[] = [
   },
   {
     id: 'principles',
-    heading: 'Your Presentations Stay Yours',
-    keys: ['Yours'],
+    heading: 'Your presentations stay yours',
+    keys: ['yours'],
     body: [],
     points: [
       {
@@ -760,8 +760,8 @@ export const ABOUT_BLOCKS: readonly AboutBlock[] = [
   },
   {
     id: 'source',
-    heading: 'Open Source',
-    keys: ['Open Source'],
+    heading: 'Open source',
+    keys: ['Open source'],
     body: [
       'The repository holds the studio, the command line and every package they use. Anyone can read the code and run the studio on their own computer or server.',
     ],

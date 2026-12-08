@@ -6,7 +6,7 @@ import { SiteField } from './SiteField';
 
 /**
  * The chapters after the hero (docs/SITE.md 5, "The chapters"; Kevin, 2026-11-03): one section
- * each, its Title Case heading and one sentence beside a live editor that plays the chapter in the
+ * each, its heading and one sentence beside a live editor that plays the chapter in the
  * hero's deck (ChapterBox.tsx, try/story.ts): agents editing beside you, the features, editing
  * together, the slideshow. Each section is printed over a glyph field of its own, the hero's
  * motif set in the source of what its editor does (chapter-fields.ts): a globe behind the agents,

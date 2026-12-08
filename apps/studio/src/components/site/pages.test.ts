@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { EM_DASH, EN_DASH, EXCLAMATION } from '@turboslide/theme/copy';
+import { EM_DASH, EN_DASH, EXCLAMATION, wordsOutsideSentenceCase } from '@turboslide/theme/copy';
 
 import {
   ABOUT_BLOCKS,
@@ -18,7 +18,7 @@ import { faqData } from './structured-data';
 // /features, /faq and /about (the pages step): every docs link names a page of content/docs and,
 // after `#`, one of its sections; /faq holds 12 to 20 questions with distinct ids, and its FAQPage
 // data carries each one as plain text; no word of the pages has an em dash, an en dash or an
-// exclamation mark.
+// exclamation mark; every heading is in sentence case and holds its key words.
 
 const DOCS = new URL('../../../content/docs/', import.meta.url);
 
@@ -85,6 +85,22 @@ describe('the site pages', () => {
       QUESTIONS.map((entry) => entry.question),
     );
     for (const entry of data.mainEntity) expect(entry.acceptedAnswer.text).not.toContain('`');
+  });
+
+  /* Kevin, 2026-12-08: "make the headers all sentence case"; the buttons stay Title Case */
+  it('write every heading in sentence case, each key word inside it', () => {
+    const headings = [
+      ...[FEATURES_HEAD, FAQ_HEAD, ABOUT_HEAD].map((head) => ({
+        heading: head.title,
+        keys: head.keys,
+      })),
+      ...FEATURE_GROUPS,
+      ...ABOUT_BLOCKS,
+    ];
+    for (const { heading, keys } of headings) {
+      expect(wordsOutsideSentenceCase(heading, ['Kevin Liu', 'GitHub']), heading).toEqual([]);
+      for (const key of keys) expect(heading.includes(key), `${heading}: ${key}`).toBe(true);
+    }
   });
 
   it('write no em dash, en dash or exclamation mark', () => {

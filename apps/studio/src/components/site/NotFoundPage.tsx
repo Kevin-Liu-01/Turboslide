@@ -7,11 +7,12 @@ import { TurboslideMark } from '@turboslide/chrome/TurboslideMark';
 import siteCss from './site.css?url';
 
 /**
- * The Not found page's words: one Title Case heading and the three buttons (DECK-GRAMMAR 22),
- * the labels the matrix rows decks.notfound.page and decks.notfound.sentence-case read.
+ * The Not found page's words: one heading in sentence case and the three buttons in Title Case
+ * (DECK-GRAMMAR 22), the labels the matrix rows decks.notfound.page and
+ * decks.notfound.sentence-case read.
  */
 const NOT_FOUND = {
-  title: 'Page Not Found',
+  title: 'Page not found',
   lockup: 'Turboslide home',
   figure: (path: string): string => `404, drawn in the characters of ${path}`,
   newPresentation: 'New Presentation',

@@ -358,7 +358,7 @@
     {
       "id": "decks.notfound.page",
       "feature": "decks",
-      "interaction": "An address with no route answers 404 with the site's Page Not Found, its 404 drawn in the characters of the address, and its three links",
+      "interaction": "An address with no route answers 404 with the site's Page not found, its 404 drawn in the characters of the address, and its three links",
       "driver": "core/decks.spec.ts",
       "today": "works",
       "evidence": "audit-decks row 60",
@@ -10400,7 +10400,7 @@
     {
       "id": "home.page.layout",
       "feature": "decks",
-      "interaction": "At 1440 and 390 in both appearances /home draws the 56 px bar with the vector mark, one h1, the four chapters' headings in order (Agents Edit Beside You; Charts, Tables and Themes; Edit Together; Present from the Editor), five figures (the hero's editor and one editor in each chapter) and the footer's four columns with the vector mark; nothing is wider than the viewport; every corner on the ladder (0, 4, 6, 8 px, round) and no shadow with a blur or an offset outside the title's avatars",
+      "interaction": "At 1440 and 390 in both appearances /home draws the 56 px bar with the vector mark, one h1, the four chapters' headings in order (Agents edit beside you; Charts, tables and themes; Edit together; Present from the editor), five figures (the hero's editor and one editor in each chapter) and the footer's four columns with the vector mark; nothing is wider than the viewport; every corner on the ladder (0, 4, 6, 8 px, round) and no shadow with a blur or an offset outside the title's avatars",
       "driver": "core/home.spec.ts",
       "today": "not driven",
       "evidence": "docs/SITE.md A; the brief's problems L1 to L13 of the landing before it",

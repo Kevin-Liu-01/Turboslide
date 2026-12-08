@@ -310,7 +310,7 @@ html:has(.ts-home-page) {
   text-overflow: ellipsis;
 }
 
-/* ---- Recent Presentations: the head with its tools, then the rows or the cards ---- */
+/* ---- Recent presentations: the head with its tools, then the rows or the cards ---- */
 
 .ts-decks-page .ts-recent {
   padding-top: 8px;

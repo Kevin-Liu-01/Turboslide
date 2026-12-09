@@ -106,15 +106,33 @@ export function keyBindingOf(request: Request): KeyBinding | null {
 }
 
 /**
- * The decks an action's input names, with the capability each needs. `replaces`: the action acts
- * on that deck and not on the bound one, which is then only read. A map, because the action id
- * comes from the request path.
+ * A deck an action's input names, with the capability it needs. `replaces`: the action acts on
+ * that deck and not on the bound one, which is then only read. `also`: an input field whose
+ * presence asks one more capability of that deck.
  */
-export const INPUT_DECKS: ReadonlyMap<
-  string,
-  { field: string; capability: Capability; replaces: boolean }
-> = new Map([
-  ['deck.copy', { field: 'id', capability: 'copy', replaces: true }],
+export type InputDeck = {
+  field: string;
+  capability: Capability;
+  replaces: boolean;
+  also?: { field: string; capability: Capability };
+};
+
+/**
+ * The decks an action's input names. A map, because the action id comes from the request path. A
+ * copy at a version (`deck.copy` with `atRevision`) is the document of an earlier revision, which
+ * version.list and version.diff answer only to a holder of `history`; Viewers Can Download, on by
+ * default, gives a viewer `copy` alone, so the field asks `history` as well.
+ */
+export const INPUT_DECKS: ReadonlyMap<string, InputDeck> = new Map<string, InputDeck>([
+  [
+    'deck.copy',
+    {
+      field: 'id',
+      capability: 'copy',
+      replaces: true,
+      also: { field: 'atRevision', capability: 'history' },
+    },
+  ],
   ['deck.trash', { field: 'id', capability: 'trash', replaces: true }],
   ['deck.restore', { field: 'id', capability: 'restore', replaces: true }],
   ['deck.remove', { field: 'id', capability: 'remove', replaces: true }],
@@ -220,6 +238,15 @@ function inputDeck(input: unknown, field: string): string | undefined {
   return typeof value === 'string' && SLUG_PATTERN.test(value) ? value : undefined;
 }
 
+/** What one call asks of the deck its input names: the entry's capability, and `also`'s when the input carries that field. */
+function namedCapabilities(named: InputDeck, input: unknown): Capability[] {
+  const { also } = named;
+  if (also === undefined || typeof input !== 'object' || input === null) return [named.capability];
+  return (input as Record<string, unknown>)[also.field] === undefined
+    ? [named.capability]
+    : [named.capability, also.capability];
+}
+
 function refusal(
   decision: Extract<Decision, { ok: false }>,
   deckId: string,
@@ -265,7 +292,8 @@ export async function gateInputDecks(
   const named = INPUT_DECKS.get(action);
   const target = named === undefined ? undefined : inputDeck(input, named.field);
   if (named === undefined || target === undefined) return;
-  await decideDeck({ kind: 'agent', ctx }, target, named.capability, { action, transport: 'http' });
+  for (const asked of namedCapabilities(named, input))
+    await decideDeck({ kind: 'agent', ctx }, target, asked, { action, transport: 'http' });
 }
 
 /** The deployment admin: the admin bearers, or a key with the admin scope of an admin account (auth/actions.ts requireAdmin). */
@@ -402,7 +430,8 @@ export async function gateAgentAction(caller: AgentCaller, call: GateCall): Prom
   if (named !== undefined && target !== undefined) {
     // a deck that does not exist answers what one the caller cannot see answers
     if (!(await hasStoredDeck(target))) throw new RangeError(deckNotFound(target));
-    await decideDeck(caller, target, named.capability, call);
+    for (const asked of namedCapabilities(named, call.input))
+      await decideDeck(caller, target, asked, call);
   }
   const acting = replaces ? named.capability : capability;
   if (!scopesAllow(caller, acting, mutates))

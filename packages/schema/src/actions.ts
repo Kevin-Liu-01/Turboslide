@@ -1505,7 +1505,7 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
       atRevision: revision
         .optional()
         .describe(
-          'Copy the deck as it was at this revision, a version from version.list; the current document when absent',
+          'Copy the deck as it was at this revision, a version from version.list; the current document when absent; it needs the history capability, as version.list does',
         ),
       baseRevision: baseRevision.describe(
         'The revision of the source deck the caller read; a stale value is rejected with 409',

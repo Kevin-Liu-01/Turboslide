@@ -523,7 +523,9 @@ export function namedDeckCheck(caller: AuthContext | null, requestBound: boolean
  * answer is the version log above `since` with each record's mutations, what `version.list`
  * answers, so a viewer or a commenter is refused it as they are refused `version.list`. So does
  * every action of the version group, `diff.run` among them: it answers the mutations between two
- * revisions with the old values in prose, the document at an older revision.
+ * revisions with the old values in prose, the document at an older revision. `deck.copy` with
+ * `atRevision` reads it too, though its action id maps to `copy`: the field asks `history` of the
+ * deck it names in agent-gate.ts `INPUT_DECKS` and in the handler (actions.ts).
  */
 export function capabilityForAction(id: string): Capability | null {
   if (id === 'share.requestAccess') return null;

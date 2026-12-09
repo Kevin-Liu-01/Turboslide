@@ -1097,6 +1097,10 @@ function registerHostedDeckActions(
   dispatcher.register('deck.copy', async (input) => {
     const { baseRevision, ...rest } = input as DeckCopyInput;
     await allowed(rest.id, 'copy', 'deck.copy');
+    // A copy at a version needs `history` as well (agent-gate.ts INPUT_DECKS, which the editor's
+    // runDeckAction and the agent gate decide first); a dispatcher bound to a request decides it
+    // here too, as it does `copy`
+    if (rest.atRevision !== undefined) await allowed(rest.id, 'history', 'deck.copy');
     // Copy comments is a share holder's (hardening HR-SD#1d; access.ts assertMayCopyComments); a
     // dispatcher built outside a request (the CLI's rule, a unit test) copies as the folder's holder
     if (rest.copyComments === true && creator !== null)

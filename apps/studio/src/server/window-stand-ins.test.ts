@@ -5,7 +5,8 @@
 // tier. TanStack Start's compiler is not in the test, so `createServerFn` is a plain builder here
 // (the validator, then the handler) and `getRequest` answers the request of the call. Three
 // browsers: the owner, an invited editor while Editors Can Share is off, and an invited viewer.
-// The last describe runs the editor's Make a copy at a version through the same dispatcher.
+// The last describe runs the editor's Make a copy at a version through the same dispatcher, and
+// the viewer's, which it refuses.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -424,6 +425,29 @@ describe("Make a copy at a version (gslides-parity SPEC-3 5.7, deck.copy's atRev
     // the source is untouched by every copy
     expect(await headingOf(DECK)).toBe(CURRENT);
     expect((await (await openDeckStore(DECK)).read()).document.deck.revision).toBe(head);
+  });
+
+  it('refuses the viewer a copy at a version, and copies the deck as it is now', async () => {
+    // Viewers Can Download is on by default, so the viewer holds `copy`; a copy at a revision
+    // answers the document of an earlier version, which version.list and version.diff refuse
+    // the viewer (`history`, an editor's)
+    const refused = await copyAs(people.viewer, 'Viewer copy at a version', earlier).catch(
+      (error: unknown) => error,
+    );
+    if (typeof refused === 'string') {
+      // what the copy carried before: the heading the owner replaced
+      expect(await headingOf(refused)).not.toBe(EARLIER);
+    }
+    expect(refused).toMatchObject({
+      name: 'DeniedError',
+      status: 403,
+      body: { error: 'forbidden', capability: 'history' },
+    });
+    // refused before the copy's record is written: no deck and no record
+    expect(existsSync(join(root, 'decks', 'viewer-copy-at-a-version', 'deck.json'))).toBe(false);
+    expect(await readStoredAccess('viewer-copy-at-a-version')).toBeNull();
+    // the copy as it is now stays the viewer's
+    expect(await headingOf(await copyAs(people.viewer, 'Viewer copy as it is now'))).toBe(CURRENT);
   });
 
   it('refuses a revision the log does not reach, and leaves no deck and no record', async () => {

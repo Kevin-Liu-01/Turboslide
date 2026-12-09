@@ -353,7 +353,7 @@
           "flag": "--at-revision",
           "type": "integer",
           "required": false,
-          "description": "Copy the deck as it was at this revision, a version from version.list; the current document when absent"
+          "description": "Copy the deck as it was at this revision, a version from version.list; the current document when absent; it needs the history capability, as version.list does"
         },
         {
           "key": "baseRevision",

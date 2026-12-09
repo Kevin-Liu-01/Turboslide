@@ -1053,3 +1053,35 @@ describe("the decks an input names, on the editor's runDeckAction (H3)", () => {
     expect(await refusalOf(gateInputDecks(alice, 'slide.duplicate', { id: 'beta' }))).toBeNull();
   });
 });
+
+describe("a copy at a version asks history of the deck it copies (deck.copy's atRevision)", () => {
+  it('admits a viewer to the copy as it is now and refuses the copy at a version, on every gate', async () => {
+    restrictedDeck('delta', 'usr_alice', [viewerGrant('usr_vic', 'usr_alice')]);
+    const person = (id: string): AuthContext => ({
+      principal: { id, kind: 'account', admin: false },
+      linkGrants: [],
+    });
+    const now = { id: 'delta', name: 'Copy' };
+    const earlier = { ...now, atRevision: 3 };
+    // what version.list answers the viewer: no history on this deck
+    const refused = { status: 403, message: 'The caller may not history on this deck' };
+    // the editor's runDeckAction: Viewers Can Download, on by default, gives the viewer `copy`
+    expect(await refusalOf(gateInputDecks(person('usr_vic'), 'deck.copy', now))).toBeNull();
+    expect(await refusalOf(gateInputDecks(person('usr_vic'), 'deck.copy', earlier))).toEqual(
+      refused,
+    );
+    expect(await refusalOf(gateInputDecks(person('usr_alice'), 'deck.copy', earlier))).toBeNull();
+    // /api/actions and /mcp: each person's key, with the scopes deck.copy needs
+    const call = (input: object) => ({
+      action: 'deck.copy',
+      deckId: 'delta',
+      input,
+      transport: 'http' as const,
+    });
+    const vic = keyCaller('usr_vic', ['read', 'write', 'export']);
+    const alice = keyCaller('usr_alice', ['read', 'write', 'export']);
+    expect(await refusalOf(gateAgentAction(vic, call(now)))).toBeNull();
+    expect(await refusalOf(gateAgentAction(vic, call(earlier)))).toEqual(refused);
+    expect(await refusalOf(gateAgentAction(alice, call(earlier)))).toBeNull();
+  });
+});

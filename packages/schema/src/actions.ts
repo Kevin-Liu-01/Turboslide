@@ -74,6 +74,7 @@ import {
   THEME_IDS,
   THEMES,
 } from './deck.ts';
+import { RUN_CHANGE_KINDS } from './diff.ts';
 import { exportCheckSchema, exportReportSchema } from './export.ts';
 import { findingSchema } from './findings.ts';
 import { ALIGN_EDGES, ALIGN_TARGETS, DISTRIBUTE_AXES, ORDER_MOVES } from './freeform.ts';
@@ -5264,7 +5265,7 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
   'version.diff': action({
     id: 'version.diff',
     label: 'Show changes',
-    doc: 'The mutations between two revisions grouped by touched block and by author, the data behind Show changes; from omitted with staged is the last named version, to defaults to the current revision.',
+    doc: 'The mutations between two revisions grouped by touched block and by author, and the text runs whose words or marks changed, the data behind Show changes; from omitted with staged is the last named version, to defaults to the current revision.',
     group: 'version',
     mutates: false,
     transports: A,
@@ -5278,6 +5279,28 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
       from: revision,
       to: revision,
       mutations: z.array(mutationSchema),
+      runs: z
+        .array(
+          z.strictObject({
+            slideId: slugSchema,
+            blockId: blockIdSchema.describe(
+              'The block, or a slide field: heading or lead on a title slide, big on a statement slide',
+            ),
+            path: z
+              .string()
+              .describe(
+                'The run as the sheet tags it (data-run): the Text pointer inside the block, such as /text or /items/0/text, and /text for a slide field',
+              ),
+            kind: z
+              .enum(RUN_CHANGE_KINDS)
+              .describe(
+                'insert when the run only gained characters, delete when it only lost some, replace when it did both or only its marks changed',
+              ),
+          }),
+        )
+        .describe(
+          'The runs of blocks and slide fields both revisions hold whose words or marks differ between them',
+        ),
       byAuthor: z.array(
         z.strictObject({
           author: authorSchema,

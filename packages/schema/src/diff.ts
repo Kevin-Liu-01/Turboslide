@@ -2,11 +2,16 @@
 // list and the judge loop speak one language. Applying diffDecks(a, b) to a with applyMutations
 // yields b (the reducer's test pins this). Emitted in an order the reducer accepts: manifest
 // fields, assets, slide removals, sections, slide insertions, slide edits, the final section order.
+// runChanges reads the same two documents at the run level, for Show changes (SPEC-3 0.44).
 import type { Block } from './blocks.ts';
+import { SLIDE_KIND_CATALOG, blockTextPaths } from './catalog.ts';
 import type { DeckDocument, Section, Slide } from './deck.ts';
+import { slideBlocks } from './deck.ts';
 import type { BlockId, SlideId } from './ids.ts';
 import type { BlockSlot, Mutation } from './mutations.ts';
-import { cloneJson, jsonEqual } from './pointer.ts';
+import { cloneJson, getAt, jsonEqual } from './pointer.ts';
+import { plainOf } from './text.ts';
+import { walkBlocks } from './validate.ts';
 
 type Fields = Record<string, unknown>;
 
@@ -283,6 +288,173 @@ export function diffDecks(a: DeckDocument, b: DeckDocument): Mutation[] {
   if (!jsonEqual(sections, b.deck.sections))
     out.push({ op: 'section.set', sections: cloneJson(b.deck.sections) });
 
+  return out;
+}
+
+/** How a run changed: characters added, removed or both, or its marks alone (a replace). */
+export const RUN_CHANGE_KINDS = ['insert', 'delete', 'replace'] as const;
+export type RunChangeKind = (typeof RUN_CHANGE_KINDS)[number];
+
+/**
+ * A run whose words or marks differ between two documents: what Show changes underlines (an insert
+ * or a replacement) or strikes (a deletion) at the run level (gslides-parity SPEC-3 0.44, 5.7). The
+ * run is named the way the sheet tags it, `data-run="<blockId>/<pointer>"` (SPEC 5.2), so the
+ * overlay finds its measured box by `blockId` and `path`. A slide field (`heading` and `lead` on
+ * a title slide, `big` on a statement slide) is drawn as `<field>/text` (render/slide.ts), so it
+ * reads `/text` here, while a text op names it at the field's own pointer (`/heading`;
+ * mutations.ts `slideFieldPath`).
+ */
+export type RunChange = {
+  slideId: SlideId;
+  blockId: BlockId;
+  path: string;
+  kind: RunChangeKind;
+};
+
+/** The pointer the sheet gives a slide field's run (render/slide.ts `data-run="heading/text"`). */
+const FIELD_RUN_PATH = '/text';
+
+/** One run: its stored Text, marks included, and the plain text the words are read from. */
+type RunText = { path: string; text: string; plain: string };
+
+/**
+ * The runs of a slide by owner, a block id or a slide field, each owner's runs in document order
+ * with their plain text: the Text pointers of the slide kind and of every block (catalog.ts, the
+ * one list the validator and the comment anchors read), composite cells included.
+ */
+function runsByOwner(slide: Slide): Map<string, RunText[]> {
+  const out = new Map<string, RunText[]>();
+  for (const pointer of SLIDE_KIND_CATALOG[slide.kind].textPaths) {
+    const value = getAt(slide, pointer);
+    if (typeof value === 'string')
+      out.set(pointer.slice(1), [{ path: FIELD_RUN_PATH, text: value, plain: plainOf(value) }]);
+  }
+  walkBlocks(
+    slideBlocks(slide).map((row) => row.block),
+    '',
+    (block) => {
+      const runs: RunText[] = [];
+      for (const path of blockTextPaths(block)) {
+        const value = getAt(block, path);
+        if (typeof value === 'string') runs.push({ path, text: value, plain: plainOf(value) });
+      }
+      if (runs.length > 0) out.set(block.id, runs);
+    },
+  );
+  return out;
+}
+
+/**
+ * The kind of the change from one run to another, read from the plain text; a run whose marks
+ * alone changed (bold, a link, a colour: a `text.mark` burst) is a replace, the way
+ * `text.replace` marked it (docs/gslides-parity/product/build/b2.md R-F2). Null when the stored
+ * text is the same.
+ */
+function changeKind(run: RunText, next: RunText): RunChangeKind | null {
+  if (run.text === next.text) return null;
+  const before = run.plain;
+  const after = next.plain;
+  if (before === after) return 'replace';
+  const shorter = Math.min(before.length, after.length);
+  let start = 0;
+  while (start < shorter && before[start] === after[start]) start += 1;
+  let end = 0;
+  while (
+    end < shorter - start &&
+    before[before.length - 1 - end] === after[after.length - 1 - end]
+  ) {
+    end += 1;
+  }
+  if (before.length - start - end === 0) return 'insert';
+  return after.length - start - end === 0 ? 'delete' : 'replace';
+}
+
+/**
+ * Pairs one owner's runs before and after the way a line diff pairs lines: runs whose stored text
+ * is the same, in order, hold (their longest common subsequence), and between two that hold the
+ * remaining runs pair in order, so a list item added or removed in the middle leaves the items
+ * around it unmarked. A run with no partner before is new; a run with no partner after is gone
+ * and has nothing left to draw on, so it is not returned.
+ */
+function pairRuns(
+  before: ReadonlyArray<RunText>,
+  after: ReadonlyArray<RunText>,
+): Array<{ before?: RunText; after: RunText }> {
+  const rows = before.length;
+  const columns = after.length;
+  // longest[i][j]: the common subsequence length of before[i..] and after[j..]
+  const longest = Array.from({ length: rows + 1 }, () => new Array<number>(columns + 1).fill(0));
+  for (let i = rows - 1; i >= 0; i -= 1) {
+    for (let j = columns - 1; j >= 0; j -= 1) {
+      longest[i]![j] =
+        before[i]!.text === after[j]!.text
+          ? longest[i + 1]![j + 1]! + 1
+          : Math.max(longest[i + 1]![j]!, longest[i]![j + 1]!);
+    }
+  }
+  const out: Array<{ before?: RunText; after: RunText }> = [];
+  let gapBefore: RunText[] = [];
+  let gapAfter: RunText[] = [];
+  const flush = (): void => {
+    gapAfter.forEach((run, index) => {
+      const partner = gapBefore[index];
+      out.push(partner === undefined ? { after: run } : { before: partner, after: run });
+    });
+    gapBefore = [];
+    gapAfter = [];
+  };
+  let i = 0;
+  let j = 0;
+  while (i < rows && j < columns) {
+    if (before[i]!.text === after[j]!.text) {
+      flush();
+      i += 1;
+      j += 1;
+    } else if (longest[i + 1]![j]! >= longest[i]![j + 1]!) {
+      gapBefore.push(before[i]!);
+      i += 1;
+    } else {
+      gapAfter.push(after[j]!);
+      j += 1;
+    }
+  }
+  gapBefore.push(...before.slice(i));
+  gapAfter.push(...after.slice(j));
+  flush();
+  return out;
+}
+
+/**
+ * The runs whose words or marks differ from document a to document b, for Show changes
+ * (gslides-parity SPEC-3 0.44, 5.7): `version.diff` answers them beside the mutations, over any
+ * range of records, since it compares the two documents and not the records between them (a word
+ * typed and deleted again inside the range marks nothing). Only blocks and slide fields that both
+ * documents hold are compared: a block or a slide that is new has its own mark, a plate drawn as
+ * inserted. A title or statement slide that became a canvas keeps its field runs, because the
+ * conversion names each field's block after the field (canvas.ts `toCanvas`). A change of marks
+ * alone is a replace (`changeKind`). Slides in id order, then each slide's runs in document order.
+ */
+export function runChanges(a: DeckDocument, b: DeckDocument): RunChange[] {
+  const out: RunChange[] = [];
+  for (const slideId of Object.keys(b.slides).sort()) {
+    const before = a.slides[slideId];
+    const after = b.slides[slideId];
+    if (before === undefined || after === undefined || jsonEqual(before, after)) continue;
+    const owned = runsByOwner(before);
+    for (const [blockId, runs] of runsByOwner(after)) {
+      const previous = owned.get(blockId);
+      if (previous === undefined) continue;
+      for (const pair of pairRuns(previous, runs)) {
+        const kind =
+          pair.before === undefined
+            ? pair.after.plain === ''
+              ? null
+              : 'insert'
+            : changeKind(pair.before, pair.after);
+        if (kind !== null) out.push({ slideId, blockId, path: pair.after.path, kind });
+      }
+    }
+  }
   return out;
 }
 

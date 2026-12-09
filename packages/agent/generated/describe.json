@@ -1463,7 +1463,7 @@
     },
     "version.diff": {
       "label": "Show changes",
-      "doc": "The mutations between two revisions grouped by touched block and by author, the data behind Show changes; from omitted with staged is the last named version, to defaults to the current revision.",
+      "doc": "The mutations between two revisions grouped by touched block and by author, and the text runs whose words or marks changed, the data behind Show changes; from omitted with staged is the last named version, to defaults to the current revision.",
       "mutates": false,
       "milestone": "GS3",
       "group": "version"

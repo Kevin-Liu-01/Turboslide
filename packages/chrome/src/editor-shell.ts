@@ -20,6 +20,7 @@ import { CATALOG, blockTextPaths } from '@turboslide/schema/catalog';
 import type { Color } from '@turboslide/schema/color';
 import type { Deck, DeckDocument, DeckGuides, Slide } from '@turboslide/schema/deck';
 import { deckAppearance, sectionOfSlide, slideBlocks, slideOrder } from '@turboslide/schema/deck';
+import type { RunChange } from '@turboslide/schema/diff';
 import type { Finding } from '@turboslide/schema/findings';
 import { sortByZ } from '@turboslide/schema/freeform';
 import type { BlockId } from '@turboslide/schema/ids';
@@ -932,8 +933,8 @@ export type VersionDiffView = {
     author: { kind: 'human' | 'agent'; name: string; runId?: string; principalId?: string };
     blocks: ReadonlyArray<{ slideId: string; blockId?: string; ops: readonly string[] }>;
   }>;
-  /** the mutations themselves, for the run level underline and strike */
-  mutations?: ReadonlyArray<Mutation>;
+  /** the runs whose words or marks changed (schema diff.ts `runChanges`), underlined or struck */
+  runs?: ReadonlyArray<RunChange>;
 };
 
 /** The line kinds a draw tool arms (SPEC-2 6.2): the legacy line, arrow and rule, the two connectors and the three path tools. */

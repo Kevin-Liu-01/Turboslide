@@ -4,9 +4,9 @@ import type { Version } from '@turboslide/schema/mutations';
 
 import type { IdentityView } from '../editor-shell';
 import { PANELS } from '../menus/strings';
-import { textEditsOf } from '../ShowChanges';
 import {
   diffBlocksOnSlide,
+  diffRunsOnSlide,
   groupVersions,
   hatchAngle,
   identityOfAuthor,
@@ -161,41 +161,25 @@ describe('Show changes (0.44)', () => {
       '1:p',
     ]);
     expect([0, 1, 2, 3, 4].map(hatchAngle)).toEqual([45, 135, 0, 90, 'bayer']);
-    expect(
-      textEditsOf(
-        [
-          {
-            op: 'text.splice',
-            slideId: 's',
-            blockId: 'h',
-            path: '/text',
-            at: 0,
-            remove: 0,
-            insert: 'x',
-          },
-          {
-            op: 'text.splice',
-            slideId: 's',
-            blockId: 'h',
-            path: '/text',
-            at: 0,
-            remove: 2,
-            insert: '',
-          },
-          {
-            op: 'text.replace',
-            slideId: 'other',
-            blockId: 'h',
-            path: '/text',
-            range: [0, 1],
-            text: 'y',
-          } as never,
-        ],
-        's',
-      ),
-    ).toEqual([
+  });
+
+  it('keys the changed runs of one slide the way data-run names them', () => {
+    const diff = {
+      from: 3,
+      to: 5,
+      byAuthor: [],
+      runs: [
+        { slideId: 's', blockId: 'h', path: '/text', kind: 'insert' as const },
+        { slideId: 's', blockId: 'list', path: '/items/2/text', kind: 'delete' as const },
+        { slideId: 'cover', blockId: 'heading', path: '/text', kind: 'replace' as const },
+      ],
+    };
+    expect(diffRunsOnSlide(diff, 's')).toEqual([
       { key: 'h/text', kind: 'insert' },
-      { key: 'h/text', kind: 'delete' },
+      { key: 'list/items/2/text', kind: 'delete' },
     ]);
+    // a title slide's heading is drawn as heading/text (render/slide.ts)
+    expect(diffRunsOnSlide(diff, 'cover')).toEqual([{ key: 'heading/text', kind: 'replace' }]);
+    expect(diffRunsOnSlide({ from: 3, to: 5, byAuthor: [] }, 's')).toEqual([]);
   });
 });

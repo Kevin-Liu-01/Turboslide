@@ -69,7 +69,8 @@ import {
   slideOrder,
   slideTitle,
 } from '@turboslide/schema/deck';
-import { describeMutation, diffDecks } from '@turboslide/schema/diff';
+import type { RunChange } from '@turboslide/schema/diff';
+import { describeMutation, diffDecks, runChanges } from '@turboslide/schema/diff';
 import { ConflictError } from '@turboslide/schema/errors';
 import type { Finding } from '@turboslide/schema/findings';
 import { freeLayoutSlideId, layoutEntry } from '@turboslide/schema/layouts';
@@ -3594,6 +3595,8 @@ export type VersionDiffResult = {
   from: number;
   to: number;
   mutations: Mutation[];
+  /** the runs whose words or marks changed between the two documents, underlined or struck */
+  runs: RunChange[];
   byAuthor: {
     author: Author;
     blocks: { slideId: string; blockId?: string; ops: Mutation['op'][] }[];
@@ -3635,7 +3638,11 @@ function authorKey(author: Author): string {
  * The mutations between two revisions grouped by touched block and by author (SPEC-3 5.7, 0.44):
  * the data behind Show changes. The range follows diff.run (from omitted with staged is the last
  * named version; to defaults to the current revision); the records inside the range attribute
- * every mutation to its author, so a version's authors group the touched blocks.
+ * every mutation to its author, so a version's authors group the touched blocks. The runs whose
+ * words or marks changed (`runs`) are read from the two documents (schema diff.ts
+ * `runChanges`): the mutations are diffDecks', which write a changed Text whole (`block.set`,
+ * `slide.set`) and carry no text op for the underline, and over several records the runs are
+ * what the range changed, not every keystroke inside it.
  */
 export async function versionDiff(
   deps: StoreActionDeps,
@@ -3688,6 +3695,7 @@ export async function versionDiff(
     from: range.from,
     to: range.to,
     mutations,
+    runs: runChanges(before, after),
     byAuthor: [...groups.values()].map((group) => ({
       author: group.author,
       blocks: [...group.blocks.values()],

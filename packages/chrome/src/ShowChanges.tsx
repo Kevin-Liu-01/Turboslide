@@ -1,12 +1,11 @@
 import type { CSSProperties } from 'react';
 
-import type { Mutation } from '@turboslide/schema/mutations';
 import type { EditorOverlayView } from '@turboslide/viewer/Editor';
 
 import type { IdentityView, VersionDiffView } from './editor-shell';
 import { cn } from './lib/cn';
 import { IdentityChip } from './presence/IdentityChip';
-import { diffBlocksOnSlide, hatchAngle, identityOfAuthor } from './versions-model';
+import { diffBlocksOnSlide, diffRunsOnSlide, hatchAngle, identityOfAuthor } from './versions-model';
 
 import './ShowChanges.css';
 
@@ -31,32 +30,10 @@ function place(box: readonly [number, number, number, number], k: number): CSSPr
   return { left: box[0] * k, top: box[1] * k, width: box[2] * k, height: box[3] * k };
 }
 
-/** The text edits of a diff on one slide: the run key, and whether the edit inserted or deleted. */
-export function textEditsOf(
-  mutations: ReadonlyArray<Mutation> | undefined,
-  slideId: string,
-): Array<{ key: string; kind: 'insert' | 'delete' | 'replace' }> {
-  const out: Array<{ key: string; kind: 'insert' | 'delete' | 'replace' }> = [];
-  for (const mutation of mutations ?? []) {
-    if (!('slideId' in mutation) || mutation.slideId !== slideId) continue;
-    if (mutation.op === 'text.splice') {
-      const path = mutation.path.replace(/^\//, '');
-      out.push({
-        key: `${mutation.blockId}/${path}`,
-        kind: mutation.insert === '' ? 'delete' : mutation.remove === 0 ? 'insert' : 'replace',
-      });
-    } else if (mutation.op === 'text.replace') {
-      const path = mutation.path.replace(/^\//, '');
-      out.push({ key: `${mutation.blockId}/${path}`, kind: 'replace' });
-    }
-  }
-  return out;
-}
-
 export function ShowChanges({ view, diff, identities }: ShowChangesProps) {
   const { k, boxes } = view;
   const plates = diffBlocksOnSlide(diff, view.slideId);
-  const edits = textEditsOf(diff.mutations, view.slideId);
+  const edits = diffRunsOnSlide(diff, view.slideId);
   return (
     <>
       {plates.map(({ author, index, blockId, ops }) => {

@@ -52764,6 +52764,44 @@
             "$ref": "#/$defs/Mutation"
           }
         },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slideId": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "blockId": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "description": "The block, or a slide field: heading or lead on a title slide, big on a statement slide"
+              },
+              "path": {
+                "type": "string",
+                "description": "The run as the sheet tags it (data-run): the Text pointer inside the block, such as /text or /items/0/text, and /text for a slide field"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "insert",
+                  "delete",
+                  "replace"
+                ],
+                "description": "insert when the run only gained characters, delete when it only lost some, replace when it did both or only its marks changed"
+              }
+            },
+            "required": [
+              "slideId",
+              "blockId",
+              "path",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The runs of blocks and slide fields both revisions hold whose words or marks differ between them"
+        },
         "byAuthor": {
           "type": "array",
           "items": {
@@ -52831,6 +52869,7 @@
         "from",
         "to",
         "mutations",
+        "runs",
         "byAuthor"
       ],
       "additionalProperties": false
@@ -85933,7 +85972,7 @@
     {
       "name": "deck_version_diff",
       "action": "version.diff",
-      "description": "The mutations between two revisions grouped by touched block and by author, the data behind Show changes; from omitted with staged is the last named version, to defaults to the current revision.",
+      "description": "The mutations between two revisions grouped by touched block and by author, and the text runs whose words or marks changed, the data behind Show changes; from omitted with staged is the last named version, to defaults to the current revision.",
       "inputSchema": {
         "$id": "#/$defs/VersionDiffInput",
         "type": "object",
@@ -85973,6 +86012,44 @@
             "items": {
               "$ref": "#/$defs/Mutation"
             }
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slideId": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "blockId": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*$",
+                  "description": "The block, or a slide field: heading or lead on a title slide, big on a statement slide"
+                },
+                "path": {
+                  "type": "string",
+                  "description": "The run as the sheet tags it (data-run): the Text pointer inside the block, such as /text or /items/0/text, and /text for a slide field"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "insert",
+                    "delete",
+                    "replace"
+                  ],
+                  "description": "insert when the run only gained characters, delete when it only lost some, replace when it did both or only its marks changed"
+                }
+              },
+              "required": [
+                "slideId",
+                "blockId",
+                "path",
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The runs of blocks and slide fields both revisions hold whose words or marks differ between them"
           },
           "byAuthor": {
             "type": "array",
@@ -86041,6 +86118,7 @@
           "from",
           "to",
           "mutations",
+          "runs",
           "byAuthor"
         ],
         "additionalProperties": false

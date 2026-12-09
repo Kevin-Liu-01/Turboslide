@@ -1,3 +1,4 @@
+import type { RunChangeKind } from '@turboslide/schema/diff';
 import type { Author, Version } from '@turboslide/schema/mutations';
 
 import type { IdentityView, VersionDiffView } from './editor-shell';
@@ -195,4 +196,18 @@ export function diffBlocksOnSlide(
     }
   });
   return out;
+}
+
+/**
+ * The runs a diff changed on one slide, keyed the way the overlay's measured runs are
+ * (`<blockId>/<pointer>`, as data-run writes it), with whether the words were inserted, deleted
+ * or replaced. A slide field arrives as `/text`, the pointer the sheet draws it under.
+ */
+export function diffRunsOnSlide(
+  diff: VersionDiffView,
+  slideId: string,
+): Array<{ key: string; kind: RunChangeKind }> {
+  return (diff.runs ?? [])
+    .filter((run) => run.slideId === slideId)
+    .map((run) => ({ key: `${run.blockId}/${run.path.replace(/^\//, '')}`, kind: run.kind }));
 }

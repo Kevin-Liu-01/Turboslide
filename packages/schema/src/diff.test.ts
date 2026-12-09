@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { Block } from './blocks.ts';
 import type { DeckDocument } from './deck.ts';
-import { describeMutation, diffDecks } from './diff.ts';
-import { workedDocument } from './fixtures.ts';
+import { describeMutation, diffDecks, runChanges } from './diff.ts';
+import { freeformDocument, workedDocument } from './fixtures.ts';
 import { applyMutations } from './reduce.ts';
 import { validateDocument } from './validate.ts';
 
@@ -264,5 +265,169 @@ describe('describeMutation for the round three text ops (gslides-parity SPEC-3 3
         edit: { kind: 'case', mode: 'title' },
       }),
     ).toBe('slide content-rule: block p1 /text case changed to title over 0:5');
+  });
+});
+
+// Show changes underlines or strikes the runs whose words changed (gslides-parity SPEC-3 0.44,
+// 5.7). version.diff answers them from the two documents, because its mutations are diffDecks',
+// which write a changed Text whole and carry no text op, so the overlay drew the block plate and
+// never the run underline (the side session of 2026-12-08; versions-by-author.spec.ts line 195).
+describe('runChanges', () => {
+  function changed(change: (document: DeckDocument) => void): DeckDocument {
+    const document = freeformDocument();
+    change(document);
+    return document;
+  }
+
+  /** A block of the freeform slide, for editing in place. */
+  function freeBlock(document: DeckDocument, id: string): Block {
+    const slide = document.slides.free;
+    const block =
+      slide?.kind === 'content' ? slide.slots.main?.find((row) => row.id === id) : undefined;
+    if (block === undefined) throw new Error(`fixture: no block ${id} on the freeform slide`);
+    return block;
+  }
+
+  function setText(block: Block, text: string): void {
+    if (!('text' in block) || typeof block.text !== 'string') throw new Error('fixture: no text');
+    (block as { text: string }).text = text;
+  }
+
+  it('names a canvas text block and a title heading the way the sheet tags their runs', () => {
+    const b = changed((d) => {
+      setText(freeBlock(d, 'box'), 'A plate box with a hairline. Typed.');
+      const title = d.slides.title;
+      if (title?.kind !== 'title') throw new Error('fixture');
+      title.heading = 'General Translation beta';
+    });
+    // data-run="box/text" on the canvas and data-run="heading/text" on the title (render/slide.ts),
+    // where the text op names the heading at /heading
+    expect(runChanges(freeformDocument(), b)).toEqual([
+      { slideId: 'free', blockId: 'box', path: '/text', kind: 'insert' },
+      { slideId: 'title', blockId: 'heading', path: '/text', kind: 'insert' },
+    ]);
+  });
+
+  it('reads an insertion, a deletion and a replacement from the plain text', () => {
+    const b = changed((d) => {
+      setText(freeBlock(d, 'h'), 'A canvas slide');
+      setText(freeBlock(d, 'p1'), 'Boxes, shapes and text sit anywhere on the sheet.');
+      const thesis = d.slides.thesis;
+      if (thesis?.kind !== 'statement') throw new Error('fixture');
+      thesis.big = 'Every product in every language, today';
+    });
+    expect(runChanges(freeformDocument(), b)).toEqual([
+      { slideId: 'free', blockId: 'h', path: '/text', kind: 'replace' },
+      { slideId: 'free', blockId: 'p1', path: '/text', kind: 'delete' },
+      { slideId: 'thesis', blockId: 'big', path: '/text', kind: 'insert' },
+    ]);
+  });
+
+  it('reads a change of marks alone as a replacement (product/build/b2.md R-F2)', () => {
+    const b = changed((d) => {
+      const title = d.slides.title;
+      if (title?.kind !== 'title') throw new Error('fixture');
+      title.heading = '*General* Translation';
+    });
+    expect(runChanges(freeformDocument(), b)).toEqual([
+      { slideId: 'title', blockId: 'heading', path: '/text', kind: 'replace' },
+    ]);
+  });
+
+  it('marks nothing for a new or removed block or a new slide', () => {
+    const b = changed((d) => {
+      const free = d.slides.free;
+      if (free?.kind !== 'content') throw new Error('fixture');
+      free.slots.main = [
+        ...(free.slots.main ?? []).filter((block) => block.id !== 'p1'),
+        {
+          id: 'fresh',
+          type: 'text',
+          text: 'A new box',
+          pos: { x: 137, y: 400, w: 480, h: 72, z: 6 },
+        },
+      ];
+      d.slides.later = { schemaVersion: 1, id: 'later', kind: 'statement', big: 'Later' };
+      d.deck.sections[0]!.slideIds.push('later');
+    });
+    expect(runChanges(freeformDocument(), b)).toEqual([]);
+  });
+
+  it('pairs list items like lines: one added or removed in the middle marks only itself', () => {
+    const list = (d: DeckDocument) => {
+      const slide = d.slides['content-rule'];
+      const block = slide?.kind === 'content' ? slide.slots.right?.[0] : undefined;
+      if (block?.type !== 'plain') throw new Error('fixture');
+      return block;
+    };
+    const removed = changed((d) => {
+      list(d).items.splice(1, 1);
+    });
+    expect(runChanges(freeformDocument(), removed)).toEqual([]);
+    const added = changed((d) => {
+      list(d).items.splice(2, 0, { text: 'A new item in the middle' });
+    });
+    expect(runChanges(freeformDocument(), added)).toEqual([
+      { slideId: 'content-rule', blockId: 'list', path: '/items/2/text', kind: 'insert' },
+    ]);
+    const edited = changed((d) => {
+      list(d).items.splice(1, 1);
+      list(d).items[2]!.text = 'How GT ships a locale today';
+    });
+    expect(runChanges(freeformDocument(), edited)).toEqual([
+      { slideId: 'content-rule', blockId: 'list', path: '/items/2/text', kind: 'insert' },
+    ]);
+  });
+
+  it('keeps the run of a title heading when the slide became a canvas in between', () => {
+    const b = changed((d) => {
+      const title = d.slides.title;
+      if (title?.kind !== 'title') throw new Error('fixture');
+      d.slides.title = {
+        schemaVersion: 1,
+        id: 'title',
+        kind: 'content',
+        layout: { type: 'freeform' },
+        slots: {
+          main: [
+            {
+              id: 'heading',
+              type: 'heading',
+              level: 'h1',
+              text: 'General Translation beta',
+              pos: { x: 137, y: 300, w: 1280, h: 110, z: 0 },
+            },
+            {
+              id: 'lead',
+              type: 'paragraph',
+              text: title.lead,
+              pos: { x: 137, y: 430, w: 900, h: 80, z: 1 },
+            },
+          ],
+        },
+      };
+    });
+    expect(runChanges(freeformDocument(), b)).toEqual([
+      { slideId: 'title', blockId: 'heading', path: '/text', kind: 'insert' },
+    ]);
+  });
+
+  it('marks what a range changed in all, not each step inside it', () => {
+    const middle = changed((d) => {
+      setText(freeBlock(d, 'box'), 'A plate box with a hairline. Typed.');
+      const title = d.slides.title;
+      if (title?.kind !== 'title') throw new Error('fixture');
+      title.heading = 'General Translation beta';
+    });
+    const end = JSON.parse(JSON.stringify(middle)) as DeckDocument;
+    const title = end.slides.title;
+    if (title?.kind !== 'title') throw new Error('fixture');
+    title.heading = 'General Translation';
+    expect(runChanges(freeformDocument(), end)).toEqual([
+      { slideId: 'free', blockId: 'box', path: '/text', kind: 'insert' },
+    ]);
+    expect(runChanges(middle, end)).toEqual([
+      { slideId: 'title', blockId: 'heading', path: '/text', kind: 'delete' },
+    ]);
   });
 });

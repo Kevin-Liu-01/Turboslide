@@ -18,8 +18,8 @@ import { SITE_FACTS } from './facts';
 
 const REPOSITORY = SITE.repository;
 const GITHUB_FILE = `${REPOSITORY}/blob/main`;
-/** Kevin Liu, the maker the footer names (Kevin, 2026-10-30). */
-const MAKER = 'https://kevinliu.studio';
+/** Kevin Liu, the maker the footer names (Kevin, 2026-10-30): his name alone, a link to his portfolio. */
+const MAKER = 'https://www.kevinliu.studio';
 
 export const NAV = {
   skip: 'Skip to Content',
@@ -191,7 +191,7 @@ export const FOOTER = {
       ],
     },
   ],
-  made: { before: 'Made by', name: 'Kevin Liu', href: MAKER },
+  made: { name: 'Kevin Liu', href: MAKER },
   build: {
     label: 'Version 1',
     name: (commit: string): string => `Version 1 at ${commit}, the commit on GitHub`,

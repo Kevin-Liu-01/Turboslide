@@ -710,7 +710,7 @@ export const ABOUT_FIGURE = {
 } as const;
 
 /** The maker /about names (Kevin, 2026-10-30). */
-export const KEVIN_LIU = 'https://kevinliu.studio';
+export const KEVIN_LIU = 'https://www.kevinliu.studio';
 
 export const ABOUT_BLOCKS: readonly AboutBlock[] = [
   {

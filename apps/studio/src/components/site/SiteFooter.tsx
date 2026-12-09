@@ -88,7 +88,6 @@ export function SiteFooter({ top = false }: { top?: boolean }) {
         <div className="site-foot-base t-small">
           <p className="site-foot-meta">
             <span>
-              {FOOTER.made.before}{' '}
               <SiteLink href={FOOTER.made.href} external control="site.foot.maker">
                 {FOOTER.made.name}
               </SiteLink>

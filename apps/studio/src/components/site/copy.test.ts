@@ -68,7 +68,7 @@ const sentences: ReadonlyArray<[string, string]> = [
     [`footer.${column.id}`, column.title],
     ...column.links.map((link): [string, string] => [`footer.${column.id}.link`, link.label]),
   ]),
-  ['footer.made', `${FOOTER.made.before} ${FOOTER.made.name}.`],
+  ['footer.made', FOOTER.made.name],
   ['footer.build', FOOTER.build.name('0123abc')],
   ['footer.appearance', FOOTER.appearance.name],
 ];

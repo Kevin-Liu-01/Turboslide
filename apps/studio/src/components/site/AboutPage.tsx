@@ -5,18 +5,11 @@ import { InlineCode } from './InlineCode';
 import { JsonLd } from './JsonLd';
 import { ABOUT_META } from './meta';
 import { PageHead } from './PageHead';
-import {
-  ABOUT_BLOCKS,
-  ABOUT_FIGURE,
-  ABOUT_HEAD,
-  ABOUT_ISSUE,
-  KEVIN_LIU,
-  PAGES,
-} from './pages-copy';
+import { ABOUT_BLOCKS, ABOUT_FIGURE, ABOUT_HEAD, ABOUT_ISSUE, PAGES } from './pages-copy';
 import { SiteBlock } from './SiteBlock';
 import { SiteIcon } from './SiteIcon';
 import { SiteLink } from './SiteLink';
-import { softwareData, webPageData } from './structured-data';
+import { KEVIN, softwareData, webPageData } from './structured-data';
 import { ThemePicture } from './ThemePicture';
 
 import heroDarkPhone from './pictures/hero-358-dark.webp?url';
@@ -83,7 +76,7 @@ export function AboutPage() {
       <JsonLd
         data={webPageData(origin, ABOUT_META, 'AboutPage', {
           about: softwareData(origin),
-          publisher: { '@type': 'Person', name: 'Kevin Liu', url: KEVIN_LIU },
+          publisher: KEVIN,
         })}
       />
       <PageHead copy={ABOUT_HEAD}>

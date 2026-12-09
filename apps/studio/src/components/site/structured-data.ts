@@ -11,6 +11,19 @@ import type { Question } from './pages-copy';
  */
 const CONTEXT = 'https://schema.org';
 
+/** Kevin Liu as every one of his sites names him: his portfolio's @id, address and profiles. */
+export const KEVIN = {
+  '@type': 'Person',
+  '@id': `${KEVIN_LIU}/#kevin`,
+  name: 'Kevin Liu',
+  url: KEVIN_LIU,
+  sameAs: [
+    'https://github.com/Kevin-Liu-01',
+    'https://x.com/kevskgs',
+    'https://www.linkedin.com/in/kevin-liu-princeton',
+  ],
+} as const;
+
 /**
  * The site's WebSite and Organization, in the root document's head on every route (__root.tsx):
  * the name, the address and the 512 px icon as the logo, founded by Kevin Liu, who /about names as
@@ -20,14 +33,21 @@ export function siteData(origin: string) {
   return {
     '@context': CONTEXT,
     '@graph': [
-      { '@type': 'WebSite', '@id': `${origin}/#website`, name: SITE.name, url: origin },
+      {
+        '@type': 'WebSite',
+        '@id': `${origin}/#website`,
+        name: SITE.name,
+        url: origin,
+        author: KEVIN,
+        creator: KEVIN,
+      },
       {
         '@type': 'Organization',
         '@id': `${origin}/#organization`,
         name: SITE.name,
         url: origin,
         logo: `${origin}${SITE.icons.any512}`,
-        founder: { '@type': 'Person', name: 'Kevin Liu', url: KEVIN_LIU },
+        founder: KEVIN,
       },
     ],
   };

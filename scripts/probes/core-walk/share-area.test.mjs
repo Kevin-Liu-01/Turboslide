@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { changeVersions, pickPlan, runBlock } from './areas/share.mjs';
+import { changeVersions, diffBlocks, pickPlan, recordBefore, runBlock } from './areas/share.mjs';
 
 /** A record as `version.list` answers it; only the fields the pick reads. */
 const record = (n, revision, mutations, note = '') => ({ n, revision, note, mutations });
@@ -95,6 +95,43 @@ describe('pickPlan', () => {
   });
 });
 
+describe('recordBefore', () => {
+  it('answers the record before a version in the log, the `from` of its diff', () => {
+    expect(recordBefore(LOG, LOG[3])?.n).toBe(3);
+    expect(recordBefore(LOG, LOG[2])?.n).toBe(2);
+  });
+
+  it('answers null for the first record and for a version the log does not hold', () => {
+    expect(recordBefore(LOG, LOG[0])).toBeNull();
+    expect(recordBefore(LOG, record(99, 50, []))).toBeNull();
+  });
+});
+
+describe('diffBlocks', () => {
+  it('names each block a diff touched, or its slide when the change names no block', () => {
+    const view = {
+      from: 2,
+      to: 3,
+      byAuthor: [
+        {
+          author: { kind: 'human', name: 'Ada' },
+          blocks: [{ slideId: 'title', blockId: 'changed-box', ops: ['block.insert'] }],
+        },
+        {
+          author: { kind: 'agent', name: 'run' },
+          blocks: [{ slideId: 'title', ops: ['slide.set'] }],
+        },
+      ],
+    };
+    expect(diffBlocks(view)).toEqual(['changed-box', 'title']);
+  });
+
+  it('answers an empty list for an empty diff', () => {
+    expect(diffBlocks({ from: 3, to: 3, byAuthor: [] })).toEqual([]);
+    expect(diffBlocks(undefined)).toEqual([]);
+  });
+});
+
 describe('runBlock', () => {
   it('reads the block before the first slash of a run key', () => {
     expect(runBlock('heading/text')).toBe('heading');
@@ -113,5 +150,14 @@ describe('the versions.show-changes-marks step', () => {
     expect(body).toContain('changeVersions(log, { boxId: box.id, headBlock })');
     expect(body).toContain('pickPlan(picks, { boxId: box.id, headBlock })');
     expect(body).not.toContain('Before the customer copy');
+  });
+
+  it("says on a missed pick whether the row took it, the snackbar's sentence and the served diff", () => {
+    /* the guard's preview walk of 721e93713 read 0 marks on the box's version with nothing to
+       tell a refused or slow diff from a click that did not land */
+    expect(body).toContain('recordBefore(log, version)');
+    expect(body).toContain(".invoke('version.diff', { from, to })");
+    expect(body).toContain('[data-control="snackbar"]');
+    expect(body).toContain('picked: await isPicked(control)');
   });
 });

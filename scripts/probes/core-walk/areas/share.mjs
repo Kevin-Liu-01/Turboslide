@@ -85,6 +85,16 @@ export function changeVersions(log, { boxId, headBlock }) {
   };
 }
 
+/** The record before a version in the log `version.list` answers: the `from` of its diff (versions-model.ts `previousOf`). */
+export const recordBefore = (log, version) => {
+  const at = log.findIndex((record) => record.n === version.n);
+  return at > 0 ? log[at - 1] : null;
+};
+
+/** The blocks a `version.diff` answer names, the block id or else the slide id, in its order. */
+export const diffBlocks = (view) =>
+  (view?.byAuthor ?? []).flatMap((entry) => entry.blocks.map((b) => b.blockId ?? b.slideId));
+
 /**
  * The picks in panel order, one per version with the blocks its marks must hold. The room's
  * checkpoint writes one record for the ops of a quiet period (2 s on the memory and do tiers), so
@@ -498,8 +508,30 @@ export async function run(t) {
           continue;
         }
         if (!(await isPicked(control))) await t.clickControl(control);
+        const started = Date.now();
         const drawn = await t.pollUntil(marks, (m) => blocks.every((b) => m.includes(b)), 15_000);
-        reads.push({ control, blocks, drawn });
+        const read = { control, blocks, drawn, ms: Date.now() - started };
+        /* a miss says what the page and the server held: whether the row took the pick, the
+           snackbar's sentence (a refused diff is said there, EditorShell.tsx `selectVersion`) and
+           the diff the server answers now for the same pair */
+        if (!blocks.every((b) => drawn.includes(b))) {
+          const from = recordBefore(log, version)?.revision ?? version.revision - 1;
+          const to = version.revision;
+          read.miss = {
+            picked: await isPicked(control),
+            snackbar: await page.evaluate(
+              () => document.querySelector('[data-control="snackbar"]')?.textContent?.trim() ?? '',
+            ),
+            served: await t
+              .invoke('version.diff', { from, to })
+              .then((view) => `${from} to ${to}: ${diffBlocks(view).join(', ') || 'no blocks'}`)
+              .catch(
+                (error) =>
+                  `${from} to ${to} refused: ${String(error?.message ?? error).slice(0, 160)}`,
+              ),
+          };
+        }
+        reads.push(read);
       }
       await t.clickControl('versionHistory.showChanges');
       const off = await t.pollUntil(marks, (m) => m.length === 0, 5000);
@@ -510,8 +542,8 @@ export async function run(t) {
         reads.some((r) => r.blocks.includes(blockId) && r.drawn?.includes(blockId) === true);
       const boxMarked = markedOn(box.id);
       const headMarked = markedOn(headBlock);
-      const said = ({ control, blocks, drawn }) =>
-        `${control} for ${blocks.join(' and ')}: ${drawn === null ? 'not drawn in the panel' : `marks ${drawn.length} (${drawn.join(', ')})`}`;
+      const said = ({ control, blocks, drawn, ms, miss }) =>
+        `${control} for ${blocks.join(' and ')}: ${drawn === null ? 'not drawn in the panel' : `marks ${drawn.length} (${drawn.join(', ')}) in ${ms} ms`}${miss ? ` (picked ${miss.picked}; snackbar "${miss.snackbar}"; version.diff ${miss.served})` : ''}`;
       return {
         ok: on !== null && boxMarked && headMarked && off.length === 0,
         observed: `Show changes ${on !== null ? 'on' : 'off'}; ${reads.map(said).join('; ')}; marked: the box ${boxMarked}, the heading ${headMarked}; off ${off.length}; the named version ${named ? `versionHistory.${named.n}` : 'none'} not picked`,

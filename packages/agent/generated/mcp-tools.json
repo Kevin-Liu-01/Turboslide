@@ -25666,6 +25666,12 @@
           "description": "Carry the comment threads into the copy with their ids; off by default",
           "type": "boolean"
         },
+        "atRevision": {
+          "description": "Copy the deck as it was at this revision, a version from version.list; the current document when absent",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
         "baseRevision": {
           "type": "integer",
           "minimum": 0,
@@ -53930,7 +53936,7 @@
     {
       "name": "deck_copy",
       "action": "deck.copy",
-      "description": "Copies a deck under a new id with a new title, every slide or the named ones, with or without the speaker notes, at revision 0 with an empty version log; the output names the new deck.",
+      "description": "Copies a deck under a new id with a new title, as it is now or as it was at an earlier revision of its version log, every slide or the named ones, with or without the speaker notes, at revision 0 with an empty version log; the output names the new deck.",
       "inputSchema": {
         "$id": "#/$defs/DeckCopyInput",
         "type": "object",
@@ -53966,6 +53972,12 @@
           "copyComments": {
             "description": "Carry the comment threads into the copy with their ids; off by default",
             "type": "boolean"
+          },
+          "atRevision": {
+            "description": "Copy the deck as it was at this revision, a version from version.list; the current document when absent",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "baseRevision": {
             "type": "integer",

@@ -5,6 +5,7 @@
 // tier. TanStack Start's compiler is not in the test, so `createServerFn` is a plain builder here
 // (the validator, then the handler) and `getRequest` answers the request of the call. Three
 // browsers: the owner, an invited editor while Editors Can Share is off, and an invited viewer.
+// The last describe runs the editor's Make a copy at a version through the same dispatcher.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -368,5 +369,71 @@ describe('the record a publish answers (HR-SD#1d sweep, deck.publish and deck.un
       id: DECK,
       baseRevision: await recordRevision(),
     });
+  });
+});
+
+describe("Make a copy at a version (gslides-parity SPEC-3 5.7, deck.copy's atRevision)", () => {
+  const EARLIER = 'General Translation';
+  const CURRENT = 'General Translation beta';
+  /** the revision at which the first slide's heading reads EARLIER, and the head (CURRENT) */
+  let earlier = 0;
+  let head = 0;
+
+  /** The first slide's heading in a deck of the file store; the copy keeps the slide ids. */
+  async function headingOf(deckId: string): Promise<string> {
+    const { document } = await (await openDeckStore(deckId)).read();
+    return (document.slides[slideId] as { heading?: string } | undefined)?.heading ?? '';
+  }
+
+  /** One deck.copy through the deck's dispatcher, as the editor's Make a copy dialog sends it. */
+  async function copyAs(who: Browser, name: string, atRevision?: number): Promise<string> {
+    const made = (await dispatchAs(who, 'deck.copy', {
+      id: DECK,
+      name,
+      ...(atRevision === undefined ? {} : { atRevision }),
+      baseRevision: head,
+    })) as { deckId: string; revision: number };
+    expect(made.revision).toBe(0);
+    return made.deckId;
+  }
+
+  beforeAll(async () => {
+    // two writes of the first slide's heading, the shape of versions-by-author.spec.ts; the copy
+    // takes its title from the name, so the deck title the setup wrote cannot tell versions apart
+    const store = await openDeckStore(DECK);
+    for (const value of [EARLIER, CURRENT]) {
+      const outcome = await store.write({
+        baseRevision: (await store.read()).document.deck.revision,
+        author: authorOf(people.owner),
+        mutations: [{ op: 'slide.set', slideId, path: '/heading', value }],
+      });
+      expect(outcome.ok).toBe(true);
+    }
+    head = (await store.read()).document.deck.revision;
+    earlier = head - 1;
+  }, 120_000);
+
+  it('copies the version the dialog names, and the current document without one', async () => {
+    expect(await headingOf(await copyAs(people.owner, 'Copy at a version', earlier))).toBe(EARLIER);
+    // an editor copies the same version: the copy is a read of the deck's own log
+    expect(await headingOf(await copyAs(people.editor, 'Editor copy at a version', earlier))).toBe(
+      EARLIER,
+    );
+    expect(await headingOf(await copyAs(people.owner, 'Copy as it is now'))).toBe(CURRENT);
+    expect(await headingOf(await copyAs(people.owner, 'Copy at the newest', head))).toBe(CURRENT);
+    // the source is untouched by every copy
+    expect(await headingOf(DECK)).toBe(CURRENT);
+    expect((await (await openDeckStore(DECK)).read()).document.deck.revision).toBe(head);
+  });
+
+  it('refuses a revision the log does not reach, and leaves no deck and no record', async () => {
+    await expect(copyAs(people.owner, 'Beyond the log', head + 5)).rejects.toThrow(
+      `Revision ${head + 5} is not in the version log`,
+    );
+    // the record written before the copy is removed again (createWithRecord); the state folder it
+    // sat in does not take the id (deckFolderTaken), so the same name copies at once
+    expect(existsSync(join(root, 'decks', 'beyond-the-log', 'deck.json'))).toBe(false);
+    expect(await readStoredAccess('beyond-the-log')).toBeNull();
+    expect(await headingOf(await copyAs(people.owner, 'Beyond the log', earlier))).toBe(EARLIER);
   });
 });

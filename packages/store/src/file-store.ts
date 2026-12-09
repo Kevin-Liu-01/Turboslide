@@ -54,11 +54,11 @@ import type {
 } from './store.ts';
 import { AssetExistsError, assetRelative, touchedSlides } from './store.ts';
 import {
+  documentAtRevisionOf,
   documentAtVersion,
   nextVersionNumber,
   readVersions,
   readVersionsCached,
-  recordAtRevision,
   recordMinor,
   recordNamingOps,
   rememberVersion,
@@ -572,16 +572,9 @@ export function openFileStore(options: FileStoreOptions): FileStore {
 
     async documentAtRevision(revision: number): Promise<DeckDocument> {
       const { document } = load(dir);
+      // the current revision reads no record
       if (revision === document.deck.revision) return document;
-      const records = versions(dir);
-      const record = recordAtRevision(records, revision);
-      if (record !== undefined) return documentAtVersion(document, records, record.n);
-      const first = records[0];
-      if (first !== undefined && first.baseRevision === revision)
-        return documentAtVersion(document, records, 0);
-      throw new RangeError(
-        `Revision ${revision} is not in the version log (the deck is at ${document.deck.revision}${first === undefined ? ' and the log is empty' : `; the log covers ${first.baseRevision} to ${records[records.length - 1]?.revision ?? first.revision}`})`,
-      );
+      return documentAtRevisionOf(document, versions(dir), revision);
     },
 
     lease(slideId: string, holder: Author, leaseOptions: LeaseOptions = {}): Promise<Lease> {

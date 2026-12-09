@@ -150,19 +150,20 @@ It takes no input.
 
 ## deck.copy [#deck.copy]
 
-**Make a copy.** Copies a deck under a new id with a new title, every slide or the named ones, with or without the speaker notes, at revision 0 with an empty version log; the output names the new deck.
+**Make a copy.** Copies a deck under a new id with a new title, as it is now or as it was at an earlier revision of its version log, every slide or the named ones, with or without the speaker notes, at revision 0 with an empty version log; the output names the new deck.
 
-| Field          | Type     | Required | Description                                                                         |
-| -------------- | -------- | -------- | ----------------------------------------------------------------------------------- |
-| `id`           | string   | yes      | The deck to copy                                                                    |
-| `name`         | string   | yes      | The title of the copy; its id is the slug unless `newId` is given                   |
-| `newId`        | string   | no       | The id of the copy under decks/                                                     |
-| `slideIds`     | string[] | no       | Copy these slides only, in deck order; every slide when absent                      |
-| `removeNotes`  | boolean  | no       | Leave the speaker notes out of the copy                                             |
-| `copyComments` | boolean  | no       | Carry the comment threads into the copy with their ids; off by default              |
-| `baseRevision` | integer  | yes      | The revision of the source deck the caller read; a stale value is rejected with 409 |
+| Field          | Type     | Required | Description                                                                                             |
+| -------------- | -------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| `id`           | string   | yes      | The deck to copy                                                                                        |
+| `name`         | string   | yes      | The title of the copy; its id is the slug unless `newId` is given                                       |
+| `newId`        | string   | no       | The id of the copy under decks/                                                                         |
+| `slideIds`     | string[] | no       | Copy these slides only, in deck order; every slide when absent                                          |
+| `removeNotes`  | boolean  | no       | Leave the speaker notes out of the copy                                                                 |
+| `copyComments` | boolean  | no       | Carry the comment threads into the copy with their ids; off by default                                  |
+| `atRevision`   | integer  | no       | Copy the deck as it was at this revision, a version from version.list; the current document when absent |
+| `baseRevision` | integer  | yes      | The revision of the source deck the caller read; a stale value is rejected with 409                     |
 
-- Command line: `turboslide deck copy <id> --name <name> --id <newId> --slides <slideIds> --remove-notes --copy-comments`
+- Command line: `turboslide deck copy <id> --name <name> --id <newId> --slides <slideIds> --remove-notes --copy-comments --at-revision <atRevision>`
 - MCP tool: `deck_copy`
 - HTTP: `POST /api/actions/deck.copy`
 - Runs on: command line, MCP, HTTP, page.

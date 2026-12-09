@@ -34,6 +34,8 @@ export const VALUED_FLAGS: ReadonlySet<string> = new Set([
   'jobs',
   'render',
   'base-revision',
+  // `deck copy --at-revision <n>`: the copy holds the deck as it was at that revision
+  'at-revision',
   'allow',
   'section',
   'after',

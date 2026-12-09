@@ -1480,7 +1480,7 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
   'deck.copy': action({
     id: 'deck.copy',
     label: 'Make a copy',
-    doc: 'Copies a deck under a new id with a new title, every slide or the named ones, with or without the speaker notes, at revision 0 with an empty version log; the output names the new deck.',
+    doc: 'Copies a deck under a new id with a new title, as it is now or as it was at an earlier revision of its version log, every slide or the named ones, with or without the speaker notes, at revision 0 with an empty version log; the output names the new deck.',
     group: 'deck',
     mutates: true,
     transports: A,
@@ -1502,6 +1502,11 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
         .boolean()
         .optional()
         .describe('Carry the comment threads into the copy with their ids; off by default'),
+      atRevision: revision
+        .optional()
+        .describe(
+          'Copy the deck as it was at this revision, a version from version.list; the current document when absent',
+        ),
       baseRevision: baseRevision.describe(
         'The revision of the source deck the caller read; a stale value is rejected with 409',
       ),
@@ -1520,7 +1525,7 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
     }),
     cli: {
       usage:
-        'turboslide deck copy <id> --name <name> --id <newId> --slides <slideIds> --remove-notes --copy-comments',
+        'turboslide deck copy <id> --name <name> --id <newId> --slides <slideIds> --remove-notes --copy-comments --at-revision <atRevision>',
     },
     mcp: 'deck_copy',
     example: { id: 'gt-brand', name: 'Copy of GT brand deck', baseRevision: 412 },

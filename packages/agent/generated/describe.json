@@ -455,7 +455,7 @@
     },
     "deck.copy": {
       "label": "Make a copy",
-      "doc": "Copies a deck under a new id with a new title, every slide or the named ones, with or without the speaker notes, at revision 0 with an empty version log; the output names the new deck.",
+      "doc": "Copies a deck under a new id with a new title, as it is now or as it was at an earlier revision of its version log, every slide or the named ones, with or without the speaker notes, at revision 0 with an empty version log; the output names the new deck.",
       "mutates": true,
       "milestone": "GS1",
       "group": "deck"

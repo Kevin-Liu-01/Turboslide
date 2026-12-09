@@ -416,3 +416,26 @@ export function documentAtVersion(
   }
   return { deck: validation.deck, slides: validation.slides };
 }
+
+/**
+ * The document at a revision the log reaches, rebuilt from the current document: the current
+ * document at its own revision, the document after the entry that left the deck at the revision,
+ * or the state before the first entry at that entry's base. Any other revision is a RangeError
+ * that names what the log covers. The file store's `documentAtRevision` and Make a copy at a
+ * version (`copyDeck` with `atRevision`, templates.ts) read through it.
+ */
+export function documentAtRevisionOf(
+  current: DeckDocument,
+  records: ReadonlyArray<VersionRecord>,
+  revision: number,
+): DeckDocument {
+  if (revision === current.deck.revision) return current;
+  const record = recordAtRevision(records, revision);
+  if (record !== undefined) return documentAtVersion(current, records, record.n);
+  const first = records[0];
+  if (first !== undefined && first.baseRevision === revision)
+    return documentAtVersion(current, records, 0);
+  throw new RangeError(
+    `Revision ${revision} is not in the version log (the deck is at ${current.deck.revision}${first === undefined ? ' and the log is empty' : `; the log covers ${first.baseRevision} to ${records[records.length - 1]?.revision ?? first.revision}`})`,
+  );
+}

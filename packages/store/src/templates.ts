@@ -74,6 +74,7 @@ import { canonicalJson, parseJson } from '@turboslide/schema/json';
 import { validateDeck } from '@turboslide/schema/validate';
 
 import { STATE_DIR, loadDeckDir, writeManifest } from './file-store.ts';
+import { documentAtRevisionOf, readVersions } from './versions.ts';
 
 /** The folder under decks/ that holds the template records. */
 export const TEMPLATES_DIR = 'templates';
@@ -1199,6 +1200,25 @@ export type CopyDeckInput = {
    * default
    */
   copyComments?: boolean;
+  /**
+   * copy the deck as it was at this revision (Version history > a version's More > Make a copy):
+   * the document the version log rebuilds, with the assets folder whole as today; the current
+   * document when absent or when it names the current revision. A revision the log does not
+   * reach is a RangeError.
+   */
+  atRevision?: number;
+};
+
+/** What copyDeck takes besides the input: the clock, and the document at `atRevision` when the caller read it. */
+export type CopyDeckOptions = CreateDeckOptions & {
+  /**
+   * The source document at `input.atRevision`, read through the deck's store by a caller whose
+   * folder may not hold the log down to that revision: a Blob mirror holds the newest records
+   * alone and reads a snapshot or the older log on demand (blob-store.ts `documentAtRevision`).
+   * Absent, copyDeck rebuilds the document from the folder's version log, which the file and tmp
+   * stores hold whole.
+   */
+  documentAtRevision?: DeckDocument;
 };
 
 export type CopyDeckResult = {
@@ -1273,14 +1293,31 @@ export function copyDocument(
 }
 
 /**
+ * The document a copy starts from: the folder's current document, or with `atRevision` the
+ * document at that revision, the caller's when it read one (CopyDeckOptions) and else the one the
+ * folder's version log rebuilds.
+ */
+function sourceDocument(
+  sourceDir: string,
+  atRevision: number | undefined,
+  read: DeckDocument | undefined,
+): DeckDocument {
+  const current = loadDeckDir(sourceDir).document;
+  if (atRevision === undefined || atRevision === current.deck.revision) return current;
+  return read ?? documentAtRevisionOf(current, readVersions(sourceDir), atRevision);
+}
+
+/**
  * Make a copy (gslides-parity SPEC 6.5, 7.5 deck.copy): decks/<newId> from decks/<id> with a new
- * title, the named slides, the assets folder copied whole, no version log and no leases. The
- * copy is read back through the validator before the result is returned.
+ * title, the named slides, the assets folder copied whole, no version log and no leases. With
+ * `atRevision` the copy holds the document at that revision (an earlier version) and every slide
+ * id it names is read from that document. The copy is read back through the validator before the
+ * result is returned.
  */
 export function copyDeck(
   decksDir: string,
   input: CopyDeckInput,
-  options: CreateDeckOptions = {},
+  options: CopyDeckOptions = {},
 ): CopyDeckResult {
   const sourceDir = requireDeckDir(decksDir, input.id);
   const title = input.name.trim();
@@ -1296,7 +1333,7 @@ export function copyDeck(
   if (deckFolderTaken(dir))
     throw new TypeError(`decks/${deckId} exists already; pick another name`);
   const now = (options.now ?? (() => new Date().toISOString()))();
-  const source = loadDeckDir(sourceDir).document;
+  const source = sourceDocument(sourceDir, input.atRevision, options.documentAtRevision);
   const document = copyDocument(
     source,
     {

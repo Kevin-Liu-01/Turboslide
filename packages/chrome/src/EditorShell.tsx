@@ -2224,9 +2224,9 @@ export function EditorShell({
               menuContext={menuContext}
               onShowChanges={(on) => setSetting('showChanges', on)}
               onSelect={setSelectedVersion}
-              onMakeCopy={() => {
+              onMakeCopy={(version) => {
                 setMakeCopySelected(false);
-                openDialog('makeCopy');
+                openDialog({ id: 'makeCopy', version });
               }}
               onNameCurrent={() => openDialog('nameVersion')}
             />
@@ -2408,7 +2408,7 @@ export function EditorShell({
       case 'importSlides':
         return <ImportSlidesDialog.Component />;
       case 'makeCopy':
-        return <MakeCopyDialog.Component selected={makeCopySelected} />;
+        return <MakeCopyDialog.Component selected={makeCopySelected} version={dialog.version} />;
       case 'share':
         return <ShareDialog.Component />;
       case 'publish':

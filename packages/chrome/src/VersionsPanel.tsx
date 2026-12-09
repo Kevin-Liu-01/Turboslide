@@ -35,7 +35,7 @@ import './VersionsPanel.css';
  * show named versions", "Name current version", "Restore this version" per version (the first row
  * of the version's More menu, and a button drawn on the row's hover and focus alone so the meta
  * line keeps its column, docs/archive/rounds/PEOPLE.md 3.19), and the More menu with "Name this version", "Make
- * a copy" (at that version, through `deck.copy { atVersion }`) and the two delete rows as disabled
+ * a copy" (at that version, through `deck.copy { atRevision }`) and the two delete rows as disabled
  * stubs with their clause; the 40 named versions cap with a sentence naming the oldest. "Show
  * changes" is the
  * checkbox at the panel's bottom, Google's position: it selects a version and the shell runs
@@ -52,7 +52,7 @@ export type VersionsPanelProps = {
   embedded?: boolean;
   /** the Version history panel form (gslides-parity SPEC 2.1) */
   history?: boolean;
-  /** Make a copy at a version: opens the Make a copy dialog */
+  /** Make a copy at a version: opens the Make a copy dialog over that version */
   onMakeCopy?: (version: Version) => void;
   /** Name current version opens the chrome's dialog (docs/archive/rounds/POLISH.md item 91); the inline field without it */
   onNameCurrent?: () => void;

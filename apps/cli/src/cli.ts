@@ -20,8 +20,8 @@ Commands
   deck rename <name>                set the deck title (deck.rename)
   deck set <path> <value> [--unset] write /title, /theme or a /defaults field of the manifest (deck.set)
   deck list [--include-trashed]     every deck under decks/, newest first (deck.list)
-  deck copy <id> --name <name> [--id <newId>] [--slides <id,...>] [--remove-notes] [--copy-comments]
-                                    a copy under a new id at revision 0 (deck.copy)
+  deck copy <id> --name <name> [--id <newId>] [--slides <id,...>] [--remove-notes] [--copy-comments] [--at-revision <n>]
+                                    a copy under a new id at revision 0, of the deck as it is or as it was at revision n (deck.copy)
   deck trash <id> | deck restore <id>
                                     move a deck to the trash and back (deck.trash, deck.restore)
   deck remove <id> --confirm        delete a deck for good (deck.remove)

@@ -304,7 +304,7 @@
     },
     {
       "action": "deck.copy",
-      "usage": "turboslide deck copy <id> --name <name> --id <newId> --slides <slideIds> --remove-notes --copy-comments",
+      "usage": "turboslide deck copy <id> --name <name> --id <newId> --slides <slideIds> --remove-notes --copy-comments --at-revision <atRevision>",
       "command": [
         "deck",
         "copy"
@@ -349,6 +349,13 @@
           "description": "Carry the comment threads into the copy with their ids; off by default"
         },
         {
+          "key": "atRevision",
+          "flag": "--at-revision",
+          "type": "integer",
+          "required": false,
+          "description": "Copy the deck as it was at this revision, a version from version.list; the current document when absent"
+        },
+        {
           "key": "baseRevision",
           "flag": "--base-revision",
           "type": "integer",
@@ -356,11 +363,7 @@
           "description": "The revision of the source deck the caller read; a stale value is rejected with 409"
         }
       ],
-      "custom": [
-        {
-          "flag": "--copy-comments"
-        }
-      ],
+      "custom": [],
       "mutates": true,
       "milestone": "GS1"
     },

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { createContext, useContext } from 'react';
 
 import type { LayoutId } from '@turboslide/schema/layouts';
+import type { Version } from '@turboslide/schema/mutations';
 
 import type {
   CommentAnchorView,
@@ -38,6 +39,8 @@ export type DialogRequest = {
   target?: PictureTarget;
   /** the role the Request access dialog asks for (the View only button asks for editor) */
   role?: 'viewer' | 'commenter' | 'editor';
+  /** the version Make a copy copies (Version history > a version's More); the current document without it */
+  version?: Version;
 };
 
 /** The comment card the overlay draws (SPEC-3 5.3): an existing thread, or a new comment at an anchor. */

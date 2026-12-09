@@ -140,7 +140,12 @@ Since the Google Slides parity round (gslides-parity SPEC 6.2 to 6.5) the pages 
   the collection): the dialog's Name is prefilled "Copy of <title>" and selected, "Remove speaker
   notes" is off, Enter runs it, and the copy opens in a new tab. From the editor, File > Make a
   copy > Selected slides passes `slideIds`; the copy keeps only those slides and their sections,
-  never copies leases or the trash stamp, and starts at revision 0.
+  never copies leases or the trash stamp, and starts at revision 0. From Version history, a
+  version's More > Make a copy passes `atRevision` (the dialog's lead names the version): the copy
+  holds the document at that revision, which the store's `copyDeck` rebuilds from the version log
+  (`documentAtRevisionOf` in `packages/store/src/versions.ts`; the blob tier reads it through its
+  store's `documentAtRevision`, the record's snapshot or the older log), with the assets folder
+  copied whole as for any copy.
 - Import slides (`slide.import`, server side in `apps/studio/src/server/actions.ts`): the dialog
   lists `deck.list`, then the source deck's slides through `readSourceDeckSlides` (decks.ts), and
   one write inserts the copies after the current slide with the assets they reference copied under

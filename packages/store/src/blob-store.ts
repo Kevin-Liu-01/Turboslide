@@ -3361,6 +3361,13 @@ export function blobDecks(options: HostedOptions): HostedDecks {
       // copies the threads this instance may never have pulled
       if (input.copyComments === true) await pullSidecar(c, input.id, join(decksDir, input.id));
       if (baseRevision !== undefined) checkRevision(decksDir, input.id, baseRevision);
+      // Make a copy at a version: the document the deck's store rebuilds, from the record's
+      // snapshot or the older log this mirror may not hold (documentAtRevision), so copyDeck
+      // never rebuilds it from a log cut at the mirror's floor
+      const documentAtRevision =
+        input.atRevision === undefined
+          ? undefined
+          : await source.documentAtRevision(input.atRevision);
       const deckId = deckIdFor({
         name: input.name,
         from: 'blank',
@@ -3371,11 +3378,10 @@ export function blobDecks(options: HostedOptions): HostedDecks {
       }
       const dir = join(decksDir, deckId);
       rmSync(dir, { recursive: true, force: true });
-      const result = copyDeck(
-        decksDir,
-        input,
-        options.now === undefined ? {} : { now: options.now },
-      );
+      const result = copyDeck(decksDir, input, {
+        ...(options.now === undefined ? {} : { now: options.now }),
+        ...(documentAtRevision === undefined ? {} : { documentAtRevision }),
+      });
       try {
         await pushDeckDir(c, deckId, dir, { overwrite: false, log });
       } catch (error) {

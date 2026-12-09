@@ -51,7 +51,7 @@ import { recordWithStandIns } from '@turboslide/identity/stand-in';
 import { agentPrincipalId, parsePrincipalId } from '@turboslide/identity/ids';
 import type { LinkGrant, Principal } from '@turboslide/identity/access';
 import type { PrincipalRecord } from '@turboslide/identity/principal';
-import { DeniedError, boundDecide, denialBody, missingRecordMode } from './authorize';
+import { DeniedError, authorize, boundDecide, denialBody, missingRecordMode } from './authorize';
 import type { RequestIdentity } from './room';
 import {
   decksDir,
@@ -1249,6 +1249,31 @@ export const COPY_COMMENTS_REFUSAL =
  */
 export async function assertMayCopyComments(deckId: string, ctx: AuthContext): Promise<void> {
   if (!(await callerShares(deckId, ctx))) throw new ForbiddenError(COPY_COMMENTS_REFUSAL, 'share');
+}
+
+/** What a copy leaves out for its copier: the store's `removeNotes` and `removeSkipped`. */
+export type CopyShape = { removeNotes?: true; removeSkipped?: true };
+
+/**
+ * Make a copy carries only what its copier may take out of the source deck, decided as a download
+ * decides it (`export.run`: download.ts, x.export.$.ts): the speaker notes need `exportNotes` and
+ * the skipped slides `readSkipped`. The copier owns the copy and reads all of it there, so before
+ * this a viewer's copy handed the viewer the notes and the skipped slides the deck's own pages keep
+ * from a viewer (gslides-parity SPEC-3 6.3), and a commenter's copy the notes. The decisions are
+ * probes, so a copier without them writes no `authorize.deny` line; a record that does not answer
+ * leaves both out. Both copy paths call this: the window's `copyDeckFn` (decks.ts) and the
+ * dispatcher's `deck.copy` (actions.ts).
+ */
+export async function copyShapeFor(deckId: string, ctx: AuthContext): Promise<CopyShape> {
+  const probe = { action: 'deck.copy', probe: true } as const;
+  const [notes, skipped] = await Promise.all([
+    authorize(ctx, deckId, 'exportNotes', probe),
+    authorize(ctx, deckId, 'readSkipped', probe),
+  ]);
+  return {
+    ...(notes.ok ? {} : { removeNotes: true as const }),
+    ...(skipped.ok ? {} : { removeSkipped: true as const }),
+  };
 }
 
 /** `share.get` for a request's identity: `authorize(read)` first, one 404 for a stranger (6.2). */

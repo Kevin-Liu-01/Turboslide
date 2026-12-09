@@ -150,15 +150,15 @@ It takes no input.
 
 ## deck.copy [#deck.copy]
 
-**Make a copy.** Copies a deck under a new id with a new title, as it is now or as it was at an earlier revision of its version log, every slide or the named ones, with or without the speaker notes, at revision 0 with an empty version log; the output names the new deck.
+**Make a copy.** Copies a deck under a new id with a new title, as it is now or as it was at an earlier revision of its version log, every slide or the named ones, with or without the speaker notes, at revision 0 with an empty version log; the output names the new deck. A copy carries only what the caller may download: no speaker notes without the exportNotes capability (a viewer, a commenter) and no skipped slides without readSkipped (a viewer).
 
 | Field          | Type     | Required | Description                                                                                                                                                    |
 | -------------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`           | string   | yes      | The deck to copy                                                                                                                                               |
 | `name`         | string   | yes      | The title of the copy; its id is the slug unless `newId` is given                                                                                              |
 | `newId`        | string   | no       | The id of the copy under decks/                                                                                                                                |
-| `slideIds`     | string[] | no       | Copy these slides only, in deck order; every slide when absent                                                                                                 |
-| `removeNotes`  | boolean  | no       | Leave the speaker notes out of the copy                                                                                                                        |
+| `slideIds`     | string[] | no       | Copy these slides only, in deck order; every slide when absent; a skipped slide is missing to a caller without readSkipped                                     |
+| `removeNotes`  | boolean  | no       | Leave the speaker notes out of the copy; a caller without exportNotes gets none either way                                                                     |
 | `copyComments` | boolean  | no       | Carry the comment threads into the copy with their ids; off by default                                                                                         |
 | `atRevision`   | integer  | no       | Copy the deck as it was at this revision, a version from version.list; the current document when absent; it needs the history capability, as version.list does |
 | `baseRevision` | integer  | yes      | The revision of the source deck the caller read; a stale value is rejected with 409                                                                            |

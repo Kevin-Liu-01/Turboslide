@@ -1105,10 +1105,14 @@ function registerHostedDeckActions(
     // dispatcher built outside a request (the CLI's rule, a unit test) copies as the folder's holder
     if (rest.copyComments === true && creator !== null)
       await (await import('./access')).assertMayCopyComments(rest.id, creator);
+    // the notes and the skipped slides the copier may not take stay out (access.ts copyShapeFor);
+    // a dispatcher built outside a request copies as the folder's holder, everything
+    const shape =
+      creator === null ? {} : await (await import('./access')).copyShapeFor(rest.id, creator);
     return made(
       rest.newId,
       () => deckIdFor({ name: rest.name.trim(), from: 'blank' }),
-      (newId) => mapStale(() => decks.copy({ ...rest, newId }, baseRevision)),
+      (newId) => mapStale(() => decks.copy({ ...rest, ...shape, newId }, baseRevision)),
     );
   });
   dispatcher.register('deck.trash', async (input) => {

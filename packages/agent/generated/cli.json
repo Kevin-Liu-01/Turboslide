@@ -332,14 +332,14 @@
           "flag": "--slides",
           "type": "string[]",
           "required": false,
-          "description": "Copy these slides only, in deck order; every slide when absent"
+          "description": "Copy these slides only, in deck order; every slide when absent; a skipped slide is missing to a caller without readSkipped"
         },
         {
           "key": "removeNotes",
           "flag": "--remove-notes",
           "type": "boolean",
           "required": false,
-          "description": "Leave the speaker notes out of the copy"
+          "description": "Leave the speaker notes out of the copy; a caller without exportNotes gets none either way"
         },
         {
           "key": "copyComments",

@@ -2123,7 +2123,7 @@ function CopyDialog({
         checked={removeNotes}
         onChange={setRemoveNotes}
         control="home.copy.remove-notes"
-        doc="The copy carries no speaker notes"
+        doc="The copy carries no speaker notes; a copy you make as a viewer or commenter never does"
       />
       <DialogCheck
         label={DIALOGS.makeCopy.copyComments}

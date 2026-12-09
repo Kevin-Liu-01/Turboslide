@@ -1477,7 +1477,7 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
   'deck.copy': action({
     id: 'deck.copy',
     label: 'Make a copy',
-    doc: 'Copies a deck under a new id with a new title, as it is now or as it was at an earlier revision of its version log, every slide or the named ones, with or without the speaker notes, at revision 0 with an empty version log; the output names the new deck.',
+    doc: 'Copies a deck under a new id with a new title, as it is now or as it was at an earlier revision of its version log, every slide or the named ones, with or without the speaker notes, at revision 0 with an empty version log; the output names the new deck. A copy carries only what the caller may download: no speaker notes without the exportNotes capability (a viewer, a commenter) and no skipped slides without readSkipped (a viewer).',
     group: 'deck',
     mutates: true,
     transports: A,
@@ -1493,8 +1493,15 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
         .array(slugSchema)
         .min(1)
         .optional()
-        .describe('Copy these slides only, in deck order; every slide when absent'),
-      removeNotes: z.boolean().optional().describe('Leave the speaker notes out of the copy'),
+        .describe(
+          'Copy these slides only, in deck order; every slide when absent; a skipped slide is missing to a caller without readSkipped',
+        ),
+      removeNotes: z
+        .boolean()
+        .optional()
+        .describe(
+          'Leave the speaker notes out of the copy; a caller without exportNotes gets none either way',
+        ),
       copyComments: z
         .boolean()
         .optional()

@@ -599,9 +599,11 @@ const copyDeckFn = createServerFn({ method: 'POST' })
     const { assertFlag } = await import('./flags');
     const { assertQuota, tierOf } = await import('./ratelimit');
     const { ctx } = await authorizeRequest(data.deckId, 'copy', { action: 'deck.copy' });
+    const { assertMayCopyComments, copyShapeFor, createWithFreshId } = await import('./access');
     // Copy comments is a share holder's (hardening HR-SD#1d; access.ts assertMayCopyComments)
-    if (data.copyComments === true)
-      await (await import('./access')).assertMayCopyComments(data.deckId, ctx);
+    if (data.copyComments === true) await assertMayCopyComments(data.deckId, ctx);
+    // the notes and the skipped slides the copier may not take stay out (access.ts copyShapeFor)
+    const shape = await copyShapeFor(data.deckId, ctx);
     await assertFlag('readOnly', { deckId: data.deckId, action: 'deck.copy' });
     await assertQuota('deckCreatesPerDay', {
       identity: identityLabel(ctx) ?? 'anonymous',
@@ -614,11 +616,11 @@ const copyDeckFn = createServerFn({ method: 'POST' })
       name: data.name,
       ...(data.slideIds !== undefined ? { slideIds: data.slideIds } : {}),
       ...(data.removeNotes === true ? { removeNotes: true } : {}),
+      ...shape,
       ...(data.copyComments === true ? { copyComments: true } : {}),
     };
     // the copy is a new deck: its record first, restricted, the copier its owner (SPEC-3 6.1;
     // VERIFICATION-3 finding 4; H3, DATA-V3), under a fresh random id (H3, DATA-V1)
-    const { createWithFreshId } = await import('./access');
     const { made } = await createWithFreshId(ctx, (newId) =>
       mapStale(async () => (await ensureDecks()).copy({ ...input, newId }, data.baseRevision)),
     );

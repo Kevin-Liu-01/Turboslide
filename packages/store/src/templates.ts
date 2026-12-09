@@ -1195,6 +1195,12 @@ export type CopyDeckInput = {
   /** leave the speaker notes out of the copy */
   removeNotes?: boolean;
   /**
+   * leave the skipped slides out of the copy, as if the deck had none: a named skipped slide is
+   * refused as a missing one is. No action input carries it; the studio sets it for a copier who
+   * may not see skipped slides (`readSkipped`; apps/studio/src/server/access.ts copyShapeFor)
+   */
+  removeSkipped?: boolean;
+  /**
    * carry the comment threads (the polish round, docs/archive/rounds/POLISH.md item 98): the sidecar's index
    * and thread files copied under the new id; off, the copy starts with no comments, Google's
    * default
@@ -1249,20 +1255,26 @@ function withoutNotes(slide: Slide): Slide {
 
 /**
  * The document of a copy: the named slides (every slide when none are named) in deck order, the
- * sections that keep a slide, every asset, the notes unless removed, revision 0 and fresh stamps.
- * A named slide the deck lacks is a RangeError; a selection that leaves no slide is a TypeError.
+ * sections that keep a slide, every asset, the notes unless removed, the skipped slides unless
+ * removed, revision 0 and fresh stamps. A named slide the deck lacks, or a skipped one when they
+ * are removed, is a RangeError; a selection that leaves no slide is a TypeError.
  */
 export function copyDocument(
   source: DeckDocument,
-  input: Pick<CopyDeckInput, 'slideIds' | 'removeNotes'> & { deckId: string; title: string },
+  input: Pick<CopyDeckInput, 'slideIds' | 'removeNotes' | 'removeSkipped'> & {
+    deckId: string;
+    title: string;
+  },
   now: string,
 ): DeckDocument {
-  const order = slideOrder(source.deck);
+  const removed = (id: string): boolean =>
+    input.removeSkipped === true && source.slides[id]?.skip === true;
+  const order = slideOrder(source.deck).filter((id) => !removed(id));
   let keep: Set<string>;
   if (input.slideIds === undefined) keep = new Set(order);
   else {
     for (const id of input.slideIds) {
-      if (source.slides[id] === undefined)
+      if (source.slides[id] === undefined || removed(id))
         throw new RangeError(`No slide "${id}" in ${source.deck.id}`);
     }
     keep = new Set(input.slideIds);
@@ -1341,6 +1353,7 @@ export function copyDeck(
       title,
       ...(input.slideIds !== undefined ? { slideIds: input.slideIds } : {}),
       ...(input.removeNotes !== undefined ? { removeNotes: input.removeNotes } : {}),
+      ...(input.removeSkipped !== undefined ? { removeSkipped: input.removeSkipped } : {}),
     },
     now,
   );

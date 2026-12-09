@@ -521,6 +521,51 @@ describe('copy, trash, restore and remove (gslides-parity SPEC 7.5)', () => {
     expect(copied.slides.title).toMatchObject({ heading: 'Read' });
   });
 
+  it('leaves the skipped slides out with removeSkipped, as if the deck had none', async () => {
+    // a source of its own, so from-tiny's log stays as the tests above read it
+    const source = copyDeck(decksDir, { id: 'from-tiny', name: 'Skip source' }, { now: () => NOW });
+    const store = openFileStore({ dir: source.dir });
+    const skip = async (slideId: string) => {
+      const outcome = await store.write({
+        baseRevision: (await store.read()).document.deck.revision,
+        author: { kind: 'human', name: 'kevin' },
+        mutations: [{ op: 'slide.set', slideId, path: '/skip', value: true }],
+      });
+      expect(outcome.ok).toBe(true);
+    };
+    const read = async (dir: string) => (await openFileStore({ dir }).read()).document;
+    await skip('thesis');
+
+    const shown = copyDeck(
+      decksDir,
+      { id: 'skip-source', name: 'Shown slides', removeSkipped: true },
+      { now: () => NOW },
+    );
+    expect(shown.counts).toEqual({ slides: 1, sections: 1, assets: 0 });
+    const shownDoc = await read(shown.dir);
+    expect(Object.keys(shownDoc.slides)).toEqual(['title']);
+    expect(shownDoc.deck.sections).toEqual([{ id: 'one', name: 'One', slideIds: ['title'] }]);
+    // without it the skipped slide travels, as before
+    expect(
+      (await read(copyDeck(decksDir, { id: 'skip-source', name: 'Whole' }).dir)).slides.thesis,
+    ).toMatchObject({ skip: true });
+    // a named skipped slide is refused as a missing one is
+    expect(() =>
+      copyDeck(decksDir, {
+        id: 'skip-source',
+        name: 'Named skipped',
+        slideIds: ['thesis'],
+        removeSkipped: true,
+      }),
+    ).toThrow(new RangeError('No slide "thesis" in skip-source'));
+    // a deck whose every slide is skipped leaves nothing to copy
+    await skip('title');
+    expect(() =>
+      copyDeck(decksDir, { id: 'skip-source', name: 'Nothing shown', removeSkipped: true }),
+    ).toThrow(new TypeError('deck.copy: the selection leaves no slide'));
+    expect(existsSync(join(decksDir, 'nothing-shown'))).toBe(false);
+  });
+
   it('moves a deck to the trash and back without touching the revision, and the list hides it', async () => {
     const before = listDeckHeads(decksDir).map((head) => head.id);
     expect(before).toContain('copy-of-tiny');

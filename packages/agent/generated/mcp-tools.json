@@ -25650,7 +25650,7 @@
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
         },
         "slideIds": {
-          "description": "Copy these slides only, in deck order; every slide when absent",
+          "description": "Copy these slides only, in deck order; every slide when absent; a skipped slide is missing to a caller without readSkipped",
           "minItems": 1,
           "type": "array",
           "items": {
@@ -25659,7 +25659,7 @@
           }
         },
         "removeNotes": {
-          "description": "Leave the speaker notes out of the copy",
+          "description": "Leave the speaker notes out of the copy; a caller without exportNotes gets none either way",
           "type": "boolean"
         },
         "copyComments": {
@@ -53680,7 +53680,7 @@
     {
       "name": "deck_copy",
       "action": "deck.copy",
-      "description": "Copies a deck under a new id with a new title, as it is now or as it was at an earlier revision of its version log, every slide or the named ones, with or without the speaker notes, at revision 0 with an empty version log; the output names the new deck.",
+      "description": "Copies a deck under a new id with a new title, as it is now or as it was at an earlier revision of its version log, every slide or the named ones, with or without the speaker notes, at revision 0 with an empty version log; the output names the new deck. A copy carries only what the caller may download: no speaker notes without the exportNotes capability (a viewer, a commenter) and no skipped slides without readSkipped (a viewer).",
       "inputSchema": {
         "$id": "#/$defs/DeckCopyInput",
         "type": "object",
@@ -53701,7 +53701,7 @@
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "slideIds": {
-            "description": "Copy these slides only, in deck order; every slide when absent",
+            "description": "Copy these slides only, in deck order; every slide when absent; a skipped slide is missing to a caller without readSkipped",
             "minItems": 1,
             "type": "array",
             "items": {
@@ -53710,7 +53710,7 @@
             }
           },
           "removeNotes": {
-            "description": "Leave the speaker notes out of the copy",
+            "description": "Leave the speaker notes out of the copy; a caller without exportNotes gets none either way",
             "type": "boolean"
           },
           "copyComments": {

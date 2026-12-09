@@ -13,6 +13,11 @@ import { setAdvancedTools } from './advanced-tools';
 // Make a copy at the earlier record opens a deck at that document; the two delete rows are present
 // and disabled with their clause.
 //
+// Since the polish round a disabled menu row draws no tooltip plate (docs/archive/rounds/POLISH.md
+// 2.6 item 61; Menu.tsx `quiet`), so the delete rows' clause is not on screen any more: the spec
+// reads them as Later stubs (`data-status="later"`), and the clause stays the stubs' sentence in
+// the menu model (menus/model.ts `DELETE_VERSIONS_LATER`).
+//
 // The focus round (docs/FOCUS.md 3.1, 3.2): Show changes is a parked row (`advanced: true`) and the
 // two delete rows are Later stubs, so the panel draws them only while Tools > Advanced tools is
 // on; the owner's page turns the switch on before the panel opens and the rest of the row reads as
@@ -28,7 +33,6 @@ const SOURCE = 'gt-brand';
 const COPY = `e2e-versions-${Date.now().toString(36)}`;
 const SLIDE_A = 'thesis';
 const SLIDE_B = 'title';
-const CLAUSE = 'Named versions are kept; older records thin out after 30 days';
 
 type Version = { n: number; revision: number; author: { name: string; principalId?: string } };
 
@@ -139,7 +143,7 @@ test.afterAll(() => {
   rmSync(join(ROOT, '.turboslide', 'worker', 'cache', COPY), { recursive: true, force: true });
 });
 
-test('two labels editing two slides make one window with two marks; Show changes hatches with the author chip and underlines the run; Only named; Make a copy at a version; the delete rows are disabled with the clause', async ({
+test('two labels editing two slides make one window with two marks; Show changes hatches with the author chip and underlines the run; Only named; Make a copy at a version; the delete rows are disabled and marked Later', async ({
   browser,
 }) => {
   test.setTimeout(300_000);
@@ -175,7 +179,10 @@ test('two labels editing two slides make one window with two marks; Show changes
   const windowRow = panel.locator('[data-control^="versionHistory.window."]').first();
   await expect(windowRow).toBeVisible();
   await expect(windowRow.locator('.ts-version-marks .ts-chip')).toHaveCount(2);
-  await windowRow.click();
+  /* the newest window opens expanded (docs/archive/rounds/POLISH.md item 91; VersionsPanel.tsx
+     windowRow), so a click there folds it: the row is clicked only while it is folded */
+  if ((await windowRow.getAttribute('aria-expanded')) !== 'true') await windowRow.click();
+  await expect(windowRow).toHaveAttribute('aria-expanded', 'true');
   const rows = panel.locator('.ts-versions-list.is-window .ts-version');
   await expect(rows).toHaveCount(2);
   const marks = await rows.evaluateAll((els) => els.map((el) => el.getAttribute('data-author')));
@@ -196,7 +203,11 @@ test('two labels editing two slides make one window with two marks; Show changes
 
   /* Only named hides both unnamed windows */
   const namedOnly = panel.locator('[data-control="versionHistory.namedOnly"]');
-  const namedOnlyRow = panel.locator('.ts-versions-named', { has: namedOnly });
+  /* `has` is matched inside the row, so it takes the input's own selector and never one that
+     starts at the panel */
+  const namedOnlyRow = panel.locator('.ts-versions-named', {
+    has: pageA.locator('[data-control="versionHistory.namedOnly"]'),
+  });
   await namedOnlyRow.click();
   await expect(namedOnly).toBeChecked();
   await expect(panel.locator('[data-control^="versionHistory.window."]')).toHaveCount(0);
@@ -204,18 +215,17 @@ test('two labels editing two slides make one window with two marks; Show changes
   await namedOnlyRow.click();
   await expect(namedOnly).not.toBeChecked();
 
-  /* the delete rows are present and disabled with their clause */
+  /* the delete rows are present, disabled and marked Later (the header says why not the clause) */
   const earlier = log[before]!;
   await panel.locator(`[data-control="versionHistory.${earlier.n}.more"]`).click();
   const more = pageA.locator('#ts-menu-version-more');
   const deleteOlder = more.locator('[data-menu-item="file.versionHistory.deleteOlder"]');
   await expect(deleteOlder).toHaveAttribute('aria-disabled', 'true');
   await expect(deleteOlder).toHaveAttribute('data-tip', 'Delete this and older versions');
-  await deleteOlder.hover();
-  await expect(pageA.locator('#pt-tip')).toContainText(CLAUSE);
-  await expect(
-    more.locator('[data-menu-item="file.versionHistory.deleteHistory"]'),
-  ).toHaveAttribute('aria-disabled', 'true');
+  await expect(deleteOlder).toHaveAttribute('data-status', 'later');
+  const deleteHistory = more.locator('[data-menu-item="file.versionHistory.deleteHistory"]');
+  await expect(deleteHistory).toHaveAttribute('aria-disabled', 'true');
+  await expect(deleteHistory).toHaveAttribute('data-status', 'later');
 
   /* Make a copy at the earlier record opens a deck at that document */
   const [popup] = await Promise.all([
@@ -225,8 +235,10 @@ test('two labels editing two slides make one window with two marks; Show changes
       await pageA.locator('[data-control="dialog.makeCopy.ok"]').click();
     })(),
   ]);
-  await popup.waitForLoadState();
-  expect(popup.url()).toMatch(/\/edit\//);
+  /* the tab opens blank on the click, while the gesture is live, and moves to the copy once
+     deck.copy answers (dialogs/MakeCopy.tsx); the address ends in an id, so copyId is never empty
+     and the cleanup below never names decks/ itself */
+  await popup.waitForURL(/\/edit\/[^/?#]+(?:[?#]|$)/);
   const copyId = decodeURIComponent(new URL(popup.url()).pathname.split('/').pop() ?? '');
   await popup.waitForFunction(() => Boolean(window.turboslide?.studio));
   const copied = await popup.evaluate(

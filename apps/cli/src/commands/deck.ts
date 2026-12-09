@@ -92,8 +92,9 @@ const USAGE = `usage: turboslide deck <create|rename|set|list|copy|trash|restore
                                     /defaults/counter on|off|skip-title, /defaults/notes (deck.set); a JSON value parses
   deck list [--include-trashed] [--decks <dir>]
                                     every deck under decks/, newest first; the trash only when asked (deck.list)
-  deck copy <id> --name <name> [--id <newId>] [--slides <id,...>] [--remove-notes] [--at-revision <n>] [--decks <dir>]
-                                    a copy under a new id at revision 0, of the deck as it is or as it was at revision n (deck.copy)
+  deck copy <id> --name <name> [--id <newId>] [--slides <id,...>] [--remove-notes] [--copy-comments] [--at-revision <n>] [--decks <dir>]
+                                    a copy under a new id at revision 0, of the deck as it is or as it was at revision n;
+                                    the comment threads only with --copy-comments (deck.copy)
   deck trash <id> [--decks <dir>]   move a deck to the trash (deck.trash); deck restore <id> brings it back (deck.restore)
   deck remove <id> --confirm [--decks <dir>]
                                     delete a deck for good (deck.remove)
@@ -587,6 +588,7 @@ async function copy(ctx: CommandContext): Promise<number> {
   const newId = optionalSlug(ctx, 'id');
   const slideIds = flagList(ctx.args, 'slides', []);
   const removeNotes = flagBoolean(ctx.args, 'remove-notes');
+  const copyComments = flagBoolean(ctx.args, 'copy-comments');
   const at = flagString(ctx.args, 'at-revision');
   const atRevision = at === undefined ? undefined : Number(at);
   if (atRevision !== undefined && (!Number.isInteger(atRevision) || atRevision < 0))
@@ -599,13 +601,14 @@ async function copy(ctx: CommandContext): Promise<number> {
       ...(newId !== undefined ? { newId } : {}),
       ...(slideIds.length > 0 ? { slideIds } : {}),
       ...(removeNotes ? { removeNotes: true } : {}),
+      ...(copyComments ? { copyComments: true } : {}),
       ...(atRevision !== undefined ? { atRevision } : {}),
       baseRevision: deckBaseRevision(ctx, decksDir, id),
     }),
   );
   ctx.out.result(result);
   ctx.out.human(
-    `copied ${id}${atRevision !== undefined ? ` at revision ${atRevision}` : ''} as ${result.deckId} ("${result.title}"): ${result.counts.slides} slides, ${result.counts.assets} assets, revision ${result.revision}`,
+    `copied ${id}${atRevision !== undefined ? ` at revision ${atRevision}` : ''}${copyComments ? ' with its comments' : ''} as ${result.deckId} ("${result.title}"): ${result.counts.slides} slides, ${result.counts.assets} assets, revision ${result.revision}`,
   );
   ctx.out.human(`  ${result.dir}`);
   return 0;

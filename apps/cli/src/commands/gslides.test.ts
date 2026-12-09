@@ -651,6 +651,56 @@ describe('the Google Slides parity actions on a local decks folder', () => {
     expect(stale.json).toMatchObject({ error: 'ConflictError' });
   });
 
+  test('deck copy --copy-comments carries the comment threads under the copy id, and a copy without it starts with none (deck.copy)', async () => {
+    // a source of its own, so the decks the later steps read carry no comments
+    const source = await run(['deck', 'copy', 'untitled-presentation', '--name', 'Commented']);
+    expect(source.code, source.stderr).toBe(0);
+    const added = await run([
+      'comment',
+      'add',
+      'slide:title',
+      '-m',
+      'A shorter title',
+      '--deck',
+      join(decksDir, 'commented'),
+    ]);
+    expect(added.code, added.stderr).toBe(0);
+    const threadId = (added.json as { thread: { id: string } }).thread.id;
+    type Listed = { threads: { id: string; comment: { body: { text: string } } }[] };
+    const threadsOf = async (id: string): Promise<Listed['threads']> => {
+      const listed = await run(['comments', '--state', 'all', '--deck', join(decksDir, id)]);
+      expect(listed.code, listed.stderr).toBe(0);
+      return (listed.json as Listed).threads;
+    };
+
+    const carried = await run([
+      'deck',
+      'copy',
+      'commented',
+      '--name',
+      'With comments',
+      '--copy-comments',
+    ]);
+    expect(carried.code, carried.stderr).toBe(0);
+    expect(carried.json).toMatchObject({ deckId: 'with-comments', revision: 0 });
+    const threads = await threadsOf('with-comments');
+    expect(threads.map((thread) => [thread.id, thread.comment.body.text])).toEqual([
+      [threadId, 'A shorter title'],
+    ]);
+    const index = JSON.parse(
+      readFileSync(join(decksDir, 'with-comments', 'comments', 'index.json'), 'utf8'),
+    ) as { deckId: string };
+    expect(index.deckId).toBe('with-comments');
+    await validates(join(decksDir, 'with-comments'));
+
+    const left = await run(['deck', 'copy', 'commented', '--name', 'Without comments']);
+    expect(left.code, left.stderr).toBe(0);
+    expect(existsSync(join(decksDir, 'without-comments', 'comments'))).toBe(false);
+    expect(await threadsOf('without-comments')).toEqual([]);
+    // the source keeps its thread
+    expect((await threadsOf('commented')).map((thread) => thread.id)).toEqual([threadId]);
+  });
+
   test('deck trash, deck list, deck restore and deck remove --confirm (deck.trash, deck.list, deck.restore, deck.remove)', async () => {
     const before = manifest(join(decksDir, 'copy')).revision;
     const trashed = await run(['deck', 'trash', 'copy']);

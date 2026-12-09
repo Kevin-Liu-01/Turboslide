@@ -90,6 +90,12 @@ const SOLID_PATTERNS = [
   /@tanstack\/devtools/,
   /@tanstack\/react-devtools/,
 ];
+/**
+ * A server asset a Nitro build serves raw: a script under `_virtual/` named for the asset
+ * (`pulsing-border--solid-line.webp.mjs`, `DMSans-Bold.ttf.mjs`, `1.json.mjs`). The name is the
+ * asset's, so the loose Solid match on a chunk's name skips it; its text is still read.
+ */
+const WRAPPED_ASSET = /\.(?:webp|png|jpe?g|gif|avif|svg|ico|ttf|otf|woff2?|json|css|txt)\.[cm]?js$/;
 const TEXT_EXTENSIONS = new Set(['.js', '.mjs', '.cjs', '.css', '.html', '.json', '.txt']);
 
 const argv = process.argv.slice(2);
@@ -188,11 +194,13 @@ for (const dir of presentServers) {
   for (const file of walk(dir)) {
     const rel = relative(dist, file);
     // a chunk is a script: the loose match on the file name reads script files alone, so a
-    // picture the materials ship (previews/pulsing-border--solid-line.webp) is not a Solid chunk
+    // picture the materials ship (previews/pulsing-border--solid-line.webp) is not a Solid chunk,
+    // and neither is the script a Nitro build wraps it in (WRAPPED_ASSET)
     const base = rel.split('/').pop() ?? '';
+    const chunkName = /\.[cm]?js$/.test(base) && !WRAPPED_ASSET.test(base);
     const nameHit =
       SOLID_PATTERNS.find((p) => p.test(rel)) ||
-      (/\.[cm]?js$/.test(base) && /solid/i.test(base) ? /solid/i : null);
+      (chunkName && /solid/i.test(base) ? /solid/i : null);
     if (nameHit) failures.push(`Solid or devtools chunk in server output (file name): ${rel}`);
     if (!isTextFile(file)) continue;
     const text = readFileSync(file, 'utf8');

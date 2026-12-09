@@ -81,6 +81,62 @@ export const FEATURES_FONT_IDS = [
 export const CATALOG_IDS = [...FONT_IDS, ...FEATURES_FONT_IDS];
 const LANE = 'B5a';
 
+/** The path of a request to the fonts route (a face file or a face stylesheet), else null. */
+export function facePath(url) {
+  try {
+    const { pathname } = new URL(url);
+    return pathname.startsWith('/fonts/') ? pathname : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The catalog id a face file's path names (`/fonts/<version>/<id>/<file>`), else null. */
+export function facePathId(pathname) {
+  const parts = pathname.split('/');
+  return parts.length === 5 && parts[1] === 'fonts' && parts[2] !== 'faces' ? parts[3] : null;
+}
+
+/**
+ * The faces of one family in `document.fonts`, counted by FontFace status, from the list the page
+ * answers (`{ family, status }` per face; a family may carry its quotes). A face whose file never
+ * arrived reads `error`, one no text has asked for `unloaded`, one still on the wire `loading`.
+ */
+export function faceStatuses(faces, family) {
+  const counts = { loaded: 0, loading: 0, unloaded: 0, error: 0 };
+  for (const face of faces) {
+    if (face.family.replace(/["']/g, '') !== family) continue;
+    counts[face.status] = (counts[face.status] ?? 0) + 1;
+  }
+  return counts;
+}
+
+/**
+ * The rows' reading of a picked family's face: whether one loaded, how long after the pick it was
+ * read, the family's faces by status, and the fonts route's failed answers during the step. The
+ * guard's first walks of 2026-12-08 and 9 read only "a Geist face loaded false", while the face
+ * files answered 404 on a fresh instance (server/fonts.ts); these words name that case. The
+ * family's own files (`id`, the catalog id) come first, before the files of the dropdown's other
+ * rows, which draw each family in its face; a request the browser aborts after an error status
+ * for the same path is the status alone.
+ */
+export function faceReading(family, counts, ms, failed = [], id = family.toLowerCase()) {
+  const states = Object.entries(counts)
+    .filter(([, n]) => n > 0)
+    .map(([status, n]) => `${n} ${status}`);
+  const isStatus = (f) => /^\d+$/.test(f.status);
+  const answered = new Set(failed.filter(isStatus).map((f) => f.path));
+  const kept = failed.filter((f) => isStatus(f) || !answered.has(f.path));
+  const own = (f) => facePathId(f.path) === id;
+  const ordered = [...kept.filter(own), ...kept.filter((f) => !own(f))];
+  const answers = [...new Set(ordered.map((f) => `${f.status} for ${f.path}`))];
+  const routeNote =
+    answers.length === 0
+      ? ''
+      : `; the fonts route answered ${answers.slice(0, 3).join(', ')}${answers.length > 3 ? ` and ${answers.length - 3} more` : ''}`;
+  return `a ${family} face loaded ${counts.loaded > 0} ${ms} ms after the pick (${family} faces: ${states.join(', ') || 'none'}${routeNote})`;
+}
+
 export async function run(t) {
   const { page, BASE } = t;
   const F = await t
@@ -501,6 +557,8 @@ async function featuresRound(t, h) {
             ?.replace('toolbar.font.group.', '') ?? null,
       }));
     });
+  /** When pickRow last clicked a row (ms since the epoch); the face rows time their reading from it. */
+  let lastPickAt = 0;
   /** Picks a family in the open dropdown for the selected block; answers whether the row was there. */
   const pickRow = async (id) => {
     if (!(await t.visible(`toolbar.font.row.${id}`))) {
@@ -512,18 +570,55 @@ async function featuresRound(t, h) {
       await t.press('Escape');
       return false;
     }
+    lastPickAt = Date.now();
     await t.clickControl(`toolbar.font.row.${id}`);
     await t.settled();
     return true;
   };
-  const loadedFace = (family) =>
-    page.evaluate(
-      (name) =>
-        [...document.fonts].some(
-          (f) => f.family.replace(/["']/g, '') === name && f.status === 'loaded',
-        ),
-      family,
-    );
+  /** The family's faces in document.fonts by status (faceStatuses). */
+  const facesOf = (family) =>
+    page
+      .evaluate(() => [...document.fonts].map((f) => ({ family: f.family, status: f.status })))
+      .then((faces) => faceStatuses(faces, family));
+  /**
+   * Polls the family's faces for one loaded face for up to 8 s; answers whether one loaded and the
+   * reading of faceReading, timed from `since` (the click on the row), with the fonts route's
+   * failed answers `watch` collected.
+   */
+  const faceLoad = async (family, since, watch) => {
+    const counts = await t
+      .pollUntil(
+        () => facesOf(family),
+        (x) => x.loaded > 0,
+        8000,
+      )
+      .catch(() => facesOf(family));
+    const ms = Date.now() - since;
+    watch.stop();
+    return { loaded: counts.loaded > 0, reading: faceReading(family, counts, ms, watch.failed) };
+  };
+  /** Collects the fonts route's answers of 400 and over, and its failed requests, until `stop`. */
+  const watchFaceFiles = () => {
+    const failed = [];
+    const onResponse = (response) => {
+      const path = facePath(response.url());
+      if (path !== null && response.status() >= 400)
+        failed.push({ status: String(response.status()), path });
+    };
+    const onFailed = (request) => {
+      const path = facePath(request.url());
+      if (path !== null) failed.push({ status: request.failure()?.errorText ?? 'failed', path });
+    };
+    page.on('response', onResponse);
+    page.on('requestfailed', onFailed);
+    return {
+      failed,
+      stop: () => {
+        page.off('response', onResponse);
+        page.off('requestfailed', onFailed);
+      },
+    };
+  };
   const featuresOf = (selector) =>
     page.evaluate((sel) => {
       const el = document.querySelector(sel);
@@ -792,6 +887,7 @@ async function featuresRound(t, h) {
           `the dropdown lists ${rows.length} rows and no Geist (FEATURES.md 3.2)`,
         );
       }
+      const watch = watchFaceFiles();
       const picked = await pickRow('geist');
       const stored = await t
         .pollUntil(h.storedFamily, (x) => x === 'geist', 8000)
@@ -799,13 +895,7 @@ async function featuresRound(t, h) {
       const drawn = await t
         .pollUntil(h.familyOfBox, (x) => /geist/i.test(x ?? ''), 8000)
         .catch(h.familyOfBox);
-      const loaded = await t
-        .pollUntil(
-          () => loadedFace('Geist'),
-          (x) => x,
-          8000,
-        )
-        .catch(() => false);
+      const face = await faceLoad('Geist', picked ? lastPickAt : Date.now(), watch);
       await t.clearAll();
       const s = await t.settled();
       await t
@@ -824,8 +914,8 @@ async function featuresRound(t, h) {
           picked &&
           stored === 'geist' &&
           /geist/i.test(drawn ?? '') &&
-          loaded,
-        observed: `Geist in group ${geist?.group ?? 'absent'}, Geist Mono in group ${mono?.group ?? 'absent'}; picked ${picked}: family ${stored}, drawn ${drawn}, a Geist face loaded ${loaded}; the PDF half is fonts.export.pdf-face's deck`,
+          face.loaded,
+        observed: `Geist in group ${geist?.group ?? 'absent'}, Geist Mono in group ${mono?.group ?? 'absent'}; picked ${picked}: family ${stored}, drawn ${drawn}, ${face.reading}; the PDF half is fonts.export.pdf-face's deck`,
       };
     },
   );
@@ -864,10 +954,11 @@ async function featuresRound(t, h) {
         );
       const head = await heading();
       let drawn = null;
-      let loaded = false;
+      let face = { loaded: false, reading: 'a Fraunces face loaded false (no heading run)' };
       let picked = false;
       if (head.block) {
         const g = await openOn(head.block);
+        const watch = watchFaceFiles();
         if (g.open) picked = await pickRow('fraunces');
         drawn = await t
           .pollUntil(
@@ -880,13 +971,7 @@ async function featuresRound(t, h) {
             8000,
           )
           .catch(() => null);
-        loaded = await t
-          .pollUntil(
-            () => loadedFace('Fraunces'),
-            (x) => x,
-            8000,
-          )
-          .catch(() => false);
+        face = await faceLoad('Fraunces', picked ? lastPickAt : Date.now(), watch);
         await t.clearAll();
         const s = await t.settled();
         await t
@@ -901,8 +986,8 @@ async function featuresRound(t, h) {
       }
       await t.clickCard(F);
       return {
-        ok: found.every((x) => x.ok) && picked && /fraunces/i.test(drawn ?? '') && loaded,
-        observed: `${found.map((x) => `${x.id} in ${x.group ?? 'no row'}`).join(', ')}; Fraunces on the heading: picked ${picked}, drawn ${drawn ?? 'unread'}, loaded ${loaded}`,
+        ok: found.every((x) => x.ok) && picked && /fraunces/i.test(drawn ?? '') && face.loaded,
+        observed: `${found.map((x) => `${x.id} in ${x.group ?? 'no row'}`).join(', ')}; Fraunces on the heading: picked ${picked}, drawn ${drawn ?? 'unread'}, ${face.reading}`,
       };
     },
   );

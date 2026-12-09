@@ -15,11 +15,11 @@ import { serveFonts } from '../server/fonts';
  * The ids must be catalog ids and the file must be one the catalog names, else 404; the version
  * `current` (what the editor page links, since the chrome carries no catalog module) is cached
  * for five minutes with the versioned, immutable file URLs inside it; any other version is
- * answered but cached for a minute only. The bytes come from
- * @turboslide/fonts/catalog-node, which reads the checkout's packages/fonts/assets or the
- * materialized packages folder of a hosted function (TURBOSLIDE_PACKAGES_DIR; the runtime file
- * glob of vite.deploy.config.ts names the `fonts/assets/<id>/<file>` files). Same origin CSS and
- * fonts need no CORS header; `Cross-Origin-Resource-Policy: same-site` keeps the files ours.
+ * answered but cached for a minute only. Hosted, a file's bytes come from the bundle's `packages`
+ * group, read one file per request (server/root.ts `bundledPackageFile`; the group's glob in
+ * vite.deploy.config.ts names the `fonts/assets/<id>/<file>` files); in a checkout from
+ * packages/fonts/assets through @turboslide/fonts/catalog-node. Same origin CSS and fonts need no
+ * CORS header; `Cross-Origin-Resource-Policy: same-site` keeps the files ours.
  */
 
 export const Route = createFileRoute('/fonts/$')({

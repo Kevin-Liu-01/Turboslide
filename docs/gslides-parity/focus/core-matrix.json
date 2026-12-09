@@ -6917,20 +6917,20 @@
       "feature": "fonts",
       "interaction": "The Font dropdown lists Geist under Sans serif and Geist Mono under Monospace; a pick on a text box computes the family and document.fonts loads one Geist face; the PDF names it",
       "driver": "probe --core",
-      "today": "not driven",
-      "evidence": "audit-fonts 3 (candidates.md)",
+      "today": "works",
+      "evidence": "audit-fonts 3 (candidates.md); the deploy guard's first preview walks of eight passes, e6d49f314 (2026-12-08T22:21Z) to 77283b67e (2026-12-09T17:13Z), read \"a Geist face loaded false\" with 50 to 80 answers of 404 in the console, and the narrowed reruns passed with none, but for the held pass of b0749eea2 (04:05Z, 14 answers of 404, red twice); production answered 200 for six faces past the CDN (2026-12-09); on fresh node-server processes (2026-12-09), the route of 77283b67e answered 404 for geist.woff2 until one render had written the packages folder, then 200; with the route reading the bundle's packages group, four faces answered 200 before any render and the fonts area's first walk read a Geist face loaded 445 ms after the pick; with TURBOSLIDE_PACKAGES_DIR on an empty folder, so that the route could not see the folder the render paths write, the same walk read loaded 457 ms after the pick, and with the route of 77283b67e loaded false at 8552 ms, two Geist faces in error and the face files answering 404; with the cache off and the network throttled through CDP, the Geist face loaded in 9 ms, 1.6 s on Slow 4G and 5.7 s on 3G",
       "setup": "block.insert of a text box through the window API",
-      "note": "Ship one P0; docs/archive/rounds/FEATURES.md 3.2 (B2: FONT_IDS, FONT_SOURCES, the assets and FONT_NAMES); the PDF half is fonts.export.pdf-face's deck, which gains Geist"
+      "note": "Ship one P0; docs/archive/rounds/FEATURES.md 3.2 (B2: FONT_IDS, FONT_SOURCES, the assets and FONT_NAMES); the PDF half is fonts.export.pdf-face's deck, which gains Geist. The faces answered 404 on a hosted instance that had not rendered: the fonts route read the packages folder TURBOSLIDE_PACKAGES_DIR names, which only the render paths write (ensureDeckAssets, hardening PS#7 of 2026-10-16), and on Vercel those run in their own functions or behind a card's capture, so the picked family drew in its fallback. The route now reads each face from the bundle's packages group (apps/studio/src/server/root.ts bundledPackageFile), and the reading names the family's faces by status, the time from the pick and the fonts route's failed answers, the family's own files first. The first deployed reading is the guard's preview walk when it ships"
     },
     {
       "id": "fonts.catalog.six-families",
       "feature": "fonts",
       "interaction": "Instrument Sans, Manrope, Schibsted Grotesk and Bricolage Grotesque are rows under Sans serif and Newsreader and Fraunces under Serif, Google's categories at the pinned commit (the catalog's rule since the product round); Fraunces on a heading computes the family and loads",
       "driver": "probe --core",
-      "today": "not driven",
-      "evidence": "audit-fonts 8 (candidates.md)",
+      "today": "works",
+      "evidence": "audit-fonts 8 (candidates.md); the deploy guard's first preview walks of the same eight passes as fonts.catalog.geist, e6d49f314 to 77283b67e, read Fraunces loaded false, and every narrowed rerun passed; on fresh node-server processes (2026-12-09), the route of 77283b67e answered 404 for fraunces.woff2 until one render, then 200; with the route reading the bundle's packages group, the fonts area's first walk read a Fraunces face loaded 435 ms after the pick, and with TURBOSLIDE_PACKAGES_DIR on an empty folder 487 ms, while the route of 77283b67e read loaded false at 8516 ms, two Fraunces faces in error and the face files answering 404; with the cache off and the network throttled through CDP, the Fraunces face loaded in 8 ms, 2.2 s on Slow 4G and 8.4 s on 3G",
       "setup": "block.insert of a text box through the window API",
-      "note": "Ship one P0; docs/archive/rounds/FEATURES.md 3.2 (B2); question 7 of section 9 records the list Kevin may narrow; the integrator at the merge: FEATURES.md 3.2 wrote Bricolage Grotesque and Fraunces under Display, the fetch script records Google's category and the picker groups by it (build/b2.md 1.6, R3); question 7 of section 9 is where Kevin names a hand override"
+      "note": "Ship one P0; docs/archive/rounds/FEATURES.md 3.2 (B2); question 7 of section 9 records the list Kevin may narrow; the integrator at the merge: FEATURES.md 3.2 wrote Bricolage Grotesque and Fraunces under Display, the fetch script records Google's category and the picker groups by it (build/b2.md 1.6, R3); question 7 of section 9 is where Kevin names a hand override. The faces answered 404 on a hosted instance that had not rendered, the cause and the fix of fonts.catalog.geist; the first deployed reading is the guard's preview walk when it ships"
     },
     {
       "id": "fonts.picker.specimen-rows",

@@ -11,14 +11,16 @@
 // The ids must be catalog ids and the file must be one the catalog names, else 404; the version
 // `current` (what the editor page links, since the chrome carries no catalog module) is cached
 // for five minutes with the versioned, immutable file URLs inside it; any other version is
-// answered but cached for a minute only. The bytes come from @turboslide/fonts/catalog-node,
-// which reads the checkout's packages/fonts/assets or the materialized packages folder of a hosted
-// function (TURBOSLIDE_PACKAGES_DIR; the runtime file glob of vite.deploy.config.ts names
-// `fonts/assets/*/*`). Same origin CSS and fonts need no CORS header;
+// answered but cached for a minute only. A file's bytes come from the bundle's `packages` group
+// when hosted, one file per request (server/root.ts `bundledPackageFile`; the group's glob in
+// vite.deploy.config.ts names `fonts/assets/*/*`), and from the checkout's packages/fonts/assets
+// through @turboslide/fonts/catalog-node otherwise. The route never reads the folder the render
+// paths write (TURBOSLIDE_PACKAGES_DIR): until 2026-12-09 it did, and an instance that had not
+// rendered answered 404 for every face. Same origin CSS and fonts need no CORS header;
 // `Cross-Origin-Resource-Policy: same-site` keeps the files ours.
 import type { FontId } from '@turboslide/schema/fonts';
 import { isFontId } from '@turboslide/schema/fonts';
-import { catalogFont } from '@turboslide/fonts/catalog';
+import { catalogFont, fontAssetPath } from '@turboslide/fonts/catalog';
 import { fontFileBytes } from '@turboslide/fonts/catalog-node';
 import {
   CURRENT_VERSION_ALIAS,
@@ -28,6 +30,8 @@ import {
   parseStylesheetPath,
 } from '@turboslide/fonts/names';
 import { fontsCss } from '@turboslide/render/fonts';
+
+import { bundledPackageFile } from './root';
 
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 const SHORT = 'public, max-age=60';
@@ -41,7 +45,12 @@ function notFound(): Response {
   });
 }
 
-export function serveFonts(splat: string): Response {
+/** One catalog file's bytes: the bundle's packages group when hosted, the workspace in a checkout. */
+async function catalogFileBytes(id: FontId, file: string): Promise<Uint8Array> {
+  return (await bundledPackageFile(`fonts/${fontAssetPath(id, file)}`)) ?? fontFileBytes(id, file);
+}
+
+export async function serveFonts(splat: string): Promise<Response> {
   const sheet = parseStylesheetPath(splat);
   if (sheet !== null) {
     if (sheet.ids.length === 0 || sheet.ids.length > 32) return notFound();
@@ -70,9 +79,9 @@ export function serveFonts(splat: string): Response {
   if (file === null || !isFontId(file.id)) return notFound();
   const row = catalogFont(file.id);
   if (!row.files.some((each) => each.file === file.file)) return notFound();
-  let bytes: Buffer;
+  let bytes: Uint8Array;
   try {
-    bytes = fontFileBytes(file.id, file.file);
+    bytes = await catalogFileBytes(file.id, file.file);
   } catch {
     return notFound();
   }

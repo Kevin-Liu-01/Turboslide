@@ -307,6 +307,23 @@ function ensurePackages(): Promise<void> {
 }
 
 /**
+ * One file of the bundle's `packages` group, read on its own: a face of the font catalog for the
+ * fonts route (server/fonts.ts), `relative` a posix path under packages/
+ * (`fonts/assets/geist/geist.woff2`). Null where this process has no such group (a checkout, the
+ * dev server, the file store); the caller then reads the workspace. A file the group does not
+ * carry rejects (`keyValueSeed` `read`), and the route answers 404. The read never waits on
+ * `ensurePackages`, which writes the whole group (625 files, 38.2 MB, 1.6 s on the node-server
+ * build on 2026-12-09) and runs on the render paths alone (hardening PS#7). On Vercel those paths
+ * run in their own functions or behind a card's capture, so before this read the fonts route,
+ * which read the folder TURBOSLIDE_PACKAGES_DIR names, answered 404 for every face on an instance
+ * that had not rendered yet, and a picked family drew in its fallback.
+ */
+export async function bundledPackageFile(relative: string): Promise<Uint8Array | null> {
+  const { packages } = runtime();
+  return packages === null ? null : packages.read(relative);
+}
+
+/**
  * The collection with its seed materialized (and uploaded once, for blob). Hosted, the derived
  * files are swept first when a sweep is due or the volume is low, and a materialization that
  * meets ENOSPC is retried once after a sweep. The package files are the render paths' alone

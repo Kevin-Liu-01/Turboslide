@@ -123,7 +123,7 @@
     },
     "packages/theme/brand/facts.json": {
       "bytes": 37283,
-      "sha256": "988e16f3c86a5519a39ce07bfd002b7a25006cf338531b0eaa8d605d1260ad46",
+      "sha256": "ea545323c947d6315cc37d03475b888ce358ebc29c9c32edf9b4c5718b459982",
       "kind": "facts"
     },
     "packages/theme/brand/hero.recipe.json": {

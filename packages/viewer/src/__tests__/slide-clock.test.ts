@@ -1,7 +1,8 @@
 // The slide clock (HTML-SLIDES-DESIGN 2.3, 2.6, 2.8) over a fake page and a fake Animation: next,
 // back, seek and play; an early click finishes the playing segment; reduced motion cuts with no
-// Animation; a hidden tab pauses and showing it resumes; dispose returns the authored state; the
-// presenter's previews read hiddenAt and stepsOf. Node, no jsdom (vitest.config.ts).
+// Animation; a hidden tab pauses and showing it resumes; no timer moves a step or the slide;
+// dispose returns the authored state; the presenter's previews read hiddenAt and stepsOf. Node,
+// no jsdom (vitest.config.ts).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Effect } from '@turboslide/schema/motion-core';
@@ -257,18 +258,18 @@ describe('createSlideClock', () => {
     expect(runsOf(blocks[0] as FakeElement).every((a) => a.playState === 'running')).toBe(true);
   });
 
-  it('advances by itself after the last step ends and the hold runs out', () => {
-    const page = fakePage(['b1']);
-    const onAdvance = vi.fn();
-    createSlideClock(
-      page.body as unknown as HTMLElement,
-      { effects: [effect('fx-1', 'b1', 'after')], advance: { afterMs: 2000 } },
-      { reduced: false, entry: 'start', doc: page.doc as unknown as Document, onAdvance },
-    );
-    vi.advanceTimersByTime(400);
-    expect(onAdvance).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(2000);
-    expect(onAdvance).toHaveBeenCalledTimes(1);
+  it('sets no timer: the last step stays until a click, at full and reduced motion', () => {
+    for (const reduced of [false, true]) {
+      const { clock, steps } = create(threeClicks, reduced);
+      while (clock.next());
+      clock.go(1);
+      clock.go(3);
+      expect(vi.getTimerCount()).toBe(0);
+      vi.advanceTimersByTime(600_000);
+      expect(clock.step()).toBe(3);
+      expect(steps.at(-1)).toBe(3);
+      clock.dispose();
+    }
   });
 
   it('cancels every Animation on dispose, so the slide draws as authored', () => {

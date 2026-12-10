@@ -246,7 +246,7 @@ describe('the animated patterns page', () => {
 
 // HTML slides wave A (post-deploy review): the editor's menu table, the slides, objects and
 // presenting pages describe the slide clock the editor ships: Insert > Animation and the Animate
-// panel, Slide > Playback and Slide > Transition, click steps in the show and the timed advance.
+// panel, Slide > Playback and Slide > Transition, and click steps in the show with no timer.
 // The words are the chrome's own (menus/strings.ts MOTION), so a renamed effect fails here.
 describe('the slide clock in the docs', () => {
   const text = (url: string) => pages.get(url)?.text ?? '';
@@ -272,5 +272,6 @@ describe('the slide clock in the docs', () => {
     const presenting = text('/docs/presenting');
     expect(presenting).toContain('Next animation step, else next slide.');
     expect(presenting).not.toMatch(/\| Next slide\.\s+\|/);
+    expect(presenting).toContain('No timer moves the show');
   });
 });

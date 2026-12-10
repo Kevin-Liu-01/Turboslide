@@ -127,7 +127,6 @@
         "motion.remove",
         "motion.move",
         "slide.transition",
-        "slide.advance",
         "presence.list",
         "presence.follow",
         "presence.unfollow",
@@ -355,7 +354,6 @@
     "motion.remove",
     "motion.move",
     "slide.transition",
-    "slide.advance",
     "presence.list",
     "presence.follow",
     "presence.unfollow",
@@ -1260,7 +1258,7 @@
     },
     "motion.list": {
       "label": "List animations",
-      "doc": "A slide's effects in play order, its transition and timed advance as they resolve (the slide's, else the deck's), and the rehearsal schedule: each effect's step, start and end in ms since the slide appeared, with every click at the end of the previous step; the step count and the length. An effect whose block is gone is listed under dangling and skipped by the schedule.",
+      "doc": "A slide's effects in play order, its transition as it resolves (the slide's, else the deck's), and the rehearsal schedule: each effect's step, start and end in ms since the slide appeared, with every click at the end of the previous step; the step count and the length. An effect whose block is gone is listed under dangling and skipped by the schedule.",
       "mutates": false,
       "milestone": "P1",
       "group": "slide"
@@ -1296,13 +1294,6 @@
     "slide.transition": {
       "label": "Transition",
       "doc": "Sets how slides enter in the slideshow and the shared view (none, crossfade, slide-fade, rise-fade, scale-fade, zoom-through, blur-swipe, flip-fade, spring-pop, rotate-fade, drift-fade), 0 to 3,000 ms, in one write: on the named slides, or as the deck's transition when no slide ids are given. null removes it; a slide without one takes the deck's, and a deck without one keeps the 120 ms fade and rise.",
-      "mutates": true,
-      "milestone": "P1",
-      "group": "slide"
-    },
-    "slide.advance": {
-      "label": "Advance",
-      "doc": "Sets the timed advance in one write: the slideshow moves to the next slide afterMs after the last step of the slide ends, on the named slides or as the deck’s default when no slide ids are given. null removes it, and a click advances.",
       "mutates": true,
       "milestone": "P1",
       "group": "slide"

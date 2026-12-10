@@ -135,7 +135,6 @@
       "motion.remove",
       "motion.move",
       "slide.transition",
-      "slide.advance",
       "slide.setBackgroundPicture",
       "slide.setBackgroundMaterial"
     ],
@@ -310,7 +309,7 @@
       "account.forget"
     ]
   },
-  "actionCount": 203,
+  "actionCount": 202,
   "resources": [
     {
       "uri": "deck://manifest",

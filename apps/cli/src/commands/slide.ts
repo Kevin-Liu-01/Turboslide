@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import type { ActionContext, Dispatcher } from '@turboslide/agent/dispatch';
 import type { Layout } from '@turboslide/schema/deck';
 import { LAYOUT_IDS, layoutSchema } from '@turboslide/schema/deck';
-import type { Advance, Transition } from '@turboslide/schema/motion';
+import type { Transition } from '@turboslide/schema/motion';
 import { DIRECTIONS, TRANSITION_NAMES, transitionSchema } from '@turboslide/schema/motion';
 import { isLayoutId } from '@turboslide/schema/layouts';
 import type { Mutation } from '@turboslide/schema/mutations';
@@ -30,7 +30,6 @@ import {
   slideNew,
   slideRemove,
   slideReplace,
-  slideSetAdvance,
   slideSetBackground,
   slideSetHtml,
   slideSetLayout,
@@ -55,7 +54,7 @@ import { measureSlidesHeadless } from '../deps/canvas.ts';
 import { decksDirFor } from './deck.ts';
 import { slideGet } from './slides.ts';
 
-const USAGE = `usage: turboslide slide <get|put|patch|insert|remove|move|set-layout|new|duplicate|skip|apply-layout|import|to-canvas|measure|background|background-picture|background-material|html|transition|advance> ...
+const USAGE = `usage: turboslide slide <get|put|patch|insert|remove|move|set-layout|new|duplicate|skip|apply-layout|import|to-canvas|measure|background|background-picture|background-material|html|transition> ...
   slide background-picture <ids> --asset <assetId>|--file <path>|--url <url> [--alt <text>] [--dither] [--no-replace]
                                     a covering picture at the back of each slide, dithered when asked (slide.setBackgroundPicture)
   slide background-material <ids> <materialId> [--preset <name>] [--anchor <ms>] [--dither]
@@ -86,8 +85,6 @@ const USAGE = `usage: turboslide slide <get|put|patch|insert|remove|move|set-lay
                                                the slides' own CSS and markup layer (slide.setHtml; docs/html-layers.md)
   slide transition <name> [--ms <ms>] [--from <side>] [--slides <id,id,...>] | --clear [--slides <id,id,...>]
                                                how slides enter in the slideshow, on the named slides or the deck (slide.transition)
-  slide advance <seconds>|off [--slides <id,id,...>]
-                                               move on after the last step, on the named slides or the deck (slide.advance)
 The layouts: ${LAYOUT_IDS.join(', ')}.
 The transitions: ${TRANSITION_NAMES.join(', ')}; the sides: ${DIRECTIONS.join(', ')}.
 Every write takes --base-revision <n> (default: the current revision), --author <name>, --note <text>, --force and --json.`;
@@ -134,8 +131,6 @@ export async function slide(ctx: CommandContext): Promise<number> {
       return slideBackgroundMaterialCommand(inner);
     case 'transition':
       return slideTransitionCommand(inner);
-    case 'advance':
-      return slideAdvanceCommand(inner);
     default:
       throw new UsageError(`unknown subcommand "slide ${sub ?? ''}"\n${USAGE}`);
   }
@@ -620,32 +615,6 @@ async function slideTransitionCommand(ctx: CommandContext): Promise<number> {
   const where = result.slideIds.length > 0 ? result.slideIds.join(', ') : 'the deck';
   ctx.out.human(
     `${result.transition === null ? 'cleared the transition of' : `set ${result.transition.name} ${result.transition.durationMs} ms on`} ${where}: revision ${result.revision}`,
-  );
-  return 0;
-}
-
-async function slideAdvanceCommand(ctx: CommandContext): Promise<number> {
-  const slideIds = slidesFlag(ctx);
-  const raw = requirePositional(ctx, 0, USAGE);
-  let advance: Advance | null = null;
-  if (raw !== 'off') {
-    const seconds = Number(raw);
-    if (!Number.isFinite(seconds) || seconds < 0 || seconds > 600)
-      throw new UsageError(`slide advance wants seconds from 0 to 600, or off; got ${raw}`);
-    advance = { afterMs: Math.round(seconds * 1000) };
-  }
-  const store = openStore(ctx);
-  const result = await runAction(ctx, async () =>
-    slideSetAdvance(storeDeps(ctx, store), writeContext(ctx), {
-      ...(slideIds !== undefined ? { slideIds } : {}),
-      advance,
-      baseRevision: await baseRevision(ctx, store),
-    }),
-  );
-  ctx.out.result(result);
-  const where = result.slideIds.length > 0 ? result.slideIds.join(', ') : 'the deck';
-  ctx.out.human(
-    `${result.advance === null ? 'a click advances' : `advances after ${result.advance.afterMs} ms`} on ${where}: revision ${result.revision}`,
   );
   return 0;
 }

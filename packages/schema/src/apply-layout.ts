@@ -363,7 +363,6 @@ function keptFields(slide: Slide, layout: LayoutId) {
     /* the slide clock (motion.ts): the effects target block ids, which the conversion keeps */
     ...(slide.effects !== undefined ? { effects: slide.effects } : {}),
     ...(slide.transition !== undefined ? { transition: slide.transition } : {}),
-    ...(slide.advance !== undefined ? { advance: slide.advance } : {}),
     ...(slide.ext !== undefined ? { ext: slide.ext } : {}),
     template: layout,
   };

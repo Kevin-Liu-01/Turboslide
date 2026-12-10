@@ -5,7 +5,7 @@
   <img alt="The Turboslide mark, a slanted T with three bars under its left arm, beside the word Turboslide" src="docs/readme/brand/lockup-dark.png" width="477">
 </picture>
 
-Turboslide is a slides editor in the browser. People and agents edit the same presentation. Every menu command is an action, and agents run the same 203 actions over the command line, MCP and HTTP.
+Turboslide is a slides editor in the browser. People and agents edit the same presentation. Every menu command is an action, and agents run the same 202 actions over the command line, MCP and HTTP.
 
 Use it at https://www.turboslide.com. You don't need an account.
 
@@ -86,7 +86,7 @@ Turboslide is a pnpm workspace of TypeScript packages on Node 24, with one Rust 
 | Part                                                | What it does                                                                                                                                                                                          |
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/studio`                                       | The web app: TanStack Start with React 19 on Vite and Nitro. It serves the editor, the viewer, the slideshow, the docs, and the HTTP and MCP routes for agents.                                       |
-| `packages/schema`                                   | The document model: types and Zod schemas, the validator, the migrations, the layouts and the table of 203 actions.                                                                                   |
+| `packages/schema`                                   | The document model: types and Zod schemas, the validator, the migrations, the layouts and the table of 202 actions.                                                                                   |
 | `packages/render`                                   | One renderer that turns a slide into HTML and CSS for the editor, the viewer, the slideshow, the screenshots and the exports.                                                                         |
 | `packages/viewer`, `packages/chrome`                | The React stage, with selection, handles and snapping, and the editor around it: menus, toolbar, filmstrip and dialogs. The styles are plain CSS on design tokens.                                    |
 | `packages/store`                                    | The deck store with versions and slide leases. It writes files under `decks/` in a checkout and to Vercel Blob when hosted.                                                                           |

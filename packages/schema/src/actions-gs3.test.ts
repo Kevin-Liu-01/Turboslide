@@ -165,9 +165,9 @@ const GROUP_COUNTS: Partial<Record<ActionGroup, number>> = {
 };
 
 describe('the round three action table (SPEC-3 12)', () => {
-  it('grows the table from 105 to 169, then to 183 in the product round (four brand, seven template and three assist rows), three logo rows in the features round, six shader rows in its ship two, the picture sweep in the people round, theme.list in the design round the seven slide clock rows of HTML slides wave A and the two HtmlLayer rows (deck.setHtml, slide.setHtml), counted once from ACTION_IDS', () => {
-    expect(ACTION_IDS).toHaveLength(203);
-    expect(new Set(ACTION_IDS).size).toBe(203);
+  it('grows the table from 105 to 169, then to 183 in the product round (four brand, seven template and three assist rows), three logo rows in the features round, six shader rows in its ship two, the picture sweep in the people round, theme.list in the design round, the six slide clock rows of HTML slides wave A (the timed advance row left on 2026-11-16) and the two HtmlLayer rows (deck.setHtml, slide.setHtml), counted once from ACTION_IDS', () => {
+    expect(ACTION_IDS).toHaveLength(202);
+    expect(new Set(ACTION_IDS).size).toBe(202);
     expect(ACTION_IDS).toContain('theme.list');
     expect([...GS3_ACTION_IDS]).toEqual(IDS);
     expect(GS3_ACTION_IDS).toHaveLength(64);

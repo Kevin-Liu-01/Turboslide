@@ -4,7 +4,7 @@ title: Slides
 description: The actions of the slide group, with their input fields and their names on every transport.
 ---
 
-<ActionCounts total="28" cli="28" mcp="28" http="28" window="28" />
+<ActionCounts total="27" cli="27" mcp="27" http="27" window="27" />
 
 ## slide.list [#slide.list]
 
@@ -318,7 +318,7 @@ description: The actions of the slide group, with their input fields and their n
 
 ## motion.list [#motion.list]
 
-**List animations.** A slide's effects in play order, its transition and timed advance as they resolve (the slide's, else the deck's), and the rehearsal schedule: each effect's step, start and end in ms since the slide appeared, with every click at the end of the previous step; the step count and the length. An effect whose block is gone is listed under dangling and skipped by the schedule.
+**List animations.** A slide's effects in play order, its transition as it resolves (the slide's, else the deck's), and the rehearsal schedule: each effect's step, start and end in ms since the slide appeared, with every click at the end of the previous step; the step count and the length. An effect whose block is gone is listed under dangling and skipped by the schedule.
 
 | Field     | Type   | Required | Description |
 | --------- | ------ | -------- | ----------- |
@@ -411,22 +411,6 @@ description: The actions of the slide group, with their input fields and their n
 - Command line: `turboslide slide transition <name>|none [--ms <ms>] [--from left|right|top|bottom] [--slides <slideIds>] [--clear]`
 - MCP tool: `deck_set_transition`
 - HTTP: `POST /api/actions/slide.transition`
-- Runs on: command line, MCP, HTTP, page.
-- Changes the presentation: yes; send the `baseRevision` you read.
-
-## slide.advance [#slide.advance]
-
-**Advance.** Sets the timed advance in one write: the slideshow moves to the next slide afterMs after the last step of the slide ends, on the named slides or as the deck’s default when no slide ids are given. null removes it, and a click advances.
-
-| Field          | Type                  | Required | Description                                                      |
-| -------------- | --------------------- | -------- | ---------------------------------------------------------------- |
-| `slideIds`     | string[]              | no       | The slides; the deck’s advance when absent                       |
-| `advance`      | \{ afterMs \} \| null | yes      |                                                                  |
-| `baseRevision` | integer               | yes      | The revision the caller read; a stale value is rejected with 409 |
-
-- Command line: `turboslide slide advance <seconds>|off [--slides <slideIds>]`
-- MCP tool: `deck_set_advance`
-- HTTP: `POST /api/actions/slide.advance`
 - Runs on: command line, MCP, HTTP, page.
 - Changes the presentation: yes; send the `baseRevision` you read.
 

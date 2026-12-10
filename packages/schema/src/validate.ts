@@ -622,6 +622,10 @@ export function validateSlide(input: unknown, fileLabel?: string): SlideValidati
       ),
     );
   }
+  for (const field of migrated.retired)
+    issues.push(
+      issue('migrated', 1, file, field.pointer, `${field.note}; the file changes on save`),
+    );
   const parsed = parseTolerant(slideSchema, migrated.value);
   if (!parsed.success) {
     issues.push(...zodIssues(parsed.error, file));
@@ -671,6 +675,10 @@ export function validateManifest(input: unknown): {
       ),
     );
   }
+  for (const field of migrated.retired)
+    issues.push(
+      issue('migrated', 1, DECK_FILE, field.pointer, `${field.note}; the file changes on save`),
+    );
   const parsed = parseTolerant(deckSchema, migrated.value);
   if (!parsed.success) {
     issues.push(...zodIssues(parsed.error, DECK_FILE));

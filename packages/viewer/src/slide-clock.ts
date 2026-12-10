@@ -8,10 +8,11 @@
 // move's render, a decode) still shows its first frame; a start time set to the moment of the call
 // skipped the frames that frame was late by, and a transition jumped into its middle. A click
 // while a segment plays finishes it at once and begins the next; back shows the state after the
-// previous step. A hidden tab pauses the clock and the timed advance, and showing it resumes
-// from the same moment. Under reduced motion no Animation runs: each step cuts to its state
-// (`stateAt`), and the steps keep their clicks. `dispose` cancels everything, so the slide body
-// returns to its authored state with every block in place.
+// previous step. The clock sets no timer: every step after the first waits for a click or a key,
+// and so does the show's move to the next slide. A hidden tab pauses the clock, and showing it
+// resumes from the same moment. Under reduced motion no Animation runs: each step cuts to its
+// state (`stateAt`), and the steps keep their clicks. `dispose` cancels everything, so the slide
+// body returns to its authored state with every block in place.
 import { compileEffect, compileTransition, unitTiming } from '@turboslide/render/motion';
 import type { MotionKeyframe } from '@turboslide/render/motion';
 import { scheduleOf, stateAt } from '@turboslide/schema/motion-core';
@@ -27,8 +28,6 @@ export type ClockEntry = 'start' | 'end' | number;
 export type SlideClockOptions = {
   reduced: boolean;
   entry: ClockEntry;
-  /** the timed advance ran out: the show moves to the next slide */
-  onAdvance?: () => void;
   /** the step changed (0 is the state once segment 0 has played) */
   onStep?: (step: number, steps: number) => void;
   /** the document the clock listens to for a hidden tab; the global one by default */
@@ -210,11 +209,6 @@ export function createSlideClock(
   let step = 0;
   let disposed = false;
   let paused = false;
-  /* the timer that ends the playing segment, and the one of the timed advance */
-  let segmentTimer = 0;
-  let advanceTimer = 0;
-  let timerDue: { kind: 'segment' | 'advance'; remaining: number; set: number } | null = null;
-  const view = doc.defaultView;
 
   const animate = (
     el: Element,
@@ -344,37 +338,6 @@ export function createSlideClock(
     });
   }
 
-  const clearTimers = (): void => {
-    view?.clearTimeout(segmentTimer);
-    view?.clearTimeout(advanceTimer);
-    timerDue = null;
-  };
-
-  const startAdvance = (delay: number): void => {
-    if (motion.advance === undefined || options.onAdvance === undefined || view === null) return;
-    view.clearTimeout(advanceTimer);
-    timerDue = { kind: 'advance', remaining: delay, set: Date.now() };
-    /* a hidden tab keeps the hold for when it shows again (resume) */
-    if (paused) return;
-    advanceTimer = view.setTimeout(() => {
-      timerDue = null;
-      if (!disposed) options.onAdvance?.();
-    }, delay);
-  };
-
-  /* a segment's end: the timed advance counts from the end of the last one */
-  const startSegmentEnd = (delay: number): void => {
-    if (view === null) return;
-    view.clearTimeout(segmentTimer);
-    timerDue = { kind: 'segment', remaining: delay, set: Date.now() };
-    if (paused) return;
-    segmentTimer = view.setTimeout(() => {
-      timerDue = null;
-      if (!disposed && step === steps && motion.advance !== undefined)
-        startAdvance(motion.advance.afterMs);
-    }, delay);
-  };
-
   /* the Animations a hidden tab paused, played again when it shows */
   const held: Animation[] = [];
 
@@ -406,22 +369,18 @@ export function createSlideClock(
 
   /** Shows the state after step k at once. */
   const showEnd = (k: number): void => {
-    clearTimers();
     step = Math.max(0, Math.min(steps, k));
     if (reduced) cutTo(step);
     else holdAt(endOf(step), step);
     options.onStep?.(step, steps);
-    if (step === steps && motion.advance !== undefined) startAdvance(motion.advance.afterMs);
   };
 
   /** Plays segment k from its start; earlier segments end, later ones wait. */
   const play = (k: number): void => {
-    clearTimers();
     step = k;
     options.onStep?.(step, steps);
     if (reduced) {
       cutTo(k);
-      if (k === steps && motion.advance !== undefined) startAdvance(motion.advance.afterMs);
       return;
     }
     const segment = schedule.segments[k];
@@ -444,10 +403,9 @@ export function createSlideClock(
         else animation.play();
       }
     }
-    startSegmentEnd(Math.max(0, segment.endMs - segment.startMs));
   };
 
-  /* hidden tab: the clock and its timers wait, and resume from the same moment */
+  /* hidden tab: the clock waits, and resumes from the same moment */
   const pause = (): void => {
     if (paused) return;
     paused = true;
@@ -457,23 +415,11 @@ export function createSlideClock(
         held.push(run.animation);
       }
     }
-    if (timerDue !== null) {
-      const due = timerDue;
-      const left = Math.max(0, due.remaining - (Date.now() - due.set));
-      view?.clearTimeout(segmentTimer);
-      view?.clearTimeout(advanceTimer);
-      timerDue = { ...due, remaining: left };
-    }
   };
   const resume = (): void => {
     if (!paused) return;
     paused = false;
     for (const animation of held.splice(0)) animation.play();
-    if (timerDue !== null) {
-      const due = timerDue;
-      if (due.kind === 'segment') startSegmentEnd(due.remaining);
-      else startAdvance(due.remaining);
-    }
   };
   const onVisibility = (): void => {
     if (doc.visibilityState === 'hidden') pause();
@@ -505,7 +451,6 @@ export function createSlideClock(
     },
     seek: (ms) => {
       if (disposed) return;
-      clearTimers();
       if (reduced) cutTo(stepOfTime(ms));
       else holdAt(ms, null);
     },
@@ -514,14 +459,12 @@ export function createSlideClock(
     freeze: () => {
       if (disposed) return;
       disposed = true;
-      clearTimers();
       doc.removeEventListener('visibilitychange', onVisibility);
       for (const run of runs) run.animation.pause();
     },
     dispose: () => {
       if (disposed) return;
       disposed = true;
-      clearTimers();
       doc.removeEventListener('visibilitychange', onVisibility);
       for (const run of runs) run.animation.cancel();
       runs.length = 0;

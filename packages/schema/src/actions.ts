@@ -90,7 +90,6 @@ import { positionObjectSchema } from './position.ts';
 import { renderRecordSchema } from './render.ts';
 import { RULE_IDS } from './rules.ts';
 import {
-  advanceSchema,
   EFFECT_PRESETS,
   effectSchema,
   EFFECT_ROLES,
@@ -335,16 +334,14 @@ export const ACTION_IDS = [
   // the design round's theme library (docs/DESIGN.md 7.8), before the round three block so
   // GS3_ACTION_IDS keeps its slice
   'theme.list',
-  // HTML slides wave A, the slide clock (HTML-SLIDES-DESIGN 2.4): the effects of a slide, its
-  // transition and its timed advance, before the round three block so GS3_ACTION_IDS keeps its
-  // slice
+  // HTML slides wave A, the slide clock (HTML-SLIDES-DESIGN 2.4): the effects of a slide and its
+  // transition, before the round three block so GS3_ACTION_IDS keeps its slice
   'motion.list',
   'motion.add',
   'motion.set',
   'motion.remove',
   'motion.move',
   'slide.transition',
-  'slide.advance',
   // the Google Slides parity round three (gslides-parity SPEC-3 12): 64 actions, counted once here
   'presence.list',
   'presence.follow',
@@ -4289,12 +4286,12 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
     example: {},
   }),
   /* HTML slides wave A, the slide clock (HTML-SLIDES-DESIGN 2.4): each write is one slide.set of
-     the slide's whole /effects (or /transition, /advance), so two writers to one slide's effects
+     the slide's whole /effects (or /transition), so two writers to one slide's effects
      follow slide.set's last-writer rule and no index pointer goes stale under concurrent edits */
   'motion.list': action({
     id: 'motion.list',
     label: 'List animations',
-    doc: `A slide's effects in play order, its transition and timed advance as they resolve (the slide's, else the deck's), and the rehearsal schedule: each effect's step, start and end in ms since the slide appeared, with every click at the end of the previous step; the step count and the length. An effect whose block is gone is listed under dangling and skipped by the schedule.`,
+    doc: `A slide's effects in play order, its transition as it resolves (the slide's, else the deck's), and the rehearsal schedule: each effect's step, start and end in ms since the slide appeared, with every click at the end of the previous step; the step count and the length. An effect whose block is gone is listed under dangling and skipped by the schedule.`,
     group: 'slide',
     mutates: false,
     transports: A,
@@ -4304,7 +4301,6 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
       slideId: slugSchema,
       effects: z.array(effectSchema),
       transition: transitionSchema.nullable(),
-      advance: advanceSchema.nullable(),
       schedule: motionScheduleSchema,
       dangling: z.array(slugSchema).describe('Effect ids whose block is not on the slide'),
       revision,
@@ -4430,28 +4426,6 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
     },
     mcp: 'deck_set_transition',
     example: { transition: { name: 'crossfade', durationMs: 400 }, baseRevision: 412 },
-  }),
-  'slide.advance': action({
-    id: 'slide.advance',
-    label: 'Advance',
-    doc: 'Sets the timed advance in one write: the slideshow moves to the next slide afterMs after the last step of the slide ends, on the named slides or as the deck’s default when no slide ids are given. null removes it, and a click advances.',
-    group: 'slide',
-    mutates: true,
-    transports: A,
-    milestone: 'P1',
-    input: z.strictObject({
-      slideIds: slideIdList.optional().describe('The slides; the deck’s advance when absent'),
-      advance: advanceSchema.nullable(),
-      baseRevision,
-    }),
-    output: z.strictObject({
-      slideIds: z.array(slugSchema).describe('The slides written; empty for the deck'),
-      advance: advanceSchema.nullable(),
-      revision,
-    }),
-    cli: { usage: 'turboslide slide advance <seconds>|off [--slides <slideIds>]' },
-    mcp: 'deck_set_advance',
-    example: { slideIds: ['content-rule'], advance: { afterMs: 5000 }, baseRevision: 412 },
   }),
   /* the features round's logo picker over thesvg.org (docs/archive/rounds/FEATURES.md 4.2, 4.4, 4.11; audit-logos
      8; B6): a deck less search over the cached index, the insert as a stored asset with its `logo`

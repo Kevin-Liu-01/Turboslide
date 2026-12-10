@@ -9,8 +9,13 @@
 // files that release writes. `parseTolerant` reads such a file by keeping the fields this release
 // does not know and writing them back where they stood, so the bytes round trip; a file of this
 // release's own minor keeps the strict schema, so a typo is still an `unknown_field`. A file of a
-// newer major (a renamed or removed field) is refused with `upgrade_pending`. The mutations a
-// version record holds carry slides, so they take the same chain (`migrateMutations`).
+// newer major (a renamed field) is refused with `upgrade_pending`. The mutations a version record
+// holds carry slides, so they take the same chain (`migrateMutations`).
+//
+// A removed optional field takes no new version (`RETIRED`): the files a release writes without
+// it stay readable by the release before it, so the rollback gate holds, and the read drops the
+// field before the strict parse, reports a `migrated` issue at its pointer, and the file loses it
+// on its next save. A rename still raises SCHEMA_VERSION with a migration in MIGRATIONS.
 import type { z } from 'zod';
 
 import type { Slide } from './deck.ts';
@@ -46,10 +51,33 @@ export const MIGRATIONS: ReadonlyArray<Migration> = [
   },
 ];
 
+/** A removed field: the file it sat in, its path there, and one sentence for the issue. */
+export type RetiredField = { target: MigrationTarget; path: ReadonlyArray<string>; note: string };
+
+/**
+ * The removed fields a read drops. The timed advance went on 2026-11-16 (Kevin: "presentations
+ * shouldnt have autoplay ... u should do it on your own"): no timer moves a slide, so a slide's
+ * `advance` and the deck's `defaults.advance` are dropped and the show waits for a click or a key.
+ */
+export const RETIRED: ReadonlyArray<RetiredField> = [
+  {
+    target: 'slide',
+    path: ['advance'],
+    note: 'The timed advance is removed; the slide waits for a click or a key',
+  },
+  {
+    target: 'deck',
+    path: ['defaults', 'advance'],
+    note: 'The timed advance is removed; every slide waits for a click or a key',
+  },
+];
+
 export type MigrationResult = {
   value: Record<string, unknown>;
   /** The versions the document passed through: [] when it was already current. */
   applied: number[];
+  /** The removed fields the read dropped (`RETIRED`) by pointer: [] when none. */
+  retired: Array<{ pointer: string; note: string }>;
   /** Set when the document claims a version newer than this package knows. */
   ahead?: number;
 };
@@ -65,12 +93,33 @@ export function readMinor(raw: Record<string, unknown>): number {
   return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : 0;
 }
 
-/** Runs the migration chain on a raw manifest or slide up to the current version. */
+/** `raw` without the field at `path`, copied along the path; null when the field is absent. */
+function withoutField(
+  raw: Record<string, unknown>,
+  path: ReadonlyArray<string>,
+): Record<string, unknown> | null {
+  const [head, ...rest] = path;
+  if (head === undefined || !Object.hasOwn(raw, head)) return null;
+  if (rest.length === 0) {
+    const { [head]: _dropped, ...kept } = raw;
+    return kept;
+  }
+  const child = raw[head];
+  if (!isRecord(child)) return null;
+  const next = withoutField(child, rest);
+  return next === null ? null : { ...raw, [head]: next };
+}
+
+/**
+ * Runs the migration chain on a raw manifest or slide up to the current version, then drops the
+ * removed fields of `RETIRED`. The input is never changed in place.
+ */
 export function migrate(raw: Record<string, unknown>, target: MigrationTarget): MigrationResult {
   let value = raw;
   let version = readVersion(raw);
   const applied: number[] = [];
-  if (version > CURRENT_SCHEMA_VERSION) return { value, applied, ahead: version };
+  const retired: MigrationResult['retired'] = [];
+  if (version > CURRENT_SCHEMA_VERSION) return { value, applied, retired, ahead: version };
   while (version < CURRENT_SCHEMA_VERSION) {
     const step = MIGRATIONS.find((migration) => migration.from === version);
     if (step === undefined) break;
@@ -78,22 +127,51 @@ export function migrate(raw: Record<string, unknown>, target: MigrationTarget): 
     version = step.to;
     applied.push(version);
   }
-  return { value, applied };
+  for (const field of RETIRED) {
+    if (field.target !== target) continue;
+    const next = withoutField(value, field.path);
+    if (next === null) continue;
+    value = next;
+    retired.push({ pointer: joinPointer(field.path), note: field.note });
+  }
+  return { value, applied, retired };
+}
+
+/** A pointer at a removed field of `target` or inside one: `/advance`, `/advance/afterMs`. */
+function retiredPointer(target: MigrationTarget, pointer: string): boolean {
+  return RETIRED.some((field) => {
+    if (field.target !== target) return false;
+    const retired = joinPointer(field.path);
+    return pointer === retired || pointer.startsWith(`${retired}/`);
+  });
 }
 
 /**
  * The documents chain over a list of raw mutations, as a version record stores them: the slide
  * of a `slide.insert` or a `slide.replace` is migrated like a slide file, so a record written
- * before a migration replays after it. Every other entry, and a value that is not a list, comes
+ * before a migration replays after it. A `slide.set` or a `deck.set` at a removed field
+ * (`RETIRED`) keeps its place without its value, the unset of a field no document carries, so the
+ * record and its inverse still replay. Every other entry, and a value that is not a list, comes
  * back as it is for the schema to judge. The input is never changed in place.
  */
 export function migrateMutations(list: unknown): unknown {
   if (!Array.isArray(list)) return list;
   return list.map((mutation: unknown) => {
-    if (!isRecord(mutation) || !isRecord(mutation.slide)) return mutation;
+    if (!isRecord(mutation)) return mutation;
+    const target =
+      mutation.op === 'slide.set' ? 'slide' : mutation.op === 'deck.set' ? 'deck' : null;
+    if (target !== null) {
+      if (typeof mutation.path !== 'string' || !retiredPointer(target, mutation.path))
+        return mutation;
+      if (!('value' in mutation)) return mutation;
+      const { value: _dropped, ...unset } = mutation;
+      return unset;
+    }
+    if (!isRecord(mutation.slide)) return mutation;
     if (mutation.op !== 'slide.insert' && mutation.op !== 'slide.replace') return mutation;
     const migrated = migrate(mutation.slide, 'slide');
-    return migrated.applied.length === 0 ? mutation : { ...mutation, slide: migrated.value };
+    const changed = migrated.applied.length > 0 || migrated.retired.length > 0;
+    return changed ? { ...mutation, slide: migrated.value } : mutation;
   });
 }
 

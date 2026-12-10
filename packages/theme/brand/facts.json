@@ -1,16 +1,16 @@
 {
   "generator": "scripts/build-brand.ts --facts",
-  "writtenAt": "2026-10-18",
+  "writtenAt": "2026-11-17",
   "actions": {
-    "count": 203,
+    "count": 202,
     "source": "packages/schema/src/actions.ts ACTION_IDS; packages/agent/generated/manifest.json actionCount"
   },
   "mcpTools": {
-    "count": 179,
+    "count": 178,
     "source": "packages/agent/generated/mcp-tools.json tools"
   },
   "httpPaths": {
-    "count": 187,
+    "count": 186,
     "source": "packages/agent/generated/openapi.json paths"
   },
   "layouts": {

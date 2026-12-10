@@ -5215,40 +5215,6 @@
       "milestone": "P1"
     },
     {
-      "action": "slide.advance",
-      "usage": "turboslide slide advance <seconds>|off [--slides <slideIds>]",
-      "command": [
-        "slide",
-        "advance"
-      ],
-      "positionals": [],
-      "options": [
-        {
-          "key": "slideIds",
-          "flag": "--slide-ids",
-          "type": "string[]",
-          "required": false,
-          "description": "The slides; the deck’s advance when absent"
-        },
-        {
-          "key": "advance",
-          "flag": "--advance",
-          "type": "{ afterMs } | null",
-          "required": true
-        },
-        {
-          "key": "baseRevision",
-          "flag": "--base-revision",
-          "type": "integer",
-          "required": true,
-          "description": "The revision the caller read; a stale value is rejected with 409"
-        }
-      ],
-      "custom": [],
-      "mutates": true,
-      "milestone": "P1"
-    },
-    {
       "action": "presence.list",
       "usage": "turboslide presence list",
       "command": [

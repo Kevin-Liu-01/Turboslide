@@ -246,12 +246,11 @@ describe('validateSlide reads the slide clock fields', () => {
     expect(result.slide).not.toHaveProperty('effects');
   });
 
-  test('effects, a transition and an advance validate; a dangling effect is no issue', () => {
+  test('effects and a transition validate; a dangling effect is no issue', () => {
     const result = validateSlide({
       ...slide,
       effects: [fx('fx-1', 'h', 'click'), fx('fx-2', 'gone', 'after')],
       transition: { name: 'slide-fade', durationMs: 400, from: 'right' },
-      advance: { afterMs: 3000 },
     });
     expect(result.ok).toBe(true);
     expect(result.issues.filter((row) => row.code === 'motion')).toEqual([]);

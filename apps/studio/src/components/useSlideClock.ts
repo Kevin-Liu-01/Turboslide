@@ -34,16 +34,12 @@ export function useSlideClock(options: {
   scope: () => ParentNode | null;
   slide: ViewerSlide | undefined;
   enabled: boolean;
-  /** the timed advance ran out */
-  onAdvance: () => void;
 }): SlideClockHandle {
   const clock = useRef<SlideClock | null>(null);
   const entry = useRef<{ slideId: string; at: ClockEntry } | null>(null);
   const [steps, setSteps] = useState<ClockSteps>({ slideId: '', step: 0, steps: 0 });
   const stepsRef = useRef(steps);
   stepsRef.current = steps;
-  const advance = useRef(options.onAdvance);
-  advance.current = options.onAdvance;
   const scope = useRef(options.scope);
   scope.current = options.scope;
 
@@ -79,7 +75,6 @@ export function useSlideClock(options: {
     const made = createSlideClock(body, motion, {
       reduced,
       entry: cut && wanted === 'start' ? 0 : wanted,
-      onAdvance: () => advance.current(),
       onStep: (step, count) => setSteps({ slideId, step, steps: count }),
     });
     clock.current = made;

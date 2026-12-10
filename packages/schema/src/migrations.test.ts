@@ -2,14 +2,15 @@
 // field the rounds added is optional, so `migrate` on the committed GT deck, the GT template, the
 // blank template and the round one fixture deck (`__fixtures__/gslides-r1`, the a65b313 copy of
 // decks/fixture/gslides) returns documents deep equal to their inputs, and every file validates
-// unchanged.
+// unchanged. A removed field (`RETIRED`: the timed advance, 2026-11-16) is dropped on read with a
+// `migrated` issue, and a version record that wrote it still replays.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
 import { SCHEMA_VERSION } from './deck.ts';
-import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate } from './migrations.ts';
+import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate, migrateMutations } from './migrations.ts';
 import { canonicalTextParses } from './text.ts';
 import { validateDeck } from './validate.ts';
 
@@ -51,12 +52,14 @@ describe.each(COMMITTED)('migrate on $name', ({ dir }) => {
     const manifest = readJson(join(dir, 'deck.json'));
     const migratedDeck = migrate(manifest, 'deck');
     expect(migratedDeck.applied).toEqual([]);
+    expect(migratedDeck.retired).toEqual([]);
     expect(migratedDeck.ahead).toBeUndefined();
     expect(migratedDeck.value).toEqual(manifest);
     for (const file of slideFiles(dir)) {
       const slide = readJson(join(dir, 'slides', file));
       const migrated = migrate(slide, 'slide');
       expect(migrated.applied, file).toEqual([]);
+      expect(migrated.retired, file).toEqual([]);
       expect(migrated.value, file).toEqual(slide);
     }
   });
@@ -74,6 +77,70 @@ describe.each(COMMITTED)('migrate on $name', ({ dir }) => {
       result.issues.filter((issue) => issue.code === 'migrated' && issue.pointer !== '/theme'),
     ).toEqual([]);
     expect(result.deck?.theme).not.toBe('gt-ink-paper');
+  });
+});
+
+describe('the timed advance, removed on 2026-11-16', () => {
+  const dir = join(DECKS, 'templates', 'blank');
+  const stored = () => ({
+    deck: {
+      ...readJson(join(dir, 'deck.json')),
+      defaults: { appearance: 'light', advance: { afterMs: 5000 } },
+    },
+    slides: {
+      title: { ...readJson(join(dir, 'slides', 'title.json')), advance: { afterMs: 2000 } },
+    },
+  });
+
+  it('is dropped from a slide and from the deck defaults, the input untouched', () => {
+    const input = stored();
+    const slide = migrate(input.slides.title, 'slide');
+    expect(slide.applied).toEqual([]);
+    expect(slide.retired.map((row) => row.pointer)).toEqual(['/advance']);
+    expect(slide.value).not.toHaveProperty('advance');
+    expect(input.slides.title).toHaveProperty('advance');
+    const deck = migrate(input.deck, 'deck');
+    expect(deck.retired.map((row) => row.pointer)).toEqual(['/defaults/advance']);
+    expect(deck.value.defaults).toEqual({ appearance: 'light' });
+    expect(input.deck.defaults).toHaveProperty('advance');
+  });
+
+  it('leaves a deck that carried it valid, with a migrated issue per field and no advance', () => {
+    const result = validateDeck(stored());
+    expect(result.ok, result.issues.map((issue) => issue.message).join('; ')).toBe(true);
+    expect(
+      result.issues
+        .filter((issue) => issue.code === 'migrated')
+        .map((issue) => [issue.file, issue.pointer, issue.severity]),
+    ).toEqual([
+      ['deck.json', '/defaults/advance', 1],
+      ['slides/title.json', '/advance', 1],
+    ]);
+    expect(result.deck?.defaults).toEqual({ appearance: 'light' });
+    expect(result.slides.title).not.toHaveProperty('advance');
+  });
+
+  it('keeps a version record that wrote it replayable: the sets become unsets of a field no file has', () => {
+    const slide = { ...readJson(join(dir, 'slides', 'title.json')), advance: { afterMs: 2000 } };
+    const list = [
+      { op: 'slide.set', slideId: 'title', path: '/advance', value: { afterMs: 5000 } },
+      { op: 'slide.set', slideId: 'title', path: '/advance/afterMs', value: 3000 },
+      { op: 'deck.set', path: '/defaults/advance', value: { afterMs: 5000 } },
+      { op: 'slide.set', slideId: 'title', path: '/advance' },
+      { op: 'slide.insert', slide, index: 0 },
+      { op: 'slide.set', slideId: 'title', path: '/transition', value: { name: 'none' } },
+      { op: 'deck.set', path: '/defaults/appearance', value: 'dark' },
+    ];
+    expect(migrateMutations(list)).toEqual([
+      { op: 'slide.set', slideId: 'title', path: '/advance' },
+      { op: 'slide.set', slideId: 'title', path: '/advance/afterMs' },
+      { op: 'deck.set', path: '/defaults/advance' },
+      { op: 'slide.set', slideId: 'title', path: '/advance' },
+      { op: 'slide.insert', slide: readJson(join(dir, 'slides', 'title.json')), index: 0 },
+      { op: 'slide.set', slideId: 'title', path: '/transition', value: { name: 'none' } },
+      { op: 'deck.set', path: '/defaults/appearance', value: 'dark' },
+    ]);
+    expect(list[0]).toHaveProperty('value');
   });
 });
 

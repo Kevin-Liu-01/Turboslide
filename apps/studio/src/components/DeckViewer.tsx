@@ -289,7 +289,6 @@ function StageBridge({
     scope: () => document,
     slide,
     enabled: !shell.present && shell.mode === 'slide',
-    onAdvance: () => viewStep.current(1),
   });
   const shellRef = useRef(shell);
   shellRef.current = shell;

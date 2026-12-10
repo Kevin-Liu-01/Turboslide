@@ -71,8 +71,8 @@ import './Slideshow.css';
  * Nothing here talks to the network: the deck is in memory (R07 rule 29). A slide with effects
  * runs its slide clock (HTML-SLIDES-DESIGN 2.6) on the stage's slide body: the next key or a
  * click plays its next step before the show leaves the slide, back shows the state after the
- * previous step and from step 0 lands on the previous slide at its end, a jump enters a slide at
- * its start, and the timed advance moves on by itself.
+ * previous step and from step 0 lands on the previous slide at its end, and a jump enters a slide
+ * at its start. No timer moves the show: every step and every slide waits for the presenter.
  */
 export type SlideshowState = {
   blank: BlankSlide | null;
@@ -345,14 +345,11 @@ export function Slideshow({
     say,
   };
 
-  /* the slide clock of the slide shown, on the stage's slide body; the timed advance leaves the
-     slide as the next key does */
-  const advance = useRef<() => void>(() => undefined);
+  /* the slide clock of the slide shown, on the stage's slide body */
   const { clock, enter, steps, stepsRef } = useSlideClock({
     scope: () => root.current?.parentElement ?? null,
     slide: play[index],
     enabled: true,
-    onAdvance: () => advance.current(),
   });
   const enterRef = useRef(enter);
   enterRef.current = enter;
@@ -401,8 +398,6 @@ export function Slideshow({
   }, [stepRef, step]);
   const endedRef = useRef(false);
   endedRef.current = ended;
-
-  advance.current = () => step(1);
 
   const toggleFullscreen = useCallback(() => {
     if (isFullscreen()) exitPresentFullscreen();

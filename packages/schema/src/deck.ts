@@ -29,8 +29,8 @@ import type { Text } from './text.ts';
 import { multilineTextSchema, plainText, textSchema } from './text.ts';
 import type { Typography } from './typography.ts';
 import { typographyObjectSchema } from './typography.ts';
-import type { Advance, Effect, Transition } from './motion.ts';
-import { advanceSchema, effectsSchema, transitionSchema } from './motion.ts';
+import type { Effect, Transition } from './motion.ts';
+import { effectsSchema, transitionSchema } from './motion.ts';
 import { safeStyleText } from './style-text.ts';
 
 export const SCHEMA_VERSION = 1;
@@ -40,10 +40,11 @@ export const SCHEMA_VERSION = 1;
  * raises it and stamps `schemaMinor` on the files it writes; a release reads a file of a higher
  * minor by keeping the fields it does not know and writing them back unchanged
  * (migrations.ts `parseTolerant`), so a rollback past an additive release still opens and saves
- * every deck. A field that is renamed or removed raises SCHEMA_VERSION instead, with a migration.
- * Minor 0 is never written: a file without the field is minor 0. Minor 1 is the HtmlLayer field
- * (`deck.html`, `slide.html`; docs/html-layers.md): applyWrite stamps it on the files that hold
- * one (reduce.ts stampMinor).
+ * every deck. A field that is renamed raises SCHEMA_VERSION instead, with a migration; a removed
+ * optional field keeps the version and the read drops it (migrations.ts `RETIRED`), since the
+ * release before reads a file without it. Minor 0 is never written: a file without the field is
+ * minor 0. Minor 1 is the HtmlLayer field (`deck.html`, `slide.html`; docs/html-layers.md):
+ * applyWrite stamps it on the files that hold one (reduce.ts stampMinor).
  */
 export const SCHEMA_MINOR = 1;
 
@@ -135,8 +136,6 @@ export type Deck = {
     background?: SlideBackground;
     /** the transition every slide without its own takes (motion.ts); today's 120 ms fade and rise when absent */
     transition?: Transition;
-    /** the timed advance every slide without its own takes (motion.ts); a click advances when absent */
-    advance?: Advance;
     /** whether the live blocks move in the show and the viewer; play when absent (Slide > Playback > Apply) */
     play?: PlayMode;
   };
@@ -219,8 +218,6 @@ export type SlideBase = {
   effects?: Effect[];
   /** The transition into the slide; the deck's when absent (motion.ts). */
   transition?: Transition;
-  /** Leave the slide this long after its last step ends; the deck's when absent (motion.ts). */
-  advance?: Advance;
   ext?: Record<string, unknown>;
 };
 
@@ -635,12 +632,6 @@ const slideBase = {
     group: 'Slide',
     help: 'How the slide enters in the slideshow and the shared view; the presentation’s transition when absent.',
   }),
-  advance: annotate(advanceSchema.optional(), {
-    label: 'Advance',
-    control: 'json',
-    group: 'Slide',
-    help: 'Moves to the next slide this many milliseconds after the last step; a click advances when absent.',
-  }),
   ext: extSchema,
 };
 
@@ -792,12 +783,6 @@ export const deckSchema = z.strictObject({
         control: 'json',
         group: 'Slide',
         help: 'The transition every slide without its own takes; slide.transition without slide ids writes it.',
-      }),
-      advance: annotate(advanceSchema.optional(), {
-        label: 'Advance',
-        control: 'json',
-        group: 'Slide',
-        help: 'The timed advance every slide without its own takes; slide.advance without slide ids writes it.',
       }),
       play: annotate(z.enum(PLAY_MODES).optional(), {
         label: 'Playback',

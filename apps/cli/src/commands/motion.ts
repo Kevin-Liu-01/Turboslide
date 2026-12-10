@@ -1,8 +1,8 @@
 // The motion commands (HTML-SLIDES-DESIGN 2.4): `motion list` prints a slide's effects and its
 // rehearsal schedule, `motion add` adds one effect to a block (a preset with --enter, --emphasis
 // or --exit, keyframes with --keyframes, or a motion path with --path), and `motion set`,
-// `remove` and `move` change one effect by id. `slide transition` and `slide advance` live in
-// slide.ts beside the other slide writes. Each runs the store action every transport runs.
+// `remove` and `move` change one effect by id. `slide transition` lives in slide.ts beside the
+// other slide writes. Each runs the store action every transport runs.
 import { formatFinding } from '@turboslide/lint/run';
 import type { Effect, NewEffect } from '@turboslide/schema/motion';
 import {
@@ -30,7 +30,7 @@ import {
 } from '../write.ts';
 
 const USAGE = `usage: turboslide motion <list|add|set|remove|move> ...
-  motion list <slideId>                        the effects, the transition, the advance and the schedule (motion.list)
+  motion list <slideId>                        the effects, the transition and the schedule (motion.list)
   motion add <slideId> --block <blockId> --enter <preset>|--emphasis <preset>|--exit <preset>
              [--start click|with|after] [--delay <ms>] [--ms <ms>] [--easing <easing>] [--from <side>]
              [--amount <n>] [--repeat <n>|slide] [--split line|word|glyph] [--stagger <ms>] [--index <n>]
@@ -100,7 +100,7 @@ async function motionListCommand(ctx: CommandContext): Promise<number> {
   ctx.out.result(result);
   const { schedule } = result;
   ctx.out.human(
-    `${result.slideId}: ${result.effects.length} effect(s), ${schedule.steps} click(s), ${schedule.lengthMs} ms; transition ${result.transition === null ? 'default' : `${result.transition.name} ${result.transition.durationMs} ms`}; advance ${result.advance === null ? 'on click' : `after ${result.advance.afterMs} ms`}`,
+    `${result.slideId}: ${result.effects.length} effect(s), ${schedule.steps} click(s), ${schedule.lengthMs} ms; transition ${result.transition === null ? 'default' : `${result.transition.name} ${result.transition.durationMs} ms`}`,
   );
   for (const effect of result.effects) {
     const row = schedule.effects.find((entry) => entry.id === effect.id);

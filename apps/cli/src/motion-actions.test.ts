@@ -1,11 +1,11 @@
 // An agent animates a deck through the slide clock's actions (HTML-SLIDES-DESIGN 2.4, 2.8), over
 // the dispatcher `turboslide mcp` and the studio's HTTP transport serve, so every input passes
 // the action's own schema: motion.add answers ids, motion.list answers the rehearsal schedule,
-// motion.set, move and remove change one effect, slide.transition and slide.advance write the
-// slides or the deck; each write is one history entry; an unknown block, a split on a block
-// without text and a remote url() are refused with a sentence; block.remove takes its effects and
-// block.duplicate copies them; a deck without motion reads and writes unchanged. The CLI lines
-// at the end run the same actions as `turboslide motion` and `turboslide slide transition`.
+// motion.set, move and remove change one effect, slide.transition writes the slides or the deck;
+// each write is one history entry; an unknown block, a split on a block without text and a
+// remote url() are refused with a sentence; block.remove takes its effects and block.duplicate
+// copies them; a deck without motion reads and writes unchanged. The CLI lines at the end run the
+// same actions as `turboslide motion` and `turboslide slide transition`.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -76,7 +76,6 @@ describe('an agent animates a deck through the motion actions', () => {
     const listed = await call<MotionListResult>('motion.list', { slideId: 'content-rule' });
     expect(listed.effects).toEqual([]);
     expect(listed.transition).toBeNull();
-    expect(listed.advance).toBeNull();
     expect(listed.schedule.steps).toBe(0);
     expect(slideFile('content-rule')).not.toHaveProperty('effects');
   });
@@ -182,7 +181,7 @@ describe('an agent animates a deck through the motion actions', () => {
     expect(revision()).toBe(before);
   });
 
-  test('slide.transition and slide.advance write the slides, or the deck without slide ids', async () => {
+  test('slide.transition writes the slides, or the deck without slide ids', async () => {
     const onSlide = await write<{ slideIds: string[] }>('slide.transition', {
       slideIds: ['content-rule'],
       transition: { name: 'slide-fade', durationMs: 400, from: 'right' },
@@ -194,15 +193,12 @@ describe('an agent animates a deck through the motion actions', () => {
       from: 'right',
     });
     await write('slide.transition', { transition: { name: 'crossfade', durationMs: 300 } });
-    await write('slide.advance', { advance: { afterMs: 5000 } });
     const deck = JSON.parse(readFileSync(join(deckDir, 'deck.json'), 'utf8')) as {
       defaults?: Record<string, unknown>;
     };
     expect(deck.defaults?.transition).toEqual({ name: 'crossfade', durationMs: 300 });
-    expect(deck.defaults?.advance).toEqual({ afterMs: 5000 });
     const listed = await call<MotionListResult>('motion.list', { slideId: 'the-production-site' });
     expect(listed.transition).toEqual({ name: 'crossfade', durationMs: 300 });
-    expect(listed.advance).toEqual({ afterMs: 5000 });
     await write('slide.transition', { slideIds: ['content-rule'], transition: null });
     expect(slideFile('content-rule')).not.toHaveProperty('transition');
   });

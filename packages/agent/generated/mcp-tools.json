@@ -33267,28 +33267,6 @@
             }
           ]
         },
-        "advance": {
-          "anyOf": [
-            {
-              "type": "object",
-              "properties": {
-                "afterMs": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 600000,
-                  "description": "Milliseconds after the last step ends"
-                }
-              },
-              "required": [
-                "afterMs"
-              ],
-              "additionalProperties": false
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
         "schedule": {
           "type": "object",
           "properties": {
@@ -33407,7 +33385,6 @@
         "slideId",
         "effects",
         "transition",
-        "advance",
         "schedule",
         "dangling",
         "revision"
@@ -42359,29 +42336,6 @@
               ],
               "additionalProperties": false
             },
-            "advance": {
-              "title": "Advance",
-              "x-inspector": {
-                "label": "Advance",
-                "control": "json",
-                "group": "Slide",
-                "help": "Moves to the next slide this many milliseconds after the last step; a click advances when absent."
-              },
-              "description": "Moves to the next slide this many milliseconds after the last step; a click advances when absent.",
-              "type": "object",
-              "properties": {
-                "afterMs": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 600000,
-                  "description": "Milliseconds after the last step ends"
-                }
-              },
-              "required": [
-                "afterMs"
-              ],
-              "additionalProperties": false
-            },
             "ext": {
               "type": "object",
               "propertyNames": {
@@ -43271,29 +43225,6 @@
               ],
               "additionalProperties": false
             },
-            "advance": {
-              "title": "Advance",
-              "x-inspector": {
-                "label": "Advance",
-                "control": "json",
-                "group": "Slide",
-                "help": "Moves to the next slide this many milliseconds after the last step; a click advances when absent."
-              },
-              "description": "Moves to the next slide this many milliseconds after the last step; a click advances when absent.",
-              "type": "object",
-              "properties": {
-                "afterMs": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 600000,
-                  "description": "Milliseconds after the last step ends"
-                }
-              },
-              "required": [
-                "afterMs"
-              ],
-              "additionalProperties": false
-            },
             "ext": {
               "type": "object",
               "propertyNames": {
@@ -44176,29 +44107,6 @@
               ],
               "additionalProperties": false
             },
-            "advance": {
-              "title": "Advance",
-              "x-inspector": {
-                "label": "Advance",
-                "control": "json",
-                "group": "Slide",
-                "help": "Moves to the next slide this many milliseconds after the last step; a click advances when absent."
-              },
-              "description": "Moves to the next slide this many milliseconds after the last step; a click advances when absent.",
-              "type": "object",
-              "properties": {
-                "afterMs": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 600000,
-                  "description": "Milliseconds after the last step ends"
-                }
-              },
-              "required": [
-                "afterMs"
-              ],
-              "additionalProperties": false
-            },
             "ext": {
               "type": "object",
               "propertyNames": {
@@ -45067,29 +44975,6 @@
               "required": [
                 "name",
                 "durationMs"
-              ],
-              "additionalProperties": false
-            },
-            "advance": {
-              "title": "Advance",
-              "x-inspector": {
-                "label": "Advance",
-                "control": "json",
-                "group": "Slide",
-                "help": "Moves to the next slide this many milliseconds after the last step; a click advances when absent."
-              },
-              "description": "Moves to the next slide this many milliseconds after the last step; a click advances when absent.",
-              "type": "object",
-              "properties": {
-                "afterMs": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 600000,
-                  "description": "Milliseconds after the last step ends"
-                }
-              },
-              "required": [
-                "afterMs"
               ],
               "additionalProperties": false
             },
@@ -45991,29 +45876,6 @@
               "required": [
                 "name",
                 "durationMs"
-              ],
-              "additionalProperties": false
-            },
-            "advance": {
-              "title": "Advance",
-              "x-inspector": {
-                "label": "Advance",
-                "control": "json",
-                "group": "Slide",
-                "help": "Moves to the next slide this many milliseconds after the last step; a click advances when absent."
-              },
-              "description": "Moves to the next slide this many milliseconds after the last step; a click advances when absent.",
-              "type": "object",
-              "properties": {
-                "afterMs": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 600000,
-                  "description": "Milliseconds after the last step ends"
-                }
-              },
-              "required": [
-                "afterMs"
               ],
               "additionalProperties": false
             },
@@ -47549,29 +47411,6 @@
               ],
               "additionalProperties": false
             },
-            "advance": {
-              "title": "Advance",
-              "x-inspector": {
-                "label": "Advance",
-                "control": "json",
-                "group": "Slide",
-                "help": "Moves to the next slide this many milliseconds after the last step; a click advances when absent."
-              },
-              "description": "Moves to the next slide this many milliseconds after the last step; a click advances when absent.",
-              "type": "object",
-              "properties": {
-                "afterMs": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 600000,
-                  "description": "Milliseconds after the last step ends"
-                }
-              },
-              "required": [
-                "afterMs"
-              ],
-              "additionalProperties": false
-            },
             "ext": {
               "type": "object",
               "propertyNames": {
@@ -47932,101 +47771,6 @@
           "additionalProperties": false
         }
       ]
-    },
-    "SlideAdvanceInput": {
-      "$id": "#/$defs/SlideAdvanceInput",
-      "type": "object",
-      "properties": {
-        "slideIds": {
-          "description": "The slides; the deck’s advance when absent",
-          "minItems": 1,
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-          }
-        },
-        "advance": {
-          "anyOf": [
-            {
-              "type": "object",
-              "properties": {
-                "afterMs": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 600000,
-                  "description": "Milliseconds after the last step ends"
-                }
-              },
-              "required": [
-                "afterMs"
-              ],
-              "additionalProperties": false
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "baseRevision": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991,
-          "description": "The revision the caller read; a stale value is rejected with 409"
-        }
-      },
-      "required": [
-        "advance",
-        "baseRevision"
-      ],
-      "additionalProperties": false
-    },
-    "SlideAdvanceOutput": {
-      "$id": "#/$defs/SlideAdvanceOutput",
-      "type": "object",
-      "properties": {
-        "slideIds": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-          },
-          "description": "The slides written; empty for the deck"
-        },
-        "advance": {
-          "anyOf": [
-            {
-              "type": "object",
-              "properties": {
-                "afterMs": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 600000,
-                  "description": "Milliseconds after the last step ends"
-                }
-              },
-              "required": [
-                "afterMs"
-              ],
-              "additionalProperties": false
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "revision": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
-        }
-      },
-      "required": [
-        "slideIds",
-        "advance",
-        "revision"
-      ],
-      "additionalProperties": false
     },
     "SlideApplyLayoutInput": {
       "$id": "#/$defs/SlideApplyLayoutInput",
@@ -71494,7 +71238,7 @@
     {
       "name": "deck_list_animations",
       "action": "motion.list",
-      "description": "A slide's effects in play order, its transition and timed advance as they resolve (the slide's, else the deck's), and the rehearsal schedule: each effect's step, start and end in ms since the slide appeared, with every click at the end of the previous step; the step count and the length. An effect whose block is gone is listed under dangling and skipped by the schedule.",
+      "description": "A slide's effects in play order, its transition as it resolves (the slide's, else the deck's), and the rehearsal schedule: each effect's step, start and end in ms since the slide appeared, with every click at the end of the previous step; the step count and the length. An effect whose block is gone is listed under dangling and skipped by the schedule.",
       "inputSchema": {
         "$id": "#/$defs/MotionListInput",
         "type": "object",
@@ -71844,28 +71588,6 @@
               }
             ]
           },
-          "advance": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "afterMs": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 600000,
-                    "description": "Milliseconds after the last step ends"
-                  }
-                },
-                "required": [
-                  "afterMs"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "schedule": {
             "type": "object",
             "properties": {
@@ -71984,7 +71706,6 @@
           "slideId",
           "effects",
           "transition",
-          "advance",
           "schedule",
           "dangling",
           "revision"
@@ -73829,114 +73550,6 @@
       },
       "annotations": {
         "title": "Transition",
-        "readOnlyHint": false,
-        "destructiveHint": false,
-        "idempotentHint": false
-      },
-      "milestone": "P1",
-      "returnsImages": false
-    },
-    {
-      "name": "deck_set_advance",
-      "action": "slide.advance",
-      "description": "Sets the timed advance in one write: the slideshow moves to the next slide afterMs after the last step of the slide ends, on the named slides or as the deck’s default when no slide ids are given. null removes it, and a click advances.",
-      "inputSchema": {
-        "$id": "#/$defs/SlideAdvanceInput",
-        "type": "object",
-        "properties": {
-          "slideIds": {
-            "description": "The slides; the deck’s advance when absent",
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-            }
-          },
-          "advance": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "afterMs": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 600000,
-                    "description": "Milliseconds after the last step ends"
-                  }
-                },
-                "required": [
-                  "afterMs"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "baseRevision": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "The revision the caller read; a stale value is rejected with 409"
-          }
-        },
-        "required": [
-          "advance",
-          "baseRevision"
-        ],
-        "additionalProperties": false
-      },
-      "outputSchema": {
-        "$id": "#/$defs/SlideAdvanceOutput",
-        "type": "object",
-        "properties": {
-          "slideIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-            },
-            "description": "The slides written; empty for the deck"
-          },
-          "advance": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "afterMs": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 600000,
-                    "description": "Milliseconds after the last step ends"
-                  }
-                },
-                "required": [
-                  "afterMs"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "revision": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "slideIds",
-          "advance",
-          "revision"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "title": "Advance",
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": false

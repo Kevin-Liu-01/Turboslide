@@ -1,5 +1,5 @@
 // The slide clock's model with its zod schemas (docs: HTML-SLIDES-DESIGN Part 2.2, 2.4): the
-// effects, transitions and timed advance as the actions validate them, and the effect motion.add
+// effects and transitions as the actions validate them, and the effect motion.add
 // writes. The names, the types, the checks without zod and the rehearsal timeline live in
 // `motion-core.ts`, which the page reads; this module re-exports all of it, so deck.ts, the
 // actions and the CLI import one module.
@@ -22,7 +22,6 @@ import {
   TRANSITION_NAMES,
 } from './motion-core.ts';
 import type {
-  Advance,
   Easing,
   Effect,
   EffectMotion,
@@ -217,15 +216,6 @@ export const transitionSchema = z.strictObject({
   durationMs: z.number().int().min(0).max(MOTION_LIMITS.transitionMs),
   from: z.enum(DIRECTIONS).optional().describe('The side a directional transition comes from'),
 }) satisfies z.ZodType<Transition>;
-
-export const advanceSchema = z.strictObject({
-  afterMs: z
-    .number()
-    .int()
-    .min(0)
-    .max(MOTION_LIMITS.advanceMs)
-    .describe('Milliseconds after the last step ends'),
-}) satisfies z.ZodType<Advance>;
 
 // ---------------------------------------------------------------------------------------------
 // Edits the actions make

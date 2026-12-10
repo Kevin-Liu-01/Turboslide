@@ -3,11 +3,11 @@
 // viewer's slide builders import this module, so the viewer's routes stay out of the schema
 // package's zod graph (scripts/check-client-bundle.mjs); `motion.ts` re-exports all of it with the
 // zod schemas the actions validate against. A slide carries effects (enter, emphasis, exit) that
-// target its blocks by id, a transition into the slide and a timed advance out of it; the deck
-// carries the defaults of the last two. `scheduleOf` lays the effects on the rehearsal timeline
-// (each click at the end of the previous segment), so any moment of a slide is a pure function of
-// its time; `stateAt` answers which blocks show after step k without running anything. The names
-// keep Glyphfield's (animationMotion.ts, renderFrame.ts).
+// target its blocks by id and a transition into the slide; the deck carries the default
+// transition. No timer moves a slide: the show leaves one on a click or a key. `scheduleOf` lays
+// the effects on the rehearsal timeline (each click at the end of the previous segment), so any
+// moment of a slide is a pure function of its time; `stateAt` answers which blocks show after step
+// k without running anything. The names keep Glyphfield's (animationMotion.ts, renderFrame.ts).
 import { isSafeStyleText } from './style-text.ts';
 
 // ---------------------------------------------------------------------------------------------
@@ -94,7 +94,6 @@ export const MOTION_LIMITS = {
   staggerMs: 2_000,
   repeat: 100,
   transitionMs: 3_000,
-  advanceMs: 600_000,
   pathCommands: 64,
   pathLength: 4_000,
   splitUnits: 400,
@@ -139,11 +138,9 @@ export type Effect = {
 };
 
 export type Transition = { name: TransitionName; durationMs: number; from?: Direction };
-/** Leave the slide `afterMs` after the end of its last step. */
-export type Advance = { afterMs: number };
 
 /** The slide fields this module reads. */
-export type MotionFields = { effects?: Effect[]; transition?: Transition; advance?: Advance };
+export type MotionFields = { effects?: Effect[]; transition?: Transition };
 
 // ---------------------------------------------------------------------------------------------
 // Checks without zod
@@ -222,14 +219,6 @@ export function slideTransition(
   slide: MotionFields,
 ): Transition | undefined {
   return slide.transition ?? defaults?.transition;
-}
-
-/** The slide's timed advance: its own, else the deck's, else none (the slide waits for a click). */
-export function slideAdvance(
-  defaults: { advance?: Advance } | undefined,
-  slide: MotionFields,
-): Advance | undefined {
-  return slide.advance ?? defaults?.advance;
 }
 
 // ---------------------------------------------------------------------------------------------

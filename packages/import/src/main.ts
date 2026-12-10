@@ -1,7 +1,7 @@
 // Runs the importer from Node without the CLI package:
 //   node packages/import/src/main.ts /Users/kevinliu/repos/Prototemplate/deck --into gt-brand [--decks decks] [--json]
 // The CLI (apps/cli) wraps importDeck the same way and prints the report as `--json` does
-// (AGENTS.md, contracts between builders: `{ slides, sections, htmlBlocks, ... }` on stdout).
+// (docs/builder-contracts.md: `{ slides, sections, htmlBlocks, ... }` on stdout).
 import { resolve } from 'node:path';
 
 import { importDeck } from './import-deck.ts';

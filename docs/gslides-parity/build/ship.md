@@ -88,7 +88,7 @@ stopped by the runner at the end (`scratchpad/check-ship.log`, outside the check
 
 Commit `e8c6ba3` on `main`, "Turboslide Google Slides parity, round one: menu bar, toolbar,
 layouts, home, trash, notes, present mode, table block, fourteen actions", authored as the
-repository's local identity (Kevin <kk23907751@gmail.com>) with the body carrying the acceptance
+repository's local identity (Kevin, at his personal address) with the body carrying the acceptance
 summary and the trailer `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`. 446 paths by
 explicit list (239 added, 206 modified, 1 deleted: `packages/chrome/src/__tests__/slide-templates.test.ts`),
 the list being `git status --porcelain --untracked-files=all` minus `.github/`, `*.log` and the

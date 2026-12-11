@@ -103,7 +103,7 @@ percent CPU each, a screen recorder's GPU process at 34 percent, and B4's dev se
 
 Commit `13d0361` on `main`, "Turboslide Google Slides parity, round two: the canvas, text styles,
 rotation, groups, shapes, lines, charts, diagrams, table tools, image tools", authored as the
-repository's local identity (Kevin <kk23907751@gmail.com>) with the body carrying the acceptance
+repository's local identity (Kevin, at his personal address) with the body carrying the acceptance
 summary and the trailer `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`; 520 paths,
 341,391 insertions, 24,361 deletions. Pushed `a65b313..13d0361` to `origin/main` at 10:43:26 to
 10:43:34 PDT. The second commit, "Turboslide Google Slides parity, round two: the production

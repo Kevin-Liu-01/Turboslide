@@ -168,7 +168,7 @@ rule because production stays working on the degraded tiers in shadow mode (sect
 
 Commit `1178478c6d11f651c15200bd3f2fd020694a5c91` on `main`, "Turboslide round three: multiplayer,
 presence, comments, share roles, optional accounts, security, layout shift, background dithers",
-authored as the repository's local identity (Kevin <kk23907751@gmail.com>) at 02:10:22 PDT with
+authored as the repository's local identity (Kevin, at his personal address) at 02:10:22 PDT with
 the body carrying the acceptance summary and the account boundary (what runs on the degraded tiers
 and the variables that turn the full tiers on) and the trailer `Co-Authored-By: Claude Fable 5.1
 <noreply@anthropic.com>`; 788 paths, 381,776 insertions, 45,308 deletions, staged by the explicit

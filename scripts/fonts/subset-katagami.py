@@ -39,8 +39,8 @@ faces (Katagami Text Fallback and Katagami Round Fallback over Arial, Katagami M
 Menlo) come first in the block, so no fallback rule sits between a face's two files.
 
 Katagami Round draws one word, the title's "people" at weight 500 (site.css `.t-display`), so its
-cut is the core file alone with the axis pinned at 500: 15,444 bytes where the whole axis is
-36,272 (Katagami 1.9.2), preloaded on /home. Another weight of it would be synthesized, so a
+cut is the core file alone with the axis pinned at 500: 15,468 bytes where the whole axis is
+36,152 (Katagami 2.0), preloaded on /home. Another weight of it would be synthesized, so a
 stylesheet that sets one reruns this script with that weight added.
 
 A character the release lacks falls through the stack to the system's face, as it did under

@@ -173,7 +173,7 @@ describe('brand.css agrees with BRAND_TOKENS', () => {
     expect(declarationsOf(brandCss, '.ts-brand-lockup-mark').width).toBe('24px');
     expect(declarationsOf(brandCss, '.ts-brand-lockup-mark').height).toBe('24px');
     expect(declarationsOf(brandCss, '.ts-brand-lockup-word').height).toBe('24px');
-    /* the gap's arithmetic in Katagami Text 500 (brand.css, read from KatagamiText.woff2 1.9.2):
+    /* the gap's arithmetic in Katagami Text 500 (brand.css, read from KatagamiText.woff2 2.0):
        half the cap (1490 of 2048 units) less the T's left bearing (77 units; no optical size axis)
        less the square's 0.23 px right of the mark's ink, 6.95 px drawn as 7 */
     const cap = (1490 / 2048) * 22;

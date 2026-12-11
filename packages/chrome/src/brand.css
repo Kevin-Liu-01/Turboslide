@@ -99,7 +99,7 @@
 /* The lockup (docs/NEXT.md 4.1.2; brand-a 32 to 43): the mark at the word's cap, the baselines
    met, half the cap between the mark's ink and the word's T. The product draws one size, the
    22 px word beside the mark's 24 px placement (AppBarBrand.tsx, size 24), in Katagami Text 500
-   since 2026-11-01. Read from the release file's own tables (KatagamiText.woff2 1.9.2, 2048 units
+   since 2026-11-01. Read from the release file's own tables (KatagamiText.woff2 2.0, 2048 units
    to the em, the wght axis at 500): the cap is 1490 units, 16.01 px at 22 px, the mark's cap on
    rows 4 to 20 of its 24 px square. Both links are 24 px tall with their content centred, so the
    word's baseline lands on row 20 with the mark's: the typo ascender and descender (1984 and 494,

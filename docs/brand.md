@@ -216,7 +216,7 @@ pixels (`docs/gslides-parity/round1/sheet/marks/bearing.json`, load 19.60):
 The space after the mark is half the cap less that bearing. The product draws one lockup size: the
 22 px word beside the 24 px placement (`.ts-brand-lockup` in `packages/chrome/src/brand.css`,
 `AppBarBrand.tsx`), in Katagami Text 500 since 2026-11-01 (section 10, "The interface faces").
-Katagami Text 1.9.2 has Inter's line metrics and Inter's cap, read from the release file's own
+Katagami Text 2.0 has Inter's line metrics and Inter's cap, read from the release file's own
 tables: 2048 units to the em, a cap of 1490 units, typo ascender and descender 1984 and 494 with
 `USE_TYPO_METRICS` set. It has no optical size axis, and its T's left bearing at weight 500 is 77
 units. The word is 22 px so its cap meets the mark's 16 px: the cap is 16.01 px, the bearing
@@ -531,13 +531,13 @@ brand kit's faces where a kit sets them.
   `--pt-` name and value. `--pt-numerals` stays `tabular-nums`: Katagami Text carries `tnum` and
   `zero`.
 - The files. `scripts/fonts/subset-katagami.py` cuts the Text and Mono release files (Katagami
-  1.9.2 since 2026-12-08; Kevin: "use the new katagami") into a core and an
+  2.0 since 2026-12-10; Kevin: "re-cut the other downstream copies to 2.0 too") into a core and an
   extended file per face (`apps/studio/src/components/site/fonts/`, the record `katagami.json`),
   from every character of the chrome, the viewer, the studio's client code, the docs and the list
   pickers' bullet glyphs. The core holds ASCII, the common punctuation, the four arrows and the
-  seven key symbols a Mac menu prints (⌘ ⌃ ⌥ ⇧ ↩ ⇥ ⌫): Text 27,508 B, Mono 20,096 B. Katagami
+  seven key symbols a Mac menu prints (⌘ ⌃ ⌥ ⇧ ↩ ⇥ ⌫): Text 27,516 B, Mono 20,160 B. Katagami
   Round draws one word, so its cut is the core alone with the axis pinned at the title's weight
-  500: 15,444 B. Every route preloads the Text core; a route that draws a slide also preloads
+  500: 15,468 B. Every route preloads the Text core; a route that draws a slide also preloads
   Inter's Latin subset, `/home`, `/docs` and `/deck/<id>` the Mono core, and `/home` the Round core
   (`apps/studio/src/routes/__root.tsx`). Each face has a metric matched fallback over Arial or
   Menlo, so a swap moves no line.

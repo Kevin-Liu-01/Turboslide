@@ -689,6 +689,8 @@ function cappedLog(path) {
       stream.write(chunk);
     },
     close() {
+      // a stopped server's last lines can arrive after its exit; drop them, never write past end
+      capped = true;
       stream.end();
     },
   };
@@ -818,9 +820,11 @@ async function ensureServer() {
   );
 }
 
-async function stopServer() {
+// `force` stops the server even under --keep-server: step 31 needs 4321 for its node-server build,
+// and a later server step starts a fresh dev server, which --keep-server then leaves running.
+async function stopServer({ force = false } = {}) {
   if (!server) return;
-  if (keepServer) {
+  if (keepServer && !force) {
     console.log(
       `check: leaving the dev server running (pid ${server.pid}) because of --keep-server`,
     );
@@ -853,14 +857,15 @@ let nodeServerLog = null;
  * Step 31's server (SPEC-4 0.46, 4.8): the node-server build of the studio served on 4321 with
  * the tmp store, the start command docs/hosting.md and the TanStack hosting guide give for the
  * Nitro build, so the check measures the production build and never the dev server. The build
- * is part of the step's cost. Something already answering on 4321 is a failure, not a reuse: a
- * dev server there would measure the wrong thing.
+ * is part of the step's cost. The loop stops a dev server the runner started before this step,
+ * and the next server step (32) starts a fresh one. Anything else answering on 4321, such as a
+ * dev server the runner reused, is a failure, not a reuse: it would measure the wrong thing.
  */
 async function ensureNodeServer() {
   if (nodeServer) return;
   if (await isUp(STUDIO_URL))
     throw new Error(
-      `something already answers on ${STUDIO_URL}; step 31 needs 4321 for its own node-server build`,
+      `something already answers on ${STUDIO_URL}; step 31 needs 4321 for its own node-server build (the runner stops only a dev server it started)`,
     );
   console.log(
     'check: building the node-server output (NITRO_PRESET=node-server pnpm --filter @turboslide/studio build:deploy)',
@@ -975,6 +980,14 @@ for (const step of selected) {
   }
   if (step.needs === 'node-server') {
     try {
+      // a dev server an earlier step started gives 4321 up; the next server step starts it again
+      if (server) {
+        console.log(`${label}: stopping the dev server so the node-server build can take 4321`);
+        await stopServer({ force: true });
+        // pnpm can exit before the vite it started closes its socket
+        const freeBy = Date.now() + 10_000;
+        while (Date.now() < freeBy && (await isUp(STUDIO_URL))) await sleep(250);
+      }
       await ensureNodeServer();
     } catch (error) {
       console.error(`${label}: FAIL ${error instanceof Error ? error.message : String(error)}`);

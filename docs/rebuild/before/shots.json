@@ -1,0 +1,82 @@
+{
+  "base": "https://www.turboslide.com",
+  "takenAt": "2026-12-12T06:46:15.890Z",
+  "method": "waitUntil load, then 2.5 s, viewport screenshot at device scale 1; 390 with mobile emulation and touch, no CPU throttle",
+  "chrome": "147.0.7727.15",
+  "totalBytes": 1676676,
+  "shots": [
+    {
+      "file": "docs/rebuild/before/home-1440.png",
+      "loadMs": 901,
+      "uptime": "22:45  up 17:22, 2 users, load averages: 75.83 71.98 83.22",
+      "bytes": 198437
+    },
+    {
+      "file": "docs/rebuild/before/decks-1440.png",
+      "loadMs": 464,
+      "uptime": "22:45  up 17:22, 2 users, load averages: 77.69 72.43 83.31",
+      "bytes": 142202
+    },
+    {
+      "file": "docs/rebuild/before/deck-gt-brand-1440.png",
+      "loadMs": 1351,
+      "uptime": "22:45  up 17:22, 2 users, load averages: 77.95 72.57 83.30",
+      "bytes": 537717
+    },
+    {
+      "file": "docs/rebuild/before/new-1440.png",
+      "loadMs": 820,
+      "uptime": "22:45  up 17:22, 2 users, load averages: 77.32 72.53 83.22",
+      "bytes": 37437
+    },
+    {
+      "file": "docs/rebuild/before/home-730.png",
+      "loadMs": 579,
+      "uptime": "22:45  up 17:22, 2 users, load averages: 77.32 72.53 83.22",
+      "bytes": 123655
+    },
+    {
+      "file": "docs/rebuild/before/decks-730.png",
+      "loadMs": 628,
+      "uptime": "22:45  up 17:23, 2 users, load averages: 76.01 72.33 83.09",
+      "bytes": 125896
+    },
+    {
+      "file": "docs/rebuild/before/deck-gt-brand-730.png",
+      "loadMs": 1259,
+      "uptime": "22:45  up 17:23, 2 users, load averages: 76.33 72.46 83.07",
+      "bytes": 236015
+    },
+    {
+      "file": "docs/rebuild/before/new-730.png",
+      "loadMs": 555,
+      "uptime": "22:45  up 17:23, 2 users, load averages: 81.11 73.52 83.38",
+      "bytes": 21801
+    },
+    {
+      "file": "docs/rebuild/before/home-390.png",
+      "loadMs": 745,
+      "uptime": "22:46  up 17:23, 2 users, load averages: 80.06 73.42 83.29",
+      "bytes": 80676
+    },
+    {
+      "file": "docs/rebuild/before/decks-390.png",
+      "loadMs": 327,
+      "uptime": "22:46  up 17:23, 2 users, load averages: 79.25 73.37 83.21",
+      "bytes": 65440
+    },
+    {
+      "file": "docs/rebuild/before/deck-gt-brand-390.png",
+      "loadMs": 775,
+      "uptime": "22:46  up 17:23, 2 users, load averages: 79.25 73.37 83.21",
+      "bytes": 93414
+    },
+    {
+      "file": "docs/rebuild/before/new-390.png",
+      "loadMs": 544,
+      "uptime": "22:46  up 17:23, 2 users, load averages: 79.39 73.49 83.20",
+      "bytes": 13986
+    }
+  ],
+  "skipped": []
+}

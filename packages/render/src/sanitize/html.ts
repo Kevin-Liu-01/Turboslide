@@ -147,9 +147,10 @@ type JsdomModule = { JSDOM: new (html?: string) => { window: unknown } };
  * on the server. In a page the specifier is written out, so the client build carries DOMPurify as
  * a chunk of its own that only this call fetches (a variable specifier never resolved in a
  * browser, so the parser never loaded there before HR-W#6). jsdom's specifier stays a variable so
- * a bundler that follows dynamic imports (Vite's client optimizer) never pulls jsdom into a
- * browser graph; the studio's function bundle carries both packages and loads them on the first
- * deck that holds an `html` block.
+ * a bundler that follows dynamic imports (Vite's client optimizer; Turbopack, which also needs
+ * the `turbopackIgnore` hint, docs/rebuild/lane-1.md) never pulls jsdom into a browser graph; the
+ * studio's function bundle carries both packages and loads them on the first deck that holds an
+ * `html` block.
  */
 export function loadPurifier(): Promise<Purifier> {
   const s = state();
@@ -164,8 +165,12 @@ export function loadPurifier(): Promise<Purifier> {
       s.instance = purifier;
       return purifier;
     }
-    const purify = (await import(/* @vite-ignore */ purifySpecifier)) as DomPurifyModule;
-    const { JSDOM } = (await import(/* @vite-ignore */ jsdomSpecifier)) as JsdomModule;
+    const purify = (await import(
+      /* @vite-ignore */ /* turbopackIgnore: true */ purifySpecifier
+    )) as DomPurifyModule;
+    const { JSDOM } = (await import(
+      /* @vite-ignore */ /* turbopackIgnore: true */ jsdomSpecifier
+    )) as JsdomModule;
     const purifier = createPurifier(purify.default(new JSDOM('').window), 'jsdom');
     s.instance = purifier;
     return purifier;

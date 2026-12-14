@@ -370,6 +370,10 @@ export async function run(t) {
             el.parentElement?.querySelector('input[type="number"]') ??
             null);
       if (!range) return { control: c, range: false, number: number !== null };
+      /* a range below the panel's fold reads a rect outside the viewport and a drag there meets
+         nothing: the Still group's scrubber read y 1682 in a 900 px viewport on 2026-12-14, and
+         the drag fired no input and wrote no /anchor */
+      range.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
       const r = range.getBoundingClientRect();
       const min = Number(range.min || 0);
       const max = Number(range.max || 100);

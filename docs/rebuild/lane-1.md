@@ -334,3 +334,47 @@ reads as an invisible seam. Both are fixed without a visible change:
 
 Step 18 then passed alone on 2026-12-14: 78 audits over the six pages, three widths and two
 themes, no findings, in 121.3 s.
+
+## Step 20 on the rebased tree
+
+The parity audit's first run on the port (2026-12-14, 2609 s on the runner's `next dev`) counted
+2663 rows passed and 201 failed. Two causes belonged to the port, and both are fixed:
+
+- A hydration mismatch on the editor's filmstrip. `useNearWindow`
+  (`packages/viewer/src/GridView.tsx`) answered every card near on the server, which has no
+  IntersectionObserver, while the client's first render had none near, so every card hydrated
+  with a `data-near` the client did not render. `next dev` reports a mismatch in its overlay, a
+  `role="dialog"` inside the `nextjs-portal` shadow root, and Playwright's selectors pierce open
+  shadow roots, so every dialog row read the overlay as a second dialog: Escape "left it open" and
+  the overlay's buttons were "controls without a tooltip". The server now answers as a browser
+  with an observer, so no card is near in the HTML and the first client render agrees. Main's
+  TanStack server rendered the same mismatch, which React logged to the console in development
+  with no overlay. After the fix `/home`, `/new`, `/decks`, `/deck/gt-brand` and `/edit/gt-brand`
+  log no console error and show no overlay at 1440 and 390 on `next dev`.
+- The title row slots (`title.row.slots`). The audit read the row as soon as it was attached. A
+  streamed page attaches the row inside a hidden boundary until its reveal runs, so one cold read
+  measured every slot at zero width and then in place while nothing moved on screen. The audit now
+  reads the row when it becomes visible.
+
+The rerun (1454 s) counted 2758 passed and 108 failed, none of them new. The 108 are the audit's
+September model against today's product, which the port did not change (it changed comments alone
+in `packages/chrome` and `packages/viewer`), so they fail on main too. The audit was not run on
+main to prove it:
+
+- the menu rows moved or renamed since round four (File > New, the presence and side panel rows)
+  and the save words, which the title row no longer shows before the first edit (`TitleRow.tsx`);
+- the click model of focus cycle 2: one click selects an object and places no caret, so the
+  audit's line and group selections and the rows it expects enabled on a text selection fail;
+- access enforced since security hotfix H3: a second browser without access gets the You need
+  access page, so the tooltip audit's `/edit` read is a 404, the viewer link lands on `/edit`, the
+  collaborator context times out and Insert > Comment is disabled for a commenter;
+- the Format options, Background, Theme, version history and Download dialogs as they stand today.
+  File > Download > Web page passed by hand on `next dev`: `build.run` took 2.9 s and the browser
+  received the file.
+
+One failed row is a real shift that main has too, recorded for lane 3 or 4. With Tools > Advanced
+tools on, the title row's 60 px inbox slot is empty in the server's HTML, because the switch lives
+in `localStorage`, and fills at hydration, so the presence, comments and side panel controls move
+68 px left (measured twice on `next dev` with `{"advancedTools":true}` stored before load; nothing
+moves with the switch off). The fix is to read the switch before first paint, the way
+`PREFERENCES_BOOT_STATEMENT` stamps the three preferences, and reserve every parked slot it shows.

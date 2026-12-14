@@ -38,7 +38,7 @@ import {
 } from './actions.ts';
 import type { AssetActionDeps, AssetWriteContext } from './actions.ts';
 import { GALLERY_MATERIAL_IDS, MATERIAL_IDS } from './catalog.ts';
-import { frameAssetId, frameKeyOf } from './recipe-key.ts';
+import { frameAssetId, frameKeyOf, frameSizeFor } from './recipe-key.ts';
 
 const REPO = resolve(import.meta.dirname, '../../..');
 const FIXTURE = join(REPO, 'decks/fixture/gslides');
@@ -491,5 +491,23 @@ describe('shader.insert, shader.set and shader.frame on a file store', () => {
     expect(frameFitsBox([3200, 3200], 480 / 272)).toBe(false);
     expect(frameFitsBox([1814, 3200], 480 / 272)).toBe(false);
     expect(frameFitsBox([1600, 907], 480 / 272)).toBe(false);
+  });
+
+  it('accepts the frame size it asks for, for every box (frameSizeFor rounds the short side to an even pixel)', () => {
+    // the walk's shader rows of 2026-12-14: a 7.29 box asked for 3200 by 440 (7.27) and refused it
+    expect(frameSizeFor(1020 / 140)).toEqual([3200, 440]);
+    expect(frameFitsBox([3200, 440], 1020 / 140)).toBe(true);
+    expect(frameFitsBox([3200, 436], 1020 / 140)).toBe(false);
+    expect(frameFitsBox([3200, 3200], 1020 / 140)).toBe(false);
+    expect(frameFitsBox([440, 3200], 1020 / 140)).toBe(false);
+    // a frame's own short side does not widen the tolerance
+    expect(frameFitsBox([3200, 1], 480 / 272)).toBe(false);
+    const refused: string[] = [];
+    for (let w = 8; w <= 1600; w += 4)
+      for (let h = 8; h <= 900; h += 4) {
+        const aspect = w / h;
+        if (!frameFitsBox(frameSizeFor(aspect), aspect)) refused.push(`${w} by ${h}`);
+      }
+    expect(refused).toEqual([]);
   });
 });

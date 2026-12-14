@@ -439,15 +439,21 @@ test('comments.on-title-placeholder, comments.toolbar-and-menu-routes, comments.
     expect(threads).toHaveLength(1);
     expect(threads[0]!.anchor).toMatchObject({ slideId });
 
-    /* 2. nothing selected: the toolbar's Insert comment, then Insert > Comment */
+    /* 2. the slide's card selected: the toolbar's Insert comment, then Insert > Comment. With
+       nothing selected both wait (docs/archive/rounds/POLISH.md 2.6 item 66: they need an object,
+       a text range or a slide card), so the card is clicked before each, as core/present.spec.ts
+       does */
+    const slideCard = pageA.locator(`[data-control="filmstrip.slide.${slideId}"]`);
     await pageA.keyboard.press('Escape');
     await pageA.keyboard.press('Escape');
+    await slideCard.click();
     await pageA.locator('[data-control="toolbar.insertComment"]').click();
     await submit('From the toolbar');
     /* every comment here anchors on the slide, and the slide's threads share one marker whose
        count chip grows (CommentMarkers `markerGroups`): the marker stays one, its count reads 2, 3 */
     await expect(markers).toHaveAttribute('data-count', '2', { timeout: 20_000 });
     await pageA.keyboard.press('Escape');
+    await slideCard.click();
     await pageA.locator('[data-control="menubar.insert"]').click();
     await pageA.locator('[data-menu-item="insert.comment"]').click();
     await submit('From the Insert menu');
@@ -459,7 +465,9 @@ test('comments.on-title-placeholder, comments.toolbar-and-menu-routes, comments.
       })
       .toBe(3);
 
-    /* 3. Resolve on the first click: the tick reads resolved within 5 s, the thread too */
+    /* 3. Resolve on the first click: the card closes and the snackbar reads Resolved within 5 s,
+       the thread too (since the polish round a resolve closes the card and says so with Undo, so
+       the tick never reads Re-open: docs/archive/rounds/POLISH.md item 98, CommentCard.tsx) */
     threads = (await state<CommentsState>(pageA, 'comments'))!.threads;
     const first = threads.find((thread) => thread.replies.length === 0)!.id;
     await pageA.locator('[data-control="title.comments"]').click();
@@ -468,7 +476,9 @@ test('comments.on-title-placeholder, comments.toolbar-and-menu-routes, comments.
     const tick = card.locator('[data-control="comment.card.resolve"]');
     await expect(tick).toHaveAttribute('aria-label', 'Resolve');
     await tick.click();
-    await expect(tick).toHaveAttribute('aria-label', 'Re-open', { timeout: 5000 });
+    await expect(pageA.locator('[data-control="snackbar"]')).toContainText('Resolved', {
+      timeout: 5000,
+    });
     await expect
       .poll(
         async () =>
@@ -498,9 +508,10 @@ test('comments.on-title-placeholder, comments.toolbar-and-menu-routes, comments.
       3,
       { timeout: 10_000 },
     );
-    /* one more from A, with nothing selected: B's count moves within 10 s */
+    /* one more from A on the slide's card (item 66, as in step 2): B's count moves within 10 s */
     await pageA.keyboard.press('Escape');
     await pageA.keyboard.press('Escape');
+    await slideCard.click();
     await pageA.keyboard.press('ControlOrMeta+Alt+m');
     await submit('Reaches the other browser');
     await expect(markersB).toHaveAttribute('data-count', '3', { timeout: 10_000 });

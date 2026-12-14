@@ -19,18 +19,9 @@ import { chooseOption } from './choose-option';
 // PLAYWRIGHT_BASE_URL=http://localhost:4335 node_modules/.bin/playwright test apps/studio/e2e/share.spec.ts
 
 const ROOT = join(import.meta.dirname, '..', '..', '..');
-/* the refusal rows need `authorize()` enforcing (SPEC-3 11.5 R3): the check runner and the
-   builders' servers run shadow mode by default, where a stranger is admitted as the legacy editor
-   and the denial is logged (VERIFICATION-3 section 4: "shadow admits the stranger by design"), so
-   those rows read the mode the server was started with, as security.spec.ts does */
-/* since the focus round the mode is read from the deployment itself, `GET /api/access/<id>`
-   answers `authorize: 'shadow' | 'enforce'` (b6.md: roles.spec.ts and security.spec.ts read it the
-   same way), so a run against a preview records the preview's mode and never the runner's */
-async function authorizeMode(page: Page, deckId: string): Promise<'shadow' | 'enforce'> {
-  const response = await page.request.get(`/api/access/${deckId}`);
-  const body = (await response.json().catch(() => ({}))) as { authorize?: string };
-  return body.authorize === 'enforce' ? 'enforce' : 'shadow';
-}
+/* the refusal rows need `authorize()` enforcing (SPEC-3 11.5 R3), which every server does
+   whatever `TURBOSLIDE_AUTHORIZE` says since security hotfix H3 (`apps/studio/src/server/
+   authorize.ts` `authorizeMode`), so the shadow mode branches of round three left */
 const SOURCE = 'gt-brand';
 const COPY = `e2e-share-${Date.now().toString(36)}`;
 const FOOTER =
@@ -110,7 +101,7 @@ test.afterAll(() => {
   rmSync(join(ROOT, '.turboslide', 'worker', 'cache', COPY), { recursive: true, force: true });
 });
 
-test('the Share dialog opens on Restricted with the people field first and the footer sentence; the toolbar Copy link holds no token', async ({
+test('the Share dialog opens on Restricted with the people field behind More and the footer sentence; the toolbar Copy link holds no token', async ({
   browser,
 }) => {
   await scratchDeck(browser);
@@ -130,8 +121,12 @@ test('the Share dialog opens on Restricted with the people field first and the f
   await expect(dialog).toBeVisible();
   const box = await dialog.boundingBox();
   expect(Math.round(box?.width ?? 0)).toBe(520);
-  /* the people field comes before General access, and the review slot is present at zero */
+  /* General access comes first and the people field, the review slot and the footer sit behind
+     More since the product round (rank 3; core/chrome.spec.ts share.dialog.more-row); the review
+     slot is present at zero */
   const emails = dialog.locator('[data-control="dialog.share.emails"]');
+  await expect(emails).toHaveCount(0);
+  await dialog.locator('[data-control="dialog.share.more"]').click();
   await expect(emails).toBeVisible();
   await expect(dialog.locator('[data-control="dialog.share.review"]')).toHaveText(
     'No pending requests',
@@ -143,7 +138,7 @@ test('the Share dialog opens on Restricted with the people field first and the f
   await expect(dialog.locator('[data-control="dialog.share.footer"]')).toHaveText(FOOTER);
   const emailsBox = await emails.boundingBox();
   const modeBox = await dialog.locator('[data-control="dialog.share.mode"]').boundingBox();
-  expect(emailsBox!.y).toBeLessThan(modeBox!.y);
+  expect(emailsBox!.y).toBeGreaterThan(modeBox!.y);
   await dialog.locator('[data-control="dialog.share.done"]').click();
   /* File > Share > Copy link copies the address without a token */
   await page.locator('[data-control="menubar.file"]').click();
@@ -167,28 +162,18 @@ test('a stranger receives the You need access page on four routes and 403 on the
   /* the stranger's first request carries a cookie: a cookieless first request on a
      TURBOSLIDE_LOCAL_OPEN dev server is admitted as the checkout holder (b6.md R11) */
   await pageS.goto('/decks');
-  const ENFORCE = (await authorizeMode(pageO, COPY)) === 'enforce';
-  if (ENFORCE) {
-    for (const path of [`/edit/${COPY}`, `/deck/${COPY}`, `/present/${COPY}`, `/print/${COPY}`]) {
-      const response = await pageS.goto(path);
-      expect(response?.status(), path).toBe(404);
-      await expect(pageS.locator('[data-control="access.page"]')).toBeVisible();
-      await expect(pageS.locator('[data-control="access.sentence"]')).toHaveText(
-        'This presentation is not available to you, or does not exist.',
-      );
-    }
-    const write = await pageS.request.post(`/api/actions/deck.rename?deck=${COPY}`, {
-      data: { name: 'x', baseRevision: 1 },
-    });
-    expect([401, 403, 404]).toContain(write.status());
-  } else {
-    /* shadow mode: the stranger is admitted as today's editor and the record stays restricted; the
-       refusal is the log line (SPEC-3 11.5 R3) */
-    const response = await pageS.goto(`/deck/${COPY}`);
-    expect(response?.status()).toBe(200);
-    const record = (await state<Access>(pageO, 'access'))!;
-    expect(record.generalAccess.mode).toBe('restricted');
+  for (const path of [`/edit/${COPY}`, `/deck/${COPY}`, `/present/${COPY}`, `/print/${COPY}`]) {
+    const response = await pageS.goto(path);
+    expect(response?.status(), path).toBe(404);
+    await expect(pageS.locator('[data-control="access.page"]')).toBeVisible();
+    await expect(pageS.locator('[data-control="access.sentence"]')).toHaveText(
+      'This presentation is not available to you, or does not exist.',
+    );
   }
+  const write = await pageS.request.post(`/api/actions/deck.rename?deck=${COPY}`, {
+    data: { name: 'x', baseRevision: 1 },
+  });
+  expect([401, 403, 404]).toContain(write.status());
 
   /* Anyone with the link as Viewer */
   const access = (await state<Access>(pageO, 'access'))!;
@@ -344,17 +329,9 @@ test('request access shows the dot on Share, the banner and Approve as commenter
   const stranger = await browser.newContext();
   const pageS = await stranger.newPage();
   await pageS.goto('/decks');
-  /* the request access form stands on the You need access page, an enforce mode surface: in
-     shadow mode the stranger is admitted as a viewer and the form is not there (b6.md R11) */
-  const mode = await authorizeMode(pageO, COPY);
-  if (mode === 'enforce') {
-    await pageS.goto(`/deck/${COPY}`);
-    await requestAccessRows(pageS, pageO);
-  } else {
-    const response = await pageS.goto(`/deck/${COPY}`);
-    expect(response?.status(), 'shadow mode admits the stranger as a viewer').toBe(200);
-    await expect(pageS.locator('[data-control="access.request"]')).toHaveCount(0);
-  }
+  /* the request access form stands on the You need access page (b6.md R11) */
+  await pageS.goto(`/deck/${COPY}`);
+  await requestAccessRows(pageS, pageO);
   await stranger.close();
 
   /* the legacy deck: a synthesized record, the claim sentence in the dialog */
@@ -382,7 +359,7 @@ test('request access shows the dot on Share, the banner and Approve as commenter
   await owner.close();
 });
 
-/** The request access rows of the fourth test, in enforce mode: the dot, the review, Approve as commenter. */
+/** The request access rows of the fourth test: the dot, the review behind More, Approve as commenter. */
 async function requestAccessRows(pageS: Page, pageO: Page): Promise<void> {
   await chooseOption(pageS, 'access.role', 'commenter');
   await pageS.locator('[data-control="access.email"]').fill('reviewer@example.test');
@@ -393,6 +370,7 @@ async function requestAccessRows(pageS: Page, pageO: Page): Promise<void> {
   await expect(pageO.locator('.ts-title-share-slot')).toHaveClass(/has-dot/, { timeout: 5000 });
   await pageO.locator('[data-control="share.open"]').click();
   const dialog = pageO.locator('[data-control="dialog.share"]');
+  await dialog.locator('[data-control="dialog.share.more"]').click();
   await expect(dialog.locator('[data-control="dialog.share.review"]')).toHaveClass(/has-requests/);
   await dialog.locator('[data-control="dialog.share.review.toggle"]').click();
   const approve = dialog.locator('[data-control$=".approve"]');

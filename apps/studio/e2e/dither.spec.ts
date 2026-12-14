@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { expect, test as base } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 
 // The block level dither end to end (gslides-parity SPEC-3 10.10 `dither.spec.ts`; MILESTONES-3 B5
 // item 6): on a fresh presentation, Change background, Upload from computer with the Rosetta
@@ -133,6 +133,29 @@ function percentile(values: number[], p: number): number {
   const index = Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1);
   return sorted[Math.max(0, index)] ?? 0;
 }
+
+/**
+ * One browser context for the serial chain, as resize.spec.ts has had since the focus round.
+ * Playwright's `page` fixture gives every test a fresh context with no cookie of the one before,
+ * and since security hotfix H3 (57b680af1) every server enforces: the second test's new
+ * anonymous visitor read the first test's restricted deck as 404 and waited for the editor to its
+ * 120 s timeout. Every test of the chain shares the context that created the deck; the bodies
+ * still take `{ page }`.
+ */
+let sharedContext: BrowserContext | undefined;
+let sharedPage: Page | undefined;
+const test = base.extend<{ page: Page }>({
+  page: async ({ browser }, use) => {
+    if (sharedPage === undefined) {
+      sharedContext = await browser.newContext();
+      sharedPage = await sharedContext.newPage();
+    }
+    await use(sharedPage);
+  },
+});
+test.afterAll(async () => {
+  await sharedContext?.close().catch(() => undefined);
+});
 
 test.describe.serial('the dither pipeline in the editor', () => {
   let slideId = '';

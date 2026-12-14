@@ -134,7 +134,9 @@ test('the embed posts gt-deck-slide on navigation and applies gt-theme', async (
     });
     const frame = document.createElement('iframe');
     frame.id = 'deck';
-    frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0';
+    /* over every layer of the list page: its start band has its own z-index 1 layer (decks.css) */
+    frame.style.cssText =
+      'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647';
     frame.src = '/embed/gt-brand#2';
     document.body.appendChild(frame);
     return seen;

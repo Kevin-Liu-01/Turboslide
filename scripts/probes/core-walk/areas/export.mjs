@@ -133,11 +133,12 @@ export async function run(t) {
   await t.step(
     'export.pptx.dialog',
     'File > Download > Download options (the PowerPoint row starts its download at once, rank 8)',
-    'Perfect selected, or Editable text when the deck holds a table or a chart (rank 8); both radios present',
+    'Pictures selected, or Editable text when the deck holds a table or a chart (rank 8); both radios present',
     async () => {
       /* rank 8 (docs/archive/rounds/PRODUCT.md section 2): Editable text is preselected when the deck holds a
-         table or a chart, since Perfect writes both as pictures; Perfect otherwise. The walk's
-         deck holds both by the time the export rows run */
+         table or a chart, since Pictures writes both as pictures; Pictures otherwise. The walk's
+         deck holds both by the time the export rows run. The flatten mode reads Pictures since
+         609461f46 (one name for each PowerPoint mode); it read Perfect before */
       let holds = false;
       for (const id of await t.slideOrder()) {
         if (/"type":"(table|chart)"/.test(JSON.stringify(await t.slideJson(id)))) {
@@ -165,9 +166,9 @@ export async function run(t) {
         ok:
           flatten === !holds &&
           native === holds &&
-          labels.some((l) => /Perfect/.test(l)) &&
+          labels.some((l) => /Pictures/.test(l)) &&
           labels.some((l) => /Editable text/.test(l)),
-        observed: `deck holds a table or chart ${holds}; Perfect checked ${flatten}; Editable text checked ${native}; labels ${labels.join(' | ')}`,
+        observed: `deck holds a table or chart ${holds}; Pictures checked ${flatten}; Editable text checked ${native}; labels ${labels.join(' | ')}`,
       };
     },
   );

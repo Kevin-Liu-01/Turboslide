@@ -7,8 +7,9 @@ import type { APIRequestContext, BrowserContext, Page } from '@playwright/test';
 // one slide both apply; an agent write through /api/actions appears in both tabs within a second;
 // a rejected op shows inline with its content; undo in A never reverts B's later change; a tab
 // that lost its stream replays what landed and resends its pending queue; a position more than
-// 2,000 entries behind resyncs; a closed tab's pending queue is offered on the next open and
-// Apply lands it; sync.status reads the same numbers through the window API and describe().state.
+// 2,000 entries behind resyncs and hands its typed text back as the conflict card; a closed tab's
+// pending queue is offered on the next open and Apply lands it; sync.status reads the same numbers
+// through the window API and describe().state.
 // The scratch deck is a copy of the GT deck (the one deck every store seeds) made through
 // deck.copy and removed at the end, so a run against the file store leaves decks/ as it found it
 // and a TURBOSLIDE_STORE=tmp server keeps it in the overlay. One worker, two contexts, one deck:
@@ -458,7 +459,7 @@ test('a rejected op comes back to its author with its content', async () => {
   expect(listGone).toBe(true);
 });
 
-test('a position more than 2,000 entries behind resyncs and rebases the pending ops', async () => {
+test('a position more than 2,000 entries behind resyncs and returns its pending typed text as the conflict card', async () => {
   test.setTimeout(480_000);
   await a.setOffline(true);
   await caretIn(pageA, PARA, 'end');
@@ -511,8 +512,16 @@ test('a position more than 2,000 entries behind resyncs and rebases the pending 
   const textA = await runText(pageA, 'h');
   await expect.poll(() => runText(pageB, 'h'), { timeout: 10_000 }).toBe(textA);
   expect(textA.startsWith('z'.repeat(2001))).toBe(true);
-  await expect.poll(() => runText(pageA, PARA), { timeout: 10_000 }).toMatch(/ late$/);
-  await expect.poll(() => runText(pageB, PARA), { timeout: 10_000 }).toMatch(/ late$/);
+  /* past the replay bound A's pending typed text names offsets of a document the resync did not
+     read, so it is not rebased: it returns to its author as the conflict card with its words and
+     lands on neither page (hardening HR-RC#7, cdd2050be; room-client.ts settleFromResync) */
+  const card = pageA.locator('.ts-conflict[data-state="conflict"]');
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  await expect(card.locator('pre').first()).toContainText('late');
+  expect(await runText(pageA, PARA)).not.toMatch(/ late$/);
+  expect(await runText(pageB, PARA)).not.toMatch(/ late$/);
+  await card.locator('[data-control="conflict.discard"]').first().click();
+  await expect(card).toBeHidden();
 });
 
 test('a closed tab’s pending queue is offered on the next open and Apply lands it', async () => {

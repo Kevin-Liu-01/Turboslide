@@ -525,7 +525,10 @@ export async function run(t) {
           .filter((c) => c !== 'toolbar.textColor.plate' && c !== 'toolbar.textColor.menu');
         const kit = swatches.filter((c) => c.startsWith('toolbar.textColor.kit.'));
         const first = swatches.slice(0, kit.length);
-        const custom = /Custom/.test(menu?.textContent ?? '');
+        /* the Custom colour field (GF-2.6, 8d500314a): its area and hue strip carry the name in
+           their ids and aria labels, no longer a "Custom" word in the plate's text */
+        const custom =
+          menu?.querySelector('[data-control="toolbar.textColor.custom.area"]') != null;
         return {
           swatches,
           kit,

@@ -90,12 +90,15 @@ async function writeFn<T>(
           : await fetch(address, {
               method: 'POST',
               headers: { ...headers, 'content-type': 'application/json' },
-              body: JSON.stringify({ d: value }),
+              /* the input is JSON text inside the body's `d`, as the editor sends it
+                 (rpc/write.ts `writeDeckFn({ data: JSON.stringify(input) })`) */
+              body: JSON.stringify({ d: JSON.stringify(value) }),
             });
       const body = (await response.json()) as { v?: unknown; error?: { message?: string } };
       if (body.error !== undefined)
         throw new Error(`${fn} ${response.status}: ${body.error.message ?? ''}`);
-      return body.v ?? null;
+      /* both functions answer JSON text too (server/write.ts), which the editor parses */
+      return typeof body.v === 'string' ? (JSON.parse(body.v) as unknown) : (body.v ?? null);
     },
     [name, input] as const,
   ) as Promise<T>;
@@ -107,21 +110,21 @@ type WriteAnswer = { ok: boolean; revision?: number; created?: true };
 
 test.describe.configure({ mode: 'serial' });
 
-test('/ answers a 307 to /new with X-Robots-Tag: noindex and the browser lands on /new', async ({
-  page,
-}) => {
+test('/ answers a 307 to /new and the browser lands on /new', async ({ page }) => {
   /* gslides-parity SPEC-4 0.43: the redirect is next.config.ts `redirects` (`permanent: false`,
      a 307 that the dev server, `next start` and the deployment's config.json all answer without
-     waking a function) and the header is its `/` rule; either way the status, the location and
-     the header are these */
+     waking a function). Its `x-robots-tag: noindex` is the `/` header rule, which the deployment
+     merges into the redirect, while Next's own server drops a header rule's headers when a
+     redirect matches (next/dist/server/lib/router-utils/resolve-routes.js returns `resHeaders:
+     null`), so the header is checked where it is served: check step 30
+     (scripts/check-vercel-output.mjs) on the build's routes manifest and scripts/hosted-smoke.mjs
+     on the deployment (docs/rebuild/lane-1.md) */
   const response = await page.request.get('/', { maxRedirects: 0 });
   expect(response.status()).toBe(307);
   expect(response.headers()['location']).toMatch(/\/new$/);
-  expect(response.headers()['x-robots-tag']).toMatch(/noindex/i);
-  expect((response.headers()['x-robots-tag'] ?? '').trim().toLowerCase()).toBe('noindex');
   await page.goto('/');
   await expect(page).toHaveURL(/\/new$/);
-  await expect(page).toHaveTitle('Untitled presentation, Turboslide');
+  await expect(page).toHaveTitle('Untitled presentation, editor, Turboslide');
 });
 
 test('/new is noindex and a visit that only looks writes nothing to the store', async ({
@@ -134,7 +137,7 @@ test('/new is noindex and a visit that only looks writes nothing to the store', 
   expect(html).toMatch(/<meta name="robots" content="noindex"[^>]*\/?>/);
   const seen = draftDecks();
   await page.goto('/new');
-  await expect(page).toHaveTitle('Untitled presentation, Turboslide');
+  await expect(page).toHaveTitle('Untitled presentation, editor, Turboslide');
   // the editor, when attached, boots on the draft; either way the store gains nothing
   await page.waitForTimeout(1500);
   expect(draftDecks()).toEqual(seen);

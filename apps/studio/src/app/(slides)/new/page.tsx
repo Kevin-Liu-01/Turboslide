@@ -30,8 +30,11 @@ import type { EditorDeck } from '../../../server/write';
  * editor/shell-bridge.tsx).
  */
 
+/* the same words the editor keeps in the tab after hydration (editor/EditorRoot.tsx, `, editor,
+   Turboslide`), so the tab title does not change once the page is interactive
+   (docs/rebuild/lane-1.md) */
 export const metadata: Metadata = {
-  title: `${TITLE_ROW.untitled}, Turboslide`,
+  title: `${TITLE_ROW.untitled}, editor, Turboslide`,
   robots: { index: false },
 };
 

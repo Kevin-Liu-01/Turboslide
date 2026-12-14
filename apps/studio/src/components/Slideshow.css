@@ -52,8 +52,13 @@
   display: none;
 }
 
-/* the laser reads (item 94): a 14 px ink dot with a paper ring, over the layer's 12 px rule */
+/* the laser reads (item 94): a 14 px ink dot with a paper ring, over the layer's 12 px rule. It
+   passes the pointer through here, where `.ts-slideshow > *` would win by bundle order alone: the
+   layer's own `pointer-events: none` has the same weight, and Turbopack orders the two files the
+   other way from Vite, so the dot under the pointer took the toolbar's clicks
+   (docs/rebuild/lane-1.md) */
 .ts-slideshow .ts-present-laser {
+  pointer-events: none;
   left: -7px;
   top: -7px;
   width: 14px;

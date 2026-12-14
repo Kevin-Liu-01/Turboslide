@@ -378,3 +378,40 @@ in `localStorage`, and fills at hydration, so the presence, comments and side pa
 68 px left (measured twice on `next dev` with `{"advancedTools":true}` stored before load; nothing
 moves with the switch off). The fix is to read the switch before first paint, the way
 `PREFERENCES_BOOT_STATEMENT` stamps the three preferences, and reserve every parked slot it shows.
+
+## Step 21 on the rebased tree
+
+Step 21 failed on the port with 23 failed and 31 passed (18.2 min). Main's step 21, run from a
+worktree at `9f88747c6` with main's own `scripts/check.mjs`, failed with 22 failed and 34 passed
+(15.5 min). 21 failures were the same test on both sides and fail on main without the port: one
+or more tests in each of `canvas`, `charts`, `deck-transfer` (5), `export-batch`, `filmstrip`,
+`gslides-actions` (3), `home`, `hygiene`, `objects`, `tables`, `ten-tasks` (3), `text-editing` and
+`text-styles`.
+
+Two failures were the port's, and both are fixed:
+
+- `present.spec.ts`, the laser and the toolbar. The laser dot under the pointer took the click on
+  `present.options`. `.ts-slideshow > * { pointer-events: auto }` in `Slideshow.css` and the laser
+  layer's own `pointer-events: none` have the same weight, and Turbopack orders the two files the
+  other way from Vite, so the later rule won. The slideshow's rule for the laser now sets
+  `pointer-events: none` itself. The spec passes on `next dev` with the file store.
+- `landing.spec.ts`, the `/` redirect. Next's own server drops a `headers()` rule's headers when a
+  config redirect matches (`resolve-routes.js` returns `resHeaders: null`), so the 307 carries no
+  `x-robots-tag` on `next dev` or `next start`. The deployment merges the `/` header rule into the
+  redirect, so the spec no longer reads the header from the dev server. Check step 30 reads it from
+  the build's routes manifest and `scripts/hosted-smoke.mjs` reads it on the deployment.
+
+With the header read removed, the same test reached its title read and showed a title change that
+main has too. The `/new` head said "Untitled presentation, Turboslide" and the editor set
+"Untitled presentation, editor, Turboslide" at hydration, so the tab title changed once the page
+was interactive. Main's spec passed because it read the title before hydration. The `/new` head now
+says the editor's words, and the two landing specs that read it expect them.
+
+The landing spec's server function helper now sends the input as JSON text inside the body's `d`
+and parses the JSON text answer, as the editor does (`rpc/write.ts`). The test it serves, the first
+write against a draft id, then fails as it does on main: the created deck has no assets where the
+spec expects 4. The spec runs serially, so on both sides the tests after it never ran in step 21.
+Run past it, the next test fails on a stale line that main shares: it expects "Not saved yet" on a
+fresh draft, which the title row stops showing before the first edit since the product round
+(`TitleRow.tsx`, the same file on both sides). The landing spec's remaining failures are spec drift
+for lane 3 or 4, with the 21 shared failures above.

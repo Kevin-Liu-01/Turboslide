@@ -24,7 +24,7 @@
 // a smoke; the run of record keeps 3 and the JSON names the minutes it ran.
 //
 // What a row asserts, and where: the function requests a minute are counted from the page's own
-// requests to the origin that are not static assets (documents, /api/*, /_serverFn/*; a static
+// requests to the origin that are not static assets (documents, /api/*, /api/s/<name>; a static
 // asset is a CDN hit after the first load). The session poll is a POST to a server function
 // whose body names `timeoutMs` (server/sessions.ts `PollSessionInput`), the attach one that names
 // `owner`. The store calls a minute are `storeCalls` as `sync.status` answers them: simple is
@@ -1066,8 +1066,8 @@ export function routeOf(url, originHost = ORIGIN_HOST, roomHost = ROOM_HOST) {
   let m;
   if ((m = /^\/api\/decks\/[^/]+\/(stream|ops|presence)$/.exec(p)))
     return { route: `/api/decks/<id>/${m[1]}`, kind: 'function' };
-  if (p.startsWith('/_serverFn/'))
-    return { route: `/_serverFn/${p.slice(11, 19)}…`, kind: 'function' };
+  /* a server function by its dotted name (apps/studio/src/rpc/call.ts): `/api/s/decks.getDeck` */
+  if (p.startsWith('/api/s/')) return { route: p, kind: 'function' };
   if (p.startsWith('/api/render/')) return { route: '/api/render/<slide>', kind: 'function' };
   if (p.startsWith('/api/x/csp/')) return { route: '/api/x/csp/report', kind: 'function' };
   if (p.startsWith('/api/')) return { route: p.replace(/[a-z0-9]{8,}/g, '<x>'), kind: 'function' };
@@ -1116,7 +1116,7 @@ function attachLog(page, who, records) {
       ms: null,
       failed: null,
       fn:
-        route.startsWith('/_serverFn/') && request.method() === 'POST'
+        route.startsWith('/api/s/') && request.method() === 'POST'
           ? serverFnKind(request.postData())
           : null,
       _req: request,

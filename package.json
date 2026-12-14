@@ -19,7 +19,6 @@
     "probe:new-write": "node scripts/probes/new-write-probe.mjs",
     "build:brand": "node scripts/build-brand.ts",
     "generate:contracts": "pnpm --filter @turboslide/agent generate",
-    "generate-routes": "tsr generate --config apps/studio/tsr.config.json",
     "typecheck": "tsc -b",
     "lint": "node scripts/lint-packages.mjs",
     "format": "prettier --write .",
@@ -27,7 +26,6 @@
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
-    "@tanstack/router-cli": "catalog:",
     "@turboslide/cli": "workspace:*",
     "@turboslide/eslint-config": "workspace:*",
     "@turboslide/prettier-config": "workspace:*",

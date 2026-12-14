@@ -37,8 +37,7 @@ const SURFACES: ReadonlyArray<{ name: string; path: string; ready: string }> = [
     path: '/deck/no-such-deck-buttons-rule',
     ready: '[data-control="access.page"]',
   },
-  /* an id the store refuses as a slug draws the refused page on every server; `..%2f` does on vite
-     dev alone, since the node-server build resolves the dots before the route */
+  /* an id the store refuses as a slug draws the refused page on every server */
   { name: 'the refused page', path: '/edit/Not_A_Slug', ready: '[data-control="refused"]' },
 ];
 

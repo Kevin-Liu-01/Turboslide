@@ -16,7 +16,7 @@ import type { RuleId } from '@turboslide/schema/rules';
 import { stableJson } from './json-schema.ts';
 
 /** The repository root, four levels above this file (packages/agent/src/generate). */
-const ROOT = new URL('../../../../', import.meta.url);
+const ROOT = new URL(/* turbopackIgnore: true */ '../../../../', import.meta.url);
 
 export const RULES_JSON_PATH = 'packages/schema/src/rules.json';
 export const FIXTURE_INDEX_PATH = 'packages/lint/fixtures/index.json';

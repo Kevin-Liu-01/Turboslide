@@ -17,7 +17,7 @@ const DEFAULT_WAIT_S = 30;
 
 /**
  * The wait in ms a store refusal asks for: a 503 that carries `retryAfter` in seconds (`writeDeck`'s
- * busy answer as server/write.ts `readWriteDeckAnswer` throws it); null for any other error.
+ * busy answer as rpc/write.ts `readWriteDeckAnswer` throws it); null for any other error.
  */
 export function storeWaitMs(error: unknown): number | null {
   if (errorStatus(error) !== 503) return null;

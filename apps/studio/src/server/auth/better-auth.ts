@@ -2,8 +2,8 @@
 // E, F, H): the library's handler is mounted at `/api/auth/$` (routes/api/auth.$.ts), the Kysely
 // adapter runs over the identity database of db.ts, and the plugins are the magic link, the
 // email OTP (both in one mail through mail/), the device authorization flow for `turboslide
-// login`, and the TanStack Start cookie plugin last so cookies set inside server functions are
-// written. GitHub and Google join when their two variables are set; Google asks for the account
+// login`, and the scope cookie plugin last so cookies set inside server functions are written
+// (scope-cookies.ts). GitHub and Google join when their two variables are set; Google asks for the account
 // chooser alone, with no offline access and no consent prompt, since nothing calls a Google API
 // after the sign in (docs/REALTIME.md 4.1). The base URL is dynamic: the request's Host when it
 // is on the deployment's own list (`TURBOSLIDE_AUTH_HOSTS`, else the five defaults), the hosted
@@ -22,7 +22,6 @@ import { getMigrations } from 'better-auth/db/migration';
 import { deviceAuthorization } from 'better-auth/plugins/device-authorization';
 import { emailOTP } from 'better-auth/plugins/email-otp';
 import { magicLink } from 'better-auth/plugins/magic-link';
-import { tanstackStartCookies } from 'better-auth/tanstack-start';
 
 import { sha256Hex } from '@turboslide/identity/sha256';
 
@@ -31,6 +30,7 @@ import { signInMail } from './mail/templates.ts';
 import type { MailMode, Mailer } from './mail/mailer.ts';
 import type { RateLimiter } from '../ratelimit.ts';
 import type { QuotaStore } from './quota.ts';
+import { scopeCookies } from './scope-cookies.ts';
 import { PAIR_PATH, notePairCode, signInBinding } from './signin-binding.ts';
 
 export const BETTER_AUTH_SECRET_VARIABLE = 'BETTER_AUTH_SECRET';
@@ -440,7 +440,7 @@ function buildAuth(deps: AuthDeps): Auth {
       }),
       // the mail's link and code sign in only the browser that asked (HR-SA#2a, signin-binding.ts)
       signInBinding({ hosted: deps.hosted, ttlS: SIGN_IN_EXPIRES_S, signInPage: SIGN_IN_PAGE }),
-      tanstackStartCookies(),
+      scopeCookies(),
     ],
   });
   // the OTP plugin's server only endpoint answers the code it stored (email-otp/routes.mjs);

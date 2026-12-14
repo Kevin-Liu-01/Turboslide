@@ -12,12 +12,16 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { accountPrincipalId } from '@turboslide/identity/ids';
 import type { AccessGrant, Scope } from '@turboslide/identity/access';
 import type { Author } from '@turboslide/schema/mutations';
 import { readZip } from '@turboslide/store/zip';
+
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
 
 const DECK = 'stand-in-versions';
 const AT = '2026-10-10T00:00:00.000Z';
@@ -53,19 +57,18 @@ const { setSecurityLogSink } = await import('./log');
 const { createStoredDeck, deckDir, openDeckStore } = await import('./root');
 const { standInFor } = await import('./stand-ins');
 const { DOWNLOAD_PURPOSE, signTicket } = await import('./bundle-core');
-const { Route: ActionsRoute } = await import('../routes/api/actions.$action');
-const { Route: BundleRoute } = await import('../routes/api/decks.$deckId.bundle');
-const { Route: McpRoute } = await import('../routes/mcp');
+const actionsRoute = await import('../app/api/actions/[action]/route');
+const bundleRoute = await import('../app/api/decks/[deckId]/bundle/route');
+const mcpRoute = await import('../app/mcp/route');
 
 setSecurityLogSink(() => undefined);
 
-type Handler = (ctx: { params: Record<string, string>; request: Request }) => Promise<Response>;
-const actionsPost = (ActionsRoute.options as unknown as { server: { handlers: { POST: Handler } } })
-  .server.handlers.POST;
-const bundleGet = (BundleRoute.options as unknown as { server: { handlers: { GET: Handler } } })
-  .server.handlers.GET;
-const mcpPost = (McpRoute.options as unknown as { server: { handlers: { POST: Handler } } }).server
-  .handlers.POST;
+const actionsPost = (ctx: { params: { action: string }; request: Request }): Promise<Response> =>
+  actionsRoute.POST(ctx.request, { params: Promise.resolve(ctx.params) });
+const bundleGet = (ctx: { params: { deckId: string }; request: Request }): Promise<Response> =>
+  bundleRoute.GET(ctx.request, { params: Promise.resolve(ctx.params) });
+const mcpPost = (ctx: { params: Record<string, never>; request: Request }): Promise<Response> =>
+  mcpRoute.POST(ctx.request, { params: Promise.resolve(ctx.params) });
 
 let runtime: ReturnType<typeof buildIdentityRuntime>;
 const people = { owner: '', editor: '', browser: '', viewer: '', commenter: '' };

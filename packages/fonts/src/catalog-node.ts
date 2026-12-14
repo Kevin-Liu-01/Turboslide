@@ -13,7 +13,7 @@ import type { CatalogFile } from './catalog-files.ts';
 import { PACKAGES_DIR_VARIABLE } from './export.ts';
 
 /** The package directory in a checkout. */
-export const FONTS_PACKAGE_DIR = new URL('../', import.meta.url);
+export const FONTS_PACKAGE_DIR = new URL(/* turbopackIgnore: true */ '../', import.meta.url);
 
 /** The package directory this process reads: the TURBOSLIDE_PACKAGES_DIR override's fonts/, else the checkout's. */
 export function fontsPackageDir(): URL {

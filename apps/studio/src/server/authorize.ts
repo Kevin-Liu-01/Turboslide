@@ -1,7 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { getRequest } from '@tanstack/react-start/server';
 import { bearerToken } from '@turboslide/agent/http/auth';
 import type {
   AccessRecord,
@@ -25,6 +24,7 @@ import type { Author } from '@turboslide/schema/mutations';
 import { studioSessionSecret } from './auth/middleware';
 import { readLinkGrantCookie } from './auth/session';
 import { logSecurityEvent } from './log';
+import { getRequest } from './next/request-scope';
 import { deckDir } from './root';
 
 /**

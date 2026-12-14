@@ -109,7 +109,7 @@ async function ensureServer() {
   log('mcp-http: starting the studio dev server on 4321');
   server = spawn(
     'pnpm',
-    ['--filter', '@turboslide/studio', 'exec', 'vite', 'dev', '--port', '4321', '--strictPort'],
+    ['--filter', '@turboslide/studio', 'exec', 'next', 'dev', '--port', '4321'],
     { cwd: ROOT, detached: true, stdio: ['ignore', 'ignore', 'ignore'] },
   );
   const deadline = Date.now() + SERVER_TIMEOUT_MS;

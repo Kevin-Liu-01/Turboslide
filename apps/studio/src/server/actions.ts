@@ -2,7 +2,6 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:f
 import { readFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 
-import { getRequest, setResponseHeader } from '@tanstack/react-start/server';
 import { createDispatcher } from '@turboslide/agent/dispatch';
 import type { ActionContext, Dispatcher } from '@turboslide/agent/dispatch';
 import { registerReadActions } from '@turboslide/agent/http/readers';
@@ -118,6 +117,7 @@ import { sanitizeLogoSvg } from './logo-sanitize';
 import { logSecurityEvent } from './log';
 import { measureSlidesThroughWorker } from './measure';
 import { registerMigrateStorage } from './migrate';
+import { getRequest, setResponseHeader } from './next/request-scope';
 import {
   closeRoom,
   commentCallerFor,
@@ -835,7 +835,7 @@ function accountFactsFor(request: Request, deckId: string): () => Promise<Action
       try {
         setResponseHeader(name, value);
       } catch {
-        // outside a Start response (a unit test): the header has nowhere to go
+        // outside a request scope (a unit test): the header has nowhere to go
       }
     },
   });

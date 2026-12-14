@@ -69,21 +69,51 @@ async function invoke<T>(page: Page, action: string, input?: unknown): Promise<T
   ] as const) as Promise<T>;
 }
 
-/** The editor's write module, as Vite serves it to a page; a variable so tsc does not resolve it. */
-const WRITE_MODULE = '/src/server/write.ts';
+/**
+ * One of the editor's two write functions, called from the page so the request carries the
+ * page's identity cookie and origin, over the server function wire (apps/studio/src/rpc/call.ts,
+ * rpc/write.ts): `GET /api/s/write.readDraftDeck`, `POST /api/s/write.writeDeck` with the body
+ * `{ d: <input> }`, and the answer `{ v: <value> }` or `{ error }`.
+ */
+async function writeFn<T>(
+  page: Page,
+  name: 'readDraftDeck' | 'writeDeck',
+  input?: unknown,
+): Promise<T> {
+  return page.evaluate(
+    async ([fn, value]) => {
+      const address = `/api/s/write.${fn}`;
+      const headers = { accept: 'application/json' };
+      const response =
+        fn === 'readDraftDeck'
+          ? await fetch(address, { headers })
+          : await fetch(address, {
+              method: 'POST',
+              headers: { ...headers, 'content-type': 'application/json' },
+              body: JSON.stringify({ d: value }),
+            });
+      const body = (await response.json()) as { v?: unknown; error?: { message?: string } };
+      if (body.error !== undefined)
+        throw new Error(`${fn} ${response.status}: ${body.error.message ?? ''}`);
+      return body.v ?? null;
+    },
+    [name, input] as const,
+  ) as Promise<T>;
+}
 
 type Info = { id: string; title: string; revision: number; counts: { slides: number } };
 type Row = { id: string; n: number; template?: string; skip?: boolean };
+type WriteAnswer = { ok: boolean; revision?: number; created?: true };
 
 test.describe.configure({ mode: 'serial' });
 
 test('/ answers a 307 to /new with X-Robots-Tag: noindex and the browser lands on /new', async ({
   page,
 }) => {
-  /* two layers answer the same way (gslides-parity SPEC-4 0.43): the node-server and Vercel
-     builds redirect from Nitro's route rule (vite.deploy.config.ts ROUTE_RULES, compiled into
-     the deployment's config.json so the function never wakes), the dev server from the route's
-     beforeLoad (routes/index.tsx); either way the status, the location and the header are these */
+  /* gslides-parity SPEC-4 0.43: the redirect is next.config.ts `redirects` (`permanent: false`,
+     a 307 that the dev server, `next start` and the deployment's config.json all answer without
+     waking a function) and the header is its `/` rule; either way the status, the location and
+     the header are these */
   const response = await page.request.get('/', { maxRedirects: 0 });
   expect(response.status()).toBe(307);
   expect(response.headers()['location']).toMatch(/\/new$/);
@@ -117,26 +147,24 @@ test('/new is noindex and a visit that only looks writes nothing to the store', 
 test('the first write against a draft id creates the deck in the store (server functions, no editor)', async ({
   page,
 }) => {
-  /* the same two server functions the editor calls, driven from a page so the RPC stubs resolve:
-     readDraftDeck hands out a draft, writeDeck against revision 0 creates the deck first */
+  /* the same two server functions the editor calls, driven from a page so the calls carry its
+     identity: readDraftDeck hands out a draft, writeDeck against revision 0 creates the deck
+     first */
   await page.goto('/decks');
   await page.locator('.ts-home-page[data-hydrated]').waitFor({ timeout: 30_000 });
-  const outcome = await page.evaluate(async (specifier: string) => {
-    const write = (await import(/* @vite-ignore */ specifier)) as {
-      readDraftDeck: () => Promise<{ deckId: string; document: { deck: { title: string } } }>;
-      writeDeck: (input: unknown) => Promise<{ ok: boolean; revision?: number; created?: true }>;
-    };
-    const draft = await write.readDraftDeck();
-    const result = await write.writeDeck({
-      deckId: draft.deckId,
-      write: {
-        baseRevision: 0,
-        author: { kind: 'human', name: 'e2e-landing' },
-        mutations: [{ op: 'slide.set', slideId: 'title', path: '/heading', value: 'Draft saved' }],
-      },
-    });
-    return { deckId: draft.deckId, title: draft.document.deck.title, result };
-  }, WRITE_MODULE);
+  const draft = await writeFn<{ deckId: string; document: { deck: { title: string } } }>(
+    page,
+    'readDraftDeck',
+  );
+  const result = await writeFn<WriteAnswer>(page, 'writeDeck', {
+    deckId: draft.deckId,
+    write: {
+      baseRevision: 0,
+      author: { kind: 'human', name: 'e2e-landing' },
+      mutations: [{ op: 'slide.set', slideId: 'title', path: '/heading', value: 'Draft saved' }],
+    },
+  });
+  const outcome = { deckId: draft.deckId, title: draft.document.deck.title, result };
   expect(outcome.title).toBe('Untitled presentation');
   expect(outcome.deckId).toMatch(DRAFT_ID);
   expect(outcome.result.ok).toBe(true);
@@ -155,22 +183,14 @@ test('the first write against a draft id creates the deck in the store (server f
   ) as { heading: string };
   expect(slide.heading).toBe('Draft saved');
   /* a second write against the saved deck is an ordinary write, not a second creation */
-  const second = await page.evaluate(
-    async ([specifier, deckId]: readonly [string, string]) => {
-      const write = (await import(/* @vite-ignore */ specifier)) as {
-        writeDeck: (input: unknown) => Promise<{ ok: boolean; revision?: number; created?: true }>;
-      };
-      return write.writeDeck({
-        deckId,
-        write: {
-          baseRevision: 1,
-          author: { kind: 'human', name: 'e2e-landing' },
-          mutations: [{ op: 'slide.set', slideId: 'title', path: '/lead', value: 'Second write' }],
-        },
-      });
+  const second = await writeFn<WriteAnswer>(page, 'writeDeck', {
+    deckId: outcome.deckId,
+    write: {
+      baseRevision: 1,
+      author: { kind: 'human', name: 'e2e-landing' },
+      mutations: [{ op: 'slide.set', slideId: 'title', path: '/lead', value: 'Second write' }],
     },
-    [WRITE_MODULE, outcome.deckId] as const,
-  );
+  });
   expect(second.ok).toBe(true);
   expect(second.created).toBeUndefined();
   expect(second.revision).toBe(2);

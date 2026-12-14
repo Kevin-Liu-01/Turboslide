@@ -607,8 +607,8 @@ describe('the request log', () => {
     expect(routeOf(`https://${origin}/api/decks/abc/presence`, origin).route).toBe(
       '/api/decks/<id>/presence',
     );
-    expect(routeOf(`https://${origin}/_serverFn/abcdef1234567890`, origin)).toEqual({
-      route: '/_serverFn/abcdef12…',
+    expect(routeOf(`https://${origin}/api/s/decks.getDeck?d=%7B%7D`, origin)).toEqual({
+      route: '/api/s/decks.getDeck',
       kind: 'function',
     });
     expect(routeOf(`https://${origin}/assets/inter.css`, origin).kind).toBe('static');
@@ -620,9 +620,11 @@ describe('the request log', () => {
   });
 
   it('names the session poll, the attach and the answer from a server function body', () => {
-    expect(serverFnKind('{"data":"{\\"id\\":\\"s1\\",\\"timeoutMs\\":0}"}')).toBe('poll');
-    expect(serverFnKind('{"deckId":"d","owner":{"kind":"editor"}}')).toBe('attach');
-    expect(serverFnKind('{"id":"s1","answer":{"ok":true}}')).toBe('answer');
+    expect(serverFnKind('{"d":"{\\"id\\":\\"s1\\",\\"timeoutMs\\":0}"}')).toBe('poll');
+    expect(
+      serverFnKind('{"d":"{\\"deckId\\":\\"d\\",\\"owner\\":{\\"kind\\":\\"editor\\"}}"}'),
+    ).toBe('attach');
+    expect(serverFnKind('{"d":"{\\"id\\":\\"s1\\",\\"answer\\":{\\"ok\\":true}}"}')).toBe('answer');
     expect(serverFnKind(null)).toBe('other');
   });
 
@@ -640,7 +642,7 @@ describe('the request log', () => {
       },
       {
         t: t0 + 20,
-        route: '/_serverFn/aaaaaaaa…',
+        route: '/api/s/sessions.poll',
         kind: 'function',
         method: 'POST',
         status: 200,

@@ -17,16 +17,14 @@ import {
   isDocumentPath,
   isLocalRequest,
   isStaticPagePath,
-  prerenderNonce,
+  mintNonce,
   publicStoreHost,
   publicStoreOrigin,
   refuseForeignOrigin,
   refuseSpoofedLocalhost,
-  requestNonce,
   requiresJsonBody,
   routePath,
   securityHeadersFor,
-  staticPageCsp,
   trustsProxy,
   withHeaders,
 } from './headers';
@@ -388,8 +386,8 @@ describe('the global headers and the CSP (SPEC-3 8.8; report 04 8.3)', () => {
   });
 
   it('gives the answers the CDN serves the headers the middleware sets on an https page (HR-W#3a)', () => {
-    // the route rules of vite.deploy.config.ts carry STATIC_HEADERS on /, /home, the docs, the icon
-    // and robots.txt, which the middleware never sees; each value is the one it sets itself
+    // the `headers()` rules of next.config.ts carry STATIC_HEADERS on /, the icon and robots.txt,
+    // which the proxy never sees; each value is the one the proxy sets itself
     const page = securityHeadersFor('/home', base);
     expect(Object.keys(STATIC_HEADERS).sort()).toEqual([
       'cross-origin-opener-policy',
@@ -405,6 +403,14 @@ describe('the global headers and the CSP (SPEC-3 8.8; report 04 8.3)', () => {
     );
   });
 
+  it('admits eval on the development server alone (React rebuilds server stacks with it)', () => {
+    expect(buildCsp({ nonce: 'x', env: { NODE_ENV: 'development' } })).toContain(
+      "'wasm-unsafe-eval' 'unsafe-eval'",
+    );
+    for (const env of [{ NODE_ENV: 'production' }, { NODE_ENV: 'test' }, {}])
+      expect(buildCsp({ nonce: 'x', env })).not.toContain("'unsafe-eval'");
+  });
+
   it('builds the nonce based policy with worker-src blob, the store hosts and the report endpoint', () => {
     const csp = buildCsp({
       nonce: 'n0nce',
@@ -413,7 +419,12 @@ describe('the global headers and the CSP (SPEC-3 8.8; report 04 8.3)', () => {
       reportUri: CSP_REPORT_PATH,
       env: {},
     });
-    expect(csp).toContain("script-src 'self' 'nonce-n0nce' 'strict-dynamic' 'wasm-unsafe-eval'");
+    expect(csp).toContain("script-src 'self' 'nonce-n0nce' 'wasm-unsafe-eval'");
+    expect(csp).not.toContain("'strict-dynamic'");
+    // the hash sources of a document's inline scripts sit between the nonce and the wasm keyword
+    expect(buildCsp({ nonce: 'n0nce', hashes: ["'sha256-a'", "'sha256-b'"], env: {} })).toContain(
+      "script-src 'self' 'nonce-n0nce' 'sha256-a' 'sha256-b' 'wasm-unsafe-eval'",
+    );
     expect(csp).toContain("worker-src 'self' blob:");
     expect(csp).toContain("img-src 'self' data: blob: https://abc.public.blob.vercel-storage.com");
     expect(csp).toContain(
@@ -457,7 +468,7 @@ describe('the global headers and the CSP (SPEC-3 8.8; report 04 8.3)', () => {
     ).toBeUndefined();
   });
 
-  it('admits Google Analytics: gtag.js, its collect requests and its pixel (routes/-analytics.ts)', () => {
+  it('admits Google Analytics: gtag.js, its collect requests and its pixel (page-parts/analytics.ts)', () => {
     const csp = buildCsp({
       nonce: 'n0nce',
       publicStoreHost: 'abc.public.blob.vercel-storage.com',
@@ -470,7 +481,7 @@ describe('the global headers and the CSP (SPEC-3 8.8; report 04 8.3)', () => {
         ?.split(' ')
         .slice(1) ?? [];
     expect(directive('script-src')).toContain('https://www.googletagmanager.com');
-    expect(directive('script-src')).toContain("'strict-dynamic'");
+    expect(directive('script-src')).not.toContain("'strict-dynamic'");
     for (const host of [
       'https://*.google-analytics.com',
       'https://*.analytics.google.com',
@@ -535,55 +546,30 @@ describe('the global headers and the CSP (SPEC-3 8.8; report 04 8.3)', () => {
     expect(enforced).not.toMatch(/script-src[^;]*'unsafe-inline'/);
   });
 
-  it('gives the prerendered pages one nonce per build and the enforced policy that names it (HR-W#3b)', () => {
-    // the middleware enforces the policy on /home and the docs wherever the function answers them
-    for (const path of ['/home', '/home/', '/docs', '/docs/editor/slides', '/Docs/Reference']) {
+  it('enforces the policy on the prerendered pages with their hashes (HR-W#3b; REBUILD 4.3 item 13)', () => {
+    // the proxy enforces the policy on the site pages and the docs with the request's nonce
+    for (const path of [
+      '/home',
+      '/home/',
+      '/about',
+      '/features',
+      '/faq',
+      '/docs',
+      '/docs/editor/slides',
+      '/Docs/Reference',
+    ]) {
       expect(isStaticPagePath(path), path).toBe(true);
-      const headers = securityHeadersFor(path, base);
+      const headers = securityHeadersFor(path, { ...base, hashes: ["'sha256-x'"] });
       expect(headers['content-security-policy'], path).toContain("frame-ancestors 'none'");
+      expect(headers['content-security-policy'], path).toContain("'sha256-x'");
       expect(headers['content-security-policy-report-only'], path).toBeUndefined();
       const report = securityHeadersFor(path, { ...base, env: { TURBOSLIDE_CSP: 'report' } });
       expect(report['content-security-policy'], path).toBeUndefined();
       expect(report['content-security-policy-report-only'], path).toBeDefined();
     }
-
-    // the build mints its nonce once and keeps it in the environment for the prerender's server
-    const env: Record<string, string | undefined> = {};
-    const nonce = prerenderNonce(env);
-    expect(nonce).toMatch(/^[A-Za-z0-9+/]{22}==$/);
-    expect(env.TURBOSLIDE_PRERENDER_NONCE).toBe(nonce);
-    expect(prerenderNonce(env)).toBe(nonce);
-    // a value of another shape is replaced, so the header and the pages never disagree
-    const odd: Record<string, string | undefined> = { TURBOSLIDE_PRERENDER_NONCE: 'abc' };
-    expect(prerenderNonce(odd)).not.toBe('abc');
-    expect(prerenderNonce(odd)).toBe(odd.TURBOSLIDE_PRERENDER_NONCE);
-
-    // the request takes the build's nonce only while TanStack Start prerenders
-    const prerendering = { TSS_PRERENDERING: 'true', TURBOSLIDE_PRERENDER_NONCE: nonce };
-    expect(requestNonce(prerendering)).toBe(nonce);
-    expect(requestNonce({ TURBOSLIDE_PRERENDER_NONCE: nonce })).not.toBe(nonce);
-    expect(requestNonce({ TSS_PRERENDERING: 'true', TURBOSLIDE_PRERENDER_NONCE: 'abc' })).toMatch(
-      /^[A-Za-z0-9+/]{22}==$/,
-    );
-    expect(requestNonce({})).not.toBe(requestNonce({}));
-
-    // the route header: the builder's policy with that nonce and no frame
-    const csp = staticPageCsp(nonce, {});
-    expect(Object.keys(csp)).toEqual(['content-security-policy']);
-    expect(csp['content-security-policy']).toBe(
-      buildCsp({ nonce, pathname: '/home', reportUri: CSP_REPORT_PATH, env: {} }),
-    );
-    expect(csp['content-security-policy']).toContain(`'nonce-${nonce}' 'strict-dynamic'`);
-    expect(csp['content-security-policy']).toContain("frame-ancestors 'none'");
-    expect(csp['content-security-policy']).not.toContain('upgrade-insecure-requests');
-    expect(staticPageCsp(nonce, { VERCEL: '1' })['content-security-policy']).toContain(
-      'upgrade-insecure-requests',
-    );
-    // the switches as the build reads them
-    expect(Object.keys(staticPageCsp(nonce, { TURBOSLIDE_CSP: 'report' }))).toEqual([
-      'content-security-policy-report-only',
-    ]);
-    expect(staticPageCsp(nonce, { TURBOSLIDE_CSP: 'off' })).toEqual({});
+    // a fresh nonce on every request
+    expect(mintNonce()).toMatch(/^[A-Za-z0-9+/]{22}==$/);
+    expect(mintNonce()).not.toBe(mintNonce());
   });
 
   it('reads every path rule as the router matches the path, without regard to case (HR-W#2, verifier F1)', () => {
@@ -699,7 +685,7 @@ describe('the widened CSRF filter and the JSON rule (SPEC-3 8.7; report 04 F13)'
   });
 
   it('validates every server function, the new routes on every method, and /s on unsafe methods only', () => {
-    expect(csrfFilter(ctx('/_serverFn/abc', 'POST', 'serverFn'))).toBe(true);
+    expect(csrfFilter(ctx('/api/s/readDeck', 'POST', 'serverFn'))).toBe(true);
     for (const path of [
       '/api/decks/q4/stream',
       '/api/decks/q4/ops',

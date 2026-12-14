@@ -1,11 +1,11 @@
-import { useState } from 'react';
+'use client';
 
-import { useBlocker } from '@tanstack/react-router';
+import { useState } from 'react';
 
 import { useMountEffect } from '../components/useMountEffect';
 import { EditorRoot } from '../editor/EditorRoot';
-import type { EditSearch } from '../routes/-edit-search';
-import { tryBlocker } from './frame';
+import type { EditSearch } from '../page-parts/edit-search';
+import { tryLinkGuard } from './frame';
 import { trySession } from './session';
 import type { TrySession } from './session';
 
@@ -35,11 +35,9 @@ declare global {
  * deck, on the tab backend, with Claude Code and Codex at work. The session is made at the first
  * render, before the editor reads its backend. A navigation away from /try loads a new document in
  * the window around the frame (or in this one, standing alone), so the lockup, File > Open and New
- * Presentation never load a page inside the hero or carry the tab backend into another editor, and
- * a leave never asks for the browser's leave prompt (frame.ts `tryBlocker`). The blocker's
- * options are made once with the session: useBlocker registers again whenever its
- * `shouldBlockFn` changes, so a new object on each render registered the blocker on each render.
- * `still` holds the agents at their first pose (the poster's capture).
+ * Presentation never load a page inside the hero or carry the tab backend into another editor
+ * (frame.ts `tryLinkGuard`, registered once with the session and removed with it). `still` holds
+ * the agents at their first pose (the poster's capture).
  */
 export function TryPage({
   search,
@@ -51,10 +49,10 @@ export function TryPage({
   onSearch: (patch: Partial<EditSearch>) => void;
 }) {
   const [session] = useState(() => trySession({ win: window, still }));
-  const [blocker] = useState(() => tryBlocker(window));
-  useBlocker(blocker);
   useMountEffect(() => {
     const stop = session.start();
+    const guard = tryLinkGuard(window);
+    window.addEventListener('click', guard, { capture: true });
     window.turboslideTry = {
       pause: () => session.runner.pause(),
       resume: () => session.runner.resume(),
@@ -67,6 +65,7 @@ export function TryPage({
       chapter: () => session.story.chapter(),
     };
     return () => {
+      window.removeEventListener('click', guard, { capture: true });
       delete window.turboslideTry;
       stop();
     };

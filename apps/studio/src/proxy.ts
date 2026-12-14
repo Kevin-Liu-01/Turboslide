@@ -1,0 +1,145 @@
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+import { validatePresentSearch } from './page-parts/present-search';
+import { mergeAskStep, principalStep } from './server/auth/middleware';
+import { scriptHashesFor } from './server/csp-hashes';
+import { isSecureRequest, mintNonce, requestIdOf, securityHeadersFor } from './server/headers';
+import { PAGE_NONCE_HEADER, PAGE_URL_HEADER } from './server/next/page-headers';
+import { ensureServerSeams } from './server/next/seams';
+import { instanceFacts, newRequestTiming, serverTimingValue } from './server/server-timing';
+
+/**
+ * The proxy (docs/REBUILD.md 4.3 items 9, 13, 19 and 20): what a page request needs before Next
+ * renders or serves it, the half of the old request middleware chain (start.ts until lane 1) that
+ * a document needs. Every route handler runs the whole chain itself (server/next/route.ts), so
+ * the matcher below leaves the handlers' addresses out. In order:
+ *
+ * 1. `/present/<id>?screen=1`, the audience form docs/spec/SPEC.md 6.10 gave, is a 307 to
+ *    `/deck/<id>?present=1` before any shell (the page repeats it for a client navigation).
+ * 2. The principal (`principalStep`, server/auth/middleware.ts): the sealed `__Host-ts_id` is
+ *    read or minted for a document load, set on the answer, and added to the request's cookie
+ *    header, so the page's scope (server/next/page-scope.ts) reads the same identity on the first
+ *    visit.
+ * 3. The merge question (`mergeAskStep`): a document load of a page that lists or opens decks
+ *    goes to /signin while the browser's merge question is open (HR-SA#2b).
+ * 4. The deck read check on a document load of a deck page (server/document-gate.ts): a revoked
+ *    publish token is the 410 page, and a missing or unreadable deck is 404 with the page's own
+ *    body, which the proxy reads by requesting the same address again past the check.
+ * 5. The security headers of SPEC-3 8.8 with a nonce minted for this request and the script
+ *    policy's hashes for the route (server/csp-hashes.ts), set on the answer; the policy also goes
+ *    on the request Next renders, which is where Next reads the nonce it writes on its scripts.
+ *    The page reads the nonce and its own address from two request headers
+ *    (server/next/page-headers.ts). A published player's address (`?p=`) also carries
+ *    `x-robots-tag: noindex` (SPEC-3 6.4).
+ */
+
+/** The marker on the proxy's own second request for a 404's body: that request is not checked. */
+const GATE_PASS_HEADER = 'x-turboslide-gate';
+
+/** A document load: the browser's fetch metadata, or a GET that accepts HTML without it. */
+function isDocumentRequest(request: Request): boolean {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return false;
+  /* a client navigation's flight request or a prefetch */
+  if (request.headers.get('rsc') !== null || request.headers.get('next-router-prefetch') !== null)
+    return false;
+  const dest = request.headers.get('sec-fetch-dest');
+  if (dest !== null) return dest === 'document' || dest === 'iframe';
+  return (request.headers.get('accept') ?? '').includes('text/html');
+}
+
+/** The `name=value` pair of a `Set-Cookie` value added to a request's cookie header. */
+function withCookie(header: string | null, setCookie: string): string {
+  const pair = setCookie.split(';')[0] ?? '';
+  const name = pair.slice(0, pair.indexOf('='));
+  const kept = (header ?? '')
+    .split(';')
+    .map((part) => part.trim())
+    .filter((part) => part !== '' && !part.startsWith(`${name}=`));
+  return [...kept, pair].join('; ');
+}
+
+/** The 404 answer: the page's own body for the same address, with the page's headers. */
+async function missingDeckAnswer(request: NextRequest, cookie: string | null): Promise<Response> {
+  const headers = new Headers(request.headers);
+  headers.set(GATE_PASS_HEADER, '1');
+  if (cookie !== null) headers.set('cookie', withCookie(headers.get('cookie'), cookie));
+  const inner = await fetch(request.nextUrl, { headers, redirect: 'manual' });
+  const answer = new Headers(inner.headers);
+  /* fetch decoded the body, so its length and coding no longer describe it */
+  for (const name of ['content-encoding', 'content-length', 'transfer-encoding'])
+    answer.delete(name);
+  answer.set('cache-control', 'private, no-store');
+  return new Response(request.method === 'HEAD' ? null : inner.body, {
+    status: 404,
+    headers: answer,
+  });
+}
+
+export async function proxy(request: NextRequest): Promise<Response> {
+  await ensureServerSeams();
+  const url = request.nextUrl;
+  const pathname = url.pathname;
+  const nonce = mintNonce();
+  const requestId = requestIdOf(request);
+  const headers: Record<string, string> = {
+    ...securityHeadersFor(pathname, {
+      nonce,
+      requestId,
+      secure: isSecureRequest(request),
+      hashes: scriptHashesFor(pathname),
+    }),
+    'server-timing': serverTimingValue(newRequestTiming(), instanceFacts()),
+  };
+  if (/^\/(?:deck|embed)\//i.test(pathname) && url.searchParams.has('p'))
+    headers['x-robots-tag'] = 'noindex';
+  let cookie: string | null = null;
+  const finish = (response: Response): Response => {
+    for (const [name, value] of Object.entries(headers))
+      if (!response.headers.has(name)) response.headers.set(name, value);
+    if (cookie !== null) response.headers.append('set-cookie', cookie);
+    return response;
+  };
+
+  const present = /^\/present\/([^/]+)\/?$/i.exec(pathname);
+  if (present !== null) {
+    const search = validatePresentSearch(Object.fromEntries(url.searchParams));
+    if (search.screen === 1) {
+      const target = new URL(`/deck/${present[1] ?? ''}`, url);
+      target.searchParams.set('present', '1');
+      if (search.agent === 1) target.searchParams.set('agent', '1');
+      return finish(NextResponse.redirect(target, 307));
+    }
+  }
+
+  cookie = await principalStep(request, pathname);
+  const asked = await mergeAskStep(request, pathname);
+  if (asked !== null) return finish(asked);
+
+  if (isDocumentRequest(request) && request.headers.get(GATE_PASS_HEADER) === null) {
+    const { documentGate } = await import('./server/document-gate');
+    const gate = await documentGate(request, { nonce, requestId });
+    if (gate === 'missing') return finish(await missingDeckAnswer(request, cookie));
+    if (gate !== null) return finish(gate);
+  }
+
+  const forwarded = new Headers(request.headers);
+  forwarded.set(PAGE_URL_HEADER, `${pathname}${url.search}`);
+  forwarded.set(PAGE_NONCE_HEADER, nonce);
+  const policy =
+    headers['content-security-policy'] ?? headers['content-security-policy-report-only'];
+  if (policy !== undefined) forwarded.set('content-security-policy', policy);
+  if (cookie !== null) forwarded.set('cookie', withCookie(forwarded.get('cookie'), cookie));
+  return finish(NextResponse.next({ request: { headers: forwarded } }));
+}
+
+/**
+ * The page addresses: everything but the route handlers (the API, MCP, the share exchange, the
+ * fonts, a deck's assets, the docs' markdown twins), Next's own files and every address with a
+ * file extension (the public files, the contracts and the twins).
+ */
+export const config = {
+  matcher: [
+    '/((?!api/|_next/|__nextjs|mcp(?:/|$)|s/|fonts/|docs-md/|decks/[^/]+/assets/|.*\\.[A-Za-z0-9]+$).*)',
+  ],
+};

@@ -6,7 +6,7 @@ import { AUTH_WORDS } from '@turboslide/chrome/auth/auth-words';
  * Sign In, so the page never offers a control that cannot complete (docs/NEXT.md 3.2 H4); a signed
  * in visitor sees none. Plain data and one fetch, with no framework, so the site bar's slot draws
  * the link on /home's static load as it does under React (site/sign-in-slot.ts); the loaders read
- * the same facts through the server function of sign-in.tsx.
+ * the same facts through the server function of server/sign-in-fns.ts.
  */
 export type SignInFacts = {
   google: boolean;

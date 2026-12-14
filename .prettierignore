@@ -4,8 +4,10 @@ pnpm-lock.yaml
 **/.tanstack
 .turbo
 .turboslide
-decks
-**/routeTree.gen.ts
+/decks
+**/.next
+**/next-env.d.ts
+**/.source
 packages/agent/generated
 packages/theme/assets
 packages/fonts/assets

@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AccessRecord } from '@turboslide/identity/access';
 import { synthesizeLegacyRecord } from '@turboslide/identity/access';
@@ -22,6 +22,10 @@ import { ROUTE_BEARER_REQUIRED, bearerKeyContext } from './route-caller';
 // routes compared the bearer with TURBOSLIDE_TOKEN alone and answered 401 "bearer token required"
 // to every key. A live key now admits the request and `authorize()` decides the deck for the
 // key's owner with its scopes; an unknown key is still refused.
+
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
 
 setSecurityLogSink(() => undefined);
 
@@ -145,17 +149,12 @@ describe('an API key on the render, export and bundle routes', () => {
     'lets the export and render routes decide the deck for the key: a stranger key reads not found, not 401',
     { timeout: 30_000 },
     async () => {
-      type Handler = (ctx: {
-        request: Request;
-        params: Record<string, string>;
-      }) => Promise<Response>;
-      const handlers = (route: unknown) =>
-        (route as { options: { server: { handlers: Record<string, Handler> } } }).options.server
-          .handlers;
-      const { Route: ExportRoute } = await import('../routes/api/export.$deckId');
-      const { Route: RenderRoute } = await import('../routes/api/render.$slideId');
-      const exportGet = handlers(ExportRoute)['GET']!;
-      const renderGet = handlers(RenderRoute)['GET']!;
+      const exportRoute = await import('../app/api/export/[deckId]/route');
+      const renderRoute = await import('../app/api/render/[slideId]/route');
+      const exportGet = (ctx: { request: Request; params: { deckId: string } }) =>
+        exportRoute.GET(ctx.request, { params: Promise.resolve(ctx.params) });
+      const renderGet = (ctx: { request: Request; params: { slideId: string } }) =>
+        renderRoute.GET(ctx.request, { params: Promise.resolve(ctx.params) });
 
       const exported = await exportGet({
         request: withBearer(`/api/export/${DECK}`, strangerKey),

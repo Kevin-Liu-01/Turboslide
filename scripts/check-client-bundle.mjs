@@ -1,11 +1,16 @@
 #!/usr/bin/env node
 // Build-time hygiene for apps/studio (SPEC 3.3 item 5; MILESTONES M1 acceptance).
 //
-//   node scripts/check-client-bundle.mjs apps/studio/dist [--server <dir>]...
+//   node scripts/check-client-bundle.mjs apps/studio/.next [--server <dir>]... [--base <origin>]
+//
+// Since the Next.js rebuild (docs/REBUILD.md lane 1) the argument is the `next build` output:
+// its client files are `.next/static` (served under `/_next/static/`) and its server files
+// `.next/server`; the static site pages' script is `public/_site` (served under `/_site/`), read
+// beside them so the per route ceilings count it.
 //
 // Asserts two measured hazards from the tanstack report:
 //   1. Section 5.2: the server-only marker written by apps/studio/src/server/health.ts appears in
-//      zero files under <dist>/client and in at least one file under the server output, so a
+//      zero files under <next>/static and in at least one file under the server output, so a
 //      createServerFn body never reached the browser bundle and the check itself is live.
 //   2. Section 5.5: no Solid or devtools chunk appears in the server output (dropping the
 //      devtools() Vite plugin left neodrag and solid-js chunks in the server bundle and every
@@ -21,9 +26,9 @@
 //      with --base <origin>, the chunks each route's served document preloads (its `<script
 //      type="module" src>` and `<link rel="modulepreload" href>` tags, read from the SSR'd head
 //      of /decks, /deck/gt-brand and /edit/gt-brand) sum to less than the route's `js decoded`
-//      ceiling of SPEC-4 4.1, sized from the client output that serves them (--client <dir>, the
-//      node-server build's apps/studio/.output/public; <dist>/client otherwise). Check step 31
-//      runs that form against the node-server build on 4321 after the perf budget.
+//      ceiling of SPEC-4 4.1, sized from the client output that serves them (<next>/static and
+//      apps/studio/public). Check step 31 runs that form against `next start` on 4321 after the
+//      perf budget.
 //      The largest chunk ceiling gates once every diet step of 3.12 has landed (SPEC-4 0.27), and
 //      the vendor group (React, the scheduler and the router in a `vendor` chunk through
 //      Rolldown's `output.codeSplitting.groups`) has not: measured at merge 2 on Vite 8.2.2 with
@@ -47,9 +52,10 @@
 //      the editor skeleton's menu titles (chrome/menus/default-titles.ts);
 //      scripts/entry-graph.test.mjs pins each cut.
 //
-// The default server output is <dist>/server. A Nitro deploy build (apps/studio/.output/server)
-// is checked too when it exists, or pass it with --server. Source maps are skipped: a client map
-// may carry the original source text without the code having shipped.
+// The server output is <next>/server; pass another with --server. Source maps are skipped: a
+// client map may carry the original source text without the code having shipped. The vendor
+// group of SPEC-4 3.12 was a Rolldown setting; Next splits its own framework chunks, so the
+// largest chunk ceiling is asserted on every build since lane 1 (sections 4 and 7 below).
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
@@ -90,37 +96,36 @@ const SOLID_PATTERNS = [
   /@tanstack\/devtools/,
   /@tanstack\/react-devtools/,
 ];
-/**
- * A server asset a Nitro build serves raw: a script under `_virtual/` named for the asset
- * (`pulsing-border--solid-line.webp.mjs`, `DMSans-Bold.ttf.mjs`, `1.json.mjs`). The name is the
- * asset's, so the loose Solid match on a chunk's name skips it; its text is still read.
- */
-const WRAPPED_ASSET = /\.(?:webp|png|jpe?g|gif|avif|svg|ico|ttf|otf|woff2?|json|css|txt)\.[cm]?js$/;
 const TEXT_EXTENSIONS = new Set(['.js', '.mjs', '.cjs', '.css', '.html', '.json', '.txt']);
 
 const argv = process.argv.slice(2);
 const extraServers = [];
 let base = null;
-let clientOverride = null;
 const positional = [];
 for (let i = 0; i < argv.length; i += 1) {
   if (argv[i] === '--server' && argv[i + 1]) extraServers.push(argv[++i]);
   else if (argv[i] === '--base' && argv[i + 1]) base = argv[++i].replace(/\/$/, '');
-  else if (argv[i] === '--client' && argv[i + 1]) clientOverride = argv[++i];
   else if (!argv[i].startsWith('--')) positional.push(argv[i]);
 }
 if (positional.length !== 1) {
   console.error(
-    'usage: node scripts/check-client-bundle.mjs <dist dir> [--server <dir>]... [--base <origin> [--client <dir>]]',
+    'usage: node scripts/check-client-bundle.mjs <.next dir> [--server <dir>]... [--base <origin>]',
   );
   process.exit(2);
 }
 
 const dist = resolve(positional[0]);
-const clientDir = join(dist, 'client');
+const clientDir = join(dist, 'static');
+/** The site pages' script (apps/studio/scripts/build-site-script.mjs), served under `/_site/`. */
+const siteDir = resolve(dist, '..', 'public', '_site');
 const serverDirs = [join(dist, 'server'), ...extraServers.map((d) => resolve(d))];
-const nitroOut = resolve(dist, '..', '.output', 'server');
-if (existsSync(nitroOut) && !serverDirs.includes(nitroOut)) serverDirs.push(nitroOut);
+/** A served script path to its file: `/_next/static/x` under <next>/static, `/_site/x` under public/_site. */
+function fileOfServedPath(path) {
+  if (path.startsWith('/_next/static/'))
+    return join(clientDir, path.slice('/_next/static/'.length));
+  if (path.startsWith('/_site/')) return join(siteDir, path.slice('/_site/'.length));
+  return null;
+}
 
 function walk(dir) {
   const out = [];
@@ -151,7 +156,7 @@ if (presentServers.length === 0) {
 }
 
 // 1. The marker.
-const clientFiles = walk(clientDir).filter(isTextFile);
+const clientFiles = [...walk(clientDir), ...walk(siteDir)].filter(isTextFile);
 const clientHits = clientFiles.filter((f) => readFileSync(f, 'utf8').includes(MARKER));
 for (const f of clientHits)
   failures.push(`server-only marker found in client file ${relative(dist, f)}`);
@@ -194,10 +199,9 @@ for (const dir of presentServers) {
   for (const file of walk(dir)) {
     const rel = relative(dist, file);
     // a chunk is a script: the loose match on the file name reads script files alone, so a
-    // picture the materials ship (previews/pulsing-border--solid-line.webp) is not a Solid chunk,
-    // and neither is the script a Nitro build wraps it in (WRAPPED_ASSET)
+    // picture the materials ship (previews/pulsing-border--solid-line.webp) is not a Solid chunk
     const base = rel.split('/').pop() ?? '';
-    const chunkName = /\.[cm]?js$/.test(base) && !WRAPPED_ASSET.test(base);
+    const chunkName = /\.[cm]?js$/.test(base);
     const nameHit =
       SOLID_PATTERNS.find((p) => p.test(rel)) ||
       (chunkName && /solid/i.test(base) ? /solid/i : null);
@@ -210,10 +214,10 @@ for (const dir of presentServers) {
   }
 }
 
-// 4. The largest client chunk (SPEC-4 3.12): every script under the client output, source maps
-//    excluded; the node-server build's output when --client names it, else <dist>/client.
-const chunkDir = clientOverride ? resolve(clientOverride) : clientDir;
-const chunkFiles = walk(chunkDir).filter((f) => /\.(?:js|mjs|cjs)$/.test(f));
+// 4. The largest client chunk (SPEC-4 3.12): every script under the client output and the site
+//    script, source maps excluded.
+const chunkDir = clientDir;
+const chunkFiles = [...walk(chunkDir), ...walk(siteDir)].filter((f) => /\.(?:js|mjs|cjs)$/.test(f));
 if (chunkFiles.length === 0) {
   failures.push(`no client script under ${chunkDir} for the largest chunk ceiling (SPEC-4 3.12)`);
 } else {
@@ -221,29 +225,24 @@ if (chunkFiles.length === 0) {
     .map((f) => ({ file: f, bytes: statSync(f).size }))
     .sort((a, b) => b.bytes - a.bytes);
   const largest = sized[0];
-  // the vendor group of SPEC-4 3.12 has landed when a vendor chunk is in the output; until then
-  // the ceiling is a report (SPEC-4 0.27: the ceiling gates once every diet step has landed)
-  const vendorLanded = sized.some((s) =>
-    /(?:^|[\\/])vendor-[^\\/]*\.js$/.test(relative(chunkDir, s.file)),
-  );
   notes.push(
-    `largest client chunk under ${relative(process.cwd(), chunkDir)}: ${relative(chunkDir, largest.file)} ${largest.bytes} B (ceiling ${LARGEST_CHUNK_BYTES}, ${vendorLanded ? 'asserted' : 'reported: no vendor chunk in the output, the vendor group of SPEC-4 3.12 has not landed'}); next ${sized
+    `largest client chunk under ${relative(process.cwd(), chunkDir)}: ${relative(chunkDir, largest.file)} ${largest.bytes} B (ceiling ${LARGEST_CHUNK_BYTES}); next ${sized
       .slice(1, 4)
       .map((s) => `${relative(chunkDir, s.file)} ${s.bytes}`)
       .join(', ')}`,
   );
-  if (largest.bytes > LARGEST_CHUNK_BYTES) {
-    const line = `largest client chunk ${relative(chunkDir, largest.file)} is ${largest.bytes} B, over the ${LARGEST_CHUNK_BYTES} B ceiling (SPEC-4 3.12, 4.1)`;
-    if (vendorLanded) failures.push(line);
-    else notes.push(`OVER (reported) ${line}`);
-  }
+  if (largest.bytes > LARGEST_CHUNK_BYTES)
+    failures.push(
+      `largest client chunk ${relative(chunkDir, largest.file)} is ${largest.bytes} B, over the ${LARGEST_CHUNK_BYTES} B ceiling (SPEC-4 3.12, 4.1)`,
+    );
 }
 
 // 5. The per route preload ceilings (SPEC-4 3.12), from the served heads when --base is given.
 if (base !== null) {
-  const sizeOf = new Map(
-    chunkFiles.map((f) => ['/' + relative(chunkDir, f).split('\\').join('/'), statSync(f).size]),
-  );
+  const sizeOf = (path) => {
+    const file = fileOfServedPath(path);
+    return file !== null && existsSync(file) ? statSync(file).size : undefined;
+  };
   for (const [route, ceiling] of Object.entries(ROUTE_PRELOAD_CEILINGS)) {
     let html;
     try {
@@ -271,7 +270,7 @@ if (base !== null) {
     const unknown = [];
     for (const href of named) {
       const path = href.replace(/^https?:\/\/[^/]+/, '').split('?')[0];
-      const bytes = sizeOf.get(path);
+      const bytes = sizeOf(path);
       if (bytes === undefined) unknown.push(path);
       else total += bytes;
     }
@@ -313,8 +312,8 @@ if (base !== null) {
     const docs = [...named]
       .map((href) => href.replace(/^https?:\/\/[^/]+/, '').split('?')[0])
       .filter((path) => {
-        const file = join(chunkDir, path);
-        return existsSync(file) && DOCS_MODULE.test(readFileSync(file, 'utf8'));
+        const file = fileOfServedPath(path);
+        return file !== null && existsSync(file) && DOCS_MODULE.test(readFileSync(file, 'utf8'));
       });
     notes.push(`${route} preloads ${docs.length} docs module(s) of ${named.size} chunk(s)`);
     if (docs.length > 0)
@@ -327,37 +326,27 @@ if (base !== null) {
 // 6. The shader gallery's stills are files (hardening HR-PC#3, PERF-8): no client chunk carries a
 //    webp as a data URL. On f7e97039 the chunk the viewer and the editor load held 119 of them,
 //    about 120 KB of base64 (the glob of packages/materials/previews/*.webp under Vite's 4 KB
-//    inline limit); vite.config.ts and vite.deploy.config.ts keep them out of the inlining.
+//    inline limit). Since lane 1 Turbopack resolves `shaderPreviewUrl` of @turboslide/materials
+//    and emits each still under static/media. A static image import gains Next's blur
+//    placeholder, an 8 px webp in `blurDataURL` of a few hundred bytes, which is not a still and is
+//    counted apart.
 const WEBP_DATA_URL = 'data:image/webp;base64';
+const BLUR_PLACEHOLDER = `blurDataURL:"${WEBP_DATA_URL}`;
 let inlinedStills = 0;
+let blurPlaceholders = 0;
 for (const file of chunkFiles) {
-  const count = readFileSync(file, 'utf8').split(WEBP_DATA_URL).length - 1;
+  const text = readFileSync(file, 'utf8');
+  const blur = text.split(BLUR_PLACEHOLDER).length - 1;
+  const count = text.split(WEBP_DATA_URL).length - 1 - blur;
+  blurPlaceholders += blur;
   if (count === 0) continue;
   inlinedStills += count;
   failures.push(
     `client chunk ${relative(chunkDir, file)} inlines ${count} webp data URL(s): the shader stills are files (hardening HR-PC#3)`,
   );
 }
+notes.push(`webp blur placeholders of static image imports in client chunks: ${blurPlaceholders}`);
 notes.push(`webp data URLs in client chunks: ${inlinedStills}`);
-
-// 7. The vendor chunk holds libraries alone (hardening HR-PC#2, PERF-9): the group's test admits
-//    React, the scheduler and the router, and the start runtime's hydration entry, which imports
-//    the app's router, stays out of it, so the chunk caches across deployments and carries no app
-//    module. Every app module the root graph carries writes one of these words; none of the
-//    libraries does. On f7e97039 the chunk held 123,923 B of the app's modules.
-const VENDOR_APP_MARKERS = ['data-control', 'Turboslide'];
-const vendorChunks = chunkFiles.filter((f) => /(?:^|[\\/])vendor-[^\\/]*\.js$/.test(f));
-for (const file of vendorChunks) {
-  const text = readFileSync(file, 'utf8');
-  const found = VENDOR_APP_MARKERS.filter((marker) => text.includes(marker));
-  notes.push(
-    `vendor chunk ${relative(chunkDir, file)} ${statSync(file).size} B; app markers: ${found.length === 0 ? 'none' : found.join(', ')}`,
-  );
-  if (found.length > 0)
-    failures.push(
-      `vendor chunk ${relative(chunkDir, file)} carries app modules (${found.join(', ')}): the vendor group admits libraries alone (hardening HR-PC#2)`,
-    );
-}
 
 for (const n of notes) console.log(`check-client-bundle: ${n}`);
 if (failures.length > 0) {

@@ -4,9 +4,9 @@ import {
 } from '@turboslide/realtime/client/pending-store';
 import type { PendingStore } from '@turboslide/realtime/client/pending-store';
 
-import { runDeckAction, runDeckActionDetailed } from '../server/agent-actions';
-import { bundleDownloadTicket, bundleUploadTicket, connectFacts } from '../server/bundle';
-import { createNewDeck, listDecks, readSourceDeckSlides, restoreStoredDeck } from '../server/decks';
+import { runDeckAction, runDeckActionDetailed } from '../rpc/agent-actions';
+import { bundleDownloadTicket, bundleUploadTicket, connectFacts } from '../rpc/bundle';
+import { createNewDeck, listDecks, readSourceDeckSlides, restoreStoredDeck } from '../rpc/decks';
 import {
   exportCapabilities,
   pollExport,
@@ -15,10 +15,10 @@ import {
   signDownload,
   startExport,
   syncExport,
-} from '../server/download';
-import { lintSlides } from '../server/lint';
-import { renderSlideImages } from '../server/render';
-import { warmThumbnails } from '../server/warm';
+} from '../rpc/download';
+import { lintSlides } from '../rpc/lint';
+import { renderSlideImages } from '../rpc/render';
+import { warmThumbnails } from '../rpc/warm';
 import {
   heldOpIds,
   holdDraft,
@@ -27,20 +27,21 @@ import {
   readEditorDeck,
   saveVersion,
   writeDeck,
-} from '../server/write';
+} from '../rpc/write';
 import type { EditorBackend } from './backend';
 import { roomTransport } from './transport';
 
-/* the constants the editor reads from the server modules, re-exported so the editor's files import
-   no runtime module of ../server/ but this one (backend.test.ts) */
+/* the constants the editor reads from the browser side of the server modules (src/rpc/,
+   docs/REBUILD.md 4.3 item 1), re-exported so the editor's files import none of them but this
+   one (backend.test.ts) */
 export {
   SERVER_SIDE_WINDOW_ACTIONS_F1,
   SERVER_SIDE_WINDOW_ACTIONS_F2,
   SERVER_SIDE_WINDOW_ACTIONS_GS3,
   SERVER_SIDE_WINDOW_ACTIONS_P1,
-} from '../server/agent-actions';
-export { EXPORT_POLL_MS, batchedProgressLabel } from '../server/download';
-export { DECK_CREATED_EVENT } from '../server/write';
+} from '../rpc/agent-actions';
+export { EXPORT_POLL_MS, batchedProgressLabel } from '../rpc/download';
+export { DECK_CREATED_EVENT } from '../rpc/write';
 
 /** The deck's asset folder on the server (the store's route, decks.$deckId.assets.$.ts). */
 const ASSET_BASE = (deckId: string): string => `/decks/${deckId}/`;

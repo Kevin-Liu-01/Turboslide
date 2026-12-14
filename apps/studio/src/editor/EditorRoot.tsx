@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
-import { useRouter } from '@tanstack/react-router';
+import { useRouter } from 'next/navigation';
 
 import {
   SCOPE_ATTRIBUTE,
@@ -112,9 +112,9 @@ import { useMountEffect } from '../components/useMountEffect';
 import { rememberLinkUrl } from '@turboslide/chrome/dialogs/share-links';
 import type { DeckCreatedDetail, EditorDeck, EditorIdentity } from '../server/write';
 import { reportRouteError } from '../report-errors';
-import { RouterLinkSlot } from '../routes/-link-slot';
-import { readRecent, recordDeckOpened, updateDeckFacts } from '../routes/-recent';
-import type { DeckOpenFacts } from '../routes/-recent';
+import { RouterLinkSlot } from '../page-parts/link-slot';
+import { readRecent, recordDeckOpened, updateDeckFacts } from '../page-parts/recent';
+import type { DeckOpenFacts } from '../page-parts/recent';
 import { editorBackend } from './backend';
 import type { EditorBackend } from './backend';
 import { DECK_CREATED_EVENT } from './backend-server';
@@ -144,7 +144,7 @@ import type {
   RejectNotice,
   Selection,
 } from './controller';
-import type { EditSearch } from '../routes/-edit-search';
+import type { EditSearch } from '../page-parts/edit-search';
 import { partitionRoster } from './client-ids';
 import { leaveListeners } from './leave-warning';
 import { refusedText } from './refused-write';
@@ -153,7 +153,7 @@ import { SessionBridge, ShellBridge, isPrerendering, whenShown } from './shell-b
 /* the route's own CSS travels with the editor since round four day 2 (the banners, the owner
    markers, the twin overlay, the conflict card): a document that never mounts the editor never
    loads it (gslides-parity SPEC-4 0.44) */
-import '../routes/edit.$deckId.css';
+import './edit-page.css';
 
 /** How long one listing of the store stands in for the next one (EditorRoot listDecks). */
 export const DECK_LIST_TTL_MS = 20_000;
@@ -491,7 +491,7 @@ type EditorRootProps = {
  * menus inside the shell.
  */
 /**
- * The facts the Recent record keeps of the open deck (routes/-recent.ts; gslides-parity SPEC-4
+ * The facts the Recent record keeps of the open deck (page-parts/recent.ts; gslides-parity SPEC-4
  * 0.29): the title, the appearance, the first slide id and the revision, read from the document
  * the editor holds so the /decks Recent row draws the card without the store.
  */
@@ -617,18 +617,16 @@ export function EditorRoot({
     const stopWaiting = whenShown(() => controller.start());
     if (payload.draft !== true && backend.recordsRecent)
       recordDeckOpened(payload.deckId, openFactsOf(payload.document));
-    // the presenter's chunk and loader are in the cache before window.open (SPEC-4 0.36; PP 3.7):
-    // the arrow is the chrome's, so the pointer is read at the document and the route preloaded
-    // once per page
+    // the presenter's chunks are in the browser's cache before window.open (SPEC-4 0.36; PP 3.7):
+    // the arrow is the chrome's, so the pointer is read at the document and the route prefetched
+    // once per page (the new window loads its document, and its scripts come from the cache)
     let presenterPreloaded = false;
     const onPointerOver = (event: PointerEvent) => {
       if (presenterPreloaded || isPrerendering()) return;
       const target = event.target;
       if (!(target instanceof Element) || target.closest(PRESENT_ARROW) === null) return;
       presenterPreloaded = true;
-      void router
-        .preloadRoute({ to: '/present/$deckId', params: { deckId: payload.deckId } })
-        .catch(() => undefined);
+      router.prefetch(`/present/${encodeURIComponent(payload.deckId)}`);
     };
     document.addEventListener('pointerover', onPointerOver, { passive: true });
     backend
@@ -2654,7 +2652,7 @@ function RejectCard({
  * The store's notice (the hosting round, docs/hosting.md): a hosted studio without a Blob store
  * keeps edits on one server instance, so the editor says so for as long as the page is open. The
  * external revision banner takes the same slot while it is up. The slot is the status row's
- * empty middle (edit.$deckId.css `.ts-banner`; VERIFICATION-4 finding 4): the banner stands
+ * empty middle (editor/edit-page.css `.ts-banner`; VERIFICATION-4 finding 4): the banner stands
  * over no toolbar button and no slide content, so a click on the sheet's top right reaches the
  * block there on the tmp tier as it does on the others.
  */

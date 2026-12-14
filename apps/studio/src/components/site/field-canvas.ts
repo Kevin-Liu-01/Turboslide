@@ -21,8 +21,6 @@ import {
 } from './field';
 import type { Cells, Rect } from './field';
 
-import toneUrl from './pictures/lighthouse-tone.webp?url';
-
 /** The Blue Marble the agents chapter's globe prints, the hero deck's own copy (public/hero/). */
 const GLOBE_URL = '/hero/earth.jpg';
 
@@ -60,7 +58,7 @@ type FieldOptions = { kind?: FieldKind; art?: FieldArt; source?: string };
 /**
  * Draws a field of the site into `node` and returns what stops it (SiteField.tsx draws the canvas
  * and calls this on mount; on /home's static load the page's script calls it for each canvas,
- * home-entry.ts). A field (field.ts; Kevin, 2026-10-30) is one canvas filling its parent, a text
+ * site-entry.ts). A field (field.ts; Kevin, 2026-10-30) is one canvas filling its parent, a text
  * portrait set in the lighthouse slide's own JSON in Katagami Mono. The hero's field (`slide`)
  * draws the slide's photograph; the footer's field (`word`) draws the name in Katagami Text the
  * same way.
@@ -476,7 +474,11 @@ export function attachField(
     if (kind === 'word' && art === undefined && sans !== '')
       loads.push(document.fonts.load(`500 100px ${sans}`).catch(() => []));
     const src =
-      art === 'globe' ? GLOBE_URL : art === undefined && kind === 'slide' ? toneUrl : null;
+      art === 'globe'
+        ? GLOBE_URL
+        : art === undefined && kind === 'slide'
+          ? (node.dataset.fieldTone ?? null)
+          : null;
     if (src !== null) {
       const image = new Image();
       image.decoding = 'async';

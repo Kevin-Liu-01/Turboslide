@@ -4,10 +4,11 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".output/**"]
+      "outputs": ["dist/**"]
     },
-    "generate-routes": {
-      "outputs": ["src/routeTree.gen.ts"]
+    "@turboslide/studio#build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**", "public/_site/**"]
     },
     "generate": {
       "outputs": ["generated/**"]
@@ -15,10 +16,7 @@
     "lint": {},
     "test": {},
     "//#typecheck": {
-      "dependsOn": ["//#generate-routes", "//#generate:contracts"]
-    },
-    "//#generate-routes": {
-      "outputs": ["apps/studio/src/routeTree.gen.ts"]
+      "dependsOn": ["//#generate:contracts"]
     },
     "//#generate:contracts": {
       "outputs": ["packages/agent/generated/**", "skills/*/references/**", "docs/grammar.md"]

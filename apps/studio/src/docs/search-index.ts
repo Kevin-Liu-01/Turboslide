@@ -7,7 +7,7 @@ import { pagesInOrder } from './source';
  * page's `structuredData` (fumadocs' remark-structure, over the MDX alone), so no row carries the
  * page header's words (its title row, Copy Page). The opening section takes the page's
  * description before its own text. Rows follow the sidebar's order. Served prerendered as
- * /docs/search.json (routes/docs.search[.]json.ts).
+ * /docs/search.json (app/docs/search.json/route.ts).
  */
 export async function searchIndex(): Promise<SearchIndex> {
   const rows: SearchRow[] = [];

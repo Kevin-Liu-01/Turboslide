@@ -20,7 +20,7 @@ const STEP: Readonly<Record<string, number>> = {
  * (`data-brand`) to the live editor below (`onPress`), where the same pointer or mark appears. The
  * pressed figure shows its flag for PRESSED_MS. The row is one tab stop, the figure focused last:
  * the arrow keys move along it, Home and End go to its ends, and Enter and Space press. The
- * component calls this on mount; on /home's static load the page's script does (home-entry.ts).
+ * component calls this on mount; on a site page's static load the site script does (site-entry.ts).
  */
 export function attachAvatarStack(stack: HTMLElement, onPress?: OnPress): () => void {
   const buttons = (): HTMLButtonElement[] => [

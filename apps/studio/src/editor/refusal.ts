@@ -5,7 +5,7 @@
  * requests please lower the number of concurrent requests - try again in 60 seconds."), and the
  * words a page or a snackbar shows are the product's: plain technical English, no vendor name in
  * the default view (AGENTS.md, the copy rules). Framework free, with no import, so the route's
- * refusal page (routes/-refused-page.tsx, in the router's entry) and the editor's controller read
+ * refusal page (page-parts/refused-page.tsx, in the router's entry) and the editor's controller read
  * the same table without the routes and the editor importing each other.
  */
 export const REFUSAL_WORDS = {

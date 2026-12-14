@@ -8,10 +8,13 @@ import { extraHTTPHeaders, title } from './lib';
 // coverage list. The row reads the page twice in fresh anonymous contexts: as the deployment
 // answers, and with the sign in facts' server function refused, which is how a deployment with no
 // method reads to the page (components/home/sign-in.tsx `readSignInFacts`; -access-page.tsx draws
-// the sentence only on a method). The function's address is learned from the first reading, so
-// the second needs no build's function id written here. No deck is made.
+// the sentence only on a method). The function answers at `GET /api/s/signInFns.readSignInFacts`
+// (apps/studio/src/rpc/sign-in-fns.ts); the second reading refuses it only when the first saw the
+// page call it. No deck is made.
 
 const ADDRESS = '/deck/no-such-deck-true-sentence';
+/** The sign in facts' server function, by its dotted name. */
+const SIGN_IN_FACTS = '/api/s/signInFns.readSignInFacts';
 
 type AccessFacts = {
   lockup: boolean;
@@ -56,14 +59,8 @@ export function shareRound1(): string[] {
     try {
       const page = await first.newPage();
       page.on('response', (response) => {
-        const url = response.url();
-        if (!url.includes('/_serverFn/') || response.request().method() !== 'GET') return;
-        void response
-          .text()
-          .then((body) => {
-            if (/signedIn/.test(body) && /google/.test(body)) factsUrl = new URL(url).pathname;
-          })
-          .catch(() => undefined);
+        const path = new URL(response.url()).pathname;
+        if (path === SIGN_IN_FACTS && response.request().method() === 'GET') factsUrl = path;
       });
       /* whether a method is offered: the /decks bar says what the same facts read */
       await page.goto('/decks');

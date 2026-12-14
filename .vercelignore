@@ -1,13 +1,15 @@
 # What `vercel deploy` from the repository root leaves out of the upload (docs/hosting.md). The
 # guard deploys production and every preview with the CLI (`gt-follow.sh`), so this file decides
 # what each deploy uploads; without it the CLI uploaded the working tree with .turboslide (5 GB of
-# renders) in it. The build (`apps/studio/vercel.json`: pnpm install, then `build:deploy`) reads
-# `apps`, `packages`, `decks`, `patches`, `tooling` and the root manifests and configs, nothing else.
+# renders) in it. The build (`apps/studio/vercel.json`: pnpm install, then `pnpm run build`, which
+# is `next build` with the site script before it) reads `apps`, `packages`, `decks`, `patches`,
+# `tooling` and the root manifests and configs, nothing else.
 .git
 node_modules
 dist
 .turboslide
 .output
+.next
 coverage
 *.log
 .DS_Store
@@ -32,7 +34,8 @@ crates/*/target
 # (gslides-parity SPEC-3 8.3, 11.5 R0)
 firewall
 # The hardening round (docs/hardening/HARDENING.md HR-C#11, CLEANUP-13): the folders no build step
-# and no route reads (vite.config.ts, vite.deploy.config.ts and turbo.json's outputs checked),
+# and no route reads (next.config.ts and turbo.json's outputs checked; vite.config.ts and
+# vite.deploy.config.ts when the round wrote it),
 # among them the test evidence under docs/gslides-parity, and the root Markdown files. Each name is
 # anchored at the root with `/`: a bare `docs` would also leave out apps/studio/content/docs and
 # apps/studio/src/docs.

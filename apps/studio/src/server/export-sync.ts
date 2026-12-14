@@ -505,6 +505,21 @@ export function headerJson(value: unknown): string {
   return JSON.stringify(value).replace(/[^\x20-\x7e]/g, '?');
 }
 
+/** The characters a file name never carries: `" \ / : * ? < > |` and the control characters. */
+// eslint-disable-next-line no-control-regex
+const UNSAFE_FILE_NAME = /["\\/:*?<>|\u0000-\u001f]/g;
+
+/**
+ * One name rule for every download (docs/archive/rounds/POLISH.md item 86; @turboslide/chrome/download
+ * fileNameOf spells the same rule for the page): the title with the unsafe characters removed,
+ * then the extension; an untitled deck keeps its id.
+ */
+export function titledFileName(title: string, deckId: string, extension: string): string {
+  const cleaned = title.replace(UNSAFE_FILE_NAME, '').replace(/\s+/g, ' ').trim();
+  const base = cleaned === '' || cleaned === 'Untitled presentation' ? deckId : cleaned;
+  return `${base}.${extension}`;
+}
+
 /**
  * `attachment; filename="..."` with the quote and control characters removed from the name, and
  * `filename*=UTF-8''...` beside it when the name carries a character outside ASCII (RFC 6266;

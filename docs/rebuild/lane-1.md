@@ -87,3 +87,234 @@ On 2026-12-14 Kevin chose the first way ("Drop strict-dynamic"). Every document 
 and sets the policy on the request and on the response, and a step after `next build` writes the
 hash sources of each prerendered shell into a manifest the proxy reads by route. The rest of
 `buildCsp` stays as it is. `docs/REBUILD.md` 4.3 item 13 and section 9 item 7 record it.
+
+## The port
+
+The port follows `docs/rebuild/lane-1-port.md`. What the first builds found, in order:
+
+- Turbopack refuses a directory URL (`new URL('../', import.meta.url)`) as a module it cannot
+  resolve. The four in the server graph (`packages/fonts/src/catalog-node.ts`, `export.ts`,
+  `packages/agent/src/generate/contracts.ts`, `fixtures.ts`) carry `/* turbopackIgnore: true */`,
+  which leaves the expression as written.
+- The `?raw` rule of `next.config.ts` applies to a relative path and not to a request that goes
+  through a package's `exports`, so `server/contracts.ts` imports the four generated contracts by
+  relative path.
+- The editor runs the CLI's store actions in the page, and they reach `@turboslide/lint/run`,
+  whose rendered layer imports `node:fs`, `node:path` and `node:zlib` by namespace and calls them
+  only from the CLI. Vite shimmed them in the browser; Turbopack refuses the chunk. A browser
+  alias (`turbopack.resolveAlias`) maps the three to `src/browser-builtin.ts`, an empty module.
+- `src/pages/` puts Next's compat navigation types in `next-env.d.ts`, which type `usePathname`,
+  `useSearchParams` and `useParams` as nullable. The App Router callers read them through
+  `src/page-parts/navigation.ts` (`usePath`, `useSearch`, `useDeckId`), whose fallbacks exist for
+  the types alone. The four site pages type `config` as `PageConfig`, which Next's own type check
+  of `.next/types/validator.ts` requires.
+- Cache Components prerenders a dynamic route's shell without its address, so a client component
+  that reads the address outside a `<Suspense>` stops the build (`CLIENT_HOOK_DYNAMIC`). The root
+  layout's `RootEffects` draws nothing and sits in a `<Suspense fallback={null}>`.
+- A promise a server component passes to a client component arrives as React's flight thenable:
+  its `then` returns nothing and it has no `catch`. `/decks` chained `.then().catch()` on its
+  listing and showed its error page in the browser. The three chains in
+  `page-parts/decks-page.tsx` (the restore poll, `useStreamedList`, `KeptStoreList`) start from
+  `Promise.resolve` of the thenable; `/decks/trash` goes through the same hook.
+- A route file may export only the handlers and the route options. `titledFileName` moved from
+  the bundle route to `server/export-sync.ts`; four other exports nobody imported lost `export`,
+  and `mcpSessions`, which nothing called, was deleted.
+
+## Open for the hosting lane
+
+The ship of lane 1 needs these settled on its one preview, with Kevin's yes for the preview:
+
+1. `.next/csp-shells.json`, the hash list `proxy.ts` reads, is written after `next build`, so
+   the file tracer never sees it and `outputFileTracingIncludes` cannot name it. On Vercel the
+   proxy may not find it and static pages would lose their hashes. The fix is to write the list
+   into a module the proxy imports, or to read it from the static output.
+2. A missing deck answers 404 with the page's own body, fetched by the proxy from its own origin
+   with `x-turboslide-gate: 1`. Vercel Authentication on a preview may refuse that fetch.
+3. The proxy's bundle carries the server graph (`server/next/seams.ts` reaches the store, the CLI's
+   store actions and the materials). It runs on the Node runtime, so it works, but its cold start
+   and its size are measured on the preview before the ship.
+4. The gate reads the deck's revision and does not consult the trash, so a trashed deck streams a
+   200 page that then renders Not found.
+5. Turbopack warns that 27 dynamic file reads (`existsSync(path)` with a computed path in the
+   render worker, the export package, the store and the studio's tokens and links) make the
+   tracer include the whole project. Each function's traced size is read by step 30 against
+   Vercel's 250 MB cap.
+
+## Step 30
+
+`docs/REBUILD.md` section 6 names `vercel build` for step 30. It needs the project's settings
+from a credentialed `vercel pull`, which no check step may run, so `scripts/check-vercel-output.mjs`
+reads the `.next` folder that `next build` wrote. Every row Vercel would derive comes from the
+same files: the header rules and redirects of `routes-manifest.json`, the proxy's matcher, the
+public files, the prerendered documents, `csp-shells.json`, and each route's `.nft.json` trace
+with Next's server runtime, summed against the 250 MB cap. The Nitro rows (the compiled route
+list, the single nonce of HR-W#3b, the links inside a function) are gone with Nitro; decision 7
+replaces the single nonce with two rows: every shell's inline scripts are admitted by the shell's
+own entry, and no shell carries a nonce fixed at build.
+
+The first green build traced 394 MB per route. Three causes, each fixed in `next.config.ts` or
+the catalog:
+
+- Turbopack adds an `outputFileTracingIncludes` glob after it applies the excludes, and a glob
+  that matches a folder brings the whole folder. `../../decks/gt-brand/**/*` and then
+  `../../decks/gt-brand/*` both carried the 34 MB assets folder, which the exclude could not
+  remove. The seed include now names `decks/gt-brand/*.json`, `slides/` and `versions/`.
+- The 27 dynamic file reads make Turbopack trace the whole app folder, which held the Vite and
+  Nitro outputs of the old app (112 MB in `.output`) and the specs. They are excluded by name.
+- Next 16.5.1 requires `sharp` ^0.35.6 and the catalog pinned 0.35.5, so every function carried
+  two copies of sharp and libvips (17 MB each). The catalog moved to 0.35.6, the copy Next
+  installs.
+
+Step 6's rule against webp data URLs in a client chunk (HR-PC#3) counts Next's blur placeholders
+apart: a static image import carries an 8 px webp in `blurDataURL`, a few hundred bytes, while the
+shader stills are 371 files under `static/media`.
+
+## The unit tests and the browser pass of 2026-12-14
+
+The full `pnpm test` run reported 4 failures in 7,219 tests. None came from the port's code:
+
+- `src/server/auth/links.test.ts`: the tests run on a fixed clock of 2026-09-13 and the principal
+  record lives 90 days, so from 2026-12-12 the memory store's key expiry, which reads the real
+  clock, dropped records the tests had just written. The cause is the date, not the port. The
+  test's memory store now takes the test clock (`memoryPrincipalStore(() => NOW.getTime())`).
+- `src/try/TryPage.test.ts`: the `/try` link guard moved from the router's `useBlocker` to a
+  capture click listener inside `useMountEffect`, whose cleanup runs one timer tick after the
+  unmount (so a remount in the same tick keeps the session). The test flushes that tick with fake
+  timers before it counts the removed listener.
+- `docs/readme/docs-index.test.mjs`: `docs/README.md` now links `REBUILD.md` and `rebuild/`.
+
+`apps/studio/.source/` is fumadocs-mdx's compiled source config, written by `next build` and
+`next dev`; it is in `.gitignore` and `.prettierignore`.
+
+The browser pass on `next start` (port 4368, tmp store, memory channel) after the flight thenable
+fix: `/decks` and `/decks/trash` render with no console error, a deck made on `/new` moves the
+address to `/edit/<id>`, and the title row's mark returns to `/decks` in the same document with the
+new deck in the recent list. A blank editor stage in the pane's screenshots at 4 to 6 seconds was
+the pane, not the page: the pane was hidden, so the browser throttled its paints, while the DOM
+held the slide at its full size 1.3 seconds after the navigation started. The stage's first paint
+is measured by the perf budget (check step 31) in a visible headless page, never by the pane.
+
+Open for the feel lane: `/new` and `/decks` log Chrome's warning that three to five CSS chunks
+were preloaded and not used within a few seconds of the load event. Each is a request competing
+with the first paint.
+
+## Leftovers of the old app found in the sweep
+
+- better-auth carried `tanstackStartCookies()`, whose after hook imports
+  `@tanstack/react-start/server` to set the cookies of a direct `auth.api.*` call (a session
+  refreshed by `getSession`, a sign out). Under Next that import has no request context. The plugin
+  is `scopeCookies()` (`apps/studio/src/server/auth/scope-cookies.ts`), which hands better-auth's
+  `Set-Cookie` values unchanged to the request scope that `route()` writes on the answer, and skips
+  a call through the `/api/auth/*` handler, whose answer carries its own. better-auth's
+  `nextCookies()` would write through `next/headers`, a second path beside the scope.
+  `scope-cookies.test.ts` pins the three cases and fails without the plugin.
+- The shutdown hook waited six seconds for a listener `close` hook that `next start` never sends
+  under manual signal handling; it now flushes at the signal (`closeWaitMs: 0`).
+- `scripts/hosted-smoke.mjs`'s `static csp /home` and `static csp /docs` rows required a nonce on
+  the page. A prerendered shell carries none under decision 7: the built `/home` has 6 inline
+  scripts and `/docs` 52, all admitted by hash. The rows now require every runnable inline script
+  to be admitted by the policy's nonce or by its sha256, and no nonce attribute other than the
+  policy's.
+- Comments that named `vite.deploy.config.ts`, the Nitro plugin or `vite dev` as the current
+  build now name `next.config.ts`, `next/hosting.ts` and `next start`; the eslint list of files
+  that need a default export names Next's route files and site pages in place of the Vite
+  configs. Comments that explain why code is shaped as it was under TanStack Start stay as
+  history.
+
+## The type check lives in `tsc -b`
+
+Check step 6 (`pnpm build`) failed in `next build`'s TypeScript pass with TS6305: the studio's
+project references point at `apps/cli/dist/types`, and Turbo builds the CLI's tsdown bundle first,
+whose `clean: true` empties `dist/` after step 4's `tsc -b` wrote the declarations there. A fresh
+clone and the Vercel build have no `dist/types` at all, so the same pass would fail on every
+deployment. `next.config.ts` sets `typescript.ignoreBuildErrors`: the type check is `tsc -b`
+(check step 4 and CI), which builds the references in order, as it was under Vite, whose build
+never type checked. Each build is about two minutes shorter (the pass took 116 s on the shared
+Mac).
+
+Step 5's full run passed 7,217 of 7,219 with two failures on timing at a load average near 70:
+`packages/realtime/src/blob.test.ts` (a package the port does not touch) and
+`apps/studio/src/server/version-stand-ins.test.ts` (5.5 s on a 5 s timeout). Each file passes
+alone (27 of 27 and 11 of 11).
+
+## The Prototemplate steps
+
+Check steps 7, 8 and 12 read the Prototemplate checkout at `/Users/kevinliu/repos/Prototemplate/deck`.
+That deck has moved on since the GT deck was last imported: step 7 imports 93 slides, 8 sections
+and 19 HTML blocks where step 8 expects 95, 8 and 7, and the import rewrites about 90 files of the
+committed `decks/gt-brand` (restored from `HEAD` after the run). Neither the deck nor the importer
+is part of the port, so the lane runs the chain as CI does, with `TURBOSLIDE_PROTOTEMPLATE_DECK`
+naming a missing folder so the three steps skip. Bringing the GT deck up to the Prototemplate
+deck is its own change.
+
+## The dev server's checks (check step 17)
+
+Step 17 runs `viewer.spec.ts` against `next dev` on 4321. Its first run read three findings from
+the dev server's log:
+
+- Cache Components' prerender check reported `Date.now()` in `ensurePrincipal` (under
+  `withPageScope`) on `/deck`, `/edit` and `/new`, and `new Date()` in the `/decks` page. With
+  `partialPrefetching` on, headers and cookies resolve inside a runtime prefetch, so reading them
+  first no longer keeps the time read out of a prerender. `withPageScope` and the `/decks` page
+  now `await io()` (`next/cache`) before their request-time reads. No route opts into the runtime
+  prefetch, so no prefetch loses data by it.
+- Every load of `/deck/gt-brand` posted a `script-src` report for `eval`: React's development
+  build rebuilds server component stacks with eval. `buildCsp` admits `'unsafe-eval'` when
+  `NODE_ENV` is `development` (`next dev` alone, as Next's CSP guide does); `headers.test.ts` pins
+  that production and test carry none.
+- Five of the eight tests failed on `page.goto: net::ERR_ABORTED` and request timeouts, at a load
+  average near 70. The log shows no request of those tests reaching the server and two asset
+  streams of `/decks/gt-brand/assets/` open until the server stopped (6.8 minutes).
+
+The rerun of 2026-12-14 failed the same five tests, and its cause was the runner, not the server.
+`check.mjs` ran every step with `spawnSync`, which stops its event loop for the whole step, while
+the dev server's standard output and error are pipes into that loop (`cappedLog`). `next dev`
+prints a block per compile, filled the socket buffer and blocked in `write()`: a `sample` of
+`next-server` showed its main thread in `StreamBase::WriteString` under `uv__try_write`, `lsof`
+showed the far end of its two sockets in `check.mjs`, and the server used 0.4 percent CPU and did
+not answer `/robots.txt` within 20 s. The Vite dev server printed too little to fill the buffer,
+which is why the old chain never met it. `check.mjs` now runs a step through `runStep`, an
+asynchronous spawn that keeps the loop draining both servers' pipes (`next dev` here, and
+`next start` under step 31, which pipes the same way).
+
+With the runner fixed, step 17 failed three tests of eight, and none of them was the dev server:
+
+- The home cards' captures (test 8): every `/api/render/<slide>?w=160` answered 204 because the
+  render failed. The render worker finds the CLI through `import.meta.resolve`, which a Turbopack
+  server chunk keeps `import.meta` without, so it fell back to running the CLI inside the studio
+  process, where the theme module's own `import.meta.resolve` threw `e.resolve is not a function`
+  and the CLI exited 2. Two changes, one per cause. `apps/render-worker/src/cli.ts`
+  `cliPackagePath` walks up to the checkout from `TURBOSLIDE_ROOT` or the working directory when
+  there is no `import.meta.resolve`, so a checkout's studio spawns the CLI again (SPEC 3.3 item 7;
+  its one read carries Next's `turbopackIgnore` opt out, since a function never reaches it and the
+  build had traced the whole project for it). `apps/studio/src/server/next/hosting.ts` names the
+  checkout's `packages/` in `TURBOSLIDE_PACKAGES_DIR` (`checkoutPackagesDir`), the variable a
+  deployment's materialized folder already sets and every theme, fonts and export reader takes,
+  because their `import.meta.resolve` and `new URL('../', import.meta.url)` point into `.next/`
+  inside a chunk. Both have tests.
+- The embed (test 5): the list page's template plate sits over the spec's fixed iframe. Main's
+  `9f88747c6` raises the iframe's z-index, which the rebase brings.
+- The twins on a second visit (test 6), on the dev server alone: the trace shows five of the
+  sidebar's 400 px copies still loading when the test navigated, so the navigation cut them off,
+  they never reached the cache and the second visit fetched them for the first time, while the
+  copies the first visit finished came from the cache with no bytes. The spec now reads the first
+  visit's resource entries and asserts that those are not fetched again, which is what SPEC-4 4.5
+  asks; under `next start` every copy finishes first and the test passed as written.
+
+## The after shots
+
+`docs/rebuild/after/` holds the twelve shots of section 3 of `docs/REBUILD.md`, taken on
+2026-12-14 by `node scripts/probes/feel.mjs --shots docs/rebuild/after` against `next start` on
+4368 (the tmp store, the memory channel, no accounts), with `shots.json` beside them, and
+`edit-1440.png` of `/edit` on a scratch deck made through `/new` and removed by id afterwards. The
+pixel difference from `before/` is under 0.2 percent on `/decks` and on `/home` at 730 and 390,
+and 0.5 to 1.2 percent on `/new`. The visible differences come from the data and the environment,
+not the port:
+
+- `/deck/gt-brand` at 1440 and 730: slide 1 paints its picture across the whole stage. The
+  checkout's `opener-brand` is an opener, which does that by design (`stage.css` `.is-picture`,
+  head:249), while production's Blob copy of the deck has that slide converted to a freeform
+  content slide with the picture inside the sheet.
+- `/home` at 1440 and `/new`: no Sign In, because the slot adds the link only when the deployment
+  offers a sign-in method (`components/site/sign-in-slot.ts`) and the local server has no
+  accounts. `/new` also shows the tmp store's banner, and the hero animation is at another frame.

@@ -1,5 +1,3 @@
-import { createServerFn } from '@tanstack/react-start';
-import { getRequest, setResponseHeader } from '@tanstack/react-start/server';
 import type { DeckTemplateId } from '@turboslide/schema/actions';
 import { DECK_TEMPLATES } from '@turboslide/schema/actions';
 import { shaderPaletteOfDeck } from '@turboslide/materials/presets';
@@ -25,10 +23,13 @@ import { htmlLayerFrameFor } from '@turboslide/render/sanitize/frame';
 import { slideCounter } from '@turboslide/render/deck';
 import { bandAssetResolver, frameBandOf } from '@turboslide/render/stage';
 
-import type { DeckCardStanding } from '../routes/-deck-card';
+import type { DeckCardStanding } from '../page-parts/deck-card';
 import { viewerAssetBase } from './asset-base';
 import type { AuthContext } from './authorize';
 import type { ListingScope } from './deck-scope';
+import { getRequest, setResponseHeader } from './next/request-scope';
+import { createServerFn } from './next/server-fn';
+import { SERVER_FN_PREFIX } from './next/server-fn-path';
 import { renderSlide } from './render';
 import type { LiveDocument } from './room';
 import {
@@ -47,8 +48,8 @@ import {
  * Blob mirror), validated by the store's read (SPEC 4.4), rendered once per slide through
  * renderSlide so the client sets innerHTML and never sees the block model. Every function below
  * goes through the hosted collection (`ensureDecks`, `openDeckStore`), so it behaves the same on
- * the file, tmp and Blob stores. createServerFn lives only under apps/studio/src/server (SPEC 3.3
- * item 4).
+ * the file, tmp and Blob stores. The server functions are called at `/api/s/decks.<name>`, and the
+ * browser reaches them through rpc/decks.ts (docs/REBUILD.md 4.3 item 1).
  *
  * A missing deck answers null, and the routes 404, on every store (the focus round, cycle 3;
  * VERIFICATION C2-F19 and C2-F20). Before this a checkout served `decks/fixture` for any id it
@@ -151,8 +152,8 @@ let sheetCssCache: string | undefined;
 
 /**
  * The theme's sheet.css text for the frame's variables, loaded once per process through
- * packages/render's theme-node (a node module, so the import is dynamic: this file is imported by
- * the pages for its client stubs and a module level node import would break the browser graph).
+ * packages/render's theme-node (a node module, so the import is dynamic: the import stays out of
+ * every module that imports this one for its types or its server functions).
  */
 async function sheetCss(): Promise<string> {
   if (sheetCssCache === undefined) {
@@ -297,7 +298,7 @@ function cardOf(head: DeckHead): DeckCard {
  * The listing scope of the request being served (docs/NEXT.md 3.2 H2; server/deck-scope.ts): the
  * whole store for a checkout's file store and the deployment's admin bearer, the caller's own and
  * shared decks for a signed in person, and nothing from the store for an anonymous visitor, whose
- * page draws this browser's Recent record (routes/-recent.ts).
+ * page draws this browser's Recent record (page-parts/recent.ts).
  */
 async function pageScope(): Promise<ListingScope> {
   const fileStore = storeSelection().kind === 'file';
@@ -330,7 +331,7 @@ async function pageScope(): Promise<ListingScope> {
  * follows the viewer's own, marked `example` (the Round 1 follow-up, lane A item 1): Import slides
  * offers it to every browser and File > Open leaves it out.
  */
-export const listDecks = createServerFn({ method: 'GET' }).handler(
+export const listDecks = createServerFn({ name: 'decks.listDecks', method: 'GET' }).handler(
   async (): Promise<DeckCard[]> => {
     const { exampleHead, listScoped, studioScopeDeps } = await import('./deck-scope');
     const scope = await pageScope();
@@ -353,7 +354,7 @@ export type HomeListing = { cards: DeckCard[]; admin: boolean };
  * the deployment's admin every deck the store holds behind the page's filter (`show: 'all'`). A
  * caller who is not the admin is answered their own listing whatever `show` says.
  */
-export const listHomeDecks = createServerFn({ method: 'GET' })
+export const listHomeDecks = createServerFn({ name: 'decks.listHomeDecks', method: 'GET' })
   .validator((input: { show?: 'all' }): { show?: 'all' } =>
     input.show === 'all' ? { show: 'all' } : {},
   )
@@ -373,12 +374,12 @@ export type TrashListing = { cards: DeckCard[]; gone: string[] };
  * scope /decks takes (`pageScope`): every one for a checkout and the admin bearer, the ones a
  * signed in person or a key's owner owns (deck-scope.ts `ownedTrash`, one listing), and for an
  * anonymous visitor the trashed decks it owns among this browser's ids (`deckIds`: its trash record
- * and its Recent record, routes/-recent.ts), read one id at a time and never by a listing
+ * and its Recent record, page-parts/recent.ts), read one id at a time and never by a listing
  * (deck-scope.ts `browserTrash`). The Round 1 fix round (VERIFICATION.md "Round 1, pass 1" finding
  * 4): the page took the action's scope, so a cookieless stranger's minted principal read as `own`
  * and every visit listed the whole store (13.5 to 14.7 s cold on the preview's 172 decks).
  */
-export const listTrashedDecks = createServerFn({ method: 'GET' })
+export const listTrashedDecks = createServerFn({ name: 'decks.listTrashedDecks', method: 'GET' })
   .validator((input: { deckIds?: readonly string[] } | undefined): { deckIds: string[] } => ({
     deckIds: Array.isArray(input?.deckIds)
       ? input.deckIds.filter((id): id is string => typeof id === 'string' && SLUG_PATTERN.test(id))
@@ -418,9 +419,10 @@ export const listTrashedDecks = createServerFn({ method: 'GET' })
   });
 
 /** The store facts the deck list and the editor show (the hosting round). */
-export const getHostingFacts = createServerFn({ method: 'GET' }).handler(
-  async (): Promise<HostingFacts> => hostingFacts(),
-);
+export const getHostingFacts = createServerFn({
+  name: 'decks.getHostingFacts',
+  method: 'GET',
+}).handler(async (): Promise<HostingFacts> => hostingFacts());
 
 /**
  * `from` is a built in id or any id of the template index (docs/archive/rounds/PRODUCT.md 4.3);
@@ -463,7 +465,7 @@ async function mapStale<T>(run: () => Promise<T>): Promise<T> {
  * CLI and the MCP server run, over the decks folder the backend owns; the Blob backend uploads
  * the new deck before it answers.
  */
-const createDeckFn = createServerFn({ method: 'POST' })
+export const createDeckFn = createServerFn({ name: 'decks.createDeck', method: 'POST' })
   .validator((input: CreateDeckInput): CreateDeckInput => {
     if (typeof input.name !== 'string' || input.name.trim() === '')
       throw new TypeError('name must be a non-empty string');
@@ -507,10 +509,6 @@ const createDeckFn = createServerFn({ method: 'POST' })
     return publicDeckAnswer(made);
   });
 
-export async function createNewDeck(input: CreateDeckInput): Promise<CreateDeckResult> {
-  return createDeckFn({ data: input });
-}
-
 export type RenameDeckInput = { deckId: string; name: string; baseRevision?: number };
 export type RenameDeckResult =
   { ok: true; title: string; revision: number } | { ok: false; message: string };
@@ -520,7 +518,7 @@ export type RenameDeckResult =
  * the deck's store, the write `deck.rename` makes in the editor and the CLI, so the version log
  * carries it like any other write. A stale baseRevision comes back as the store's conflict text.
  */
-const renameDeckFn = createServerFn({ method: 'POST' })
+export const renameDeckFn = createServerFn({ name: 'decks.renameDeck', method: 'POST' })
   .validator((input: RenameDeckInput): RenameDeckInput => {
     const deckId = requireSlug(input.deckId, 'deckId');
     if (typeof input.name !== 'string' || input.name.trim() === '')
@@ -553,10 +551,6 @@ const renameDeckFn = createServerFn({ method: 'POST' })
     return { ok: false, message: outcome.message };
   });
 
-export async function renameStoredDeck(input: RenameDeckInput): Promise<RenameDeckResult> {
-  return renameDeckFn({ data: input });
-}
-
 export type CopyDeckRequest = {
   deckId: string;
   name: string;
@@ -572,7 +566,7 @@ export type CopyDeckRequest = {
  * slug of the new name, every slide or the named ones, with or without the speaker notes, and on
  * the Blob backend pushes the copy before it answers. The dialog opens the copy in a new tab.
  */
-const copyDeckFn = createServerFn({ method: 'POST' })
+export const copyDeckFn = createServerFn({ name: 'decks.copyDeck', method: 'POST' })
   .validator((input: CopyDeckRequest): CopyDeckRequest => {
     const deckId = requireSlug(input.deckId, 'deckId');
     if (typeof input.name !== 'string' || input.name.trim() === '')
@@ -629,10 +623,6 @@ const copyDeckFn = createServerFn({ method: 'POST' })
     return publicDeckAnswer(made);
   });
 
-export async function copyStoredDeck(input: CopyDeckRequest): Promise<CopyDeckResult> {
-  return copyDeckFn({ data: input });
-}
-
 export type DeckIdRequest = { deckId: string; baseRevision?: number };
 
 function validateDeckId(input: DeckIdRequest): DeckIdRequest {
@@ -642,7 +632,7 @@ function validateDeckId(input: DeckIdRequest): DeckIdRequest {
 }
 
 /** Move to trash (gslides-parity SPEC 6.4, `deck.trash`): the stamp on the manifest, the files stay. */
-const trashDeckFn = createServerFn({ method: 'POST' })
+export const trashDeckFn = createServerFn({ name: 'decks.trashDeck', method: 'POST' })
   .validator(validateDeckId)
   .handler(async ({ data }): Promise<TrashState> => {
     const { authorizeRequest } = await import('./authorize');
@@ -652,12 +642,8 @@ const trashDeckFn = createServerFn({ method: 'POST' })
     return mapStale(async () => (await ensureDecks()).trash(data.deckId, data.baseRevision));
   });
 
-export async function trashStoredDeck(input: DeckIdRequest): Promise<TrashState> {
-  return trashDeckFn({ data: input });
-}
-
 /** Restore from the trash (`deck.restore`): the snackbar's Undo and the trash page's Restore. */
-const restoreDeckFn = createServerFn({ method: 'POST' })
+export const restoreDeckFn = createServerFn({ name: 'decks.restoreDeck', method: 'POST' })
   .validator(validateDeckId)
   .handler(async ({ data }): Promise<TrashState> => {
     const { authorizeRequest } = await import('./authorize');
@@ -667,16 +653,12 @@ const restoreDeckFn = createServerFn({ method: 'POST' })
     return mapStale(async () => (await ensureDecks()).restore(data.deckId, data.baseRevision));
   });
 
-export async function restoreStoredDeck(input: DeckIdRequest): Promise<TrashState> {
-  return restoreDeckFn({ data: input });
-}
-
 /**
  * Delete forever (`deck.remove`): the folder on the file and tmp stores, the prefix and everything
  * under it on Blob. Irreversible; the trash page asks first, and nothing runs it on a schedule
  * (SPEC 0.24).
  */
-const removeDeckFn = createServerFn({ method: 'POST' })
+export const removeDeckFn = createServerFn({ name: 'decks.removeDeck', method: 'POST' })
   .validator(validateDeckId)
   .handler(async ({ data }): Promise<{ id: string; removed: true }> => {
     // owner only (SPEC-3 8.2 "removeStoredDeck by anyone" closed): the `remove` cell is the owner's
@@ -698,12 +680,6 @@ const removeDeckFn = createServerFn({ method: 'POST' })
     return removed;
   });
 
-export async function removeStoredDeck(
-  input: DeckIdRequest,
-): Promise<{ id: string; removed: true }> {
-  return removeDeckFn({ data: input });
-}
-
 export type DeckDetails = {
   id: string;
   title: string;
@@ -719,7 +695,7 @@ export type DeckDetails = {
  * The Details dialog's facts (gslides-parity SPEC 12 "Details": Title, Slides, Sections, Created,
  * Last edit) from the deck's manifest; `deck.info` carries no stamps, so the dialog reads these.
  */
-const deckDetailsFn = createServerFn({ method: 'GET' })
+export const deckDetailsFn = createServerFn({ name: 'decks.deckDetails', method: 'GET' })
   .validator((input: { deckId: string }) => ({ deckId: requireSlug(input.deckId, 'deckId') }))
   .handler(async ({ data }): Promise<DeckDetails | null> => {
     // a caller who may not read the deck learns nothing: one null for a missing and a restricted deck
@@ -757,7 +733,7 @@ export async function deckDetails(input: { deckId: string }): Promise<DeckDetail
  * missing, in the trash or not readable by the caller, which is when the page forgets it. One
  * deck's read, not the whole listing, so a fresh deck costs one head sync.
  */
-const readDeckCardFn = createServerFn({ method: 'GET' })
+export const readDeckCardFn = createServerFn({ name: 'decks.readDeckCard', method: 'GET' })
   .validator((input: { deckId: string }) => ({ deckId: requireSlug(input.deckId, 'deckId') }))
   .handler(async ({ data }): Promise<DeckCard | null> => {
     const { authorize, requestContext } = await import('./authorize');
@@ -790,10 +766,6 @@ const readDeckCardFn = createServerFn({ method: 'GET' })
     };
   });
 
-export async function readDeckCard(input: { deckId: string }): Promise<DeckCard | null> {
-  return readDeckCardFn({ data: input });
-}
-
 export type SourceDeckSlides = {
   id: string;
   title: string;
@@ -806,7 +778,7 @@ export type SourceDeckSlides = {
  * (gslides-parity SPEC 6.5) and File > Make a copy > Selected slides; read through the store so
  * the Blob backend syncs the source first. Null for a deck the store does not hold.
  */
-const sourceDeckSlidesFn = createServerFn({ method: 'GET' })
+export const sourceDeckSlidesFn = createServerFn({ name: 'decks.sourceDeckSlides', method: 'GET' })
   .validator((input: { deckId: string }) => ({ deckId: requireSlug(input.deckId, 'deckId') }))
   .handler(async ({ data }): Promise<SourceDeckSlides | null> => {
     const { authorize, requestContext } = await import('./authorize');
@@ -846,12 +818,6 @@ const sourceDeckSlidesFn = createServerFn({ method: 'GET' })
     };
   });
 
-export async function readSourceDeckSlides(input: {
-  deckId: string;
-}): Promise<SourceDeckSlides | null> {
-  return sourceDeckSlidesFn({ data: input });
-}
-
 // ---------------------------------------------------------------------------------------------
 // The rendered payload of /deck, /embed, /present and /print
 
@@ -890,10 +856,13 @@ export type GetDeckInput = {
 /** The header of an answer the CDN may keep for a minute and serve stale for an hour (SPEC-4 3.11). */
 export const DECK_CDN_CACHE_CONTROL = 'public, s-maxage=60, stale-while-revalidate=3600';
 
-/** Whether this handler answers a client's `/_serverFn/` request (a CDN entry) or the page's own render. */
+/**
+ * Whether this handler answers a client's `/api/s/` request (a CDN entry) or a page's own read
+ * (docs/REBUILD.md 4.3 item 1; server/next/server-fn-path.ts).
+ */
 function answersRpc(): boolean {
   try {
-    return new URL(getRequest().url).pathname.startsWith('/_serverFn/');
+    return new URL(getRequest().url).pathname.startsWith(SERVER_FN_PREFIX);
   } catch {
     return false;
   }
@@ -1060,7 +1029,7 @@ const deckInputValidator = (input: GetDeckInput): GetDeckInput => {
  * missing deck. The viewer routes read it first so the `getDeck` and `getDeckSlides` requests
  * carry the revision in their URL, which is the CDN key.
  */
-export const deckRevision = createServerFn({ method: 'GET' })
+export const deckRevision = createServerFn({ name: 'decks.deckRevision', method: 'GET' })
   .validator((input: { deckId: string; publishToken?: string }) => {
     if (!/^[a-z0-9][a-z0-9-]*$/i.test(input.deckId)) throw new Error('deckId must be a slug');
     if (input.publishToken !== undefined && !/^[A-Za-z0-9_-]{16,64}$/.test(input.publishToken))
@@ -1103,7 +1072,7 @@ export const deckRevision = createServerFn({ method: 'GET' })
  * 404). The payload carries no speaker notes and no skipped slides unless the route asks for
  * them (R10 C3 item 1, SPEC 6.6), so a view or embed link exposes what the rep meant to share.
  */
-export const getDeck = createServerFn({ method: 'GET' })
+export const getDeck = createServerFn({ name: 'decks.getDeck', method: 'GET' })
   .validator(deckInputValidator)
   .handler(async ({ data }): Promise<DeckPayload | null> => {
     // authorize(read) first, the payload shaped by role (SPEC-3 6.2, 6.3): a caller without a
@@ -1152,7 +1121,7 @@ export const getDeck = createServerFn({ method: 'GET' })
  * `getDeck`, so a reader gets the slides the payload would have carried and nothing more; null
  * for the caller who gets null there.
  */
-export const getDeckSlides = createServerFn({ method: 'GET' })
+export const getDeckSlides = createServerFn({ name: 'decks.getDeckSlides', method: 'GET' })
   .validator(deckInputValidator)
   .handler(async ({ data }): Promise<DeckSlidesPayload | null> => {
     const shaped = await loadShaped(data);

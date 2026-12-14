@@ -3,7 +3,8 @@ import { defineConfig } from '@playwright/test';
 // Browser tests for apps/studio, run from the repo root as
 // `pnpm exec playwright test apps/studio/e2e/viewer.spec.ts` (MILESTONES M1 acceptance).
 // The dev server always runs on 4321 (AGENTS.md); an existing server is reused, otherwise
-// Playwright starts one and stops it afterwards. One worker: one browser page at a time.
+// Playwright starts `next dev --port 4321` in apps/studio and stops it afterwards (docs/REBUILD.md
+// 4.4). One worker: one browser page at a time.
 //
 // Round two of the Google Slides parity build (gslides-parity SPEC-2 0.43, MILESTONES-2
 // "Integrator" item 1): a builder runs the specs against their own dev server on their own port
@@ -37,7 +38,7 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: 'pnpm --filter @turboslide/studio dev',
+          command: 'pnpm --filter @turboslide/studio exec next dev --port 4321',
           env: {
             TURBOSLIDE_REALTIME: 'memory',
             TURBOSLIDE_AUTH_DB: '.turboslide/auth.sqlite',

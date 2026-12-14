@@ -18,12 +18,15 @@ vi.mock('./root', async (importOriginal) => ({
   exportBlobClient: () => Promise.resolve(state.source),
 }));
 
-const { Route } = await import('../routes/api/cron.backup');
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
+
+const { GET } = await import('../app/api/cron/backup/route');
 const { backupDay } = await import('./backup');
 
-type Handler = (input: { request: Request }) => Promise<Response>;
-const get = (Route.options as unknown as { server: { handlers: { GET: Handler } } }).server.handlers
-  .GET;
+const get = (input: { request: Request }): Promise<Response> =>
+  GET(input.request, { params: Promise.resolve({}) });
 
 const SECRET = 'cron-secret-for-the-backup-test-00000000';
 const saved = { ...process.env };

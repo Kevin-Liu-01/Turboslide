@@ -914,7 +914,7 @@ async function runHealth() {
   )
     commitWord = `commit ${commit.slice(0, 12)}, the sha --known-skew names (the base's commit unread: ${base.reason})`;
   else if (base.commit === null) {
-    /* a base that names no build commit (a vite dev server without TURBOSLIDE_BUILD_COMMIT) cannot be compared: the row is not driven on that half, the health facts recorded */
+    /* a base that names no build commit (a `next dev` server without TURBOSLIDE_BUILD_COMMIT) cannot be compared: the row is not driven on that half, the health facts recorded */
     commitWord = `the base's commit unread (${base.reason}) and no --known-skew names the Worker's ${commit || 'empty commit'}, so the commit half cannot be read`;
     unread = true;
   } else if (

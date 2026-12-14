@@ -1,12 +1,13 @@
-// SIGTERM on the node-server build (PERF-18, hardening HR-O#8). srvx closes the listener on
-// SIGTERM and SIGINT and then calls Nitro's `close` hooks, but nothing ended the process: the
-// memory channel's checkpointers and the derived sweep kept the event loop alive, so a process
-// manager waited out its whole kill timeout, and the entries the memory channel held were lost
-// with the process. The plugin (plugins/shutdown.ts) wires this module: at the signal a deadline
-// is armed; when the listener has closed (the `close` hook), or after CLOSE_WAIT_MS when no
-// `close` hook comes (srvx installs no signal handler under CI or TEST), every room's tail is
-// committed, the sweep in flight settles, and the process exits 0, or 1 when the flush failed or
-// the deadline passed. Pure over its dependencies, so a unit test drives it with fakes.
+// SIGTERM on a self hosted server (PERF-18, hardening HR-O#8). The node-server build of the old
+// app closed its listener at the signal, but nothing ended the process: the memory channel's
+// checkpointers and the derived sweep kept the event loop alive, so a process manager waited out
+// its whole kill timeout, and the entries the memory channel held were lost with the process.
+// next/shutdown-hook.ts wires this module on `next start`: at the signal a deadline is armed;
+// when the listener has closed (the `close` hook, on a server that has one), or after the close
+// wait (zero on `next start`, which closes no listener under manual signal handling), every
+// room's tail is committed, the sweep in flight settles, and the process exits 0, or 1 when the
+// flush failed or the deadline passed. Pure over its dependencies, so a unit test drives it with
+// fakes.
 
 /** The whole shutdown, from the signal to the exit: the pin is an exit within 10 s. */
 export const SHUTDOWN_DEADLINE_MS = 9_500;
@@ -26,7 +27,7 @@ export type ShutdownDeps = {
 export type Shutdown = {
   /** A signal arrived: arm the deadline and the wait for the listener. */
   signal: (name: string) => void;
-  /** The listener closed (Nitro's `close` hook): flush and exit. */
+  /** The listener closed (the server's `close` hook, where it has one): flush and exit. */
   closed: () => Promise<void>;
 };
 

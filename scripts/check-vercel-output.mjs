@@ -1,48 +1,54 @@
 #!/usr/bin/env node
-// Check step 30 (gslides-parity SPEC-4 0.45, 3.13, 6.1): what the Vercel build wrote. After
-// `NITRO_PRESET=vercel pnpm --filter @turboslide/studio build:deploy` the Build Output under
-// apps/studio/.vercel/output must carry, in config.json, one route per `routeRules` header rule
-// of SPEC-4 1.6 and the root redirect of 0.43 (a 307 to /new with x-robots-tag, compiled so the
-// redirect never wakes the function), under static/ every file of the icon set of 0.13 and the
-// prerendered /home of 0.43, and the script prints each function directory's size against
-// Vercel's 250 MB cap (a report line this round; the 200 MB gate is round five's, 0.35).
+// Check step 30 (gslides-parity SPEC-4 0.45, 3.13, 6.1; docs/REBUILD.md 4.3 items 5 and 15): what
+// `next build` wrote under apps/studio/.next, read the way Vercel and `next start` serve it. No
+// `vercel build` runs: that needs the project's settings from a credentialed `vercel pull`, and
+// everything Vercel derives for these rows comes from the files read here (docs/rebuild/lane-1.md,
+// "Step 30").
 //
-//   NITRO_PRESET=vercel pnpm --filter @turboslide/studio build:deploy && node scripts/check-vercel-output.mjs
-//   node scripts/check-vercel-output.mjs --dir apps/studio/.vercel/output --report --json .turboslide/vercel-output.json
+//   pnpm --filter @turboslide/studio build && node scripts/check-vercel-output.mjs
+//   node scripts/check-vercel-output.mjs --dir apps/studio/.next --report --json .turboslide/vercel-output.json
 //
-// Options: --dir <path> (the output folder; apps/studio/.vercel/output); --report (print every row
-// and exit 0 whatever the result); --json <file> (the rows and the sizes). Nitro writes a header
-// rule as `{ src: path.replace('/**', '/(.*)'), headers }` and a redirect as
-// `{ src, status, headers: { Location } }` before `{ handle: 'filesystem' }` (nitro 3.0 beta,
-// dist/_presets.mjs generateBuildConfig), so a rule is found by testing its sample path against the
-// route's `src` as an anchored regular expression, the way Vercel matches `src`.
+// Options: --dir <path> (the build folder; apps/studio/.next); --report (print every row and exit 0
+// whatever the result); --json <file> (the rows and the sizes).
 //
-// The hardening round (docs/hardening/HARDENING.md 4.5, HR-W#3a; SPEC-1, WEB-4): the answers the
-// CDN gives before the function runs carry the app's security headers. Vercel applies the headers
-// of each route a path matches up to the first one without `continue: true` (Nitro writes its rules
-// without it), so the check collects the headers a path gets that way: the root redirect, /home and
-// /home/, /docs and /docs/, every prerendered docs page with and without the trailing slash, every
-// docs twin, the icon and robots.txt. HR-W#3b (CRIT-W5): every prerendered page's nonce
-// attributes hold one value, the build's, and the header Vercel gives the page enforces a policy
-// that names it with `frame-ancestors 'none'`; no address the function answers gets that header.
+// The rows:
+//
+// - headers: Next's `headers()` rules from routes-manifest.json, applied the way Next and Vercel
+//   apply them (every rule whose pattern matches, a later rule's value winning for one key): the
+//   cache rules of SPEC-4 1.6, and the security headers of SPEC-3 8.8 on the answers no proxy sees
+//   (hardening HR-W#3a: the root redirect, the icon and robots.txt).
+// - redirects: the root redirect of SPEC-4 0.43, a 307 to /new, with `x-robots-tag: noindex`.
+// - proxy: the proxy is built and its matcher covers the page addresses, whose security headers
+//   and script policy it writes per request (src/proxy.ts), and leaves out the route handlers and
+//   the public files.
+// - static: the icon set of SPEC-4 0.13 under apps/studio/public, and the site pages' one script.
+// - prerendered: /home, /features, /faq and /about as static documents that ship no framework
+//   script (REBUILD.md 4.3 item 18), and the docs pages.
+// - csp: .next/csp-shells.json admits every inline script of every prerendered shell under the
+//   shell's own entry, and no shell carries a nonce fixed at build (decision 7: a shell's inline
+//   scripts pass by their hashes, a rendered page's by the request's nonce).
+// - functions: each route's traced files (its `.nft.json` with Next's server runtime) against
+//   Vercel's 250 MB cap. Vercel groups routes into functions no larger than the cap, so a route
+//   over it is the failure; the union of every trace is reported beside it.
 import {
   existsSync,
-  lstatSync,
   mkdirSync,
   readFileSync,
   readdirSync,
+  realpathSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /**
- * SPEC-4 1.6: the header rules, each with a sample path the compiled route must match; `cache`,
- * when set, is what the first matching route's cache-control must read (Vercel applies that route
- * alone): the content named GT cover under /brand/cover/ is immutable, not the /brand/** day
- * (hardening HR-PS#10).
+ * SPEC-4 1.6: the header rules, each with a sample path; `cache`, when set, is what the sample's
+ * cache-control must read: the content named GT cover under /brand/cover/ is immutable, not the
+ * /brand/** day (hardening HR-PS#10).
  */
 const HEADER_RULES = [
   { rule: '/favicon.ico', sample: '/favicon.ico' },
@@ -58,11 +64,12 @@ const HEADER_RULES = [
     cache: /^public, max-age=31536000, immutable$/,
   },
   { rule: '/home/**', sample: '/home/01-editor-0123abcd.jpg' },
+  { rule: '/_site/**', sample: '/_site/site-0123abcd.js', cache: /immutable/ },
   { rule: '/decks/gt-brand/assets/**', sample: '/decks/gt-brand/assets/opener.png' },
 ];
-/** SPEC-4 0.43: the root redirect compiled into config.json. */
+/** SPEC-4 0.43: the root redirect. */
 const ROOT_REDIRECT = { rule: '/', to: '/new', status: 307, header: 'x-robots-tag' };
-/** SPEC-4 0.13: the icon set served from static/ (the `handle: filesystem` step, 1.5). */
+/** SPEC-4 0.13: the icon set Next serves from public/. */
 const STATIC_FILES = [
   'favicon.ico',
   'icon.svg',
@@ -79,21 +86,9 @@ const STATIC_FILES = [
   'og/turboslide.png',
   'brand-manifest.json',
 ];
-/**
- * The generated pictures beside the icon set (round four merge 2; build-4/b1.md R12, b2.md): every
- * file under these public folders must be under static/ too. The twins keep fixed names
- * (`/brand/*.png`, SITE.twins) and the GT cover's name follows its content (`/brand/cover/`,
- * site.ts GT_COVER), so the list is read from the tree rather than written here. The
- * site build (docs/SITE.md) retired public/home: the landing's pictures are imported with `?url`
- * and named by content under /assets.
- */
-const STATIC_FOLDERS = ['brand', 'brand/cover'];
-/** SPEC-4 0.43: /home and the site pages are prerendered; the start plugin writes either shape. */
-const PRERENDERED = ['home', 'features', 'faq', 'about'].map((page) => ({
-  route: `/${page}`,
-  files: [`${page}/index.html`, `${page}.html`],
-}));
-/** HR-W#3a: the security headers of a static answer, the values server/headers.ts STATIC_HEADERS holds. */
+/** REBUILD.md 4.3 item 18: the static site pages under src/pages. */
+const SITE_PAGES = ['home', 'features', 'faq', 'about'];
+/** HR-W#3a: the security headers of an answer no proxy sees, the values of server/static-headers.ts. */
 const STATIC_SECURITY = {
   'x-content-type-options': /^nosniff$/,
   'x-frame-options': /^DENY$/,
@@ -102,24 +97,53 @@ const STATIC_SECURITY = {
   'permissions-policy': /geolocation=\(\)/,
   'strict-transport-security': /^max-age=63072000; includeSubDomains; preload$/,
 };
-/** HR-W#3a: the static answers outside the docs folder that must carry them. */
-const STATIC_SECURITY_PATHS = [
-  '/',
+/** HR-W#3a: the static answers outside the proxy's matcher that must carry them. */
+const STATIC_SECURITY_PATHS = ['/', '/favicon.ico', '/robots.txt'];
+/** The page addresses the proxy answers (src/proxy.ts `config.matcher`). */
+const PROXY_PATHS = [
+  '/new',
+  '/decks',
+  '/deck/gt-brand',
+  '/edit/gt-brand',
+  '/present/gt-brand',
   '/home',
-  '/home/',
   '/features',
   '/faq',
   '/about',
   '/docs',
-  '/docs/',
+  '/docs/agents',
+  '/signin',
+  '/no-such-page',
+];
+/** The addresses the proxy leaves to a route handler or the public files. */
+const NOT_PROXY_PATHS = [
+  '/api/agent',
+  '/api/s/decks.readDeckCard',
+  '/mcp',
+  '/s/abc',
+  '/fonts/inter.css',
+  '/docs/index.md',
+  '/docs-md/index',
+  '/decks/gt-brand/assets/opener.png',
+  '/_next/static/chunks/app.js',
+  '/_site/site-0123abcd.js',
   '/favicon.ico',
   '/robots.txt',
+  '/llms.txt',
 ];
-/** Vercel's per function size cap (docs/hosting.md section 6); the 200 MB gate waits for round five (SPEC-4 0.35). */
+/** Script types a browser runs (scripts/build-csp-manifest.mjs `RUNNABLE`). */
+const RUNNABLE = new Set([
+  '',
+  'text/javascript',
+  'application/javascript',
+  'module',
+  'speculationrules',
+]);
+/** Vercel's per function size cap (docs/hosting.md section 6). */
 const FUNCTION_CAP_BYTES = 250 * 1024 * 1024;
 
 function parseArgs(argv) {
-  const out = { dir: 'apps/studio/.vercel/output', report: false, json: null };
+  const out = { dir: 'apps/studio/.next', report: false, json: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--dir') out.dir = argv[++i];
@@ -131,7 +155,9 @@ function parseArgs(argv) {
 }
 
 const args = parseArgs(process.argv.slice(2));
-const OUT = resolve(ROOT, args.dir);
+const NEXT = resolve(ROOT, args.dir);
+const APP = dirname(NEXT);
+const PUBLIC = join(APP, 'public');
 const rows = [];
 let failures = 0;
 
@@ -139,176 +165,100 @@ function row(kind, name, ok, detail, asserted = true) {
   if (asserted && !ok) failures += 1;
   rows.push({ kind, name, ok, detail, asserted });
   console.log(
-    `${asserted ? (ok ? 'ok  ' : 'FAIL') : 'info'} ${kind.padEnd(9)} ${name.padEnd(48)} ${detail}`,
+    `${asserted ? (ok ? 'ok  ' : 'FAIL') : 'info'} ${kind.padEnd(11)} ${name.padEnd(48)} ${detail}`,
   );
 }
 
-/** The bytes under a directory, symlinks counted as their own size and never followed. */
-function directorySize(dir) {
-  let bytes = 0;
-  let files = 0;
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    const stat = lstatSync(path);
-    if (stat.isDirectory()) {
-      const inner = directorySize(path);
-      bytes += inner.bytes;
-      files += inner.files;
-    } else {
-      bytes += stat.size;
-      files += 1;
-    }
-  }
-  return { bytes, files };
-}
-
-/** Every `*.func` directory under functions/, at any depth (a function rule nests under its path). */
-function functionDirs(dir, out = []) {
-  if (!existsSync(dir)) return out;
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const path = join(dir, entry.name);
-    if (entry.name.endsWith('.func')) out.push(path);
-    else functionDirs(path, out);
-  }
-  return out;
-}
-
-/** The symbolic links under a directory, never followed. */
-function linksUnder(dir, out = []) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isSymbolicLink()) out.push(path);
-    else if (entry.isDirectory()) linksUnder(path, out);
-  }
-  return out;
-}
-
 const mb = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+const readJson = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null);
+const hashSource = (text) =>
+  `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
+
+/** Every file under a folder whose name passes the test, as absolute paths. */
+function filesUnder(dir, test) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true, recursive: true })
+    .filter((entry) => entry.isFile() && test(entry.name))
+    .map((entry) => join(entry.parentPath, entry.name));
+}
+
+/** The route a prerendered file answers, its route groups dropped (build-csp-manifest.mjs `routeOf`). */
+function routeOf(root, file) {
+  const path = relative(root, file)
+    .split(sep)
+    .filter((segment) => !/^\(.+\)$/.test(segment))
+    .join('/')
+    .replace(/\.html$/, '');
+  return path === 'index' || path === '' ? '/' : `/${path.replace(/\/index$/, '')}`;
+}
+
+/** Every inline script of a document that runs, by its text. */
+function inlineScripts(html) {
+  const out = [];
+  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const attrs = match[1] ?? '';
+    if (/\ssrc\s*=/i.test(attrs)) continue;
+    const type = (/\stype\s*=\s*"([^"]*)"/i.exec(attrs)?.[1] ?? '').trim().toLowerCase();
+    if (RUNNABLE.has(type)) out.push(match[2] ?? '');
+  }
+  return out;
+}
+
+/** The `src` of every script element of a document. */
+const scriptSources = (html) =>
+  [...html.matchAll(/<script\b[^>]*\ssrc="([^"]*)"/gi)].map((match) => match[1] ?? '');
 
 // ---------------------------------------------------------------------------------------------
 
-if (!existsSync(OUT)) {
+if (!existsSync(join(NEXT, 'BUILD_ID'))) {
   console.error(
-    `check-vercel-output: ${OUT} is missing; run NITRO_PRESET=vercel pnpm --filter @turboslide/studio build:deploy first`,
+    `check-vercel-output: ${NEXT} holds no build; run pnpm --filter @turboslide/studio build first`,
   );
   process.exit(1);
 }
 
-const configPath = join(OUT, 'config.json');
-const config = existsSync(configPath) ? JSON.parse(readFileSync(configPath, 'utf8')) : null;
+const routes = readJson(join(NEXT, 'routes-manifest.json'));
 row(
   'config',
-  'config.json present, version 3',
-  config?.version === 3,
-  config ? `version ${config.version}, ${config.routes?.length ?? 0} routes` : 'missing',
-);
-
-const routes = Array.isArray(config?.routes) ? config.routes : [];
-const filesystemAt = routes.findIndex((r) => r.handle === 'filesystem');
-const beforeFilesystem = filesystemAt === -1 ? routes : routes.slice(0, filesystemAt);
-row(
-  'config',
-  'a handle: filesystem step',
-  filesystemAt !== -1,
-  filesystemAt === -1
+  'routes-manifest.json',
+  routes !== null,
+  routes === null
     ? 'missing'
-    : `route ${filesystemAt}, ${beforeFilesystem.length} rule(s) before it`,
+    : `version ${routes.version}, ${routes.headers?.length ?? 0} header rules, ${routes.redirects?.length ?? 0} redirects`,
 );
 
-const headerOf = (route, name) => {
-  const headers = route.headers ?? {};
-  const key = Object.keys(headers).find((k) => k.toLowerCase() === name.toLowerCase());
-  return key === undefined ? undefined : headers[key];
-};
-const matches = (route, sample) => {
-  if (typeof route.src !== 'string') return false;
-  try {
-    return new RegExp(`^${route.src}$`).test(sample);
-  } catch {
-    return false;
-  }
-};
+const headerRules = (routes?.headers ?? []).map((entry) => ({
+  ...entry,
+  test: new RegExp(entry.regex),
+}));
 
-// SPEC-4 1.6: one route per header rule, carrying a cache-control header
-for (const { rule, sample, cache } of HEADER_RULES) {
-  const hit = beforeFilesystem.find(
-    (route) => matches(route, sample) && headerOf(route, 'cache-control') !== undefined,
-  );
-  const value = hit ? headerOf(hit, 'cache-control') : undefined;
-  row(
-    'routes',
-    `header rule ${rule}`,
-    hit !== undefined && (cache === undefined || cache.test(value)),
-    hit
-      ? `src ${hit.src}; cache-control: ${value}`
-      : `no route with a cache-control header matches ${sample}`,
-  );
-}
-
-// SPEC-4 0.43: the root redirect with its robots header
-{
-  const hit = beforeFilesystem.find(
-    (route) =>
-      matches(route, ROOT_REDIRECT.rule) &&
-      route.status !== undefined &&
-      headerOf(route, 'Location') !== undefined,
-  );
-  const location = hit ? headerOf(hit, 'Location') : undefined;
-  const robots = hit ? headerOf(hit, ROOT_REDIRECT.header) : undefined;
-  const ok =
-    hit !== undefined &&
-    hit.status === ROOT_REDIRECT.status &&
-    location === ROOT_REDIRECT.to &&
-    typeof robots === 'string' &&
-    /noindex/i.test(robots);
-  row(
-    'routes',
-    `redirect ${ROOT_REDIRECT.rule} -> ${ROOT_REDIRECT.to} (${ROOT_REDIRECT.status}, ${ROOT_REDIRECT.header})`,
-    ok,
-    hit
-      ? `status ${hit.status}, Location ${location ?? 'none'}, ${ROOT_REDIRECT.header} ${robots ?? 'none'}`
-      : 'no redirect route matches /',
-  );
-}
-
-// SPEC-4 0.13: the icon set under static/
-const staticDir = join(OUT, 'static');
-
-/** The headers Vercel gives a path: every matching route's, up to the first without `continue`. */
+/** The headers Next gives a path from its rules: every matching rule, the later value winning. */
 function collectedHeaders(path) {
   const out = {};
-  for (const route of beforeFilesystem) {
-    if (!matches(route, path)) continue;
-    for (const [name, value] of Object.entries(route.headers ?? {}))
-      out[name.toLowerCase()] = value;
-    if (route.continue !== true) break;
+  for (const entry of headerRules) {
+    if (!entry.test.test(path)) continue;
+    for (const { key, value } of entry.headers) out[key.toLowerCase()] = value;
   }
   return out;
 }
 
-/** The security headers a path lacks or carries with another value, by name. */
-function missingSecurity(path) {
+// SPEC-4 1.6: the cache rules
+for (const { rule, sample, cache } of HEADER_RULES) {
+  const value = collectedHeaders(sample)['cache-control'];
+  row(
+    'headers',
+    `cache rule ${rule}`,
+    typeof value === 'string' && (cache === undefined || cache.test(value)),
+    value === undefined ? `no rule gives ${sample} a cache-control` : `cache-control: ${value}`,
+  );
+}
+
+// HR-W#3a: the answers no proxy sees carry the security headers
+for (const path of STATIC_SECURITY_PATHS) {
   const headers = collectedHeaders(path);
-  return Object.entries(STATIC_SECURITY)
+  const missing = Object.entries(STATIC_SECURITY)
     .filter(([name, value]) => typeof headers[name] !== 'string' || !value.test(headers[name]))
     .map(([name]) => name);
-}
-
-/** The prerendered docs pages (`<dir>/index.html`) and twins (`*.md`) under static/docs, as paths. */
-function staticDocs(dir = join(staticDir, 'docs'), path = '/docs', out = { pages: [], twins: [] }) {
-  if (!existsSync(dir)) return out;
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.isDirectory()) staticDocs(join(dir, entry.name), `${path}/${entry.name}`, out);
-    else if (entry.name === 'index.html') out.pages.push(path);
-    else if (entry.name.endsWith('.md')) out.twins.push(`${path}/${entry.name}`);
-  }
-  return out;
-}
-
-// HR-W#3a: the static answers carry the security headers
-for (const path of STATIC_SECURITY_PATHS) {
-  const missing = missingSecurity(path);
   row(
     'headers',
     `static headers ${path}`,
@@ -316,175 +266,236 @@ for (const path of STATIC_SECURITY_PATHS) {
     missing.length === 0 ? 'every security header' : `missing ${missing.join(', ')}`,
   );
 }
+
+// SPEC-4 0.43: the root redirect with its robots header
 {
-  const docs = staticDocs();
-  const groups = [
-    ['docs pages', docs.pages],
-    ['docs pages with a trailing slash', docs.pages.map((page) => `${page}/`)],
-    ['docs twins', docs.twins],
-  ];
-  for (const [name, paths] of groups) {
-    const bad = paths.filter((path) => missingSecurity(path).length > 0);
-    row(
-      'headers',
-      `static headers on the ${name}`,
-      paths.length > 0 && bad.length === 0,
-      paths.length === 0
-        ? 'none under static/docs'
-        : bad.length === 0
-          ? `${paths.length} of ${paths.length}`
-          : `${bad.length} of ${paths.length} lack them: ${bad.slice(0, 3).join(', ')} (${missingSecurity(bad[0]).join(', ')})`,
-    );
-  }
+  const redirect = (routes?.redirects ?? []).find(
+    (entry) => entry.internal !== true && new RegExp(entry.regex).test(ROOT_REDIRECT.rule),
+  );
+  const robots = collectedHeaders(ROOT_REDIRECT.rule)[ROOT_REDIRECT.header];
+  row(
+    'redirects',
+    `redirect ${ROOT_REDIRECT.rule} -> ${ROOT_REDIRECT.to} (${ROOT_REDIRECT.status}, ${ROOT_REDIRECT.header})`,
+    redirect !== undefined &&
+      redirect.statusCode === ROOT_REDIRECT.status &&
+      redirect.destination === ROOT_REDIRECT.to &&
+      typeof robots === 'string' &&
+      /noindex/i.test(robots),
+    redirect === undefined
+      ? 'no redirect matches /'
+      : `status ${redirect.statusCode}, to ${redirect.destination}, ${ROOT_REDIRECT.header} ${robots ?? 'none'}`,
+  );
 }
 
-// HR-W#3b (SPEC-1, CRIT-W5): every prerendered page carries the build's one nonce, and the header
-// Vercel gives the page, with and without its trailing slash, enforces a policy that names that
-// nonce with frame-ancestors 'none'. An address the function answers (a docs address with no
-// page, the app's routes) gets no such header, so its own nonce is the one its policy names.
+// the proxy and its matcher
 {
-  const home = PRERENDERED.flatMap(({ route, files }) =>
-    files
-      .filter((file) => existsSync(join(staticDir, file)))
-      .map((file) => ({ path: route, file })),
-  ).slice(0, 1);
-  const docs = staticDocs().pages.map((path) => ({
-    path,
-    file: `${path.slice(1)}/index.html`,
-  }));
-  const pages = [...home, ...docs].map(({ path, file }) => {
-    const html = readFileSync(join(staticDir, file), 'utf8');
-    return { path, values: [...html.matchAll(/\snonce="([^"]*)"/g)].map((m) => m[1]) };
-  });
-  const values = new Set(pages.flatMap((page) => page.values));
-  const bare = pages.filter((page) => page.values.length === 0);
-  const nonce = values.size === 1 ? [...values][0] : null;
+  const middleware = readJson(join(NEXT, 'server/middleware-manifest.json'));
+  const functions = readJson(join(NEXT, 'server/functions-config-manifest.json'));
+  const matchers =
+    Object.values(middleware?.middleware ?? {})[0]?.matchers ??
+    functions?.functions?.['/_middleware']?.matchers ??
+    [];
+  const tests = matchers.map((matcher) => new RegExp(matcher.regexp));
+  const proxied = (path) => tests.some((test) => test.test(path));
   row(
-    'csp',
-    'static csp: one nonce on every prerendered page',
-    pages.length > 0 && bare.length === 0 && nonce !== null,
-    `${pages.length} page(s), ${pages.reduce((n, page) => n + page.values.length, 0)} nonce attribute(s), ${values.size} value(s)${bare.length > 0 ? `; no nonce on ${bare[0].path}` : ''}`,
+    'proxy',
+    'the proxy is built',
+    existsSync(join(NEXT, 'server/middleware.js')) && tests.length > 0,
+    `${tests.length} matcher(s)`,
   );
-  /** Why the header of a path does not enforce the page's nonce, or null when it does. */
-  const cspProblem = (path) => {
-    const csp = collectedHeaders(path)['content-security-policy'];
-    if (typeof csp !== 'string') return 'no content-security-policy';
-    if (nonce === null || !csp.includes(`'nonce-${nonce}'`)) return 'another nonce';
-    if (!/(?:^|;)\s*frame-ancestors 'none'(?:;|$)/.test(csp)) return "no frame-ancestors 'none'";
-    if (/script-src[^;]*'unsafe-inline'/.test(csp)) return "script-src 'unsafe-inline'";
-    return null;
-  };
-  const groups = [
-    ['/home', home.map(({ path }) => [path, `${path}/`]).flat()],
-    ['the docs pages', docs.map(({ path }) => path)],
-    ['the docs pages with a trailing slash', docs.map(({ path }) => `${path}/`)],
-  ];
-  for (const [name, paths] of groups) {
-    const bad = paths.filter((path) => cspProblem(path) !== null);
-    row(
-      'csp',
-      `static csp ${name}`,
-      paths.length > 0 && bad.length === 0,
-      paths.length === 0
-        ? 'no prerendered page'
-        : bad.length === 0
-          ? `${paths.length} of ${paths.length} enforce the page's nonce`
-          : `${bad.length} of ${paths.length} do not: ${bad[0]} (${cspProblem(bad[0])})`,
-    );
-  }
-  const answered = ['/docs/no-such-page', '/new', '/decks', '/deck/gt-brand', '/docs/index.md'];
-  const stray = answered.filter((path) => {
-    const headers = collectedHeaders(path);
-    return 'content-security-policy' in headers || 'content-security-policy-report-only' in headers;
-  });
+  const missed = PROXY_PATHS.filter((path) => !proxied(path));
   row(
-    'csp',
-    'static csp on the prerendered pages alone',
+    'proxy',
+    'the proxy answers the page addresses',
+    missed.length === 0,
+    missed.length === 0
+      ? `${PROXY_PATHS.length} of ${PROXY_PATHS.length}`
+      : `not ${missed.join(', ')}`,
+  );
+  const stray = NOT_PROXY_PATHS.filter(proxied);
+  row(
+    'proxy',
+    'the proxy leaves the handlers and files alone',
     stray.length === 0,
     stray.length === 0
-      ? `no policy header on ${answered.join(', ')}`
-      : `a policy header on ${stray.join(', ')}`,
+      ? `${NOT_PROXY_PATHS.length} of ${NOT_PROXY_PATHS.length}`
+      : `answers ${stray.join(', ')}`,
   );
-}
-for (const file of STATIC_FILES) {
-  const path = join(staticDir, file);
-  const present = existsSync(path);
-  row('static', file, present, present ? `${lstatSync(path).size} B` : 'missing');
-}
-// the twins (the public folders, read from the tree)
-const publicDir = join(ROOT, 'apps/studio/public');
-for (const folder of STATIC_FOLDERS) {
-  const source = join(publicDir, folder);
-  const expected = existsSync(source)
-    ? readdirSync(source).filter(
-        (name) => !name.startsWith('.') && /\.(?:png|jpg|webp|avif)$/.test(name),
-      )
-    : [];
-  const missing = expected.filter((name) => !existsSync(join(staticDir, folder, name)));
-  row(
-    'static',
-    `${folder}/ pictures (${expected.length} in apps/studio/public/${folder})`,
-    expected.length > 0 && missing.length === 0,
-    expected.length === 0
-      ? `no pictures under apps/studio/public/${folder}`
-      : missing.length === 0
-        ? 'every file present'
-        : `missing ${missing.slice(0, 4).join(', ')}${missing.length > 4 ? ` and ${missing.length - 4} more` : ''}`,
-  );
-}
-for (const { route, files } of PRERENDERED) {
-  const found = files.find((file) => existsSync(join(staticDir, file)));
-  row(
-    'static',
-    `${route} prerendered`,
-    found !== undefined,
-    found ? `static/${found}` : `none of ${files.join(', ')}`,
-  );
-}
-if (existsSync(staticDir)) {
-  const size = directorySize(staticDir);
-  row('static', 'static/ total', true, `${mb(size.bytes)} in ${size.files} file(s)`, false);
 }
 
-// SPEC-4 0.35, 0.45: each function directory's size against the cap (reported; the cap itself fails a deploy)
-const functions = functionDirs(join(OUT, 'functions'));
-row('functions', 'function directories', functions.length > 0, `${functions.length} found`);
-// 2026-10-19: no symbolic link inside a function (apps/studio/vite.deploy.config.ts
-// FUNCTION_LINKS replaces nf3's links to a package traced at two versions with copies)
-const links = functions.flatMap((dir) => linksUnder(dir));
+// SPEC-4 0.13: the icon set
+for (const file of STATIC_FILES) {
+  const path = join(PUBLIC, file);
+  const present = existsSync(path);
+  row('static', file, present, present ? `${statSync(path).size} B` : 'missing');
+}
+
+// REBUILD.md 4.3 item 18: the site pages' one script
+const siteManifest = readJson(join(PUBLIC, '_site/manifest.json'));
+const siteScript = typeof siteManifest?.script === 'string' ? siteManifest.script : null;
+row(
+  'static',
+  'the site script',
+  siteScript !== null && existsSync(join(PUBLIC, siteScript.replace(/^\//, ''))),
+  siteScript === null ? 'no public/_site/manifest.json with a script' : siteScript,
+);
+
+// the prerendered documents
+const appDir = join(NEXT, 'server/app');
+const pagesDir = join(NEXT, 'server/pages');
+for (const page of SITE_PAGES) {
+  const file = join(pagesDir, `${page}.html`);
+  if (!existsSync(file)) {
+    row('prerender', `/${page}`, false, `no .next/server/pages/${page}.html`);
+    continue;
+  }
+  const sources = scriptSources(readFileSync(file, 'utf8'));
+  const framework = sources.filter((src) => src.startsWith('/_next/'));
+  row(
+    'prerender',
+    `/${page}, no framework script`,
+    framework.length === 0 && siteScript !== null && sources.includes(siteScript),
+    framework.length > 0
+      ? `${framework.length} Next script(s): ${framework[0]}`
+      : `scripts ${sources.join(', ') || 'none'}`,
+  );
+}
+const appShells = filesUnder(appDir, (name) => name.endsWith('.html'));
+const docsShells = appShells.filter((file) => routeOf(appDir, file).startsWith('/docs'));
+row('prerender', 'the docs pages', docsShells.length > 1, `${docsShells.length} document(s)`);
+row('prerender', 'app shells', appShells.length > 0, `${appShells.length} document(s)`, false);
+
+// decision 7: the shells' inline scripts pass by their hashes, under each shell's own entry
+{
+  const manifest = readJson(join(NEXT, 'csp-shells.json'));
+  const entries = (manifest?.routes ?? []).map((entry) => ({
+    ...entry,
+    test: new RegExp(entry.regex),
+  }));
+  row(
+    'csp',
+    'csp-shells.json',
+    entries.length > 0,
+    manifest === null
+      ? 'missing; the package build writes it after next build'
+      : `${entries.length} route(s)`,
+  );
+  const ignored = new Set(['/_not-found', '/_global-error', '/404', '/500']);
+  const shells = [
+    ...appShells.map((file) => ({ file, page: routeOf(appDir, file) })),
+    ...filesUnder(pagesDir, (name) => name.endsWith('.html')).map((file) => ({
+      file,
+      page: routeOf(pagesDir, file),
+    })),
+  ].filter(({ page }) => !ignored.has(page));
+  const uncovered = [];
+  const fixedNonce = [];
+  for (const { file, page } of shells) {
+    const html = readFileSync(file, 'utf8');
+    if (/\snonce="[^"]+"/.test(html)) fixedNonce.push(page);
+    /* the address a concrete shell answers is its page; a dynamic shell answers any match */
+    const address = page.replace(/\[\[?\.{0,3}[^\]]+\]\]?/g, 'x');
+    const entry = entries.find((candidate) => candidate.test.test(address));
+    const hashes = new Set(entry?.page === page ? entry.hashes : []);
+    const missing = inlineScripts(html).filter((text) => !hashes.has(hashSource(text)));
+    if (missing.length > 0) uncovered.push(`${page} (${missing.length})`);
+  }
+  row(
+    'csp',
+    'every shell script admitted by its own entry',
+    shells.length > 0 && uncovered.length === 0,
+    uncovered.length === 0
+      ? `${shells.length} shell(s)`
+      : `${uncovered.length} of ${shells.length}: ${uncovered.slice(0, 3).join(', ')}`,
+  );
+  row(
+    'csp',
+    'no nonce fixed at build',
+    fixedNonce.length === 0,
+    fixedNonce.length === 0 ? `${shells.length} shell(s)` : fixedNonce.slice(0, 3).join(', '),
+  );
+}
+
+// SPEC-4 0.35, 0.45: each route's traced files against the cap
+const traceCache = new Map();
+/** The real files a trace names, with their sizes. */
+function traceFiles(nft) {
+  if (traceCache.has(nft)) return traceCache.get(nft);
+  const out = new Map();
+  const trace = readJson(nft);
+  const base = dirname(nft);
+  for (const file of [
+    nft.replace(/\.nft\.json$/, ''),
+    ...(trace?.files ?? []).map((f) => join(base, f)),
+  ]) {
+    try {
+      const real = realpathSync(file);
+      const stat = statSync(real);
+      if (stat.isFile()) out.set(real, stat.size);
+    } catch {
+      /* a trace may name a file the build removed; Vercel skips it too */
+    }
+  }
+  traceCache.set(nft, out);
+  return out;
+}
+
+const serverRuntime = traceFiles(join(NEXT, 'next-server.js.nft.json'));
+const routeTraces = [
+  ...filesUnder(appDir, (name) => /^(?:page|route)\.js\.nft\.json$/.test(name)),
+  ...filesUnder(pagesDir, (name) => name.endsWith('.js.nft.json')),
+];
+const middlewareTrace = join(NEXT, 'server/middleware.js.nft.json');
+if (existsSync(middlewareTrace)) routeTraces.push(middlewareTrace);
 row(
   'functions',
-  'symbolic links inside a function',
-  links.length === 0,
-  links.length === 0
-    ? 'none'
-    : `${links.length}: ${links
+  'route traces',
+  routeTraces.length > 0 && serverRuntime.size > 0,
+  `${routeTraces.length} route(s), server runtime ${serverRuntime.size} file(s)`,
+);
+const union = new Map(serverRuntime);
+const sizes = routeTraces
+  .map((nft) => {
+    const files = new Map(serverRuntime);
+    for (const [file, size] of traceFiles(nft)) {
+      files.set(file, size);
+      union.set(file, size);
+    }
+    let bytes = 0;
+    for (const size of files.values()) bytes += size;
+    return { route: relative(NEXT, nft).replace(/\.nft\.json$/, ''), bytes, files: files.size };
+  })
+  .sort((a, b) => b.bytes - a.bytes);
+const over = sizes.filter((size) => size.bytes >= FUNCTION_CAP_BYTES);
+row(
+  'functions',
+  `every route under ${mb(FUNCTION_CAP_BYTES)}`,
+  sizes.length > 0 && over.length === 0,
+  over.length === 0
+    ? `largest ${sizes[0]?.route ?? 'none'}, ${mb(sizes[0]?.bytes ?? 0)} in ${sizes[0]?.files ?? 0} file(s)`
+    : `${over.length} over: ${over
         .slice(0, 3)
-        .map((path) => relative(OUT, path))
+        .map((size) => `${size.route} ${mb(size.bytes)}`)
         .join(', ')}`,
 );
-const sizes = [];
-for (const dir of functions) {
-  const size = directorySize(dir);
-  sizes.push({ dir: relative(OUT, dir), bytes: size.bytes, files: size.files });
-  row(
-    'functions',
-    relative(join(OUT, 'functions'), dir),
-    size.bytes < FUNCTION_CAP_BYTES,
-    `${mb(size.bytes)} in ${size.files} file(s), cap ${mb(FUNCTION_CAP_BYTES)}`,
-  );
+for (const size of sizes.slice(0, 5))
+  row('functions', size.route, true, `${mb(size.bytes)} in ${size.files} file(s)`, false);
+{
+  let bytes = 0;
+  for (const size of union.values()) bytes += size;
+  row('functions', 'every trace together', true, `${mb(bytes)} in ${union.size} file(s)`, false);
 }
 
 if (args.json) {
   mkdirSync(dirname(resolve(args.json)), { recursive: true });
   writeFileSync(
     resolve(args.json),
-    JSON.stringify({ at: new Date().toISOString(), dir: OUT, rows, functions: sizes }, null, 2),
+    JSON.stringify({ at: new Date().toISOString(), dir: NEXT, rows, functions: sizes }, null, 2),
   );
   console.log(`check-vercel-output: wrote ${resolve(args.json)}`);
 }
 const asserted = rows.filter((r) => r.asserted).length;
 console.log(
-  `check-vercel-output: ${asserted - failures} of ${asserted} assertions met under ${OUT}`,
+  `check-vercel-output: ${asserted - failures} of ${asserted} assertions met under ${NEXT}`,
 );
 process.exit(failures > 0 && !args.report ? 1 : 0);

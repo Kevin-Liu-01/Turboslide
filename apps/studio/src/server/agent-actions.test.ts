@@ -10,12 +10,14 @@ import { workedDocument } from '@turboslide/schema/fixtures';
 import type { DeckStore, VersionRecord } from '@turboslide/store/store';
 
 import {
-  DRAFT_CREATING_ACTIONS,
-  SERVER_SIDE_WINDOW_ACTIONS,
   SERVER_SIDE_WINDOW_ACTIONS_F1,
   SERVER_SIDE_WINDOW_ACTIONS_F1_IDS,
   SERVER_SIDE_WINDOW_ACTIONS_F2,
   SERVER_SIDE_WINDOW_ACTIONS_F2_IDS,
+} from '../rpc/agent-actions';
+import {
+  DRAFT_CREATING_ACTIONS,
+  SERVER_SIDE_WINDOW_ACTIONS,
   SHADER_DRAFT_CREATING_IDS,
   createsDraft,
   outputAccepts,

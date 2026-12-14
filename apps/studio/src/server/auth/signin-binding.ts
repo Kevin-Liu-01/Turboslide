@@ -174,7 +174,7 @@ export type SignInBindingOptions = {
   now?: () => number;
 };
 
-/** The plugin. Goes before the TanStack Start cookie plugin, which must stay last. */
+/** The plugin. Goes before the scope cookie plugin (scope-cookies.ts), which must stay last. */
 export function signInBinding(options: SignInBindingOptions): BetterAuthPlugin {
   const now = options.now ?? (() => Date.now());
   const name = bindingCookieName(options.hosted);

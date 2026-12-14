@@ -219,8 +219,7 @@ async function copyRow(id: string): Promise<string> {
      clipboard stays the copy rows' own assertion through `copied` */
   const minted = page
     .waitForResponse(
-      async (r) =>
-        r.url().includes('/_serverFn/') && SHARE_LINK.test(await r.text().catch(() => '')),
+      async (r) => r.url().includes('/api/s/') && SHARE_LINK.test(await r.text().catch(() => '')),
       { timeout: 15_000 },
     )
     .then(async (r) => {

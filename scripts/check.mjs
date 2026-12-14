@@ -25,8 +25,8 @@
 // `dangerouslySetInnerHTML`, `innerHTML` and public `overwrite: true` call sites outside the
 // allowlist (8.4, 8.5) and records the studio function bundle's size beside the client's; the new
 // two browser specs and the security suite run as their own step 26 (never inside step 21, whose
-// finding 28 is a fixer item), the layout shift audit is step 27 against `vite preview` of the
-// production build, and `pnpm audit --prod --audit-level=high` with scripts/audit-allow.json is
+// finding 28 is a fixer item), the layout shift audit is step 27 against the production build
+// (`next start` since the Next rebuild), and `pnpm audit --prod --audit-level=high` with scripts/audit-allow.json is
 // step 28. `--list` prints 28 steps. The runner's dev server carries the environment step 26
 // names: the memory channel, a checkout auth database under .turboslide/, captured mail, and a
 // fake download secret for the tmp store rule of server/tokens.ts.
@@ -61,18 +61,17 @@
 // `node packages/schema/scripts/build-definitions.mjs --check` (the shape
 // table as one compact string and ids.ts, b4.md R3) and `node packages/native/scripts/check-record.mjs`
 // (the wasm module rebuilt when the toolchain is present and compared with BUILD-RECORD.json, the
-// Linux addon by hash; b4.md R6, SPEC-4 0.38). Step 30 is the Vercel output check after a
-// `NITRO_PRESET=vercel` build (scripts/check-vercel-output.mjs: the routes per rule, the static
-// files of 0.13 with the twins, the prerendered /home, the function directory sizes); it runs on
-// a machine linked to the Vercel project once the icon set's brand-manifest.json is in the tree,
-// or with TURBOSLIDE_CHECK_VERCEL=1 (=0 skips it on a linked machine), and is skipped in CI the
-// way the Prototemplate steps are. Step 31 is the perf budget (scripts/perf-budget.mjs, SPEC-4
-// 4.8) against the node-server build the runner makes with `NITRO_PRESET=node-server pnpm
-// --filter @turboslide/studio build:deploy` and serves on 4321 with TURBOSLIDE_STORE=tmp, the path
-// docs/hosting.md documents, never the dev server and never `vite preview`, followed by the per
-// route preload ceilings of SPEC-4 3.12 read from the served heads (check-client-bundle.mjs
-// --base); in CI the perf command carries --report until two runs agree (0.46). The step's
-// TURBOSLIDE_CHECK_PERF opt in of days 0 to 5 was removed at merge 2 (build-4/integrator.md).
+// Linux addon by hash; b4.md R6, SPEC-4 0.38). Step 30 is the deploy output check over step 6's
+// `next build` (scripts/check-vercel-output.mjs: the header rules and the root redirect Vercel
+// compiles from next.config.ts, the static files of 0.13, the prerendered /home and docs pages,
+// the traced size of every function); since the Next rebuild it reads `.next` alone and needs no
+// Vercel link (docs/rebuild/lane-1.md). Step 31 is the perf budget (scripts/perf-budget.mjs,
+// SPEC-4 4.8) against `next start` of the production build, served on 4321 with
+// TURBOSLIDE_STORE=tmp, never the dev server, followed by the per route preload ceilings of SPEC-4
+// 3.12 read from the served heads (check-client-bundle.mjs --base); the runner stops its dev
+// server first (docs/REBUILD.md 4.4). In CI the perf command carries --report until two runs agree
+// (0.46). The step's TURBOSLIDE_CHECK_PERF opt in of days 0 to 5 was removed at merge 2
+// (build-4/integrator.md).
 // Step 18's URL list gains /home and the Not found page (/no-such-page) (6.1). The site build
 // (docs/SITE.md) retired the landing's generated assets (scripts/build-home-assets.ts and its
 // step 29 check) and home-page.spec.ts with the page they read; /home's rows are core/home.spec.ts's.
@@ -90,15 +89,15 @@ const STUDIO_URL = 'http://localhost:4321';
 const SERVER_LOG = '.turboslide/dev-server.log';
 const LOG_CAP_BYTES = 2 * 1024 * 1024;
 const SERVER_TIMEOUT_MS = 120_000;
-// The pages step 18 audits, fetched once the server answers, with the client module graph they
-// name, so Vite's SSR transforms and its dependency optimizer have run before a browser opens
-// them (measured: `--only 18` on a cold server failed three runs of three with `state "list" did
-// not apply` on the first audit, while the same step passed in the full chain after step 17 had
-// warmed the server; the shell driver now also waits for hydration, this keeps that wait short).
-// (/home joined at round four's merge 2; the Not found page is a 404 and is not warmed)
+// The pages step 18 audits, fetched once the server answers with the scripts each names, so
+// `next dev` has compiled every route and its client chunks before a browser opens them
+// (measured under Vite: `--only 18` on a cold server failed three runs of three with `state
+// "list" did not apply` on the first audit; the shell driver also waits for hydration, this keeps
+// that wait short). Next compiles a route on its first request, so the pages alone warm the server
+// graph (docs/REBUILD.md 4.4). (/home joined at round four's merge 2; the Not found page is a 404
+// and is not warmed)
 const WARM_PATHS = ['/deck/gt-brand', '/edit/gt-brand', '/new', '/decks', '/home'];
-const WARM_TIMEOUT_MS = 120_000;
-const WARM_MODULE_CAP = 4000;
+const WARM_TIMEOUT_MS = 180_000;
 const WARM_CONCURRENCY = 8;
 
 // The editor shell binds no bare letters (gslides-parity SPEC 10.2), so its chrome lint enters its
@@ -144,7 +143,7 @@ const ROUND_THREE_SPECS = [
   'apps/studio/e2e/dither.spec.ts',
   'apps/studio/e2e/security.spec.ts',
 ];
-// Step 27 (SPEC-3 9.4, 16.5): the layout shift audit against `vite preview` of the production
+// Step 27 (SPEC-3 9.4, 16.5): the layout shift audit against `next start` of the production
 // build on its own port (AGENTS.md port table: 4344 is B5's preview); the script is B5's.
 const LAYOUT_SHIFT_AUDIT = 'scripts/layout-shift-audit.mjs';
 const PREVIEW_PORT = '4344';
@@ -157,13 +156,10 @@ const BUILD_DEFINITIONS = 'packages/schema/scripts/build-definitions.mjs';
 const BUILD_COLORS = 'scripts/build-colors.ts';
 const NATIVE_RECORD_CHECK = 'packages/native/scripts/check-record.mjs';
 const CLIENT_BUNDLE_CHECK = 'scripts/check-client-bundle.mjs';
-// the node-server build's client output, where its documents' preloaded chunks live (SPEC-4 3.12)
-const NODE_SERVER_CLIENT = 'apps/studio/.output/public';
 const VERCEL_OUTPUT_CHECK = 'scripts/check-vercel-output.mjs';
-const VERCEL_LINK = '.vercel/project.json';
-const BRAND_MANIFEST = 'apps/studio/public/brand-manifest.json';
 const PERF_BUDGET = 'scripts/perf-budget.mjs';
-const NODE_SERVER_ENTRY = 'apps/studio/.output/server/index.mjs';
+/** `next build`'s stamp: step 31 serves the build step 6 made in the same run, else builds. */
+const NEXT_BUILD_ID = 'apps/studio/.next/BUILD_ID';
 const NODE_SERVER_LOG = '.turboslide/node-server.log';
 // the node-server build's own environment: the tmp store SPEC-4 0.46 names, the port, and the two
 // secrets every hosted store requires (docs/hosting.md section 11: the session secret seals the
@@ -205,17 +201,24 @@ const SERVER_ENV = {
 // public asset prefix. The allowlist names the files that render the one renderer's output as
 // HTML (SPEC 5.3) and the export parts that rewrite their own job's files.
 const INNER_HTML_ALLOW = [
-  'apps/studio/src/routes/__root.tsx',
+  // the documents' constant inline scripts and the slide groups' block CSS (docs/REBUILD.md 4.3
+  // item 13: the scripts pass the policy by their hashes, server/csp-hashes.ts), which
+  // routes/__root.tsx wrote until lane 1
+  'apps/studio/src/app/layout.tsx',
+  'apps/studio/src/app/(slides)/layout.tsx',
+  'apps/studio/src/pages/_document.tsx',
+  // /home's Speculation Rules (SPEC-4 0.42), a constant
+  'apps/studio/src/pages/home.tsx',
   // the sprite mount moved from routes/edit.$deckId.tsx at round four's merge 1 (the editor split,
   // SPEC-4 0.44; build-4/b3.md R1)
   'apps/studio/src/editor/EditorRoot.tsx',
   // the presenter's sprite mount moved from routes/present.$deckId.tsx to the presenter's own
   // chunk at merge 2 (SPEC-4 0.36; build-4/b3.md R9); the route file has no call site left
   'apps/studio/src/components/PresenterPage.tsx',
-  'apps/studio/src/routes/print.$deckId.tsx',
+  'apps/studio/src/page-parts/print-page.tsx',
   'apps/studio/src/components/DeckViewer.tsx',
   // the template gallery mounts the theme's sprite once, as DeckViewer does (docs/archive/rounds/PRODUCT.md 4.3)
-  'apps/studio/src/routes/decks.templates.tsx',
+  'apps/studio/src/page-parts/templates-page.tsx',
   'packages/viewer/src/SlideView.tsx',
   'packages/viewer/src/LiveClone.tsx',
   'packages/viewer/src/Editor.tsx',
@@ -226,10 +229,6 @@ const INNER_HTML_ALLOW = [
   'packages/viewer/standalone/runtime.ts',
   'packages/identity/src/names.ts',
   'apps/studio/src/server/decks.ts',
-  // reads a fetched docs page's body, HTML prerendered from apps/studio/content/docs (HR-PC#5)
-  'apps/studio/src/components/docs/static-body.ts',
-  // sets that body on a move between docs pages: the site's own build output, no user text
-  'apps/studio/src/components/docs/DocsArticle.tsx',
   // the site pages' JSON-LD: their own data with every `<` escaped, in a script that never runs
   'apps/studio/src/components/site/JsonLd.tsx',
 ];
@@ -293,19 +292,21 @@ const OVERWRITE_ALLOW = [
 // MILESTONES.md, M1 acceptance, in order. `needs` marks the environment a step depends on.
 const steps = [
   { cmd: 'pnpm install --frozen-lockfile' },
-  { cmd: 'pnpm exec tsr generate --config apps/studio/tsr.config.json' },
+  // the route types Next derives from app/ and pages/ (docs/REBUILD.md 4.2), in the place the
+  // TanStack route tree's generation held until lane 1, so every later step keeps its number
+  { cmd: 'pnpm --filter @turboslide/studio exec next typegen' },
   {
     // `git ls-files --error-unmatch` exits 1 when a pathspec matches no tracked file, so an
     // uncommitted generated tree fails here instead of passing the diff by having nothing to diff.
-    // The plan writes the route as apps/studio/src/routes/openapi.json.ts; on disk it is
-    // openapi[.]json.ts because TanStack Router's file routing escapes a dot in a segment with
-    // [.], and the :(literal) pathspec magic stops git from reading the brackets as a glob class.
-    cmd: "git ls-files --error-unmatch packages/agent/generated skills/*/references docs/grammar.md packages/schema/src/rules.json packages/lint/fixtures/index.json ':(literal)apps/studio/src/routes/openapi[.]json.ts' > /dev/null && pnpm generate:contracts && git diff --exit-code -- packages/agent/generated skills/*/references docs/grammar.md packages/schema/src/rules.json packages/lint/fixtures/index.json ':(literal)apps/studio/src/routes/openapi[.]json.ts'",
+    // The plan writes the route as apps/studio/src/routes/openapi.json.ts; since the Next port
+    // (docs/REBUILD.md 4.2) it is the route handler app/openapi.json/route.ts, which serves the
+    // generated file, and the :(literal) pathspec magic keeps git from reading a path as a glob.
+    cmd: "git ls-files --error-unmatch packages/agent/generated skills/*/references docs/grammar.md packages/schema/src/rules.json packages/lint/fixtures/index.json ':(literal)apps/studio/src/app/openapi.json/route.ts' > /dev/null && pnpm generate:contracts && git diff --exit-code -- packages/agent/generated skills/*/references docs/grammar.md packages/schema/src/rules.json packages/lint/fixtures/index.json ':(literal)apps/studio/src/app/openapi.json/route.ts'",
   },
   { cmd: 'pnpm exec tsc -b' },
   { cmd: 'pnpm test' },
   {
-    cmd: 'pnpm build && node scripts/check-client-bundle.mjs apps/studio/dist && node scripts/check.mjs --greps',
+    cmd: 'pnpm build && node scripts/check-client-bundle.mjs apps/studio/.next && node scripts/check.mjs --greps',
   },
   {
     cmd: `pnpm exec turboslide import ${PROTOTEMPLATE_DECK} --into gt-brand --json > .turboslide/import.json`,
@@ -414,14 +415,14 @@ const steps = [
     needs: 'brand',
   },
   {
-    cmd: `NITRO_PRESET=vercel pnpm --filter @turboslide/studio build:deploy && node ${VERCEL_OUTPUT_CHECK}`,
-    needs: 'vercel',
+    cmd: `node ${VERCEL_OUTPUT_CHECK}`,
+    needs: 'next-build',
   },
   {
     // --report in CI until two runs agree (SPEC-4 0.46); the scaling factor is recorded in the
     // script's header and the flag removed there. The per route preload ceilings of SPEC-4 3.12
-    // read the same server's heads against the node-server build's client output.
-    cmd: `node ${PERF_BUDGET} --base ${STUDIO_URL} --profile local --write --runs 3 --json .turboslide/perf-budget.json${process.env.CI ? ' --report' : ''} && node ${CLIENT_BUNDLE_CHECK} apps/studio/dist --base ${STUDIO_URL} --client ${NODE_SERVER_CLIENT}`,
+    // read the same server's heads against the build's client output.
+    cmd: `node ${PERF_BUDGET} --base ${STUDIO_URL} --profile local --write --runs 3 --json .turboslide/perf-budget.json${process.env.CI ? ' --report' : ''} && node ${CLIENT_BUNDLE_CHECK} apps/studio/.next --base ${STUDIO_URL}`,
     needs: 'node-server',
   },
   // the focus round (docs/FOCUS.md section 6, 6.2): the core gate, every driver of the matrix
@@ -481,14 +482,6 @@ const hasDocker = (() => {
   const probe = spawnSync('docker', ['info'], { stdio: 'ignore' });
   return probe.status === 0;
 })();
-// step 30 (SPEC-4 6.1): the Vercel build on a linked machine once the icon set exists, or forced
-// with TURBOSLIDE_CHECK_VERCEL=1; =0 skips it on a linked machine (merge 1 opened the gate with
-// B1's brand-manifest.json while the assertions wait for B3's routeRules and B2's /home at merge 2)
-const hasVercelBuild =
-  process.env.TURBOSLIDE_CHECK_VERCEL === '1' ||
-  (process.env.TURBOSLIDE_CHECK_VERCEL !== '0' &&
-    existsSync(resolve(ROOT, VERCEL_LINK)) &&
-    existsSync(resolve(ROOT, BRAND_MANIFEST)));
 process.chdir(ROOT);
 mkdirSync('.turboslide', { recursive: true });
 
@@ -536,7 +529,7 @@ function runGreps() {
   }
   // the studio function bundle's size beside the client's (SPEC-3 16.1 step 6, 8.4)
   const sizes = [];
-  for (const dir of ['apps/studio/dist/server', 'apps/studio/dist/client']) {
+  for (const dir of ['apps/studio/.next/server', 'apps/studio/.next/static']) {
     const du = spawnSync('du', ['-sk', dir], { cwd: ROOT, encoding: 'utf8' });
     const kb = Number(du.stdout.split(/\s+/)[0]);
     if (Number.isFinite(kb)) sizes.push(`${dir} ${(kb / 1024).toFixed(1)} MB`);
@@ -696,6 +689,21 @@ function cappedLog(path) {
   };
 }
 
+/**
+ * Runs one step's command and resolves with its exit. Asynchronous on purpose: the servers this
+ * runner starts write into pipes it drains on its own event loop, and a synchronous spawn stops
+ * that loop for the whole step, so a server that logs past the socket buffer blocks in write()
+ * and answers nothing (measured on 2026-12-14: `next dev` held in a console write during step 17,
+ * five of eight viewer tests timed out, docs/rebuild/lane-1.md).
+ */
+function runStep(cmd, env) {
+  return new Promise((done) => {
+    const child = spawn(cmd, { shell: '/bin/sh', stdio: 'inherit', cwd: ROOT, env });
+    child.on('error', () => done({ status: 1, signal: null }));
+    child.on('close', (status, signal) => done({ status, signal }));
+  });
+}
+
 let server = null;
 let serverLog = null;
 
@@ -710,63 +718,35 @@ async function fetchText(path) {
   };
 }
 
-// the module URLs a dev page or a transformed module names: script and modulepreload tags,
-// static and dynamic imports; Vite rewrites every import to a root-relative URL in dev
-function moduleUrls(text) {
+// the scripts a dev page names: its `<script src>` and preload tags under /_next/
+function scriptUrls(text) {
   const urls = new Set();
-  for (const m of text.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="(\/[^"]+)"/g))
-    urls.add(m[1]);
-  for (const m of text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\/[^"'\s]+)["']/g))
+  for (const m of text.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="(\/_next\/[^"]+\.js)"/g))
     urls.add(m[1]);
   return urls;
 }
 
 async function warmServer() {
   const t = Date.now();
-  const seen = new Set();
-  const queue = [];
+  const scripts = new Set();
   for (const path of WARM_PATHS) {
     const { status, text } = await fetchText(path);
     if (status >= 400) throw new Error(`warm-up: ${STUDIO_URL}${path} answered ${status}`);
-    for (const url of moduleUrls(text)) {
-      if (seen.has(url)) continue;
-      seen.add(url);
-      queue.push(url);
-    }
+    for (const url of scriptUrls(text)) scripts.add(url);
   }
-  // the client module graph, crawled breadth first: each request transforms one module and lets
-  // the optimizer discover the dependencies it imports; a module that fails is left to the browser
-  let fetched = 0;
-  let inflight = 0;
+  const queue = [...scripts];
   const worker = async () => {
-    while (queue.length > 0 || inflight > 0) {
-      const url = queue.shift();
-      if (url === undefined) {
-        await sleep(20);
-        continue;
-      }
-      if (fetched >= WARM_MODULE_CAP) continue;
-      fetched += 1;
-      inflight += 1;
+    for (let url = queue.shift(); url !== undefined; url = queue.shift()) {
       try {
-        const { status, type, text } = await fetchText(url);
-        if (status < 400 && /javascript|ecmascript/.test(type)) {
-          for (const next of moduleUrls(text)) {
-            if (seen.has(next)) continue;
-            seen.add(next);
-            queue.push(next);
-          }
-        }
+        await fetchText(url);
       } catch {
-        // a module the browser will report if it matters
-      } finally {
-        inflight -= 1;
+        // a chunk the browser will report if it matters
       }
     }
   };
   await Promise.all(Array.from({ length: WARM_CONCURRENCY }, worker));
   console.log(
-    `check: warmed ${WARM_PATHS.join(' and ')} with ${fetched} client module(s) in ${((Date.now() - t) / 1000).toFixed(1)} s`,
+    `check: warmed ${WARM_PATHS.join(' and ')} with ${scripts.size} script(s) in ${((Date.now() - t) / 1000).toFixed(1)} s`,
   );
 }
 
@@ -786,7 +766,7 @@ async function ensureServer() {
   if (!keepServer) serverLog = cappedLog(SERVER_LOG);
   const child = spawn(
     'pnpm',
-    ['--filter', '@turboslide/studio', 'exec', 'vite', 'dev', '--port', '4321', '--strictPort'],
+    ['--filter', '@turboslide/studio', 'exec', 'next', 'dev', '--port', '4321'],
     {
       cwd: ROOT,
       detached: true,
@@ -852,57 +832,64 @@ async function stopServer({ force = false } = {}) {
 
 let nodeServer = null;
 let nodeServerLog = null;
+/** True once step 6's `pnpm build` passed in this run, so step 31 serves that build. */
+let builtThisRun = false;
 
 /**
- * Step 31's server (SPEC-4 0.46, 4.8): the node-server build of the studio served on 4321 with
- * the tmp store, the start command docs/hosting.md and the TanStack hosting guide give for the
- * Nitro build, so the check measures the production build and never the dev server. The build
- * is part of the step's cost. The loop stops a dev server the runner started before this step,
- * and the next server step (32) starts a fresh one. Anything else answering on 4321, such as a
- * dev server the runner reused, is a failure, not a reuse: it would measure the wrong thing.
+ * Step 31's server (SPEC-4 0.46, 4.8): `next start` of the studio's production build on 4321
+ * with the tmp store, so the check measures the production build and never the dev server
+ * (docs/REBUILD.md 4.4). The build step 6 made in this run is served as it is; otherwise the
+ * step builds first, and the build is part of its cost. The loop stops a dev server the runner
+ * started before this step, and the next server step (32) starts a fresh one. Anything else
+ * answering on 4321, such as a dev server the runner reused, is a failure, not a reuse: it would
+ * measure the wrong thing.
  */
 async function ensureNodeServer() {
   if (nodeServer) return;
   if (await isUp(STUDIO_URL))
     throw new Error(
-      `something already answers on ${STUDIO_URL}; step 31 needs 4321 for its own node-server build (the runner stops only a dev server it started)`,
+      `something already answers on ${STUDIO_URL}; step 31 needs 4321 for \`next start\` of the build (the runner stops only a dev server it started)`,
     );
-  console.log(
-    'check: building the node-server output (NITRO_PRESET=node-server pnpm --filter @turboslide/studio build:deploy)',
-  );
-  const build = spawnSync('pnpm', ['--filter', '@turboslide/studio', 'build:deploy'], {
-    cwd: ROOT,
-    stdio: 'inherit',
-    env: { ...process.env, NITRO_PRESET: 'node-server' },
-  });
-  if (build.status !== 0)
-    throw new Error(`the node-server build exited with ${build.status ?? build.signal}`);
-  if (!existsSync(resolve(ROOT, NODE_SERVER_ENTRY)))
-    throw new Error(`${NODE_SERVER_ENTRY} is missing after the build`);
+  if (!builtThisRun || !existsSync(resolve(ROOT, NEXT_BUILD_ID))) {
+    console.log('check: building the studio (pnpm --filter @turboslide/studio build)');
+    const build = spawnSync('pnpm', ['--filter', '@turboslide/studio', 'build'], {
+      cwd: ROOT,
+      stdio: 'inherit',
+      env: process.env,
+    });
+    if (build.status !== 0)
+      throw new Error(`the studio build exited with ${build.status ?? build.signal}`);
+    if (!existsSync(resolve(ROOT, NEXT_BUILD_ID)))
+      throw new Error(`${NEXT_BUILD_ID} is missing after the build`);
+  }
   nodeServerLog = cappedLog(NODE_SERVER_LOG);
-  const child = spawn('node', [NODE_SERVER_ENTRY], {
-    cwd: ROOT,
-    detached: true,
-    stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env, ...SERVER_ENV, ...NODE_SERVER_ENV },
-  });
+  const child = spawn(
+    'pnpm',
+    ['--filter', '@turboslide/studio', 'exec', 'next', 'start', '--port', '4321'],
+    {
+      cwd: ROOT,
+      detached: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, ...SERVER_ENV, ...NODE_SERVER_ENV },
+    },
+  );
   child.stdout?.on('data', (chunk) => nodeServerLog.write(chunk));
   child.stderr?.on('data', (chunk) => nodeServerLog.write(chunk));
   nodeServer = child;
   console.log(
-    `check: starting the node-server build on 4321 with TURBOSLIDE_STORE=tmp (log capped in ${NODE_SERVER_LOG})`,
+    `check: starting \`next start\` on 4321 with TURBOSLIDE_STORE=tmp (log capped in ${NODE_SERVER_LOG})`,
   );
   const deadline = Date.now() + SERVER_TIMEOUT_MS;
   while (Date.now() < deadline) {
     if (await isUp(STUDIO_URL)) return;
     if (child.exitCode !== null)
       throw new Error(
-        `the node server exited with ${child.exitCode} before answering; see ${NODE_SERVER_LOG}`,
+        `\`next start\` exited with ${child.exitCode} before answering; see ${NODE_SERVER_LOG}`,
       );
     await sleep(500);
   }
   throw new Error(
-    `the node server did not answer on 4321 within ${SERVER_TIMEOUT_MS / 1000} s; see ${NODE_SERVER_LOG}`,
+    `\`next start\` did not answer on 4321 within ${SERVER_TIMEOUT_MS / 1000} s; see ${NODE_SERVER_LOG}`,
   );
 }
 
@@ -950,11 +937,11 @@ for (const step of selected) {
         : step.needs === 'docker' && !hasDocker
           ? 'no Docker daemon answers; the verifier runs the container verification (SPEC-2 11.3)'
           : step.needs === 'preview' && !(await isUp(`http://localhost:${PREVIEW_PORT}`))
-            ? `no production preview answers on ${PREVIEW_PORT}; start \`vite preview --port ${PREVIEW_PORT}\` from apps/studio over \`pnpm build\` (SPEC-3 16.1 step 27)`
+            ? `no production server answers on ${PREVIEW_PORT}; start \`next start --port ${PREVIEW_PORT}\` from apps/studio over \`pnpm build\` (SPEC-3 16.1 step 27)`
             : step.needs === 'brand' && !existsSync(resolve(ROOT, BUILD_BRAND))
               ? `${BUILD_BRAND} is not in the tree yet (B1, SPEC-4 6.1 step 29)`
-              : step.needs === 'vercel' && !hasVercelBuild
-                ? `the Vercel build runs on a machine linked to the project (${VERCEL_LINK}) once ${BRAND_MANIFEST} is in the tree, or with TURBOSLIDE_CHECK_VERCEL=1; TURBOSLIDE_CHECK_VERCEL=0 skips it (SPEC-4 6.1 step 30)`
+              : step.needs === 'next-build' && !existsSync(resolve(ROOT, NEXT_BUILD_ID))
+                ? `no studio build at ${NEXT_BUILD_ID}; step 6 makes it (SPEC-4 6.1 step 30)`
                 : null;
   if (step.missing !== undefined && step.missing.length > 0)
     console.log(
@@ -980,11 +967,12 @@ for (const step of selected) {
   }
   if (step.needs === 'node-server') {
     try {
-      // a dev server an earlier step started gives 4321 up; the next server step starts it again
+      // a dev server an earlier step started gives 4321 up (docs/REBUILD.md 4.4); the next server
+      // step starts it again
       if (server) {
-        console.log(`${label}: stopping the dev server so the node-server build can take 4321`);
+        console.log(`${label}: stopping the dev server so \`next start\` can take 4321`);
         await stopServer({ force: true });
-        // pnpm can exit before the vite it started closes its socket
+        // pnpm can exit before the next dev it started closes its socket
         const freeBy = Date.now() + 10_000;
         while (Date.now() < freeBy && (await isUp(STUDIO_URL))) await sleep(250);
       }
@@ -997,14 +985,9 @@ for (const step of selected) {
   }
   console.log(`${label}: ${step.cmd}`);
   const t = Date.now();
-  const result = spawnSync(step.cmd, {
-    shell: '/bin/sh',
-    stdio: 'inherit',
-    cwd: ROOT,
-    // the batch size the runner's dev server advertises, for export-batch.spec.ts (step 21), and
-    // the round three environment of step 26
-    env: { ...process.env, ...SERVER_ENV },
-  });
+  // the batch size the runner's dev server advertises, for export-batch.spec.ts (step 21), and
+  // the round three environment of step 26
+  const result = await runStep(step.cmd, { ...process.env, ...SERVER_ENV });
   const seconds = ((Date.now() - t) / 1000).toFixed(1);
   if (result.status !== 0) {
     console.error(`${label}: FAIL exit ${result.status ?? result.signal} after ${seconds} s`);
@@ -1013,6 +996,7 @@ for (const step of selected) {
     break;
   }
   console.log(`${label}: ok in ${seconds} s`);
+  if (step.n === 6) builtThisRun = true;
   if (step.n === lastServerStep) await stopServer();
   if (step.needs === 'node-server') await stopNodeServer();
 }

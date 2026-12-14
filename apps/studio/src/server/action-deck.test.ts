@@ -53,12 +53,17 @@ vi.mock('./actions', () => ({
 
 vi.mock('./room', () => ({ flushRoom: () => Promise.resolve() }));
 
-const { Route } = await import('../routes/api/actions.$action');
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
+
+const actionsRoute = await import('../app/api/actions/[action]/route');
 
 type Handler = (ctx: { params: { action: string }; request: Request }) => Promise<Response>;
-const handlers = (
-  Route.options as unknown as { server: { handlers: Record<'POST' | 'PUT', Handler> } }
-).server.handlers;
+const handlers: Record<'POST' | 'PUT', Handler> = {
+  POST: (ctx) => actionsRoute.POST(ctx.request, { params: Promise.resolve(ctx.params) }),
+  PUT: (ctx) => actionsRoute.PUT(ctx.request, { params: Promise.resolve(ctx.params) }),
+};
 
 async function call(action: string, query: string, input: object, method: 'POST' | 'PUT' = 'POST') {
   opened.length = 0;

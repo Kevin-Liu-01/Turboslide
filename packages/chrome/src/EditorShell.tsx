@@ -451,7 +451,7 @@ function pictureKindOf(input: { format?: string }): 'jpg' | 'png' {
 /**
  * The window event Move to trash raises when the trash write is refused after the page has left
  * for /decks (docs/archive/rounds/POLISH.md item 81); the home page shows the sentence and keeps the card
- * (apps/studio/src/routes/-recent.ts TRASH_REFUSED_EVENT spells the same name).
+ * (apps/studio/src/page-parts/recent.ts TRASH_REFUSED_EVENT spells the same name).
  */
 const TRASH_REFUSED_EVENT = 'turboslide:trash-refused';
 
@@ -890,7 +890,7 @@ export function EditorShell({
            landing is written and the page navigates before the write answers (the blob tier
            took 12 s to answer it, and the editor stood for those seconds); the trash stamp lands
            behind the page, and a refusal reaches the list as its snackbar through the window
-           event the home page listens for (routes/-recent.ts TRASH_REFUSED_EVENT) */
+           event the home page listens for (page-parts/recent.ts TRASH_REFUSED_EVENT) */
         writeTrashedMarker(current);
         navigate('/decks');
         dispatchAll().catch((error: unknown) => {

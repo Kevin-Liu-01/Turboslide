@@ -2,7 +2,7 @@
    2026-10-14, design-r2/bench/README.md; full bleed since 2026-10-30): the type scale, the 1280 px
    column, the bar, the buttons, the hero's field, the framed figures, the screens and the footer. The routes link it
    from their head (`site.css?url`), so no rule reaches another page, and every selector starts at
-   the root class `.ts-site` (routes/-home-css.test.ts). Colours are the generated --pt- tokens of
+   the root class `.ts-site` (components/site/site-css.test.ts). Colours are the generated --pt- tokens of
    packages/chrome/src/tokens.css, so the two appearances follow `html[data-theme]`. The site sets
    Katagami Text and Katagami Mono (Kevin, 2026-10-30 and 2026-11-01: "make the whole turboslide
    in katagami text"), subset by scripts/fonts/subset-katagami.py

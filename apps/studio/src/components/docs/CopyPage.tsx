@@ -1,3 +1,5 @@
+'use client';
+
 import { Suspense, lazy, useRef, useState } from 'react';
 
 /* the base glyphs alone, without the editor's set (hardening HR-PC#2) */

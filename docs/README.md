@@ -9,6 +9,7 @@ The documents of Turboslide. Start with the first table. `docs/readme/docs-index
 | [../README.md](../README.md)                                  | What Turboslide is, how to run it on your computer and how to host it                                                           |
 | [../AGENTS.md](../AGENTS.md)                                  | The rules for working in this repository                                                                                        |
 | [NEXT.md](NEXT.md)                                            | The next program from 2026-10-02: the rounds for speed, cost, features, the brand and sign in                                   |
+| [REBUILD.md](REBUILD.md)                                      | The rebuild of 2026-12-13 on Next.js 16.5: the product feel, the move off TanStack Start and the lanes; records in `rebuild/`   |
 | [LANDING.md](LANDING.md)                                      | The landing redesign of `/home`: one eight slide deck the visitor edits, tailors, runs and presents                             |
 | [SITE.md](SITE.md)                                            | The site of 2026-10-14: `/home` and `/docs` in the Workbench layout, the title's stacks, the agent marks and the solid icons    |
 | [DESIGN.md](DESIGN.md)                                        | The design round of 2026-10-05: layers, corners, Inter, colour, scrollbars, the theme library and the landing on every page     |
@@ -73,6 +74,7 @@ Moved from `AGENTS.md` on 2026-12-10. Evidence folders are under `gslides-parity
 | realtime         | `docs/REALTIME.md`, `docs/CLOUDFLARE.md` | 2026-10-01      | shipping lane by lane from its own branch | `realtime/`, `cloudflare/` |
 | the next program | `docs/NEXT.md`                           | 2026-10-01      | Round 1 is building on `next/round1`      | `next/`, `round1/`         |
 | design           | `docs/DESIGN.md`                         | 2026-10-05      | building on `design/round`                | `design-round/`            |
+| rebuild          | `docs/REBUILD.md`                        | 2026-12-13      | building on `rebuild-next`                | `rebuild/`                 |
 
 ## Records and folders
 
@@ -83,6 +85,7 @@ Moved from `AGENTS.md` on 2026-12-10. Evidence folders are under `gslides-parity
 | [archive/gslides-parity/](archive/gslides-parity/) | The specifications, milestone plans, build status records and verification records of the parity rounds one to five                            |
 | [acceptance-history.md](acceptance-history.md)     | Each milestone's and round's acceptance lines beyond `pnpm check` and the runs that passed them                                                |
 | [archive/deviations.md](archive/deviations.md)     | The deviations list that `AGENTS.md` carried from M1 to round four                                                                             |
+| [rebuild/](rebuild/)                               | The rebuild's lane records, the feel baseline before the rebuild and the port notes                                                            |
 | [readme/](readme/)                                 | The README lockups, and the tests of this index, of the evidence policy and of the docs paths named outside `docs/`                            |
 | [spec/](spec/)                                     | The base specification, the milestone plan and the three experiment reports of 2026-09-10; `spec/README.md` records their provenance           |
 

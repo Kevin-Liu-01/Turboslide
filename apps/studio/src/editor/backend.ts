@@ -3,14 +3,14 @@ import type { PendingStore } from '@turboslide/realtime/client/pending-store';
 import type { RoomTransport } from '@turboslide/realtime/client/room-client';
 import type { Author } from '@turboslide/schema/mutations';
 
-import type { runDeckAction, runDeckActionDetailed } from '../server/agent-actions';
-import type { bundleDownloadTicket, bundleUploadTicket, connectFacts } from '../server/bundle';
+import type { runDeckAction, runDeckActionDetailed } from '../rpc/agent-actions';
+import type { bundleDownloadTicket, bundleUploadTicket, connectFacts } from '../rpc/bundle';
 import type {
   createNewDeck,
   listDecks,
   readSourceDeckSlides,
   restoreStoredDeck,
-} from '../server/decks';
+} from '../rpc/decks';
 import type {
   exportCapabilities,
   pollExport,
@@ -19,10 +19,9 @@ import type {
   signDownload,
   startExport,
   syncExport,
-} from '../server/download';
-import type { lintSlides } from '../server/lint';
-import type { renderSlideImages } from '../server/render';
-import type { WarmInput, WarmResult } from '../server/thumbs';
+} from '../rpc/download';
+import type { lintSlides } from '../rpc/lint';
+import type { renderSlideImages } from '../rpc/render';
 import type {
   heldOpIds,
   holdDraft,
@@ -31,7 +30,8 @@ import type {
   readEditorDeck,
   saveVersion,
   writeDeck,
-} from '../server/write';
+} from '../rpc/write';
+import type { WarmInput, WarmResult } from '../server/thumbs';
 import type { IdStorage } from './client-ids';
 import { serverBackend } from './backend-server';
 
@@ -97,7 +97,7 @@ export type EditorBackend = {
   authPost: (path: string, body: unknown) => Promise<unknown>;
   /** whether the page attaches to the studio's session registry (useStudioSession) */
   attachesSession: boolean;
-  /** whether opened decks enter this browser's Recent mirror (routes/-recent.ts) */
+  /** whether opened decks enter this browser's Recent mirror (page-parts/recent.ts) */
   recordsRecent: boolean;
   /** a full load of another page, or a new tab: this window on the server backend */
   openPage: (path: string, newTab?: boolean) => void;

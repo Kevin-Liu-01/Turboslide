@@ -23,7 +23,7 @@ describe('hardening PS#9: the identity cookie on documents and server functions 
   });
 
   it('mints on a server function, whatever its method', () => {
-    const path = '/_serverFn/abc123';
+    const path = '/api/s/readDeck';
     expect(mintsIdentityCookie(request(path, { method: 'POST' }), path)).toBe(true);
     expect(mintsIdentityCookie(request(path), path)).toBe(true);
   });

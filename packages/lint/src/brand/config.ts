@@ -242,7 +242,7 @@ export type Override = { files: readonly string[]; rules: readonly BrandRuleId[]
 
 export const OVERRIDES: readonly Override[] = [
   {
-    files: ['apps/studio/src/routes/deck.$deckId.css'],
+    files: ['apps/studio/src/page-parts/deck-page.css'],
     rules: ['css/mono-outside-code'],
     reason:
       'The viewer\'s faces (Kevin, 2026-10-30: "use katagami instead of inter and our mono"; "we also need to update /decks and the slide viewer as well to use all my new paradigms"): /deck/<id> sets the slide numbers, the count, the section ranges, the deck strip\'s numbers and the keys in Katagami Mono (--pt-mono), the paradigm\'s use of mono for ids, shortcuts and tabular figures. Every rule of the sheet names the route\'s root, so the editor and /embed set those in Katagami Text and the slides keep Inter.',

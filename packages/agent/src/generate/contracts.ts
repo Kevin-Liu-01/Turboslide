@@ -27,7 +27,9 @@ import { publicContract } from './public-text.ts';
 import { generateSkillReferences } from './skills.ts';
 
 /** The repository root, four levels above this file (packages/agent/src/generate). */
-export const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
+export const REPO_ROOT = fileURLToPath(
+  new URL(/* turbopackIgnore: true */ '../../../../', import.meta.url),
+);
 
 export const GENERATED_DIR = 'packages/agent/generated';
 

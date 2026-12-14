@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WORKED_DECK, WORKED_SLIDES } from '@turboslide/schema/fixtures';
 import { canonicalJson } from '@turboslide/schema/json';
@@ -19,6 +19,10 @@ import { openBlobStore, pushDeckDir } from '@turboslide/store/blob-store';
 
 import { DRILLS_PREFIX, runBackup, runRestoreDrill } from './backup';
 import type { DrillRecord } from './backup';
+
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
 
 const NIGHT = Date.parse('2026-11-01T03:00:00.000Z');
 const DRILL = Date.parse('2026-11-01T06:00:00.000Z');
@@ -168,9 +172,8 @@ describe('GET /api/cron/restore-drill (hardening O#1b)', () => {
 
   type Handler = (input: { request: Request }) => Promise<Response>;
   async function handler(): Promise<Handler> {
-    const { Route } = await import('../routes/api/cron.restore-drill');
-    return (Route.options as unknown as { server: { handlers: { GET: Handler } } }).server.handlers
-      .GET;
+    const { GET } = await import('../app/api/cron/restore-drill/route');
+    return (input) => GET(input.request, { params: Promise.resolve({}) });
   }
   const call = async (bearer?: string): Promise<Response> =>
     (await handler())({
@@ -179,15 +182,20 @@ describe('GET /api/cron/restore-drill (hardening O#1b)', () => {
       }),
     });
 
-  it('answers 401 without the secret or with a wrong one, and 503 without a backup store', async () => {
-    process.env.CRON_SECRET = SECRET;
-    delete process.env.TURBOSLIDE_BACKUP_BLOB_TOKEN;
-    delete process.env.TURBOSLIDE_BACKUP_BLOB_READ_WRITE_TOKEN;
-    delete process.env.TURBOSLIDE_BACKUP_DIR;
-    expect((await call()).status).toBe(401);
-    expect((await call(`${SECRET.slice(0, -1)}1`)).status).toBe(401);
-    expect((await call(SECRET)).status).toBe(503);
-  });
+  // the first call imports the route and its request chain inside the test
+  it(
+    'answers 401 without the secret or with a wrong one, and 503 without a backup store',
+    { timeout: 30_000 },
+    async () => {
+      process.env.CRON_SECRET = SECRET;
+      delete process.env.TURBOSLIDE_BACKUP_BLOB_TOKEN;
+      delete process.env.TURBOSLIDE_BACKUP_BLOB_READ_WRITE_TOKEN;
+      delete process.env.TURBOSLIDE_BACKUP_DIR;
+      expect((await call()).status).toBe(401);
+      expect((await call(`${SECRET.slice(0, -1)}1`)).status).toBe(401);
+      expect((await call(SECRET)).status).toBe(503);
+    },
+  );
 
   it('runs the drill over the backup folder: 200 when every check held, 500 with the reason when none is complete', async () => {
     process.env.CRON_SECRET = SECRET;

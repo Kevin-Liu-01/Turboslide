@@ -1,0 +1,23 @@
+import type { PageConfig } from 'next';
+
+import { FeaturesPage } from '../components/site/FeaturesPage';
+import { FEATURES_META } from '../components/site/meta';
+import { SitePage } from '../components/site/SitePage';
+
+/**
+ * /features (the pages step): every capability Turboslide has today, in six groups
+ * (components/site/FeaturesPage.tsx). A static page as /home is (components/site/SitePage.tsx):
+ * prerendered by `next build`, no React shipped, its behaviours attached by the site script, its
+ * structured data in the page.
+ */
+export const config: PageConfig = { unstable_runtimeJS: false };
+
+// a default export: the Pages Router requires one for a page (AGENTS.md, framework exception)
+// eslint-disable-next-line no-restricted-syntax
+export default function FeaturesRoute() {
+  return (
+    <SitePage page="features" meta={FEATURES_META}>
+      <FeaturesPage />
+    </SitePage>
+  );
+}

@@ -1,12 +1,16 @@
-import { createServerFn } from '@tanstack/react-start';
+import { createServerFn } from './next/server-fn';
 
-// createServerFn appears only under apps/studio/src/server (SPEC 3.3 item 4): the Start plugin
-// compiles these bodies out of the client bundle. The marker string below is the build-time proof
-// of that: scripts/check-client-bundle.mjs asserts it appears in zero files under dist/client and
-// in at least one file under dist/server (tanstack report section 5.2).
+// The server functions live only under apps/studio/src/server (SPEC 3.3 item 4), and the browser
+// reaches them through the stubs of src/rpc/, which carry no handler (docs/REBUILD.md 4.3 item 1).
+// The marker string below is the build-time proof of that: scripts/check-client-bundle.mjs asserts
+// it appears in zero files of the client output and in at least one file of the server output
+// (tanstack report section 5.2).
 export const SERVER_ONLY_MARKER = 'TURBOSLIDE_SERVER_ONLY_MARKER_7f3a';
 
-export const getServerHealth = createServerFn({ method: 'GET' }).handler(async () => ({
+export const getServerHealth = createServerFn({
+  name: 'health.getServerHealth',
+  method: 'GET',
+}).handler(async () => ({
   marker: SERVER_ONLY_MARKER,
   node: process.version,
   sheet: [1600, 900] as const,

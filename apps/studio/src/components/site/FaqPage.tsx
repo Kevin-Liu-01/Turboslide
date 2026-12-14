@@ -1,13 +1,10 @@
-import { useRef, useState } from 'react';
-
 import { SITE } from '@turboslide/theme/brand/site';
 
-import { useMountEffect } from '../useMountEffect';
 import { InlineCode } from './InlineCode';
 import { JsonLd } from './JsonLd';
 import { PageHead } from './PageHead';
 import { PageShots } from './PageShots';
-import { FAQ_HEAD, FAQ_SHOTS, FAQ_SHOT_FOR, PAGES, QUESTIONS } from './pages-copy';
+import { FAQ_HEAD, FAQ_SHOT_FOR, FAQ_SHOTS, PAGES, QUESTIONS } from './pages-copy';
 import type { FaqShotId } from './pages-copy';
 import { SiteIcon } from './SiteIcon';
 import { SiteLink } from './SiteLink';
@@ -21,24 +18,15 @@ import { faqData } from './structured-data';
  * more; on the other five, held in view while the list scrolls, the shot of the product the answer
  * opened last is about (FAQ_SHOT_FOR; the sharing dialog first). The FAQPage structured data
  * carries the same questions and answers. An address that names a question (`/faq#privacy`, a
- * shot's link) opens its answer. Under 1024 px the shot sits between the head and the list.
+ * shot's link) opens its answer. Under 1024 px the shot sits between the head and the list. The
+ * page is static (pages/faq.tsx): the server draws every shot with all but the first hidden, and
+ * the site script switches them and opens the named answer (faq-shots.ts).
  */
+/** The shot the column holds before any answer opens: the sharing dialog. */
+const FIRST_SHOT: FaqShotId = 'share';
+const FAQ_SHOT_IDS = Object.keys(FAQ_SHOTS) as FaqShotId[];
+
 export function FaqPage() {
-  const list = useRef<HTMLDivElement>(null);
-  const [shot, setShot] = useState<FaqShotId>('share');
-  useMountEffect(() => {
-    const open = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
-      if (id === '') return;
-      const item = list.current?.querySelector<HTMLDetailsElement>(
-        `details[id="${CSS.escape(id)}"]`,
-      );
-      if (item !== null && item !== undefined) item.open = true;
-    };
-    open();
-    window.addEventListener('hashchange', open);
-    return () => window.removeEventListener('hashchange', open);
-  });
   return (
     <main id="main">
       <JsonLd data={faqData(SITE.origin(), QUESTIONS)} />
@@ -46,16 +34,13 @@ export function FaqPage() {
         <div className="site-faq-main">
           <PageHead copy={FAQ_HEAD} layout="side" />
           <section className="site-faq-list" aria-label={PAGES.questionsName}>
-            <div ref={list} className="site-faq">
+            <div className="site-faq">
               {QUESTIONS.map((entry) => (
                 <details
                   key={entry.id}
                   id={entry.id}
                   className="site-faq-item"
-                  onToggle={(event) => {
-                    const next = FAQ_SHOT_FOR[entry.id];
-                    if (event.currentTarget.open && next !== undefined) setShot(next);
-                  }}
+                  data-shot={FAQ_SHOT_FOR[entry.id]}
                 >
                   <summary>
                     <span className="site-faq-q">{entry.question}</span>
@@ -88,7 +73,11 @@ export function FaqPage() {
           </section>
         </div>
         <aside className="site-faq-aside" aria-label={PAGES.shotName}>
-          <PageShots key={shot} shots={[FAQ_SHOTS[shot]]} control="site.faq.shot" />
+          {FAQ_SHOT_IDS.map((shot) => (
+            <div key={shot} data-faq-shot={shot} hidden={shot !== FIRST_SHOT}>
+              <PageShots shots={[FAQ_SHOTS[shot]]} control="site.faq.shot" />
+            </div>
+          ))}
         </aside>
       </div>
     </main>

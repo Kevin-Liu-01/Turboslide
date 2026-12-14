@@ -1,5 +1,3 @@
-import { createServerFn } from '@tanstack/react-start';
-import type { Finding } from '@turboslide/schema/findings';
 import { SLUG_PATTERN } from '@turboslide/schema/ids';
 import { ICON_NAMES } from '@turboslide/schema/icon-names';
 import { isRuleId } from '@turboslide/schema/rules';
@@ -8,6 +6,7 @@ import { PRODUCT_TOKENS, PROPER_NOUNS } from '@turboslide/theme/copy';
 
 import { parseJsonInput } from './json';
 import type { Untrusted } from './json';
+import { createServerFn } from './next/server-fn';
 import { openDeckStore } from './root';
 
 /**
@@ -21,10 +20,11 @@ import { openDeckStore } from './root';
  * instance last pulled, so the window API's lint.run on a deployment counted another instance's
  * writes late (the editor depth round, docs/archive/status/EDITOR-DEPTH-STATUS.md section 5).
  *
- * The editor route imports this module for `lintLists` and the function stub, so nothing at its
- * top level may reach a node builtin (gslides-parity SPEC-2 8.3): the rendered layer, the worker
- * cache reader and `@turboslide/lint/run` live in `lint-rendered.ts`, which the handler alone
- * loads. The page's own static lint imports `@turboslide/lint/lint-static` and the shared helpers
+ * The editor route imported this module for `lintLists` and the function stub under TanStack
+ * Start, so nothing at its top level reaches a node builtin (gslides-parity SPEC-2 8.3): the
+ * rendered layer, the worker cache reader and `@turboslide/lint/run` live in `lint-rendered.ts`,
+ * which the handler alone loads. The browser now calls rpc/lint.ts (docs/REBUILD.md 4.3 item 1).
+ * The page's own static lint imports `@turboslide/lint/lint-static` and the shared helpers
  * come from `@turboslide/lint/run-client`.
  */
 
@@ -64,7 +64,7 @@ function isLayers(value: unknown): value is LintLayers {
   return value === 'static' || value === 'rendered' || value === 'both';
 }
 
-const lintSlidesFn = createServerFn({ method: 'POST' })
+export const lintSlidesFn = createServerFn({ name: 'lint.lintSlides', method: 'POST' })
   .validator((raw: string): LintSlidesInput => {
     const input = parseJsonInput<Untrusted<LintSlidesInput>>(raw);
     if (typeof input.deckId !== 'string' || !SLUG_PATTERN.test(input.deckId)) {
@@ -110,8 +110,3 @@ const lintSlidesFn = createServerFn({ method: 'POST' })
     });
     return JSON.stringify(findings);
   });
-
-/** lint.run over the store's document; JSON text on the wire (see write.ts on why). */
-export async function lintSlides(input: LintSlidesInput): Promise<Finding[]> {
-  return JSON.parse(await lintSlidesFn({ data: JSON.stringify(input) })) as Finding[];
-}

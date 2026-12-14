@@ -24,7 +24,7 @@ export function runsDeployment(ctx: AuthContext | null, openCheckout: boolean): 
  * so the rule above stays a pure function a test reads without the runtime.
  */
 export async function requestRunsDeployment(ctx: AuthContext): Promise<boolean> {
-  const { getRequest } = await import('@tanstack/react-start/server');
+  const { getRequest } = await import('./next/request-scope');
   const { onOpenCheckout } = await import('./auth');
   let open = false;
   try {

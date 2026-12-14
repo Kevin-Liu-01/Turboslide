@@ -227,7 +227,7 @@ export function rows(): void {
         (r) =>
           !r.top &&
           ((r.method !== 'GET' && r.method !== 'HEAD') ||
-            /^\/(api\/|_serverFn|mcp|rooms\/|decks\/)/i.test(r.path)),
+            /^\/(api\/|mcp|rooms\/|decks\/)/i.test(r.path)),
       );
       expect(requests.filter((r) => !r.top).length).toBeGreaterThan(0);
       expect(leaving, 'no request of the frame leaves the tab').toEqual([]);

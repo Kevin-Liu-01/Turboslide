@@ -1,0 +1,68 @@
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
+
+import type { Theme } from '@turboslide/viewer/theme';
+
+import { deckRevision, getDeck } from '../server/decks';
+import type { DeckPayload, GetDeckInput } from '../server/decks';
+import { withPageScope } from '../server/next/page-scope';
+
+// The viewer's load (SPEC 3.4, 6.1), shared by /deck and /embed (gslides-parity SPEC-4 3.11; PP 6,
+// 5 "The Blob read path"): the document carries the first slide's HTML alone. The load reads the
+// revision first (`deckRevision`), asks `getDeck` for the payload with the first slide's markup
+// (`slides: 'first'`) and returns the request for the other slides as `rest`, the input
+// DeckViewer hands to `getDeckSlides` once it has mounted, so the sidebar's clones and the grid
+// fill in a moment after first paint while the document is one slide long (85 slides were 381 KB
+// of HTML and 6,470 nodes to hydrate). Both reads are GET server functions whose URL names the
+// deck, the theme and the revision, so a client's request is a CDN key: the answer carries
+// `public, s-maxage=60, stale-while-revalidate=3600` when the reader reached the deck as anyone
+// would and the shape is the public one (server/decks.ts setDeckCacheHeader), else
+// `private, no-store`.
+//
+// The round four fixer (VERIFICATION-4 finding 6): the other slides travel as data and the viewer
+// fetches them after hydration through the cacheable GET, so the document is the shell and one
+// slide, and the CDN serves the other slides from its cache for a minute (stale for an hour)
+// under the revision's URL; streamed inside the document they made /deck/gt-brand 481 KB and
+// slower than the whole deck. `getDeck` answers null for a missing and a restricted deck alike
+// (VERIFICATION-3 finding 53; ruling 3), and the load answers `notFound()`.
+
+/** What the viewer's load answers: the document's payload and the request for the rest. */
+export type DeckLoaderData = {
+  payload: DeckPayload;
+  /**
+   * the input DeckViewer hands to `getDeckSlides` after it mounts, for the other slides' HTML;
+   * null when the payload carries every slide
+   */
+  rest: GetDeckInput | null;
+};
+
+/**
+ * The load of /deck and /embed: the revision, the first slide's payload, and the request for the
+ * rest. `card` asks for the link card's standing (GF-2.1), which /deck's title and card read and
+ * /embed does not. One read per request: the page and its metadata share it (`cache`).
+ */
+export const loadDeckView = cache(
+  (
+    deckId: string,
+    theme: Theme | undefined,
+    p: string | undefined,
+    card: boolean,
+  ): Promise<DeckLoaderData> =>
+    withPageScope(async () => {
+      const head = await deckRevision({
+        data: { deckId, ...(p === undefined ? {} : { publishToken: p }) },
+      });
+      if (!head) notFound();
+      const input: GetDeckInput = {
+        deckId,
+        ...(theme === undefined ? {} : { theme }),
+        revision: head.revision,
+        ...(p === undefined ? {} : { publishToken: p }),
+      };
+      const payload = await getDeck({
+        data: { ...input, slides: 'first', ...(card ? { card: true } : {}) },
+      });
+      if (!payload) notFound();
+      return { payload, rest: payload.partial === true ? input : null };
+    }),
+);

@@ -4,9 +4,10 @@
 // runtime. The rest runs the real
 // server functions, the real deck dispatcher, the real access store and the real identity
 // runtime over a file store with no `TURBOSLIDE_TOKEN`: a browser on a host that is not local is
-// a stranger to the collection, and a browser on localhost holds the checkout. TanStack Start's
-// compiler is not in the test, so `createServerFn` is a plain builder here and `getRequest`
-// answers the request of the call (the harness of admin-window.test.ts).
+// a stranger to the collection, and a browser on localhost holds the checkout. The wrappers of
+// src/rpc/ call the server functions in process through a stand-in for the stub (docs/REBUILD.md
+// 4.3 item 1), and `getRequest` answers the request of the call (the harness of
+// admin-window.test.ts).
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -20,39 +21,29 @@ import type { AuthContext } from './authorize';
 /** The request the server functions read as `getRequest()`; each call sets it. */
 let current: Request | undefined;
 
-type Validator = (input: unknown) => unknown;
-type Handler = (options: { data: unknown; context: object }) => unknown;
-
-/** createServerFn without the compiler: the validator, then the handler (admin-window.test.ts). */
-function serverFn(validator?: Validator) {
-  return {
-    validator: (next: Validator) => serverFn(next),
-    inputValidator: (next: Validator) => serverFn(next),
-    middleware: () => serverFn(validator),
-    handler:
-      (handler: Handler) =>
-      async (options?: { data?: unknown }): Promise<unknown> =>
-        handler({
-          data: validator === undefined ? options?.data : await validator(options?.data),
-          context: {},
-        }),
-  };
-}
-
-vi.mock('@tanstack/react-start', async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  createServerFn: () => serverFn(),
-}));
-
-vi.mock('@tanstack/react-start/server', async (importOriginal) => ({
+/* `getRequest` answers the request of the call; the scope's writes are no-ops outside a request
+   scope (server/next/request-scope.ts), so they need no stand-in */
+vi.mock('./next/request-scope', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getRequest: () => {
     if (current === undefined) throw new Error('no request');
     return current;
   },
-  setCookie: () => undefined,
-  setResponseHeader: () => undefined,
 }));
+
+/* the wrappers of src/rpc/ reach the server functions through their stubs (rpc/call.ts); here a
+   stub runs the registered function in process, the validator then the handler
+   (server/next/server-fn.ts), with no fetch in between */
+vi.mock('../rpc/call', async () => {
+  const { serverFnEntry } = await import('./next/server-fn');
+  return {
+    rpcFn: (name: string) => async (call?: { data?: unknown }) => {
+      const entry = serverFnEntry(name);
+      if (entry === undefined) throw new Error(`no server function ${name}`);
+      return entry.run(call?.data);
+    },
+  };
+});
 
 /** A deployment's own host, where nobody holds the folder. */
 const REMOTE = 'https://slides.example.test';
@@ -84,7 +75,7 @@ for (const name of [
   delete process.env[name];
 }
 
-const { runDeckAction } = await import('./agent-actions');
+const { runDeckAction } = await import('../rpc/agent-actions');
 const { onOpenCheckoutWith } = await import('./auth');
 const { ADMIN_ONLY } = await import('./auth/actions');
 const { buildIdentityRuntime, setIdentityRuntime } = await import('./auth/identity');
@@ -98,7 +89,9 @@ const { createStoredDeck, openDeckStore } = await import('./root');
 const { runsDeployment } = await import('./deployment-admin');
 const { templateNameTaken } = await import('./template-manager');
 const { deleteStoredTemplate, listTemplateGallery, renameStoredTemplate, useTemplateForNew } =
-  await import('./templates');
+  await import('../rpc/templates');
+/* the server modules register the functions the wrappers above call */
+await Promise.all([import('./agent-actions'), import('./templates')]);
 
 setSecurityLogSink(() => undefined);
 

@@ -195,26 +195,16 @@ test('the document carries the first slide alone and the deferred slides arrive;
   }
   /* on the page the other slides arrive through one getDeckSlides request the viewer sends after
      it mounts (components/DeckViewer.tsx), and a later slide's sheet renders its markup. The
-     server function's id in the URL is opaque (a base64 descriptor on the dev server, a hash in
-     the build), so the answer is recognised by its shape in the router's serializer form: an
-     object whose keys are `revision` and `html`, the html object keyed by slide id. */
+     request is `GET /api/s/decks.getDeckSlides` and its answer is `{ v: { revision, html } }`,
+     the html object keyed by slide id (`v` is null for a deck the reader cannot open). */
   const slideAnswers: { status: number; cache: string | undefined; slides: number }[] = [];
-  const slidesIn = (node: unknown): number | null => {
-    if (node === null || typeof node !== 'object') return null;
-    const record = node as { p?: { k?: unknown; v?: unknown[] } };
-    const keys = record.p?.k;
-    if (Array.isArray(keys) && keys[0] === 'revision' && keys[1] === 'html') {
-      const html = record.p?.v?.[1] as { p?: { k?: unknown } } | undefined;
-      return Array.isArray(html?.p?.k) ? html.p.k.length : 0;
-    }
-    for (const child of record.p?.v ?? []) {
-      const found = slidesIn(child);
-      if (found !== null) return found;
-    }
-    return null;
+  const slidesIn = (body: unknown): number | null => {
+    const value = (body as { v?: { html?: unknown } | null } | null)?.v;
+    if (value === null || value === undefined || typeof value.html !== 'object') return null;
+    return value.html === null ? 0 : Object.keys(value.html).length;
   };
   page.on('response', (response) => {
-    if (!response.url().includes('/_serverFn/')) return;
+    if (new URL(response.url()).pathname !== '/api/s/decks.getDeckSlides') return;
     void response
       .json()
       .then((body: unknown) => {
@@ -253,19 +243,35 @@ test('the document carries the first slide alone and the deferred slides arrive;
     expect(slideAnswers[0]?.slides).toBe(total - 1);
     console.log(`getDeckSlides: cache-control ${slideAnswers[0]?.cache ?? '(none)'}`);
   }
-  /* the twins on a second visit in the same context (SPEC-4 4.5): the deck's assets come from the
-     browser's cache, none with bytes on the wire */
+  /* the twins on a second visit in the same context (SPEC-4 4.5): the deck's assets the first
+     visit loaded come from the browser's cache, none with bytes on the wire. A sidebar copy still
+     loading when the navigation below starts is cut off, has no resource entry and is fetched on
+     the second visit for the first time, so the assertion reads the first visit's entries
+     (docs/rebuild/lane-1.md) */
+  const loaded = new Set(
+    await page.evaluate(() =>
+      (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+        .filter((entry) => entry.name.includes('/decks/gt-brand/assets/'))
+        .map((entry) => entry.name),
+    ),
+  );
   await page.goto(DECK);
   await expect(page.locator('.pt-viewer:not(.ts-skeleton)')).toHaveAttribute('data-settled', '');
   await page.waitForTimeout(500);
   const twins = await page.evaluate(() =>
     (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
       .filter((entry) => entry.name.includes('/decks/gt-brand/assets/'))
-      .map((entry) => ({ name: entry.name.split('/').pop(), transfer: entry.transferSize })),
+      .map((entry) => ({
+        url: entry.name,
+        name: entry.name.split('/').pop(),
+        transfer: entry.transferSize,
+      })),
   );
-  console.log(`twins on the second visit: ${JSON.stringify(twins)}`);
-  expect(twins.length).toBeGreaterThan(0);
-  expect(twins.filter((twin) => twin.transfer > 0)).toEqual([]);
+  const shown = twins.map((twin) => ({ name: twin.name, transfer: twin.transfer }));
+  console.log(`twins on the second visit: ${JSON.stringify(shown)}`);
+  const again = twins.filter((twin) => loaded.has(twin.url));
+  expect(again.length).toBeGreaterThan(0);
+  expect(again.filter((twin) => twin.transfer > 0).map((twin) => twin.name)).toEqual([]);
 });
 
 test('the agent surface answers', async ({ request }) => {

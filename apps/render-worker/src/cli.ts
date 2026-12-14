@@ -26,14 +26,49 @@ export function isServerlessEnv(env: NodeJS.ProcessEnv = process.env): boolean {
   return Boolean(env.VERCEL) || Boolean(env.AWS_LAMBDA_FUNCTION_NAME);
 }
 
-/** The @turboslide/cli package.json path, or null when the package is not resolvable (a bundled function). */
-export function cliPackagePath(): string | null {
-  try {
-    const path = fileURLToPath(import.meta.resolve('@turboslide/cli/package.json'));
-    return existsSync(path) ? path : null;
-  } catch {
-    return null;
+/** Node's `import.meta.resolve`, or null where a bundler left `import.meta` without it. */
+function nodeResolve(): ((specifier: string) => string) | null {
+  return typeof import.meta.resolve === 'function'
+    ? (specifier) => import.meta.resolve(specifier)
+    : null;
+}
+
+/** The folder of the nearest pnpm-workspace.yaml at or above `start`, or null. */
+function workspaceAbove(start: string): string | null {
+  let dir = start;
+  for (let depth = 0; depth < 8; depth += 1) {
+    if (existsSync(join(dir, 'pnpm-workspace.yaml'))) return dir;
+    const parent = dirname(dir);
+    if (parent === dir) return null;
+    dir = parent;
   }
+  return null;
+}
+
+/**
+ * The @turboslide/cli package.json path, or null when the package is not resolvable (a bundled
+ * function). Node resolves it through `import.meta.resolve`; a server bundle that keeps
+ * `import.meta` without `resolve` (Next's Turbopack build of the studio, docs/rebuild/lane-1.md)
+ * finds the checkout instead, from TURBOSLIDE_ROOT or the working directory, so a checkout's
+ * studio spawns the CLI as it did under Vite (SPEC 3.3 item 7) and never renders in its own
+ * process.
+ */
+export function cliPackagePath(
+  env: NodeJS.ProcessEnv = process.env,
+  resolveModule: ((specifier: string) => string) | null = nodeResolve(),
+): string | null {
+  if (resolveModule !== null) {
+    try {
+      const path = fileURLToPath(resolveModule('@turboslide/cli/package.json'));
+      if (existsSync(path)) return path;
+    } catch {
+      // not resolvable from here: the checkout below
+    }
+  }
+  const root = workspaceAbove(env.TURBOSLIDE_ROOT ?? process.cwd());
+  if (root === null) return null;
+  const path = join(root, 'apps', 'cli', 'package.json');
+  return existsSync(path) ? path : null;
 }
 
 /** How runTurboslide runs a command: the environment's word, else in-process inside a function or without the CLI package, else spawn. */
@@ -42,13 +77,16 @@ export function execMode(env: NodeJS.ProcessEnv = process.env): ExecMode {
   if (forced === 'spawn' || forced === 'inprocess') return forced;
   if (env.TURBOSLIDE_BIN) return 'spawn';
   if (isServerlessEnv(env)) return 'inprocess';
-  return cliPackagePath() ? 'spawn' : 'inprocess';
+  return cliPackagePath(env) ? 'spawn' : 'inprocess';
 }
 
 export function turboslideBin(env: NodeJS.ProcessEnv = process.env): CliCommand {
   if (env.TURBOSLIDE_BIN) return { command: env.TURBOSLIDE_BIN, args: [] };
-  const pkgPath = fileURLToPath(import.meta.resolve('@turboslide/cli/package.json'));
-  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as {
+  const pkgPath = cliPackagePath(env);
+  if (pkgPath === null) throw new Error('the @turboslide/cli package is not resolvable here');
+  // a checkout's read (spawn mode); a function runs in process and never reaches it, so the build
+  // traces nothing for it (the opt out Next's tracing warning names)
+  const pkg = JSON.parse(readFileSync(/* turbopackIgnore: true */ pkgPath, 'utf8')) as {
     bin?: Record<string, string> | string;
   };
   const bin = typeof pkg.bin === 'string' ? pkg.bin : (pkg.bin?.turboslide ?? 'bin/turboslide.mjs');

@@ -474,7 +474,7 @@ test('an idle editor holds one stream and polls its session at the long poll cad
     if (/\/api\/decks\/[^/?]+\/stream/.test(request.url())) streams.push(request.url());
   });
   page.on('response', (response) => {
-    if (response.url().includes('/_serverFn/'))
+    if (response.url().includes('/api/s/'))
       serverFns.push({ url: response.url(), at: performance.now() });
   });
   await openEditor(page);

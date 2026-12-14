@@ -5,7 +5,7 @@ import { accountSession, identityRuntime, mergeQuestion, sessionCacheKey } from 
 /**
  * The deployment's methods and whether the request is signed in, read from the identity runtime;
  * no store is read. The one reading behind the loaders' server function (`readSignInFacts`,
- * components/home/sign-in.tsx) and the page's JSON route (routes/api/x.sign-in.ts).
+ * server/sign-in-fns.ts) and the page's JSON route (routes/api/x.sign-in.ts).
  */
 export async function signInFactsOf(request: Request): Promise<SignInFacts> {
   try {

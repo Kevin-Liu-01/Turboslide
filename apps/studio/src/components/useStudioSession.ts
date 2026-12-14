@@ -16,7 +16,7 @@ import {
   attachStudioSession,
   detachStudioSession,
   pollStudioSession,
-} from '../server/sessions';
+} from '../rpc/sessions';
 import type { AnswerSessionInput, AttachSessionInput } from '../server/sessions';
 
 /**

@@ -21,9 +21,9 @@ import { Stage } from '@turboslide/viewer/Stage';
 import { applyTheme, installThemeBridge, postTheme, readTheme } from '@turboslide/viewer/theme';
 import type { Theme } from '@turboslide/viewer/theme';
 
-import { getDeckSlides } from '../server/decks';
+import { getDeckSlides } from '../rpc/decks';
+import { renderSlideImages } from '../rpc/render';
 import type { DeckPayload, DeckSlidesPayload, GetDeckInput } from '../server/decks';
-import { renderSlideImages } from '../server/render';
 import { showStageSize } from './show-stage';
 import { deferredSlidesOf, mergeDeferredSlides } from './deferred-slides';
 import { Slideshow } from './Slideshow';

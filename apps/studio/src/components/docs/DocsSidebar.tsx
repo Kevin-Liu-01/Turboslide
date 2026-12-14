@@ -1,9 +1,10 @@
 import type * as PageTree from 'fumadocs-core/page-tree';
 
+import { text as textOf } from '../../docs/tree';
 import { SITE_FACTS } from '../site/facts';
 import { SiteIcon } from '../site/SiteIcon';
 import type { SiteIconName } from '../site/SiteIcon';
-import { PathLink } from './mdx';
+import { PathLink } from './PathLink';
 
 /**
  * The docs navigation (docs/SITE.md section 6; the Workbench reference, plan E.2): the page tree
@@ -14,6 +15,9 @@ import { PathLink } from './mdx';
  * on the rail and `aria-current="page"`. Action reference carries the count of actions from the
  * site's counts (components/site/facts.ts, pinned to the action table), never typed. The same
  * list draws the Contents disclosure under 1024 px.
+ *
+ * No hook and no `'use client'`: the shell (DocsShell.tsx) draws it in the browser over the plain
+ * tree the layout hands it (src/docs/tree.ts), and the server's article reads `navName` from here.
  */
 export function DocsSidebar({
   tree,
@@ -107,10 +111,6 @@ function findIn(nodes: PageTree.Node[], current: string): string | null {
     }
   }
   return null;
-}
-
-function textOf(name: unknown): string {
-  return typeof name === 'string' ? name : String(name ?? '');
 }
 
 function inside(node: PageTree.Node, current: string): boolean {

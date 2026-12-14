@@ -11,8 +11,9 @@ client of that one library (SPEC 1). The slides are the GT brand deck, unchanged
 primitive blocks and the palette and typography fields of `docs/freeform.md`, a recorded deviation
 from SPEC 1 and 6.4 (the deviations list below). The chrome is the Prototemplate viewer shell
 ported as source (SPEC 2.2).
-The repo is a pnpm workspace on TanStack Start (SPEC 3). Package ownership, file lists and
-acceptance commands per milestone are in the milestone plan; the M1 acceptance is `pnpm check`.
+The repo is a pnpm workspace (SPEC 3). The studio runs on Next.js 16.5 with Turbopack since the
+rebuild (`docs/REBUILD.md`, which replaced SPEC 3's TanStack Start). Package ownership, file lists
+and acceptance commands per milestone are in the milestone plan; the M1 acceptance is `pnpm check`.
 
 ## Code rules
 
@@ -25,8 +26,8 @@ acceptance commands per milestone are in the milestone plan; the M1 acceptance i
   each other with `workspace:*`, in the one-way direction of SPEC 3.3 item 3.
 - Single quotes, two-space indent, semicolons, 100 columns (`pnpm format`). No `any`. Types, not
   interfaces, except where a library requires interface merging (say so in a comment). No default
-  exports except where a framework requires one (Vite, Vitest, Playwright and tsdown configs,
-  `eslint.config.js`). No barrel files: packages export TypeScript source through explicit
+  exports except where a framework requires one (Next's pages, layouts and `next.config.ts`,
+  the Vitest, Playwright and tsdown configs, `eslint.config.js`). No barrel files: packages export TypeScript source through explicit
   subpath `exports` (`"./validate": "./src/validate.ts"`), one line per module (SPEC 3.3 item 2).
 - Every package under `packages/` except `viewer`, `chrome` and (later) `native` is framework
   free: no React, no Vite, no `createServerFn`. `createServerFn` appears only under
@@ -86,9 +87,9 @@ From M4 the studio hosts that table for agents (MILESTONES M4 item 1):
   `window.turboslide.studio` (`apps/studio/src/server/sessions.ts`, `components/useStudioSession.ts`).
 - Authentication (SPEC 11): with `TURBOSLIDE_TOKEN` set every request to `/api/actions`,
   `/api/agent` and `/mcp` carries `Authorization: Bearer <token>`; without it the surface serves
-  localhost only (X-Forwarded-Host, then Host) and answers 401 elsewhere. Server functions run
-  under `createCsrfMiddleware()` (`apps/studio/src/start.ts`), filtered to server functions so the
-  agent routes stay a bearer-token surface. `/api/export` and `/api/render` require the token only
+  localhost only (X-Forwarded-Host, then Host) and answers 401 elsewhere. Server functions
+  (`/api/s/<name>`) run the CSRF check of `apps/studio/src/server/next/route.ts`, which leaves
+  the agent routes a bearer-token surface. `/api/export` and `/api/render` require the token only
   when it is set, because the editor's page reaches them without a header (the render route's
   thumbnail variant `?w=` stays open for the sidebar's `<img>` tags), and so do the two bundle
   routes (`docs/deck-transfer.md`). `TURBOSLIDE_TOKEN` is set on the production and preview
@@ -166,16 +167,17 @@ skill reference, docs, tests. The chrome is diffable against its source: every f
 These come from a measured incident (tanstack report section 6.3: a console-forwarding loop wrote
 a 10.7 GB log in eleven minutes) and from the parallel-builder setup.
 
-- The studio dev server runs on port 4321, always: `pnpm dev` is `vite dev --port 4321 --strictPort`.
-  No other port, no second server on one checkout.
+- The studio dev server runs on port 4321, always: `pnpm dev` is `next dev --port 4321`. No other
+  port, no second server on one checkout.
 - Only the agent whose task needs the studio starts it, and it stops it when done. Everyone else
   works without a server.
-- `server.forwardConsole` stays `false` and `devtools()` stays in every Vite config
-  (`apps/studio/vite.config.ts` says why). Never redirect the dev server's output to an unbounded
-  file; `scripts/check.mjs` and `playwright.config.ts` cap or discard it.
+- `logging.browserToTerminal` stays `false` in `apps/studio/next.config.ts`: Next forwards a
+  page's console warnings to the dev server's terminal by default. Never redirect the dev
+  server's output to an unbounded file; `scripts/check.mjs` and `playwright.config.ts` cap or
+  discard it.
 - One browser page at a time: the machine is shared. Playwright runs with one worker.
 - The dev server is never a build step. Anything the product needs in production is a server
-  route or a server function, not a Vite plugin hook.
+  route or a server function, not a dev server hook.
 
 - A round whose specification wrote an exception to these rules (Google Slides parity rounds
   two to four, the focus round and the design round) follows it as written in
@@ -184,8 +186,8 @@ a 10.7 GB log in eleven minutes) and from the parallel-builder setup.
 ## Hosting
 
 The studio is deployed to Vercel from `apps/studio` (the project `turboslide` in Kevin's team,
-root directory `apps/studio`, `apps/studio/vercel.json`: framework off,
-`NITRO_PRESET=vercel pnpm run build:deploy`, `pnpm install --frozen-lockfile`). Production deploys
+root directory `apps/studio`, `apps/studio/vercel.json`: framework `nextjs`, `pnpm run build`,
+`pnpm install --frozen-lockfile`). Production deploys
 come from the push to `main` and land on `turboslide.vercel.app`; a preview is `vercel deploy --yes
 --archive=tgz` from the linked repository root (the root `.vercelignore` keeps the working tree's
 derived folders out of the upload), and only the integrator and the verifier run it. `.vercel/`
@@ -195,9 +197,9 @@ and `.env.local` are written by the CLI on `link` and `env pull` and never commi
 `file` in a checkout, `tmp` inside a function without a Blob token (edits live for the instance and
 the editor says so in a banner), `blob` with `BLOB_READ_WRITE_TOKEN` (the overlay under `/tmp`
 mirrors the Vercel Blob store `turboslide-decks`). The function carries `decks/templates`,
-`decks/gt-brand` and the renderer's runtime files as Nitro server assets (`vite.deploy.config.ts`),
-materialized on first use by `apps/studio/src/server/root.ts`, which answers every path helper from
-the selection. Renders and exports run inside the function on `chrome-headless-shell` (the
+`decks/gt-brand` without its assets and the renderer's runtime files at their repository paths
+(`outputFileTracingIncludes` in `apps/studio/next.config.ts`), materialized on first use by
+`apps/studio/src/server/root.ts`, which answers every path helper from the selection. Renders and exports run inside the function on `chrome-headless-shell` (the
 recorded deviation below; `docs/hosting-chromium.md`), every POST to `/api/export` is synchronous
 there, and verify never runs there. `node scripts/hosted-smoke.mjs <url>` probes a deployment (six
 rows, exit 1 on a failure; a preview needs `VERCEL_OIDC_TOKEN` from `vercel env pull` in the
@@ -331,8 +333,9 @@ drives. Step 21's spec list carries the round two specs (`canvas.spec.ts`, `obje
 Each milestone's and round's lines beyond `pnpm check`, with the runs that passed them, are in
 `docs/acceptance-history.md`.
 
-Type checking: `pnpm exec tsr generate` must run before `tsc -b` because `routeTree.gen.ts` is
-generated and git-ignored (measured: three type errors otherwise). `tsc -b` writes declaration
+Type checking: `pnpm --filter @turboslide/studio exec next typegen` must run before `tsc -b`
+because `next-env.d.ts` and the route types under `apps/studio/.next/types` are generated and
+git-ignored (check step 2). `tsc -b` writes declaration
 output to `<package>/dist/types` (project references need it); run `pnpm typecheck` once after a
 clone so editors resolve cross-package imports.
 

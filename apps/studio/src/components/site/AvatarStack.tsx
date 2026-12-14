@@ -54,7 +54,7 @@ function Pointer() {
  * Each figure is a button named by its person or tool, with what pressing does as its
  * description; `attachAvatarStack` (avatar-stack.ts) hands a pressed person or agent to the live
  * editor below (`onPress`) and moves the row's one tab stop with the arrow keys. This component
- * calls it on mount; on /home's static load the page's script does (home-entry.ts).
+ * calls it on mount; on a site page's static load the site script does (site-entry.ts).
  */
 export function AvatarStack({ kind, onPress }: { kind: 'people' | 'agents'; onPress?: OnPress }) {
   const stack = useRef<HTMLSpanElement>(null);

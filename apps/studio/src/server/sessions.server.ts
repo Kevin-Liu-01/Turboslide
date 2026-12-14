@@ -1,17 +1,16 @@
-import { getRequest } from '@tanstack/react-start/server';
-
 import type { StudioSession } from '@turboslide/agent/http/sessions';
 
 import type { RequestIdentity } from './auth/identity';
+import { getRequest } from './next/request-scope';
 import type { SessionBinding, SessionDirectory } from './sessions';
 import { memorySessionDirectory } from './sessions';
 
 /**
  * The server only half of the attached pages (the integrator at merge 2; SPEC-3 3.11, 7.4): the
- * process wide session directory and the identity of the request a server function runs in. Kept out of sessions.ts because that module is in the client's graph
- * (components/useStudioSession.ts imports its server function wrappers) and the production
- * build's import protection refuses `@tanstack/react-start/server` and the room there; the `.server`
- * suffix makes an accidental client import fail at build time.
+ * process wide session directory and the identity of the request a server function runs in. Kept
+ * out of sessions.ts because that module was in the client's graph under TanStack Start (its
+ * server function wrappers now live in rpc/sessions.ts, docs/REBUILD.md 4.3 item 1), whose build
+ * refused the request scope and the room there; the `.server` suffix names the file as server only.
  */
 
 const DIRECTORY = Symbol.for('turboslide.studio.sessions.directory');

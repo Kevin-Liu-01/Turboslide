@@ -10,7 +10,7 @@
       "key": "R1",
       "value": {
         "name": "R1 server functions per IP",
-        "description": "SPEC-3 8.3 R1: /_serverFn/* 600 per 60 s per IP; the editor stays well under it, scripts do not",
+        "description": "SPEC-3 8.3 R1: /api/s/* (the server functions since the Next rebuild; /_serverFn/* before it) 600 per 60 s per IP; the editor stays well under it, scripts do not",
         "active": true,
         "conditionGroup": [
           {
@@ -18,7 +18,7 @@
               {
                 "type": "path",
                 "op": "pre",
-                "value": "/_serverFn/"
+                "value": "/api/s/"
               }
             ]
           }

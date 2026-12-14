@@ -51,35 +51,28 @@ vi.mock('@turboslide/render-worker/client', () => ({
   }),
 }));
 
-const bundle = await import('../routes/api/decks.bundle');
-const exportRoute = await import('../routes/api/export.$deckId');
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
 
-type Handler = (input: { params: { deckId: string }; request: Request }) => Promise<Response>;
-const handler = (route: { options: unknown }, method: 'GET' | 'POST'): Handler =>
-  (route.options as { server: { handlers: Record<string, Handler> } }).server.handlers[method]!;
+const bundle = await import('../app/api/decks/bundle/route');
+const exportRoute = await import('../app/api/export/[deckId]/route');
 
 const DECK = 'q8wf2kzr0uyb3nxc5vlp1a7h2m';
 
 const upload = () =>
-  handler(
-    bundle.Route,
-    'POST',
-  )({
-    params: { deckId: '' },
-    request: new Request('https://www.turboslide.com/api/decks/bundle', {
+  bundle.POST(
+    new Request('https://www.turboslide.com/api/decks/bundle', {
       method: 'POST',
       headers: { 'content-type': 'application/zip' },
       body: new Uint8Array([80, 75, 3, 4, 0, 0]),
     }),
-  });
+    { params: Promise.resolve({}) },
+  );
 
 const exportJob = () =>
-  handler(
-    exportRoute.Route,
-    'GET',
-  )({
-    params: { deckId: DECK },
-    request: new Request(`https://www.turboslide.com/api/export/${DECK}?job=job-1`),
+  exportRoute.GET(new Request(`https://www.turboslide.com/api/export/${DECK}?job=job-1`), {
+    params: Promise.resolve({ deckId: DECK }),
   });
 
 const token = process.env.TURBOSLIDE_TOKEN;

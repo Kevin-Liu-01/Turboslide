@@ -12,8 +12,8 @@
 // `current` (what the editor page links, since the chrome carries no catalog module) is cached
 // for five minutes with the versioned, immutable file URLs inside it; any other version is
 // answered but cached for a minute only. A file's bytes come from the bundle's `packages` group
-// when hosted, one file per request (server/root.ts `bundledPackageFile`; the group's glob in
-// vite.deploy.config.ts names `fonts/assets/*/*`), and from the checkout's packages/fonts/assets
+// when hosted, one file per request (server/root.ts `bundledPackageFile`; the trace's glob in
+// next.config.ts names `packages/fonts/assets/**/*`), and from the checkout's packages/fonts/assets
 // through @turboslide/fonts/catalog-node otherwise. The route never reads the folder the render
 // paths write (TURBOSLIDE_PACKAGES_DIR): until 2026-12-09 it did, and an instance that had not
 // rendered answered 404 for every face. Same origin CSS and fonts need no CORS header;

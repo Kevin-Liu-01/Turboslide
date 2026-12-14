@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { authorize as agentAuthorize } from '@turboslide/agent/http/auth';
 
@@ -20,6 +20,10 @@ import { verifyUploadToken } from './upload';
 // through node:crypto's compare threw on a value of the right length in characters and another
 // length in bytes, and the render route answered 500. Each answers a refusal now, and the route
 // answers 401. The values are fake.
+
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
 
 const ACCENTS = 'é'.repeat(32);
 const NOW = 1_800_000_000_000;
@@ -82,11 +86,11 @@ describe('GET /api/render/s01 with a grant of 32 é', () => {
     else process.env.TURBOSLIDE_TOKEN = saved;
   });
 
-  it('answers 401, not 500', async () => {
-    const { Route } = await import('../routes/api/render.$slideId');
-    type Handler = (input: { params: { slideId: string }; request: Request }) => Promise<Response>;
-    const get = (Route.options as unknown as { server: { handlers: { GET: Handler } } }).server
-      .handlers.GET;
+  // the first request imports the route and its request chain inside the test
+  it('answers 401, not 500', { timeout: 30_000 }, async () => {
+    const { GET } = await import('../app/api/render/[slideId]/route');
+    const get = (input: { params: { slideId: string }; request: Request }): Promise<Response> =>
+      GET(input.request, { params: Promise.resolve(input.params) });
     const exp = Date.now() + 60_000;
     const url = `https://example.test/api/render/s01?deck=gt-brand&g=${exp}.${encodeURIComponent(ACCENTS)}`;
     const response = await get({ params: { slideId: 's01' }, request: new Request(url) });

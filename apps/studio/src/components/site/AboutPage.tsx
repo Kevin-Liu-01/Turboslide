@@ -12,12 +12,12 @@ import { SiteLink } from './SiteLink';
 import { KEVIN, softwareData, webPageData } from './structured-data';
 import { ThemePicture } from './ThemePicture';
 
-import heroDarkPhone from './pictures/hero-358-dark.webp?url';
-import heroLightPhone from './pictures/hero-358-light.webp?url';
-import heroDark from './pictures/hero-1280-dark.webp?url';
-import heroLight from './pictures/hero-1280-light.webp?url';
-import viewerDarkPhone from './pictures/viewer-390-dark.webp?url';
-import viewerLightPhone from './pictures/viewer-390-light.webp?url';
+import heroDarkPhone from './pictures/hero-358-dark.webp';
+import heroLightPhone from './pictures/hero-358-light.webp';
+import heroDark from './pictures/hero-1280-dark.webp';
+import heroLight from './pictures/hero-1280-light.webp';
+import viewerDarkPhone from './pictures/viewer-390-dark.webp';
+import viewerLightPhone from './pictures/viewer-390-light.webp';
 
 /**
  * The first screen's figure of /about: the editor with both agents at work (the poster /home
@@ -34,8 +34,8 @@ function AboutFigure() {
         <Frame className="site-shot-frame">
           <div className="site-about-editor">
             <ThemePicture
-              light={{ wide: heroLight, phone: heroLightPhone }}
-              dark={{ wide: heroDark, phone: heroDarkPhone }}
+              light={{ wide: heroLight.src, phone: heroLightPhone.src }}
+              dark={{ wide: heroDark.src, phone: heroDarkPhone.src }}
               wideSize={[2560, 1280]}
               phoneSize={[716, 1120]}
               alt={editor.alt}
@@ -49,8 +49,8 @@ function AboutFigure() {
           <div className="site-about-phone">
             {/* the phone's capture at every width: the box is a phone's at every width */}
             <ThemePicture
-              light={{ wide: viewerLightPhone, phone: viewerLightPhone }}
-              dark={{ wide: viewerDarkPhone, phone: viewerDarkPhone }}
+              light={{ wide: viewerLightPhone.src, phone: viewerLightPhone.src }}
+              dark={{ wide: viewerDarkPhone.src, phone: viewerDarkPhone.src }}
               wideSize={[780, 1120]}
               phoneSize={[780, 1120]}
               alt={viewer.alt}

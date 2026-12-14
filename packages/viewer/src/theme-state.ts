@@ -2,7 +2,7 @@ import { THEME_COLORS } from '@turboslide/theme/brand/site';
 
 /**
  * The document's theme, plain DOM with no React and no dither, so a page that runs no React keeps
- * it too (/home's static script, apps/studio/src/components/site/home-entry.ts); theme.ts adds the
+ * it too (the site pages' static script, apps/studio/src/components/site/site-entry.ts); theme.ts adds the
  * twins, the dither redraw and the React hook, and its importers find these names there as well.
  * The deck's theme (SPEC 2.1, 6.8), ported from deck/parts/tail.html
  * (storedTheme, toggleTheme, applyTheme, the storage and message listeners)

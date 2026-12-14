@@ -1,7 +1,4 @@
-import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
-
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { Version } from '@turboslide/schema/mutations';
 
@@ -9,11 +6,12 @@ import { StorageFrozenError, StorageLayoutError } from '@turboslide/store/migrat
 import type { VersionRecord } from '@turboslide/store/store';
 
 import { sendThroughFreeze, storeWaitMs } from '../editor/draft-retry';
+import { rpcFn } from '../rpc/call';
+import { readWriteDeckAnswer } from '../rpc/write';
 import { RESYNC_ORIGINS_MAX, resyncReadSince } from './origins';
 import {
   EDITOR_VERSIONS_KEPT,
   answeringRefusals,
-  readWriteDeckAnswer,
   shapeByRole,
   trimVersionLog,
   withTrashStamp,
@@ -219,76 +217,81 @@ describe('answeringRefusals (HR-K1#4b; docs/hosting.md 10)', () => {
     expect(r.set).toEqual({});
   });
 
-  it('crosses the server function serializer, and the page waits and sends the first save again (finish round regression finding 2)', async () => {
-    // the serializer the installed TanStack Start runs over a server function's answer
-    // (server-functions-handler.js) and the page's reading of it (serverFnFetcher.js)
-    type Options = { refs: Map<number, unknown>; plugins: unknown[] };
-    type Seroval = {
-      toCrossJSONAsync: (value: unknown, options: Options) => Promise<unknown>;
-      fromCrossJSON: (value: unknown, options: Options) => unknown;
+  it('crosses the JSON wire of /api/s/, and the page waits and sends the first save again (finish round regression finding 2)', async () => {
+    // the wire of a server function (docs/REBUILD.md 4.3 item 1): server/next/dispatch.ts answers
+    // `{ v }` with the status the handler set, and the stub of rpc/call.ts reads the value back.
+    // The transport carries a thrown error's name, status and own fields too, but writeDeck keeps
+    // answering a refusal as a value, which is what this test sends across
+    const respond = async (run: () => Promise<string>): Promise<Response> => {
+      let status = 200;
+      const body = await answeringRefusals(run, (code) => {
+        status = code;
+      });
+      return Response.json({ v: body }, { status });
     };
-    const studio = createRequire(import.meta.url);
-    const router = createRequire(studio.resolve('@tanstack/react-router'));
-    const core = createRequire(router.resolve('@tanstack/router-core'));
-    const { toCrossJSONAsync, fromCrossJSON } = (await import(
-      pathToFileURL(core.resolve('seroval')).href
-    )) as Seroval;
-    const { createDefaultSerovalPlugins, defaultSerovalPlugins } =
-      await import('@tanstack/react-router/ssr/client');
-    const wire = async (res: { result?: unknown; error?: unknown }) =>
-      fromCrossJSON(
-        JSON.parse(
-          JSON.stringify(
-            await toCrossJSONAsync(res, { refs: new Map(), plugins: defaultSerovalPlugins }),
-          ),
-        ),
-        { refs: new Map(), plugins: createDefaultSerovalPlugins() },
-      ) as { result?: unknown; error?: unknown };
-    // a thrown refusal reaches the page as its message alone: no name, no status, no wait
-    const thrown = (await wire({ error: new StorageFrozenError(frozenSentence) })).error;
-    expect(thrown).toBeInstanceOf(Error);
-    expect(storeWaitMs(thrown)).toBeNull();
-    // the refusal as writeDeck answers it now: a string, read on the page into an error with its wait
-    const busy = await answeringRefusals(
-      () => Promise.reject(new StorageFrozenError(frozenSentence)),
-      () => undefined,
-    );
-    const received = (await wire({ result: busy })).result as string;
-    let refusal: unknown;
-    try {
-      readWriteDeckAnswer(received);
-    } catch (error) {
-      refusal = error;
-    }
-    expect(refusal).toMatchObject({
-      name: 'StorageFrozenError',
-      message: frozenSentence,
-      status: 503,
+    const queued: (() => Promise<string>)[] = [];
+    vi.stubGlobal('fetch', async (address: string, init?: RequestInit) => {
+      expect(address).toBe('/api/s/write.writeDeck');
+      expect(init?.method).toBe('POST');
+      const run = queued.shift();
+      if (run === undefined) throw new Error('no answer queued');
+      return respond(run);
     });
-    expect(storeWaitMs(refusal)).toBe(30_000);
-    // the draft's first save: refused twice by the freeze, then written, its sentence shown meanwhile
-    const at = { t: 0 };
-    const shown: string[] = [];
-    let sent = 0;
-    const done = '{"ok":true,"revision":1,"entry":{},"changed":[],"warnings":[],"issues":[]}';
-    const answer = await sendThroughFreeze(
-      async () => {
-        sent += 1;
-        return readWriteDeckAnswer(
-          (await wire({ result: sent <= 2 ? busy : done })).result as string,
-        );
-      },
-      {
-        waiting: (shownRefusal) => shown.push(shownRefusal.message),
-        sleep: async (ms) => {
-          at.t += ms;
+    const wire = (raw: () => Promise<string>): Promise<string> => {
+      queued.push(raw);
+      return rpcFn<(call: { data: string }) => Promise<string>>(
+        'write.writeDeck',
+        'POST',
+      )({
+        data: '{}',
+      });
+    };
+    try {
+      // the refusal as writeDeck answers it: a string with 503, read on the page into an error
+      // with its wait
+      const received = await wire(() => Promise.reject(new StorageFrozenError(frozenSentence)));
+      let refusal: unknown;
+      try {
+        readWriteDeckAnswer(received);
+      } catch (error) {
+        refusal = error;
+      }
+      expect(refusal).toMatchObject({
+        name: 'StorageFrozenError',
+        message: frozenSentence,
+        status: 503,
+      });
+      expect(storeWaitMs(refusal)).toBe(30_000);
+      // the draft's first save: refused twice by the freeze, then written, its sentence shown meanwhile
+      const at = { t: 0 };
+      const shown: string[] = [];
+      let sent = 0;
+      const done = '{"ok":true,"revision":1,"entry":{},"changed":[],"warnings":[],"issues":[]}';
+      const answer = await sendThroughFreeze(
+        async () => {
+          sent += 1;
+          return readWriteDeckAnswer(
+            await wire(() =>
+              sent <= 2
+                ? Promise.reject(new StorageFrozenError(frozenSentence))
+                : Promise.resolve(done),
+            ),
+          );
         },
-        now: () => at.t,
-      },
-    );
-    expect(answer).toMatchObject({ ok: true, revision: 1 });
-    expect(sent).toBe(3);
-    expect(at.t).toBe(60_000);
-    expect(shown).toEqual([frozenSentence, frozenSentence]);
+        {
+          waiting: (shownRefusal) => shown.push(shownRefusal.message),
+          sleep: async (ms) => {
+            at.t += ms;
+          },
+          now: () => at.t,
+        },
+      );
+      expect(answer).toMatchObject({ ok: true, revision: 1 });
+      expect(sent).toBe(3);
+      expect(at.t).toBe(60_000);
+      expect(shown).toEqual([frozenSentence, frozenSentence]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

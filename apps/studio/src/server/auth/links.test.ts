@@ -82,7 +82,11 @@ function runtimeWith(): { runtime: IdentityRuntime; hooks: IdentityHooks } {
     closeAgentSessions: null,
     onLinkGrant: null,
   };
-  const runtime = { principals: memoryPrincipalStore(), hooks } as unknown as IdentityRuntime;
+  /* the store's expiry runs on the test's clock: a record written at NOW outlives the real date */
+  const runtime = {
+    principals: memoryPrincipalStore(() => NOW.getTime()),
+    hooks,
+  } as unknown as IdentityRuntime;
   return { runtime, hooks };
 }
 
@@ -356,7 +360,7 @@ describe('the grant across instances (cycle 2)', () => {
         now: NOW.toISOString(),
       },
     ]);
-    const held = await runtime.principals.get(ANON);
+    const held = await runtime.principals.get(ANON, NOW);
     expect(held?.linkGrants).toEqual([
       { linkId: 'lnk_viewer1', deckId: 'q4-review', role: 'viewer' },
     ]);
@@ -374,7 +378,7 @@ describe('the grant across instances (cycle 2)', () => {
       },
     });
     expect(outcome.kind).toBe('redirect');
-    expect((await runtime.principals.get(ANON))?.linkGrants).toHaveLength(1);
+    expect((await runtime.principals.get(ANON, NOW))?.linkGrants).toHaveLength(1);
   });
 
   test('a dead token notes nothing', async () => {

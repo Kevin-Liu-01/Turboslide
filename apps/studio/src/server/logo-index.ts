@@ -45,10 +45,10 @@ import { pinnedFetch, readCapped, resolvePinned } from '@turboslide/headless/cap
 import { canonicalJson } from '@turboslide/schema/json';
 import type { BlobClient } from '@turboslide/store/blob-store';
 
-import { FIXTURE_DROPPED_SLUG, FIXTURE_ICONS } from './logo-fixtures/manifest';
-import { FIXTURE_MARKS } from './logo-fixtures/marks';
-import { LOGO_MAX_BYTES, sanitizeLogoSvg } from './logo-sanitize';
-import type { SanitizedSvg } from './logo-sanitize';
+import { FIXTURE_DROPPED_SLUG, FIXTURE_ICONS } from './logo-fixtures/manifest.ts';
+import { FIXTURE_MARKS } from './logo-fixtures/marks.ts';
+import { LOGO_MAX_BYTES, sanitizeLogoSvg } from './logo-sanitize.ts';
+import type { SanitizedSvg } from './logo-sanitize.ts';
 
 // ---------------------------------------------------------------------------------------------
 // The upstream (4.2; audit-logos 16)

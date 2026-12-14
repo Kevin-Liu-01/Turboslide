@@ -1,4 +1,3 @@
-import { createServerFn } from '@tanstack/react-start';
 import { createWorkerClient } from '@turboslide/render-worker/client';
 import type { WorkerClient } from '@turboslide/render-worker/client';
 import { SLUG_PATTERN } from '@turboslide/schema/ids';
@@ -7,6 +6,7 @@ import type { RenderRecord, Theme } from '@turboslide/schema/render';
 import { parseJsonInput } from './json';
 import type { Untrusted } from './json';
 import { slideSelection } from './lint';
+import { createServerFn } from './next/server-fn';
 import { ensureDeckAssets, openDeckStore, workerClientOptions } from './root';
 
 /**
@@ -81,7 +81,10 @@ function isTheme(value: unknown): value is Theme {
   return value === 'light' || value === 'dark';
 }
 
-const renderSlideImagesFn = createServerFn({ method: 'POST' })
+export const renderSlideImagesFn = createServerFn({
+  name: 'render.renderSlideImages',
+  method: 'POST',
+})
   .validator((raw: string): RenderSlidesInput => {
     const input = parseJsonInput<Untrusted<RenderSlidesInput>>(raw);
     if (typeof input.deckId !== 'string' || !SLUG_PATTERN.test(input.deckId)) {
@@ -161,13 +164,6 @@ const renderSlideImagesFn = createServerFn({ method: 'POST' })
     return JSON.stringify(withoutServerPaths(result));
   });
 
-/** render.slide through the worker; JSON text on the wire (see write.ts on why). */
-export async function renderSlideImages(input: RenderSlidesInput): Promise<RenderSlidesResult> {
-  return JSON.parse(
-    await renderSlideImagesFn({ data: JSON.stringify(input) }),
-  ) as RenderSlidesResult;
-}
-
 export type ThumbGrantResult = {
   /** The value for the `s` parameter of every thumbnail URL of the deck (server/thumbs.ts thumbUrl). */
   grant: string;
@@ -176,7 +172,7 @@ export type ThumbGrantResult = {
   role: string;
 };
 
-const thumbGrantFn = createServerFn({ method: 'POST' })
+export const thumbGrantFn = createServerFn({ name: 'render.thumbGrant', method: 'POST' })
   .validator((raw: string): { deckId: string } => {
     const input = parseJsonInput<{ deckId: unknown }>(raw);
     if (typeof input.deckId !== 'string' || !SLUG_PATTERN.test(input.deckId))

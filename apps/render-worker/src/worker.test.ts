@@ -10,7 +10,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import type { RenderRecord } from '@turboslide/schema/render';
 
 import { createWorkerClient } from './client.ts';
-import { turboslideBin } from './cli.ts';
+import { cliPackagePath, turboslideBin } from './cli.ts';
 import { exportJobArgs, exportJobInput, verifySkippedNote, verifyToolsFor } from './jobs/export.ts';
 import type { RenderJobResult } from './jobs/render.ts';
 import { cacheFiles } from './jobs/render.ts';
@@ -321,6 +321,16 @@ describe('paths', () => {
       command: '/usr/local/bin/turboslide',
       args: [],
     });
+    /* a server bundle without import.meta.resolve (Next's Turbopack build) finds the checkout's
+       CLI from TURBOSLIDE_ROOT, so a checkout's studio still spawns it (SPEC 3.3 item 7) */
+    const checkout = join(dir, 'checkout');
+    mkdirSync(join(checkout, 'apps', 'cli'), { recursive: true });
+    mkdirSync(join(checkout, 'apps', 'studio'), { recursive: true });
+    writeFileSync(join(checkout, 'pnpm-workspace.yaml'), 'packages: []\n');
+    writeFileSync(join(checkout, 'apps', 'cli', 'package.json'), '{"name":"@turboslide/cli"}\n');
+    const studio = { TURBOSLIDE_ROOT: join(checkout, 'apps', 'studio') };
+    expect(cliPackagePath(studio, null)).toBe(join(checkout, 'apps', 'cli', 'package.json'));
+    expect(cliPackagePath({ TURBOSLIDE_ROOT: join(dir, 'work') }, null)).toBeNull();
   });
 });
 

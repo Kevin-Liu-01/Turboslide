@@ -193,7 +193,7 @@ test("the server's HTML carries the skeleton and the robots meta, and the editor
      the editor's read; the editor still comes up with the document and settles */
   const serverFns: string[] = [];
   page.on('request', (request) => {
-    if (request.url().includes('/_serverFn/')) serverFns.push(request.url());
+    if (request.url().includes('/api/s/')) serverFns.push(request.url());
   });
   await page.goto(`/edit/${DECK}`);
   await page.waitForFunction(() => {
@@ -204,7 +204,7 @@ test("the server's HTML carries the skeleton and the robots meta, and the editor
     }
   });
   await expect(page.locator('.pt-viewer:not(.ts-skeleton)')).toHaveAttribute('data-settled', '');
-  expect(serverFns.filter((url) => /readEditorDeck/i.test(url))).toEqual([]);
+  expect(serverFns.filter((url) => url.includes('/api/s/write.readEditorDeck'))).toEqual([]);
   /* the skeleton has left with the editor up (finding 51's window stays closed) */
   await expect(page.locator('[data-skeleton="editor"]')).toHaveCount(0);
 });

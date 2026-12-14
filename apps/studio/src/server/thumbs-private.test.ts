@@ -43,13 +43,16 @@ vi.mock('./flags', async (importOriginal) => ({
   requireFlag: () => Promise.resolve(null),
 }));
 
-const { Route } = await import('../routes/api/render.$slideId');
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
+
+const { GET } = await import('../app/api/render/[slideId]/route');
 const { signThumbGrant } = await import('./tokens');
 const { slideStamp } = await import('./thumbs');
 
-type Handler = (input: { params: { slideId: string }; request: Request }) => Promise<Response>;
-const get = (Route.options as unknown as { server: { handlers: { GET: Handler } } }).server.handlers
-  .GET;
+const get = (input: { params: { slideId: string }; request: Request }): Promise<Response> =>
+  GET(input.request, { params: Promise.resolve(input.params) });
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 const stamp = slideStamp({ ...(CONTENT_RULE as Slide), id: SLIDE });

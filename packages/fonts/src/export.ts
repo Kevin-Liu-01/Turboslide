@@ -81,7 +81,7 @@ export type ExportFonts = {
 };
 
 /** The directory of the committed set, in a checkout. */
-export const EXPORT_FONTS_DIR = new URL('../export/', import.meta.url);
+export const EXPORT_FONTS_DIR = new URL(/* turbopackIgnore: true */ '../export/', import.meta.url);
 
 export const FONTS_JSON = new URL('fonts.json', EXPORT_FONTS_DIR);
 

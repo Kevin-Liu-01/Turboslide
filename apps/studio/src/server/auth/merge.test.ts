@@ -353,7 +353,7 @@ describe('the editor sign in is asked on the next page load (verifier pass 2, re
     for (const path of [
       '/signin',
       '/api/access/deck-0',
-      '/_serverFn/abc',
+      '/api/s/readDeck',
       '/decks/deck-0/assets/a.png',
       '/s/abcdefghijklmnopqrstuv',
       '/embed/deck-0',

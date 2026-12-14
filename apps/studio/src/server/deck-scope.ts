@@ -11,7 +11,7 @@
 //   shared with them: the record names them (or an anonymous id linked to their account) as the
 //   owner, a live grant names them or their verified address, or they exchanged a live link of
 //   the deck. A deck whose general access alone admits them (the legacy open mode) is neither.
-// - An anonymous visitor's `/decks` reads this browser's Recent record alone (routes/-recent.ts):
+// - An anonymous visitor's `/decks` reads this browser's Recent record alone (page-parts/recent.ts):
 //   the page asks the store for nothing, so a fresh browser lists no deck and costs no store read.
 //   Its trash page reads the same browser's ids (its trash record and its Recent record), and the
 //   store answers for those ids alone (`browserTrash`).
@@ -169,7 +169,7 @@ export async function ownedTrash(
   return trashed.filter((head) => owned.has(head.id));
 }
 
-/** The most ids an anonymous visitor's trash page asks about: its trash record's 24 and the Recent record's 12 (routes/-recent.ts). */
+/** The most ids an anonymous visitor's trash page asks about: its trash record's 24 and the Recent record's 12 (page-parts/recent.ts). */
 export const BROWSER_TRASH_MAX = 36;
 
 /** What `browserTrash` answers: the trashed heads the caller owns, and the ids the browser can forget. */
@@ -177,7 +177,7 @@ export type BrowserTrash = { heads: DeckHead[]; gone: string[] };
 
 /**
  * An anonymous visitor's trash (the Round 1 fix round; VERIFICATION.md "Round 1, pass 1" finding
- * 4): the decks among this browser's ids (its trash record and its Recent record, routes/-recent.ts)
+ * 4): the decks among this browser's ids (its trash record and its Recent record, page-parts/recent.ts)
  * that are in the trash and whose record makes the caller the owner. Each id costs one record read
  * and, for an owned deck, one head; the store is never listed. Before this, the page listed every
  * head of the store and read the record of every trashed deck for every visitor, a cookieless

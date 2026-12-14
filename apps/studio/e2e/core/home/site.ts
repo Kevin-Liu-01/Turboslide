@@ -755,20 +755,36 @@ export function rows(): void {
       const scripts = loaded.filter((s) => new URL(s.url).origin === origin);
       const others = loaded.filter((s) => new URL(s.url).origin !== origin);
       const paths = scripts.map((s) => new URL(s.url).pathname);
-      /* the router's entry carries editor/refusal.ts (the refused page's sentence table, a module
-         with no import) on every route; nothing else of src/editor may load */
+      /* no module of src/editor or src/try loads in the page: `next dev` names a chunk after its
+         modules (`src_editor_...`), a build names its chunks and the site script by hash, so
+         there the byte line below and the handles an editor writes on its window are what tell
+         (the live editors run in frames, each with a window of its own) */
       const editor = paths.filter((p) =>
-        /\/src\/editor\/(?!refusal\.ts)|\/src\/try\/|EditorShell|\/viewer\/src\/Editor\.tsx/.test(
-          p,
-        ),
+        /src[_/]editor[_/]|src[_/]try[_/]|EditorShell|viewer[_/]src[_/]Editor[_.]tsx/.test(p),
       );
-      /* a dev server serves the modules one by one from these prefixes; a build from /assets */
-      const dev = paths.some((p) => /^\/(?:@vite|@fs|@id|src|node_modules)\//.test(p));
+      const handles = await page.evaluate(() => {
+        const w = window as unknown as {
+          turboslide?: { studio?: unknown };
+          turboslideTry?: unknown;
+        };
+        return [
+          ...(w.turboslide?.studio === undefined ? [] : ['window.turboslide.studio']),
+          ...(w.turboslideTry === undefined ? [] : ['window.turboslideTry']),
+        ];
+      });
+      editor.push(...handles);
+      /* a build serves /home the site script alone (pages/_document.tsx `siteScript`) and any
+         /_next/static/ chunk with an `immutable` cache header; `next dev` serves Next's runtime
+         and the page's modules as chunks without it */
+      const chunk = scripts.find((s) => new URL(s.url).pathname.startsWith('/_next/static/'));
+      const dev =
+        chunk !== undefined &&
+        !/immutable/.test((await page.request.get(chunk.url)).headers()['cache-control'] ?? '');
       const total = scripts.reduce((n, s) => n + s.bytes, 0);
       const elsewhere = others.reduce((n, s) => n + s.bytes, 0);
       test.info().annotations.push({
         type: 'script',
-        description: `${scripts.length} scripts, ${total} B on the wire${dev ? ' (a dev server: modules one by one, the byte line is read on a build)' : ''}; ${others.length} of other origins, ${elsewhere} B, not counted`,
+        description: `${scripts.length} scripts, ${total} B on the wire${dev ? ' (a dev server: unminified chunks, the byte line is read on a build)' : ''}; ${others.length} of other origins, ${elsewhere} B, not counted`,
       });
       expect(editor, 'no editor module on the landing').toEqual([]);
       if (!dev) expect(total, "the page's own script under 120,000 B gzip").toBeLessThan(120_000);

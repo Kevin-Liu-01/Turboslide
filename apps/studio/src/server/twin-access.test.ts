@@ -98,21 +98,20 @@ vi.mock('./authorize', async (importOriginal) => {
   };
 });
 
-const { Route } = await import('../routes/decks.$deckId.assets.$');
-type Handler = (input: {
-  params: { deckId: string; _splat: string };
-  request: Request;
-}) => Promise<Response>;
-const get = (Route.options as unknown as { server: { handlers: { GET: Handler } } }).server.handlers
-  .GET;
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
+
+const { GET } = await import('../app/decks/[deckId]/assets/[[...path]]/route');
 
 function fetchTwin(deckId: string, path: string, reader?: string): Promise<Response> {
-  return get({
-    params: { deckId, _splat: path },
-    request: new Request(`https://studio.example.test/decks/${deckId}/assets/${path}`, {
+  // Next hands the catch all's segments as an array (`[[...path]]`)
+  return GET(
+    new Request(`https://studio.example.test/decks/${deckId}/assets/${path}`, {
       headers: reader === undefined ? {} : { 'x-test-reader': reader },
     }),
-  });
+    { params: Promise.resolve({ deckId, path: path.split('/') }) },
+  );
 }
 
 describe('the assets route by key and by name (HR-SD#6)', () => {

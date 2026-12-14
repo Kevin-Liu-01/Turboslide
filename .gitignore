@@ -14,7 +14,13 @@ coverage
 .tanstack
 .nitro
 .vercel
-apps/studio/src/routeTree.gen.ts
+.next
+# written by `next build`, `next dev` and `next typegen`
+apps/studio/next-env.d.ts
+# fumadocs-mdx's compiled source config, written by `next build` and `next dev`
+apps/studio/.source
+# the site pages' script, written by apps/studio/scripts/build-site-script.mjs before `next build`
+apps/studio/public/_site
 *.tsbuildinfo
 
 # Local environment

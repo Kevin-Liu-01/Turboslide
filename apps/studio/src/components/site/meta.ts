@@ -3,8 +3,7 @@ import { SITE } from '@turboslide/theme/brand/site';
 /**
  * The head of /home (docs/SITE.md): the title states what the product is, and the description is
  * the page's lead, the one sentence that says what an agent does with it. A module of its own,
- * because a route file's `head()` runs at module level and the route tree imports every route
- * file, so the head's words must not pull the page's copy into every route's entry chunk.
+ * so the head's words never pull the page's copy into a module that only needs the head.
  */
 export const HOME_LEAD =
   'Turboslide is a slides editor in the browser. Every menu command is also an action that an agent can run over the command line, MCP or HTTP.';
@@ -40,22 +39,20 @@ export const ABOUT_META = {
 export type PageMeta = { title: string; description: string; path: string };
 
 /**
- * The head of a site page: its title and description, the Open Graph lines, the canonical address
- * at the public origin, and the site stylesheet linked by URL (routes/-home-css.test.ts).
+ * The head of a site page (components/site/SitePage.tsx writes it through next/head): its title
+ * and description, the Open Graph lines and the canonical address at the public origin. The site
+ * stylesheet is pages/_app.tsx's.
  */
-export function siteHead(page: PageMeta, stylesheet: string) {
+export function siteHead(page: PageMeta) {
   const url = `${SITE.origin()}${page.path}`;
   return {
+    title: page.title,
     meta: [
-      { title: page.title },
       { name: 'description', content: page.description },
       { property: 'og:title', content: page.title },
       { property: 'og:description', content: page.description },
       { property: 'og:url', content: url },
     ],
-    links: [
-      { rel: 'canonical', href: url },
-      { rel: 'stylesheet', href: stylesheet },
-    ],
+    canonical: url,
   };
 }

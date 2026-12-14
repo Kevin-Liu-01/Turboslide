@@ -685,11 +685,9 @@ row('help.docs.prerendered', async () => {
   expect(faults, faults.join('\n')).toEqual([]);
 });
 
-/** A request the nav-client row counts: a script, a document, a server function. */
-function kindOf(request: Request): 'serverFn' | 'staticCache' | 'document' | 'script' | null {
-  const url = request.url();
-  if (url.includes('/_serverFn')) return 'serverFn';
-  if (url.includes('/__tsr/staticServerFnCache')) return 'staticCache';
+/** A request the nav-client row counts: a script, a document, a server function (`/api/s/`). */
+function kindOf(request: Request): 'serverFn' | 'document' | 'script' | null {
+  if (new URL(request.url()).pathname.startsWith('/api/s/')) return 'serverFn';
   if (request.resourceType() === 'document') return 'document';
   if (request.resourceType() === 'script') return 'script';
   return null;
@@ -730,8 +728,7 @@ row('help.docs.nav-client', async () => {
     const scripts = seen.filter((request) => kindOf(request) === 'script');
     for (const request of seen) {
       const kind = kindOf(request);
-      if (kind === 'serverFn' || kind === 'staticCache' || kind === 'document')
-        faults.push(`${kind} ${request.url()}`);
+      if (kind === 'serverFn' || kind === 'document') faults.push(`${kind} ${request.url()}`);
     }
     /* that page's chunk alone: one script on a build, the page's MDX module and nothing else on
        the dev server */

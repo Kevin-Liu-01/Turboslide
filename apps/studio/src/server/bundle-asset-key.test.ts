@@ -52,13 +52,16 @@ vi.mock('./ratelimit', async (importOriginal) => ({
   checkQuota: () => Promise.resolve(null),
 }));
 
-const { Route } = await import('../routes/api/decks.bundle');
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
+
+const { POST } = await import('../app/api/decks/bundle/route');
 const { bindAuthorize, bootstrapAgentContext, boundDecide, contextForIdentity } =
   await import('./authorize');
 
-type Handler = (input: { request: Request }) => Promise<Response>;
-const post = (Route.options as unknown as { server: { handlers: { POST: Handler } } }).server
-  .handlers.POST;
+const post = (input: { request: Request }): Promise<Response> =>
+  POST(input.request, { params: Promise.resolve({}) });
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]);

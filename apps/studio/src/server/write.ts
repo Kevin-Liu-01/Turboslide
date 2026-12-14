@@ -1,5 +1,3 @@
-import { createServerFn } from '@tanstack/react-start';
-import { getRequest, setCookie, setResponseStatus } from '@tanstack/react-start/server';
 import type { AccessRecord, Capability, Role, Via } from '@turboslide/schema/access';
 import { errorStatus } from '@turboslide/schema/errors';
 import type { DeckDocument, Slide } from '@turboslide/schema/deck';
@@ -29,6 +27,8 @@ import { spriteMarkup } from '@turboslide/theme/sprite';
 import type { MailMode } from './auth/mail/mailer';
 import { parseJsonInput } from './json';
 import type { Untrusted } from './json';
+import { getRequest, setCookie, setResponseStatus } from './next/request-scope';
+import { createServerFn } from './next/server-fn';
 import { resyncReadSince } from './origins';
 import type { RecordOrigin } from './origins';
 import {
@@ -51,14 +51,14 @@ import {
  * both versions when they touch the same one. Versions and leases are the store's as well. A
  * revision written elsewhere reaches the editor on the room's stream (room.ts), never through a
  * function here: the long poll of the version log that read on `read` and named every author
- * (watchDeckFn) is gone (hardening HR-SD#1d). createServerFn appears only under
- * apps/studio/src/server (SPEC 3.3 item 4).
+ * (watchDeckFn) is gone (hardening HR-SD#1d). The server functions are called at `/api/s/write.<name>`
+ * and the browser reaches them through the wrappers of rpc/write.ts (docs/REBUILD.md 4.3 item 1).
  *
- * The boundary is JSON text: TanStack Start's serializability typing refuses `unknown`, which the
+ * The boundary is JSON text: TanStack Start's serializability typing refused `unknown`, which the
  * document types carry on purpose (`ext` on slides, blocks and assets; mutation values), so each
  * server function takes and returns a JSON string, the validator parses and checks the input with
- * the schema package, and the exported wrappers give the client the typed shapes. The bytes on the
- * wire are what they would have been.
+ * the schema package, and the wrappers of rpc/write.ts give the browser the typed shapes. The form
+ * stays under the JSON transport of `/api/s/`, so the bytes on the wire are what they were.
  *
  * The store comes from server/root.ts (the hosting round): FileStore over the checkout's decks/,
  * or the hosted overlay, or the Blob mirror, whose write pushes to the store before it answers.
@@ -387,7 +387,7 @@ function isGoneDeck(error: unknown): boolean {
   return /no deck|not found|ENOENT|does not exist|is not in the store/i.test(message);
 }
 
-/** True for authorize.ts `DeniedError` by name (that module stays out of this file's client graph). */
+/** True for authorize.ts `DeniedError` by name (that module loads inside the handlers alone). */
 function isDenied(error: unknown): boolean {
   return error instanceof Error && error.name === 'DeniedError';
 }
@@ -430,8 +430,8 @@ function ownIdsOf(identity: {
  * not share the deck every other author is the author's stand-in, by the rule the dispatcher's
  * version answers follow (access.ts `readerPeople`, decided on the record at this call). The one
  * step for every answer of this module that carries records: the version list and a write's
- * conflict. The stand-in code loads here, never at the top, so the client stub of this module
- * pulls none of it.
+ * conflict. The stand-in code loads here, never at the top, so a module that imports this one for
+ * its types or helpers pulls none of it (the browser calls rpc/write.ts, docs/REBUILD.md 4.3 item 1).
  */
 async function versionsForReader<V extends { author: Author }>(
   deckId: string,
@@ -447,7 +447,7 @@ async function versionsForReader<V extends { author: Author }>(
   return people === null ? versions : versionsWithStandIns(versions, people);
 }
 
-const readEditorDeckFn = createServerFn({ method: 'GET' })
+export const readEditorDeckFn = createServerFn({ name: 'write.readEditorDeck', method: 'GET' })
   .validator((input: string) => {
     const parsed = parseJsonInput<{ deckId: unknown; atLeast?: unknown; since?: unknown }>(input);
     const atLeast =
@@ -710,7 +710,7 @@ const readEditorDeckFn = createServerFn({ method: 'GET' })
  * reload right after the answer) is never offered again. A caller without the read right, or a
  * deck the store does not hold, answers none held.
  */
-const heldOpIdsFn = createServerFn({ method: 'POST' })
+export const heldOpIdsFn = createServerFn({ name: 'write.heldOpIds', method: 'POST' })
   .validator((input: { deckId: string; opIds: string[] }) => ({
     deckId: requireSlug(input.deckId, 'deckId'),
     opIds: Array.isArray(input.opIds)
@@ -726,31 +726,6 @@ const heldOpIdsFn = createServerFn({ method: 'POST' })
     const { heldOf } = await import('./held');
     return { held: await heldOf(await room.roomFor(data.deckId), data.opIds) };
   });
-
-export async function heldOpIds(input: {
-  deckId: string;
-  opIds: string[];
-}): Promise<{ held: string[] }> {
-  return heldOpIdsFn({ data: input });
-}
-
-/**
- * The raw normalized document with the trimmed version log (SPEC-4 0.34: the newest 50 records
- * without their mutations, and `versionCount`) and the unexpired leases, for the editor's loader.
- */
-export async function readEditorDeck(input: {
-  deckId: string;
-  /** a revision the caller knows the store reached; the answer is at or above it on the blob tier */
-  atLeast?: number;
-  /**
-   * the tab's stream position before a resync (docs/archive/rounds/SYNC.md 3.2): the answer then carries
-   * `origins`, the records above it that name the ops they folded, so the client acknowledges
-   * a pending op whose first attempt committed instead of sending it again
-   */
-  since?: number;
-}): Promise<EditorDeck | null> {
-  return JSON.parse(await readEditorDeckFn({ data: JSON.stringify(input) })) as EditorDeck | null;
-}
 
 /**
  * The template a draft is cut from (SPEC 6.1; docs/archive/rounds/PRODUCT.md 4.3): the deployment's default
@@ -779,7 +754,10 @@ async function defaultKitOfCollection(): Promise<DefaultKit> {
 /** A draft's first save at or over this many milliseconds is logged with its phases (C2-F9). */
 const FIRST_SAVE_LOG_MS = 1000;
 
-const readDraftDeckFn = createServerFn({ method: 'GET' }).handler(async (): Promise<string> => {
+export const readDraftDeckFn = createServerFn({
+  name: 'write.readDraftDeck',
+  method: 'GET',
+}).handler(async (): Promise<string> => {
   /* the person the draft belongs to (docs/archive/rounds/PEOPLE.md 3.11; production 1 and 2): the same identity
      the editor boot carries, so the own chip, the account menu and the name prompt on the first
      edit read the person and not the page's default author; the sign in facts beside it so the
@@ -851,48 +829,15 @@ const readDraftDeckFn = createServerFn({ method: 'GET' }).handler(async (): Prom
   return JSON.stringify(result);
 });
 
-/* the drafts an editor on /new holds open in this page (holdDraft), and the last draft read */
-const heldDrafts = new Set<string>();
-let lastDraft: EditorDeck | null = null;
-
-/**
- * Marks a draft as open in an editor of this page, until the disposer runs (the editor's
- * unmount). While a draft is held, `readDraftDeck` answers it again instead of minting another:
- * the router reruns /new's loader on every search change (a Mode or View toggle after the first
- * save), and a fresh id would remount the editor on a phantom draft at revision 0 and hand the
- * window API to it (VERIFICATION-3 finding 2). A reload starts a new module, so /new before any
- * write still shows a fresh draft; two tabs are two modules, so two decks.
- */
-export function holdDraft(deckId: string): () => void {
-  heldDrafts.add(deckId);
-  return () => {
-    heldDrafts.delete(deckId);
-    if (lastDraft?.deckId === deckId) lastDraft = null;
-  };
-}
-
-/**
- * The document /new edits (gslides-parity SPEC 6.1): the blank template (one Title slide with
- * empty heading and lead, the theme starter pictures, title "Untitled presentation") under a
- * fresh draft id at revision 0, with no version log and no leases. Nothing is written; the first
- * `writeDeck` against the id creates the deck. Two calls give two ids (two tabs, two decks),
- * except while an editor of this page holds the last draft open (`holdDraft`).
- */
-export async function readDraftDeck(): Promise<EditorDeck> {
-  if (lastDraft !== null && heldDrafts.has(lastDraft.deckId)) return lastDraft;
-  const payload = JSON.parse(await readDraftDeckFn()) as EditorDeck;
-  lastDraft = payload;
-  return payload;
-}
-
 /**
  * A store refusal as `writeDeck` answers it (the write freeze and the layout read, StorageFrozenError
  * and StorageLayoutError; docs/hosting.md 10): a value, not a thrown error, since TanStack Start
- * sends a server function's thrown error to the page with its message alone (`ShallowErrorPlugin`),
- * which drops the name, `status` and `retryAfter` the page waits by (HR-K1#4b, finish round
- * regression finding 2).
+ * sent a server function's thrown error to the page with its message alone (`ShallowErrorPlugin`),
+ * which dropped the name, `status` and `retryAfter` the page waits by (HR-K1#4b, finish round
+ * regression finding 2). The JSON transport of `/api/s/` keeps the value form (docs/REBUILD.md 4.3
+ * item 1); rpc/write.ts `readWriteDeckAnswer` reads it.
  */
-type StoreBusyAnswer = {
+export type StoreBusyAnswer = {
   ok: false;
   code: 'busy';
   name: string;
@@ -903,10 +848,10 @@ type StoreBusyAnswer = {
 /**
  * Runs `writeDeck`'s body; a store refusal that carries its own 503 and wait answers 503 with the
  * refusal's name, sentence and wait in the body (`StoreBusyAnswer`), which `readWriteDeckAnswer`
- * throws on the page as an error that carries them. The framework drops the headers a function
- * sets on an answer that is not 2xx, so the wait travels in the body alone. writeDeckFn's handler
- * passes setResponseStatus as `status`: this module is in the page's graph (routes/new.tsx), so a
- * server-only call stays inside a server function's handler, which the build strips from the page.
+ * (rpc/write.ts) throws on the page as an error that carries them. TanStack Start dropped the
+ * headers a function set on an answer that was not 2xx, so the wait travels in the body alone.
+ * writeDeckFn's handler passes setResponseStatus as `status`, so this function stays pure and the
+ * tests drive it without a request scope.
  */
 export async function answeringRefusals(
   run: () => Promise<string>,
@@ -928,23 +873,6 @@ export async function answeringRefusals(
     };
     return JSON.stringify(busy);
   }
-}
-
-/**
- * `writeDeck`'s answer as the page reads it: a store refusal is thrown as an Error with the
- * refusal's name, its sentence, `status` 503 and `retryAfter`, so `sendThroughFreeze` waits and
- * sends the write again (editor/draft-retry.ts `storeWaitMs`), and any other caller gets the
- * sentence as before.
- */
-export function readWriteDeckAnswer(raw: string): WriteDeckResult {
-  const answer = JSON.parse(raw) as WriteDeckResult | StoreBusyAnswer;
-  if (!answer.ok && answer.code === 'busy')
-    throw Object.assign(new Error(answer.message), {
-      name: answer.name,
-      status: 503,
-      retryAfter: answer.retryAfter,
-    });
-  return answer;
 }
 
 export type WriteDeckInput = {
@@ -1115,7 +1043,7 @@ async function writeDeckAnswer(data: WriteDeckInput): Promise<string> {
   return JSON.stringify(result);
 }
 
-const writeDeckFn = createServerFn({ method: 'POST' })
+export const writeDeckFn = createServerFn({ name: 'write.writeDeck', method: 'POST' })
   .validator((raw: string): WriteDeckInput => {
     const input = parseJsonInput<Untrusted<WriteDeckInput>>(raw);
     const deckId = requireSlug(input.deckId, 'deckId');
@@ -1140,12 +1068,6 @@ const writeDeckFn = createServerFn({ method: 'POST' })
     ),
   );
 
-/**
- * The event the page raises when a write created the deck (the first save of a draft, SPEC
- * 6.1); /new listens for it and moves the address to /edit/<deckId> without a reload.
- */
-export const DECK_CREATED_EVENT = 'turboslide:deck-created';
-
 export type DeckCreatedDetail = {
   deckId: string;
   revision: number;
@@ -1153,21 +1075,7 @@ export type DeckCreatedDetail = {
   link?: { id: string; token: string };
 };
 
-/** One Write through the store: the authority behind every editor gesture and window action. */
-export async function writeDeck(input: WriteDeckInput): Promise<WriteDeckResult> {
-  const result = readWriteDeckAnswer(await writeDeckFn({ data: JSON.stringify(input) }));
-  if (result.ok && result.created === true && typeof window !== 'undefined') {
-    const detail: DeckCreatedDetail = {
-      deckId: input.deckId,
-      revision: result.revision,
-      ...(result.link === undefined ? {} : { link: result.link }),
-    };
-    window.dispatchEvent(new CustomEvent(DECK_CREATED_EVENT, { detail }));
-  }
-  return result;
-}
-
-const saveVersionFn = createServerFn({ method: 'POST' })
+export const saveVersionFn = createServerFn({ name: 'write.saveVersion', method: 'POST' })
   .validator((raw: string) => {
     const input = parseJsonInput<{ deckId: unknown; author: unknown; note: unknown }>(raw);
     if (typeof input.note !== 'string' || input.note.trim() === '') {
@@ -1190,16 +1098,7 @@ const saveVersionFn = createServerFn({ method: 'POST' })
     return JSON.stringify(await deckRoom.store.saveVersion(author, data.note));
   });
 
-/** version.save: a named version at the current revision. */
-export async function saveVersion(input: {
-  deckId: string;
-  author: Author;
-  note: string;
-}): Promise<Version> {
-  return JSON.parse(await saveVersionFn({ data: JSON.stringify(input) })) as Version;
-}
-
-const listVersionsFn = createServerFn({ method: 'GET' })
+export const listVersionsFn = createServerFn({ name: 'write.listVersions', method: 'GET' })
   .validator((raw: string) => {
     const input = parseJsonInput<{ deckId: unknown }>(raw);
     return { deckId: requireSlug(input.deckId, 'deckId') };
@@ -1211,11 +1110,6 @@ const listVersionsFn = createServerFn({ method: 'GET' })
     return JSON.stringify(await versionsForReader(data.deckId, identity, versions));
   });
 
-/** version.list: every log entry, oldest first; the server log the undo spec counts. */
-export async function listVersions(input: { deckId: string }): Promise<Version[]> {
-  return JSON.parse(await listVersionsFn({ data: JSON.stringify(input) })) as Version[];
-}
-
 export type LeaseSlideInput = {
   deckId: string;
   slideId: string;
@@ -1225,7 +1119,7 @@ export type LeaseSlideInput = {
   release?: boolean;
 };
 
-const leaseSlideFn = createServerFn({ method: 'POST' })
+export const leaseSlideFn = createServerFn({ name: 'write.leaseSlide', method: 'POST' })
   .validator((raw: string): LeaseSlideInput => {
     const input = parseJsonInput<Untrusted<LeaseSlideInput>>(raw);
     return {
@@ -1265,8 +1159,3 @@ const leaseSlideFn = createServerFn({ method: 'POST' })
     });
     return JSON.stringify(lease);
   });
-
-/** slide.lease: take, renew or release the author's advisory lease on a slide (SPEC 6.7). */
-export async function leaseSlide(input: LeaseSlideInput): Promise<Lease> {
-  return JSON.parse(await leaseSlideFn({ data: JSON.stringify(input) })) as Lease;
-}

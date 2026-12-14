@@ -1,7 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { basename } from 'node:path';
 
-import { createMiddleware } from '@tanstack/react-start';
 import {
   TRUST_PROXY_ENV,
   effectiveHost,
@@ -13,12 +12,7 @@ import {
 } from '@turboslide/agent/http/dispatch';
 
 import { logSecurityEvent } from './log';
-import {
-  instanceFacts,
-  newRequestTiming,
-  serverTimingValue,
-  withRequestTiming,
-} from './server-timing';
+import { HSTS, PERMISSIONS_POLICY } from './static-headers';
 
 /**
  * The request and response header rules of the third Google Slides parity round (gslides-parity
@@ -103,28 +97,7 @@ export function assetResponseHeaders(
 // ---------------------------------------------------------------------------------------------
 // The global headers (SPEC-3 8.8; report 04 8.3, the OWASP cheat sheet)
 
-/** Two years, subdomains, preload: the value the specification fixes. */
-export const HSTS = 'max-age=63072000; includeSubDomains; preload';
-
-export const PERMISSIONS_POLICY =
-  'geolocation=(), camera=(), microphone=(), payment=(), usb=(), interest-cohort=()';
-
-/**
- * The headers of an answer the CDN serves before the function runs (hardening HR-W#3a, SPEC-1,
- * WEB-4): the prerendered /home and docs pages, the docs' markdown twins, the root redirect, the
- * icon and robots.txt. The middleware never sees those requests, so vite.deploy.config.ts writes
- * these into the route rules, which Vercel applies in front of the static file and Nitro applies
- * on the node server. The values are the ones `securityHeadersFor` sets on an https page that is
- * not the embed (headers.test.ts holds the two equal).
- */
-export const STATIC_HEADERS: Readonly<Record<string, string>> = {
-  'x-content-type-options': 'nosniff',
-  'x-frame-options': 'DENY',
-  'cross-origin-opener-policy': 'same-origin',
-  'referrer-policy': 'strict-origin-when-cross-origin',
-  'permissions-policy': PERMISSIONS_POLICY,
-  'strict-transport-security': HSTS,
-};
+export { HSTS, PERMISSIONS_POLICY, STATIC_HEADERS } from './static-headers';
 
 /** The customer domains the embed is sold for, beside Prototemplate; a comma list in the variable. */
 export const EMBED_ANCESTORS_ENV = 'TURBOSLIDE_EMBED_ANCESTORS';
@@ -189,10 +162,10 @@ export function isExchangePath(pathname: string): boolean {
   return path === '/s' || path.startsWith('/s/');
 }
 
-/** The routes whose answers are never cached and never framed: every API and server function path. */
+/** The routes whose answers are never cached and never framed: every API path, the server functions' `/api/s/` among them. */
 export function isApiPath(pathname: string): boolean {
   const path = routePath(pathname);
-  return path.startsWith('/api/') || path.startsWith('/_serverfn/') || path === '/mcp';
+  return path.startsWith('/api/') || path === '/mcp';
 }
 
 /** The asset routes: `Cross-Origin-Resource-Policy: same-site`. */
@@ -206,48 +179,15 @@ export function requestIdOf(request: Request): string {
   return request.headers.get('x-vercel-id') ?? randomBytes(8).toString('hex');
 }
 
-/** A CSP nonce: 128 bits, base64. */
+/** A CSP nonce: 128 bits, base64, a fresh one for every request (docs/REBUILD.md 4.3 item 13). */
 export function mintNonce(): string {
   return randomBytes(16).toString('base64');
 }
 
-/** A nonce as `mintNonce` writes it: 16 bytes in base64. */
-const NONCE_SHAPE = /^[A-Za-z0-9+/]{22}==$/;
-
-/** The variable that carries the build's one nonce to the prerender (hardening HR-W#3b). */
-const PRERENDER_NONCE_ENV = 'TURBOSLIDE_PRERENDER_NONCE';
-
-/**
- * The build's one nonce for the prerendered pages (hardening HR-W#3b, SPEC-1, CRIT-W5).
- * vite.deploy.config.ts calls it when it loads. The first call mints the value into the process
- * environment, so the second load of the config by the prerender's preview server, and the server
- * that preview starts, read the same value, and the route header names the nonce every
- * prerendered page carries.
- */
-export function prerenderNonce(env: Record<string, string | undefined> = process.env): string {
-  const current = env[PRERENDER_NONCE_ENV];
-  if (current !== undefined && NONCE_SHAPE.test(current)) return current;
-  const nonce = mintNonce();
-  env[PRERENDER_NONCE_ENV] = nonce;
-  return nonce;
-}
-
-/**
- * The nonce of one request: the build's while TanStack Start prerenders the static pages (it sets
- * `TSS_PRERENDERING` in the build process before it starts the preview server), a fresh one on
- * every other request. A deployment never runs with `TSS_PRERENDERING`, so no answer the function
- * gives a person reuses the build's value.
- */
-export function requestNonce(env: Env = process.env): string {
-  const build = env[PRERENDER_NONCE_ENV];
-  if (env.TSS_PRERENDERING === 'true' && build !== undefined && NONCE_SHAPE.test(build)) {
-    return build;
-  }
-  return mintNonce();
-}
-
 export type CspOptions = {
   nonce: string;
+  /** The `'sha256-…'` sources of the document's inline scripts (server/csp-hashes.ts). */
+  hashes?: readonly string[];
   /** The public store's host, for `img-src` and `connect-src` (SPEC-3 8.8). */
   publicStoreHost?: string | null;
   /** The private store's presign host, for `connect-src`. */
@@ -333,13 +273,11 @@ export function isDocumentPath(pathname: string): boolean {
 }
 
 /**
- * The pages the build prerenders: the landing and the docs (hardening HR-W#3b, SPEC-1). They hold
- * no deck content and nothing of a person. On Vercel the CDN answers each from its file, and the
- * route header vite.deploy.config.ts writes carries the policy with the build's one nonce; where
- * the function answers them (a node server, a docs address with no page) the middleware enforces
- * the same policy with the request's nonce.
+ * The pages the build prerenders whole: the four site pages and the docs (hardening HR-W#3b,
+ * SPEC-1; docs/REBUILD.md 4.3 items 12 and 18). They hold no deck content and nothing of a
+ * person, and the proxy enforces the policy on them with their shells' hashes.
  */
-const STATIC_PAGE_ROUTES: ReadonlyArray<string> = ['/home', '/docs'];
+const STATIC_PAGE_ROUTES: ReadonlyArray<string> = ['/home', '/about', '/features', '/faq', '/docs'];
 
 export function isStaticPagePath(pathname: string): boolean {
   const path = routePath(pathname);
@@ -364,9 +302,9 @@ export function cspMode(env: Env = process.env, pathname?: string): CspMode {
 export const CSP_REPORT_PATH = '/api/x/csp/report';
 
 /**
- * Google Analytics 4 on the measured pages of production (routes/-analytics.ts): gtag.js from the
- * tag host (a nonced script loads it, so `'strict-dynamic'` already admits it; the host is for a
- * browser without `'strict-dynamic'`), its collect requests and its pixel fallback.
+ * Google Analytics 4 on the measured pages of production (page-parts/analytics.ts): gtag.js from
+ * the tag host, which the head's analytics script adds, its collect requests and its pixel
+ * fallback.
  */
 const ANALYTICS_SOURCES = {
   script: ' https://www.googletagmanager.com',
@@ -376,8 +314,14 @@ const ANALYTICS_SOURCES = {
 } as const;
 
 /**
- * The policy of SPEC-3 8.8, nonce based because `__root.tsx` renders an inline boot script:
- * `'strict-dynamic'` lets the scripts the nonced ones load run; `style-src 'unsafe-inline'` stays
+ * The policy of SPEC-3 8.8. `script-src` admits this origin's files, the request's nonce, which
+ * Next writes on the inline scripts it renders for the request, and the hashes of the inline
+ * scripts a document carries without one (the app's constant boot scripts and a prerendered
+ * shell's flight data; server/csp-hashes.ts). No `'strict-dynamic'` (docs/REBUILD.md 4.3 item 13;
+ * Kevin, 2026-12-14): Next writes a static shell's chunks without a nonce or an integrity value,
+ * so a policy that trusts only nonced and hashed scripts refuses them and no page hydrates
+ * (docs/rebuild/lane-1.md proof 4). The origin serves no file a person wrote (assets live on the
+ * Blob host and every answer carries `nosniff`). `style-src 'unsafe-inline'` stays
  * because the renderer emits inline style attributes on every block (the reason `img-src` and
  * `connect-src` name hosts); `worker-src 'self' blob:` keeps the dither worker (0.31, asserted by
  * the hosted smoke row); `frame-src 'self'` covers the sandboxed `srcdoc` frames of the `html`
@@ -413,7 +357,9 @@ export function buildCsp(options: CspOptions): string {
        on every page the router builds it for, and without the keyword every page posted a
        script-src report for it (docs/archive/rounds/POLISH.md item 112; the polish round's verifier read two to
        four reports per page) */
-    `script-src 'self' 'nonce-${options.nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${ANALYTICS_SOURCES.script}`,
+    /* React's development build rebuilds server component stacks with eval, so `next dev` alone
+       admits it (Next's CSP guide); `next start` and every deployment run as production */
+    `script-src 'self' 'nonce-${options.nonce}'${(options.hashes ?? []).map((hash) => ` ${hash}`).join('')} 'wasm-unsafe-eval'${env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}${ANALYTICS_SOURCES.script}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob:${store}${ANALYTICS_SOURCES.img}`,
     "font-src 'self' data:",
@@ -441,24 +387,10 @@ function frameAncestorsOf(embed: boolean, env: Env): string {
   return embed ? `frame-ancestors ${embedAncestors(env).join(' ')}` : "frame-ancestors 'none'";
 }
 
-/**
- * The policy header of the prerendered pages (hardening HR-W#3b): the policy `securityHeadersFor`
- * gives a prerendered page, with the build's nonce and `frame-ancestors 'none'`. Enforced unless
- * `TURBOSLIDE_CSP` reads `report` (report only) or `off` (none) when the build runs.
- * vite.deploy.config.ts writes it into the Vercel route of every prerendered page.
- */
-export function staticPageCsp(nonce: string, env: Env = process.env): Record<string, string> {
-  const pathname = STATIC_PAGE_ROUTES[0];
-  const mode = cspMode(env, pathname);
-  if (mode === 'off') return {};
-  const policy = { nonce, pathname, reportUri: CSP_REPORT_PATH, env };
-  return mode === 'report'
-    ? { 'content-security-policy-report-only': buildCsp({ ...policy, reportOnly: true }) }
-    : { 'content-security-policy': buildCsp(policy) };
-}
-
 export type SecurityHeaderOptions = {
   nonce: string;
+  /** The document's inline script hashes (server/csp-hashes.ts `scriptHashesFor`). */
+  hashes?: readonly string[];
   requestId: string;
   /** The request was served over https (or a localhost name browsers treat as secure). */
   secure: boolean;
@@ -490,7 +422,13 @@ export function securityHeadersFor(
   if (isApiPath(pathname)) headers['cache-control'] = 'no-store';
   const mode = cspMode(env, pathname);
   if (mode !== 'off' && !isApiPath(pathname)) {
-    const policy = { nonce: options.nonce, pathname, reportUri: CSP_REPORT_PATH, env };
+    const policy = {
+      nonce: options.nonce,
+      ...(options.hashes === undefined ? {} : { hashes: options.hashes }),
+      pathname,
+      reportUri: CSP_REPORT_PATH,
+      env,
+    };
     if (mode === 'report') {
       headers['content-security-policy-report-only'] = buildCsp({ ...policy, reportOnly: true });
     } else if (embed && env[CSP_MODE_ENV]?.trim().toLowerCase() !== 'enforce') {
@@ -533,35 +471,6 @@ export function withHeaders(response: Response, headers: Record<string, string>)
     }
     return target;
   }
-}
-
-/**
- * The global request middleware (SPEC-3 8.8): mints the request's CSP nonce into the request
- * context (`context.nonce`, the field the framework's `RequestOptions` names, so `getRouter()` can
- * hand it to `ssr.nonce` and the root document to its boot script; the build's one nonce while the
- * build prerenders, `requestNonce`, hardening HR-W#3b), lets the handler answer, and
- * sets the headers of `securityHeadersFor` on the answer without overriding one a route set. The
- * handler runs under the request's timing collector, and the answer carries `server-timing` with
- * the store reads it recorded, the instance's age and the time to the headers (server-timing.ts;
- * docs/NEXT.md 3.2 H9).
- */
-export function securityHeadersMiddleware() {
-  return createMiddleware({ type: 'request' }).server(async ({ request, next, pathname }) => {
-    const nonce = requestNonce();
-    const requestId = requestIdOf(request);
-    const timing = newRequestTiming();
-    const facts = instanceFacts();
-    const result = await withRequestTiming(timing, () => next({ context: { nonce, requestId } }));
-    const headers = {
-      ...securityHeadersFor(pathname, {
-        nonce,
-        requestId,
-        secure: isSecureRequest(request),
-      }),
-      'server-timing': serverTimingValue(timing, facts),
-    };
-    return { ...result, response: withHeaders(result.response, headers) };
-  });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -661,6 +570,27 @@ export function csrfFailure(ctx: { pathname: string; request: Request }): Respon
   );
 }
 
+/**
+ * The same origin rule of the CSRF check (SPEC-3 8.7), in the order TanStack Start's
+ * `createCsrfMiddleware` read it with its defaults until lane 1 (docs/REBUILD.md 4.3 item 2):
+ * `Sec-Fetch-Site` must be `same-origin` when the browser sends it; else `Origin` must be the
+ * request's own origin; else a `Referer` on the request's own origin passes; a request with none
+ * of the three is refused.
+ */
+export function csrfAllowed(request: Request): boolean {
+  const fetchSite = request.headers.get('sec-fetch-site');
+  if (fetchSite !== null) return fetchSite === 'same-origin';
+  const own = new URL(request.url).origin;
+  const origin = request.headers.get('origin');
+  if (origin !== null) return origin === own;
+  const referer = request.headers.get('referer');
+  if (referer === null) return false;
+  if (referer === own) return true;
+  if (!referer.startsWith(own)) return false;
+  const next = referer.charCodeAt(own.length);
+  return Number.isNaN(next) || next === 47 || next === 63 || next === 35;
+}
+
 /** The JSON routes (SPEC-3 8.7): a body on an unsafe method arrives as `application/json` or is refused. */
 export const JSON_ROUTE_PATTERNS: ReadonlyArray<RegExp> = [
   /^\/api\/decks\/[^/]+\/(?:ops|presence)$/,
@@ -716,15 +646,6 @@ export function contentTypeRefusal(request: Request, pathname: string): Response
     { error: 'unsupported_media_type', message: 'send the body as application/json' },
     { status: 415, headers: { 'cache-control': 'no-store' } },
   );
-}
-
-/** The request middleware form of the JSON rule, for start.ts. */
-export function contentTypeMiddleware() {
-  return createMiddleware({ type: 'request' }).server(async ({ request, next, pathname }) => {
-    const refused = contentTypeRefusal(request, pathname);
-    if (refused !== null) return refused;
-    return next();
-  });
 }
 
 /**

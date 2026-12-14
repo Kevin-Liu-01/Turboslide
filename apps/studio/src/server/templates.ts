@@ -1,4 +1,3 @@
-import { createServerFn } from '@tanstack/react-start';
 import type { TemplateIndexEntry } from '@turboslide/schema/actions';
 import type { Appearance } from '@turboslide/schema/deck';
 import { deckAppearance } from '@turboslide/schema/deck';
@@ -12,6 +11,7 @@ import type {
 import { spriteMarkup } from '@turboslide/theme/sprite';
 
 import type { AuthContext } from './authorize';
+import { createServerFn } from './next/server-fn';
 
 /**
  * The templates' server side (docs/archive/rounds/PRODUCT.md 4.3; gslides-parity SPEC-5 4.1, ported from the
@@ -28,8 +28,8 @@ import type { AuthContext } from './authorize';
  * note, an HtmlLayer is left out), because anyone who may copy a deck can save one; a cover's
  * pictures draw as empty plates until the template asset route of build/b5b.md lands (the
  * request to the integrator), because a template folder's twins are not
- * served by /decks/<id>/assets. createServerFn lives only under apps/studio/src/server (SPEC 3.3
- * item 4). Every write goes through the collection's folder (`ensureDecks().decksDir`), so the
+ * served by /decks/<id>/assets. The server functions are called at `/api/s/templates.<name>`, and
+ * the browser reaches them through rpc/templates.ts (docs/REBUILD.md 4.3 item 1). Every write goes through the collection's folder (`ensureDecks().decksDir`), so the
  * file and tmp stores persist it; on the blob tier the folder lives in this instance's overlay
  * until the collection pushes template folders (b5b.md, the request to B7 and the integrator).
  */
@@ -100,71 +100,70 @@ async function requireTemplateWriter(action: string): Promise<AuthContext> {
   return ctx;
 }
 
-const listTemplateGalleryFn = createServerFn({ method: 'GET' }).handler(
-  async (): Promise<TemplateGallery> => {
-    const { ensureDecks, hostingFacts } = await import('./root');
-    const { readDefaultTemplateId, readTemplateIndex, templateDocument } =
-      await import('@turboslide/store/templates');
-    const { templateCoverHtml } = await import('./template-cover');
-    const { themeName } = await import('@turboslide/theme/themes');
-    const { requestContext } = await import('./authorize');
-    const { requestRunsDeployment } = await import('./deployment-admin');
-    const manage = await requestRunsDeployment(await requestContext());
-    const decks = await ensureDecks();
-    // the saved templates of the other instances first (one head when nothing moved; FR2)
-    await decks.templates.pull();
-    const rows = readTemplateIndex(decks.decksDir);
-    const defaultId = readDefaultTemplateId(decks.decksDir);
-    const cards: TemplateCard[] = rows.map((entry) => {
-      const { brand, ...row } = entry;
-      let coverHtml: string | null = null;
-      let coverAppearance: Appearance = row.appearance ?? 'dark';
-      let theme = themeName(row.theme);
-      try {
-        const document = templateDocument(decks.decksDir, row.id);
-        coverAppearance = row.appearance ?? deckAppearance(document.deck);
-        theme = themeName(document.deck.theme);
-        const slideId = row.cover ?? document.deck.sections[0]?.slideIds[0];
-        const slide = slideId === undefined ? undefined : document.slides[slideId];
-        if (slide !== undefined)
-          coverHtml = templateCoverHtml(document.deck, slide, coverAppearance);
-      } catch {
-        // a template folder that cannot be read draws as a plate with its name
-      }
-      return {
-        ...row,
-        coverHtml,
-        coverAppearance,
-        themeName: theme,
-        hasKit: brand !== undefined,
-        isDefault: row.id === defaultId,
-      };
-    });
-    const byDefaultFirst = (a: TemplateCard, b: TemplateCard): number =>
-      Number(b.isDefault) - Number(a.isDefault);
-    const organisation = cards.filter((card) => card.organisation === true).sort(byDefaultFirst);
-    const turboslide = cards.filter((card) => card.organisation !== true);
-    const facts = hostingFacts();
+export const listTemplateGalleryFn = createServerFn({
+  name: 'templates.listTemplateGallery',
+  method: 'GET',
+}).handler(async (): Promise<TemplateGallery> => {
+  const { ensureDecks, hostingFacts } = await import('./root');
+  const { readDefaultTemplateId, readTemplateIndex, templateDocument } =
+    await import('@turboslide/store/templates');
+  const { templateCoverHtml } = await import('./template-cover');
+  const { themeName } = await import('@turboslide/theme/themes');
+  const { requestContext } = await import('./authorize');
+  const { requestRunsDeployment } = await import('./deployment-admin');
+  const manage = await requestRunsDeployment(await requestContext());
+  const decks = await ensureDecks();
+  // the saved templates of the other instances first (one head when nothing moved; FR2)
+  await decks.templates.pull();
+  const rows = readTemplateIndex(decks.decksDir);
+  const defaultId = readDefaultTemplateId(decks.decksDir);
+  const cards: TemplateCard[] = rows.map((entry) => {
+    const { brand, ...row } = entry;
+    let coverHtml: string | null = null;
+    let coverAppearance: Appearance = row.appearance ?? 'dark';
+    let theme = themeName(row.theme);
+    try {
+      const document = templateDocument(decks.decksDir, row.id);
+      coverAppearance = row.appearance ?? deckAppearance(document.deck);
+      theme = themeName(document.deck.theme);
+      const slideId = row.cover ?? document.deck.sections[0]?.slideIds[0];
+      const slide = slideId === undefined ? undefined : document.slides[slideId];
+      if (slide !== undefined) coverHtml = templateCoverHtml(document.deck, slide, coverAppearance);
+    } catch {
+      // a template folder that cannot be read draws as a plate with its name
+    }
     return {
-      organisation,
-      turboslide,
-      default: defaultId,
-      defaultName: cards.find((card) => card.id === defaultId)?.name ?? defaultId,
-      manage,
-      store: facts.store,
-      sprite: spriteMarkup(),
+      ...row,
+      coverHtml,
+      coverAppearance,
+      themeName: theme,
+      hasKit: brand !== undefined,
+      isDefault: row.id === defaultId,
     };
-  },
-);
+  });
+  const byDefaultFirst = (a: TemplateCard, b: TemplateCard): number =>
+    Number(b.isDefault) - Number(a.isDefault);
+  const organisation = cards.filter((card) => card.organisation === true).sort(byDefaultFirst);
+  const turboslide = cards.filter((card) => card.organisation !== true);
+  const facts = hostingFacts();
+  return {
+    organisation,
+    turboslide,
+    default: defaultId,
+    defaultName: cards.find((card) => card.id === defaultId)?.name ?? defaultId,
+    manage,
+    store: facts.store,
+    sprite: spriteMarkup(),
+  };
+});
 
-/** The gallery's rows with their covers (the /decks/templates loader and the /decks strip). */
-export async function listTemplateGallery(): Promise<TemplateGallery> {
-  return listTemplateGalleryFn();
-}
-
-/* the kit travels as JSON text, the way write.ts readDraftDeckFn carries the draft: the framework's
-   serializable check does not read through B5a's BrandKit (its hex colour and tuple types) */
-const readDefaultKitFn = createServerFn({ method: 'GET' }).handler(async (): Promise<string> => {
+/* the kit travels as JSON text, the way write.ts readDraftDeckFn carries the draft: TanStack
+   Start's serializable check did not read through B5a's BrandKit (its hex colour and tuple types),
+   and the form stays under the JSON transport of `/api/s/` (docs/REBUILD.md 4.3 item 1) */
+export const readDefaultKitFn = createServerFn({
+  name: 'templates.readDefaultKit',
+  method: 'GET',
+}).handler(async (): Promise<string> => {
   const { ensureDecks } = await import('./root');
   const { readDefaultKit } = await import('@turboslide/store/templates');
   const decks = await ensureDecks();
@@ -190,7 +189,10 @@ export type CreateFromTemplateInput = {
   name?: string;
 };
 
-const createFromTemplateFn = createServerFn({ method: 'POST' })
+export const createFromTemplateFn = createServerFn({
+  name: 'templates.createFromTemplate',
+  method: 'POST',
+})
   .validator((input: CreateFromTemplateInput): CreateFromTemplateInput => {
     const from = requireSlug(input.from, 'from');
     if (input.name !== undefined && (typeof input.name !== 'string' || input.name.trim() === ''))
@@ -232,14 +234,7 @@ const createFromTemplateFn = createServerFn({ method: 'POST' })
     return publicDeckAnswer(made);
   });
 
-/** A new deck from any template of the index (the gallery's cards, the /decks strip). */
-export async function createFromTemplate(
-  input: CreateFromTemplateInput,
-): Promise<CreateDeckResult> {
-  return createFromTemplateFn({ data: input });
-}
-
-const renameTemplateFn = createServerFn({ method: 'POST' })
+export const renameTemplateFn = createServerFn({ name: 'templates.renameTemplate', method: 'POST' })
   .validator((input: { id: string; name: string }) => ({
     id: requireSlug(input.id, 'id'),
     name: requireName(input.name, 'name'),
@@ -255,15 +250,7 @@ const renameTemplateFn = createServerFn({ method: 'POST' })
     return result;
   });
 
-/** Rename on the gallery card's menu (`template.rename`): the id and the folder stay. */
-export async function renameStoredTemplate(input: {
-  id: string;
-  name: string;
-}): Promise<TemplateWriteResult> {
-  return renameTemplateFn({ data: input });
-}
-
-const deleteTemplateFn = createServerFn({ method: 'POST' })
+export const deleteTemplateFn = createServerFn({ name: 'templates.deleteTemplate', method: 'POST' })
   .validator((input: { id: string }) => ({ id: requireSlug(input.id, 'id') }))
   .handler(async ({ data }): Promise<{ id: string; removed: true }> => {
     await requireTemplateWriter('template.delete');
@@ -276,14 +263,10 @@ const deleteTemplateFn = createServerFn({ method: 'POST' })
     return result;
   });
 
-/** Delete on the gallery card's menu (`template.delete`), after the page's confirm; the default is refused. */
-export async function deleteStoredTemplate(input: {
-  id: string;
-}): Promise<{ id: string; removed: true }> {
-  return deleteTemplateFn({ data: input });
-}
-
-const setDefaultTemplateFn = createServerFn({ method: 'POST' })
+export const setDefaultTemplateFn = createServerFn({
+  name: 'templates.setDefaultTemplate',
+  method: 'POST',
+})
   .validator((input: { id: string }) => ({ id: requireSlug(input.id, 'id') }))
   .handler(async ({ data }): Promise<{ default: string; name: string }> => {
     await requireTemplateWriter('template.setDefault');
@@ -295,14 +278,3 @@ const setDefaultTemplateFn = createServerFn({ method: 'POST' })
     await decks.templates.push();
     return result;
   });
-
-/**
- * Use for new presentations (`template.setDefault`): /new and the Blank card start from this
- * template from now on, and every Reset and default logo read its kit; `blank` restores the
- * blank deck.
- */
-export async function useTemplateForNew(input: {
-  id: string;
-}): Promise<{ default: string; name: string }> {
-  return setDefaultTemplateFn({ data: input });
-}

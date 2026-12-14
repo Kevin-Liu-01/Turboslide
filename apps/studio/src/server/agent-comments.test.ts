@@ -11,10 +11,14 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { accountPrincipalId, agentPrincipalId } from '@turboslide/identity/ids';
 import type { AccessGrant, Scope } from '@turboslide/identity/access';
+
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
 
 const DECK = 'agent-comments';
 const AT = '2026-10-11T00:00:00.000Z';
@@ -54,16 +58,15 @@ const { createWithRecord, loadAccessRecord, readStoredAccess, writeAccess } =
 const { setSecurityLogSink } = await import('./log');
 const { createStoredDeck, openDeckStore } = await import('./root');
 const { standInFor } = await import('./stand-ins');
-const { Route: ActionsRoute } = await import('../routes/api/actions.$action');
-const { Route: McpRoute } = await import('../routes/mcp');
+const actionsRoute = await import('../app/api/actions/[action]/route');
+const mcpRoute = await import('../app/mcp/route');
 
 setSecurityLogSink(() => undefined);
 
-type Handler = (ctx: { params: Record<string, string>; request: Request }) => Promise<Response>;
-const actionsPost = (ActionsRoute.options as unknown as { server: { handlers: { POST: Handler } } })
-  .server.handlers.POST;
-const mcpPost = (McpRoute.options as unknown as { server: { handlers: { POST: Handler } } }).server
-  .handlers.POST;
+const actionsPost = (ctx: { params: { action: string }; request: Request }): Promise<Response> =>
+  actionsRoute.POST(ctx.request, { params: Promise.resolve(ctx.params) });
+const mcpPost = (ctx: { params: Record<string, never>; request: Request }): Promise<Response> =>
+  mcpRoute.POST(ctx.request, { params: Promise.resolve(ctx.params) });
 
 type Who = 'owner' | 'editor' | 'commenter' | 'viewer';
 const people: Record<Who, string> = { owner: '', editor: '', commenter: '', viewer: '' };

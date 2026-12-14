@@ -1,13 +1,25 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "../../tooling/tsconfig/react.json",
-  "include": ["src", "e2e", "vite.config.ts", "vite.deploy.config.ts", "vitest.config.ts"],
+  "include": [
+    "next-env.d.ts",
+    "src",
+    "e2e",
+    "next.config.ts",
+    "vitest.config.ts",
+    ".next/types/**/*.ts"
+  ],
   "compilerOptions": {
-    "types": ["vite/client", "node"],
+    "types": ["node"],
     "paths": {
       "#/*": ["./src/*"],
       "@/*": ["./src/*"]
-    }
+    },
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ]
   },
   "references": [
     {

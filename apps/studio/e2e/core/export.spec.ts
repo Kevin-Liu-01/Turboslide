@@ -3202,37 +3202,26 @@ test(title('export.details.seller-card'), async () => {
 });
 
 /**
- * The string fields of a server function's payload by key, at any depth. The serializer writes
- * an object as `{t: 10, p: {k: [keys], v: [values]}}` and a string as `{t: 1, s}`; a string that
- * holds JSON (the actions' payload) is read once more as plain JSON.
+ * The string fields of a server function's payload by key, at any depth. The body is
+ * `{ "d": <input> }` (apps/studio/src/rpc/call.ts); a string that holds JSON (the actions' and the
+ * sessions' input, sent as JSON text) is read once more as plain JSON.
  */
 function serverFnFields(body: string): Map<string, string> {
   const fields = new Map<string, string>();
   const walk = (node: unknown): void => {
-    if (Array.isArray(node)) return node.forEach(walk);
-    if (node === null || typeof node !== 'object') return;
-    const record = node as Record<string, unknown>;
-    const p = record['p'] as { k?: unknown; v?: unknown } | undefined;
-    const keys: unknown = p?.k;
-    const values: unknown = p?.v;
-    if (record['t'] === 10 && Array.isArray(keys) && Array.isArray(values)) {
-      keys.forEach((key: unknown, i: number) => {
-        const value = values[i] as { t?: unknown; s?: unknown } | undefined;
-        if (typeof key === 'string' && value?.t === 1 && typeof value.s === 'string')
-          fields.set(key, value.s);
-      });
-      return values.forEach(walk);
-    }
-    if (record['t'] === 1 && typeof record['s'] === 'string') {
+    if (typeof node === 'string') {
+      if (!/^\s*[[{]/.test(node)) return;
       try {
-        return walk(JSON.parse(record['s']));
+        return walk(JSON.parse(node));
       } catch {
         return;
       }
     }
-    for (const [key, value] of Object.entries(record)) {
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (node === null || typeof node !== 'object') return;
+    for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
       if (typeof value === 'string') fields.set(key, value);
-      else walk(value);
+      walk(value);
     }
   };
   try {
@@ -3273,31 +3262,30 @@ test(title('export.refusal.sentence-and-retry'), async () => {
     error: error instanceof Error ? error.message : String(error),
   }));
   await closeDialogs(page).catch(() => undefined);
-  /* the export call: a server function POST whose payload carries the deck and the format (the
-     ids in the address are the build's, so the request is matched by its body). The payload is
-     the serializer's, an object's keys in `p.k` and its values in `p.v`, never the text
-     `"format":"pptx"`, so the fields are read from the decoded payload (the realtime round's
-     pass 3 read the export call `{deckId, input: {format: 'pptx'}}` pass unrefused) */
+  /* the export call: a server function POST under `/api/s/` (`download.startExport`,
+     `download.syncExport` or `download.startBatchedExport`, whichever path the deployment takes)
+     whose body `{ d: { deckId, input: { format } } }` carries the deck and the format, so the
+     request is matched by the fields of its parsed body (the realtime round's pass 3 read the
+     export call `{deckId, input: {format: 'pptx'}}` pass unrefused). The refusal is the error
+     body of apps/studio/src/server/next/dispatch.ts. */
   let refusedCalls = 0;
+  const isServerFn = (url: URL) => url.pathname.startsWith('/api/s/');
   const isExportCall = (route: import('@playwright/test').Route) => {
     const request = route.request();
-    if (request.method() !== 'POST' || !request.url().includes('/_serverFn/')) return false;
+    if (request.method() !== 'POST') return false;
     const fields = serverFnFields(request.postData() ?? '');
     return fields.get('deckId') === deck && fields.get('format') === 'pptx';
   };
   const upstream = 'Vercel Blob: Too many requests please lower the number of requests';
-  await page.route(
-    (url) => url.pathname.includes('/_serverFn/'),
-    async (route) => {
-      if (!isExportCall(route)) return route.continue();
-      refusedCalls += 1;
-      return route.fulfill({
-        status: 500,
-        contentType: 'application/json',
-        body: JSON.stringify({ error: { message: upstream }, message: upstream }),
-      });
-    },
-  );
+  await page.route(isServerFn, async (route) => {
+    if (!isExportCall(route)) return route.continue();
+    refusedCalls += 1;
+    return route.fulfill({
+      status: 500,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: { name: 'Error', message: upstream, status: 500 } }),
+    });
+  });
   const refused = await download(page, startExport, 60_000).catch((error: unknown) => ({
     error: error instanceof Error ? error.message : String(error),
   }));
@@ -3321,7 +3309,7 @@ test(title('export.refusal.sentence-and-retry'), async () => {
     words = await readWords();
   }
   words = words.replace(/\s+/g, ' ').trim();
-  await page.unroute((url) => url.pathname.includes('/_serverFn/')).catch(() => undefined);
+  await page.unroute(isServerFn).catch(() => undefined);
   await closeDialogs(page).catch(() => undefined);
   test.info().annotations.push({
     type: 'refusal',

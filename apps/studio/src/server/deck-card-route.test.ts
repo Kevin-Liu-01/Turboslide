@@ -9,12 +9,12 @@ import { setSecurityLogSink } from './log';
 import type { ThumbRequest, ThumbResult } from './thumbs';
 import { signThumbGrant } from './tokens';
 
-// The render route's deck card (GF-2.1; routes/api/render.$slideId.ts, deck-card.ts): `w=1200` is
-// the first slide a shared link unfurls with. It is served when a stranger holding the URL may
+// The render route's deck card (GF-2.1; app/api/render/[slideId]/route.ts, deck-card.ts): `w=1200`
+// is the first slide a shared link unfurls with. It is served when a stranger holding the URL may
 // read the deck (open general access, or the URL's live publish token) and to nobody else, whatever
 // cookie, link grant or thumbnail grant the request carries; the slide must be the deck's first
-// shown slide; the picture is the current content, never a render per `r`. The decision is the
-// real one over the records below; the thumbnail cache and the slide order are stand ins.
+// shown slide; the picture is the current content, never a render per `r`. The decision is the real
+// one over the records below; the thumbnail cache and the slide order are stand ins.
 
 const contexts = new Map<string, AuthContext>();
 vi.mock('./authorize', async (importOriginal) => {
@@ -43,10 +43,13 @@ vi.mock('./deck-card', async (importOriginal) => ({
   cardSlideOf: () => Promise.resolve('cover'),
 }));
 
-const { Route } = await import('../routes/api/render.$slideId');
-type Handler = (input: { params: { slideId: string }; request: Request }) => Promise<Response>;
-const get = (Route.options as unknown as { server: { handlers: { GET: Handler } } }).server.handlers
-  .GET;
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
+
+const { GET } = await import('../app/api/render/[slideId]/route');
+const get = (input: { params: { slideId: string }; request: Request }): Promise<Response> =>
+  GET(input.request, { params: Promise.resolve(input.params) });
 
 const NOW = '2026-10-15T00:00:00.000Z';
 const TOKEN = 'pub_card_token_0123456789';

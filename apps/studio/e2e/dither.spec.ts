@@ -14,9 +14,9 @@ import type { BrowserContext, Page } from '@playwright/test';
 // file). Runs against the builder's own dev server on the tmp store with the memory channel
 // (`PLAYWRIGHT_BASE_URL=http://localhost:4334`); nothing is seeded, /new creates the deck on the
 // first write. The budget numbers are written to .turboslide/b5-dither-budget.json for
-// build-3/b5.md. While the Format options panel has no Dither section on the merged tree (the
-// `case 'dither'` of FormatOptions.tsx is B6's), the slider steps drive the same runtime through
-// the viewer's `previewDither` from the dev server's module graph and the report says so.
+// build-3/b5.md. The slider steps drive the Format options Dither section
+// (packages/chrome/src/inspector/dither.tsx); the page serves no source module to import, so a
+// panel without the section fails the row with that reason.
 
 const ROOT = join(import.meta.dirname, '..', '..', '..');
 const ROSETTA = join(ROOT, 'decks', 'gt-brand', 'assets', 'ref-rosetta.jpg');
@@ -257,53 +257,26 @@ test.describe.serial('the dither pipeline in the editor', () => {
     await page.click('[data-control="dialog.background.formatOptions"]');
     await page.waitForTimeout(600);
     const slider = page.locator('[data-control="formatOptions.dither.black.slider"]');
-    const viaSlider = (await slider.count()) > 0;
+    await expect(slider, 'the Format options panel carries the Dither section').toHaveCount(1, {
+      timeout: 10_000,
+    });
     const before = await page.evaluate(() => window.__b5Frames?.length ?? 0);
-    if (viaSlider) {
-      for (let i = 0; i < 200; i += 1) {
-        const control =
-          i % 2 === 0
-            ? 'formatOptions.dither.black.slider'
-            : 'formatOptions.dither.strength.slider';
-        const value = i % 2 === 0 ? String(20 + (i % 100)) : String(30 + (i % 70));
-        await page.evaluate(
-          ([id, v]) => {
-            const el = document.querySelector(`[data-control="${id}"]`) as HTMLInputElement;
-            const setter = Object.getOwnPropertyDescriptor(
-              HTMLInputElement.prototype,
-              'value',
-            )?.set;
-            setter?.call(el, v);
-            el.dispatchEvent(new Event('input', { bubbles: true }));
-          },
-          [control, value] as const,
-        );
-        await page.waitForTimeout(8);
-      }
-      await page
-        .locator('[data-control="formatOptions.dither.black.slider"]')
-        .dispatchEvent('pointerup');
-    } else {
+    for (let i = 0; i < 200; i += 1) {
+      const control =
+        i % 2 === 0 ? 'formatOptions.dither.black.slider' : 'formatOptions.dither.strength.slider';
+      const value = i % 2 === 0 ? String(20 + (i % 100)) : String(30 + (i % 70));
       await page.evaluate(
-        async ([root, id]) => {
-          const mod = (await import(
-            /* @vite-ignore */ `/@fs${root}/packages/viewer/src/dither.ts`
-          )) as {
-            previewDither: (blockId: string, dither: Record<string, unknown> | null) => boolean;
-          };
-          for (let i = 0; i < 200; i += 1) {
-            const dither =
-              i % 2 === 0
-                ? { pattern: 'bayer8', black: 20 + (i % 100) }
-                : { pattern: 'bayer8', strength: (30 + (i % 70)) / 100 };
-            mod.previewDither(id, dither);
-            await new Promise((r) => setTimeout(r, 8));
-          }
-          mod.previewDither(id, null);
+        ([id, v]) => {
+          const el = document.querySelector(`[data-control="${id}"]`) as HTMLInputElement;
+          const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+          setter?.call(el, v);
+          el.dispatchEvent(new Event('input', { bubbles: true }));
         },
-        [ROOT, blockId] as const,
+        [control, value] as const,
       );
+      await page.waitForTimeout(8);
     }
+    await slider.dispatchEvent('pointerup');
     await expect
       .poll(() => page.evaluate(() => window.__b5Frames?.length ?? 0), { timeout: 60_000 })
       .toBeGreaterThan(before + 20);
@@ -316,7 +289,7 @@ test.describe.serial('the dither pipeline in the editor', () => {
     const hostMs = frames.map((f) => f.hostMs);
     const summary = {
       date: new Date().toISOString(),
-      path: viaSlider ? 'Format options slider' : 'previewDither through the viewer module',
+      path: 'Format options slider',
       events: 200,
       framesDrawn: frames.length,
       p50Ms: Math.round(percentile(ms, 50) * 10) / 10,

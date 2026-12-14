@@ -47,11 +47,11 @@ jobs:
         with:
           cache: true
 
-      # the install and the route tree (check steps 1 and 2): routeTree.gen.ts is generated and
-      # never tracked, and the type check reads it
+      # the install and Next's types (check steps 1 and 2): next-env.d.ts and the route types under
+      # apps/studio/.next/types are generated and never tracked, and the type check reads them
       - name: Install
         id: install
-        run: pnpm install --frozen-lockfile && pnpm exec tsr generate --config apps/studio/tsr.config.json
+        run: pnpm install --frozen-lockfile && pnpm --filter @turboslide/studio exec next typegen
 
       # each check runs once the install passed, whatever an earlier check answered, so one red
       # step never hides another

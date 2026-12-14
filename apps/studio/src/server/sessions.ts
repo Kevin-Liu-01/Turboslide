@@ -1,16 +1,10 @@
-import { createServerFn } from '@tanstack/react-start';
 import { createSessionRegistry } from '@turboslide/agent/http/sessions';
-import type {
-  SessionAnswer,
-  SessionCommand,
-  SessionOwner,
-  SessionRegistry,
-  StudioSession,
-} from '@turboslide/agent/http/sessions';
+import type { SessionAnswer, SessionOwner, SessionRegistry } from '@turboslide/agent/http/sessions';
 import { SLUG_PATTERN } from '@turboslide/schema/ids';
 
 import { parseJsonInput } from './json';
 import type { Untrusted } from './json';
+import { createServerFn } from './next/server-fn';
 import { admitAttach, identityOfRequest, sessionDirectory } from './sessions.server';
 
 /**
@@ -21,8 +15,9 @@ import { admitAttach, identityOfRequest, sessionDirectory } from './sessions.ser
  * (components/useStudioSession.ts), so `deck_goto_slide` over /mcp and `view.goto` over the HTTP
  * dispatcher run in the page with the same dispatcher a click uses and return its view state. The
  * registry (@turboslide/agent/http/sessions, framework free) lives on globalThis so the dev
- * server's module reloads keep the attached pages; createServerFn appears only under
- * apps/studio/src/server (SPEC 3.3 item 4). The boundary is JSON text, as write.ts explains.
+ * server's module reloads keep the attached pages. The server functions are called at
+ * `/api/s/sessions.<name>` and the browser reaches them through rpc/sessions.ts (docs/REBUILD.md
+ * 4.3 item 1). The boundary is JSON text, as write.ts explains.
  */
 
 const REGISTRY = Symbol.for('turboslide.studio.sessions');
@@ -132,10 +127,10 @@ export function memorySessionDirectory(): SessionDirectory {
 }
 
 // `sessionDirectory`, `identityOfRequest` and `attachedPagesOf` live in sessions.server.ts (the
-// integrator at merge 2): they reach the room and `getRequest()` of @tanstack/react-start/server,
-// and this module is in the client's graph through components/useStudioSession.ts, so the
-// production build's import protection refused the chain until the server half moved out. The
-// handlers below are the only callers and the client transform drops them.
+// integrator at merge 2): they reach the room and `getRequest()` of the request scope
+// (next/request-scope.ts). This module was in the client's graph under TanStack Start, through
+// components/useStudioSession.ts, which now calls rpc/sessions.ts (docs/REBUILD.md 4.3 item 1).
+// The handlers below are the only callers.
 
 /**
  * The longest a poll is held on the server (docs/archive/rounds/SYNC.md 3.10; audit-costs item 1). Zero: a poll
@@ -187,7 +182,7 @@ export type AttachSessionInput = {
   socket?: boolean;
 };
 
-const attachFn = createServerFn({ method: 'POST' })
+export const attachFn = createServerFn({ name: 'sessions.attach', method: 'POST' })
   .validator((raw: string): AttachSessionInput => {
     const input = parseJsonInput<Untrusted<AttachSessionInput>>(raw);
     const state = optionalState(input.state);
@@ -235,14 +230,9 @@ const attachFn = createServerFn({ method: 'POST' })
     return JSON.stringify(session);
   });
 
-/** Attaches (or re-attaches) a page; the session id comes back for the poll loop. */
-export async function attachStudioSession(input: AttachSessionInput): Promise<StudioSession> {
-  return JSON.parse(await attachFn({ data: JSON.stringify(input) })) as StudioSession;
-}
-
 export type PollSessionInput = { id: string; timeoutMs?: number };
 
-const pollFn = createServerFn({ method: 'POST' })
+export const pollFn = createServerFn({ name: 'sessions.poll', method: 'POST' })
   .validator((raw: string): PollSessionInput => {
     const input = parseJsonInput<Untrusted<PollSessionInput>>(raw);
     if (typeof input.id !== 'string' || input.id === '')
@@ -256,14 +246,9 @@ const pollFn = createServerFn({ method: 'POST' })
     return JSON.stringify(commands);
   });
 
-/** The pending commands for a session, answered at once; an empty list when there are none or the session is unknown here. */
-export async function pollStudioSession(input: PollSessionInput): Promise<SessionCommand[]> {
-  return JSON.parse(await pollFn({ data: JSON.stringify(input) })) as SessionCommand[];
-}
-
 export type AnswerSessionInput = { id: string; answer: SessionAnswer };
 
-const answerFn = createServerFn({ method: 'POST' })
+export const answerFn = createServerFn({ name: 'sessions.answer', method: 'POST' })
   .validator((raw: string): AnswerSessionInput => {
     const input = parseJsonInput<Untrusted<AnswerSessionInput>>(raw);
     if (typeof input.id !== 'string' || input.id === '')
@@ -302,11 +287,7 @@ const answerFn = createServerFn({ method: 'POST' })
     JSON.stringify(studioSessions().answer(data.id, data.answer)),
   );
 
-export async function answerStudioSession(input: AnswerSessionInput): Promise<boolean> {
-  return JSON.parse(await answerFn({ data: JSON.stringify(input) })) as boolean;
-}
-
-const detachFn = createServerFn({ method: 'POST' })
+export const detachFn = createServerFn({ name: 'sessions.detach', method: 'POST' })
   .validator((raw: string): { id: string } => {
     const input = parseJsonInput<{ id: unknown }>(raw);
     if (typeof input.id !== 'string' || input.id === '')
@@ -317,7 +298,3 @@ const detachFn = createServerFn({ method: 'POST' })
     void (await sessionDirectory()).unbind(data.id).catch(() => undefined);
     return JSON.stringify(studioSessions().detach(data.id));
   });
-
-export async function detachStudioSession(input: { id: string }): Promise<boolean> {
-  return JSON.parse(await detachFn({ data: JSON.stringify(input) })) as boolean;
-}

@@ -411,8 +411,8 @@ test("the presenter window's studio handle arrives within the bound, its documen
   expect(html).toContain('data-skeleton="presenter"');
   expect(html).toMatch(/<meta name="robots" content="noindex"[^>]*\/?>/);
   /* the popup, as the editor's Presenter view opens it (presentActions.ts): the handle and the
-     console within 5 s on a dev server, a bound wide enough for an unbundled module graph; the
-     measured number is printed and the ceiling of SPEC-4 4.1 is the node-server build's
+     console within 5 s on a dev server, a bound wide enough for its compile on first request; the
+     measured number is printed and the ceiling of SPEC-4 4.1 is the production build's
      (scripts/perf-budget.mjs) */
   const console_ = await context.newPage();
   const t0 = Date.now();
@@ -428,25 +428,29 @@ test("the presenter window's studio handle arrives within the bound, its documen
     performance
       .getEntriesByType('resource')
       .map((entry) => entry.name)
-      .filter((name) => /\/_serverFn\//.test(name) && /readEditorDeck/i.test(name)),
+      .filter((name) => name.includes('/api/s/write.readEditorDeck')),
   );
   expect(serverFns).toEqual([]);
   /* the JavaScript the window loaded, decoded: asserted against the /present ceiling on a built
-     server (no Vite client module on the page), reported on a dev server whose modules are not
-     bundled */
+     server, reported on a dev server. A build serves its /_next/static/ chunks with an
+     `immutable` cache header (their names carry the content hash); `next dev` serves them
+     unminified and without it */
   const js = await console_.evaluate(() => {
     const entries = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
-    const scripts = entries.filter((entry) => /\.(?:m?js|tsx?)(?:\?|$)/.test(entry.name));
+    const scripts = entries.filter((entry) => /\.m?js(?:\?|$)/.test(entry.name));
     return {
-      dev: scripts.some((entry) => /\/@vite\/client|\/@fs\/|\/src\//.test(entry.name)),
+      chunk: scripts.find((entry) => entry.name.includes('/_next/static/'))?.name ?? null,
       decoded: scripts.reduce((sum, entry) => sum + entry.decodedBodySize, 0),
       files: scripts.length,
     };
   });
+  const dev =
+    js.chunk !== null &&
+    !/immutable/.test((await console_.request.get(js.chunk)).headers()['cache-control'] ?? '');
   console.log(
-    `presenter: ${js.files} scripts, ${Math.round(js.decoded / 1024)} KB decoded${js.dev ? ' (dev server, unbundled)' : ''}`,
+    `presenter: ${js.files} scripts, ${Math.round(js.decoded / 1024)} KB decoded${dev ? ' (dev server, unminified)' : ''}`,
   );
-  if (!js.dev) expect(js.decoded).toBeLessThanOrEqual(1_200 * 1024);
+  if (!dev) expect(js.decoded).toBeLessThanOrEqual(1_200 * 1024);
   await console_.close();
 });
 

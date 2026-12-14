@@ -18,9 +18,9 @@ import type { RequestIdentity, RouteRefusal } from './room';
  * The assist route's logic (docs/archive/rounds/PRODUCT.md 6.3, 6.4; build/b6.md R4 and R9): `POST
  * /api/assist?deck=<id>` with `{ action: 'assist.propose' | 'assist.accept', input }` from the
  * seller's page (the session cookie) or an agent (the bearer). Not a `createServerFn`, because
- * TanStack Start posts every server function to `/_serverFn/<id>` and firewall rule R1 counts
- * them as one path; this route has its own path (R22), its own function directory (a 60 s
- * `maxDuration`, vite.deploy.config.ts) and its own quotas. In order: the request rules (same
+ * every server function posts under `/api/s/<name>` and firewall rule R1 counts them as one
+ * prefix; this route has its own path (R22), its own `maxDuration` (60 s, the route file) and its
+ * own quotas. In order: the request rules (same
  * origin unless a bearer, `application/json`, one JSON object under 1 MB), the deck id as a slug,
  * `authorize()` with the request's identity (`comment` to propose, so a link visitor who may only
  * read sees the panel disabled; `write` to accept), the `assist` switch, the `readOnly` switch on

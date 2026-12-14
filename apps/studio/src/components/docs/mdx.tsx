@@ -1,5 +1,4 @@
-import { Link } from '@tanstack/react-router';
-import { Children, isValidElement, useId, useRef, useState } from 'react';
+import { Children, isValidElement, useId } from 'react';
 import type { CSSProperties, ComponentProps, ComponentType, ReactElement, ReactNode } from 'react';
 
 import { FIGURE_SIZES } from '../../docs/figures';
@@ -10,6 +9,7 @@ import { KEEP, codeRuns } from '../site/code-runs';
 import { Frame } from '../site/Frame';
 import { SiteIcon } from '../site/SiteIcon';
 import type { SiteIconName } from '../site/SiteIcon';
+import { PathLink } from './PathLink';
 
 /**
  * The components a docs page's MDX draws, in the Workbench reference (docs/SITE.md section 6;
@@ -18,41 +18,15 @@ import type { SiteIconName } from '../site/SiteIcon';
  * with a solid icon and a capital label, steps and index rows on hairlines, tables with capital
  * heads over an edge rule, key chips and links. Each has its markdown form in src/docs/markdown.ts,
  * which the twins print (C27). Plain CSS in docs.css under `.ts-docs`.
+ *
+ * Server components (hardening HR-PC#5, PERF-11; docs/REBUILD.md 4.3 item 12): the page renders
+ * the body on the server and the browser never runs these. Copy on a code block, the tabs of a
+ * Tabs block and the tables that scroll are driven by the body's two handlers (static-body.ts,
+ * DocsBody.tsx) over the markup drawn here, so no hook but `useId` appears in this module, and the
+ * body's links are Next's `Link` (PathLink.tsx).
  */
 
 type MdxComponents = NonNullable<Parameters<DocsPage['data']['body']>[0]['components']>;
-
-/** The router's `Link` with a plain string path: the docs' links are written in MDX, not typed. */
-const UntypedLink = Link as unknown as ComponentType<{
-  to: string;
-  params?: Record<string, string>;
-  hash?: string;
-  className?: string;
-  children?: ReactNode;
-  activeOptions?: { exact: boolean; includeHash: boolean };
-  'aria-current'?: 'page';
-  'data-control'?: string;
-  onClick?: () => void;
-}>;
-
-/**
- * A link to a page of this site through the router: active on its own address alone, so a docs
- * page never marks its parents (`/docs` is not current on `/docs/editor`).
- */
-export function PathLink(props: Omit<ComponentProps<typeof UntypedLink>, 'activeOptions'>) {
-  /* /docs is the front page, which the splat route draws; naming the path alone matched the
-     layout route and made the router warn on every render */
-  if (props.to === '/docs' || props.to === '/docs/')
-    return (
-      <UntypedLink
-        {...props}
-        to="/docs/$"
-        params={{ _splat: '' }}
-        activeOptions={{ exact: true, includeHash: false }}
-      />
-    );
-  return <UntypedLink {...props} activeOptions={{ exact: true, includeHash: false }} />;
-}
 
 const CALLOUT_ICONS: Record<string, SiteIconName> = {
   note: 'information-circle',
@@ -121,29 +95,16 @@ export function Tab({ children }: TabProps) {
   return <>{children}</>;
 }
 
+/**
+ * The tabs of a Tabs block, drawn with the first tab selected: a click on a tab and the arrow keys
+ * on the list select another (static-body.ts `onBodyClick`, `onBodyKeyDown`).
+ */
 export function Tabs({ children }: { children?: ReactNode }) {
   const tabs = elements<TabProps>(children);
-  const [at, setAt] = useState(0);
   const id = useId();
-  const list = useRef<HTMLDivElement>(null);
-  const select = (index: number): void => {
-    const next = (index + tabs.length) % tabs.length;
-    setAt(next);
-    list.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
-  };
   return (
     <div className="ts-docs-tabs">
-      <div
-        ref={list}
-        className="ts-docs-tablist"
-        role="tablist"
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowRight') select(at + 1);
-          else if (event.key === 'ArrowLeft') select(at - 1);
-          else return;
-          event.preventDefault();
-        }}
-      >
+      <div className="ts-docs-tablist" role="tablist">
         {tabs.map((tab, index) => (
           <button
             key={index}
@@ -151,10 +112,9 @@ export function Tabs({ children }: { children?: ReactNode }) {
             role="tab"
             id={`${id}-tab-${index}`}
             className="ts-docs-tab"
-            aria-selected={index === at}
+            aria-selected={index === 0}
             aria-controls={`${id}-panel-${index}`}
-            tabIndex={index === at ? 0 : -1}
-            onClick={() => setAt(index)}
+            tabIndex={index === 0 ? 0 : -1}
           >
             {tab.props.title}
           </button>
@@ -167,7 +127,7 @@ export function Tabs({ children }: { children?: ReactNode }) {
           id={`${id}-panel-${index}`}
           aria-labelledby={`${id}-tab-${index}`}
           className="ts-docs-tabpanel"
-          hidden={index !== at}
+          hidden={index !== 0}
         >
           {tab.props.children}
         </div>
@@ -280,7 +240,14 @@ export function Kbd({ children }: { children?: ReactNode }) {
   return <kbd className="pt-kbd">{children}</kbd>;
 }
 
-/** A link inside the docs: the router's for a page of this site, a new tab for another site. */
+/**
+ * An address the App Router draws, so a link to it moves within the document: the docs' pages and
+ * /decks, the rule of the site's links (components/site/SiteLink.tsx). A twin, the agents' text
+ * and the other site addresses (/new, /home, /mcp) load as documents.
+ */
+const ROUTED = /^\/(?:docs(?:\/[\w/-]*)?|decks)(?:#[\w-]*)?$/;
+
+/** A link inside the docs: Next's for a page the App Router draws, a new tab for another site. */
 export function DocsLink({
   href,
   className,
@@ -291,14 +258,12 @@ export function DocsLink({
   children?: ReactNode;
 }) {
   if (href === undefined) return <a className={className}>{children}</a>;
-  if (href.startsWith('/') && !/\.(?:md|txt|json|xml)(?:$|[?#])/.test(href)) {
-    const [path = '', hash] = href.split('#');
+  if (ROUTED.test(href))
     return (
-      <PathLink to={path} {...(hash === undefined ? {} : { hash })} className={className}>
+      <PathLink to={href} {...(className === undefined ? {} : { className })}>
         {children}
       </PathLink>
     );
-  }
   if (/^https?:/.test(href))
     return (
       <a href={href} className={className} target="_blank" rel="noopener">
@@ -328,29 +293,13 @@ function languageOf(children: ReactNode): string | undefined {
   return /(?:^|\s)language-([\w-]+)/.exec(children.props.className ?? '')?.[1];
 }
 
-/** The text of a code block as it was written, for Copy (the drawn lines carry no newline). */
-function codeText(children: ReactNode): string {
-  if (!isValidElement<{ children?: ReactNode }>(children)) return '';
-  const inner = children.props.children;
-  return typeof inner === 'string' ? inner.replace(/\n$/, '') : '';
-}
-
 /**
  * A code block: the #101010 panel in both appearances, square, with a 40 px head row that names
- * the language in capitals and holds Copy (4 px). Copy writes the code as written.
+ * the language in capitals and holds Copy (4 px). Copy writes the code as written, its drawn lines
+ * read back without the prompt (static-body.ts `onBodyClick`).
  */
 function Pre(props: ComponentProps<'pre'>) {
-  const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle');
   const language = languageOf(props.children);
-  const copy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(codeText(props.children));
-      setCopied('copied');
-    } catch {
-      setCopied('failed');
-    }
-    window.setTimeout(() => setCopied('idle'), 2000);
-  };
   return (
     <div className="ts-docs-code" data-language={language}>
       <div className="ts-docs-code-head">
@@ -360,9 +309,8 @@ function Pre(props: ComponentProps<'pre'>) {
           className="ts-docs-code-copy"
           data-control="docs.code.copy"
           aria-label="Copy the code"
-          onClick={() => void copy()}
         >
-          <span className="ts-docs-swap" data-state={copied}>
+          <span className="ts-docs-swap" data-state="idle">
             <span className="is-idle">Copy</span>
             <span className="is-copied">Copied</span>
             <span className="is-failed">Copy Failed</span>

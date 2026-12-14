@@ -15,11 +15,14 @@ vi.mock('./root', async (importOriginal) => ({
 }));
 vi.mock('./room-bearer', () => ({ roomBearerMatches: () => true }));
 
-const { Route } = await import('../routes/api/decks.$deckId.seed');
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
 
-type Handler = (input: { params: { deckId: string }; request: Request }) => Promise<Response>;
-const get = (Route.options as unknown as { server: { handlers: { GET: Handler } } }).server.handlers
-  .GET;
+const { GET } = await import('../app/api/decks/[deckId]/seed/route');
+
+const get = (input: { params: { deckId: string }; request: Request }): Promise<Response> =>
+  GET(input.request, { params: Promise.resolve(input.params) });
 const call = () =>
   get({
     params: { deckId: 'q8wf2kzr0uyb3nxc5vlp1a7h2m' },

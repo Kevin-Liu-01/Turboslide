@@ -39,8 +39,8 @@ import { TOKEN_TTL_MS } from './tokens';
  *
  * The backend itself is chosen once per process by @turboslide/store/select (TURBOSLIDE_STORE,
  * else VERCEL with or without BLOB_READ_WRITE_TOKEN, else file). The seed and the Blob client
- * come from the Nitro plugin's registration (server/hosting-plugin.ts) when the deployment build
- * is running, and from the checkout's decks/ folder otherwise, which is how `TURBOSLIDE_STORE=tmp
+ * come from the registration of next/hosting.ts, which `ensureServerSeams()` (next/seams.ts) runs
+ * once per process before the first request, and from the checkout's decks/ folder otherwise, which is how `TURBOSLIDE_STORE=tmp
  * pnpm dev` exercises the hosted path locally.
  */
 
@@ -98,9 +98,9 @@ function log(line: string): void {
 type BlobVercelModule = { layoutBlobClient: typeof layoutBlobClient };
 
 const devBlobClient: BlobClientFactory = async () => {
-  // a specifier the bundlers cannot follow: in the deployment build the Nitro plugin registers
-  // the client, and the browser's dependency scanner must never reach @vercel/blob from here.
-  // The deployment's client (the private store when its token is set, the keyed twins of
+  // a specifier the bundlers cannot follow: the server registers the client through
+  // next/hosting.ts before a request, so this serves a process that registered none (a unit test
+  // under Vitest), and no bundle reaches @vercel/blob from here. The deployment's client (the private store when its token is set, the keyed twins of
   // hardening K1#3), so a dev server on the blob tier reads and writes as a deployment does
   const specifier = '@turboslide/store/blob-vercel';
   const mod = (await import(/* @vite-ignore */ specifier)) as BlobVercelModule;

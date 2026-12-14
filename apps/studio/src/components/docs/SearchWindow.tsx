@@ -1,4 +1,6 @@
-import { useNavigate } from '@tanstack/react-router';
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 
 /* the base glyphs alone, without the editor's set (hardening HR-PC#2) */
@@ -23,17 +25,22 @@ function loadIndex(): Promise<SearchIndex> {
   return loading;
 }
 
+/** A hit's address: its page, at its heading when it names one. */
+function hitUrl(hit: SearchHit): string {
+  return hit.row.a === '' ? hit.row.u : `${hit.row.u}#${hit.row.a}`;
+}
+
 /**
  * The search window (docs/POLISH-2.md 5.5): an 8 px window (`.pt-window`) over the scrim on the
  * dialog layer, loaded with its index on the first open (`React.lazy` in DocsShell.tsx and one
  * fetch here). The field has the focus; the hits update as the reader types; Up and Down move the
- * selection, Enter opens the selected hit (the first by default) at its heading, Escape closes and
- * puts the focus back where it was.
+ * selection, Enter opens the selected hit (the first by default) at its heading through Next's
+ * router, Escape closes and puts the focus back where it was.
  */
 export default function SearchWindow({ onClose }: { onClose: () => void }) {
   const scrim = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
-  const navigate = useNavigate();
+  const router = useRouter();
   const [index, setIndex] = useState<SearchIndex | null>(null);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
@@ -58,10 +65,7 @@ export default function SearchWindow({ onClose }: { onClose: () => void }) {
   const open = (hit: SearchHit | undefined): void => {
     if (hit === undefined) return;
     onClose();
-    void navigate({
-      to: hit.row.u as '/docs',
-      ...(hit.row.a === '' ? {} : { hash: hit.row.a }),
-    });
+    router.push(hitUrl(hit));
   };
   const status = failed
     ? 'The search index did not load. Close the search and try again.'
@@ -134,7 +138,7 @@ export default function SearchWindow({ onClose }: { onClose: () => void }) {
             {hits.map((hit, index_) => (
               <li key={`${hit.row.u}#${hit.row.a}`}>
                 <a
-                  href={hit.row.a === '' ? hit.row.u : `${hit.row.u}#${hit.row.a}`}
+                  href={hitUrl(hit)}
                   className="ts-docs-search-hit"
                   data-control="docs.search.hit"
                   aria-current={index_ === at ? 'true' : undefined}

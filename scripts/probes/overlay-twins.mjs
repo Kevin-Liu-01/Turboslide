@@ -8,7 +8,7 @@
 // its overlay holds no twins and deck.create from the GT brand template answers "The template
 // names an assets folder that is missing". That refusal is the class of
 // `decks.list.gt-brand-deck`, `brand.appearance.default` and the two large deck export rows: red
-// on every node-server run of the round, green on the runner's `vite dev` (the checkout's seed
+// on every node-server run of the round, green on the runner's `next dev` (the checkout's seed
 // carries the twins) and on every Blob-store deployment read (the CDN answers the fetch).
 //
 // TURBOSLIDE_PUBLIC_ORIGIN is not the harness's switch for this: it also names the card's

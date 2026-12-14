@@ -86,8 +86,12 @@ vi.mock('./actions', () => ({
 
 vi.mock('./room', () => ({ flushRoom: () => Promise.resolve() }));
 
-const { Route: McpRoute } = await import('../routes/mcp');
-const { Route: ActionsRoute } = await import('../routes/api/actions.$action');
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
+
+const mcpRoute = await import('../app/mcp/route');
+const actionsRoute = await import('../app/api/actions/[action]/route');
 
 setSecurityLogSink(() => undefined);
 
@@ -562,9 +566,8 @@ describe('the agent routes through the gate', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  type Handler = (ctx: { request: Request }) => Promise<Response>;
-  const post = (McpRoute.options as unknown as { server: { handlers: { POST: Handler } } }).server
-    .handlers.POST;
+  const post = (ctx: { request: Request }): Promise<Response> =>
+    mcpRoute.POST(ctx.request, { params: Promise.resolve({}) });
 
   type Rpc = {
     status: number;
@@ -789,13 +792,8 @@ describe('the agent routes through the gate', () => {
     expect(statuses[600]).toBe(429);
   }, 120_000);
 
-  type ActionsHandler = (ctx: {
-    params: { action: string };
-    request: Request;
-  }) => Promise<Response>;
-  const actionsPost = (
-    ActionsRoute.options as unknown as { server: { handlers: { POST: ActionsHandler } } }
-  ).server.handlers.POST;
+  const actionsPost = (ctx: { params: { action: string }; request: Request }): Promise<Response> =>
+    actionsRoute.POST(ctx.request, { params: Promise.resolve(ctx.params) });
 
   async function http(action: string, deckId: string, secret: string, input: object = {}) {
     const request = new Request(`http://localhost:4321/api/actions/${action}?deck=${deckId}`, {

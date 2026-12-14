@@ -88,7 +88,7 @@
 // first, so the page's Speculation Rules prerender of /new (SPEC-4 0.42, moderate eagerness, 200 ms
 // of hover) has started; the row reads the new document's `activationStart` and says whether the
 // navigation activated a prerendered document or loaded a plain one); filmstrip frames are requestAnimationFrame timestamps while the
-// wheel fires 18 times at 80 ms gaps over .ts-film; idle calls are /_serverFn/ responses and
+// wheel fires 18 times at 80 ms gaps over .ts-film; idle calls are /api/s/ responses and
 // stream connections (/api/decks/<id>/stream, SPEC-4 4.4) per minute on an open editor; twins are
 // the deck's asset pictures re-fetched on a second visit of /deck; image bytes are the Resource
 // Timing image entries' decodedBodySize (the transferSize reported beside it) that finished before
@@ -1256,7 +1256,7 @@ async function idle() {
   const t0 = Date.now();
   await sleep(args.idleSeconds * 1000);
   const window_ = responses.slice(start).filter((r) => r.at - t0 >= 0);
-  const fn = window_.filter((r) => r.url.includes('/_serverFn/'));
+  const fn = window_.filter((r) => r.url.includes('/api/s/'));
   const events = window_.filter((r) => STREAM_PATTERN.test(r.url));
   const perMinute = (fn.length / args.idleSeconds) * 60;
   const eventsPerMinute = (events.length / args.idleSeconds) * 60;
@@ -1643,7 +1643,7 @@ async function decksPreload() {
   await sleep(3_000);
   const calls = [];
   page.on('request', (request) => {
-    if (request.url().includes('/_serverFn/')) calls.push(request.url().split('?')[0]);
+    if (request.url().includes('/api/s/')) calls.push(request.url().split('?')[0]);
   });
   await page.mouse.move(0, 0);
   await page.goto(`${args.base}/decks`, { waitUntil: 'commit' });

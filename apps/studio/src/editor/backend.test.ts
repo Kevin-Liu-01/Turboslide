@@ -9,8 +9,9 @@ import { serverBackend } from './backend-server';
 // The editor's one seam to the server (docs/SITE.md D2; backend.ts): the editor's files reach the
 // server's functions, the room's wire, the IndexedDB mirror and the page's own requests only
 // through the bound backend. Read from the source, as scripts/entry-graph.test.mjs reads it: type
-// imports are erased and allowed; a runtime import of ../server/ or ./transport is the server
-// backend's alone.
+// imports are erased and allowed; no editor file imports a runtime module of ../server/ (the
+// server backend reaches the server functions through ../rpc/, docs/REBUILD.md 4.3 item 1), and a
+// runtime import of ../rpc/ or ./transport is the server backend's alone.
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (path: string): string => readFileSync(join(here, path), 'utf8');
@@ -30,7 +31,7 @@ describe('the editor backend seam', () => {
     for (const file of EDITOR_FILES) {
       const imports = runtimeImports(read(file));
       expect(
-        imports.filter((spec) => spec.startsWith('../server/')),
+        imports.filter((spec) => spec.startsWith('../server/') || spec.startsWith('../rpc/')),
         file,
       ).toEqual([]);
       expect(imports, file).not.toContain('./transport');
@@ -44,10 +45,11 @@ describe('the editor backend seam', () => {
     }
   });
 
-  it('the server backend is the only editor module that imports the server and the transport', () => {
+  it('the server backend is the only editor module that imports the server functions and the transport', () => {
     const imports = runtimeImports(read('backend-server.ts'));
-    expect(imports).toContain('../server/write');
+    expect(imports).toContain('../rpc/write');
     expect(imports).toContain('./transport');
+    expect(imports.filter((spec) => spec.startsWith('../server/'))).toEqual([]);
   });
 
   it('the server backend has every member, each a function or a flag', () => {

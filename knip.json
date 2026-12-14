@@ -23,13 +23,13 @@
     },
     "apps/studio": {
       "entry": [
-        "src/routes/**/*.{ts,tsx}",
-        "src/router.tsx",
-        "src/start.ts",
+        "src/app/**/{page,layout,route,not-found,error,loading,default}.{ts,tsx}",
+        "src/pages/**/*.tsx",
+        "src/proxy.ts",
+        "src/instrumentation.ts",
         "src/workers/*.ts",
-        "vite.config.ts",
-        "vite.deploy.config.ts",
-        "vite.no-watch.config.ts",
+        "next.config.ts",
+        "source.config.ts",
         "vitest.config.ts",
         "e2e/**/*.{ts,mts}",
         "src/**/*.test.{ts,tsx}"

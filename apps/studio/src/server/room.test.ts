@@ -291,7 +291,7 @@ describe('the account session on the room routes', () => {
     const { authorize, bindAuthorize, requestContext } = await import('./authorize');
     const { newDeckRecord } = await import('@turboslide/schema/access');
     const { cookie, userId } = await signIn('maya@example.test');
-    const ctx = await requestContext(request('/_serverFn/decks', { cookie }));
+    const ctx = await requestContext(request('/api/s/listDecks', { cookie }));
     const route = await requestIdentity(request('/api/decks/q4/presence', { cookie }));
     expect(ctx).toEqual(route.ctx);
     expect(ctx.principal).toMatchObject({

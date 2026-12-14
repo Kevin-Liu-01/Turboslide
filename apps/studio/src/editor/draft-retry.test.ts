@@ -1,9 +1,9 @@
 // The draft's first save through a storage write freeze (HR-K1#4b; docs/hosting.md 10): a 503 with
 // a wait is sent again after the wait, with the sentence shown meanwhile; any other error, or a
 // freeze that outlasts its limit, is the caller's. The refusals are the page's reading of
-// `writeDeck`'s busy answer (server/write.ts `readWriteDeckAnswer`): an Error with the freeze's
-// name, message, `status` and `retryAfter`; write.test.ts sends that answer through the server
-// function's serializer. The controller's wait says the sentence on the snackbar, since the save
+// `writeDeck`'s busy answer (rpc/write.ts `readWriteDeckAnswer`): an Error with the freeze's
+// name, message, `status` and `retryAfter`; write.test.ts sends that answer across the JSON wire
+// of `/api/s/`. The controller's wait says the sentence on the snackbar, since the save
 // words read Saving… while anything is pending (finish round 2 regression finding 1).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 
 import { StorageFrozenError, StorageLayoutError } from '@turboslide/store/migrate';
 
-import { readWriteDeckAnswer } from '../server/write';
+import { readWriteDeckAnswer } from '../rpc/write';
 import { DRAFT_FREEZE_RETRY_FOR_MS, sendThroughFreeze, storeWaitMs } from './draft-retry';
 
 /** A refusal as it reaches the page: `writeDeck`'s busy answer, read by `readWriteDeckAnswer`. */

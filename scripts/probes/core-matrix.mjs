@@ -467,8 +467,10 @@ export const CONTROL_SOURCE_PATHS = Object.freeze(
     '../../packages/chrome/src/panels/Assist.tsx',
     '../../packages/chrome/src/dialogs/Tailor.tsx',
     '../../packages/chrome/src/dialogs/SaveAsTemplate.tsx',
-    '../../apps/studio/src/routes/decks.index.tsx',
-    '../../apps/studio/src/routes/decks.templates.tsx',
+    /* the decks home and the template gallery, page parts of the Next app since the rebuild
+       (docs/REBUILD.md 4.2; routes/decks.index.tsx and decks.templates.tsx before it) */
+    '../../apps/studio/src/page-parts/decks-page.tsx',
+    '../../apps/studio/src/page-parts/templates-page.tsx',
     /* the features round (docs/archive/rounds/FEATURES.md section 6, B4's row): the logo dialog, the shader gallery
        and section, the overlay's handles and bars, the Tabular figures row and B1's parked set */
     '../../packages/chrome/src/dialogs/Logo.tsx',

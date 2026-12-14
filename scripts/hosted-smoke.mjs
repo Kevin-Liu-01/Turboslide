@@ -68,12 +68,11 @@
 // item 1) and fails when the field is missing or, with `--sha <commit>`, when it differs from the
 // commit named (a prefix of either matches the other); off localhost the field needs the bearer,
 // so without `--token-env` the row is listed as skipped. `Tools > Preferences > Play shaders` reads
-// the client the shell loads: on a built deployment it walks the module graph from the shell's
-// scripts (`assets/*.js`, the static imports and the `import()` chunks, bounded) until one module
-// carries the row id `tools.preferences.playShaders` and the label "Play animated patterns" (the row
-// left the View menu for Tools > Preferences in Round 1, docs/NEXT.md 4.1.3 items 20 and 21, and took
-// the seller's noun of question 10); on a Vite dev server (the shell's
-// entry under `/@id/`) it reads the menu model through `/@fs/<checkout>/packages/chrome/src/menus/model.ts`.
+// the client the shell loads: it walks the `/_next/static/` chunks the shell names (its scripts,
+// preloads and flight data) and the chunks they name in turn, bounded, until one chunk carries the
+// row id `tools.preferences.playShaders` and the label "Play animated patterns" (the row left the
+// View menu for Tools > Preferences in Round 1, docs/NEXT.md 4.1.3 items 20 and 21, and took the
+// seller's noun of question 10); a deployment and `next dev` serve the same paths.
 // The `/home` row's marks are the site build's page (docs/SITE.md): the root `class="ts-site"`
 // (the element carries `id="top"` first), the hero's second button, and the Speculation Rules script.
 //
@@ -97,16 +96,18 @@
 // a one theme PDF through the sync export's JSON variant and requires every file's link to name
 // `/api/download/` and no store host, and the first stored link to read back with the bearer as a
 // PDF with bytes (HR-K1#6). HR-W#3a (SPEC-1, WEB-4): `static headers /home`, `/home/`
-// and `/docs` read the answers the CDN gives before the function runs, whose headers come from the
-// route rules of apps/studio/vite.deploy.config.ts: nosniff, `x-frame-options: DENY`, COOP, the
-// referrer and permissions policies, and on https the long HSTS value. HR-W#3b (SPEC-1, CRIT-W5):
-// `static csp /home` and `static csp /docs` require an enforced policy with `frame-ancestors
-// 'none'` whose nonce is the one value of every nonce attribute on the page (on Vercel the build's
-// one nonce, which the route header names; on a node server the request's).
+// and `/docs` read the answers the CDN gives before the function runs, whose headers come from
+// `headers()` in apps/studio/next.config.ts: nosniff, `x-frame-options: DENY`, COOP, the referrer
+// and permissions policies, and on https the long HSTS value. HR-W#3b (SPEC-1, CRIT-W5) under
+// docs/REBUILD.md decision 7: `static csp /home` and `static csp /docs` require an enforced policy
+// with `frame-ancestors 'none'` that admits every inline script the page runs, by the policy's
+// nonce or by the script's sha256 (a prerendered shell carries no nonce, so the proxy names its
+// hashes from `.next/csp-shells.json`), and no nonce attribute other than the policy's.
 //
 // The Glyphfield port (GF-2.1): `deck card first slide` reads `/deck/<deck>` with no cookie, as a
 // link preview does, and requires `og:image` to name the open deck's first slide at 1200 by 675 on
 // the render route and that picture to answer with no cookie.
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -578,9 +579,33 @@ function missingStaticHeaders(r, https) {
     .map(([name]) => name);
 }
 
+/** Script types a browser runs, so the policy applies (apps/studio/scripts/build-csp-manifest.mjs). */
+const RUNNABLE_SCRIPT_TYPES = new Set([
+  '',
+  'text/javascript',
+  'application/javascript',
+  'module',
+  'speculationrules',
+]);
+
+/** Every inline script of a document that runs: its nonce attribute and its text. */
+function runnableInlineScripts(html) {
+  const out = [];
+  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const attrs = match[1] ?? '';
+    if (/\ssrc\s*=/i.test(attrs)) continue;
+    const type = (/\stype\s*=\s*"([^"]*)"/i.exec(attrs)?.[1] ?? '').trim().toLowerCase();
+    if (!RUNNABLE_SCRIPT_TYPES.has(type)) continue;
+    out.push({ nonce: /\snonce="([^"]*)"/.exec(attrs)?.[1], text: match[2] ?? '' });
+  }
+  return out;
+}
+
 /**
- * Why a prerendered page's policy does not hold (hardening HR-W#3b), or null: an enforced policy
- * with `frame-ancestors 'none'` and no report only twin, whose nonce is the page's one value.
+ * Why a prerendered page's policy does not hold (hardening HR-W#3b, docs/REBUILD.md decision 7),
+ * or null: an enforced policy with `frame-ancestors 'none'` and no report only twin that admits
+ * every inline script the page runs, by its nonce or by its sha256, and no nonce attribute on the
+ * page other than the policy's.
  */
 function staticCspProblem(r) {
   const csp = r.headers['content-security-policy'];
@@ -588,12 +613,18 @@ function staticCspProblem(r) {
   if ('content-security-policy-report-only' in r.headers) return 'a report only policy beside it';
   if (!/(?:^|;)\s*frame-ancestors 'none'(?:;|$)/.test(csp)) return "no frame-ancestors 'none'";
   const nonce = /'nonce-([A-Za-z0-9+/=]+)'/.exec(csp)?.[1];
-  if (nonce === undefined) return 'no nonce in the policy';
   const values = new Set([...r.text.matchAll(/\snonce="([^"]*)"/g)].map((m) => m[1]));
-  if (values.size === 0) return 'no nonce on the page';
-  if (values.size > 1 || !values.has(nonce)) {
+  if ([...values].some((value) => value !== nonce)) {
     return `the page's ${values.size} nonce value(s) are not the policy's`;
   }
+  const refused = runnableInlineScripts(r.text).filter(
+    (script) =>
+      !(nonce !== undefined && script.nonce === nonce) &&
+      !csp.includes(
+        `'sha256-${createHash('sha256').update(script.text, 'utf8').digest('base64')}'`,
+      ),
+  );
+  if (refused.length > 0) return `${refused.length} inline script(s) the policy does not admit`;
   return null;
 }
 
@@ -694,17 +725,18 @@ function securityChecks(base, deck, args) {
     });
   }
   /* HR-W#3b (SPEC-1, CRIT-W5): the prerendered pages enforce the policy, framed by no site, and
-     every tag the page trusts carries the nonce the policy names */
+     the policy admits every inline script they run (docs/REBUILD.md decision 7) */
   for (const path of ['/home', '/docs']) {
     rows.push({
       name: `static csp ${path}`,
       path,
       expect:
-        "a 200 page with an enforced policy, frame-ancestors 'none', and the policy's nonce on every nonced tag",
+        "a 200 page with an enforced policy, frame-ancestors 'none', and every inline script admitted by the policy's nonce or its hash",
       pass: (r) => r.status === 200 && staticCspProblem(r) === null,
       detail: (r) => {
         const nonces = new Set([...r.text.matchAll(/\snonce="([^"]*)"/g)].map((m) => m[1]));
-        return `${r.status}; ${staticCspProblem(r) ?? "enforced, the page's nonce"}; ${nonces.size} nonce value(s) on the page`;
+        const scripts = runnableInlineScripts(r.text).length;
+        return `${r.status}; ${staticCspProblem(r) ?? 'enforced, every inline script admitted'}; ${scripts} inline script(s), ${nonces.size} nonce value(s) on the page`;
       },
     });
   }
@@ -1042,7 +1074,7 @@ async function thumbnailRows(base, deck, timeoutMs, cookie) {
 }
 
 /**
- * The link card (GF-2.1, apps/studio/src/routes/-deck-card.ts): the open seed deck's page, read
+ * The link card (GF-2.1, apps/studio/src/page-parts/deck-card.ts): the open seed deck's page, read
  * with no cookie as an unfurler reads it, names its first slide at 1200 by 675 on the render route
  * in `og:image`, and that picture answers a request with no cookie: a 200 PNG whose
  * `x-turboslide-thumb` says 1200x675, or a 302 to the stored object carrying the same header.
@@ -1677,11 +1709,11 @@ async function commitRow(base, headers, timeoutMs, sha) {
 
 /** The marks of the one row only the current build draws: Tools > Preferences > Play shaders (docs/archive/rounds/FEATURES.md 5.6; docs/NEXT.md 4.1.3 item 20). */
 const PLAY_SHADERS_MARKS = ['tools.preferences.playShaders', 'Play animated patterns'];
-/** The module graph walk's bounds: modules fetched and bytes read before the row gives up. */
+/** The chunk walk's bounds: chunks fetched and bytes read before the row gives up. */
 const GRAPH_MODULES = 400;
 const GRAPH_BYTES = 40 * 1024 * 1024;
 
-/** A text body from the origin whatever its content type (the JS modules the shell loads). */
+/** A text body from the origin whatever its content type (the JS chunks the shell loads). */
 async function fetchText(url, timeoutMs) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -1699,72 +1731,55 @@ async function fetchText(url, timeoutMs) {
   }
 }
 
-/** The module specifiers a JS module imports, static and dynamic, as written. */
-function importsOf(source) {
+/**
+ * The client chunks a document or a chunk names, as paths under `/_next/static/`: the shell's
+ * script tags and preloads, the chunk lists of the flight data inline in the document, and the
+ * chunk lists a chunk carries for the code it loads later (`next/dynamic`, the lazy dialogs), which
+ * Next writes as `static/chunks/...` with or without the `/_next/` prefix.
+ */
+function chunksOf(text) {
   const out = new Set();
-  const patterns = [
-    /\bfrom\s*["']([^"'\n]+)["']/g,
-    /\bimport\s*\(\s*["']([^"'\n]+)["']\s*\)/g,
-    /\bimport\s*["']([^"'\n]+)["']/g,
-  ];
-  for (const pattern of patterns) {
-    let match;
-    while ((match = pattern.exec(source)) !== null) out.add(match[1]);
+  for (const match of text.matchAll(/(?:\/_next\/)?static\/chunks\/[^"'\s\\)]+?\.js\b/g)) {
+    const raw = match[0];
+    out.add(raw.startsWith('/_next/') ? raw : `/_next/${raw}`);
   }
   return [...out];
 }
 
 /**
- * Whether the client the shell loads carries the marks: the shell's scripts and module preloads,
- * then the graph they import, breadth first, until a module carries every mark or the bounds are
- * met. A Vite dev server serves no bundle (the shell's entry is `/@id/…`), so there the menu model
- * is read through `/@fs/` from the checkout beside this script.
+ * Whether the client the shell loads carries the marks: the chunks the document names, then the
+ * chunks they name, breadth first, until a chunk carries every mark or the bounds are met. `next
+ * dev` and a build serve the same paths (a dev chunk is unminified and named after its modules),
+ * so one walk reads both.
  */
 async function playShadersRow(base, timeoutMs) {
   const shell = await probe(base, '/new', timeoutMs);
-  const roots = [];
-  for (const match of shell.text.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) roots.push(match[1]);
-  for (const match of shell.text.matchAll(/<link[^>]*rel="modulepreload"[^>]*\shref="([^"]+)"/g))
-    roots.push(match[1]);
   const origin = new URL(base).origin;
-  const devServer = roots.some((src) => src.startsWith('/@id/') || src.startsWith('/@vite/'));
+  const roots = chunksOf(shell.text);
   let found = null;
   let visited = 0;
   let bytes = 0;
-  let note = '';
   const carries = (text) => PLAY_SHADERS_MARKS.every((m) => text.includes(m));
-  if (devServer) {
-    const model = `${origin}/@fs${join(ROOT, 'packages', 'chrome', 'src', 'menus', 'model.ts')}`;
-    const r = await fetchText(model, timeoutMs);
-    visited = 1;
-    bytes = r.text.length;
-    if (r.status === 200 && carries(r.text)) found = 'packages/chrome/src/menus/model.ts';
-    note = `dev server: the menu model read through /@fs (${r.status})`;
-  } else {
-    const queue = roots
-      .map((src) => new URL(src, `${origin}/`).toString())
-      .filter((url) => url.startsWith(origin));
-    const seen = new Set(queue);
-    while (queue.length > 0 && found === null && visited < GRAPH_MODULES && bytes < GRAPH_BYTES) {
-      const url = queue.shift();
-      const r = await fetchText(url, timeoutMs);
-      visited += 1;
-      bytes += r.text.length;
-      if (r.status !== 200) continue;
-      if (carries(r.text)) {
-        found = new URL(url).pathname;
-        break;
-      }
-      for (const spec of importsOf(r.text)) {
-        if (!/^(\.|\/)/.test(spec)) continue;
-        const next = new URL(spec, url).toString();
-        if (!next.startsWith(origin) || seen.has(next)) continue;
-        seen.add(next);
-        queue.push(next);
-      }
+  const queue = roots.map((path) => new URL(path, `${origin}/`).toString());
+  const seen = new Set(queue);
+  while (queue.length > 0 && found === null && visited < GRAPH_MODULES && bytes < GRAPH_BYTES) {
+    const url = queue.shift();
+    const r = await fetchText(url, timeoutMs);
+    visited += 1;
+    bytes += r.text.length;
+    if (r.status !== 200) continue;
+    if (carries(r.text)) {
+      found = new URL(url).pathname;
+      break;
     }
-    note = `${visited} module${visited === 1 ? '' : 's'} read from ${roots.length} shell script${roots.length === 1 ? '' : 's'}, ${Math.round(bytes / 1024)} KB`;
+    for (const path of chunksOf(r.text)) {
+      const next = new URL(path, `${origin}/`).toString();
+      if (seen.has(next)) continue;
+      seen.add(next);
+      queue.push(next);
+    }
   }
+  const note = `${visited} chunk${visited === 1 ? '' : 's'} read from ${roots.length} named by the shell, ${Math.round(bytes / 1024)} KB`;
   return {
     row: {
       name: 'Tools > Preferences > Play animated patterns',

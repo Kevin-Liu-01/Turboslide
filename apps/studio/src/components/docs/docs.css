@@ -1,14 +1,15 @@
 /* The docs at /docs in the Workbench reference (docs/SITE.md section 6; the direction Kevin picked
-   on 2026-10-14, design-r2/bench/docs.html and article.html), linked in the head of routes/docs.tsx
-   after the site stylesheet (components/site/site.css), so the docs draw on the site's root
-   `.ts-site`, its type scale, its bar and its footer. Every selector here starts at the docs' root
-   `.ts-docs` (routes/-home-css.test.ts), so no rule reaches another page. Three columns across the
-   1280 px column, 224, 720 and 208 px, 64 px apart; at 1024 to 1279 px the on this page column
-   leaves and its tools move under the article; at 1023 px and under one column with the Contents
-   disclosure. Colours are the generated --pt- tokens; corners on the ladder (0 for structure,
-   rows, tables and code panels; 4 px key chips and the code panel's Copy; 6 px buttons, the search
-   field and the Copy Page menu; 8 px the search window); no shadow with a blur or an offset; colour
-   transitions of 120 ms on hover alone, none under reduced motion. */
+   on 2026-10-14, design-r2/bench/docs.html and article.html), imported by the docs layout
+   (app/(chrome)/docs/layout.tsx) after the site stylesheet (components/site/site.css), so the docs
+   draw on the site's root `.ts-site`, its type scale, its bar and its footer. Every selector here
+   starts at the docs' root `.ts-docs` (components/site/site-css.test.ts), so no rule reaches
+   another page. Three columns across the 1280 px column, 224, 720 and 208 px, 64 px apart; at
+   1024 to 1279 px the on this page column leaves and its tools move under the article; at 1023 px
+   and under one column with the Contents disclosure. Colours are the generated --pt- tokens;
+   corners on the ladder (0 for structure, rows, tables and code panels; 4 px key chips and the
+   code panel's Copy; 6 px buttons, the search field and the Copy Page menu; 8 px the search
+   window); no shadow with a blur or an offset; colour transitions of 120 ms on hover alone, none
+   under reduced motion. */
 
 /* the docs keep the 1280 px reading column inside the site's wider page */
 .ts-docs {

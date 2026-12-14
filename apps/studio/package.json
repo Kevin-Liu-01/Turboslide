@@ -3,22 +3,17 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "TanStack Start app: the viewer, the editor, the presenter, the agent HTTP surface and MCP over streamable HTTP (SPEC 3.4).",
+  "description": "Next.js app: the viewer, the editor, the presenter, the agent HTTP surface and MCP over streamable HTTP (SPEC 3.4; docs/REBUILD.md 4).",
   "imports": {
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "vite dev --port 4321 --strictPort",
-    "generate-routes": "tsr generate",
-    "build": "vite build",
-    "build:deploy": "vite build -c vite.deploy.config.ts",
-    "preview": "vite preview --port 4321 --strictPort"
+    "dev": "next dev --port 4321",
+    "build": "node scripts/build-site-script.mjs && next build && node scripts/build-csp-manifest.mjs",
+    "start": "next start --port 4321"
   },
   "dependencies": {
     "@paper-design/shaders": "catalog:",
-    "@tanstack/react-router": "catalog:",
-    "@tanstack/react-router-devtools": "catalog:",
-    "@tanstack/react-start": "catalog:",
     "@turboslide/agent": "workspace:*",
     "@turboslide/chrome": "workspace:*",
     "@turboslide/cli": "workspace:*",
@@ -43,6 +38,7 @@
     "fumadocs-core": "catalog:",
     "fumadocs-mdx": "catalog:",
     "kysely": "catalog:",
+    "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "resend": "catalog:"
@@ -51,16 +47,11 @@
     "@sparticuz/chromium": "catalog:"
   },
   "devDependencies": {
-    "@tanstack/devtools-vite": "catalog:",
-    "@tanstack/react-devtools": "catalog:",
-    "@tanstack/router-cli": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@vitejs/plugin-react": "catalog:",
+    "esbuild": "catalog:",
     "jsdom": "catalog:",
-    "nitro": "catalog:",
-    "typescript": "catalog:",
-    "vite": "catalog:"
+    "typescript": "catalog:"
   }
 }

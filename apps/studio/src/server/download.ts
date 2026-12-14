@@ -1,9 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { createServerFn } from '@tanstack/react-start';
-import { DOWNLOAD_PROGRESS } from '@turboslide/chrome/menus/strings';
-import { batchSize, leftWords, secondsLeft } from '@turboslide/export/batch/plan';
+import { batchSize } from '@turboslide/export/batch/plan';
 import type { WorkerClient } from '@turboslide/render-worker/client';
 import { ACTIONS } from '@turboslide/schema/actions';
 import { SLUG_PATTERN } from '@turboslide/schema/ids';
@@ -17,6 +15,7 @@ import type {
 import type { ExportJobDownload, ExportJobPoll } from './export-jobs';
 import { SYNC_PROGRESS_JOB_PATTERN, downloadsOf } from './export-jobs';
 import type { jsonBody } from './export-sync';
+import { createServerFn } from './next/server-fn';
 import type { QuotaContext } from './ratelimit';
 import {
   deckDir,
@@ -28,13 +27,6 @@ import {
 } from './root';
 import type { ShaderFrameWait } from './shader-frames';
 import { buildsDir, downloadUrl, signDownloadToken } from './tokens';
-
-/**
- * The query parameter of the export cancel token (server/tokens.ts CANCEL_TOKEN_QUERY, pinned
- * equal by tokens.test.ts): spelled here as well because `cancelOnPagehide` runs in the browser and
- * tokens.ts is a node module this file must not import at module level.
- */
-const CANCEL_TOKEN_QUERY = 'ct';
 
 /**
  * The export surface of the editor (SPEC 8; Kevin's directive: PPTX from the editor's toolbar,
@@ -58,8 +50,9 @@ const CANCEL_TOKEN_QUERY = 'ct';
  * not visible to the next); syncExport is that synchronous export as a server function, the same
  * runSyncExport and the same answer as POST /api/export/:deckId?sync=1&format=json, reached same
  * origin under the CSRF middleware, so the route can require TURBOSLIDE_TOKEN (SPEC 11) without
- * the page holding the token (docs/hosting.md section 6). createServerFn appears only under
- * apps/studio/src/server.
+ * the page holding the token (docs/hosting.md section 6). The server functions are called at
+ * `/api/s/download.<name>`; the browser's wrappers, the batched export's client loop among them,
+ * live in rpc/download.ts (docs/REBUILD.md 4.3 item 1).
  *
  * The shader frames (docs/archive/rounds/FEATURES.md 5.5, the exporters; the features round's ship two): every
  * export and the web page build first bring the room's pending entries into the store and then
@@ -75,17 +68,16 @@ const CANCEL_TOKEN_QUERY = 'ct';
  * the frame exists).
  */
 
-/** How often the editor polls a running job. */
-export const EXPORT_POLL_MS = 1000;
-
 let client: WorkerClient | undefined;
 
 /**
- * The worker client, loaded on first use rather than imported at the top: the editor route
- * imports this module for its client stubs, and the client's graph (the export and verify jobs,
- * the headless package, playwright-core) must not enter the browser's dependency optimizer
- * (measured: the dev server failed on vite's fsevents binary through playwright-core's vite
- * import when the import was static; the production build tree-shakes it either way).
+ * The worker client, loaded on first use rather than imported at the top: under TanStack Start
+ * the editor route imported this module for its client stubs, and the client's graph (the export
+ * and verify jobs, the headless package, playwright-core) must not enter the browser's dependency
+ * optimizer (measured: the dev server failed on vite's fsevents binary through playwright-core's
+ * vite import when the import was static). The browser now reaches this module through
+ * rpc/download.ts alone (docs/REBUILD.md 4.3 item 1); the late load stays, so a call that never
+ * exports never loads the graph.
  */
 async function worker(): Promise<WorkerClient> {
   if (client === undefined) {
@@ -108,8 +100,9 @@ async function authorizeExport(
   action: string,
   quota: 'exportsPerDay' | 'standaloneBuildsPerDay' | null = 'exportsPerDay',
 ): Promise<Authorized & { quota: QuotaContext }> {
-  // loaded here, not at the top: the edit route imports this module for its client stubs and the
-  // client transform keeps every module level import a plain function references
+  // loaded here, not at the top, as under TanStack Start's client transform, which kept every
+  // module level import a plain function references; the browser calls rpc/download.ts now
+  // (docs/REBUILD.md 4.3 item 1)
   const { authorizeRequest, identityLabel } = await import('./authorize');
   const { assertFlag } = await import('./flags');
   const { assertQuota, tierOf } = await import('./ratelimit');
@@ -216,17 +209,13 @@ export type ExportCapabilities = {
   batchSize: number;
 };
 
-const exportCapabilitiesFn = createServerFn({ method: 'GET' }).handler(
-  async (): Promise<ExportCapabilities> => {
-    const mode = (await worker()).mode;
-    return { downloads: mode === 'local', worker: mode, sync: isHosted(), batchSize: batchSize() };
-  },
-);
-
-/** What the Export menu can offer: downloads when the worker is local, the sync route when hosted. */
-export async function exportCapabilities(): Promise<ExportCapabilities> {
-  return exportCapabilitiesFn();
-}
+export const exportCapabilitiesFn = createServerFn({
+  name: 'download.exportCapabilities',
+  method: 'GET',
+}).handler(async (): Promise<ExportCapabilities> => {
+  const mode = (await worker()).mode;
+  return { downloads: mode === 'local', worker: mode, sync: isHosted(), batchSize: batchSize() };
+});
 
 export type ExportRunInput = {
   format: 'pptx' | 'pdf';
@@ -284,7 +273,7 @@ export function validateExportRun(raw: StartExportInput): StartExportInput {
   };
 }
 
-const startExportFn = createServerFn({ method: 'POST' })
+export const startExportFn = createServerFn({ name: 'download.startExport', method: 'POST' })
   .validator(validateExportRun)
   .handler(async ({ data }): Promise<StartExportResult> => {
     await authorizeExport(data.deckId, data.input, 'export.run');
@@ -313,11 +302,6 @@ const startExportFn = createServerFn({ method: 'POST' })
     return { jobId: job.id, status: job.status };
   });
 
-/** export.run, step one: the job on the worker's queue. */
-export async function startExport(input: StartExportInput): Promise<StartExportResult> {
-  return startExportFn({ data: input });
-}
-
 /** The answer of a synchronous export: the report and the files' URLs, never the bytes. */
 export type SyncExportAnswer = ReturnType<typeof jsonBody>;
 
@@ -327,7 +311,7 @@ async function pathless<T>(value: T): Promise<T> {
   return withoutServerPaths(value);
 }
 
-const syncExportFn = createServerFn({ method: 'POST' })
+export const syncExportFn = createServerFn({ name: 'download.syncExport', method: 'POST' })
   .validator(validateExportRun)
   .handler(async ({ data }): Promise<SyncExportAnswer> => {
     const { quota } = await authorizeExport(data.deckId, data.input, 'export.run');
@@ -361,17 +345,6 @@ const syncExportFn = createServerFn({ method: 'POST' })
     }
   });
 
-/**
- * export.run in one call (a hosted studio, docs/hosting.md section 6): the export runs to
- * completion inside this server function, which the deployment gives the same 800 s as the sync
- * route (`/_serverFn/**` in vite.deploy.config.ts), and the answer lists each file's URL, a stored
- * copy on the blob backend or this instance's job file on tmp. The editor can call this in place
- * of its browser fetch of POST /api/export/:deckId?sync=1&format=json, whose body is identical.
- */
-export async function syncExport(input: StartExportInput): Promise<SyncExportAnswer> {
-  return syncExportFn({ data: input });
-}
-
 // ---------------------------------------------------------------------------------------------
 // The batched Perfect export (gslides-parity SPEC-2 8.1): four server functions over
 // server/export-batch.ts, loaded inside the handlers for the reason worker() gives, and the
@@ -382,7 +355,10 @@ export type StartBatchedExportAnswer = StartBatchedExportResult & {
   rows?: ReadonlyArray<ExportReportRowEntry>;
 };
 
-const startBatchedExportFn = createServerFn({ method: 'POST' })
+export const startBatchedExportFn = createServerFn({
+  name: 'download.startBatchedExport',
+  method: 'POST',
+})
   .validator(validateExportRun)
   .handler(async ({ data }): Promise<StartBatchedExportAnswer> => {
     await authorizeExport(data.deckId, data.input, 'export.run');
@@ -396,13 +372,6 @@ const startBatchedExportFn = createServerFn({ method: 'POST' })
     return rows.length > 0 ? { ...started, rows } : started;
   });
 
-/** Step one: the plan (the revision, the batches, the pinned asset hashes) under a job id. */
-export async function startBatchedExport(
-  input: StartExportInput,
-): Promise<StartBatchedExportAnswer> {
-  return startBatchedExportFn({ data: input });
-}
-
 export type ExportBatchInput = { deckId: string; jobId: string; index: number };
 
 function validateJobInput<T extends { deckId: string; jobId: string }>(raw: T): T {
@@ -413,7 +382,7 @@ function validateJobInput<T extends { deckId: string; jobId: string }>(raw: T): 
   return raw;
 }
 
-const exportBatchFn = createServerFn({ method: 'POST' })
+export const exportBatchFn = createServerFn({ name: 'download.exportBatch', method: 'POST' })
   .validator((raw: ExportBatchInput): ExportBatchInput => {
     validateJobInput(raw);
     if (!Number.isInteger(raw.index) || raw.index < 0)
@@ -428,14 +397,9 @@ const exportBatchFn = createServerFn({ method: 'POST' })
     return pathless(await run(data.deckId, data.jobId, data.index));
   });
 
-/** Step two: one batch of the plan into the part store; `stale` when the job must restart. */
-export async function exportBatch(input: ExportBatchInput): Promise<ExportBatchResult> {
-  return exportBatchFn({ data: input });
-}
-
 export type ExportJobInput = { deckId: string; jobId: string };
 
-const mergeExportFn = createServerFn({ method: 'POST' })
+export const mergeExportFn = createServerFn({ name: 'download.mergeExport', method: 'POST' })
   .validator(validateJobInput<ExportJobInput>)
   .handler(async ({ data }): Promise<MergeExportResult> => {
     await authorizeExport(data.deckId, {}, 'export.run', null);
@@ -448,12 +412,10 @@ const mergeExportFn = createServerFn({ method: 'POST' })
     return pathless({ ...merged, report: await reportWithShaderWait(merged.report, wait) });
   });
 
-/** Step three: the file from the stored parts, with the merge's peak memory. */
-export async function mergeExport(input: ExportJobInput): Promise<MergeExportResult> {
-  return mergeExportFn({ data: input });
-}
-
-const cancelBatchedExportFn = createServerFn({ method: 'POST' })
+export const cancelBatchedExportFn = createServerFn({
+  name: 'download.cancelBatchedExport',
+  method: 'POST',
+})
   .validator(validateJobInput<ExportJobInput>)
   .handler(async ({ data }): Promise<{ jobId: string; removed: number }> => {
     const { authorizeRequest } = await import('./authorize');
@@ -461,13 +423,6 @@ const cancelBatchedExportFn = createServerFn({ method: 'POST' })
     const { cancelBatchedExport: run } = await import('./export-batch');
     return run(data.deckId, data.jobId);
   });
-
-/** Cancel: the job's plan, parts and files go. */
-export async function cancelBatchedExport(
-  input: ExportJobInput,
-): Promise<{ jobId: string; removed: number }> {
-  return cancelBatchedExportFn({ data: input });
-}
 
 /**
  * What the Download dialog shows while a batched export runs (SPEC-2 8.1 item 4), with the report
@@ -479,22 +434,6 @@ export type BatchedExportProgress = (
   | { phase: 'ready' }
 ) & { rows?: ReadonlyArray<ExportReportRowEntry> };
 
-/** The sentence of a progress step, in the Download dialog's words. */
-export function batchedProgressLabel(progress: BatchedExportProgress): string {
-  switch (progress.phase) {
-    case 'preparing':
-      return DOWNLOAD_PROGRESS.preparing(
-        progress.slide,
-        progress.total,
-        progress.secondsLeft === null ? 'a few minutes' : leftWords(progress.secondsLeft),
-      );
-    case 'merging':
-      return DOWNLOAD_PROGRESS.merging;
-    case 'ready':
-      return DOWNLOAD_PROGRESS.ready;
-  }
-}
-
 export type RunBatchedExportOptions = {
   /** stops the run; the job is cancelled on the server */
   signal?: AbortSignal;
@@ -503,128 +442,6 @@ export type RunBatchedExportOptions = {
   /** how many times a stale job is started again before the run fails; default 2 */
   restarts?: number;
 };
-
-export class BatchedExportCancelled extends Error {
-  constructor() {
-    super('The export was cancelled');
-    this.name = 'BatchedExportCancelled';
-  }
-}
-
-/**
- * The best effort cancel a closing page can still send (SPEC-2 0.45): the http route with
- * keepalive, carrying the cancel token minted with the plan (gslides-parity SPEC-3 8.13; report
- * 04 F9: the job id alone is no longer the capability).
- */
-function cancelOnPagehide(deckId: string, jobId: string, cancelToken: string): () => void {
-  if (typeof window === 'undefined') return () => {};
-  const onHide = () => {
-    void fetch(
-      `/api/export/${encodeURIComponent(deckId)}?cancel=${encodeURIComponent(jobId)}&${CANCEL_TOKEN_QUERY}=${encodeURIComponent(cancelToken)}`,
-      {
-        method: 'POST',
-        keepalive: true,
-      },
-    ).catch(() => undefined);
-  };
-  window.addEventListener('pagehide', onHide);
-  return () => window.removeEventListener('pagehide', onHide);
-}
-
-/**
- * The client side of the batched export (SPEC-2 8.1 item 4): the plan, then the batches one at a
- * time (the render worker's one browser rule), each retried once before the run fails, the job
- * started again when a batch answers `stale` (the deck moved or a picture was replaced during
- * the download), then the merge. `onProgress` gets the slide reached with the estimate recomputed
- * after every batch, then the merge and the ready steps. Cancel through `options.signal` deletes
- * the job; `pagehide` sends the same cancel through the route with `keepalive`, and the 24 h prune
- * covers what that misses.
- */
-export async function runBatchedExport(
-  deckId: string,
-  input: ExportRunInput,
-  onProgress: (progress: BatchedExportProgress) => void,
-  options: RunBatchedExportOptions = {},
-): Promise<MergeExportResult> {
-  const retries = options.retries ?? 1;
-  const restarts = options.restarts ?? 2;
-  const throwIfCancelled = () => {
-    if (options.signal?.aborted) throw new BatchedExportCancelled();
-  };
-  for (let restart = 0; ; restart += 1) {
-    throwIfCancelled();
-    const started = await startBatchedExport({ deckId, input });
-    const stopPagehide = cancelOnPagehide(deckId, started.jobId, started.cancelToken);
-    // the wait's row rides on every progress step (build/b1.md R6)
-    const rows =
-      started.rows !== undefined && started.rows.length > 0 ? { rows: started.rows } : {};
-    let stale: 'revision' | 'asset' | null = null;
-    try {
-      const timings: { slides: number; ms: number }[] = [];
-      let done = 0;
-      onProgress({
-        phase: 'preparing',
-        slide: Math.min(1, started.total),
-        total: started.total,
-        secondsLeft: null,
-        ...rows,
-      });
-      for (let index = 0; index < started.batches.length; index += 1) {
-        throwIfCancelled();
-        let result: ExportBatchResult | undefined;
-        let failure: unknown;
-        for (let attempt = 0; attempt <= retries; attempt += 1) {
-          try {
-            result = await exportBatch({ deckId, jobId: started.jobId, index });
-            break;
-          } catch (error) {
-            failure = error;
-            throwIfCancelled();
-          }
-        }
-        if (result === undefined)
-          throw failure instanceof Error ? failure : new Error(String(failure));
-        if ('stale' in result) {
-          stale = result.stale;
-          break;
-        }
-        timings.push({ slides: result.slides, ms: result.ms });
-        done += result.slides;
-        onProgress({
-          phase: 'preparing',
-          slide: Math.min(done, started.total),
-          total: started.total,
-          secondsLeft: secondsLeft(done, started.total, timings),
-          ...rows,
-        });
-      }
-      if (stale === null) {
-        throwIfCancelled();
-        onProgress({ phase: 'merging', ...rows });
-        const merged = await mergeExport({ deckId, jobId: started.jobId });
-        onProgress({ phase: 'ready', ...rows });
-        return merged;
-      }
-    } catch (error) {
-      if (error instanceof BatchedExportCancelled || options.signal?.aborted) {
-        await cancelBatchedExport({ deckId, jobId: started.jobId }).catch(() => undefined);
-        throw new BatchedExportCancelled();
-      }
-      throw error;
-    } finally {
-      stopPagehide();
-    }
-    // a stale job: the deck moved under the download; start again from the current revision
-    await cancelBatchedExport({ deckId, jobId: started.jobId }).catch(() => undefined);
-    if (restart >= restarts) {
-      throw new Error(
-        stale === 'asset'
-          ? 'A picture of the deck changed while it was exporting; try the download again'
-          : 'The deck changed while it was exporting; try the download again',
-      );
-    }
-  }
-}
 
 export type ExportDownloadLink = ExportJobDownload;
 
@@ -635,7 +452,7 @@ export type ExportDownloadLink = ExportJobDownload;
  */
 export type ExportPoll = ExportJobPoll & { rows?: ReadonlyArray<ExportReportRowEntry> };
 
-const pollExportFn = createServerFn({ method: 'POST' })
+export const pollExportFn = createServerFn({ name: 'download.pollExport', method: 'POST' })
   .validator((raw: { jobId: string }) => {
     if (typeof raw.jobId !== 'string' || !/^[a-z0-9-]+$/.test(raw.jobId))
       throw new TypeError('jobId must be a job id');
@@ -676,15 +493,10 @@ const pollExportFn = createServerFn({ method: 'POST' })
     return pathless({ ...withRows, report: await reportWithShaderWait(poll.report, wait) });
   });
 
-/** export.run, step two: the job's state, and the report with its download URLs once done. */
-export async function pollExport(input: { jobId: string }): Promise<ExportPoll> {
-  return pollExportFn({ data: input });
-}
-
 export type SignDownloadInput =
   { kind: 'job'; jobId: string; name: string } | { kind: 'build'; deckId: string; name: string };
 
-const signDownloadFn = createServerFn({ method: 'POST' })
+export const signDownloadFn = createServerFn({ name: 'download.signDownload', method: 'POST' })
   .validator((raw: SignDownloadInput): SignDownloadInput => {
     if (typeof raw.name !== 'string' || raw.name === '') throw new TypeError('name is required');
     if (raw.kind === 'job') {
@@ -741,11 +553,6 @@ const signDownloadFn = createServerFn({ method: 'POST' })
     return { url: downloadUrl(token) };
   });
 
-/** A fresh one-time URL for a file an earlier run produced (a token is spent by one download). */
-export async function signDownload(input: SignDownloadInput): Promise<{ url: string }> {
-  return signDownloadFn({ data: input });
-}
-
 export type RunBuildInput = { deckId: string; budgetMB?: number };
 
 export type RunBuildResult = {
@@ -774,7 +581,7 @@ type BuildCliResult = {
   failed: { path: string; error: string }[];
 };
 
-const runBuildFn = createServerFn({ method: 'POST' })
+export const runBuildFn = createServerFn({ name: 'download.runBuild', method: 'POST' })
   .validator((raw: RunBuildInput): RunBuildInput => {
     if (typeof raw.deckId !== 'string' || !SLUG_PATTERN.test(raw.deckId))
       throw new TypeError('deckId must be a slug');
@@ -793,8 +600,7 @@ const runBuildFn = createServerFn({ method: 'POST' })
     mkdirSync(outDir, { recursive: true });
     /* the file is named after the title (docs/archive/rounds/POLISH.md item 86); the id stands in for an
        untitled deck */
-    const { deckTitleOf } = await import('./export-sync');
-    const { titledFileName } = await import('../routes/api/decks.$deckId.bundle');
+    const { deckTitleOf, titledFileName } = await import('./export-sync');
     const name = titledFileName((await deckTitleOf(data.deckId)) ?? '', data.deckId, 'html');
     const out = join(outDir, name);
     const { parseJsonResult, runTurboslide } = await import('@turboslide/render-worker/cli');
@@ -863,9 +669,4 @@ async function builtFileLink(
     return { name, bytes, url: await storedFileLink({ path: at, deckId, name }) };
   }
   return { name, bytes, url: downloadUrl(signDownloadToken({ k: 'build', d: deckId, n: name })) };
-}
-
-/** build.run for the editor: the standalone file through the CLI, with its download URL. */
-export async function runBuild(input: RunBuildInput): Promise<RunBuildResult> {
-  return runBuildFn({ data: input });
 }

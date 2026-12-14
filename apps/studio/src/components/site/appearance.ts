@@ -11,7 +11,7 @@ import {
  * right before any script runs; `aria-pressed` follows the same attribute from here on, and a press
  * sets the document's theme the way the bar's theme button and the D key do. A site page draws no
  * twin and no dither of its own, so the press goes through `setDocumentTheme`. The component calls
- * this on mount; on /home's static load the page's script does (home-entry.ts).
+ * this on mount; on a site page's static load the site script does (site-entry.ts).
  */
 export function attachAppearance(group: HTMLElement): () => void {
   const options = [...group.querySelectorAll<HTMLButtonElement>('[data-value]')];

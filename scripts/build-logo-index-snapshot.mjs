@@ -17,9 +17,9 @@
 //   node scripts/build-logo-index-snapshot.mjs --dry                         the builder imports; nothing fetched or written
 //
 // The store host is TURBOSLIDE_PUBLIC_STORE_HOST when the flag is absent (the same variable the
-// deployment carries; a public host, never a token). The builder is loaded through Vite's module
-// runner from apps/studio (the server sources use extensionless imports Node's type stripping
-// cannot follow), with `sharp` externalized as the app's own config keeps it. A plain file over
+// deployment carries; a public host, never a token). The builder is apps/studio's logo-index.ts,
+// loaded through Node's type stripping (its relative imports carry the `.ts` extension for this
+// script; docs/REBUILD.md 4.4). A plain file over
 // PLAIN_MAX_BYTES is refused with the size named, so the gzip path is a decision and never a
 // surprise. Nothing here prints a token.
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -90,29 +90,10 @@ async function readStore(host) {
   }
 }
 
-/**
- * The refresh's builder from apps/studio through Vite's module runner: logo-index.ts's exports,
- * and a close that stops the server.
- */
+/** The refresh's builder from apps/studio: logo-index.ts's exports, and a close with nothing to stop. */
 async function loadBuilder() {
-  const vite = await import(pathToFileURL(resolve(STUDIO, 'node_modules/vite/dist/node/index.js')));
-  const server = await vite.createServer({
-    configFile: false,
-    root: STUDIO,
-    logLevel: 'error',
-    appType: 'custom',
-    server: { middlewareMode: true, hmr: false, watch: null, ws: false },
-    optimizeDeps: { noDiscovery: true, include: [] },
-  });
-  const runner = vite.createServerModuleRunner(server.environments.ssr, { hmr: false });
-  const mod = await runner.import('/src/server/logo-index.ts');
-  return {
-    mod,
-    close: async () => {
-      await runner.close();
-      await server.close();
-    },
-  };
+  const mod = await import(pathToFileURL(resolve(STUDIO, 'src/server/logo-index.ts')).href);
+  return { mod, close: async () => {} };
 }
 
 /** The index built from icons.json through the builder, in memory: no store, no write outside this process. */

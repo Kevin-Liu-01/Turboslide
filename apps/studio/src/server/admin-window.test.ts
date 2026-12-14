@@ -3,9 +3,9 @@
 // the deployment admin must refuse everyone else in its handler, and an action the table gives no
 // window transport must not run from a page at all. These run the real server function, the real
 // deck dispatcher, the real access store and the real identity runtime over a file store on the
-// memory tier, with the flags bound to a table in this file. TanStack Start's compiler is not in
-// the test, so `createServerFn` is a plain builder here (the validator, then the handler) and
-// `getRequest` answers the request of the call (the harness of window-stand-ins.test.ts).
+// memory tier, with the flags bound to a table in this file. The wrapper of rpc/agent-actions.ts
+// calls the server function in process through a stand-in for the stub (docs/REBUILD.md 4.3 item
+// 1), and `getRequest` answers the request of the call (the harness of window-stand-ins.test.ts).
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,39 +17,29 @@ import type { Author } from '@turboslide/schema/mutations';
 /** The request the server functions read as `getRequest()`; each call sets it. */
 let current: Request | undefined;
 
-type Validator = (input: unknown) => unknown;
-type Handler = (options: { data: unknown; context: object }) => unknown;
-
-/** createServerFn without the compiler: `.validator(v).handler(h)` is `(opts) => h({ data: v(opts.data) })`. */
-function serverFn(validator?: Validator) {
-  return {
-    validator: (next: Validator) => serverFn(next),
-    inputValidator: (next: Validator) => serverFn(next),
-    middleware: () => serverFn(validator),
-    handler:
-      (handler: Handler) =>
-      async (options?: { data?: unknown }): Promise<unknown> =>
-        handler({
-          data: validator === undefined ? options?.data : await validator(options?.data),
-          context: {},
-        }),
-  };
-}
-
-vi.mock('@tanstack/react-start', async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  createServerFn: () => serverFn(),
-}));
-
-vi.mock('@tanstack/react-start/server', async (importOriginal) => ({
+/* `getRequest` answers the request of the call; the scope's writes are no-ops outside a request
+   scope (server/next/request-scope.ts), so they need no stand-in */
+vi.mock('./next/request-scope', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getRequest: () => {
     if (current === undefined) throw new Error('no request');
     return current;
   },
-  setCookie: () => undefined,
-  setResponseHeader: () => undefined,
 }));
+
+/* the wrappers of src/rpc/ reach the server functions through their stubs (rpc/call.ts); here a
+   stub runs the registered function in process, the validator then the handler
+   (server/next/server-fn.ts), with no fetch in between */
+vi.mock('../rpc/call', async () => {
+  const { serverFnEntry } = await import('./next/server-fn');
+  return {
+    rpcFn: (name: string) => async (call?: { data?: unknown }) => {
+      const entry = serverFnEntry(name);
+      if (entry === undefined) throw new Error(`no server function ${name}`);
+      return entry.run(call?.data);
+    },
+  };
+});
 
 const DECK = 'admin-window';
 const ORIGIN = 'http://localhost:4882';
@@ -73,7 +63,9 @@ for (const name of ['TURBOSLIDE_TOKEN', 'TURBOSLIDE_ROOM_SECRET', 'TURBOSLIDE_RO
   delete process.env[name];
 }
 
-const { runDeckAction } = await import('./agent-actions');
+const { runDeckAction } = await import('../rpc/agent-actions');
+/* the server module registers the function the wrapper calls */
+await import('./agent-actions');
 const { ADMIN_ONLY } = await import('./auth/actions');
 const { buildIdentityRuntime, setIdentityRuntime } = await import('./auth/identity');
 const { ensurePrincipal } = await import('./auth/session');

@@ -1,5 +1,4 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { expect, test } from '@playwright/test';
@@ -16,10 +15,11 @@ import { Scratch, newDeck, ownerContext, teardownAll } from './core/lib';
 // the realtime ticket route admits each person at the role the record gives and refuses the
 // stranger; no answer names a deck the caller cannot read.
 //
-// The server functions are called the way the pages call them (`POST /_serverFn/<id>` with the
-// TanStack client's serialized body), by the ids the node-server build's manifest names
-// (`TURBOSLIDE_SERVER_OUTPUT`, else apps/studio/.output/server), so the row reads the functions
-// themselves and not a route that happens to share their decision.
+// The server functions are called the way the pages call them (apps/studio/src/rpc/call.ts):
+// `GET /api/s/<name>?d=<json>` or `POST /api/s/<name>` with the body `{ "d": <input> }`, answered
+// `{ "v": <value> }` or `{ "error": { name, message, status, fields? } }` with the error's status
+// (apps/studio/src/server/next/dispatch.ts). The rows read the functions themselves and not a
+// route that happens to share their decision.
 //
 //   TURBOSLIDE_AUTH_DB=<the server's database> PLAYWRIGHT_BASE_URL=http://localhost:4853 \
 //     node_modules/.bin/playwright test apps/studio/e2e/enforce.spec.ts
@@ -27,8 +27,6 @@ import { Scratch, newDeck, ownerContext, teardownAll } from './core/lib';
 const ROOT = join(import.meta.dirname, '..', '..', '..');
 const BASE = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:4321';
 const SAME_ORIGIN = { origin: BASE, 'sec-fetch-site': 'same-origin' };
-const OUTPUT =
-  process.env.TURBOSLIDE_SERVER_OUTPUT ?? join(ROOT, 'apps', 'studio', '.output', 'server');
 const AUTH_DB_RELATIVE = process.env.TURBOSLIDE_AUTH_DB ?? '.turboslide/auth.sqlite';
 const AUTH_DB = AUTH_DB_RELATIVE.startsWith('/') ? AUTH_DB_RELATIVE : join(ROOT, AUTH_DB_RELATIVE);
 const SEED = join(import.meta.dirname, 'identity-seed.mts');
@@ -39,122 +37,64 @@ test.describe.configure({ mode: 'serial' });
 test.setTimeout(240_000);
 
 // ---------------------------------------------------------------------------------------------
-// the server functions, as the TanStack client sends them
+// the server functions, as the pages call them
 
-function serverFnIds(): Map<string, string> | null {
-  if (!existsSync(OUTPUT)) return null;
-  const file = readdirSync(OUTPUT).find((name) =>
-    name.startsWith('__23tanstack-start-server-fn-resolver'),
-  );
-  if (file === undefined) return null;
-  const text = readFileSync(join(OUTPUT, file), 'utf8');
-  const ids = new Map<string, string>();
-  for (const match of text.matchAll(
-    /"([a-f0-9]{64})":\s*\{\s*functionName:\s*"([A-Za-z0-9]+)_createServerFn_handler"/g,
-  ))
-    ids.set(match[2]!, match[1]!);
-  return ids;
-}
+/**
+ * The server functions these rows call: the variable name each one had under TanStack Start,
+ * the dotted name it answers at under `/api/s/`, and the method its stub uses
+ * (apps/studio/src/rpc/decks.ts).
+ */
+const FUNCTIONS = {
+  readDeckCardFn: { name: 'decks.readDeckCard', method: 'GET' },
+  createDeckFn: { name: 'decks.createDeck', method: 'POST' },
+  renameDeckFn: { name: 'decks.renameDeck', method: 'POST' },
+  copyDeckFn: { name: 'decks.copyDeck', method: 'POST' },
+  trashDeckFn: { name: 'decks.trashDeck', method: 'POST' },
+  restoreDeckFn: { name: 'decks.restoreDeck', method: 'POST' },
+  removeDeckFn: { name: 'decks.removeDeck', method: 'POST' },
+} as const satisfies Record<string, { name: string; method: 'GET' | 'POST' }>;
 
-const IDS = serverFnIds();
-const NO_IDS = `no server function manifest under ${OUTPUT}: run the spec against a node-server build`;
+type FnName = keyof typeof FUNCTIONS;
 
 type Plain = string | number;
 
-/** The serialized `{ data }` the client posts, for an object of plain strings and numbers. */
-function payload(data: Record<string, Plain>): string {
-  const keys = Object.keys(data);
-  const values = keys.map((key) => {
-    const value = data[key]!;
-    return typeof value === 'number' ? { t: 0, s: value } : { t: 1, s: value };
-  });
-  return JSON.stringify({
-    t: {
-      t: 10,
-      i: 0,
-      p: { k: ['data'], v: [{ t: 10, i: 1, p: { k: keys, v: values }, o: 0 }] },
-      o: 0,
-    },
-    f: 127,
-    m: [],
-  });
-}
-
-type Node = { t: number; s?: unknown; p?: { k: string[]; v: Node[] }; a?: Node[] };
-
-/** A serialized string as it was: the serializer escapes it the way a JavaScript literal does. */
-function unescaped(text: string): string {
-  const hex = text.replace(/\\x([0-9a-fA-F]{2})/g, (_, code: string) =>
-    String.fromCharCode(Number.parseInt(code, 16)),
-  );
-  try {
-    return JSON.parse(`"${hex}"`) as string;
-  } catch {
-    return hex;
-  }
-}
-
-/** The value of a serialized answer, for the plain shapes these functions answer. */
-function decode(node: Node | undefined): unknown {
-  if (node === undefined) return undefined;
-  switch (node.t) {
-    case 0:
-      return node.s;
-    case 1:
-      return unescaped(String(node.s));
-    case 2:
-      return ([null, undefined, true, false] as unknown[])[node.s as number];
-    case 9:
-      return (node.a ?? []).map(decode);
-    case 10: {
-      const out: Record<string, unknown> = {};
-      node.p?.k.forEach((key, i) => {
-        out[key] = decode(node.p?.v[i]);
-      });
-      return out;
-    }
-    default:
-      return undefined;
-  }
+/** The address of a server function by its dotted name. */
+function fnPath(fn: FnName): string {
+  return `/api/s/${FUNCTIONS[fn].name}`;
 }
 
 type FnAnswer = { status: number; error: string | null; result: unknown; raw: string };
 
-/** The server functions of these rows that the client calls with GET (`createServerFn({ method: 'GET' })`). */
-const GET_FUNCTIONS = new Set(['readDeckCardFn']);
+type FnBody = { v?: unknown; error?: unknown };
 
 /** One server function call over the context's cookies, with the method the client uses. */
 async function callFn(
   request: APIRequestContext,
-  name: string,
+  fn: FnName,
   data: Record<string, Plain>,
 ): Promise<FnAnswer> {
-  const id = IDS?.get(name);
-  if (id === undefined) throw new Error(`no server function ${name} in the manifest`);
-  const headers = {
-    ...SAME_ORIGIN,
-    'x-tsr-serverFn': 'true',
-    accept: 'application/x-tss-framed, application/x-ndjson, application/json',
-  };
-  const response = GET_FUNCTIONS.has(name)
-    ? await request.get(`/_serverFn/${id}?payload=${encodeURIComponent(payload(data))}`, {
-        headers,
-      })
-    : await request.post(`/_serverFn/${id}`, {
-        headers: { ...headers, 'content-type': 'application/json' },
-        data: payload(data),
-      });
+  const headers = { ...SAME_ORIGIN, accept: 'application/json' };
+  const response =
+    FUNCTIONS[fn].method === 'GET'
+      ? await request.get(`${fnPath(fn)}?d=${encodeURIComponent(JSON.stringify(data))}`, {
+          headers,
+        })
+      : await request.post(fnPath(fn), {
+          headers: { ...headers, 'content-type': 'application/json' },
+          data: JSON.stringify({ d: data }),
+        });
   const raw = await response.text();
   let error: string | null = null;
   let result: unknown;
   try {
-    const parsed = JSON.parse(raw) as Node;
-    const fields = parsed.p;
-    const errorNode = fields?.v[fields.k.indexOf('error')] as
-      (Node & { s?: { message?: Node } }) | undefined;
-    if (errorNode !== undefined && errorNode.t === 25)
-      error = String(decode(errorNode.s?.message) ?? '');
-    result = decode(fields?.v[fields.k.indexOf('result')]);
+    const body = (raw === '' ? {} : JSON.parse(raw)) as FnBody | null;
+    const refusal = body?.error as { message?: unknown } | string | undefined;
+    if (refusal !== undefined)
+      error =
+        typeof refusal === 'object' && refusal !== null && typeof refusal.message === 'string'
+          ? refusal.message
+          : raw.slice(0, 200);
+    result = body?.v;
   } catch {
     error = raw.slice(0, 200);
   }
@@ -234,7 +174,6 @@ test('authz.new-deck-id: a deck from /new has 128 random bits in its id, and its
 });
 
 test('authz.stranger-refused: a stranger is refused read, rename, copy, trash, restore and remove with the answer a missing deck gets', async () => {
-  test.skip(IDS === null, NO_IDS);
   const s = stranger.context.request;
   // read: the page and the access route
   expect((await s.get(`/deck/${deck}`)).status()).toBe(404);
@@ -245,7 +184,7 @@ test('authz.stranger-refused: a stranger is refused read, rename, copy, trash, r
   expect(restrictedAccess).toEqual({ status: 404, body: { error: 'not_found' } });
   expect(missingAccess).toEqual(restrictedAccess);
   // the server functions the home page and the editor call
-  const calls: [string, Record<string, Plain>][] = [
+  const calls: [FnName, Record<string, Plain>][] = [
     ['renameDeckFn', { name: 'Changed by a stranger' }],
     ['copyDeckFn', { name: 'Stolen copy' }],
     ['trashDeckFn', {}],
@@ -282,7 +221,6 @@ test('authz.stranger-refused: a stranger is refused read, rename, copy, trash, r
 test('authz.signed-in-creator: a signed in creator opens /deck/<id>, moves it to trash and restores it through the server functions', async ({
   browser,
 }) => {
-  test.skip(IDS === null, NO_IDS);
   const me = await person(browser);
   try {
     await signIn(me.context, `h3-creator-${Date.now()}@example.test`);
@@ -313,7 +251,6 @@ test('authz.signed-in-creator: a signed in creator opens /deck/<id>, moves it to
 test('authz.link-grants: a link opens what it grants for viewer, commenter and editor, and nothing more', async ({
   browser,
 }) => {
-  test.skip(IDS === null, NO_IDS);
   const o = owner.context.request;
   for (const role of ['viewer', 'commenter', 'editor'] as const) {
     const current = (await accessOf(o, deck)).body as Access;
@@ -384,7 +321,6 @@ test('authz.ticket-role: the ticket route answers the owner, refuses the strange
 });
 
 test('authz.anonymous-creator: an anonymous creator keeps their deck across a reload, a trash and a restore', async () => {
-  test.skip(IDS === null, NO_IDS);
   const o = owner.context.request;
   await owner.page.goto(`/deck/${deck}`);
   await expect(owner.page.locator('body')).toContainText('Board plan for the stranger rows');
@@ -414,17 +350,14 @@ test('authz.no-record: the seed deck reads as open to viewers, nobody but the ad
     expect(((await accessOf(s, 'gt-brand')).body as Access).record.owner).toBeNull();
     // a request with no identity creates nothing (DATA-V3): no cookie, and a bearer that is no
     // key, so the middleware mints no principal for it either
-    test.skip(IDS === null, NO_IDS);
-    const id = IDS!.get('createDeckFn')!;
-    const refused = await request.post(`/_serverFn/${id}`, {
+    const refused = await request.post(fnPath('createDeckFn'), {
       headers: {
         ...SAME_ORIGIN,
         authorization: 'Bearer not-a-key-of-this-deployment',
-        'x-tsr-serverFn': 'true',
         'content-type': 'application/json',
         accept: 'application/json',
       },
-      data: payload({ name: 'Nobody made this', from: 'blank' }),
+      data: JSON.stringify({ d: { name: 'Nobody made this', from: 'blank' } }),
     });
     expect(await refused.text()).toContain('unauthorized');
   } finally {

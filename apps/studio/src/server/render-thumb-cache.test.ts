@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AccessRecord, AuthContext } from '@turboslide/identity/access';
 import { synthesizeLegacyRecord, tokenHash } from '@turboslide/identity/access';
 
+import { studioSessionSecret } from './auth/middleware';
+import { ANON_COOKIE, sealPrincipalCookie } from './auth/session';
 import { bindAuthorize, bootstrapAgentContext, boundDecide } from './authorize';
 import { bindFlags } from './flags';
 import { setSecurityLogSink } from './log';
@@ -34,10 +36,13 @@ vi.mock('./thumbs', async (importOriginal) => ({
   getThumbnail: () => Promise.resolve(next),
 }));
 
-const { Route } = await import('../routes/api/render.$slideId');
-type Handler = (input: { params: { slideId: string }; request: Request }) => Promise<Response>;
-const get = (Route.options as unknown as { server: { handlers: { GET: Handler } } }).server.handlers
-  .GET;
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
+
+const { GET } = await import('../app/api/render/[slideId]/route');
+const get = (input: { params: { slideId: string }; request: Request }): Promise<Response> =>
+  GET(input.request, { params: Promise.resolve(input.params) });
 
 const NOW = '2026-10-08T00:00:00.000Z';
 const PUBLISH_TOKEN = 'pub_test_token_for_the_route_test';
@@ -122,6 +127,11 @@ function bytes(over: Partial<ThumbResult> = {}): ThumbResult {
   };
 }
 
+/** The identity cookie a browser sends, sealed under the secret the request chain reads. */
+async function identityCookie(): Promise<string> {
+  return `${ANON_COOKIE}=${await sealPrincipalCookie(ANON, studioSessionSecret())}`;
+}
+
 async function thumb(
   deckId: string,
   options: { reader?: string; stamped?: boolean; grant?: string } = {},
@@ -129,8 +139,12 @@ async function thumb(
   const query = new URLSearchParams({ deck: deckId, theme: 'light', w: '320' });
   if (options.stamped !== false) query.set('r', 'aaaa0002');
   if (options.grant !== undefined) query.set('s', options.grant);
+  // a named reader's browser holds its identity cookie, so the request chain reads it and mints
+  // none: the route counts a principal minted for the request as no identity of the reader's own
   const headers: Record<string, string> =
-    options.reader === undefined ? {} : { 'x-test-reader': options.reader };
+    options.reader === undefined
+      ? {}
+      : { 'x-test-reader': options.reader, cookie: await identityCookie() };
   return get({
     params: { slideId: 'title' },
     request: new Request(`https://studio.example.test/api/render/title?${query}`, { headers }),

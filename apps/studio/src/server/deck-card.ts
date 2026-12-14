@@ -4,7 +4,7 @@ import { anonymousPrincipalId } from '@turboslide/identity/ids';
 import { isTrashed } from '@turboslide/schema/deck';
 import { SLUG_PATTERN } from '@turboslide/schema/ids';
 
-import type { DeckCardStanding } from '../routes/-deck-card';
+import type { DeckCardStanding } from '../page-parts/deck-card';
 import { authorize } from './authorize';
 import type { AuthContext, AuthorizeOptions, Decision } from './authorize';
 import { PUBLISH_TOKEN_PATTERN } from './published';

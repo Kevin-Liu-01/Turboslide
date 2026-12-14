@@ -1336,11 +1336,11 @@ test(title('shaders.frame.large-png-lands'), async () => {
   await waitEditor(page);
   await clickCard(page, own);
   /* a put forced to 413: the frame's write answered 413 through page.route; one sentence and one
-     retry. The editor's shader.frame travels inside the server function POST (/_serverFn/<id>,
-     runDeckActionFn), not the actions or upload routes, and with the WebP fallback its bytes are
-     under the cap on every tier, so every POST and PUT of the page is routed and the first one
-     that is the frame's write (an upload route, or a server function POST whose body names
-     shader.frame) is refused (the fix round, B4's F4) */
+     retry. The editor's shader.frame travels inside the server function POST
+     (/api/s/agentActions.runDeckAction), not the actions or upload routes, and with the WebP
+     fallback its bytes are under the cap on every tier, so every POST and PUT of the page is
+     routed and the first one that is the frame's write (an upload route, or a server function
+     POST under /api/s/ whose body names shader.frame) is refused (the fix round, B4's F4) */
   const uploads =
     /\/api\/x\/upload\/|\/api\/actions\/asset\.add|\/api\/actions\/shader\.frame|\/api\/decks\/[^/?]+\/assets/;
   const isFrameWrite = (request: {
@@ -1354,7 +1354,7 @@ test(title('shaders.frame.large-png-lands'), async () => {
     if (uploads.test(path)) return true;
     return (
       method === 'POST' &&
-      path.startsWith('/_serverFn/') &&
+      path.startsWith('/api/s/') &&
       (request.postData() ?? '').includes('shader.frame')
     );
   };

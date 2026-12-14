@@ -23,7 +23,7 @@ import {
 } from '@turboslide/store/blob-store';
 import { isStorageFrozenError } from '@turboslide/store/migrate';
 
-import { DECK_CARD_SIZE } from '../routes/-deck-card';
+import { DECK_CARD_SIZE } from '../page-parts/deck-card';
 import {
   ensureDeckAssets,
   exportBlobClient,

@@ -7,7 +7,7 @@ import {
 import type { AuthMethods } from '@turboslide/chrome/auth/auth-model';
 import type { AuthActions } from '@turboslide/chrome/auth/AuthPlate';
 
-import { answerSignInMerge } from './sign-in';
+import { answerSignInMerge } from '../../rpc/sign-in-fns';
 import type { SignInFacts } from './sign-in-facts';
 
 /**

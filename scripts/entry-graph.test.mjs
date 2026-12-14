@@ -187,8 +187,9 @@ describe('the entry chunk graph stays without zod', () => {
   /* polish two, P2-V1.4 finding 6: on the tree it read, the schema (521 KB) and zod (99 KB) were
      back in the chunk every route loads through four modules the route files reach */
   it('the root sets the jitless flag without zod, and the error classes import no zod', () => {
-    const root = runtimeImports(read('apps/studio/src/routes/__root.tsx'));
-    expect(read('apps/studio/src/routes/__root.tsx')).toContain(
+    // the root layout's client part since the Next port (app/layout.tsx mounts it)
+    const root = runtimeImports(read('apps/studio/src/page-parts/root-effects.tsx'));
+    expect(read('apps/studio/src/page-parts/root-effects.tsx')).toContain(
       "import '@turboslide/schema/jitless';",
     );
     expect(root).not.toContain('@turboslide/schema/errors');
@@ -198,9 +199,10 @@ describe('the entry chunk graph stays without zod', () => {
 
   it('the viewer routes read the agent flag from a module without imports, not the session hook', () => {
     expect(runtimeImports(read('apps/studio/src/components/agent-search.ts'))).toEqual([]);
+    // the viewer pages parse their search in these modules since the Next port
     for (const path of [
-      'apps/studio/src/routes/deck.$deckId.tsx',
-      'apps/studio/src/routes/present.$deckId.tsx',
+      'apps/studio/src/page-parts/deck-search.ts',
+      'apps/studio/src/page-parts/present-search.ts',
     ]) {
       const imports = runtimeImports(read(path));
       expect(imports, path).toContain('../components/agent-search');
@@ -219,8 +221,9 @@ describe('the entry chunk graph stays without zod', () => {
 
   it('the refused page and the template copy read a slug from the module without zod', () => {
     expect(runtimeImports(read('packages/schema/src/slug.ts'))).toEqual([]);
+    // the refused page's words and its address test live in refused-words.ts since the Next port
     for (const path of [
-      'apps/studio/src/routes/-refused-page.tsx',
+      'apps/studio/src/page-parts/refused-words.ts',
       'apps/studio/src/server/templates.ts',
     ]) {
       const imports = runtimeImports(read(path));
@@ -270,9 +273,9 @@ const ICON_BASE_PAGES = [
   'packages/chrome/src/Select.tsx',
   'packages/chrome/src/Dialog.tsx',
   'packages/chrome/src/Snackbar.tsx',
-  'apps/studio/src/routes/decks.index.tsx',
-  'apps/studio/src/routes/decks.trash.tsx',
-  'apps/studio/src/routes/decks.templates.tsx',
+  'apps/studio/src/page-parts/decks-page.tsx',
+  'apps/studio/src/page-parts/trash-page.tsx',
+  'apps/studio/src/page-parts/templates-page.tsx',
   'apps/studio/src/components/docs/CopyPage.tsx',
   'apps/studio/src/components/docs/CopyPageMenu.tsx',
   'apps/studio/src/components/docs/DocsShell.tsx',
@@ -293,8 +296,8 @@ function glyphNames(source) {
 }
 
 describe('the pages outside the editor load the parts of the chrome they draw', () => {
-  it('the router registers the dither worker without the dither pipeline', () => {
-    const router = runtimeImports(read('apps/studio/src/router.tsx'));
+  it('the root registers the dither worker without the dither pipeline', () => {
+    const router = runtimeImports(read('apps/studio/src/page-parts/root-effects.tsx'));
     expect(router).toContain('@turboslide/viewer/dither-factory');
     expect(router).not.toContain('@turboslide/viewer/dither');
     expect(runtimeImports(read('packages/viewer/src/dither-factory.ts'))).toEqual([]);
@@ -321,8 +324,8 @@ describe('the pages outside the editor load the parts of the chrome they draw', 
 
   it('the decks pages take the default menu context from the module without the model', () => {
     for (const path of [
-      'apps/studio/src/routes/decks.index.tsx',
-      'apps/studio/src/routes/decks.templates.tsx',
+      'apps/studio/src/page-parts/decks-page.tsx',
+      'apps/studio/src/page-parts/templates-page.tsx',
     ]) {
       const imports = runtimeImports(read(path));
       expect(imports, path).toContain('@turboslide/chrome/menus/context');
@@ -335,31 +338,31 @@ describe('the pages outside the editor load the parts of the chrome they draw', 
     expect(runtimeImports(read('packages/chrome/src/menus/strings.ts'))).toContain(
       './page-words.ts',
     );
+    // since the Next port the titles are the server pages' metadata, and the client pages that
+    // draw a title read it from the page words too
     for (const path of [
-      'apps/studio/src/routes/new.tsx',
-      'apps/studio/src/routes/decks.index.tsx',
-      'apps/studio/src/routes/decks.templates.tsx',
-      'apps/studio/src/routes/decks.trash.tsx',
+      'apps/studio/src/page-parts/decks-page.tsx',
+      'apps/studio/src/page-parts/templates-page.tsx',
+      'apps/studio/src/page-parts/trash-page.tsx',
     ]) {
       expect(runtimeImports(read(path)), path).toContain('@turboslide/chrome/menus/page-words');
     }
-    // the trash, the gallery and the new page import nothing else of the strings file
+    // the trash, the gallery and the new page import nothing of the strings file
     for (const path of [
-      'apps/studio/src/routes/new.tsx',
-      'apps/studio/src/routes/decks.templates.tsx',
-      'apps/studio/src/routes/decks.trash.tsx',
+      'apps/studio/src/page-parts/new-page.tsx',
+      'apps/studio/src/page-parts/templates-page.tsx',
+      'apps/studio/src/page-parts/trash-page.tsx',
     ]) {
       expect(runtimeImports(read(path)), path).not.toContain('@turboslide/chrome/menus/strings');
     }
   });
 
-  it('the sign in gallery exports its route alone, so its states stay in its own chunk', () => {
+  it('the sign in gallery page exports its metadata and its page alone', () => {
+    const source = read('apps/studio/src/app/(chrome)/dev/auth/page.tsx');
     const exports = [
-      ...read('apps/studio/src/routes/dev.auth.tsx').matchAll(
-        /^export\s+(?:const|function|let)\s+(\w+)/gm,
-      ),
-    ].map((m) => m[1]);
-    expect(exports).toEqual(['Route']);
+      ...source.matchAll(/^export\s+(default\s+)?(?:async\s+)?(?:const|function|let)\s+(\w+)/gm),
+    ].map((m) => (m[1] === undefined ? m[2] : 'default'));
+    expect(exports.sort()).toEqual(['default', 'metadata']);
   });
 
   it('the shared controls and the pages outside the editor draw from the icon base', () => {

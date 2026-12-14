@@ -1,4 +1,3 @@
-import { createServerFn } from '@tanstack/react-start';
 import type { Dispatcher } from '@turboslide/agent/dispatch';
 import type { ActionId, SyncTier } from '@turboslide/schema/actions';
 import { ACTIONS, isActionId } from '@turboslide/schema/actions';
@@ -7,7 +6,14 @@ import { authorSchema } from '@turboslide/schema/mutations';
 import type { Author } from '@turboslide/schema/mutations';
 import type { DeckStore } from '@turboslide/store/store';
 
+import {
+  SERVER_SIDE_WINDOW_ACTIONS_F1,
+  SERVER_SIDE_WINDOW_ACTIONS_F2,
+  SERVER_SIDE_WINDOW_ACTIONS_GS3,
+  SERVER_SIDE_WINDOW_ACTIONS_P1,
+} from '../rpc/agent-actions';
 import { parseJsonInput } from './json';
+import { createServerFn } from './next/server-fn';
 import { deckDir } from './root';
 
 /**
@@ -21,7 +27,9 @@ import { deckDir } from './root';
  * (server/actions.ts, the composition /api/actions serves), so a click and an agent call take
  * one path. The write the action ends in reaches the open editor over the store's watch channel
  * as an external revision by the same author (editor/controller.tsx adoptExternal). The boundary is
- * JSON text, as write.ts explains. createServerFn appears only under apps/studio/src/server.
+ * JSON text, as write.ts explains. The server function is called at
+ * `/api/s/agentActions.runDeckAction`; the browser's wrappers and the lists of server side window
+ * actions the editor reads live in rpc/agent-actions.ts (docs/REBUILD.md 4.3 item 1).
  *
  * Round three (gslides-parity SPEC-3 6.2, 8.2, 8.3, 8.12): `authorize()` runs first with the
  * request's identity, the author is derived from the session (the body's author is the page's
@@ -58,137 +66,10 @@ export const SERVER_SIDE_WINDOW_ACTIONS_GS2 = [
   'slide.import',
 ] as const satisfies readonly ActionId[];
 
-/**
- * Round three (gslides-parity SPEC-3 11.3; MILESTONES-3 "The seams every builder types against"):
- * the comment ids except `comment.link` (which builds a URL in the page), the notification,
- * activity, share, publish, account and admin ids, the presence read, `sync.status`, and the
- * three server side picture writes. Every one needs the store, the identity records or Node
- * (sharp, the capture browser), so its window handler runs through runDeckAction; the dispatcher
- * answers NotImplementedError (501) for an id whose handler has not landed.
- */
-export const SERVER_SIDE_WINDOW_ACTIONS_GS3 = [
-  'presence.list',
-  'sync.status',
-  'comment.add',
-  'comment.reply',
-  'comment.edit',
-  'comment.delete',
-  'comment.resolve',
-  'comment.reopen',
-  'comment.assign',
-  'comment.done',
-  'comment.react',
-  'comment.list',
-  'comment.get',
-  'notification.list',
-  'notification.markRead',
-  'notification.settings',
-  'activity.list',
-  'version.diff',
-  'share.get',
-  'share.setGeneralAccess',
-  'share.createLink',
-  'share.revokeLink',
-  'share.rotateLink',
-  'share.stop',
-  'share.invite',
-  'share.setRole',
-  'share.remove',
-  'share.setExpiry',
-  'share.settings',
-  'share.requestAccess',
-  'share.listRequests',
-  'share.respond',
-  'share.transferOwnership',
-  'share.acceptOwnership',
-  'share.declineOwnership',
-  'share.claim',
-  'share.emailCollaborators',
-  'deck.publish',
-  'deck.unpublish',
-  'account.decks',
-  'account.tokens.create',
-  'account.tokens.list',
-  'account.tokens.revoke',
-  'account.me',
-  'account.setName',
-  'account.setAvatar',
-  'account.sessions',
-  'account.signOut',
-  'account.forget',
-  'admin.assignOwner',
-  'admin.flag',
-  'picture.materialize',
-  'slide.setBackgroundPicture',
-  'slide.setBackgroundMaterial',
-] as const satisfies readonly ActionId[];
-
 /** The ids of SPEC-3 11.3 the action table does not hold; empty since merge 1, kept for the manifest. */
 export const SERVER_SIDE_WINDOW_ACTIONS_PENDING: ReadonlyArray<string> = (
   SERVER_SIDE_WINDOW_ACTIONS_GS3 as readonly string[]
 ).filter((id) => !isActionId(id));
-
-/**
- * The product round (docs/archive/rounds/PRODUCT.md 4.3; build/b5b.md R3): the template ids. A template is a
- * folder under the collection's decks/templates, so every one of them needs the store and runs
- * through runDeckAction; the studio dispatcher registers them over the collection (actions.ts
- * registerTemplateActions), the three deckless writes refusing an agent token without the admin
- * scope.
- */
-export const SERVER_SIDE_WINDOW_ACTIONS_P1 = [
-  'template.list',
-  'template.slides',
-  'template.create',
-  'template.update',
-  'template.rename',
-  'template.delete',
-  'template.setDefault',
-] as const satisfies readonly ActionId[];
-
-/**
- * The features round, ship one (docs/archive/rounds/FEATURES.md 4.11; build/b6.md R3): the logo picker's read
- * and its two writes. `logo.search` reads the server's index (the store's `system/logo-index.json`),
- * `logo.insert` fetches, sanitizes and rasterizes a mark with sharp and writes the asset, and
- * `logo.refresh` is the index route as an action; every one needs Node and the store, so the
- * window handler runs through runDeckAction. Written as strings and filtered through `isActionId`
- * (the pattern of `SERVER_SIDE_WINDOW_ACTIONS_PENDING`), so this file typechecks and answers on a
- * tree where B6's three entries in `packages/schema/src/actions.ts` are not merged yet; once they
- * are, the filter keeps all three and `agent-actions.test.ts` reads them on both lists.
- */
-export const SERVER_SIDE_WINDOW_ACTIONS_F1_IDS = [
-  'logo.search',
-  'logo.insert',
-  'logo.refresh',
-] as const;
-export const SERVER_SIDE_WINDOW_ACTIONS_F1: ReadonlyArray<ActionId> = (
-  SERVER_SIDE_WINDOW_ACTIONS_F1_IDS as readonly string[]
-).filter(isActionId);
-
-/**
- * The features round, ship two (docs/archive/rounds/FEATURES.md 5.5, 5.8; B5's handlers, B7's registration): the
- * shader library's ids. `shader.list` reads the catalog with its thumbnails and control ranges,
- * `shader.insert` and `shader.set` write the block through the materials package (the page's
- * dispatcher carries no materials handler), `shader.frame` is the client capture's write (the
- * file to the store, the block's `/asset` and the superseded frame in one revision, server/
- * shader-frames.ts), `shader.capture` is the hosted Chromium capture, `shader.render` answers PNG
- * bytes for an agent, and `slide.setBackgroundShader` is the kit's background slot (P1). Every
- * one needs Node or the store, so the window handler runs through runDeckAction. Written as
- * strings and filtered through `isActionId`, the pattern of `SERVER_SIDE_WINDOW_ACTIONS_F1`, so
- * this file typechecks and answers on a tree where B5's entries in `packages/schema/src/actions.ts`
- * are not merged yet; `agent-actions.test.ts` reads them on both lists once they are.
- */
-export const SERVER_SIDE_WINDOW_ACTIONS_F2_IDS = [
-  'shader.list',
-  'shader.insert',
-  'shader.set',
-  'shader.frame',
-  'shader.capture',
-  'shader.render',
-  'slide.setBackgroundShader',
-] as const;
-export const SERVER_SIDE_WINDOW_ACTIONS_F2: ReadonlyArray<ActionId> = (
-  SERVER_SIDE_WINDOW_ACTIONS_F2_IDS as readonly string[]
-).filter(isActionId);
 
 /** The shader ids that write this deck's document, so a shader can be the first thing on a /new draft. */
 export const SHADER_DRAFT_CREATING_IDS: ReadonlySet<string> = new Set([
@@ -277,7 +158,10 @@ type Parsed = {
   force: boolean;
 };
 
-const runDeckActionFn = createServerFn({ method: 'POST' })
+export const runDeckActionFn = createServerFn({
+  name: 'agentActions.runDeckAction',
+  method: 'POST',
+})
   .validator((raw: string): Parsed => {
     const parsed = parseJsonInput<{
       deckId: unknown;
@@ -451,7 +335,8 @@ export type StoreStatusDeps = {
   /**
    * The colo of the deck's object on the do tier, read by the caller from the object's counters
    * route under the room bearer (server/actions.ts; the channel lives in ./room, which this module
-   * never imports because controller.tsx pulls it into the client graph); absent off the do tier.
+   * never imports at the top: controller.tsx pulled this module into the client graph under
+   * TanStack Start, and the late loads stayed); absent off the do tier.
    */
   objectColo?: () => Promise<string | null>;
 };
@@ -507,8 +392,9 @@ export function outputAccepts(id: ActionId, path: readonly string[]): boolean {
  * gains `counts.records`, the version records the log holds, and `counts.holes`, the record
  * numbers missing between its first and last (docs/archive/rounds/SYNC.md 3.6, the hole's second rule;
  * versions.ts `logHoles`), beside the reader's own counts. Called after `registerReadActions`
- * and the record actions; the imports run inside the handlers so the client stub of this module
- * (the edit route imports it) pulls no store graph.
+ * and the record actions; the imports run inside the handlers, as they did when the edit route
+ * imported this module for its client stub (the editor imports rpc/agent-actions.ts now,
+ * docs/REBUILD.md 4.3 item 1), so a module that imports this one pulls no store graph.
  */
 export function registerStoreStatusActions(dispatcher: Dispatcher, deps: StoreStatusDeps): void {
   dispatcher.register('sync.status', async () => {
@@ -549,29 +435,4 @@ export function registerStoreStatusActions(dispatcher: Dispatcher, deps: StoreSt
       },
     };
   });
-}
-
-/** Runs one of the server-side window actions over a deck and returns the action's output. */
-export async function runDeckAction(input: RunDeckActionInput): Promise<unknown> {
-  return (await runDeckActionDetailed(input)).output;
-}
-
-/**
- * The same call with the fact that it created the deck: the editor's asset handlers on a /new
- * draft attach the room and move the address on `created`, as the first `writeDeck` does.
- */
-export async function runDeckActionDetailed(
-  input: RunDeckActionInput,
-): Promise<RunDeckActionAnswer> {
-  const parsed = JSON.parse(await runDeckActionFn({ data: JSON.stringify(input) })) as unknown;
-  if (
-    typeof parsed === 'object' &&
-    parsed !== null &&
-    'output' in parsed &&
-    'created' in parsed &&
-    typeof (parsed as { created: unknown }).created === 'boolean'
-  ) {
-    return parsed as RunDeckActionAnswer;
-  }
-  return { output: parsed, created: false };
 }

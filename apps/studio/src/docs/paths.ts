@@ -1,9 +1,13 @@
+import type { Metadata } from 'next';
+
 import { SITE } from '@turboslide/theme/brand/site';
+
+import { SITE_OPEN_GRAPH } from '../page-parts/site-metadata';
 
 /**
  * The docs' addresses and their heads (docs/POLISH-2.md 5.2), with no import of the content: the
- * routes' `head` functions stay in the router's main chunk, so they read only this module and the
- * loader's plain data, never source.ts and its collection.
+ * twin route and the page's metadata read this module and a page's plain data, never source.ts
+ * and its collection.
  */
 
 /** The base path of every docs page. */
@@ -25,15 +29,10 @@ export function slugsOfTwin(splat: string): string[] | null {
   return parts;
 }
 
-/** The splat of a docs page's address as slugs. */
-export function slugsOf(splat: string | undefined): string[] {
-  return (splat ?? '').split('/').filter((part) => part !== '');
-}
-
 /** One entry of a page's on this page column: the h2 or h3 anchor, its words and its depth. */
 export type DocsTocEntry = { url: string; title: string; depth: number };
 
-/** What a docs page's loader hands its component and its head: plain data, no function. */
+/** What a docs page's server part hands its parts and its metadata: plain data, no function. */
 export type DocsPageData = {
   url: string;
   slugs: string[];
@@ -43,35 +42,34 @@ export type DocsPageData = {
   /** the file under content/docs, for Edit This Page */
   file: string;
   toc: DocsTocEntry[];
-  /**
-   * The article's body as HTML, read from the page's prerendered document by the browser's
-   * loader on a move between pages (hardening HR-PC#5). Absent from the server's data: the first
-   * load's body is in the document itself, so the payload never carries it a second time.
-   */
-  html?: string;
 };
 
 /** The documentation's name: the index page's own title, and the end of every other page's. */
 const DOCS_NAME = 'Turboslide documentation';
 
-/** A docs page's head: the title, the description, the canonical address and the twin. */
-export function docsHead(data: DocsPageData | undefined) {
-  if (data === undefined) return { meta: [{ title: `Not found | ${DOCS_NAME}` }] };
+/** The tab title of a path that names no docs page. */
+export const DOCS_MISS_TITLE = `Not found | ${DOCS_NAME}`;
+
+/**
+ * A docs page's metadata: the title, the description, the canonical address, the page's card and
+ * the markdown twin as an alternate. Next replaces `openGraph` as a whole object, so the site's
+ * card (page-parts/site-metadata.ts) is spread first and keeps its name, locale and picture.
+ */
+export function docsMetadata(data: DocsPageData | undefined): Metadata {
+  if (data === undefined) return { title: DOCS_MISS_TITLE };
   const url = `${SITE.origin()}${data.url}`;
   /* the index is titled with the documentation's name (DocsSidebar.tsx), so its tab says it once */
   const title = data.title === DOCS_NAME ? DOCS_NAME : `${data.title} | ${DOCS_NAME}`;
   return {
-    meta: [
-      { title },
-      { name: 'description', content: data.description },
-      { property: 'og:title', content: title },
-      { property: 'og:description', content: data.description },
-      { property: 'og:url', content: url },
-      { property: 'og:type', content: 'article' },
-    ],
-    links: [
-      { rel: 'canonical', href: url },
-      { rel: 'alternate', type: 'text/markdown', href: data.twin },
-    ],
+    title,
+    description: data.description,
+    alternates: { canonical: url, types: { 'text/markdown': data.twin } },
+    openGraph: {
+      ...SITE_OPEN_GRAPH,
+      type: 'article',
+      title,
+      description: data.description,
+      url,
+    },
   };
 }

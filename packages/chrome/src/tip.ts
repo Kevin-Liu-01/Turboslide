@@ -9,7 +9,7 @@ import { place } from './place';
  * shows; its sheet, Tooltip.css, comes with that module): the content, the one layer, the input
  * record and the handlers an anchor runs. React components spread `tipProps` (Tooltip.tsx); a page
  * whose markup came from the server and runs no React attaches the same handlers with `attachTip`
- * (/home's static script, apps/studio/src/components/site/home-entry.ts).
+ * (the site pages' static script, apps/studio/src/components/site/site-entry.ts).
  */
 export type TipContent = {
   /** the control's name, in the display face */

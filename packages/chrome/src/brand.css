@@ -210,7 +210,7 @@
   border: 1px solid var(--pt-hair);
 }
 
-/* The refused page's buttons (routes/-refused-page.tsx), the row the old Not found page drew:
+/* The refused page's buttons (page-parts/refused-page.tsx), the row the old Not found page drew:
    .pt-ib at the hero's 40 px (audit-interface 37). The Not found page is the site's since
    2026-11-01 (apps/studio/src/components/site/NotFoundPage.tsx, site.css). */
 .ts-notfound-actions {

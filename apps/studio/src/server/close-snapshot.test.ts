@@ -27,7 +27,11 @@ vi.mock('./room', () => ({
   roomFor: () => Promise.resolve({ store }),
   realtimeTier: () => 'do',
 }));
-vi.mock('./root', () => ({ hasStoredDeck: () => Promise.resolve(true) }));
+// stateDir: the request chain resolves the session secret there (auth/middleware.ts)
+vi.mock('./root', () => ({
+  hasStoredDeck: () => Promise.resolve(true),
+  stateDir: () => join(root, 'state'),
+}));
 vi.mock('./room-bearer', () => ({ roomBearerMatches: () => true }));
 vi.mock('./card-thumb', () => ({ flushCardThumb: () => false, scheduleCardThumb: () => {} }));
 vi.mock('./comments', () => ({
@@ -35,10 +39,13 @@ vi.mock('./comments', () => ({
   shiftEntriesFor: () => Promise.resolve([]),
 }));
 
-const { Route } = await import('../routes/api/decks.$deckId.checkpoint');
-type Handler = (input: { params: { deckId: string }; request: Request }) => Promise<Response>;
-const post = (Route.options as unknown as { server: { handlers: { POST: Handler } } }).server
-  .handlers.POST;
+// route() binds the process's server seams before its first request (server/next/seams.ts); this
+// test binds what it needs itself, as it did before the request chain ran inside the handler
+vi.mock('./next/seams', () => ({ ensureServerSeams: () => Promise.resolve() }));
+
+const { POST } = await import('../app/api/decks/[deckId]/checkpoint/route');
+const post = (input: { params: { deckId: string }; request: Request }): Promise<Response> =>
+  POST(input.request, { params: Promise.resolve(input.params) });
 
 let root: string;
 let fake: FakeBlobClient;

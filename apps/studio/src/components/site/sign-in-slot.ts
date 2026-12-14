@@ -8,7 +8,7 @@ import { SIGN_IN_WORDS, fetchSignInFacts, offersSignIn } from '../home/sign-in-f
  * in page with this page as its return path, `/signin?next=<page>`, added once the deployment
  * answers that it offers a method and the visitor is not signed in. The slot holds its width from
  * the first paint (site.css), so the link's arrival moves nothing. The bar calls this on mount; on
- * /home's static load the page's script does (home-entry.ts).
+ * a site page's static load the site script does (site-entry.ts).
  */
 export function attachSignInSlot(slot: HTMLElement): () => void {
   let live = true;

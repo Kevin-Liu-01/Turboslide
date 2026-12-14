@@ -1,10 +1,14 @@
-import { Link, useRouterState } from '@tanstack/react-router';
+'use client';
+
+import Link from 'next/link';
 import type { CSSProperties } from 'react';
 
 import { tipProps } from '@turboslide/chrome/Tooltip';
 import { TurboslideMark } from '@turboslide/chrome/TurboslideMark';
 
-import siteCss from './site.css?url';
+import { usePath } from '../../page-parts/navigation';
+
+import './site.css';
 
 /**
  * The Not found page's words: one heading in sentence case and the three buttons in Title Case
@@ -51,20 +55,19 @@ function fieldRows(path: string): string[] {
  * window a field of the missing address in Katagami Mono, faint everywhere and in full ink inside
  * a 404 set in Katagami Text at 800 over a ground of the same figures, so the page draws the
  * address that was asked for. Under it the one
- * heading and the three router links. One inline SVG with no script, so the root route, whose
- * module every page loads, gains no code; the site's stylesheet is a React 19 stylesheet
- * resource, hoisted into the head (its every rule names `.ts-site`, so it styles no other page).
+ * heading and the three links: the two App Router pages through the router, /home as a document
+ * (a static page, page-parts/static-pages.ts). One inline SVG; the site's stylesheet is imported
+ * here (its every rule names `.ts-site`, so it styles no other page).
  */
 export function NotFoundPage() {
-  const path = useRouterState({ select: (state) => state.location.pathname });
+  const path = usePath();
   const rows = fieldRows(path);
   return (
     <div className="ts-site ts-notfound" data-page="notfound">
-      <link rel="stylesheet" href={siteCss} precedence="default" />
       <main className="site-nf" data-control="notfound">
         <div className="site-nf-bar site-wrap">
-          <Link
-            to="/home"
+          <a
+            href="/home"
             className="site-lockup"
             data-control="notfound.lockup"
             aria-label={NOT_FOUND.lockup}
@@ -72,7 +75,7 @@ export function NotFoundPage() {
           >
             <TurboslideMark size={24} aria-hidden="true" />
             <span>Turboslide</span>
-          </Link>
+          </a>
         </div>
         <svg
           className="site-nf-fig"
@@ -110,7 +113,7 @@ export function NotFoundPage() {
           <h1 className="site-nf-title t-title">{NOT_FOUND.title}</h1>
           <div className="site-btns">
             <Link
-              to="/new"
+              href="/new"
               className="site-btn site-btn-ink"
               data-control="notfound.new"
               {...tipProps({
@@ -121,7 +124,7 @@ export function NotFoundPage() {
               {NOT_FOUND.newPresentation}
             </Link>
             <Link
-              to="/decks"
+              href="/decks"
               className="site-btn site-btn-line"
               data-control="notfound.decks"
               {...tipProps({
@@ -131,14 +134,14 @@ export function NotFoundPage() {
             >
               {NOT_FOUND.decks}
             </Link>
-            <Link
-              to="/home"
+            <a
+              href="/home"
               className="site-btn site-btn-line"
               data-control="notfound.about"
               {...tipProps({ name: NOT_FOUND.about, doc: 'Opens the Turboslide home page.' })}
             >
               {NOT_FOUND.about}
-            </Link>
+            </a>
           </div>
         </div>
       </main>

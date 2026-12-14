@@ -2858,7 +2858,8 @@ test.describe('polish two: the device page (docs/POLISH-2.md 4.3, C15)', () => {
       readings.push(`anonymous: ${methods.join(', ')}`);
       expect(methods).toContain('device.google');
       expect(methods).toContain('device.email');
-      /* the sign in returns to the device page: the mail's link names it, and /signin on failure */
+      /* the sign in returns to the device page through /signin, which asks the merge question
+         first when this browser's decks wait for it (HR-SA#2b, sign-in-auth.ts returnAddresses) */
       const asked = page.waitForRequest((r) => r.url().endsWith('/api/auth/sign-in/magic-link'));
       const email = `device-${Date.now()}@example.test`;
       await ctl(page, 'device.email').fill(email);
@@ -2870,7 +2871,7 @@ test.describe('polish two: the device page (docs/POLISH-2.md 4.3, C15)', () => {
       readings.push(
         `the mail's return ${(body.callbackURL ?? '').replace(ORIGIN, '').replace(/=.*/, '=<code>')}`,
       );
-      expect(body.callbackURL).toBe(`${ORIGIN}${target}`);
+      expect(body.callbackURL).toBe(`${ORIGIN}/signin?next=${encodeURIComponent(target)}`);
       expect(body.errorCallbackURL).toBe(`${ORIGIN}/signin?next=${encodeURIComponent(target)}`);
       await ctl(page, 'device.code').waitFor({ timeout: 60_000 });
       const mail = seed('mail', AUTH_DB, email) as { code: string | null };

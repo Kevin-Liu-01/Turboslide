@@ -79,3 +79,11 @@ The three ways forward, for Kevin:
 3. Keep `'strict-dynamic'` with the hash list and patch the flight client so client component
    chunks carry their integrity values from the manifest: a `pnpm patch` on Next's compiled
    React, re-applied and re-proved on every Next upgrade until upstream writes the value.
+
+### Kevin's choice
+
+On 2026-12-14 Kevin chose the first way ("Drop strict-dynamic"). Every document carries
+`script-src 'self' 'nonce-<per request>' <hashes> 'wasm-unsafe-eval'`: `proxy.ts` mints the nonce
+and sets the policy on the request and on the response, and a step after `next build` writes the
+hash sources of each prerendered shell into a manifest the proxy reads by route. The rest of
+`buildCsp` stays as it is. `docs/REBUILD.md` 4.3 item 13 and section 9 item 7 record it.

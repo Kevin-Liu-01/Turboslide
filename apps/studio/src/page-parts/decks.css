@@ -625,8 +625,11 @@ html:has(.ts-home-page) {
   aspect-ratio: auto;
 }
 
+/* a 3 px inset: at 2 px a dark deck's plate on the dark page is a seam strip the same colour as
+   the page, which the chrome lint reads as an invisible seam (check step 18; main's chain stopped
+   at the deck page before it reached /decks, docs/rebuild/lane-1.md) */
 .ts-decks-page .ts-row-thumb .ts-hm-card-plate {
-  padding: 2px;
+  padding: 3px;
   font-size: 6px;
   line-height: 1.1;
   overflow: hidden;

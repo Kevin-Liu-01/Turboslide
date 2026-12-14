@@ -318,3 +318,19 @@ not the port:
 - `/home` at 1440 and `/new`: no Sign In, because the slot adds the link only when the deployment
   offers a sign-in method (`components/site/sign-in-slot.ts`) and the local server has no
   accounts. `/new` also shows the tmp store's banner, and the hero animation is at another frame.
+
+## Step 18 on the rebased tree
+
+The chrome lint failed on main before the port: the deck page's Present button (`28a037b0e`,
+2026-10-30) draws a vermilion border, a colour outside the lint's roles, and production shows the
+same four findings in `oklch(0.56 0.2 33)`, which Turbopack serializes as `lab()`. Because step 18
+chains its six pages with `&&`, `/decks` was never reached on main, and it carries a second
+finding: a dark deck's 64 by 36 row plate has a 2 px inset of the page's own colour, which the lint
+reads as an invisible seam. Both are fixed without a visible change:
+
+- the Present button's border is transparent at rest, so its fill paints the same pixels, and
+  turns vermilion on hover, where the frame shows (`page-parts/deck-page.css`);
+- the row plate's inset is 3 px, which is no longer a seam strip (`page-parts/decks.css`).
+
+Step 18 then passed alone on 2026-12-14: 78 audits over the six pages, three widths and two
+themes, no findings, in 121.3 s.

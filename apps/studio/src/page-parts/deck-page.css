@@ -133,10 +133,12 @@ body:has(.ts-deckview) {
 }
 
 /* Present: the one vermilion surface of the page, the paper's colour on the fill (5.1 to 1 in
-   light, 6.5 to 1 in dark); the hover keeps the frame and gives the colour to the word */
+   light, 6.5 to 1 in dark); the hover keeps the frame and gives the colour to the word. At rest
+   the fill paints under a clear border, the same pixels as a vermilion one, so no chrome border
+   carries a colour outside the chrome lint's roles (check step 18; docs/rebuild/lane-1.md) */
 .ts-deckview .pt-toolbar .pt-ib.is-solid.pt-present-btn {
   background: var(--deck-accent);
-  border-color: var(--deck-accent);
+  border-color: transparent;
   color: var(--pt-paper);
 }
 

@@ -6,8 +6,8 @@ import type { Page } from '@playwright/test';
 
 // The security suite of the third Google Slides parity round (gslides-parity SPEC-3 16.4, 8.14;
 // MILESTONES-3 B4 day 6), against the builder's own dev server (`PLAYWRIGHT_BASE_URL`, the memory
-// channel, the tmp or file store, `TURBOSLIDE_AUTHORIZE` in shadow mode unless the run sets
-// `enforce`). Rows here need no other builder's route: the eight `html` payloads inert in the
+// channel, the tmp or file store; every decision is enforced whatever `TURBOSLIDE_AUTHORIZE`
+// says since security hotfix H3, `apps/studio/src/server/authorize.ts` `authorizeMode`). Rows here need no other builder's route: the eight `html` payloads inert in the
 // editor, the viewer and the print document (the sanitizer and the sandboxed frame), the headers
 // of 8.8 on four routes with the `worker-src` assertion and the `/embed` exception, the cross
 // site `text/plain` POSTs refused, the JSON content type rule, the browser `Origin` refusal on
@@ -26,7 +26,6 @@ const DECK_DIR = join(ROOT, 'decks', DECK);
 const RESTRICTED = 'e2e-restricted';
 const RESTRICTED_DIR = join(ROOT, 'decks', RESTRICTED);
 const SLIDE = 'content-rule';
-const ENFORCE = process.env.TURBOSLIDE_AUTHORIZE === 'enforce';
 /** The studio's own origin: the CSRF filter of /api/x/* wants what the page's fetches carry. */
 const ORIGIN = new URL(process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:4321').origin;
 const JSON_FROM_PAGE = { 'content-type': 'application/json', origin: ORIGIN };
@@ -324,15 +323,10 @@ test('the export cancel needs its token, the thumbnail its grant in enforce mode
   const thumbStatus = thumb.status();
   const thumbBody = thumbStatus === 200 ? null : ((await thumb.json()) as { error: string });
   await stranger.dispose();
-  if (ENFORCE) {
-    // no cookie, no grant: a stranger is 401 from authorize(read), or 403 with the capability
-    // when the record admits anyone (both are refusals, neither serves the pixels)
-    expect([401, 403]).toContain(thumbStatus);
-    expect(['unauthorized', 'forbidden']).toContain(thumbBody?.error);
-  } else {
-    // shadow mode serves the unsigned request (and logs it); the row records the mode
-    expect([200, 404]).toContain(thumbStatus);
-  }
+  // no cookie, no grant: a stranger is 401 from authorize(read), or 403 with the capability
+  // when the record admits anyone (both are refusals, neither serves the pixels)
+  expect([401, 403]).toContain(thumbStatus);
+  expect(['unauthorized', 'forbidden']).toContain(thumbBody?.error);
   const report = await request.post('/api/x/csp/report', {
     headers: { 'content-type': 'application/csp-report' },
     data: JSON.stringify({
@@ -351,7 +345,7 @@ test('the export cancel needs its token, the thumbnail its grant in enforce mode
   expect(garbage.status()).toBe(400);
 });
 
-test('the upload path refuses an svg, a type mismatch and a body over the declared size, and writes nothing', async ({
+test('the upload path admits a declared svg, refuses a type mismatch and a body over the declared size, and writes nothing', async ({
   page,
 }) => {
   // the page's cookie: authorize(write) on the open scratch deck admits its principal in enforce mode
@@ -360,11 +354,6 @@ test('the upload path refuses an svg, a type mismatch and a body over the declar
   const facts = await request.get('/api/x/upload/picture', { headers: { origin: ORIGIN } });
   expect(facts.status()).toBe(200);
   expect(await facts.json()).toMatchObject({ threshold: 3 * 1024 * 1024 });
-  const svg = await request.post('/api/x/upload/picture', {
-    headers: JSON_FROM_PAGE,
-    data: JSON.stringify({ deckId: DECK, contentType: 'image/svg+xml', bytes: 100 }),
-  });
-  expect(svg.status()).toBe(400);
   const grant = await request.post('/api/x/upload/picture', {
     headers: JSON_FROM_PAGE,
     data: JSON.stringify({ deckId: DECK, contentType: 'image/png', bytes: 64 }),
@@ -396,12 +385,20 @@ test('the upload path refuses an svg, a type mismatch and a body over the declar
     });
     expect(huge.status()).toBe(413);
   }
+  // an svg is an upload type since the vector round (docs/archive/rounds/VECTOR.md 4.2): its bytes
+  // are sniffed on the PUT and sanitized before anything decodes them, so the declaration is
+  // answered as the png's was. Asked last: a grant holds the one upload slot of this identity
+  // and deck until its PUT, and the PUTs above have ended theirs.
+  const svg = await request.post('/api/x/upload/picture', {
+    headers: JSON_FROM_PAGE,
+    data: JSON.stringify({ deckId: DECK, contentType: 'image/svg+xml', bytes: 100 }),
+  });
+  expect(svg.status()).toBe(grant.status());
 });
 
 test('a restricted deck answers one 404 to a stranger on the routes and the pages, in enforce mode', async ({
   request,
 }) => {
-  test.skip(!ENFORCE, 'TURBOSLIDE_AUTHORIZE=enforce is needed for the refusal rows');
   const page = await request.get(`/deck/${RESTRICTED}`);
   expect(page.status()).toBe(404);
   const bearerless = await request.post(`/api/x/render/${RESTRICTED}`, {
@@ -430,7 +427,7 @@ test('the stream, ops and presence rows wait on the realtime routes', async ({ r
   expect([200, 204, 401, 403]).toContain(stream.status());
 });
 
-test('the access route names the mode; a stranger on a restricted deck is 404 in enforce mode and the viewer floor in shadow mode (docs/FOCUS.md rank 1)', async ({
+test('the access route names the mode; a stranger on a restricted deck is 404 in enforce mode (docs/FOCUS.md rank 1)', async ({
   page,
 }) => {
   /* the page's own cookie, a principal the restricted record never named */
@@ -442,31 +439,12 @@ test('the access route names the mode; a stranger on a restricted deck is 404 in
     });
     return { status: response.status, body: (await response.json()) as Record<string, unknown> };
   }, RESTRICTED);
-  if (ENFORCE) {
-    expect(answer.status).toBe(404);
-    expect(answer.body).toEqual({ error: 'not_found' });
-    const edit = await page.goto(`/edit/${RESTRICTED}`);
-    expect(edit?.status()).toBe(404);
-    await expect(page.locator('[data-control="access.page"]')).toBeVisible();
-  } else {
-    expect(answer.status).toBe(200);
-    expect(answer.body.authorize).toBe('shadow');
-    /* the floor: the stranger is handed the viewer role, never the editor, and the record is
-       shaped for a non holder (the owner and the general access, no links, no grants) */
-    expect(answer.body.role).toBe('viewer');
-    const record = answer.body.record as { owner: string; links?: unknown; grants?: unknown };
-    expect(record.owner).toBe('usr_e2eowner');
-    expect(record.links).toBeUndefined();
-    expect(JSON.stringify(answer.body)).not.toContain('sha256:');
-    await page.goto(`/edit/${RESTRICTED}`);
-    await editorReady(page);
-    await expect(page.locator('.pt-viewer:not(.ts-skeleton)')).toHaveAttribute(
-      'data-edit-mode',
-      'viewing',
-    );
-    await expect(page.locator('[data-control="toolbar.viewOnly"]')).toHaveText('View only');
-  }
-  /* the open fixture deck keeps its legacy standing in either mode */
+  expect(answer.status).toBe(404);
+  expect(answer.body).toEqual({ error: 'not_found' });
+  const edit = await page.goto(`/edit/${RESTRICTED}`);
+  expect(edit?.status()).toBe(404);
+  await expect(page.locator('[data-control="access.page"]')).toBeVisible();
+  /* the open fixture deck keeps its legacy standing */
   const open = await page.evaluate(async (id) => {
     const response = await fetch(`/api/access/${encodeURIComponent(id)}`, {
       credentials: 'same-origin',
@@ -475,5 +453,5 @@ test('the access route names the mode; a stranger on a restricted deck is 404 in
   }, DECK);
   expect(open.status).toBe(200);
   expect(open.body.role).toBe('editor');
-  expect(['shadow', 'enforce']).toContain(open.body.authorize);
+  expect(open.body.authorize).toBe('enforce');
 });

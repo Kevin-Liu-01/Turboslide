@@ -1,5 +1,5 @@
 import type { CSSProperties, DragEvent, KeyboardEvent, MouseEvent, RefObject } from 'react';
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { LiveClone } from './LiveClone';
 import { pad2, trimTitle } from './model';
@@ -29,6 +29,10 @@ export type NearWindow = {
   track: (id: string) => (el: HTMLElement | null) => void;
 };
 
+const neverChanges = () => () => undefined;
+const hasIntersectionObserver = () => typeof IntersectionObserver !== 'undefined';
+const serverHasOne = () => true;
+
 /**
  * One IntersectionObserver over a scroll region deciding which cards mount their live clone
  * (gslides-parity SPEC-4 0.41; PP 5 "A virtualized filmstrip"): every card stays in the DOM (the
@@ -37,6 +41,9 @@ export type NearWindow = {
  * verifier's day 0 count: 4,921 nodes after three passes on production, 1,218 locally). The
  * editor's filmstrip, the viewer's sidebar and this grid share it; `Thumb` takes the decision as
  * its `near` prop. Without an IntersectionObserver (a test, an old browser) every card is near.
+ * The server answers as a browser with one, so no card is near in the HTML and the first client
+ * render agrees with it: the server's `data-near` on every card was a hydration mismatch on the
+ * editor's filmstrip, which `next dev` reports in its overlay (docs/rebuild/lane-1.md).
  * The cards' ids come from the `track(id)` ref callbacks, so a card that moves or leaves is
  * forgotten with its element.
  */
@@ -45,7 +52,7 @@ export function useNearWindow(
   options: { rootMargin?: string; enabled?: boolean } = {},
 ): NearWindow {
   const { rootMargin = NEAR_ROOT_MARGIN, enabled = true } = options;
-  const supported = typeof IntersectionObserver !== 'undefined';
+  const supported = useSyncExternalStore(neverChanges, hasIntersectionObserver, serverHasOne);
   const [near, setNear] = useState<ReadonlySet<string>>(() => new Set());
   const observer = useRef<IntersectionObserver | null>(null);
   const elements = useRef(new Map<Element, string>());

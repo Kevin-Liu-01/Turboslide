@@ -5202,8 +5202,11 @@ function runTooltipAudit(urls) {
 async function checkTitleSlots(page, path, tag) {
   const section = `titleRow:${tag}`;
   await page.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded' });
+  // the row's first paint is when it becomes visible: a streamed page attaches the row inside a
+  // hidden boundary until its reveal runs, at zero width, so an attached read measured every slot
+  // as moved on a cold server while nothing moved on screen (docs/rebuild/lane-1.md)
   await page
-    .waitForSelector('[data-control="title.row"]', { timeout: 120_000, state: 'attached' })
+    .waitForSelector('[data-control="title.row"]', { timeout: 120_000, state: 'visible' })
     .catch(() => null);
   const measure = () =>
     page.evaluate((ids) => {

@@ -224,16 +224,23 @@ test('the five fixed slots exist at first paint with nobody present and the page
   const page = await context.newPage();
   await openDeck(page, COPY);
   const right = page.locator('.ts-title-r');
-  await expect(right.locator('> *')).toHaveCount(5);
+  await expect(right.locator('> [data-control="share.slot"]')).toHaveCount(1);
   const controls = await right
     .locator('> *')
     .evaluateAll((els) => els.map((el) => el.getAttribute('data-control')));
-  expect(controls).toEqual([
+  /* the five fixed slots with the Assist and side panel slots between them and the More key
+     after Share (docs/archive/rounds/PRODUCT.md section 2 rank 25, NEXT.md 4.1.3 item 13; the order
+     presence-slot.test.tsx pins); Sign In sits before the More key when the server offers a
+     method, which is the server's switch and not the row's */
+  expect(controls.filter((control) => control !== 'title.signIn')).toEqual([
     'title.presence',
+    'title.assist.slot',
     'title.comments.slot',
+    'title.sidePanel.slot',
     'title.inbox.slot',
     'present.split',
     'share.slot',
+    'title.more',
   ]);
   const presence = page.locator('[data-control="title.presence"]');
   const box = await presence.boundingBox();
@@ -260,7 +267,7 @@ test('the five fixed slots exist at first paint with nobody present and the page
   await context.close();
 });
 
-test('a second person appears as a chip without moving the row; the roster lists them with Go to slide; a selection draws the outline and the flag; the words typed arrive (4.10)', async ({
+test('a second person appears as a chip without moving the row; the roster lists them with Follow; a selection draws the outline and the flag; the words typed arrive (4.10)', async ({
   browser,
 }) => {
   test.setTimeout(180_000);
@@ -294,20 +301,21 @@ test('a second person appears as a chip without moving the row; the roster lists
   expect(others).toHaveLength(1);
   const bClient = others[0]!.clientId;
 
-  /* the roster: B's row with Go to slide (a label cannot be followed, 4.4), the own row, Join chat
-     disabled. Since the focus round the roster's row `title.presence.me` and the Later stub
+  /* the roster: B's row with Follow (every editor and owner with a slide open can be followed
+     since the realtime round, docs/REALTIME.md 2 row realtime.follow.for-everyone; Go to slide is
+     the word where Follow is refused, RosterMenu.tsx), the own row, Join chat disabled. Since the focus round the roster's row `title.presence.me` and the Later stub
      `title.presence.joinChat` are parked (docs/FOCUS.md 3.2, 3.1) and so is the pointer toggle
      `toolbar.pointer` of the tail's end (3.3), so this part and the toggle run behind Tools >
-     Advanced tools; the Go to slide word is in the default view since the features round's ship
-     one and would read the same with the switch off; the switch goes back off before the default
-     view rows below */
+     Advanced tools; the Follow word is in the default view since the realtime round and would
+     read the same with the switch off; the switch goes back off before the default view rows
+     below */
   await setAdvancedTools(pageA, true);
   await pageA.locator('[data-control="presence.more"]').click();
   const roster = pageA.locator('#ts-menu-roster');
   await expect(roster).toBeVisible();
-  await expect(roster.locator(`[data-control="presence.roster.${bClient}"]`)).toContainText(
-    'Go to slide',
-  );
+  const bRow = roster.locator(`[data-control="presence.roster.${bClient}"]`);
+  await expect(bRow).toContainText('Follow');
+  await expect(bRow).toHaveAttribute('data-menu-item', 'title.presence.follow');
   await expect(roster.locator('[data-menu-item="title.presence.joinChat"]')).toHaveAttribute(
     'aria-disabled',
     'true',
@@ -497,13 +505,16 @@ test('twenty simulated participants fill four chips and +16, the filmstrip chips
   ).toBe(true);
   await expect(pageA.locator('[data-control^="presence.chip."]')).toHaveCount(4, { timeout: 5000 });
   await expect(pageA.locator('[data-control="presence.more"]')).toHaveText('+16');
-  /* the roster lists the twenty; the own row `title.presence.me` is parked since the focus round
-     (docs/FOCUS.md 3.2; RosterMenu.tsx draws it while the row is present), so the default view
-     shows twenty rows and the twenty first, the own row, is asserted behind Tools > Advanced
-     tools, never deleted (the rule of C2-F17, b7's C2-R21) */
+  /* the roster lists the twenty and the own row `title.presence.me`, the account menu's opener,
+     which is in the default view since the people round (docs/archive/rounds/PEOPLE.md 3.14,
+     default 2; presence-slot.test.tsx pins the 21 rows), and reads the same behind Tools >
+     Advanced tools */
   const rosterRows = pageA.locator('#ts-menu-roster [data-control^="presence.roster."]');
   await pageA.locator('[data-control="presence.more"]').click();
-  await expect(rosterRows).toHaveCount(20);
+  await expect(rosterRows).toHaveCount(21);
+  await expect(pageA.locator('#ts-menu-roster [data-menu-item="title.presence.me"]')).toHaveCount(
+    1,
+  );
   await pageA.keyboard.press('Escape');
   await expect(pageA.locator('#ts-menu-roster')).toHaveCount(0);
   await setAdvancedTools(pageA, true);

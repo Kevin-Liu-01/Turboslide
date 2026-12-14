@@ -1136,14 +1136,21 @@ export async function frameBytesAsPng(bytes: Uint8Array): Promise<Uint8Array> {
 
 /**
  * True when a frame's size fits its block's box (the shader design 1.5): the long side is 3200 and
- * the aspect, to two decimals as the frame key reads it, is within 0.01 of the box's. A capture
- * made at the box's aspect passes after a resize that kept the key; a square frame for a wide box
- * does not.
+ * the aspect, to two decimals as the frame key reads it, is within 0.01 of the box's plus what one
+ * pixel of the short side moves it. `frameSizeFor` rounds the short side to an even pixel, so a
+ * wide box's own frame can sit a pixel off its aspect: a 1020 by 140 box (7.29) asks for 3200 by
+ * 440 (7.27), and one pixel of 440 moves the aspect by 0.017. A capture made at the box's aspect
+ * passes after a resize that kept the key; a square frame for a wide box does not.
  */
 export function frameFitsBox(size: [number, number], aspect: number): boolean {
   const [w, h] = size;
   if (Math.max(w, h) !== FRAME_LONG_SIDE) return false;
-  return Math.abs(roundedAspect(w / h) - roundedAspect(aspect)) < 0.011;
+  // what one pixel of the short side moves w / h, taken at the box's short side so a frame's own
+  // size cannot widen it: 3200 / (s (s - 1)) for a wide box of short side s, 1 / 3200 for a tall one
+  const short = FRAME_LONG_SIDE / aspect;
+  const onePixel =
+    aspect >= 1 ? FRAME_LONG_SIDE / (short * Math.max(short - 1, 1)) : 1 / FRAME_LONG_SIDE;
+  return Math.abs(roundedAspect(w / h) - roundedAspect(aspect)) < 0.011 + onePixel;
 }
 
 /** The credit line of a frame (5.5): "Shader: Liquid metal, Paper Shaders, rendered in Turboslide". */

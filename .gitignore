@@ -21,6 +21,10 @@ apps/studio/next-env.d.ts
 apps/studio/.source
 # the site pages' script, written by apps/studio/scripts/build-site-script.mjs before `next build`
 apps/studio/public/_site
+# the GT deck's pictures as public files, copied by apps/studio/scripts/copy-seed-twins.mjs
+apps/studio/public/decks
+# the script policy's hash list, written by apps/studio/scripts/build-csp-manifest.mjs
+apps/studio/generated
 *.tsbuildinfo
 
 # Local environment

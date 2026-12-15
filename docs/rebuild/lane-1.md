@@ -100,9 +100,14 @@ The port follows `docs/rebuild/lane-1-port.md`. What the first builds found, in 
   through a package's `exports`, so `server/contracts.ts` imports the four generated contracts by
   relative path.
 - The editor runs the CLI's store actions in the page, and they reach `@turboslide/lint/run`,
-  whose rendered layer imports `node:fs`, `node:path` and `node:zlib` by namespace and calls them
-  only from the CLI. Vite shimmed them in the browser; Turbopack refuses the chunk. A browser
-  alias (`turbopack.resolveAlias`) maps the three to `src/browser-builtin.ts`, an empty module.
+  whose rendered layer reads screenshots through `node:fs`, `node:path` and `node:zlib` from the
+  CLI alone. Vite shimmed them in the browser; Turbopack refuses the chunk. A browser alias to an
+  empty module fixed the build at first, but Next still gave the page its own polyfills for
+  `path` and `zlib`, and browserify-zlib carries the `assert` polyfill, whose `util` dependency
+  evaluates `Function("return function*() {}")`; the script policy refused it on `/try`, `/new`
+  and `/edit` (lane 7's finding). The rendered layer now loads the three through
+  `process.getBuiltinModule` when a rule reads a screenshot (`packages/lint/src/rendered/bitmap.ts`,
+  `png.ts`), so the client graph names no built-in and the alias is gone.
 - `src/pages/` puts Next's compat navigation types in `next-env.d.ts`, which type `usePathname`,
   `useSearchParams` and `useParams` as nullable. The App Router callers read them through
   `src/page-parts/navigation.ts` (`usePath`, `useSearch`, `useDeckId`), whose fallbacks exist for

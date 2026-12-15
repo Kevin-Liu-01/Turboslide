@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -11,6 +11,7 @@ import {
   UPLOAD_CONTENT_TYPES,
   UPLOAD_REASONS,
   receiveUpload,
+  sanitizeUploadSvg,
   uploadFailureReason,
   verifyUploadToken,
 } from './upload';
@@ -85,6 +86,31 @@ describe('the seller’s reason of a refused upload', () => {
       expect(sentence).not.toMatch(/[—]|asset\.add|svg is not accepted here|\.$/);
     expect((UPLOAD_REASONS as Record<string, unknown>)['notSvg']).toBeUndefined();
     expect(uploadFailureReason({ code: 'not_svg', status: 400 })).toBe('the upload did not finish');
+  });
+
+  it('sanitizes an svg the way every way in stores it: the core gate fixture loses its four, the cap and the broken file refuse', () => {
+    // the intake policy (actions.ts) and the bundle import (bundle-core.ts) both call this; the
+    // fixture is the one core/svg.spec.ts uploads in svg.sanitize.script-and-handlers
+    const fixtures = join(import.meta.dirname, '..', '..', 'e2e', 'fixtures');
+    const unsafe = new Uint8Array(readFileSync(join(fixtures, 'unsafe.svg')));
+    const clean = sanitizeUploadSvg(unsafe);
+    expect(clean.svg).not.toMatch(/<script/i);
+    expect(clean.svg).not.toMatch(/\son[a-z]+\s*=/i);
+    expect(clean.svg).not.toMatch(/<foreignObject/i);
+    expect(clean.svg).not.toMatch(/href\s*=\s*["']https?:/i);
+    expect(clean.removed).toEqual(expect.arrayContaining(['script', 'foreignObject', 'image']));
+    const dataImage = sanitizeUploadSvg(
+      new Uint8Array(readFileSync(join(fixtures, 'data-image.svg'))),
+    );
+    expect(dataImage.svg).toMatch(/<image[^>]+href\s*=\s*["']data:image\/png;base64,/i);
+    const rect = '<rect x="1" y="1" width="2" height="2"/>';
+    const big = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8">${rect.repeat(Math.ceil(SVG_UPLOAD_MAX_BYTES / rect.length) + 1)}</svg>`;
+    expect(() => sanitizeUploadSvg(new TextEncoder().encode(big))).toThrow(
+      'The SVG file is over 2 MB',
+    );
+    expect(() =>
+      sanitizeUploadSvg(new Uint8Array(readFileSync(join(fixtures, 'broken.svg')))),
+    ).toThrow('Turboslide can’t read this SVG file');
   });
 
   it('answers the unfinished sentence for a token the PUT cannot verify', async () => {

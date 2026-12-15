@@ -64,15 +64,28 @@ function withCookie(header: string | null, setCookie: string): string {
   return [...kept, pair].join('; ');
 }
 
-/** The 404 answer: the page's own body for the same address, with the page's headers. */
+/** The header Vercel's Trusted Sources reads an OIDC token from (Deployment Protection). */
+const TRUSTED_OIDC_HEADER = 'x-vercel-trusted-oidc-idp-token';
+
+/**
+ * The 404 answer: the page's own body for the same address, with the page's headers. A preview
+ * sits behind Vercel Authentication, which refused this second request to the deployment's own
+ * address: the held preview of bdcd4f3b5 answered a missing deck with a sign-in redirect and no
+ * access page (docs/rebuild/lane-1.md, "The held preview"). The function's own OIDC token (the
+ * `x-vercel-oidc-token` Vercel adds to the function's request, else `VERCEL_OIDC_TOKEN`) is a
+ * trusted source for its project's previews, so the request carries it in the header Trusted
+ * Sources reads. The token goes only to this deployment's own address.
+ */
 async function missingDeckAnswer(request: NextRequest, cookie: string | null): Promise<Response> {
   const headers = new Headers(request.headers);
   headers.set(GATE_PASS_HEADER, '1');
   if (cookie !== null) headers.set('cookie', withCookie(headers.get('cookie'), cookie));
+  const oidc = request.headers.get('x-vercel-oidc-token') ?? process.env.VERCEL_OIDC_TOKEN ?? '';
+  if (oidc !== '' && !headers.has(TRUSTED_OIDC_HEADER)) headers.set(TRUSTED_OIDC_HEADER, oidc);
   const inner = await fetch(request.nextUrl, { headers, redirect: 'manual' });
   const answer = new Headers(inner.headers);
-  /* fetch decoded the body, so its length and coding no longer describe it */
-  for (const name of ['content-encoding', 'content-length', 'transfer-encoding'])
+  /* fetch decoded the body, so its length and coding no longer describe it; a 404 goes nowhere */
+  for (const name of ['content-encoding', 'content-length', 'transfer-encoding', 'location'])
     answer.delete(name);
   answer.set('cache-control', 'private, no-store');
   return new Response(request.method === 'HEAD' ? null : inner.body, {
@@ -105,6 +118,19 @@ export async function proxy(request: NextRequest): Promise<Response> {
     if (cookie !== null) response.headers.append('set-cookie', cookie);
     return response;
   };
+
+  /* the trailing slash redirect is the proxy's (next.config.ts `skipTrailingSlashRedirect`), so it
+     carries the page headers: Next's own 308 runs before the proxy and the header rules and
+     answered /home/ with none on the held preview of bdcd4f3b5. The target is an absolute plain
+     URL: Next's proxy adapter parses the location as a URL (a relative one answered 500), and a
+     clone of `nextUrl` keeps the request's trailing slash flag and wrote the slash back. */
+  if (pathname.length > 1 && pathname.endsWith('/'))
+    return finish(
+      NextResponse.redirect(
+        new URL(`${pathname.replace(/\/+$/, '') || '/'}${url.search}`, request.url),
+        308,
+      ),
+    );
 
   const present = /^\/present\/([^/]+)\/?$/i.exec(pathname);
   if (present !== null) {

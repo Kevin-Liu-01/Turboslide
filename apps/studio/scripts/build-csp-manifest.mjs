@@ -3,22 +3,40 @@
 // "Drop strict-dynamic"). A prerendered shell is served as the build wrote it, so the inline
 // scripts Next put in it (the flight data) carry no nonce, and the policy admits them by their
 // hashes. This step runs after `next build` (the package's `build`), reads every prerendered HTML
-// file under .next/server/app and .next/server/pages, and writes .next/csp-shells.json: one entry
-// per shell with the route's pattern and the `'sha256-…'` source of each inline script that runs
-// (a data block, `application/json` or `application/ld+json`, is not script and needs none). The
-// proxy reads it through src/server/csp-hashes.ts `shellHashesFor`; concrete paths come first,
+// file under .next/server/app and .next/server/pages, and writes generated/csp-shells.json: one
+// entry per shell with the route's pattern and the `'sha256-…'` source of each inline script that
+// runs (a data block, `application/json` or `application/ld+json`, is not script and needs none).
+// The proxy reads it through src/server/csp-hashes.ts `shellHashesFor`; concrete paths come first,
 // then the dynamic routes' fallback shells in the order of Next's routes manifest.
 //
-//   node scripts/build-csp-manifest.mjs
+// On Vercel the proxy's function carries only the files its trace names, and Next writes that
+// trace during `next build`, before this list exists. So `--placeholder` runs before `next build`
+// and writes an empty list at the same path, the proxy's literal read of it (src/server/csp-hashes.ts)
+// puts the path in the proxy's trace, and the run after the build fills the file the trace already
+// names. It exits 1 when the trace
+// does not name it: the held preview of bdcd4f3b5 read no list from `.next/` and refused the
+// shells' scripts (docs/rebuild/lane-1.md, "The held preview").
+//
+//   node scripts/build-csp-manifest.mjs --placeholder   before `next build`
+//   node scripts/build-csp-manifest.mjs                 after it
 
 import { createHash } from 'node:crypto';
-import { readFile, readdir, writeFile } from 'node:fs/promises';
-import { join, relative, sep } from 'node:path';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const APP = fileURLToPath(new URL('..', import.meta.url));
 const NEXT = join(APP, '.next');
-const OUT = join(NEXT, 'csp-shells.json');
+const OUT = join(APP, 'generated', 'csp-shells.json');
+/** The proxy's trace, the file list Vercel packages the proxy's function from. */
+const PROXY_TRACE = join(NEXT, 'server', 'middleware.js.nft.json');
+
+await mkdir(dirname(OUT), { recursive: true });
+if (process.argv.includes('--placeholder')) {
+  await writeFile(OUT, `${JSON.stringify({ routes: [] })}\n`);
+  console.log("csp shells: an empty list at generated/csp-shells.json for the proxy's trace");
+  process.exit(0);
+}
 
 /** Script types a browser runs, so the policy applies (`speculationrules` included). */
 const RUNNABLE = new Set([
@@ -103,3 +121,12 @@ const total = routes.reduce((sum, route) => sum + route.hashes.length, 0);
 console.log(
   `csp shells: ${routes.length} routes (${exact.length} paths, ${patterns.length} patterns), ${total} hashes`,
 );
+
+const trace = JSON.parse(await readFile(PROXY_TRACE, 'utf8'));
+const named = relative(dirname(PROXY_TRACE), OUT).split(sep).join('/');
+if (!trace.files.includes(named)) {
+  console.error(
+    `csp shells: the proxy's trace ${relative(APP, PROXY_TRACE)} does not name ${named}, so the proxy on Vercel would read no list (src/server/csp-hashes.ts SHELL_MANIFEST)`,
+  );
+  process.exit(1);
+}

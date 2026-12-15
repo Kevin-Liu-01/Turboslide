@@ -140,6 +140,9 @@ The ship of lane 1 needs these settled on its one preview, with Kevin's yes for 
    tracer include the whole project. Each function's traced size is read by step 30 against
    Vercel's 250 MB cap.
 
+Items 1 and 2 failed on the held preview of `bdcd4f3b5` and are fixed (section "The held
+preview" below).
+
 ## Step 30
 
 `docs/REBUILD.md` section 6 names `vercel build` for step 30. It needs the project's settings
@@ -717,6 +720,39 @@ skipped, 2 todo). On 4368 `/api/agent`, `/llms.txt`, `/llms-full.txt` and `/open
 200, and an MCP `initialize` on `/mcp?deck=fixture` answered 200. The lane's one preview, the
 after shots against it and the hosted smoke wait for Kevin's yes to push and deploy through the
 guard.
+
+## The held preview
+
+On Kevin's "Push lane 1" (2026-12-15), `9f88747c6..bdcd4f3b5` went to `main` as a fast-forward
+after `tsc -b`, `pnpm generate:contracts` (no diff) and `prettier --check` (clean), and the guard
+ran one pass (`gt-follow.sh --once`). The Next build deployed through the guard unchanged
+(`turboslide-a4ze93mkg`, `dpl_99uS9h5UitHrRxy9NRQfKMQ253Bb`) and the preview Worker redeployed
+with `/health` on the commit. The guard held the commit at 17:25:28Z on the preview smoke, 45 of
+60, and production stayed on `9f88747c6`. Four causes were the "Open for the hosting lane" items
+above, met as written, and two were new. Each is fixed:
+
+| Smoke rows                                                                                                                 | Cause                                                                                                                                                                                                                                                                                                                          | Fix                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/agent`, cross site text/plain POST, build commit, effects backend, and the six scratch deck rows (`deck.create 500`) | `playwright-core` is a server external, and its `lib/coreBundle.js` requires `browsers.json` by a computed path the tracer never sees. Every route that loads it answered 500 (`Cannot find module '/var/task/node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/browsers.json'` in the runtime log). New. | The package's two computed reads, `browsers.json` and `package.json`, join `UNTRACED_PACKAGES` in `next.config.ts` (the whole package was 13 MB that the cap had no room for). Step 30 fails when a route traces the bundle without the file. The proxy's trace names the package and never loads it: a load hook on `next start` saw no load across the pages and one on `/api/agent`.                                                                           |
+| `/decks/gt-brand/assets/cover-fumadocs.png`                                                                                | The functions carry the GT deck without its pictures, which `REBUILD.md` 4.3 item 14 makes public files, and no build step copied them, so the assets route found nothing (the seed wrote "0 twins of gt-brand"). New.                                                                                                         | `apps/studio/scripts/copy-seed-twins.mjs` copies the raster types into `public/decks/gt-brand/assets/` before `next build`. The recipe's `.json` stays with the route, which serves it as an attachment. The copies leave the route traces through `UNREAD_APP_FILES`, since the app folder's trace took them into every route (263 MB, over the cap). Step 30 compares the two folders.                                                                          |
+| `static csp /docs` (30 of 36 inline scripts refused)                                                                       | Item 1: the hash list was written to `.next/` after `next build`, so the proxy's function carried none and named only the 8 constant hashes.                                                                                                                                                                                   | The list moves to `apps/studio/generated/csp-shells.json`. `build-csp-manifest.mjs --placeholder` writes an empty one before `next build`, the proxy reads it by a literal path under `process.cwd()`, which puts it in the proxy's trace, and the run after the build fills it and exits 1 when the trace does not name it. Turbopack applies no include or exclude to the proxy's entry under the route glob, `middleware` or `proxy`. Step 30 reads the trace. |
+| `/deck/<unknown> access`                                                                                                   | Item 2: the proxy's second request for the page's body met Vercel Authentication, so the 404 carried a `location` to `vercel.com/sso-api` and no access page.                                                                                                                                                                  | The second request carries the function's own OIDC token in `x-vercel-trusted-oidc-idp-token`, the header Trusted Sources reads, and a 404 drops any `location`. Only a preview can show it working.                                                                                                                                                                                                                                                              |
+| `static headers /home/`                                                                                                    | Next's trailing slash redirect runs before the proxy and the header rules, so its 308 carried none of the page headers.                                                                                                                                                                                                        | `skipTrailingSlashRedirect` is on and the proxy answers the 308 with the page headers. Its target is absolute, because Next's proxy adapter parses the location as a URL and a relative one answered 500.                                                                                                                                                                                                                                                         |
+| Tools > Preferences > Play animated patterns                                                                               | `hosted-smoke.mjs` matched `static/chunks/`, and a Vercel build serves Next's chunks under `static/immutable/chunks/` (348 references on the preview's `/new`, none read).                                                                                                                                                     | The pattern takes the `immutable/` segment. On the held preview it found the menu row in the 23rd chunk.                                                                                                                                                                                                                                                                                                                                                          |
+
+`/decks` answers with `content-security-policy-report-only` on the preview, which is the path's
+mode on main too, so it is not one of the causes. The rerun of `decks.home.links-and-card` against
+the held preview failed in its setup, because `/new`'s editor never settled while every write
+answered 500. Its scratch deck `untitled-20261215-hlddvecwemkwdodtj7ztwvhmfm` may be on the
+preview store; it is removed by id through the next preview's actions route.
+
+On the fixed tree, step 30 meets 47 of 47 assertions after `next build` (the largest route 228.0
+MB), and `scripts/hosted-smoke.mjs` against `next start` on 4368 passes 51 of 53. Both failures
+happen only on a local server. Next's own server drops the `/` header rule on a config redirect
+(section "Step 21 on the rebased tree", `landing.spec.ts`), and `build commit` reads the stamp a
+deploy sets (`TURBOSLIDE_BUILD_COMMIT`). Every row the held preview failed passes there. The OIDC
+header on the access page's second request can only be checked on a preview, because a local server
+has no Vercel Authentication in front of it.
 
 ## The feel rows
 

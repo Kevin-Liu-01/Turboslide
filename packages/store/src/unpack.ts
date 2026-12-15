@@ -241,6 +241,14 @@ export type UnpackOptions = {
    */
   exists?: (deckId: string) => Promise<boolean> | boolean;
   maxBytes?: number;
+  /**
+   * The host's svg sanitizer (docs/deck-transfer.md): every `.svg` under assets/ is written as
+   * its answer, after the digests were checked against the bytes the bundle carried, so a bundle
+   * stores no svg the upload path would not; a throw refuses the bundle before a byte is written,
+   * with a TypeError naming the file. The studio passes its upload sanitizer on every store
+   * (bundle-core.ts); the CLI passes none and writes the files as they were packed.
+   */
+  sanitizeSvg?: (bytes: Uint8Array) => { svg: string; removed: string[] };
 };
 
 export type UnpackResult = {
@@ -256,7 +264,39 @@ export type UnpackResult = {
   /** the deck id differs from the bundle's */
   renamed: boolean;
   counts: { slides: number; assets: number; versions: number; documents: number; comments: number };
+  /**
+   * The svg files `sanitizeSvg` dropped elements from, each with their names; present when the
+   * hook was given, empty when every svg came through whole.
+   */
+  sanitized?: Array<{ file: string; removed: string[] }>;
 };
+
+/**
+ * The bundle's assets with every `.svg` replaced by the sanitizer's text (UnpackOptions
+ * `sanitizeSvg`), and the files it dropped something from. A refusal names the file.
+ */
+function sanitizedAssets(
+  assets: ReadonlyMap<string, Uint8Array>,
+  sanitize: NonNullable<UnpackOptions['sanitizeSvg']>,
+): { assets: Map<string, Uint8Array>; sanitized: Array<{ file: string; removed: string[] }> } {
+  const out = new Map<string, Uint8Array>();
+  const sanitized: Array<{ file: string; removed: string[] }> = [];
+  for (const [relative, bytes] of assets) {
+    if (!relative.toLowerCase().endsWith('.svg')) {
+      out.set(relative, bytes);
+      continue;
+    }
+    let answer: { svg: string; removed: string[] };
+    try {
+      answer = sanitize(bytes);
+    } catch (error) {
+      throw new TypeError(`${relative}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    out.set(relative, new TextEncoder().encode(answer.svg));
+    if (answer.removed.length > 0) sanitized.push({ file: relative, removed: answer.removed });
+  }
+  return { assets: out, sanitized };
+}
 
 /** The first of `<base>`, `<base>-2`, `<base>-3` ... that is not taken. */
 export async function freeDeckId(
@@ -281,13 +321,19 @@ function writeUnder(root: string, relative: string, bytes: Uint8Array): void {
  * Writes a bundle as decks/<id>. Everything is checked first (inspectBundle); the files go into a
  * staging folder under `<decksDir>/.turboslide/unpack/` and are renamed into place, replacing
  * the deck of the same id only when `replace` is set. When the target id differs from the
- * bundle's, deck.json is rewritten with the new id in canonical form; otherwise every file is
- * written byte for byte as it was packed.
+ * bundle's, deck.json is rewritten with the new id in canonical form; an svg under assets/ is
+ * written as the host's sanitizer answers it (`sanitizeSvg`); otherwise every file is written
+ * byte for byte as it was packed.
  */
 export async function unpackBundle(zip: Uint8Array, options: UnpackOptions): Promise<UnpackResult> {
   const inspected = inspectBundle(zip, {
     ...(options.maxBytes !== undefined ? { maxBytes: options.maxBytes } : {}),
   });
+  const cleaned =
+    options.sanitizeSvg === undefined
+      ? null
+      : sanitizedAssets(inspected.assets, options.sanitizeSvg);
+  const assets = cleaned === null ? inspected.assets : cleaned.assets;
   const { decksDir } = options;
   const exists =
     options.exists ?? ((deckId: string) => existsSync(join(decksDir, deckId, 'deck.json')));
@@ -325,7 +371,7 @@ export async function unpackBundle(zip: Uint8Array, options: UnpackOptions): Pro
       }
       writeUnder(staging, relative, bytes);
     }
-    for (const [relative, bytes] of inspected.assets) writeUnder(staging, relative, bytes);
+    for (const [relative, bytes] of assets) writeUnder(staging, relative, bytes);
     for (const [relative, bytes] of inspected.comments) {
       if (deckId !== inspected.manifest.deckId) {
         // the sidecar names its deck; the copy under a new id is rewritten in canonical form
@@ -355,6 +401,7 @@ export async function unpackBundle(zip: Uint8Array, options: UnpackOptions): Pro
       replaced,
       renamed: deckId !== inspected.manifest.deckId,
       counts: inspected.counts,
+      ...(cleaned !== null ? { sanitized: cleaned.sanitized } : {}),
     };
   } finally {
     rmSync(staging, { recursive: true, force: true });

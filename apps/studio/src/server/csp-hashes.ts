@@ -19,9 +19,9 @@ import { PRINT_FIT_SCRIPT } from '../page-parts/print-fit';
  *   request needs no nonce on them either.
  * - the inline scripts Next writes into each prerendered shell (the flight data), which change
  *   with every build: scripts/build-csp-manifest.mjs reads them from the build's HTML after `next
- *   build` into `.next/csp-shells.json`, one entry per route with the route's pattern, and
+ *   build` into `generated/csp-shells.json`, one entry per route with the route's pattern, and
  *   `shellHashesFor` names the entry whose pattern the path matches. A dev server prerenders
- *   nothing and has no manifest.
+ *   nothing; the list a checkout's last build left only adds sources to its policy.
  *
  * Server only: the module reads node:crypto and node:fs (the proxy runs on Node).
  */
@@ -45,19 +45,22 @@ type ShellManifest = {
   routes: { page: string; regex: string; hashes: string[] }[];
 };
 
-const SHELL_MANIFEST = '.next/csp-shells.json';
+/**
+ * The manifest under the app's folder, the working directory of `next start`, `next dev` and the
+ * function on Vercel. The path is a literal under `process.cwd()`, so the tracer puts this one file
+ * in the proxy's function (docs/rebuild/lane-1.md, "The held preview").
+ */
+const SHELL_MANIFEST = join(process.cwd(), 'generated', 'csp-shells.json');
 
 type CompiledRoute = { regex: RegExp; hashes: readonly string[] };
 
 let compiled: readonly CompiledRoute[] | null = null;
 
-/** The manifest's routes, read once per process; none on a dev server or before a build. */
+/** The manifest's routes, read once per process; none before a build. */
 function shellRoutes(): readonly CompiledRoute[] {
   if (compiled !== null) return compiled;
   try {
-    const manifest = JSON.parse(
-      readFileSync(join(process.cwd(), SHELL_MANIFEST), 'utf8'),
-    ) as ShellManifest;
+    const manifest = JSON.parse(readFileSync(SHELL_MANIFEST, 'utf8')) as ShellManifest;
     compiled = manifest.routes.map((route) => ({
       regex: new RegExp(route.regex),
       hashes: route.hashes,

@@ -102,7 +102,8 @@
 // docs/REBUILD.md decision 7: `static csp /home` and `static csp /docs` require an enforced policy
 // with `frame-ancestors 'none'` that admits every inline script the page runs, by the policy's
 // nonce or by the script's sha256 (a prerendered shell carries no nonce, so the proxy names its
-// hashes from `.next/csp-shells.json`), and no nonce attribute other than the policy's.
+// hashes from `apps/studio/generated/csp-shells.json`), and no nonce attribute other than the
+// policy's.
 //
 // The Glyphfield port (GF-2.1): `deck card first slide` reads `/deck/<deck>` with no cookie, as a
 // link preview does, and requires `og:image` to name the open deck's first slide at 1200 by 675 on
@@ -1735,11 +1736,15 @@ async function fetchText(url, timeoutMs) {
  * The client chunks a document or a chunk names, as paths under `/_next/static/`: the shell's
  * script tags and preloads, the chunk lists of the flight data inline in the document, and the
  * chunk lists a chunk carries for the code it loads later (`next/dynamic`, the lazy dialogs), which
- * Next writes as `static/chunks/...` with or without the `/_next/` prefix.
+ * Next writes as `static/chunks/...` with or without the `/_next/` prefix. A Vercel build serves
+ * them under `static/immutable/chunks/` (Next's immutable assets), which the held preview of
+ * bdcd4f3b5 named 348 times on /new while this pattern read none of them.
  */
 function chunksOf(text) {
   const out = new Set();
-  for (const match of text.matchAll(/(?:\/_next\/)?static\/chunks\/[^"'\s\\)]+?\.js\b/g)) {
+  for (const match of text.matchAll(
+    /(?:\/_next\/)?static\/(?:immutable\/)?chunks\/[^"'\s\\)]+?\.js\b/g,
+  )) {
     const raw = match[0];
     out.add(raw.startsWith('/_next/') ? raw : `/_next/${raw}`);
   }

@@ -21,15 +21,24 @@
 // - proxy: the proxy is built and its matcher covers the page addresses, whose security headers
 //   and script policy it writes per request (src/proxy.ts), and leaves out the route handlers and
 //   the public files.
-// - static: the icon set of SPEC-4 0.13 under apps/studio/public, and the site pages' one script.
+// - static: the icon set of SPEC-4 0.13 under apps/studio/public, the site pages' one script,
+//   and the GT deck's pictures under public/decks/gt-brand/assets (REBUILD.md 4.3 item 14), the
+//   raster types alone.
 // - prerendered: /home, /features, /faq and /about as static documents that ship no framework
 //   script (REBUILD.md 4.3 item 18), and the docs pages.
-// - csp: .next/csp-shells.json admits every inline script of every prerendered shell under the
-//   shell's own entry, and no shell carries a nonce fixed at build (decision 7: a shell's inline
-//   scripts pass by their hashes, a rendered page's by the request's nonce).
+// - csp: generated/csp-shells.json admits every inline script of every prerendered shell under
+//   the shell's own entry, the proxy's trace names it, and no shell carries a nonce fixed at
+//   build (decision 7: a shell's inline scripts pass by their hashes, a rendered page's by the
+//   request's nonce).
 // - functions: each route's traced files (its `.nft.json` with Next's server runtime) against
 //   Vercel's 250 MB cap. Vercel groups routes into functions no larger than the cap, so a route
-//   over it is the failure; the union of every trace is reported beside it.
+//   over it is the failure; the union of every trace is reported beside it. A stale `.output` or
+//   `dist` under the app is not counted, since no upload carries it. Every route that loads
+//   playwright-core carries its browsers.json; the proxy, which never loads it, is not counted.
+//
+// The pictures, the proxy's trace and the playwright-core rows came from the held preview of
+// bdcd4f3b5 (docs/rebuild/lane-1.md, "The held preview"): the local build's files showed each of
+// the three faults, and no row read them.
 import {
   existsSync,
   mkdirSync,
@@ -365,9 +374,49 @@ const docsShells = appShells.filter((file) => routeOf(appDir, file).startsWith('
 row('prerender', 'the docs pages', docsShells.length > 1, `${docsShells.length} document(s)`);
 row('prerender', 'app shells', appShells.length > 0, `${appShells.length} document(s)`, false);
 
+// REBUILD.md 4.3 item 14: the GT deck's pictures as public files, which the functions do not carry
+{
+  const from = join(ROOT, 'decks/gt-brand/assets');
+  const to = join(PUBLIC, 'decks/gt-brand/assets');
+  const raster = /\.(?:png|jpe?g|webp|gif)$/i;
+  const twins = existsSync(from) ? readdirSync(from).filter((name) => raster.test(name)) : [];
+  const absent = twins.filter(
+    (name) =>
+      !existsSync(join(to, name)) ||
+      statSync(join(to, name)).size !== statSync(join(from, name)).size,
+  );
+  const other = existsSync(to) ? readdirSync(to).filter((name) => !raster.test(name)) : [];
+  row(
+    'static',
+    'the GT deck pictures in public/',
+    twins.length > 0 && absent.length === 0 && other.length === 0,
+    twins.length === 0
+      ? 'no pictures under decks/gt-brand/assets'
+      : absent.length > 0
+        ? `${absent.length} of ${twins.length} missing or different: ${absent.slice(0, 3).join(', ')}`
+        : other.length > 0
+          ? `a type the assets route must serve as an attachment: ${other.slice(0, 3).join(', ')}`
+          : `${twins.length} of ${twins.length}`,
+  );
+}
+
 // decision 7: the shells' inline scripts pass by their hashes, under each shell's own entry
 {
-  const manifest = readJson(join(NEXT, 'csp-shells.json'));
+  const listPath = join(APP, 'generated/csp-shells.json');
+  const manifest = readJson(listPath);
+  /* the proxy's function on Vercel carries the list only when the proxy's trace names it */
+  const proxyTrace = readJson(join(NEXT, 'server/middleware.js.nft.json'));
+  const named = relative(join(NEXT, 'server'), listPath).split(sep).join('/');
+  row(
+    'csp',
+    "the proxy's trace carries the list",
+    (proxyTrace?.files ?? []).includes(named),
+    proxyTrace === null
+      ? 'no proxy trace'
+      : proxyTrace.files.includes(named)
+        ? named
+        : `not ${named}`,
+  );
   const entries = (manifest?.routes ?? []).map((entry) => ({
     ...entry,
     test: new RegExp(entry.regex),
@@ -380,7 +429,7 @@ row('prerender', 'app shells', appShells.length > 0, `${appShells.length} docume
       ? 'missing; the package build writes it after next build'
       : `${entries.length} route(s)`,
   );
-  const ignored = new Set(['/_not-found', '/_global-error', '/404', '/500']);
+  const ignored = new Set(['/_global-error', '/404', '/500']);
   const shells = [
     ...appShells.map((file) => ({ file, page: routeOf(appDir, file) })),
     ...filesUnder(pagesDir, (name) => name.endsWith('.html')).map((file) => ({
@@ -393,8 +442,12 @@ row('prerender', 'app shells', appShells.length > 0, `${appShells.length} docume
   for (const { file, page } of shells) {
     const html = readFileSync(file, 'utf8');
     if (/\snonce="[^"]+"/.test(html)) fixedNonce.push(page);
-    /* the address a concrete shell answers is its page; a dynamic shell answers any match */
-    const address = page.replace(/\[\[?\.{0,3}[^\]]+\]\]?/g, 'x');
+    /* the address a concrete shell answers is its page; a dynamic shell answers any match; the
+       not-found shell answers an address no route matches */
+    const address =
+      page === '/_not-found'
+        ? '/no-route-answers-this-address'
+        : page.replace(/\[\[?\.{0,3}[^\]]+\]\]?/g, 'x');
     const entry = entries.find((candidate) => candidate.test.test(address));
     const hashes = new Set(entry?.page === page ? entry.hashes : []);
     const missing = inlineScripts(html).filter((text) => !hashes.has(hashSource(text)));
@@ -418,7 +471,11 @@ row('prerender', 'app shells', appShells.length > 0, `${appShells.length} docume
 
 // SPEC-4 0.35, 0.45: each route's traced files against the cap
 const traceCache = new Map();
-/** The real files a trace names, with their sizes. */
+/* the Vite and Nitro build folders a checkout from before the Next port may still hold: the
+   proxy's trace takes the app's whole folder, and `.vercelignore` leaves both out of every
+   upload, so a stale copy is not part of any deployed function */
+const NOT_UPLOADED = ['.output', 'dist'].map((name) => `${join(APP, name)}/`);
+/** The real files a trace names that a deployment uploads, with their sizes. */
 function traceFiles(nft) {
   if (traceCache.has(nft)) return traceCache.get(nft);
   const out = new Map();
@@ -428,6 +485,7 @@ function traceFiles(nft) {
     nft.replace(/\.nft\.json$/, ''),
     ...(trace?.files ?? []).map((f) => join(base, f)),
   ]) {
+    if (NOT_UPLOADED.some((folder) => file.startsWith(folder))) continue;
     try {
       const real = realpathSync(file);
       const stat = statSync(real);
@@ -453,6 +511,31 @@ row(
   routeTraces.length > 0 && serverRuntime.size > 0,
   `${routeTraces.length} route(s), server runtime ${serverRuntime.size} file(s)`,
 );
+/* a server external's bundle may read its own files by a computed path, which the tracer never
+   sees: playwright-core's coreBundle requires browsers.json, and the held preview of bdcd4f3b5
+   answered 500 on every route that loads it. The proxy's trace names the package because its
+   seams import a module that does, but it never loads it (a load hook on `next start` saw none
+   across the pages and one on /api/agent), and Turbopack applies no include to the proxy's entry,
+   so the proxy is not counted (docs/rebuild/lane-1.md, "The held preview") */
+{
+  const bundle = /playwright-core\/lib\/coreBundle\.js$/;
+  const beside = /playwright-core\/browsers\.json$/;
+  const loading = routeTraces
+    .filter((nft) => nft !== middlewareTrace)
+    .filter((nft) => [...traceFiles(nft).keys()].some((f) => bundle.test(f)));
+  const without = loading.filter((nft) => ![...traceFiles(nft).keys()].some((f) => beside.test(f)));
+  row(
+    'functions',
+    "playwright-core's browsers.json beside its bundle",
+    without.length === 0,
+    without.length === 0
+      ? `${loading.length} route(s) load the package`
+      : `${without.length} of ${loading.length} without it: ${without
+          .slice(0, 3)
+          .map((nft) => relative(NEXT, nft).replace(/\.nft\.json$/, ''))
+          .join(', ')}`,
+  );
+}
 const union = new Map(serverRuntime);
 const sizes = routeTraces
   .map((nft) => {

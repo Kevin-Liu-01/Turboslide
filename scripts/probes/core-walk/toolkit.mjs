@@ -105,9 +105,7 @@ export function createToolkit({ page, context, browser, BASE, headers, lib, repo
   /* an error notice stays until it is dismissed or replaced (docs/REBUILD.md G7), where the old
      toast left after its hold: a row that starts from a clear editor closes one an earlier row
      left, through its Dismiss, so the row's own notice is the one it reads */
-  const clearAllBase = t.clearAll;
-  t.clearAll = async (...args) => {
-    await clearAllBase(...args);
+  const dismissStandingError = async () => {
     const dismissed = await page.evaluate(() => {
       const x = document.querySelector(
         '[data-control="snackbar"][data-tone="error"] [data-control="snackbar.dismiss"]',
@@ -117,6 +115,11 @@ export function createToolkit({ page, context, browser, BASE, headers, lib, repo
       return true;
     });
     if (dismissed) await sleep(150);
+  };
+  const clearAllBase = t.clearAll;
+  t.clearAll = async (...args) => {
+    await clearAllBase(...args);
+    await dismissStandingError();
   };
   /* the first Share on a browser with no display name asks for one once (docs/archive/rounds/PRODUCT.md section
      2 rank 4; build/b1.md R5): a click on share.open passes the prompt with Skip, so every share
@@ -1986,6 +1989,10 @@ export function createToolkit({ page, context, browser, BASE, headers, lib, repo
   t.httpAction = async (action, input = {}, { author = null, deck = t.deck?.id } = {}) => {
     const h = t.agentHeaders(author);
     if (h === null) return { status: 0, body: null, noBearer: true };
+    /* an error notice standing before the write is never the write's own: a background job's
+       (the shader frame capturer's last miss) arrives after the row's clearAll and stays (G7),
+       and the row would read it in place of the outside write's notice */
+    await dismissStandingError();
     const res = await page.request.post(
       `${BASE}/api/actions/${action}?deck=${encodeURIComponent(deck ?? '')}`,
       { headers: h, data: input, timeout: 60_000, maxRedirects: 0 },

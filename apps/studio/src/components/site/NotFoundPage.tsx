@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSyncExternalStore } from 'react';
 import type { CSSProperties } from 'react';
 
 import { tipProps } from '@turboslide/chrome/Tooltip';
@@ -19,6 +20,7 @@ const NOT_FOUND = {
   title: 'Page not found',
   lockup: 'Turboslide home',
   figure: (path: string): string => `404, drawn in the characters of ${path}`,
+  figureBare: '404',
   newPresentation: 'New Presentation',
   decks: 'Your Presentations',
   about: 'About Turboslide',
@@ -49,6 +51,27 @@ function fieldRows(path: string): string[] {
   });
 }
 
+const noSubscription = () => () => {};
+
+/**
+ * The address the field draws, or null in the prerender and the render that hydrates it. Next
+ * prerenders this page once, for `/_not-found`, and answers every unknown address with that HTML,
+ * so the server cannot know the address: drawing `usePathname()` there wrote "/_not-found" into
+ * the field and the hydrating render disagreed with it (React's text mismatch, then a redraw).
+ * The server snapshot keeps the first client render equal to the prerender, and the next commit
+ * draws the address, which fades in over the field's ground (site.css `.site-nf-rows-in`). A
+ * client navigation to the page draws the address in its first render.
+ */
+function useDrawnPath(): string | null {
+  const path = usePath();
+  const client = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+  return client ? path : null;
+}
+
 /**
  * The page at an address the router does not know (gslides-parity SPEC-4 1.10; Kevin,
  * 2026-11-01: "404 page needs to be updated to[o]"): the site's paper, its lockup, and across the
@@ -60,8 +83,8 @@ function fieldRows(path: string): string[] {
  * here (its every rule names `.ts-site`, so it styles no other page).
  */
 export function NotFoundPage() {
-  const path = usePath();
-  const rows = fieldRows(path);
+  const path = useDrawnPath();
+  const rows = path === null ? [] : fieldRows(path);
   return (
     <div className="ts-site ts-notfound" data-page="notfound">
       <main className="site-nf" data-control="notfound">
@@ -81,7 +104,8 @@ export function NotFoundPage() {
           className="site-nf-fig"
           viewBox={`0 0 ${FIELD_W} ${FIELD_H}`}
           role="img"
-          aria-label={NOT_FOUND.figure(path)}
+          aria-label={path === null ? NOT_FOUND.figureBare : NOT_FOUND.figure(path)}
+          data-drawn={path === null ? undefined : ''}
         >
           <defs>
             <text
@@ -105,9 +129,13 @@ export function NotFoundPage() {
               ))}
             </g>
           </defs>
-          <use href="#site-nf-rows" className="site-nf-faint" />
+          <g className="site-nf-rows-in">
+            <use href="#site-nf-rows" className="site-nf-faint" />
+          </g>
           <use href="#site-nf-digits" className="site-nf-ground" />
-          <use href="#site-nf-rows" mask="url(#site-nf-mask)" />
+          <g className="site-nf-rows-in">
+            <use href="#site-nf-rows" mask="url(#site-nf-mask)" />
+          </g>
         </svg>
         <div className="site-nf-copy site-wrap">
           <h1 className="site-nf-title t-title">{NOT_FOUND.title}</h1>

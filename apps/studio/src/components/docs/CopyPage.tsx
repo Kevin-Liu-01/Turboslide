@@ -8,7 +8,9 @@ import { tipProps } from '@turboslide/chrome/Tooltip';
 
 import { SiteIcon } from '../site/SiteIcon';
 
-const CopyPageMenu = lazy(() => import('./CopyPageMenu'));
+/** The menu's chunk, fetched once the pointer or the focus reaches the chevron, so it opens drawn. */
+const loadMenu = () => import('./CopyPageMenu');
+const CopyPageMenu = lazy(loadMenu);
 
 /**
  * Copy Page (docs/POLISH-2.md 5.6, 5.7): a split button at the head of the page tools (the on this
@@ -21,6 +23,7 @@ const CopyPageMenu = lazy(() => import('./CopyPageMenu'));
 export function CopyPage({ twin, reference }: { twin: string; reference: boolean }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [open, setOpen] = useState(false);
+  const chevronTip = tipProps({ name: 'More ways to read this page' });
   const chevron = useRef<HTMLButtonElement>(null);
   const copy = async (): Promise<void> => {
     const text = (): Promise<string> =>
@@ -67,7 +70,12 @@ export function CopyPage({ twin, reference }: { twin: string; reference: boolean
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((was) => !was)}
-        {...tipProps({ name: 'More ways to read this page' })}
+        onPointerEnter={() => void loadMenu()}
+        {...chevronTip}
+        onFocus={(event) => {
+          void loadMenu();
+          chevronTip.onFocus(event);
+        }}
       >
         <Icon name="chevron-down" />
       </button>

@@ -16,8 +16,10 @@ import { useMountEffect } from '../useMountEffect';
  * placed under the chevron by the chrome's `place()`, loaded on first use so a page's first load
  * carries neither the menu nor floating-ui. Each row is a link with its address: the twin, the
  * agents' index, the full text, Claude and ChatGPT with a question that names the twin, and the
- * OpenAPI document on the reference pages. Arrow keys move between rows, Escape closes and puts
- * the focus back on the chevron, a press outside closes.
+ * OpenAPI document on the reference pages. The keys are the kit's menu keys (docs/REBUILD.md 2.4
+ * G8): the arrows move between rows and wrap, Home and End go to the first and last, a letter goes
+ * to the next row whose label starts with it, Enter and Space open the row, Escape closes and puts
+ * the focus back on the chevron; a press outside closes.
  *
  * The two brand marks are the providers' own (thesvg.org: claude, CC0 1.0; openai/light, MIT),
  * drawn in the text's colour; they are the only brand marks of the docs.
@@ -142,10 +144,27 @@ export default function CopyPageMenu({
     return () => document.removeEventListener('pointerdown', away, true);
   });
   const rows = copyPageRows(twin, window.location.origin, reference);
+  const links = (): HTMLAnchorElement[] => [
+    ...(plate.current?.querySelectorAll<HTMLAnchorElement>('a') ?? []),
+  ];
+  const focused = (): number => links().indexOf(document.activeElement as HTMLAnchorElement);
   const move = (by: number): void => {
-    const links = [...(plate.current?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
-    const at = links.indexOf(document.activeElement as HTMLAnchorElement);
-    links[(at + by + links.length) % links.length]?.focus();
+    const all = links();
+    all[(focused() + by + all.length) % all.length]?.focus();
+  };
+  const to = (index: number): void => links().at(index)?.focus();
+  /* the next row after the focused one whose label starts with the letter, wrapping */
+  const typeAhead = (letter: string): void => {
+    const all = links();
+    const from = focused();
+    for (let step = 1; step <= all.length; step += 1) {
+      const at = (from + step) % all.length;
+      const label = rows[at]?.label.toLowerCase() ?? '';
+      if (label.startsWith(letter)) {
+        all[at]?.focus();
+        return;
+      }
+    }
   };
   return (
     <div
@@ -158,6 +177,17 @@ export default function CopyPageMenu({
         if (event.key === 'Escape') onClose(true);
         else if (event.key === 'ArrowDown') move(1);
         else if (event.key === 'ArrowUp') move(-1);
+        else if (event.key === 'Home') to(0);
+        else if (event.key === 'End') to(-1);
+        else if (event.key === ' ') (document.activeElement as HTMLElement | null)?.click();
+        else if (
+          event.key.length === 1 &&
+          /\S/.test(event.key) &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.altKey
+        )
+          typeAhead(event.key.toLowerCase());
         else return;
         event.preventDefault();
       }}

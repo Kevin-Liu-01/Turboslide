@@ -8,7 +8,6 @@ import type { ErrorPageProps } from '../../../../page-parts/refused-page';
  * presentation; an error the browser threw while the editor stood has stopped it. Reload renders
  * the page again in place (RouteRefused).
  */
-// eslint-disable-next-line no-restricted-syntax
 export default function EditRefused({ error, reset }: ErrorPageProps) {
   return (
     <RouteRefused

@@ -17,7 +17,6 @@ export const metadata: Metadata = {
 };
 
 // a default export: the App Router requires one for a page (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default function TryRoute() {
   return (
     <Suspense fallback={null}>

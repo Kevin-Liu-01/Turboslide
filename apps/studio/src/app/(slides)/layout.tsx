@@ -16,7 +16,6 @@ import { preloadFont } from '../../page-parts/font-preload';
 // (hardening HR-PC#7, PERF-16: about 31 KB of stylesheet and 18 KB of inline CSS a page).
 
 // a default export: the App Router requires one for a layout (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default function SlidesLayout({ children }: { children: ReactNode }) {
   /* Inter's Latin subset, the face of the library's themes (docs/DESIGN.md 4.4: 113 KB where the
      whole file was 352 KB); another script's subset and the extended files load through their

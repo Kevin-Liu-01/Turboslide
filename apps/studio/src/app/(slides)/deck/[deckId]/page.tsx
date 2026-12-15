@@ -81,7 +81,6 @@ async function Viewer({ params, searchParams }: { params: Params; searchParams: 
 }
 
 // a default export: the App Router requires one for a page (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default function DeckRoute({
   params,
   searchParams,

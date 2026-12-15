@@ -12,7 +12,6 @@ import { DOCS_MISS_TITLE } from '../../../docs/paths';
 export const metadata: Metadata = { title: DOCS_MISS_TITLE };
 
 // a default export: the App Router requires one (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default function DocsNotFound() {
   return <DocsMiss />;
 }

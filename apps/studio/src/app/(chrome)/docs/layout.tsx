@@ -19,7 +19,6 @@ import { preloadFont } from '../../../page-parts/font-preload';
  * takes the page tree as plain data (src/docs/tree.ts) and never imports the collection.
  */
 // a default export: the App Router requires one for a layout (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default function DocsLayout({ children }: { children: ReactNode }) {
   preloadFont(katagamiMonoWoff2);
   return <DocsShell tree={plainTree(source.getPageTree())}>{children}</DocsShell>;

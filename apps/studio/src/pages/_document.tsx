@@ -48,7 +48,6 @@ function BootScript({ text }: { text: string }) {
 }
 
 // a default export: the Pages Router requires one for the document (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default function SiteDocument() {
   const script = siteScript();
   return (

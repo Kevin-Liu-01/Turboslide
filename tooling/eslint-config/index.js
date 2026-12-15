@@ -46,6 +46,8 @@ const frameworkDefaultExports = [
   '**/vitest.config.ts',
   '**/playwright.config.ts',
   '**/tsdown.config.ts',
+  /* the module shapes of the asset imports Turbopack resolves: an asset module's value is its default */
+  'apps/studio/src/assets.d.ts',
 ];
 
 /** @type {import('eslint').Linter.Config[]} */
@@ -80,6 +82,8 @@ export const turboslideConfig = [
       // the Next build and dev output, and the type reference file `next dev` and `next build` write
       '**/.next/**',
       '**/next-env.d.ts',
+      // the site entry bundle the studio build writes (git-ignored)
+      'apps/studio/public/_site/**',
       // a local `vercel deploy` or `vercel build` leaves the built output here (git-ignored)
       '**/.vercel/**',
       '**/.tanstack/**',

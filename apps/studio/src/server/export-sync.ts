@@ -527,7 +527,7 @@ export function titledFileName(title: string, deckId: string, extension: string)
  */
 export function contentDisposition(name: string): string {
   const clean = name.replace(/["\\\r\n]/g, '');
-  // eslint-disable-next-line no-control-regex
+
   const ascii = clean.replace(/[^\x20-\x7e]/g, '_');
   if (ascii === clean) return `attachment; filename="${clean}"`;
   return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(clean)}`;

@@ -54,7 +54,6 @@ async function Home({ searchParams }: { searchParams: SearchParams }) {
 }
 
 // a default export: the App Router requires one for a page (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default function DecksRoute({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense fallback={null}>

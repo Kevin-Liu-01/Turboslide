@@ -4,7 +4,6 @@ import { NotFoundPage } from '../components/site/NotFoundPage';
 // catches (gslides-parity SPEC-4 1.10; components/site/NotFoundPage.tsx).
 
 // a default export: the App Router requires one (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default function NotFound() {
   return <NotFoundPage />;
 }

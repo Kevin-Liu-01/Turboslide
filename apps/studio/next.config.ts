@@ -184,5 +184,4 @@ const config: NextConfig = {
     }),
 };
 
-// eslint-disable-next-line no-restricted-syntax -- Next reads the configuration as the default export
 export default withMdx(config);

@@ -6,6 +6,7 @@
     "src",
     "e2e",
     "next.config.ts",
+    "source.config.ts",
     "vitest.config.ts",
     ".next/types/**/*.ts"
   ],

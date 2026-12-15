@@ -64,7 +64,6 @@ function BootScript({ text }: { text: string }) {
 }
 
 // a default export: the App Router requires one for a layout (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default function RootLayout({ children }: { children: ReactNode }) {
   /* every route draws its chrome in Katagami Text (Kevin, 2026-11-01: "make the whole turboslide
      in katagami text") and preloads its core file; the slide routes add Inter's Latin subset in

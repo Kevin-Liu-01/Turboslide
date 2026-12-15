@@ -7,7 +7,6 @@ import { defineConfig } from 'fumadocs-mdx/config';
  * collection itself is declared in src/docs/source.ts through the macro. A framework file: the
  * plugin reads the default export.
  */
-// eslint-disable-next-line no-restricted-syntax -- fumadocs-mdx reads the configuration as the default export
 export default defineConfig({
   mdxOptions: {
     rehypeCodeOptions: false,

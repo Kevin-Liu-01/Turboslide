@@ -3867,44 +3867,55 @@ async function e5Reorder(page, width, run) {
     return;
   }
   const a = await cards.nth(0).boundingBox();
+  const b = await cards.nth(1).boundingBox();
   const c = await cards.nth(2).boundingBox();
-  if (!a || !c)
+  if (!a || !b || !c)
     return notMeasured('E5', width, run, 'reorder: the others make room', 'no card boxes');
+  /* the strip is a column at 1440 and a row at 390 (the filmstrip runs sideways under the stage on
+     a phone), so the probe drags and reads along the strip's own axis: a card that makes room
+     moves along it, and a reading across it measured nothing on the row */
+  const row = b.x > a.x + a.width / 2 && Math.abs(b.y - a.y) < a.height / 2;
+  const axis = row ? 'left' : 'top';
   const ids = await page.evaluate(() =>
     [...document.querySelectorAll('.ts-filmstrip .ts-card:not(.is-empty)')].map((e) =>
       e.getAttribute('data-id'),
     ),
   );
   const before = await settledState(page);
-  await page.evaluate((list) => {
-    const F = window.__feel;
-    const start = Object.fromEntries(
-      list.map((id) => [
-        id,
-        document.querySelector(`.ts-filmstrip .ts-card[data-id="${id}"]`)?.getBoundingClientRect()
-          .top ?? null,
-      ]),
-    );
-    F.reorder = { moved: {}, frames: 0, on: true };
-    const tick = () => {
-      if (!F.reorder.on) return;
-      F.reorder.frames += 1;
-      for (const id of list.slice(1)) {
-        const r = document
-          .querySelector(`.ts-filmstrip .ts-card[data-id="${id}"]`)
-          ?.getBoundingClientRect();
-        if (r && start[id] !== null && Math.abs(r.top - start[id]) >= 4)
-          F.reorder.moved[id] = Math.round(r.top - start[id]);
-      }
+  await page.evaluate(
+    ({ list, axis }) => {
+      const F = window.__feel;
+      const start = Object.fromEntries(
+        list.map((id) => [
+          id,
+          document
+            .querySelector(`.ts-filmstrip .ts-card[data-id="${id}"]`)
+            ?.getBoundingClientRect()[axis] ?? null,
+        ]),
+      );
+      F.reorder = { moved: {}, frames: 0, on: true };
+      const tick = () => {
+        if (!F.reorder.on) return;
+        F.reorder.frames += 1;
+        for (const id of list.slice(1)) {
+          const r = document
+            .querySelector(`.ts-filmstrip .ts-card[data-id="${id}"]`)
+            ?.getBoundingClientRect();
+          if (r && start[id] !== null && Math.abs(r[axis] - start[id]) >= 4)
+            F.reorder.moved[id] = Math.round(r[axis] - start[id]);
+        }
+        requestAnimationFrame(tick);
+      };
       requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }, ids);
+    },
+    { list: ids, axis },
+  );
   const body = async () => {
     await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
     await page.mouse.down();
-    const tx = c.x + c.width / 2;
-    const ty = c.y + c.height * 0.85;
+    /* past the third card's middle along the strip, so the drop lands after it */
+    const tx = row ? c.x + c.width * 0.85 : c.x + c.width / 2;
+    const ty = row ? c.y + c.height / 2 : c.y + c.height * 0.85;
     for (let i = 1; i <= 15; i += 1) {
       await page.mouse.move(
         a.x + a.width / 2 + ((tx - a.x - a.width / 2) * i) / 15,
@@ -3935,7 +3946,7 @@ async function e5Reorder(page, width, run) {
     unit: 'bool',
     target: true,
     op: '==',
-    note: `moved during the drag: ${JSON.stringify(during)}; order ${ids.join(',')} became ${idsAfter.join(',')}`,
+    note: `the strip is a ${row ? 'row' : 'column'}; moved along it during the drag: ${JSON.stringify(during)}; order ${ids.join(',')} became ${idsAfter.join(',')}`,
   });
   record('E5', width, run, {
     case: 'reorder: the drop is one write',

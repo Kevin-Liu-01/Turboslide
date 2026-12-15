@@ -25,8 +25,6 @@
 import { DEFAULT_MENU_TITLES } from '@turboslide/chrome/menus/default-titles';
 import { TurboslideMark } from '@turboslide/chrome/TurboslideMark';
 
-import './EditorSkeleton.css';
-
 /** The notes pane's default height (packages/chrome/src/NotesPane.tsx NOTES_DEFAULT_HEIGHT): the plate centres in the stage above it, as the sheet does. */
 const NOTES_HEIGHT = 64;
 
@@ -56,7 +54,7 @@ export function EditorSkeleton({ frames = DEFAULT_FRAMES }: EditorSkeletonProps 
       style={{ gridTemplateRows: '44px 28px 40px minmax(0, 1fr)' }}
     >
       {/* the title row's left cell as TitleRow.tsx draws it: the real mark in the 32 px home box
-          (EditorSkeleton.css), so the mark the editor draws lands on the same pixels and the
+          (styles.css), so the mark the editor draws lands on the same pixels and the
           decks to edit frame strip shows it still (docs/REBUILD.md 2.4 G4) */}
       <header className="ts-title-row ts-skeleton-titlerow">
         <div className="ts-title-l">

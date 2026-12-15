@@ -28,7 +28,7 @@ export type { TipContent, TipInput } from './tip';
 
 /**
  * The one tooltip of the chrome (Kevin's directive of this round: "have good tooltips in all
- * control surfaces"). A paper plate (`.pt-float`: the --pt-edge frame, the 8 px corner and the
+ * control surfaces"). A paper plate (`.pt-float`: the --pt-edge frame, the 6 px corner and the
  * ring of docs/DESIGN.md 3.2) at 12.5 px carrying the control's name and its key as a kbd chip;
  * the one sentence on what it does is the anchor's accessible description (`aria-description`),
  * not drawn (docs/REBUILD.md section 9 decision 5). The plate shows 6 px from the control, after 350 ms

@@ -92,8 +92,9 @@ describe('RADII agree with tokens.css', () => {
 
   it('draws the shared plate classes on the ladder with the edge frame and the ring', () => {
     const float = declarationsOf(plain, '.pt-float');
-    /* every floating surface takes the 8 px corner (docs/REBUILD.md section 9 decision 4) */
-    expect(float['border-radius']).toBe('var(--pt-radius-lg)');
+    /* a small floating plate keeps the 6 px rung; 8 px is the windows' (docs/REBUILD.md
+       section 9 decision 4, read against the ladder above :root in tokens.css) */
+    expect(float['border-radius']).toBe('var(--pt-radius)');
     expect(float.border).toBe('1px solid var(--pt-edge)');
     expect(float['box-shadow']).toBe('var(--pt-ring)');
     const window = declarationsOf(plain, '.pt-window');

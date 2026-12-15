@@ -1,5 +1,5 @@
 /* The notice region (Snackbar.tsx, docs/REBUILD.md G7): paper text on an ink plate, the small
-   floating plate of tokens.css (.pt-float: the frame, the 8 px corner, the ring), at the bottom
+   floating plate of tokens.css (.pt-float: the frame, the 6 px corner, the ring), at the bottom
    left 8 px above the bottom bar (--pt-status-h, 32 px until tokens.css carries it) and 8 px from
    the left edge; 40 px tall, one line, the one action as a paper text button at weight 500, the X
    as a 32 px icon square. It fades and rises 4 px over the in duration and leaves over the out

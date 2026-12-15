@@ -96,7 +96,7 @@ const theme = EditorView.theme({
     color: 'var(--pt-ink)',
     fontFamily: 'var(--pt-text)',
     fontSize: '12.5px',
-    /* the small floating plate of tokens.css (.pt-float): the frame, the 8 px corner, the ring */
+    /* the small floating plate of tokens.css (.pt-float): the frame, the 6 px corner, the ring */
     borderColor: 'var(--pt-edge)',
     borderRadius: 'var(--pt-radius)',
     boxShadow: 'var(--pt-ring)',

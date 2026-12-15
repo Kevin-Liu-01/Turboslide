@@ -493,7 +493,7 @@
    (audit-brand-surfaces rank 4). The design round (docs/DESIGN.md 2.5; Kevin's screenshot 1 of
    2026-10-05): it sits 4 px under the title row, so it never shares the row's bottom line with a
    tooltip, which starts on that line; it is a small floating plate (.pt-float: paper, the
-   --pt-edge frame, the 8 px corner and the ring), in the bar layer of the stacking scale, under
+   --pt-edge frame, the 6 px corner and the ring), in the bar layer of the stacking scale, under
    every dialog, menu, toast and tooltip (NamePrompt.tsx puts it in the top layer), so a tooltip
    of the title row paints over it with its own unbroken ring. Fixed, so the row's own
    `overflow: hidden` does not clip it. The question is the field's placeholder. */

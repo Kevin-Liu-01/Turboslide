@@ -33,3 +33,15 @@
 ::view-transition-old(ts-mark) {
   display: none;
 }
+
+/* The /decks card to editor stage morph (REBUILD 2.4 D3): the card's thumbnail and the stage's
+   sheet carry one name per deck (page-parts/view-transition-names.ts deckStageTransitionName) and
+   React's <ViewTransition share> sets this class on the pair. The group moves and resizes over the
+   view's in duration on the house curve; tokens.css sets the duration to 0 under reduced motion,
+   so that reader gets the cut. */
+::view-transition-group(.ts-deck-morph),
+::view-transition-old(.ts-deck-morph),
+::view-transition-new(.ts-deck-morph) {
+  animation-duration: var(--pt-dur-view);
+  animation-timing-function: var(--pt-ease);
+}

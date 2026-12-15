@@ -22,10 +22,15 @@ between 45 and 105 for the whole lane, so the timing rows read slow on both side
 
 - `apps/studio/src/page-parts/link-slot.tsx` exports `ProductLink`. It is `next/link` with the
   default `prefetch`, which under Partial Prefetching fetches the destination's App Shell when the
-  link enters the viewport, one request per route however many links point there. A mouse hover,
-  keyboard focus and the pointer going down add `router.prefetch(href, { kind: 'navigation' })`,
-  the per-link stage with the content below `navigation()`, once per address per 30 s. That stage
-  is a server render per user and link, so it never runs on viewport entry (REBUILD section 8).
+  link enters the viewport, one request per route however many links point there; Next moves a
+  hovered link to the front of its queue. A path under `pages/` renders a plain anchor.
+- REBUILD section 6 also names `prefetch="navigation"` on hover. The first version of
+  `ProductLink` ran `router.prefetch(href, { kind: 'navigation' })` on mouse hover, focus and
+  pointer down. It was removed: no page here defers content with `navigation()` or `prefetch()`
+  from `next/cache` (the only import from it is `io()`), so that stage holds nothing past the
+  shell, and lane 5 measured that one still in flight at the click held the navigation (D3, card
+  to editor: 170 ms at 1440, 145 ms with the shell alone). A page that adds `navigation()` content
+  is the time to measure it again.
 - The chrome's `RouterLinkSlot` (the title row's mark and the app bar lockup) renders
   `ProductLink`. The four static pages under `pages/` stay plain anchors.
 - The other `next/link` users are other lanes' files: `decks-page.tsx`, `trash-page.tsx` and
@@ -52,8 +57,8 @@ between 45 and 105 for the whole lane, so the timing rows read slow on both side
   - `/decks` draws its app bar mark at 40,20 (1440), 20,20 (730) and 16,20 (390). Lane 5 was
     asked to move it to 14,10 and 10,10 under 480 px, keeping `data-control="appbar.home"`.
   - The editor's home link shrinks under flex at narrow widths (29.2 px at 730, 28.5 px at 390),
-    so its mark sits at 12.6 and 8.2. Lane 4 was asked for `flex: 0 0 auto` on `.ts-title-home`
-    in `packages/chrome/src/TitleRow.css`.
+    so its mark sits at 12.6 and 8.2. Lane 4 added `flex: 0 0 auto` to `.ts-title-home` as
+    a0a02dbb4 on its branch.
 - On a document load of `/new` the skeleton is never painted: the draft streams in the same
   response and React reveals both boundaries in one batch (lane-1.md step 32 saw the same on
   `next dev`). Sampled every frame at 1440, 730 and 390, only the editor's mark showed.
@@ -88,10 +93,10 @@ removed by id through `/api/actions/deck.trash` and `deck.remove`
   DOM, hidden. Its room stream (`/api/decks/<id>/stream`) closed on hide and a new one opened when
   the card brought `/edit` back, and the editor kept its state (a value set on `window` survived;
   no reload).
-- The presence requests (`/api/decks/<id>/presence`) did not stop on hide: 2 were still open after
-  5 s on `/decks` and 3 after coming back. The presence loop is not tied to an effect that cleans
-  up on hide. That is editor code (`apps/studio/src/editor/controller.tsx`), so lane 4 has the
-  finding and the script.
+- The presence requests also follow the room. The probe counted presence POSTs as open because
+  Playwright fires no `requestfinished` for a response whose body the page never reads, and
+  `postPresence` reads it only on a 400. Lane 4 logged every presence request on its build: one
+  `presence?leave=1` on hide, nothing while hidden, a POST on show, then the 5 s heartbeat.
 
 ## Script per route (G10, REBUILD 3)
 
@@ -212,16 +217,22 @@ findings, `prettier --check` passed on every changed file, and `check-client-bun
 
 ## Requests to other lanes
 
-- Lane 4: `flex: 0 0 auto` on `.ts-title-home` (`packages/chrome/src/TitleRow.css`), so the
-  editor's mark stays at 14,10 (10,10 under 480 px); the presence requests that stay open while
-  `/edit` is hidden; the warm click's module evaluation above.
+- Lane 4: `flex: 0 0 auto` on `.ts-title-home` (done, a0a02dbb4); the presence question
+  (answered: the room and presence stop on hide); the warm click's module evaluation above.
 - Lane 5: the `/decks`, `/decks/trash` and `/decks/templates` app bar mark at the editor's box;
   the static shell (no request read outside a boundary, the list behind one with card sized
-  placeholders, `instant = false` removed); `ProductLink` for the card links and the start band;
-  the image wait of a React view transition for D3.
+  placeholders, `instant = false` removed; done on its branch as 166cd0a41); `ProductLink` for the
+  card links and the start band; the image wait of a React view transition for D3.
+- For lane 5's D3: `apps/studio/src/page-parts/view-transition-names.ts` exports
+  `deckStageTransitionName(deckId)` (`ts-deck-` and the id with every character outside
+  `[A-Za-z0-9_-]` replaced by `_`) and `DECK_MORPH_CLASS` (`ts-deck-morph`), and
+  `view-transitions.css` runs that class's group, old and new images on `--pt-dur-view` and
+  `--pt-ease`. The card and the stage wrap their picture in
+  `<ViewTransition name={deckStageTransitionName(id)} share={DECK_MORPH_CLASS} default="none">`.
 - Lane 1: G10 to count a route's own scripts apart from prefetched ones (done in d783d9b94); the
   Next runtime floor of about 472 KB against the 400 KB `/decks` target.
-- Lanes 6 and 7: `ProductLink` is available for their `next/link` users.
+- Lanes 6 and 7: `ProductLink` is available for their `next/link` users; it adds the static page
+  anchors and nothing else, so `next/link` stays correct where a link never reaches `pages/`.
 
 The probes in `docs/rebuild/lane-3/probes/` run with `node <file> <origin>` from the repository
 root, with `TURBOSLIDE_CHROME` naming the Chrome for Testing binary.

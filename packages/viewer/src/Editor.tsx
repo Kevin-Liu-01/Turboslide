@@ -210,6 +210,7 @@ import {
   clampBoxToSheet,
   CAPTION_ROW_HEIGHT,
   SVG_CROP_SENTENCE,
+  PICTURE_SNIFF_BYTES,
   sniffPictureKind,
   uploadFailureOf,
   uploadFailureSentence,
@@ -4898,7 +4899,7 @@ export function Editor({
       return { ok: false, sentence: uploadFailureSentence('too-large', maxMb) };
     let head: Uint8Array;
     try {
-      head = new Uint8Array(await file.slice(0, 512).arrayBuffer());
+      head = new Uint8Array(await file.slice(0, PICTURE_SNIFF_BYTES).arrayBuffer());
     } catch {
       return { ok: false, sentence: uploadFailureSentence('not-a-picture', maxMb) };
     }

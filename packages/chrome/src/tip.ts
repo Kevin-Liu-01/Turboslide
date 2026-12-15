@@ -29,7 +29,7 @@ export const TIP_DELAY_MS = 350;
 /** The gap between the control and the plate. */
 export const TIP_OFFSET_PX = 6;
 
-/** The id the one layer carries; anchors point at it with aria-describedby. */
+/** The id the one layer carries, for tests and the audit; no anchor points at it (decision 5). */
 export const TIP_ID = 'pt-tip';
 
 /**
@@ -240,6 +240,11 @@ function ensureLayer(): HTMLDivElement {
   return el;
 }
 
+/**
+ * The plate draws the name and the key only (docs/REBUILD.md section 9 decision 5). The sentence
+ * is the anchor's accessible description (`aria-description`, written by `tipProps` and
+ * `attachTip`), where screen readers, agents and scripts/tooltip-audit.mjs read it.
+ */
 function renderContent(el: HTMLElement, content: TipContent): void {
   el.replaceChildren();
   const head = document.createElement('span');
@@ -255,16 +260,6 @@ function renderContent(el: HTMLElement, content: TipContent): void {
     head.appendChild(kbd);
   }
   el.appendChild(head);
-  if (content.doc !== undefined && content.doc !== '') {
-    /* a space between the head and the sentence, so the plate's text and its accessible
-       description read "Column seam 2 Drag to resize the column", not "Column seam 2Drag" (the
-       walk's tooltip reads match the name at a word boundary); the span draws on its own line */
-    el.appendChild(document.createTextNode(' '));
-    const doc = document.createElement('span');
-    doc.className = 'pt-tip-doc';
-    doc.textContent = content.doc;
-    el.appendChild(doc);
-  }
 }
 
 /** The box the plate is placed against: the anchor's, or its first child's when the anchor draws none (display: contents). */
@@ -336,7 +331,6 @@ export function showTooltip(anchor: HTMLElement, content: TipContent): void {
   cancelPending();
   if (tooltipsHidden() || !anchor.isConnected) return;
   const el = ensureLayer();
-  if (shown !== null && shown.anchor !== anchor) shown.anchor.removeAttribute('aria-describedby');
   shown = { anchor, content };
   renderContent(el, content);
   el.dataset.motion = motionReduced() ? 'none' : 'fade';
@@ -345,7 +339,6 @@ export function showTooltip(anchor: HTMLElement, content: TipContent): void {
      hover preview (docs/DESIGN.md 2.2, 2.3) */
   openLayer(el, 'tooltip');
   placeTip(el, anchor);
-  anchor.setAttribute('aria-describedby', TIP_ID);
   listen();
 }
 
@@ -354,7 +347,6 @@ export function hideTooltip(anchor?: HTMLElement): void {
   if (pending !== null && (anchor === undefined || pending.anchor === anchor)) cancelPending();
   if (shown === null) return;
   if (anchor !== undefined && shown.anchor !== anchor) return;
-  shown.anchor.removeAttribute('aria-describedby');
   shown = null;
   stopPlacing?.();
   stopPlacing = null;
@@ -452,6 +444,8 @@ export function attachTip(anchor: HTMLElement, input: TipInput, label?: string):
   const content = tipOf(input, label);
   const on = tipHandlers(content);
   anchor.dataset.tip = content.name;
+  if (content.doc !== undefined && content.doc !== '')
+    anchor.setAttribute('aria-description', content.doc);
   const enter = (): void => on.enter(anchor);
   const move = (): void => on.move(anchor);
   const leave = (): void => on.leave(anchor);

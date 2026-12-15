@@ -467,7 +467,9 @@ export const DIALOGS = {
     addExpiration: 'Add expiration',
     removeAccess: 'Remove access',
     removeNote: 'Anyone who could open the presentation may already hold a copy',
-    /* the confirm of Remove access (ConfirmDialog, the Glyphfield port, PLAN.md wave 1 item 6) */
+    /* Remove access acts at once and offers Undo (docs/REBUILD.md G7); a grant with no address
+       to grant again keeps the confirm (ConfirmDialog, the Glyphfield port, PLAN.md wave 1 item 6) */
+    removed: (who: string) => `${who} no longer has access`,
     removeConfirm: {
       title: (who: string) => `Remove access for ${who}?`,
       ok: 'Remove Access',

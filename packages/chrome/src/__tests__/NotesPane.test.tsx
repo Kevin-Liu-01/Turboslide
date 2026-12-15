@@ -292,8 +292,13 @@ describe('NotesPane', () => {
     if (!plate) throw new Error('no tooltip layer');
     expect(plate.hidden).toBe(false);
     expect(plate.querySelector('.pt-tip-name')?.textContent).toBe('Speaker notes');
-    expect(plate.querySelector('.pt-tip-key')?.textContent).toBe('Cmd Option Shift S');
-    expect(area.getAttribute('aria-describedby')).toBe('pt-tip');
+    /* the registry's chord for this keyboard (docs/REBUILD.md R6): jsdom reads as Windows here */
+    expect(plate.querySelector('.pt-tip-key')?.textContent).toMatch(
+      /^(Cmd Option|Ctrl Alt) Shift S$/,
+    );
+    expect(area.getAttribute('aria-description')).toBe(
+      'Notes for the presenter, shown in presenter view and never on the slide.',
+    );
     fireEvent.keyDown(area, { key: 'O' });
     expect(plate.hidden).toBe(true);
     expect(area.hasAttribute('aria-describedby')).toBe(false);

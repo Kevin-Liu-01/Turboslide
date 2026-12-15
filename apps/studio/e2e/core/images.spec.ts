@@ -160,11 +160,7 @@ async function expectPictureWithin(
 }
 async function noRefusal(): Promise<void> {
   const words = await page.evaluate(() =>
-    [
-      ...document.querySelectorAll(
-        '[data-control="snackbar"], .ts-snackbar.is-on, .pt-toast.is-on, [role="alert"]',
-      ),
-    ]
+    [...document.querySelectorAll('[data-control="snackbar"], .ts-snackbar.is-on, [role="alert"]')]
       .map((el) => el.textContent ?? '')
       .join(' | '),
   );

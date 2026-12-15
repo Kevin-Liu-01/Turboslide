@@ -29,8 +29,9 @@ export type { TipContent, TipInput } from './tip';
 /**
  * The one tooltip of the chrome (Kevin's directive of this round: "have good tooltips in all
  * control surfaces"). A paper plate (`.pt-float`: the --pt-edge frame, the 6 px corner and the
- * ring of docs/DESIGN.md 3.2) at 12.5 px carrying the control's name, one
- * sentence on what it does and its key as a kbd chip, 6 px from the control, shown after 350 ms
+ * ring of docs/DESIGN.md 3.2) at 12.5 px carrying the control's name and its key as a kbd chip;
+ * the one sentence on what it does is the anchor's accessible description (`aria-description`),
+ * not drawn (docs/REBUILD.md section 9 decision 5). The plate shows 6 px from the control, after 350 ms
  * of hover and at once on keyboard focus, hidden on Escape, on a press, on scroll and when the
  * pointer leaves. One tooltip exists at a time: a module-level manager owns one `div.pt-tip` on
  * the body, so a second anchor replaces the first instead of stacking, and while one is up the
@@ -60,9 +61,9 @@ export type { TipContent, TipInput } from './tip';
  * or a menu returns to its opener show nothing; a Tab or an arrow shows the name at once.
  *
  * Contract for every control surface: the anchor carries `data-tip` (the name), which
- * scripts/tooltip-audit.mjs reads to find interactive elements that have none; the anchor also
- * carries `aria-describedby="pt-tip"` while its tooltip is up. New in Turboslide (no Prototemplate
- * source).
+ * scripts/tooltip-audit.mjs reads to find interactive elements that have none, and
+ * `aria-description` (the sentence), which the audit reads for the sentence. New in Turboslide
+ * (no Prototemplate source).
  */
 
 // ---------------------------------------------------------------------------------------------
@@ -70,6 +71,8 @@ export type { TipContent, TipInput } from './tip';
 
 export type TipAnchorProps = {
   'data-tip': string;
+  /** the sentence, as the anchor's accessible description (docs/REBUILD.md section 9 decision 5) */
+  'aria-description'?: string;
   onMouseEnter: (event: MouseEvent<HTMLElement>) => void;
   onMouseMove: (event: MouseEvent<HTMLElement>) => void;
   onMouseLeave: (event: MouseEvent<HTMLElement>) => void;
@@ -90,6 +93,7 @@ export function tipProps(input: TipInput, label?: string): TipAnchorProps {
   const on = tipHandlers(content);
   return {
     'data-tip': content.name,
+    ...(content.doc === undefined || content.doc === '' ? {} : { 'aria-description': content.doc }),
     onMouseEnter: (event) => on.enter(event.currentTarget),
     onMouseMove: (event) => on.move(event.currentTarget),
     onMouseLeave: (event) => on.leave(event.currentTarget),
@@ -116,6 +120,9 @@ export function mergeTipProps(own: AnchorLike, tip: TipAnchorProps): AnchorLike 
   return {
     ...own,
     'data-tip': tip['data-tip'],
+    ...(tip['aria-description'] === undefined
+      ? {}
+      : { 'aria-description': tip['aria-description'] }),
     onMouseEnter: both(own.onMouseEnter, tip.onMouseEnter),
     onMouseMove: both(own.onMouseMove, tip.onMouseMove),
     onMouseLeave: both(own.onMouseLeave, tip.onMouseLeave),

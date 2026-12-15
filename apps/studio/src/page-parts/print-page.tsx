@@ -150,7 +150,7 @@ export function PrintPage({ payload, deckId }: { payload: DeckPayload; deckId: s
       // the worker has no PDF builder yet, or the gate refused it: the browser's dialog stands in
       console.error('turboslide print: the PDF export was refused', error);
       setPdf(null);
-      snackbar.show(SNACKBARS.pdfUnavailable);
+      snackbar.fail(SNACKBARS.pdfUnavailable);
     } finally {
       setPdfBusy(false);
     }
@@ -272,7 +272,7 @@ export function PrintPage({ payload, deckId }: { payload: DeckPayload; deckId: s
             The proxy admits it by its hash (print-fit.ts) */}
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: PRINT_FIT_SCRIPT }} />
       </section>
-      <Snackbar message={snackbar.message} onDismiss={snackbar.dismiss} />
+      <Snackbar />
     </main>
   );
 }

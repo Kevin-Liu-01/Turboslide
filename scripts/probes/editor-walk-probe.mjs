@@ -301,7 +301,7 @@ const activeDesc = (page) =>
 const staleWords = async (page) =>
   page.evaluate(
     () =>
-      [...document.querySelectorAll('.ts-snackbar.is-on, .pt-toast.is-on')]
+      [...document.querySelectorAll('.ts-snackbar.is-on')]
         .map((el) => el.textContent ?? '')
         .filter((t) => /stale|not accepted|refused|No block/i.test(t))
         .join(' | ') || null,
@@ -1193,11 +1193,7 @@ try {
   const snackbarWithin = async (ms) => {
     const read = () =>
       page.evaluate(() =>
-        [
-          ...document.querySelectorAll(
-            '.ts-snackbar, .pt-toast, [role="status"], [data-control="snackbar"]',
-          ),
-        ]
+        [...document.querySelectorAll('.ts-snackbar, [role="status"], [data-control="snackbar"]')]
           .filter((el) => el.closest('.ts-overlay') === null)
           .map((el) => el.textContent?.trim() ?? '')
           .filter(Boolean)

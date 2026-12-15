@@ -324,9 +324,7 @@ export async function run(t) {
       await t.sleep(300);
       const errorEl = await page.evaluate(() => {
         const els = [
-          ...document.querySelectorAll(
-            '[role="alert"], .ts-error, .ts-stage-error, .ts-snackbar, .pt-toast',
-          ),
+          ...document.querySelectorAll('[role="alert"], .ts-error, .ts-stage-error, .ts-snackbar'),
         ];
         return (
           els

@@ -16,7 +16,7 @@ import type {
 import type { FormatSectionId } from './inspector/format-sections';
 import type { MenuContext, MenuId, MenuItem, MenuSetting, Platform } from './menus/model';
 import type { TailControl } from './menus/toolbar-tails';
-import type { SnackbarAction } from './Snackbar';
+import type { NoticeAction } from './notice';
 
 /**
  * What EditorShell publishes to the rows it composes (TitleRow, MenuBar, ToolbarHead, ToolbarTail,
@@ -104,7 +104,7 @@ export type EditorShellState = {
   /** the full palette (Tools > Advanced > Run an action…) */
   paletteOpen: boolean;
   setPaletteOpen: (open: boolean) => void;
-  say: (text: string, action?: SnackbarAction) => void;
+  say: (text: string, action?: NoticeAction) => void;
   /** the layout picked last for New slide (SPEC 5.3) */
   lastLayout: LayoutId | null;
   /** the id the title field carries, for File > Rename to focus */

@@ -890,7 +890,7 @@ export function Slideshow({
       {laser ? (
         <LaserPointer ref={laserDot} x={pointerAt.current.x} y={pointerAt.current.y} />
       ) : null}
-      <Snackbar message={snackbar.message} onDismiss={snackbar.dismiss} />
+      <Snackbar />
     </div>
   );
 }

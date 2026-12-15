@@ -1374,11 +1374,13 @@ describe('the focus after a choice in the Share dialog (dropdown round, keyboard
       role: 'owner',
       capabilities: ['read', 'share', 'settings'],
     };
+    const shell = host(input);
     render(
-      <Host state={host(input).state}>
+      <Host state={shell.state}>
         <ShareDialog />
       </Host>,
     );
+    return shell.say;
   }
 
   const owned = (extra: Partial<AccessRecordJson> = {}): EditorAccess =>
@@ -1452,47 +1454,35 @@ describe('the focus after a choice in the Share dialog (dropdown round, keyboard
   const leeRemove = 'dialog.share.grant.lee@example.test.remove';
 
   /**
-   * Remove access from the role field by the keyboard: the confirm opens with the focus on Cancel
-   * and writes nothing (the Glyphfield port, PLAN.md wave 1 item 6: ConfirmDialog replaced
-   * window.confirm); its Remove Access closes it, gives the focus back to the role field and then
-   * starts the write.
+   * Remove access from the role field by the keyboard: a grant with an address leaves at once, with
+   * no confirm (docs/REBUILD.md G7, Undo over confirm), and the write starts from the choice.
    */
   function removeLee(role: HTMLElement, dispatch: ReturnType<typeof writes>['dispatch']): void {
     keys(role, 'ArrowDown', 'End', 'Enter');
-    const confirm = document.querySelector<HTMLElement>(`[data-control="${leeRemove}"]`);
-    expect(confirm?.getAttribute('role')).toBe('alertdialog');
-    expect(confirm?.querySelector('h2')?.textContent).toBe('Remove access for lee@example.test?');
-    expect(document.activeElement).toBe(
-      document.querySelector(`[data-control="${leeRemove}.cancel"]`),
-    );
-    expect(dispatch).not.toHaveBeenCalled();
-    fireEvent.click(document.querySelector<HTMLElement>(`[data-control="${leeRemove}.ok"]`)!);
     expect(document.querySelector(`[data-control="${leeRemove}"]`)).toBeNull();
+    expect(dispatch.mock.calls.map(([action, input]) => [action, input.who])).toEqual([
+      ['share.remove', { email: 'lee@example.test' }],
+    ]);
   }
 
-  it('asks before Remove access: Cancel and Escape keep the person and give the focus back to the role field', async () => {
-    const { dispatch } = writes();
-    open({ ...owned(), grants: [lee] }, dispatch);
+  it('removes access at once and offers Undo, which grants the address again at its role with no mail', async () => {
+    const { dispatch, answer } = writes();
+    const say = open({ ...owned(), grants: [lee] }, dispatch);
     await flush();
     const role = trigger(leeRole)!;
     act(() => role.focus());
-    keys(role, 'ArrowDown', 'End', 'Enter');
-    const cancel = document.querySelector<HTMLElement>(`[data-control="${leeRemove}.cancel"]`)!;
-    expect(document.activeElement).toBe(cancel);
-    /* Enter on the focused Cancel is the browser's click on it */
-    fireEvent.keyDown(cancel, { key: 'Enter' });
-    fireEvent.click(cancel);
-    expect(document.querySelector(`[data-control="${leeRemove}"]`)).toBeNull();
-    expect(document.activeElement).toBe(trigger(leeRole));
-    keys(trigger(leeRole)!, 'ArrowDown', 'End', 'Enter');
-    fireEvent.keyDown(document.querySelector(`[data-control="${leeRemove}"]`)!, {
-      key: 'Escape',
+    removeLee(role, dispatch);
+    await answer({ record: record({ revision: 4 }) });
+    const [text, action] = say.mock.calls.at(-1) as [string, { label: string; run: () => void }];
+    expect(text).toBe('lee@example.test no longer has access');
+    expect(action.label).toBe('Undo');
+    act(() => action.run());
+    expect(dispatch.mock.calls.at(-1)?.[0]).toBe('share.invite');
+    expect(dispatch.mock.calls.at(-1)?.[1]).toMatchObject({
+      emails: ['lee@example.test'],
+      role: 'viewer',
+      notify: false,
     });
-    expect(document.querySelector(`[data-control="${leeRemove}"]`)).toBeNull();
-    /* the Share card stays open behind it */
-    expect(document.querySelector('[data-control="dialog.share"]')).not.toBeNull();
-    expect(document.activeElement).toBe(trigger(leeRole));
-    expect(dispatch).not.toHaveBeenCalled();
   });
 
   it('gives the focus to the control at the row place after Remove access takes the row away', async () => {

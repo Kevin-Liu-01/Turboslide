@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
 
+import { tooltipKey } from '../menus/chords';
+import { detectPlatform } from '../menus/platform';
 import { Select } from '../Select';
 import { tipProps } from '../Tooltip';
 import type { ControlProps } from './props';
@@ -15,6 +17,9 @@ import './json.css';
  * without one the JSON field stands alone. The field commits on Cmd Enter, Ctrl Enter or blur;
  * text that does not parse is kept in the field with a note and never written.
  */
+/** Cmd Enter or Ctrl Enter commits the field; the handler below takes either modifier. */
+const COMMIT_KEY = { mac: 'Cmd+Enter', win: 'Ctrl+Enter' };
+
 function show(value: unknown): string {
   return value === undefined ? '' : JSON.stringify(value);
 }
@@ -72,10 +77,12 @@ export function JsonControl({ spec, onChange, disabled }: ControlProps) {
     }
   };
 
+  const commitKey = tooltipKey(COMMIT_KEY, detectPlatform());
   const fieldTip = tipProps({
     name: `${spec.inspector.label} as JSON`,
     doc: spec.inspector.help ?? 'A JSON value; Cmd Enter or Ctrl Enter commits, Escape restores.',
-    key: 'Cmd Enter',
+    /* the commit chord as this keyboard writes it, through the chord grammar (docs/REBUILD.md R6) */
+    ...(commitKey === undefined ? {} : { key: commitKey }),
   });
 
   return (

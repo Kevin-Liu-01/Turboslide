@@ -137,13 +137,17 @@ test('the presenting keys, the blank slides, the laser and the toolbar on the au
 
   // a number then Enter; a number past the end says so and stays
   await body.press('2');
-  await expect(page.locator('.pt-toast')).toHaveText('Slide 2, press Enter');
+  await expect(page.locator('[data-control="snackbar"] .ts-snackbar-text')).toHaveText(
+    'Slide 2, press Enter',
+  );
   await body.press('Enter');
   await expect(show).toHaveAttribute('data-index', '1');
   await body.press('9');
   await body.press('9');
   await body.press('Enter');
-  await expect(page.locator('.pt-toast')).toHaveText('No slide 99');
+  await expect(page.locator('[data-control="snackbar"] .ts-snackbar-text')).toHaveText(
+    'No slide 99',
+  );
   await expect(show).toHaveAttribute('data-index', '1');
 
   // a click anywhere on the slide advances, the left half included (R04 A2)

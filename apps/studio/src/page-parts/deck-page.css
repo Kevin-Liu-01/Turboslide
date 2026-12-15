@@ -537,13 +537,13 @@ body:has(.ts-deckview) {
   font-weight: 400;
 }
 
-/* above the strip on a window wider than a phone (Toast.css hangs it under the toolbar there) */
+/* the notice region above the strip on a window wider than a phone (docs/REBUILD.md G7) */
 @media (min-width: 601px) {
-  .ts-deckview .pt-toast {
+  .ts-deckview .ts-snackbar {
     bottom: calc(22px + var(--deck-strip-h));
   }
 
-  .ts-deckview .pt-viewer.is-present ~ .pt-toast {
+  .ts-deckview .pt-viewer.is-present ~ .ts-snackbar {
     bottom: 22px;
   }
 }

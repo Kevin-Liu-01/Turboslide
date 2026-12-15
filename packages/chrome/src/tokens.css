@@ -517,6 +517,47 @@ body[data-shell] {
   scale: var(--pt-press-small);
 }
 
+/* The hover plate (docs/REBUILD.md 2.4 G6; hover-plate.ts): one ground per control group, under
+   the controls in the group's own stacking context, shaped by clip-path so it takes each
+   control's corner. A group on a dark ground names its own shade in --pt-hover-plate. Never on a
+   device without hover and never in forced colours, where each control keeps its own ground. */
+.pt-hover-plate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--pt-hover-plate, var(--pt-plate));
+  clip-path: inset(50%);
+  opacity: 0;
+}
+
+[data-plated] {
+  isolation: isolate;
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+  .pt-hover-plate {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .pt-hover-plate {
+    display: none;
+  }
+}
+
+/* Under a plate the controls draw no hover ground or frame of their own: the plate is the one
+   ground that moves. Their ink, their pressed and on states and their focus rings stay. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  [data-plated] .pt-ib:not(.is-on, .is-solid):hover,
+  [data-plated] .pt-seg .pt-ib:hover {
+    background: none;
+    border-color: transparent;
+  }
+}
+
 /* pressed: pair with aria-pressed="true" */
 .pt-ib.is-on {
   color: var(--pt-ink);
@@ -657,6 +698,24 @@ body[data-shell] {
   to {
     opacity: 0;
   }
+}
+
+/* The overlay entry (docs/REBUILD.md 2.3): every plate place.ts hangs from an anchor (the menus,
+   the pickers, the plate menus, the dropdown lists, the tooltip) grows from what opened it, from
+   --pt-from-scale and --pt-rise toward its anchor, with its transform-origin on the anchor's side
+   (place.ts writes --pt-origin, --pt-enter-x and --pt-enter-y with data-place). The selector
+   outranks a plate's own single class, so no sheet keeps an entry of its own; an exit copy keeps
+   its sheet's fade out. */
+@keyframes pt-pop-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--pt-enter-x, 0px), var(--pt-enter-y, 0px)) scale(var(--pt-from-scale));
+  }
+}
+
+[data-place]:not([data-exiting]) {
+  transform-origin: var(--pt-origin, 0 0);
+  animation: pt-pop-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 /* The exit copy a menu, the search card or a dialog leaves as it closes (Layer.ts): the copy's own

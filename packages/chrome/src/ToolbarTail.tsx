@@ -52,6 +52,7 @@ import { evaluate, isPresent, itemById, presentControls, visibleItems } from './
 import type { MenuContext, MenuItem } from './menus/model';
 import { HIDE_MENUS_CONTROL, TOOLBAR_TAIL_END, tailEditable, tailFor } from './menus/toolbar-tails';
 import { FORMAT, PRESENCE } from './menus/strings';
+import { tooltipKey } from './menus/chords';
 import type { TailControl, TailKind, TailOp } from './menus/toolbar-tails';
 import { FontField } from './FontPicker';
 import { ColorPlate } from './pickers/ColorPlate';
@@ -1619,6 +1620,10 @@ function FontSizeField({
   const fieldTip = tipProps(tip);
   const decrease = itemById('format.text.size.decrease');
   const increase = itemById('format.text.size.increase');
+  /* the steppers' keys are the Format menu rows' chords, so the tooltip shows the key that works
+     on this keyboard (docs/REBUILD.md R6) */
+  const decreaseKey = tooltipKey(decrease.key, shell.platform);
+  const increaseKey = tooltipKey(increase.key, shell.platform);
   /* a table's steppers walk the table ladder 15 to 20 (docs/archive/rounds/POLISH.md 2.2 item 5; polish/build/b2.md
      R4): at its ends the button reads disabled with the sentence, and no write reaches the
      validator from the control */
@@ -1659,7 +1664,7 @@ function FontSizeField({
         {...tipProps({
           name: decrease.label,
           ...(minusEnd === undefined ? {} : { doc: minusEnd }),
-          key: 'Cmd Shift <',
+          ...(decreaseKey === undefined ? {} : { key: decreaseKey }),
         })}
       >
         <Icon name="minus" />
@@ -1711,7 +1716,7 @@ function FontSizeField({
         {...tipProps({
           name: increase.label,
           ...(plusEnd === undefined ? {} : { doc: plusEnd }),
-          key: 'Cmd Shift >',
+          ...(increaseKey === undefined ? {} : { key: increaseKey }),
         })}
       >
         <Icon name="plus" />

@@ -2043,7 +2043,7 @@ export async function snackbarText(page: Page): Promise<string | null> {
     () =>
       [
         ...document.querySelectorAll(
-          '[data-control="snackbar"], [data-control="snackbar.upload.failed"], .ts-snackbar, .pt-toast, [role="alert"]',
+          '[data-control="snackbar"], [data-control="snackbar.upload.failed"], .ts-snackbar, [role="alert"]',
         ),
       ]
         .map((el) => (el.textContent ?? '').trim())

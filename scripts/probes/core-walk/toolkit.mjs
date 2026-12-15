@@ -598,7 +598,7 @@ export function createToolkit({ page, context, browser, BASE, headers, lib, repo
   t.snackbar = () =>
     page.evaluate(
       () =>
-        [...document.querySelectorAll('[data-control="snackbar"], .ts-snackbar, .pt-toast')]
+        [...document.querySelectorAll('[data-control="snackbar"], .ts-snackbar')]
           .filter((el) => el.closest('.ts-overlay') === null && el.textContent?.trim())
           .map((el) => el.textContent?.trim() ?? '')
           .join(' | ') || null,

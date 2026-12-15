@@ -28,13 +28,13 @@ import { TIP_ID, hideTooltip } from '../Tooltip';
 // arrange bar of the editor depth round is gone (SPEC 4.3: the Arrange menu and the right-click
 // menu carry align, distribute and order).
 
-/** The tooltip plate a focused control shows: its name and its sentence. */
+/** The tooltip a focused control shows: the plate's name, and the sentence its anchor describes. */
 function tipShown(el: HTMLElement): { name: string; doc: string } {
   fireEvent.focus(el);
   const layer = document.getElementById(TIP_ID);
   return {
     name: layer?.querySelector('.pt-tip-name')?.textContent ?? '',
-    doc: layer?.querySelector('.pt-tip-doc')?.textContent ?? '',
+    doc: el.closest('[data-tip]')?.getAttribute('aria-description') ?? '',
   };
 }
 

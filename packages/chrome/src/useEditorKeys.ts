@@ -107,6 +107,47 @@ function isHistoryOnDropdown(
   return bindingsFor(event, platform, table).some((binding) => HISTORY_CHORDS.has(binding.id));
 }
 
+/**
+ * A menu or a popup list holds the focus (docs/REBUILD.md R5): its arrows, Home, End, Enter and
+ * type ahead are its own, and no deck chord runs behind it. The filmstrip is a listbox too, but it
+ * is the deck's own surface and its keys are the table's filmstrip scope, so it is not one of these.
+ */
+const POPUP_LIST = '[role="menu"], [role="listbox"]:not([data-control="filmstrip"])';
+
+function isPopupList(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest(POPUP_LIST) !== null;
+}
+
+/**
+ * The items whose chord may repeat while the key is held (docs/REBUILD.md R5): a repeat of any
+ * other binding would run its effect again, so a held Cmd+D duplicated a slide per repeat and a
+ * held Cmd+B flipped bold on and off. History, the nudges, the font size steps, the indents and
+ * the moves through the slides keep repeating, as they do in Google Slides.
+ */
+const REPEATABLE: ReadonlySet<string> = new Set([
+  'edit.undo',
+  'edit.redo',
+  'format.text.size.increase',
+  'format.text.size.decrease',
+  'format.alignIndent.increaseIndent',
+  'format.alignIndent.decreaseIndent',
+  'slide.moveSlide.up',
+  'slide.moveSlide.down',
+  'arrange.order.bringForward',
+  'arrange.order.sendBackward',
+]);
+
+/**
+ * A binding whose key may repeat: the listed items and the canvas and filmstrip keys that step
+ * (the nudges, the resize and rotate keys, the moves through the slides), but not Enter, which
+ * leaves crop mode once.
+ */
+function repeats(binding: KeyBinding): boolean {
+  if (REPEATABLE.has(binding.id)) return true;
+  if (binding.id === 'key.commit') return false;
+  return binding.scope === 'canvas' || binding.scope === 'filmstrip';
+}
+
 /** The editable run on the canvas (the InlineText), where only modifier chords of the editor scope fire. */
 function isCanvasText(target: EventTarget | null): boolean {
   return (
@@ -304,7 +345,11 @@ export function useEditorKeys(state: EditorKeyState, handlers: EditorKeyHandlers
         return;
       }
 
+      const inList = isPopupList(event.target);
       for (const binding of matches) {
+        /* an open menu or list owns its keys; the menu scope (Shift+Tab to the roster) and the
+           access keys that move to another menu still fire from it (docs/REBUILD.md R5) */
+        if (inList && binding.scope !== 'menu' && menuIdOf(binding) === null) continue;
         /* inside the canvas run only the modifier chords of the editor scope fire; the run owns the rest */
         if (inCanvasText) {
           const bare = chordsOf(s.platform === 'mac' ? binding.key.mac : binding.key.win).some(
@@ -322,10 +367,13 @@ export function useEditorKeys(state: EditorKeyState, handlers: EditorKeyHandlers
            selection before this table sees the key, and Edit > Delete from the menu is untouched */
         if (binding.id === 'edit.delete' && !modifier && s.menuContext.focus !== 'filmstrip')
           continue;
+        /* a held key runs the binding it reached once, unless the binding steps (R5); the run's
+           own keys and the parked rows were passed over above, so their repeats stay untouched */
+        const held = event.repeat && !repeats(binding);
         const menuId = menuIdOf(binding);
         if (menuId !== null) {
           event.preventDefault();
-          h.openMenu(menuId);
+          if (!held) h.openMenu(menuId);
           return;
         }
         const item = findItem(binding.id);
@@ -339,7 +387,11 @@ export function useEditorKeys(state: EditorKeyState, handlers: EditorKeyHandlers
             continue;
           }
           event.preventDefault();
-          h.runItem(item);
+          if (!held) h.runItem(item);
+          return;
+        }
+        if (held) {
+          event.preventDefault();
           return;
         }
         if (h.runBinding(binding, event)) {

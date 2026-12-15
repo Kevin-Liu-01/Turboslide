@@ -9,8 +9,9 @@
 //
 // The plate keeps `visibility: hidden` until the hook returns its first placement; placement
 // resolves in microtasks, before the browser paints, so no frame shows the plate at its old
-// place. `place()` writes `position`, `left`, `top`, `data-place` and, with `fit`, `max-height`
-// on the element itself, so a plate's React style must not set those four.
+// place. `place()` writes `position`, `left`, `top`, `data-place`, the entry's origin variables
+// (tokens.css `[data-place]`, docs/REBUILD.md 2.3) and, with `fit`, `max-height` on the element
+// itself, so a plate's React style must not set those.
 import { useLayoutEffect, useMemo, useState } from 'react';
 import type { RefObject } from 'react';
 

@@ -106,9 +106,11 @@ describe('Tooltip', () => {
     expect(tip?.hidden).toBe(false);
     expect(tip?.getAttribute('role')).toBe('tooltip');
     expect(tip?.querySelector('.pt-tip-name')?.textContent).toBe('Twin');
-    expect(tip?.querySelector('.pt-tip-doc')?.textContent).toBe('Light and dark side by side.');
+    /* the plate draws the name and the key; the sentence is the anchor's description (decision 5) */
+    expect(tip?.textContent).toBe('TwinShift D');
     expect(tip?.querySelector('kbd')?.textContent).toBe('Shift D');
-    expect(button.getAttribute('aria-describedby')).toBe(TIP_ID);
+    expect(button.getAttribute('aria-description')).toBe('Light and dark side by side.');
+    expect(button.hasAttribute('aria-describedby')).toBe(false);
     fireEvent.mouseLeave(button);
     expect(layer()?.hidden).toBe(true);
     expect(button.hasAttribute('aria-describedby')).toBe(false);
@@ -159,7 +161,7 @@ describe('Tooltip', () => {
     expect(document.querySelectorAll('[role="tooltip"]')).toHaveLength(1);
     expect(layer()?.querySelector('.pt-tip-name')?.textContent).toBe('Second');
     expect(first.hasAttribute('aria-describedby')).toBe(false);
-    expect(second.getAttribute('aria-describedby')).toBe(TIP_ID);
+    expect(second.hasAttribute('aria-describedby')).toBe(false);
   });
 
   it('shows no tip for a control that moved under a resting pointer until the pointer moves, and none on a focus returned right after Escape (docs/archive/rounds/POLISH.md 2.6 item 61)', () => {
@@ -226,7 +228,8 @@ describe('Tooltip', () => {
       vi.advanceTimersByTime(TIP_DELAY_MS + 50);
     });
     expect(shownTooltipAnchor()).toBe(seam);
-    expect(layer()?.textContent).toBe('Row seam 2 Drag to resize the row.');
+    expect(layer()?.textContent).toBe('Row seam 2');
+    expect(seam.getAttribute('aria-description')).toBe('Drag to resize the row.');
   });
 
   it('hides until the next input when a menu opens or a dialog closes, and shows nothing on the focus the close returns (item 61: the menubar plate after a dialog closed on a click)', () => {

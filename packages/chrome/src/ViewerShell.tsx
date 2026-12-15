@@ -30,8 +30,8 @@ import type {
 } from './shell-data';
 import { Sidebar } from './Sidebar';
 import type { SidebarEdit, SidebarFilter } from './Sidebar';
-import { useSnackbar } from './Snackbar';
-import { Toast, useToast } from './Toast';
+import { notify } from './notice';
+import { Snackbar, useSnackbar } from './Snackbar';
 import { Toolbar } from './Toolbar';
 import { useShellKeys } from './useShellKeys';
 
@@ -252,18 +252,17 @@ export function ViewerShell({
   const stageRef = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
   const filter = useRef<SidebarFilter>({ active: false, clear: () => undefined });
-  const toast = useToast();
   const snackbar = useSnackbar();
   const editorInput = editor;
   const isEditor = editorInput !== undefined;
-  /* the editor's messages go to the snackbar (SPEC 1.1), the tab's sentence with its button
-     (docs/SITE.md D10); the viewer keeps its toast */
+  /* every message goes to the one notice region (docs/REBUILD.md G7; SPEC 1.1); the editor's
+     carry the tab's sentence with its button (docs/SITE.md D10) */
   const sayNow = isEditor
     ? (msg: string) => {
         const snack = tabSnack(editorInput.tabOnly, msg);
         snackbar.show(snack.text, snack.action);
       }
-    : toast.say;
+    : (msg: string, hold?: number) => void notify(msg, hold === undefined ? {} : { hold });
   const sayRef = useRef(sayNow);
   sayRef.current = sayNow;
 
@@ -797,7 +796,7 @@ export function ViewerShell({
           </section>
         </div>
         <HelpCard />
-        <Toast message={toast.message} on={toast.on} />
+        <Snackbar />
         {/* the one preview layer (directive 8.6): every data-preview under the shell opens its clone here */}
         <PreviewLayer resolve={resolvePreview} />
       </StageContext>

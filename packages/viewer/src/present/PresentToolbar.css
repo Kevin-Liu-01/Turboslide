@@ -25,6 +25,7 @@
   border-radius: var(--pt-radius);
   font: 13px/1 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
+  --pt-hover-plate: color-mix(in srgb, var(--pt-panel-text, #fff) 14%, transparent);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--pt-dur-in) var(--pt-ease);
@@ -69,6 +70,15 @@
 .ts-present-btn:hover,
 .ts-present-count:hover {
   border-color: color-mix(in srgb, var(--pt-panel-text, #fff) 40%, transparent);
+}
+
+/* under the bar's hover plate (docs/REBUILD.md G6, P3) the keys draw no hover frame: the plate, in
+   the on-ink shade, is the one ground that moves */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  [data-plated] .ts-present-btn:not(.is-on):hover,
+  [data-plated] .ts-present-count:not(.is-on):hover {
+    border-color: transparent;
+  }
 }
 
 .ts-present-btn:focus-visible,

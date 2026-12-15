@@ -2468,9 +2468,12 @@ async function tipOf(
   return p.evaluate(() => {
     const tip = document.querySelector('.pt-tip');
     if (!tip || tip.getClientRects().length === 0) return null;
+    /* the plate names the control; its sentence is the hovered anchor's accessible description
+       (docs/REBUILD.md section 9 decision 5) */
+    const anchor = [...document.querySelectorAll('[data-tip]:hover')].at(-1);
     return {
       name: tip.querySelector('.pt-tip-name')?.textContent?.trim() ?? null,
-      doc: tip.querySelector('.pt-tip-doc')?.textContent?.trim() ?? null,
+      doc: anchor?.getAttribute('aria-description')?.trim() ?? null,
     };
   });
 }

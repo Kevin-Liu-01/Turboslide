@@ -40,7 +40,7 @@ import { HOME, SNACKBARS } from '@turboslide/chrome/menus/strings';
 import { NOTES_DEFAULT_HEIGHT, NotesPane } from '@turboslide/chrome/NotesPane';
 import { Select } from '@turboslide/chrome/Select';
 import type { SidebarEdit } from '@turboslide/chrome/Sidebar';
-import type { SnackbarAction } from '@turboslide/chrome/Snackbar';
+import type { NoticeAction } from '@turboslide/chrome/notice';
 import { tipProps } from '@turboslide/chrome/Tooltip';
 import { ExportReportCard } from '@turboslide/chrome/ExportReportCard';
 import type { DitherWorkerLike } from '@turboslide/chrome/inspector/dither';
@@ -1416,7 +1416,7 @@ export function EditorRoot({
     return controller.invoke(action, input);
   };
 
-  const shellSay = (text: string, action?: SnackbarAction): void => {
+  const shellSay = (text: string, action?: NoticeAction): void => {
     if (shellApi.current) shellApi.current.say(text, action);
     else controller.say(text);
   };
@@ -2136,7 +2136,7 @@ function EditorStage({
     if (target && target.id !== shell.active) shell.select(target.id);
   };
   const say = (text: string, hold?: number) => shell.say(text, hold);
-  const undoAction: SnackbarAction = {
+  const undoAction: NoticeAction = {
     label: SNACKBARS.undo,
     run: () => void controller.undo(),
   };

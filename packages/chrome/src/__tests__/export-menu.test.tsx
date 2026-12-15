@@ -81,7 +81,9 @@ describe('ExportMenu focus', () => {
       vi.advanceTimersByTime(TIP_DELAY_MS);
     });
     vi.useRealTimers();
-    expect(document.getElementById(TIP_ID)?.querySelector('.pt-tip-doc')?.textContent).toMatch(
+    expect(document.getElementById(TIP_ID)?.hidden).toBe(false);
+    /* the sentence is the control's accessible description (docs/REBUILD.md decision 5) */
+    expect(bundle.closest('[data-tip]')?.getAttribute('aria-description')).toMatch(
       /^Runs deck\.pack/,
     );
     for (const control of dialog.querySelectorAll<HTMLElement>('button, input')) {

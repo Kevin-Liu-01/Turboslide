@@ -3,6 +3,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 import { createFrameCoalescer } from '@turboslide/viewer/gesture-frame';
 
+import { EXTRA_BINDINGS, tooltipKey } from './menus/keys.ts';
+import { detectPlatform } from './menus/platform.ts';
 import { PROMPTS } from './menus/strings.ts';
 import { hideTooltip, tipProps } from './Tooltip';
 
@@ -31,6 +33,9 @@ export function heldNotes(): number {
 export function flushHeldNotes(): void {
   for (const flush of [...heldNoteFlushes]) flush();
 }
+
+/** The shortcut registry's row for the pane (menus/keys.ts `focusNotes`). */
+const NOTES_BINDING = EXTRA_BINDINGS.find((binding) => binding.id === 'key.focusNotes');
 
 export type NotesPaneProps = {
   /** the current slide's notes; the pane shows the slide's own text on every slide change */
@@ -209,15 +214,19 @@ export function NotesPane({
   };
 
   const hidden = height <= 0;
+  /* the chord the registry binds to "Open speaker notes panel", written for this keyboard
+     (docs/REBUILD.md R6); the key is read on hover, never written into the markup */
+  const notesKey = tooltipKey(NOTES_BINDING?.key, detectPlatform());
+  const keyOf = notesKey === undefined ? {} : { key: notesKey };
   const handleTip = tipProps({
     name: 'Speaker notes',
     doc: 'Drag to resize the notes, double click for the default height; drag to the bottom to hide them.',
-    key: 'Cmd Option Shift S',
+    ...keyOf,
   });
   const fieldTip = tipProps({
     name: 'Speaker notes',
     doc: 'Notes for the presenter, shown in presenter view and never on the slide.',
-    key: 'Cmd Option Shift S',
+    ...keyOf,
   });
   return (
     <div

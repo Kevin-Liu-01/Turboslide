@@ -218,7 +218,7 @@ describe('ChartSection', () => {
     const plate = document.getElementById('pt-tip');
     expect(plate?.hidden).toBe(false);
     expect(plate?.querySelector('.pt-tip-name')?.textContent).toBe('Add series');
-    expect(plate?.querySelector('.pt-tip-doc')?.textContent).toBe(
+    expect(add.closest('[data-tip]')?.getAttribute('aria-description')).toBe(
       'A pie chart draws one series; change the chart type for more',
     );
     fireEvent.mouseLeave(add);

@@ -511,7 +511,7 @@ export function HomePage({
               setRecentRow(readRecent());
               router.refresh();
             } catch (error) {
-              snackbar.show(`Restore: ${errorMessage(error)}`);
+              snackbar.fail(`Restore: ${errorMessage(error)}`);
             }
           })();
         },
@@ -533,7 +533,7 @@ export function HomePage({
       recordDeckOpened(detail.id);
       forgetDeckTrashed(detail.id);
       setRecentRow(readRecent());
-      snackbar.show(`Move to trash: ${detail.message}`);
+      snackbar.fail(`Move to trash: ${detail.message}`);
     };
     window.addEventListener(TRASH_REFUSED_EVENT, onRefused);
     return () => window.removeEventListener(TRASH_REFUSED_EVENT, onRefused);
@@ -622,7 +622,7 @@ export function HomePage({
       const saved = await downloadFromPage(file.url, { name });
       snackbar.show(DOWNLOAD_WORDS.saved(saved?.name ?? name));
     } catch (error) {
-      snackbar.show(exportRefusal('pptx', error));
+      snackbar.fail(exportRefusal('pptx', error));
     } finally {
       setBusyDownload(null);
     }
@@ -639,7 +639,7 @@ export function HomePage({
         next.delete(card.id);
         return next;
       });
-      snackbar.show(`Move to trash: ${errorMessage(error)}`);
+      snackbar.fail(`Move to trash: ${errorMessage(error)}`);
       return;
     }
     recordDeckTrashed(card.id);
@@ -657,7 +657,7 @@ export function HomePage({
             });
             await refresh();
           } catch (error) {
-            snackbar.show(`Restore: ${errorMessage(error)}`);
+            snackbar.fail(`Restore: ${errorMessage(error)}`);
           }
         })();
       },
@@ -673,7 +673,7 @@ export function HomePage({
          behind is never refused as stale (rank 7, audit-decks rows 34 and 36) */
       const result = await renameStoredDeck({ deckId: card.id, name: title });
       if (!result.ok) {
-        snackbar.show(`Rename: ${result.message}`);
+        snackbar.fail(`Rename: ${result.message}`);
         return;
       }
       setRenamed((current) => ({
@@ -686,7 +686,7 @@ export function HomePage({
       setRecentRow(readRecent());
       await refresh();
     } catch (error) {
-      snackbar.show(`Rename: ${errorMessage(error)}`);
+      snackbar.fail(`Rename: ${errorMessage(error)}`);
     }
   };
 
@@ -699,7 +699,7 @@ export function HomePage({
       recordDeckOpened(created.deckId);
       router.push(editPath(created.deckId));
     } catch (error) {
-      snackbar.show(`${HOME.gtBrand}: ${errorMessage(error)}`);
+      snackbar.fail(`${HOME.gtBrand}: ${errorMessage(error)}`);
       setCreating(false);
     }
   };
@@ -753,7 +753,7 @@ export function HomePage({
     onTrash: (card) => void moveToTrash(card),
     onRename: (card, name) => void rename(card, name),
     onCopied: () => void refresh(),
-    onError: (message) => snackbar.show(message),
+    onError: (message) => snackbar.fail(message),
     onUnlisted,
     /* the button leaves with the state it belongs to, so the focus goes back to the field */
     onClearSearch: () => {
@@ -895,7 +895,7 @@ export function HomePage({
         <div className="ts-decks-wrap">
           <div className="ts-recent-head">
             <h2 id="ts-recent-heading">{HOME.recent}</h2>
-            <div className="ts-recent-tools">
+            <div className="ts-recent-tools" data-plate-group="">
               {/* the deployment admin's filter (docs/NEXT.md 3.2 H2): drawn once the listing says
                 the viewer may show every deck */}
               <Suspense fallback={null}>
@@ -960,7 +960,7 @@ export function HomePage({
         </div>
       </section>
 
-      <Snackbar message={snackbar.message} onDismiss={snackbar.dismiss} />
+      <Snackbar />
     </main>
   );
 }
@@ -1275,6 +1275,9 @@ function DeckList({
     if (unlistedKey !== '') onUnlistedRef.current?.(unlistedKey.split('|'));
   }, [listedKey, unlistedKey]);
   const [menu, setMenu] = useState<CardMenuState | null>(null);
+  /* a press on the open card's More closes its menu (docs/REBUILD.md G8) */
+  const toggleMenu = (deckId: string, anchor: HTMLElement) =>
+    setMenu((open) => (open?.anchor === anchor ? null : { deckId, anchor }));
   const [renaming, setRenaming] = useState<string | null>(null);
   const [copying, setCopying] = useState<DeckCard | null>(null);
 
@@ -1382,7 +1385,7 @@ function DeckList({
               busy={busyDownload === card.id}
               plate={!listedIds.has(card.id) && !(card.id in heads)}
               onOpen={() => onOpen(card)}
-              onMenu={(anchor) => setMenu({ deckId: card.id, anchor })}
+              onMenu={(anchor) => toggleMenu(card.id, anchor)}
               onRename={(name) => rename(card, name)}
               onCancelRename={() => setRenaming(null)}
             />
@@ -1404,7 +1407,7 @@ function DeckList({
                 busy={busyDownload === card.id}
                 plate={!listedIds.has(card.id) && !(card.id in heads)}
                 onOpen={() => onOpen(card)}
-                onMenu={(anchor) => setMenu({ deckId: card.id, anchor })}
+                onMenu={(anchor) => toggleMenu(card.id, anchor)}
                 onRename={(name) => rename(card, name)}
                 onCancelRename={() => setRenaming(null)}
               />

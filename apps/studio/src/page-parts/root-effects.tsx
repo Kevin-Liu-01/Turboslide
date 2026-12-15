@@ -4,6 +4,7 @@ import '@turboslide/schema/jitless';
 
 import { useEffect } from 'react';
 
+import { installFeel } from '@turboslide/chrome/feel';
 import { setDitherWorkerFactory } from '@turboslide/viewer/dither-factory';
 
 import { installErrorReporter } from '../report-errors';
@@ -43,8 +44,8 @@ export function routeOfPath(pathname: string): string {
 }
 
 /**
- * The root layout's client part: the error reporter under the route the address names, and
- * analytics turned off for the rest of the document after a client navigation away from the
+ * The root layout's client part: the error reporter under the route the address names, the kit's
+ * document listeners (`@turboslide/chrome/feel`), and analytics turned off for the rest of the document after a client navigation away from the
  * measured pages (analytics.ts), so the editor's title and address never leave the browser.
  */
 export function RootEffects() {
@@ -52,6 +53,8 @@ export function RootEffects() {
   useEffect(() => {
     installErrorReporter(() => routeOfPath(globalThis.location?.pathname ?? '/'));
   }, []);
+  /* the press, the finish under the pointer and keyboard-only rings (docs/REBUILD.md 2.2, R4) */
+  useEffect(() => installFeel(), []);
   useEffect(() => {
     if (!isMeasuredPath(pathname)) stopAnalytics();
   }, [pathname]);

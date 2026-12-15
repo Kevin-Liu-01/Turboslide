@@ -270,7 +270,7 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
 /* ---- the mode change through the View Transitions API ---- */
 
 /* Singletons that can sit over the stage keep their own group, so the
-   stage's snapshot never covers them: the toast (Toast.css), the help card
+   stage's snapshot never covers them: the notice region (Snackbar.css), the help card
    (HelpCard.css), the preview card (PreviewLayer.css), and here the narrow
    overlay list and its scrim. */
 .pt-viewer > .pt-sb.is-overlay {

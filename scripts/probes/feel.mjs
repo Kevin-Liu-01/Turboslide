@@ -1280,7 +1280,7 @@ const COLLECT_LOAD = () => {
     (s) => !s.src && (!s.type || s.type === 'module' || s.type === 'text/javascript'),
   );
   const text = document.body ? document.body.innerText : '';
-  const hint = [...document.querySelectorAll('.pt-toast')]
+  const hint = [...document.querySelectorAll('[data-control="snackbar"] .ts-snackbar-text')]
     .map((e) => (e.textContent || '').trim())
     .filter(Boolean);
   return {
@@ -3154,9 +3154,9 @@ async function rowsOnViewer(width, run) {
     await guardWrites(page, blocked);
     if (wantsRow('P3')) {
       const facts = await page.evaluate(() => {
-        const toast = [...document.querySelectorAll('.pt-toast')]
-          .filter((t) => t.classList.contains('is-on'))
-          .map((t) => (t.textContent || '').trim());
+        const toast = [...document.querySelectorAll('.ts-snackbar.is-on .ts-snackbar-text')].map(
+          (t) => (t.textContent || '').trim(),
+        );
         const help = document.querySelector('[data-control="view.help"]');
         const bar = document.querySelector('.pt-toolbar');
         const colours = new Set();

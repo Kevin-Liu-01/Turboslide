@@ -511,3 +511,70 @@ describe('Delete and Backspace with nothing selected (docs/FOCUS.md section 5 ra
     await settle();
   });
 });
+
+// Scoped and held keys (docs/REBUILD.md R5): an open menu or popup list owns its keys, so no deck
+// chord runs behind it, while the menu scope still fires; the filmstrip is a listbox that keeps
+// its own keys; a held key runs a toggle once and repeats only the bindings that step.
+describe('scoped and held keys (docs/REBUILD.md R5)', () => {
+  const undoable: MenuContext = { ...withText, history: { undo: true, redo: false } };
+
+  function Lists({ context, keys }: { context: MenuContext; keys: EditorKeyHandlers }) {
+    return (
+      <div>
+        <Host context={context} handlers={keys} />
+        <div role="menu" tabIndex={-1} data-testid="menu" />
+        <div role="listbox" tabIndex={-1} data-testid="list" />
+        <div role="listbox" tabIndex={-1} data-control="filmstrip" data-testid="film" />
+      </div>
+    );
+  }
+
+  it('runs no deck chord from an open menu or a popup list and leaves the key unprevented', () => {
+    const runItem = vi.fn();
+    const view = render(<Lists context={undoable} keys={handlers(runItem)} />);
+    for (const id of ['menu', 'list']) {
+      const open = fireEvent.keyDown(view.getByTestId(id), { key: 'z', metaKey: true });
+      expect(open).toBe(true);
+    }
+    expect(runItem).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: 'z', metaKey: true });
+    expect((runItem.mock.calls[0]?.[0] as MenuItem).id).toBe('edit.undo');
+  });
+
+  it('still runs the menu scope from a menu, and the filmstrip keeps its own keys', () => {
+    const keys = handlers();
+    const view = render(
+      <Lists
+        context={{ ...DEFAULT_MENU_CONTEXT, focus: 'filmstrip', selectedSlides: 1 }}
+        keys={keys}
+      />,
+    );
+    fireEvent.keyDown(view.getByTestId('menu'), { key: 'Tab', shiftKey: true });
+    const ids = (keys.runBinding as ReturnType<typeof vi.fn>).mock.calls.map(
+      ([binding]) => (binding as KeyBinding).id,
+    );
+    expect(ids).toContain('key.roster');
+    fireEvent.keyDown(view.getByTestId('film'), { key: 'Delete' });
+    expect((keys.runItem as ReturnType<typeof vi.fn>).mock.calls.at(-1)?.[0]).toMatchObject({
+      id: 'edit.delete',
+    });
+  });
+
+  it('runs a held toggle once, preventing its repeats, and repeats Undo', () => {
+    const runItem = vi.fn();
+    render(<Host context={undoable} handlers={handlers(runItem)} />);
+    fireEvent.keyDown(document.body, { key: 'b', metaKey: true });
+    const repeat = fireEvent.keyDown(document.body, { key: 'b', metaKey: true, repeat: true });
+    expect(repeat).toBe(false);
+    expect(runItem).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(document.body, { key: 'z', metaKey: true });
+    fireEvent.keyDown(document.body, { key: 'z', metaKey: true, repeat: true });
+    fireEvent.keyDown(document.body, { key: 'z', metaKey: true, repeat: true });
+    expect(runItem.mock.calls.map(([item]) => (item as MenuItem).id)).toEqual([
+      'format.text.bold',
+      'edit.undo',
+      'edit.undo',
+      'edit.undo',
+    ]);
+  });
+});

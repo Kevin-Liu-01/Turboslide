@@ -15,8 +15,8 @@
 //   2. Every menu of the bar, the title row and the Slideshow arrow: a `now` row is present by
 //      `data-menu-item`, carries the model's label, key text and `aria-keyshortcuts`, and is
 //      enabled exactly when its predicate says so in the audited state; a `later` row is present,
-//      `aria-disabled`, and its tooltip sentence (`.pt-tip-doc`, the Tooltip primitive prints the
-//      name first) starts with "Not available in Turboslide yet"; an `omit` row is absent by id and
+//      `aria-disabled`, and its tooltip sentence (the row's `aria-description`, docs/REBUILD.md
+//      decision 5) starts with "Not available in Turboslide yet"; an `omit` row is absent by id and
 //      by label; a context-only row is not drawn in the bar. Every row carries the tooltip
 //      primitive (`data-tip`).
 //   3. Every enabled `now` row is activated on the scratch deck and its declared effect is
@@ -656,7 +656,8 @@ async function tooltipDocOf(page, rowSelector, name) {
       if (!tip || tip.hidden) return null;
       const shown = tip.querySelector('.pt-tip-name')?.textContent ?? '';
       if (wanted !== undefined && shown !== wanted) return null;
-      return { name: shown, doc: tip.querySelector('.pt-tip-doc')?.textContent ?? '' };
+      const anchor = [...document.querySelectorAll('[data-tip]:hover')].at(-1);
+      return { name: shown, doc: anchor?.getAttribute('aria-description') ?? '' };
     }, name);
   let doc = await waitFor(read, { timeout: 2000 });
   if (doc && doc.doc === '') {

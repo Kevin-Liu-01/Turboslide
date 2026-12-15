@@ -110,7 +110,7 @@ const STALE = /is stale|changed in the Blob store|reload and rebase|not accepted
 const staleWords = async (page) => {
   const s = await state(page);
   const shown = await page.evaluate(() =>
-    [...document.querySelectorAll('.ts-snackbar.is-on, .pt-toast.is-on, .ts-status')]
+    [...document.querySelectorAll('.ts-snackbar.is-on, .ts-status')]
       .map((el) => el.textContent ?? '')
       .join(' | '),
   );

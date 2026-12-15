@@ -50,6 +50,15 @@
   outline-offset: -1px;
 }
 
+/* under the menu bar's hover plate (hover-plate.ts, docs/REBUILD.md G6) a title draws no ground of
+   its own; the plate rests on the open menu's title */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  [data-plated] .ts-menubar-title:hover,
+  [data-plated] .ts-menubar-title.is-open {
+    background: none;
+  }
+}
+
 /* at or below 600 px the ten titles do not fit: the row scrolls sideways with no visible bar, so
    every menu stays reachable and nothing wraps (SPEC 1.3) */
 @media (max-width: 600px) {

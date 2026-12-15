@@ -82,6 +82,16 @@
   outline-offset: -1px;
 }
 
+/* under the menu's hover plate (hover-plate.ts, docs/REBUILD.md G6) a row draws no ground of its
+   own: the plate slides from row to row and rests on the row whose submenu is open */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  [data-plated] .ts-menu-item:hover,
+  [data-plated] .ts-menu-item:focus-visible,
+  [data-plated] .ts-menu-item.is-open {
+    background: none;
+  }
+}
+
 .ts-menu-item.is-disabled,
 .ts-dropdown-option[aria-disabled='true'] {
   color: var(--pt-disabled);

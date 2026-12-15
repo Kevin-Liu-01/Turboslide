@@ -138,7 +138,7 @@ export function TrashPage({ decks }: { decks: Promise<TrashListing> }) {
     } catch (error) {
       clearRestoringMarker(sessionMarkerStorage());
       unhide([card.id]);
-      snackbar.show(`${HOME.restore}: ${errorMessage(error)}`);
+      snackbar.fail(`${HOME.restore}: ${errorMessage(error)}`);
     } finally {
       mark([card.id], false);
     }
@@ -163,7 +163,7 @@ export function TrashPage({ decks }: { decks: Promise<TrashListing> }) {
     } catch (error) {
       // the refused card and the ones after it come back; the removed ones stay gone
       unhide(ids.slice(removed));
-      snackbar.show(HOME.deleteForeverRefused(errorMessage(error)));
+      snackbar.fail(HOME.deleteForeverRefused(errorMessage(error)));
     } finally {
       mark(ids, false);
     }
@@ -236,7 +236,7 @@ export function TrashPage({ decks }: { decks: Promise<TrashListing> }) {
         />
       ) : null}
 
-      <Snackbar message={snackbar.message} onDismiss={snackbar.dismiss} />
+      <Snackbar />
     </main>
   );
 }

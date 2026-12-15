@@ -182,7 +182,7 @@ export function GalleryPage({ gallery }: { gallery: TemplateGallery }) {
       });
       router.push(`/edit/${encodeURIComponent(created.deckId)}`);
     } catch (error) {
-      snackbar.show(`${card.name}: ${errorMessage(error)}`);
+      snackbar.fail(`${card.name}: ${errorMessage(error)}`);
       setCreating(null);
     }
   };
@@ -194,7 +194,7 @@ export function GalleryPage({ gallery }: { gallery: TemplateGallery }) {
       snackbar.show(TEMPLATES.nowUsed(result.name));
       refresh();
     } catch (error) {
-      snackbar.show(`${TEMPLATES.useForNew}: ${errorMessage(error)}`);
+      snackbar.fail(`${TEMPLATES.useForNew}: ${errorMessage(error)}`);
     } finally {
       setBusy(null);
     }
@@ -210,7 +210,7 @@ export function GalleryPage({ gallery }: { gallery: TemplateGallery }) {
       snackbar.show(TEMPLATES.renamed(result.name));
       refresh();
     } catch (error) {
-      snackbar.show(`${TEMPLATES.rename}: ${errorMessage(error)}`);
+      snackbar.fail(`${TEMPLATES.rename}: ${errorMessage(error)}`);
     } finally {
       setBusy(null);
     }
@@ -224,7 +224,7 @@ export function GalleryPage({ gallery }: { gallery: TemplateGallery }) {
       snackbar.show(TEMPLATES.deleted(card.name));
       refresh();
     } catch (error) {
-      snackbar.show(`${TEMPLATES.delete}: ${errorMessage(error)}`);
+      snackbar.fail(`${TEMPLATES.delete}: ${errorMessage(error)}`);
     } finally {
       setBusy(null);
     }
@@ -372,7 +372,7 @@ export function GalleryPage({ gallery }: { gallery: TemplateGallery }) {
         </Dialog>
       ) : null}
 
-      <Snackbar message={snackbar.message} onDismiss={snackbar.dismiss} />
+      <Snackbar />
     </main>
   );
 }

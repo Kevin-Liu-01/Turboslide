@@ -213,9 +213,13 @@ function inlineScripts(html) {
   return out;
 }
 
-/** The `src` of every script element of a document. */
+/**
+ * The address every script element of a document loads: its `src`, or the `data-src` an inline
+ * loader appends after the first paint (the site pages since lane 7's H1,
+ * apps/studio/src/components/site/first-paint.ts).
+ */
 const scriptSources = (html) =>
-  [...html.matchAll(/<script\b[^>]*\ssrc="([^"]*)"/gi)].map((match) => match[1] ?? '');
+  [...html.matchAll(/<script\b[^>]*\s(?:data-)?src="([^"]*)"/gi)].map((match) => match[1] ?? '');
 
 // ---------------------------------------------------------------------------------------------
 

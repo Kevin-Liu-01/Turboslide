@@ -12,6 +12,7 @@ import { authorize, identityLabel, requestContext } from './authorize';
 import type { AuthContext } from './authorize';
 import { requireFlag } from './flags';
 import { RETENTION_MS, logSecurityEvent } from './log';
+import { sanitizeLogoSvg } from './logo-sanitize';
 import type { SanitizeWords } from './logo-sanitize';
 import {
   RateLimitedError,
@@ -75,6 +76,21 @@ export const SVG_UPLOAD_WORDS: SanitizeWords = {
   tooLarge: (capBytes) => UPLOAD_REASONS.svgTooLarge(capBytes),
   broken: UPLOAD_REASONS.svgBroken,
 };
+
+/**
+ * An svg that enters a deck, through the logo route's parser under the upload's 2 MB cap and its
+ * two sentences (docs/archive/rounds/VECTOR.md 4.2): the sanitized text and the names of the
+ * elements it dropped; a file over the cap or not readable throws the sentence. The studio's intake
+ * policy (actions.ts `setStudioIntakePolicy`) and the bundle import (bundle-core.ts
+ * `importDeckBundle`) both call it, on every store, so no way in stores an svg as it came.
+ */
+export function sanitizeUploadSvg(bytes: Uint8Array): { svg: string; removed: string[] } {
+  const sanitized = sanitizeLogoSvg(bytes, {
+    maxBytes: SVG_UPLOAD_MAX_BYTES,
+    words: SVG_UPLOAD_WORDS,
+  });
+  return { svg: sanitized.svg, removed: sanitized.removed };
+}
 
 /** The seller's reason for a refusal the route answers, from its code and status. */
 export function uploadFailureReason(refusal: {

@@ -520,3 +520,59 @@ describe('pack and unpack', () => {
     expect(hosted.deckId).toBe('gt-brand-4');
   });
 });
+
+describe('the svg files of a bundle (docs/deck-transfer.md)', () => {
+  const RAW =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" onload="x()"><script>x()</script><rect width="8" height="8"/></svg>';
+  /** A stand in for the studio's upload sanitizer: the script and the handler dropped and named. */
+  const sanitizeSvg = (bytes: Uint8Array): { svg: string; removed: string[] } => ({
+    svg: decoder
+      .decode(bytes)
+      .replace(/<script[\s\S]*?<\/script>/, '')
+      .replace(/ onload="[^"]*"/, ''),
+    removed: ['script'],
+  });
+
+  it('writes every svg under assets/ as the host sanitizer answers and names what it dropped', async () => {
+    const dir = await writeDeck(join(root, 'decks'));
+    writeFileSync(join(dir, 'assets', 'mark.svg'), RAW);
+    const packed = packDeckDir(dir);
+    const result = await unpackBundle(packed.zip, { decksDir: join(root, 'other'), sanitizeSvg });
+    expect(result.sanitized).toEqual([{ file: 'assets/mark.svg', removed: ['script'] }]);
+    const written = readFileSync(join(result.dir, 'assets', 'mark.svg'), 'utf8');
+    expect(written).not.toMatch(/<script/);
+    expect(written).not.toMatch(/onload/);
+    // the raster twins are not the sanitizer's: they land as they were packed
+    const before = snapshot(dir);
+    const after = snapshot(result.dir);
+    for (const [relative, bytes] of before) {
+      if (relative.startsWith('assets/') && !relative.endsWith('.svg'))
+        expect(after.get(relative), relative).toEqual(bytes);
+    }
+  });
+
+  it('refuses the bundle when the sanitizer refuses an svg, before a byte is written', async () => {
+    const dir = await writeDeck(join(root, 'decks'));
+    writeFileSync(join(dir, 'assets', 'mark.svg'), RAW);
+    const packed = packDeckDir(dir);
+    const target = join(root, 'refused');
+    await expect(
+      unpackBundle(packed.zip, {
+        decksDir: target,
+        sanitizeSvg: () => {
+          throw new RangeError('The SVG file is over 2 MB');
+        },
+      }),
+    ).rejects.toThrow(/^assets\/mark\.svg: The SVG file is over 2 MB$/);
+    expect(existsSync(join(target, 'gt-brand'))).toBe(false);
+  });
+
+  it('writes the svg as it was packed without the hook (the CLI in a checkout)', async () => {
+    const dir = await writeDeck(join(root, 'decks'));
+    writeFileSync(join(dir, 'assets', 'mark.svg'), RAW);
+    const packed = packDeckDir(dir);
+    const result = await unpackBundle(packed.zip, { decksDir: join(root, 'plain') });
+    expect(result.sanitized).toBeUndefined();
+    expect(readFileSync(join(result.dir, 'assets', 'mark.svg'), 'utf8')).toBe(RAW);
+  });
+});

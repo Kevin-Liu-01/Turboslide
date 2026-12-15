@@ -193,6 +193,7 @@ with a load average near 90 during the shots.
 | `pnpm test` on the merged tree                                                | 729 files, 7258 passed, 8 skipped, 2 todo, exit 0                                 |
 | chrome and theme vitest after the momentum fix                                | 148 files, 1474 passed; `feel.test.ts` 14, `scale.test.ts` 16                     |
 | chrome vitest and `tsc -b` after the input recency fix (12524a223)            | 138 files, 1289 passed, 2 todo; `feel.test.ts` 15; `tsc -b` exit 0                |
+| chrome vitest, `route-styles.test.ts` and `tsc -b` on the merge b3f532fa8     | 138 files, 1289 passed, 2 todo; 3 passed; `tsc -b` exit 0                         |
 | `node scripts/check.mjs --only 3,19,29,33`                                    | passed: the generated files tracked, the format, the brand builds, the brand lint |
 | brand lint                                                                    | 0 open findings, 21 accepted                                                      |
 | `/api/agent`, `/llms.txt`, `/llms-full.txt`, `/openapi.json`                  | 200 each                                                                          |
@@ -265,8 +266,9 @@ The pass to fail entries:
   a background or of an attribute with no rule costs nothing. The release animates back over 90
   ms, as a Web Animation or as a CSS transition. A resting `scale: 1` on the keys together with
   an instant release reads 8 ms. Neither part changed. REBUILD.md 2.3 asks for the 90 ms return,
-  and a resting transform makes every control its own stacking context. The menu itself is in
-  the next frame in all 12 samples of both runs.
+  and a resting transform makes every control its own stacking context. Kevin kept the press as
+  it is on 2026-12-15, so E3 stays at 24 ms against its 16 ms target. The menu itself is in the
+  next frame in all 12 samples of both runs.
 - E6, keypress input to paint at 1440: 16 to 24 ms. Lane 1's own run read 24 ms at 730.
 - G3 and H2, `/home` to `/new` warm at 1440: 49 to 117.9 ms, and `/home` to `/decks` warm: 48.8
   to 65.7 ms. Both are document navigations. The same rows read 302.2 and 272.1 ms in lane 1's

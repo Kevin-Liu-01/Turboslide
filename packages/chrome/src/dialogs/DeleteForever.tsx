@@ -1,5 +1,5 @@
 import { ConfirmDialog } from '../ConfirmDialog';
-import { DIALOGS } from '../menus/strings';
+import { DIALOGS } from '../menus/dialog-words';
 
 /**
  * Delete forever (gslides-parity SPEC 6.4, 12 "Dialogs"; docs/archive/rounds/PRODUCT.md 3.3): the

@@ -1,0 +1,5337 @@
+{
+  "label": "166cd0a41",
+  "base": "http://localhost:4377",
+  "readOnly": false,
+  "forcedReadOnly": false,
+  "commit": "166cd0a41efc2fcd3797f61677e396edf29812c2",
+  "startedAt": "2026-12-15T20:06:19.084Z",
+  "finishedAt": "2026-12-15T20:11:03.997Z",
+  "widths": [
+    1440,
+    730,
+    390
+  ],
+  "runs": 1,
+  "deck": "gt-brand",
+  "chrome": "Chrome 147.0.7727.15 (chromium-1217)",
+  "userAgent": {
+    "desktop": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+    "mobile": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36"
+  },
+  "units": {
+    "KB": 1000,
+    "MB": 1000000
+  },
+  "methods": {
+    "inputToPaint": "Event Timing interaction p75 (unreported inputs counted as 8 ms, below the 16 ms floor after 8 ms rounding); frame probe beside it",
+    "pointermove": "frame probe: event.timeStamp to the task after the first frame is painted",
+    "navigation": "same document: click event to the task after the first painted frame holding the destination frame; document: new page FCP epoch minus click epoch",
+    "cls": "layout-shift without hadRecentInput, summed over load + 3 s + one scroll",
+    "bytes": "CDP Network decoded dataLength over a cold load to the end of the CLS window",
+    "blank": "cards in view whose image is not decoded or whose pixels are one dark colour, at 0.5, 1 and 2.5 s"
+  },
+  "scratch": [
+    {
+      "width": 1440,
+      "a": "untitled-20261215-o6i5xmyrx4eh7mdbz62e4yueka",
+      "b": "untitled-20261215-gn6ye6q56wisir2dpxum3sgbdy",
+      "error": null,
+      "cleaned": {
+        "untitled-20261215-o6i5xmyrx4eh7mdbz62e4yueka": true,
+        "untitled-20261215-gn6ye6q56wisir2dpxum3sgbdy": true
+      }
+    },
+    {
+      "width": 730,
+      "a": "untitled-20261215-k5xepcmchwbf4mxgbpkyvzooea",
+      "b": "untitled-20261215-u263xhndjxfbvarybzm6pmkz2i",
+      "error": null,
+      "cleaned": {
+        "untitled-20261215-k5xepcmchwbf4mxgbpkyvzooea": true,
+        "untitled-20261215-u263xhndjxfbvarybzm6pmkz2i": true
+      }
+    },
+    {
+      "width": 390,
+      "a": "untitled-20261215-imuq55m6v5pxxooutxfqbu5mbq",
+      "b": "untitled-20261215-zfkcuysa3inqzmbgskj6oe72qm",
+      "error": null,
+      "cleaned": {
+        "untitled-20261215-imuq55m6v5pxxooutxfqbu5mbq": true,
+        "untitled-20261215-zfkcuysa3inqzmbgskj6oe72qm": true
+      }
+    }
+  ],
+  "strips": [],
+  "entries": [
+    {
+      "row": "G9",
+      "case": "scan.sh apps/studio copy",
+      "width": "all",
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "hits",
+      "target": 0,
+      "op": "<=",
+      "targetText": "ui-smells copy scan reads 0 hits",
+      "pass": true,
+      "note": null,
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 54.90 58.23 62.17",
+      "load1": 54.9,
+      "at": "2026-12-15T20:06:19.932Z",
+      "details": {
+        "hits": []
+      }
+    },
+    {
+      "row": "G9",
+      "case": "apps/studio/src/components/site/copy.test.ts",
+      "width": "all",
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "4 passed (4)",
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 54.90 58.23 62.17",
+      "load1": 54.9,
+      "at": "2026-12-15T20:06:20.930Z",
+      "details": null
+    },
+    {
+      "row": "G9",
+      "case": "packages/theme/src/copy.test.ts",
+      "width": "all",
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "4 passed (4)",
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 54.90 58.23 62.17",
+      "load1": 54.9,
+      "at": "2026-12-15T20:06:21.562Z",
+      "details": null
+    },
+    {
+      "row": "G5",
+      "case": "/home",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 64.46 60.18 62.82",
+      "load1": 64.46,
+      "at": "2026-12-15T20:07:07.827Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/decks",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 71.71 61.75 63.36",
+      "load1": 71.71,
+      "at": "2026-12-15T20:07:07.827Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/decks/trash",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 74.21 62.44 63.59",
+      "load1": 74.21,
+      "at": "2026-12-15T20:07:07.827Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/deck/gt-brand",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 74.21 62.44 63.59",
+      "load1": 74.21,
+      "at": "2026-12-15T20:07:07.827Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/present/gt-brand",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 78.13 63.67 64.01",
+      "load1": 78.13,
+      "at": "2026-12-15T20:07:07.827Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/new",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 74.99 63.26 63.86",
+      "load1": 74.99,
+      "at": "2026-12-15T20:07:07.827Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/edit/gt-brand",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 72.59 62.96 63.75",
+      "load1": 72.59,
+      "at": "2026-12-15T20:07:07.827Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/home",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 67990,
+      "unit": "bytes",
+      "target": 150000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": true,
+      "note": null,
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 64.46 60.18 62.82",
+      "load1": 64.46,
+      "at": "2026-12-15T20:07:07.828Z",
+      "details": {
+        "jsEncoded": 26027,
+        "jsFiles": 1,
+        "jsResourceTiming": 67990,
+        "speculativeJs": 10448212,
+        "speculativeJsEncoded": 1080591,
+        "speculativeJsFiles": 128,
+        "css": 50289,
+        "cssEncoded": 12353,
+        "fonts": 63144,
+        "fontsEncoded": 64044,
+        "images": 142134,
+        "largestScripts": [
+          {
+            "url": "/_site/site-entry.1c35ed1e6aa4.js",
+            "decoded": 67990,
+            "encoded": 26027
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/decks",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 3539966,
+      "unit": "bytes",
+      "target": 400000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 71.71 61.75 63.36",
+      "load1": 71.71,
+      "at": "2026-12-15T20:07:07.828Z",
+      "details": {
+        "jsEncoded": 1103510,
+        "jsFiles": 47,
+        "jsResourceTiming": 3539966,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 295308,
+        "cssEncoded": 83724,
+        "fonts": 161428,
+        "fontsEncoded": 162330,
+        "images": 19451,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/3ozmsp2jhn7zb.js",
+            "decoded": 423701,
+            "encoded": 130733
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/04on4djdg_lse.js",
+            "decoded": 78083,
+            "encoded": 28490
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/decks/trash",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 753620,
+      "unit": "bytes",
+      "target": 400000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 74.21 62.44 63.59",
+      "load1": 74.21,
+      "at": "2026-12-15T20:07:07.828Z",
+      "details": {
+        "jsEncoded": 254559,
+        "jsFiles": 17,
+        "jsResourceTiming": 753620,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 99734,
+        "cssEncoded": 29453,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 0,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/29z84trp_p7tw.js",
+            "decoded": 36264,
+            "encoded": 13405
+          },
+          {
+            "url": "/_next/static/chunks/19xv8dyhgf-z3.js",
+            "decoded": 33204,
+            "encoded": 12139
+          },
+          {
+            "url": "/_next/static/chunks/1dj6ggvgwnf91.js",
+            "decoded": 31426,
+            "encoded": 12576
+          },
+          {
+            "url": "/_next/static/chunks/0n1qm6x4en09y.js",
+            "decoded": 30956,
+            "encoded": 8818
+          },
+          {
+            "url": "/_next/static/chunks/00aitv8u-0u5l.js",
+            "decoded": 29691,
+            "encoded": 11654
+          },
+          {
+            "url": "/_next/static/chunks/2zeopf0v2xfd1.js",
+            "decoded": 29369,
+            "encoded": 11018
+          },
+          {
+            "url": "/_next/static/chunks/2qei8965ilfes.js",
+            "decoded": 28088,
+            "encoded": 11274
+          },
+          {
+            "url": "/_next/static/chunks/1uqpccpkipay_.js",
+            "decoded": 25877,
+            "encoded": 9844
+          },
+          {
+            "url": "/_next/static/chunks/1eupznjy3cm7v.js",
+            "decoded": 24704,
+            "encoded": 9340
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/deck/gt-brand",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 2513439,
+      "unit": "bytes",
+      "target": 900000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 74.21 62.44 63.59",
+      "load1": 74.21,
+      "at": "2026-12-15T20:07:07.828Z",
+      "details": {
+        "jsEncoded": 760184,
+        "jsFiles": 33,
+        "jsResourceTiming": 2513439,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 261657,
+        "cssEncoded": 73313,
+        "fonts": 161428,
+        "fontsEncoded": 162330,
+        "images": 1211418,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/187ozq3scuigp.js",
+            "decoded": 77505,
+            "encoded": 28263
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          },
+          {
+            "url": "/_next/static/chunks/3s82xy5td046s.js",
+            "decoded": 62952,
+            "encoded": 17491
+          },
+          {
+            "url": "/_next/static/chunks/1mczn2huiij6y.js",
+            "decoded": 58715,
+            "encoded": 19752
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/present/gt-brand",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 1616673,
+      "unit": "bytes",
+      "target": 900000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 78.13 63.67 64.01",
+      "load1": 78.13,
+      "at": "2026-12-15T20:07:07.828Z",
+      "details": {
+        "jsEncoded": 474971,
+        "jsFiles": 23,
+        "jsResourceTiming": 1616673,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 85302,
+        "cssEncoded": 28302,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 515192,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/1w-i-tyop2nvq.js",
+            "decoded": 41030,
+            "encoded": 17467
+          },
+          {
+            "url": "/_next/static/chunks/35xkkttpgwsvr.js",
+            "decoded": 38445,
+            "encoded": 12848
+          },
+          {
+            "url": "/_next/static/chunks/19m-kwjd5v7pr.js",
+            "decoded": 37043,
+            "encoded": 13449
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/125ur7kw-olwj.js",
+            "decoded": 36117,
+            "encoded": 14270
+          },
+          {
+            "url": "/_next/static/chunks/3735qldksenjh.js",
+            "decoded": 34267,
+            "encoded": 13490
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/new",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 3383128,
+      "unit": "bytes",
+      "target": 1600000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 74.99 63.26 63.86",
+      "load1": 74.99,
+      "at": "2026-12-15T20:07:07.828Z",
+      "details": {
+        "jsEncoded": 1045693,
+        "jsFiles": 43,
+        "jsResourceTiming": 3383128,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 294092,
+        "cssEncoded": 85259,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 0,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/3ozmsp2jhn7zb.js",
+            "decoded": 423701,
+            "encoded": 130733
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/04on4djdg_lse.js",
+            "decoded": 78083,
+            "encoded": 28490
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/edit/gt-brand",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 3441277,
+      "unit": "bytes",
+      "target": 1600000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 72.59 62.96 63.75",
+      "load1": 72.59,
+      "at": "2026-12-15T20:07:07.828Z",
+      "details": {
+        "jsEncoded": 1068424,
+        "jsFiles": 44,
+        "jsResourceTiming": 3441277,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 293196,
+        "cssEncoded": 83817,
+        "fonts": 141268,
+        "fontsEncoded": 268172,
+        "images": 1734617,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/3ozmsp2jhn7zb.js",
+            "decoded": 423701,
+            "encoded": 130733
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/187ozq3scuigp.js",
+            "decoded": 77505,
+            "encoded": 28263
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "G9",
+      "case": "the viewer hint line (\"Arrow keys move. Press ? for every shortcut.\")",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "gone",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 68.57 62.40 63.55",
+      "load1": 68.57,
+      "at": "2026-12-15T20:07:07.835Z",
+      "details": null
+    },
+    {
+      "row": "G9",
+      "case": "the empty /decks line (\"No presentations yet\")",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "gone",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 68.57 62.40 63.55",
+      "load1": 68.57,
+      "at": "2026-12-15T20:07:07.845Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "home->new warm, document navigation",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 129.7,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 68.57 62.40 63.55",
+      "load1": 68.57,
+      "at": "2026-12-15T20:07:33.915Z",
+      "details": {
+        "cold": {
+          "how": "document navigation",
+          "ms": 117.599853515625,
+          "frameMs": 92.2998046875,
+          "fromPointerdown": 117.699951171875,
+          "prerendered": false,
+          "activationStart": 0
+        },
+        "warm": {
+          "how": "document navigation",
+          "ms": 129.699951171875,
+          "frameMs": 91.89990234375,
+          "fromPointerdown": 129.699951171875,
+          "prerendered": false,
+          "activationStart": 0
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "home->new cold, document navigation",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 117.6,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 68.57 62.40 63.55",
+      "load1": 68.57,
+      "at": "2026-12-15T20:07:33.915Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "home->decks warm, document navigation",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 45.4,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": true,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 68.57 62.40 63.55",
+      "load1": 68.57,
+      "at": "2026-12-15T20:07:33.915Z",
+      "details": {
+        "cold": {
+          "how": "document navigation",
+          "ms": 45.5,
+          "frameMs": null,
+          "fromPointerdown": 45.5,
+          "prerendered": false,
+          "activationStart": 0
+        },
+        "warm": {
+          "how": "document navigation",
+          "ms": 45.39990234375,
+          "frameMs": null,
+          "fromPointerdown": 45.5,
+          "prerendered": false,
+          "activationStart": 0
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "home->decks cold, document navigation",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 45.5,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 68.57 62.40 63.55",
+      "load1": 68.57,
+      "at": "2026-12-15T20:07:33.915Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "decks->new warm, same document",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 145.1,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 65.88 61.95 63.38",
+      "load1": 65.88,
+      "at": "2026-12-15T20:07:33.916Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 150.40000000596046,
+          "nextFrameMs": 47.70000001192102,
+          "fromPointerdown": 150.40000000596046,
+          "frames": 3,
+          "viewTransition": false,
+          "readyMs": 211.90000000596046,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 145.1000000089407,
+          "nextFrameMs": 55.50000000298019,
+          "fromPointerdown": 145.1000000089407,
+          "frames": 3,
+          "viewTransition": false,
+          "readyMs": 204.70000000298023,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "decks->new cold, same document",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 150.4,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 65.88 61.95 63.38",
+      "load1": 65.88,
+      "at": "2026-12-15T20:07:33.916Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "decks->trash warm, same document",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 47,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": true,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 65.41 61.92 63.36",
+      "load1": 65.41,
+      "at": "2026-12-15T20:07:33.916Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 47,
+          "nextFrameMs": 48.10000000596051,
+          "fromPointerdown": 47,
+          "frames": 3,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 47,
+          "nextFrameMs": 47.29999999403958,
+          "fromPointerdown": 47,
+          "frames": 3,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "decks->trash cold, same document",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 47,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 65.41 61.92 63.36",
+      "load1": 65.41,
+      "at": "2026-12-15T20:07:33.916Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "trash->decks warm, same document",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 72.5,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 65.41 61.92 63.36",
+      "load1": 65.41,
+      "at": "2026-12-15T20:07:33.916Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 63.70000000298023,
+          "nextFrameMs": 56.20000000298023,
+          "fromPointerdown": 63.79999999701977,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 72.5,
+          "nextFrameMs": 56.50000000298019,
+          "fromPointerdown": 72.5,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "trash->decks cold, same document",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 63.7,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 65.41 61.92 63.36",
+      "load1": 65.41,
+      "at": "2026-12-15T20:07:33.916Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "decks->edit warm, same document",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 147.6,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 64.26 61.73 63.29",
+      "load1": 64.26,
+      "at": "2026-12-15T20:07:33.916Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 146.19999998807907,
+          "nextFrameMs": 55.59999999105935,
+          "fromPointerdown": 146.19999998807907,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": 204.79999999701977,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 147.6000000089407,
+          "nextFrameMs": 56.49999999701981,
+          "fromPointerdown": 147.70000000298023,
+          "frames": 3,
+          "viewTransition": false,
+          "readyMs": 206.70000000298023,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "decks->edit cold, same document",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 146.2,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 64.26 61.73 63.29",
+      "load1": 64.26,
+      "at": "2026-12-15T20:07:33.916Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "edit->decks warm, same document",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 73.7,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 63.92 61.71 63.27",
+      "load1": 63.92,
+      "at": "2026-12-15T20:07:33.916Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 76.5,
+          "nextFrameMs": 72.39999999701968,
+          "fromPointerdown": 76.5,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 73.70000000298023,
+          "nextFrameMs": 63.70000000298023,
+          "fromPointerdown": 73.80000001192093,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "edit->decks cold, same document",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 76.5,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 63.92 61.71 63.27",
+      "load1": 63.92,
+      "at": "2026-12-15T20:07:33.916Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "worst warm link",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 147.6,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 62.24 61.39 63.15",
+      "load1": 62.24,
+      "at": "2026-12-15T20:07:33.922Z",
+      "details": null
+    },
+    {
+      "row": "D3",
+      "case": "decks->edit warm, same document",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 147.6,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to drawn editor <= 50 ms warm",
+      "pass": false,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 64.26 61.73 63.29",
+      "load1": 64.26,
+      "at": "2026-12-15T20:07:33.923Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 146.19999998807907,
+          "nextFrameMs": 55.59999999105935,
+          "fromPointerdown": 146.19999998807907,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": 204.79999999701977,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 147.6000000089407,
+          "nextFrameMs": 56.49999999701981,
+          "fromPointerdown": 147.70000000298023,
+          "frames": 3,
+          "viewTransition": false,
+          "readyMs": 206.70000000298023,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "D5",
+      "case": "edit->decks warm, same document",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 73.7,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "edit to decks <= 50 ms",
+      "pass": false,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 63.92 61.71 63.27",
+      "load1": 63.92,
+      "at": "2026-12-15T20:07:33.923Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 76.5,
+          "nextFrameMs": 72.39999999701968,
+          "fromPointerdown": 76.5,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 73.70000000298023,
+          "nextFrameMs": 63.70000000298023,
+          "fromPointerdown": 73.80000001192093,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G6",
+      "case": "editor toolbar: one shared hover plate",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 62.24 61.39 63.15",
+      "load1": 62.24,
+      "at": "2026-12-15T20:07:36.842Z",
+      "details": {
+        "group": "editor toolbar",
+        "controls": 5,
+        "shared": true,
+        "ownHover": 0,
+        "seen": [
+          {
+            "control": "toolbar.search",
+            "candidates": [
+              "49898273"
+            ]
+          },
+          {
+            "control": "toolbar.newSlide",
+            "candidates": [
+              "49898273"
+            ]
+          },
+          {
+            "control": "toolbar.newSlide.arrow",
+            "candidates": [
+              "49898273"
+            ]
+          },
+          {
+            "control": "toolbar.undo",
+            "candidates": []
+          },
+          {
+            "control": "toolbar.redo",
+            "candidates": []
+          }
+        ]
+      }
+    },
+    {
+      "row": "G6",
+      "case": "menu bar: one shared hover plate",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 61.74 61.30 63.10",
+      "load1": 61.74,
+      "at": "2026-12-15T20:07:38.397Z",
+      "details": {
+        "group": "menu bar",
+        "controls": 5,
+        "shared": true,
+        "ownHover": 0,
+        "seen": [
+          {
+            "control": "menubar.file",
+            "candidates": [
+              "10899615"
+            ]
+          },
+          {
+            "control": "menubar.edit",
+            "candidates": [
+              "10899615"
+            ]
+          },
+          {
+            "control": "menubar.view",
+            "candidates": [
+              "10899615"
+            ]
+          },
+          {
+            "control": "menubar.insert",
+            "candidates": [
+              "10899615"
+            ]
+          },
+          {
+            "control": "menubar.format",
+            "candidates": [
+              "10899615"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "row": "G6",
+      "case": "menu rows: one shared hover plate",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 61.74 61.30 63.10",
+      "load1": 61.74,
+      "at": "2026-12-15T20:07:40.436Z",
+      "details": {
+        "group": "menu rows",
+        "controls": 5,
+        "shared": true,
+        "ownHover": 0,
+        "seen": [
+          {
+            "control": "menu.file.new.presentation",
+            "candidates": []
+          },
+          {
+            "control": "menu.file.open",
+            "candidates": []
+          },
+          {
+            "control": "menu.file.importSlides",
+            "candidates": [
+              "78969843"
+            ]
+          },
+          {
+            "control": "menu.file.makeCopy.entire",
+            "candidates": [
+              "78969843"
+            ]
+          },
+          {
+            "control": "menu.file.share",
+            "candidates": [
+              "78969843"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "row": "G6",
+      "case": "viewer toolbar: one shared hover plate",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 59.36 60.82 62.92",
+      "load1": 59.36,
+      "at": "2026-12-15T20:07:43.292Z",
+      "details": {
+        "group": "viewer toolbar",
+        "controls": 5,
+        "shared": true,
+        "ownHover": 0,
+        "seen": [
+          {
+            "control": "view.sidebar",
+            "candidates": [
+              "84908805"
+            ]
+          },
+          {
+            "control": "view.prev",
+            "candidates": [
+              "84908805"
+            ]
+          },
+          {
+            "control": "view.count",
+            "candidates": [
+              "84908805"
+            ]
+          },
+          {
+            "control": "view.next",
+            "candidates": [
+              "84908805"
+            ]
+          },
+          {
+            "control": "view.mode.slide",
+            "candidates": [
+              "90883309",
+              "84908805"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "row": "D2",
+      "case": "ways to start a presentation on an empty list",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 1,
+      "unit": "count",
+      "target": 1,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "home.blank; the empty state reads \"\"",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 59.36 60.82 62.92",
+      "load1": 59.36,
+      "at": "2026-12-15T20:07:44.448Z",
+      "details": {
+        "starts": [
+          "home.blank"
+        ],
+        "empty": true,
+        "switches": [],
+        "emptyText": "",
+        "screenshot": ".turboslide/feel/166cd0a41/shots/D2-decks-empty-1440-run1.png"
+      }
+    },
+    {
+      "row": "D2",
+      "case": "no view switch or sort while the list is empty",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 59.36 60.82 62.92",
+      "load1": 59.36,
+      "at": "2026-12-15T20:07:44.456Z",
+      "details": null
+    },
+    {
+      "row": "D4",
+      "case": "/ focuses search",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "focus on home.search",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 59.36 60.82 62.92",
+      "load1": 59.36,
+      "at": "2026-12-15T20:07:44.727Z",
+      "details": null
+    },
+    {
+      "row": "G6",
+      "case": "/decks view and sort keys: one shared hover plate",
+      "width": 1440,
+      "run": 1,
+      "status": "not measured",
+      "value": null,
+      "unit": null,
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "0 controls in view",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 59.36 60.82 62.92",
+      "load1": 59.36,
+      "at": "2026-12-15T20:07:44.742Z",
+      "details": null
+    },
+    {
+      "row": "D1",
+      "case": "CLS of /decks",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:06  up 1 day,  7:36, 2 users, load averages: 71.71 61.75 63.36",
+      "load1": 71.71,
+      "at": "2026-12-15T20:07:44.742Z",
+      "details": null
+    },
+    {
+      "row": "D1",
+      "case": "static shell in the server HTML (app bar, search, start band, list frame)",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "local: no CDN to read; the shell is read from the server HTML with scripts off",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 59.36 60.82 62.92",
+      "load1": 59.36,
+      "at": "2026-12-15T20:07:44.971Z",
+      "details": {
+        "appBar": true,
+        "search": true,
+        "startBand": true,
+        "listFrame": true,
+        "cards": 0
+      }
+    },
+    {
+      "row": "D4",
+      "case": "arrow keys walk the cards",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "2 cards; from home.open.untitled-20261215-gn6ye6q56wisir2dpxum3sgbdy: ArrowRight to home.open.untitled-20261215-o6i5xmyrx4eh7mdbz62e4yueka, ArrowDown to home.open.untitled-20261215-o6i5xmyrx4eh7mdbz62e4yueka",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 59.36 60.82 62.92",
+      "load1": 59.36,
+      "at": "2026-12-15T20:07:46.771Z",
+      "details": null
+    },
+    {
+      "row": "D4",
+      "case": "search filters the list: input to paint, Event Timing p75",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 16,
+      "unit": "ms",
+      "target": 16,
+      "op": "<=",
+      "targetText": "search input to paint <= 16 ms",
+      "pass": true,
+      "note": "10 of 10 keystrokes filtered the list in the next frame (frames until filtered p75 painted 7.6 ms); 10 over the reporting floor",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 58.29 60.57 62.82",
+      "load1": 58.29,
+      "at": "2026-12-15T20:07:50.322Z",
+      "details": {
+        "n": 10,
+        "etP75": 16,
+        "etReported": 10,
+        "paintP75": 7.5999999940395355,
+        "r2P75": 15.199999988079071,
+        "shownInNextFrame": 10,
+        "hitPaintP75": 7.5999999940395355,
+        "samples": [
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 4.5,
+            "r2": 12,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 4.6
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 7.1,
+            "r2": 14.9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 7.1
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 7.4,
+            "r2": 15.2,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 7.4
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 4.5,
+            "r2": 11.5,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 4.5
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 7.6,
+            "r2": 15.3,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 7.6
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 5.2,
+            "r2": 13.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 5.2
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 8.2,
+            "r2": 16,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 8.2
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 1.8,
+            "r2": 9.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 1.8
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 8.3,
+            "r2": 8.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 8.3
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 6.6,
+            "r2": 6.4,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 6.6
+          }
+        ]
+      }
+    },
+    {
+      "row": "D4",
+      "case": "Delete on a focused card moves it to the trash with Undo",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "card hidden true; snackbar \"Moved to trashUndo\"; restored true",
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 58.29 60.57 62.82",
+      "load1": 58.29,
+      "at": "2026-12-15T20:07:51.657Z",
+      "details": null
+    },
+    {
+      "row": "D4",
+      "case": "Enter on a focused card opens it",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:37, 2 users, load averages: 58.29 60.57 62.82",
+      "load1": 58.29,
+      "at": "2026-12-15T20:07:51.677Z",
+      "details": null
+    },
+    {
+      "row": "G5",
+      "case": "/home",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:38, 2 users, load averages: 57.39 60.29 62.70",
+      "load1": 57.39,
+      "at": "2026-12-15T20:08:38.033Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/decks",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 55.59 59.87 62.53",
+      "load1": 55.59,
+      "at": "2026-12-15T20:08:38.033Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/decks/trash",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 53.78 59.43 62.36",
+      "load1": 53.78,
+      "at": "2026-12-15T20:08:38.033Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/deck/gt-brand",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 52.44 59.05 62.21",
+      "load1": 52.44,
+      "at": "2026-12-15T20:08:38.033Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/present/gt-brand",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 50.88 58.62 62.04",
+      "load1": 50.88,
+      "at": "2026-12-15T20:08:38.033Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/new",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 49.93 58.29 61.90",
+      "load1": 49.93,
+      "at": "2026-12-15T20:08:38.033Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/edit/gt-brand",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 49.38 58.04 61.79",
+      "load1": 49.38,
+      "at": "2026-12-15T20:08:38.033Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/home",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 67990,
+      "unit": "bytes",
+      "target": 150000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": true,
+      "note": null,
+      "uptime": "12:07  up 1 day,  7:38, 2 users, load averages: 57.39 60.29 62.70",
+      "load1": 57.39,
+      "at": "2026-12-15T20:08:38.033Z",
+      "details": {
+        "jsEncoded": 26027,
+        "jsFiles": 1,
+        "jsResourceTiming": 67990,
+        "speculativeJs": 13684994,
+        "speculativeJsEncoded": 1080591,
+        "speculativeJsFiles": 162,
+        "css": 50289,
+        "cssEncoded": 12353,
+        "fonts": 63144,
+        "fontsEncoded": 64044,
+        "images": 142134,
+        "largestScripts": [
+          {
+            "url": "/_site/site-entry.1c35ed1e6aa4.js",
+            "decoded": 67990,
+            "encoded": 26027
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/decks",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 3539966,
+      "unit": "bytes",
+      "target": 400000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 55.59 59.87 62.53",
+      "load1": 55.59,
+      "at": "2026-12-15T20:08:38.033Z",
+      "details": {
+        "jsEncoded": 1103510,
+        "jsFiles": 47,
+        "jsResourceTiming": 3539966,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 295308,
+        "cssEncoded": 83724,
+        "fonts": 161428,
+        "fontsEncoded": 162330,
+        "images": 19451,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/3ozmsp2jhn7zb.js",
+            "decoded": 423701,
+            "encoded": 130733
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/04on4djdg_lse.js",
+            "decoded": 78083,
+            "encoded": 28490
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/decks/trash",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 753620,
+      "unit": "bytes",
+      "target": 400000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 53.78 59.43 62.36",
+      "load1": 53.78,
+      "at": "2026-12-15T20:08:38.033Z",
+      "details": {
+        "jsEncoded": 254559,
+        "jsFiles": 17,
+        "jsResourceTiming": 753620,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 99734,
+        "cssEncoded": 29453,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 0,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/29z84trp_p7tw.js",
+            "decoded": 36264,
+            "encoded": 13405
+          },
+          {
+            "url": "/_next/static/chunks/19xv8dyhgf-z3.js",
+            "decoded": 33204,
+            "encoded": 12139
+          },
+          {
+            "url": "/_next/static/chunks/1dj6ggvgwnf91.js",
+            "decoded": 31426,
+            "encoded": 12576
+          },
+          {
+            "url": "/_next/static/chunks/0n1qm6x4en09y.js",
+            "decoded": 30956,
+            "encoded": 8818
+          },
+          {
+            "url": "/_next/static/chunks/00aitv8u-0u5l.js",
+            "decoded": 29691,
+            "encoded": 11654
+          },
+          {
+            "url": "/_next/static/chunks/2zeopf0v2xfd1.js",
+            "decoded": 29369,
+            "encoded": 11018
+          },
+          {
+            "url": "/_next/static/chunks/2qei8965ilfes.js",
+            "decoded": 28088,
+            "encoded": 11274
+          },
+          {
+            "url": "/_next/static/chunks/1uqpccpkipay_.js",
+            "decoded": 25877,
+            "encoded": 9844
+          },
+          {
+            "url": "/_next/static/chunks/1eupznjy3cm7v.js",
+            "decoded": 24704,
+            "encoded": 9340
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/deck/gt-brand",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 2513439,
+      "unit": "bytes",
+      "target": 900000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 52.44 59.05 62.21",
+      "load1": 52.44,
+      "at": "2026-12-15T20:08:38.033Z",
+      "details": {
+        "jsEncoded": 760184,
+        "jsFiles": 33,
+        "jsResourceTiming": 2513439,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 261657,
+        "cssEncoded": 73313,
+        "fonts": 161428,
+        "fontsEncoded": 162330,
+        "images": 1211418,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/187ozq3scuigp.js",
+            "decoded": 77505,
+            "encoded": 28263
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          },
+          {
+            "url": "/_next/static/chunks/3s82xy5td046s.js",
+            "decoded": 62952,
+            "encoded": 17491
+          },
+          {
+            "url": "/_next/static/chunks/1mczn2huiij6y.js",
+            "decoded": 58715,
+            "encoded": 19752
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/present/gt-brand",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 1616673,
+      "unit": "bytes",
+      "target": 900000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 50.88 58.62 62.04",
+      "load1": 50.88,
+      "at": "2026-12-15T20:08:38.033Z",
+      "details": {
+        "jsEncoded": 474971,
+        "jsFiles": 23,
+        "jsResourceTiming": 1616673,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 85302,
+        "cssEncoded": 28302,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 515192,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/1w-i-tyop2nvq.js",
+            "decoded": 41030,
+            "encoded": 17467
+          },
+          {
+            "url": "/_next/static/chunks/35xkkttpgwsvr.js",
+            "decoded": 38445,
+            "encoded": 12848
+          },
+          {
+            "url": "/_next/static/chunks/19m-kwjd5v7pr.js",
+            "decoded": 37043,
+            "encoded": 13449
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/125ur7kw-olwj.js",
+            "decoded": 36117,
+            "encoded": 14270
+          },
+          {
+            "url": "/_next/static/chunks/3735qldksenjh.js",
+            "decoded": 34267,
+            "encoded": 13490
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/new",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 3383128,
+      "unit": "bytes",
+      "target": 1600000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 49.93 58.29 61.90",
+      "load1": 49.93,
+      "at": "2026-12-15T20:08:38.033Z",
+      "details": {
+        "jsEncoded": 1045693,
+        "jsFiles": 43,
+        "jsResourceTiming": 3383128,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 294092,
+        "cssEncoded": 85259,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 0,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/3ozmsp2jhn7zb.js",
+            "decoded": 423701,
+            "encoded": 130733
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/04on4djdg_lse.js",
+            "decoded": 78083,
+            "encoded": 28490
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/edit/gt-brand",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 3441277,
+      "unit": "bytes",
+      "target": 1600000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 49.38 58.04 61.79",
+      "load1": 49.38,
+      "at": "2026-12-15T20:08:38.033Z",
+      "details": {
+        "jsEncoded": 1068424,
+        "jsFiles": 44,
+        "jsResourceTiming": 3441277,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 293196,
+        "cssEncoded": 83817,
+        "fonts": 141268,
+        "fontsEncoded": 268172,
+        "images": 1734617,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/3ozmsp2jhn7zb.js",
+            "decoded": 423701,
+            "encoded": 130733
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/187ozq3scuigp.js",
+            "decoded": 77505,
+            "encoded": 28263
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "G9",
+      "case": "the viewer hint line (\"Arrow keys move. Press ? for every shortcut.\")",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "gone",
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 47.21 57.30 61.49",
+      "load1": 47.21,
+      "at": "2026-12-15T20:08:38.039Z",
+      "details": null
+    },
+    {
+      "row": "G9",
+      "case": "the empty /decks line (\"No presentations yet\")",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "gone",
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 47.21 57.30 61.49",
+      "load1": 47.21,
+      "at": "2026-12-15T20:08:38.044Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "home->new warm, document navigation",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 109.7,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 47.21 57.30 61.49",
+      "load1": 47.21,
+      "at": "2026-12-15T20:09:05.239Z",
+      "details": {
+        "cold": {
+          "how": "document navigation",
+          "ms": 105.60009765625,
+          "frameMs": 70.10009765625,
+          "fromPointerdown": 105.60009765625,
+          "prerendered": false,
+          "activationStart": 0
+        },
+        "warm": {
+          "how": "document navigation",
+          "ms": 109.699951171875,
+          "frameMs": 78.89990234375,
+          "fromPointerdown": 109.699951171875,
+          "prerendered": false,
+          "activationStart": 0
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "home->new cold, document navigation",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 105.6,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 47.21 57.30 61.49",
+      "load1": 47.21,
+      "at": "2026-12-15T20:09:05.239Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "home->decks warm, document navigation",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 45.6,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": true,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 47.21 57.30 61.49",
+      "load1": 47.21,
+      "at": "2026-12-15T20:09:05.239Z",
+      "details": {
+        "cold": {
+          "how": "document navigation",
+          "ms": 69.699951171875,
+          "frameMs": null,
+          "fromPointerdown": 69.800048828125,
+          "prerendered": false,
+          "activationStart": 0
+        },
+        "warm": {
+          "how": "document navigation",
+          "ms": 45.599853515625,
+          "frameMs": null,
+          "fromPointerdown": 45.699951171875,
+          "prerendered": false,
+          "activationStart": 0
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "home->decks cold, document navigation",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 69.7,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 47.21 57.30 61.49",
+      "load1": 47.21,
+      "at": "2026-12-15T20:09:05.239Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "decks->new warm, same document",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 181,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 49.99 57.71 61.61",
+      "load1": 49.99,
+      "at": "2026-12-15T20:09:05.239Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 146.59999999403954,
+          "nextFrameMs": 47.69999999701986,
+          "fromPointerdown": 146.59999999403954,
+          "frames": 3,
+          "viewTransition": false,
+          "readyMs": 204.59999999403954,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 181,
+          "nextFrameMs": 156.19999999701986,
+          "fromPointerdown": 181,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": 224.70000000298023,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "decks->new cold, same document",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 146.6,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 49.99 57.71 61.61",
+      "load1": 49.99,
+      "at": "2026-12-15T20:09:05.239Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "decks->trash warm, same document",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 53.6,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 49.11 57.40 61.47",
+      "load1": 49.11,
+      "at": "2026-12-15T20:09:05.239Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 46,
+          "nextFrameMs": 47.799999991059394,
+          "fromPointerdown": 46.1000000089407,
+          "frames": 3,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 53.599999994039536,
+          "nextFrameMs": 55.60000000596051,
+          "fromPointerdown": 53.599999994039536,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "decks->trash cold, same document",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 46,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 49.11 57.40 61.47",
+      "load1": 49.11,
+      "at": "2026-12-15T20:09:05.239Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "trash->decks warm, same document",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 71.8,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 48.62 57.16 61.36",
+      "load1": 48.62,
+      "at": "2026-12-15T20:09:05.239Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 64.90000000596046,
+          "nextFrameMs": 55.59999999999991,
+          "fromPointerdown": 65,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 71.79999999701977,
+          "nextFrameMs": 61.80000000298014,
+          "fromPointerdown": 71.8999999910593,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "trash->decks cold, same document",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 64.9,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 48.62 57.16 61.36",
+      "load1": 48.62,
+      "at": "2026-12-15T20:09:05.239Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "decks->edit warm, same document",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 53.6,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 48.62 57.16 61.36",
+      "load1": 48.62,
+      "at": "2026-12-15T20:09:05.239Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 150.29999999701977,
+          "nextFrameMs": 47.79999999403958,
+          "fromPointerdown": 150.29999999701977,
+          "frames": 3,
+          "viewTransition": false,
+          "readyMs": 210.3999999910593,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 53.599999994039536,
+          "nextFrameMs": 55,
+          "fromPointerdown": 53.70000000298023,
+          "frames": 3,
+          "viewTransition": false,
+          "readyMs": 818.7999999970198,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "decks->edit cold, same document",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 150.3,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 48.62 57.16 61.36",
+      "load1": 48.62,
+      "at": "2026-12-15T20:09:05.239Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "edit->decks warm, same document",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 72,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 48.09 56.90 61.25",
+      "load1": 48.09,
+      "at": "2026-12-15T20:09:05.239Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 66.6000000089407,
+          "nextFrameMs": 63.20000001192102,
+          "fromPointerdown": 66.70000000298023,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 72,
+          "nextFrameMs": 63.89999999701968,
+          "fromPointerdown": 72.1000000089407,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "edit->decks cold, same document",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 66.6,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 48.09 56.90 61.25",
+      "load1": 48.09,
+      "at": "2026-12-15T20:09:05.239Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "worst warm link",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 181,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 47.04 56.54 61.10",
+      "load1": 47.04,
+      "at": "2026-12-15T20:09:05.246Z",
+      "details": null
+    },
+    {
+      "row": "D3",
+      "case": "decks->edit warm, same document",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 53.6,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to drawn editor <= 50 ms warm",
+      "pass": false,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 48.62 57.16 61.36",
+      "load1": 48.62,
+      "at": "2026-12-15T20:09:05.246Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 150.29999999701977,
+          "nextFrameMs": 47.79999999403958,
+          "fromPointerdown": 150.29999999701977,
+          "frames": 3,
+          "viewTransition": false,
+          "readyMs": 210.3999999910593,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 53.599999994039536,
+          "nextFrameMs": 55,
+          "fromPointerdown": 53.70000000298023,
+          "frames": 3,
+          "viewTransition": false,
+          "readyMs": 818.7999999970198,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "D5",
+      "case": "edit->decks warm, same document",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 72,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "edit to decks <= 50 ms",
+      "pass": false,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 48.09 56.90 61.25",
+      "load1": 48.09,
+      "at": "2026-12-15T20:09:05.246Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 66.6000000089407,
+          "nextFrameMs": 63.20000001192102,
+          "fromPointerdown": 66.70000000298023,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 72,
+          "nextFrameMs": 63.89999999701968,
+          "fromPointerdown": 72.1000000089407,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G6",
+      "case": "editor toolbar: one shared hover plate",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 46.32 56.23 60.96",
+      "load1": 46.32,
+      "at": "2026-12-15T20:09:08.195Z",
+      "details": {
+        "group": "editor toolbar",
+        "controls": 5,
+        "shared": true,
+        "ownHover": 0,
+        "seen": [
+          {
+            "control": "toolbar.search",
+            "candidates": [
+              "08353324"
+            ]
+          },
+          {
+            "control": "toolbar.newSlide",
+            "candidates": [
+              "08353324"
+            ]
+          },
+          {
+            "control": "toolbar.newSlide.arrow",
+            "candidates": [
+              "08353324"
+            ]
+          },
+          {
+            "control": "toolbar.undo",
+            "candidates": []
+          },
+          {
+            "control": "toolbar.redo",
+            "candidates": []
+          }
+        ]
+      }
+    },
+    {
+      "row": "G6",
+      "case": "menu bar: one shared hover plate",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 46.32 56.23 60.96",
+      "load1": 46.32,
+      "at": "2026-12-15T20:09:09.734Z",
+      "details": {
+        "group": "menu bar",
+        "controls": 5,
+        "shared": true,
+        "ownHover": 0,
+        "seen": [
+          {
+            "control": "menubar.file",
+            "candidates": [
+              "06097932"
+            ]
+          },
+          {
+            "control": "menubar.edit",
+            "candidates": [
+              "06097932"
+            ]
+          },
+          {
+            "control": "menubar.view",
+            "candidates": [
+              "06097932"
+            ]
+          },
+          {
+            "control": "menubar.insert",
+            "candidates": [
+              "06097932"
+            ]
+          },
+          {
+            "control": "menubar.format",
+            "candidates": [
+              "06097932"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "row": "G6",
+      "case": "menu rows: one shared hover plate",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 46.32 56.23 60.96",
+      "load1": 46.32,
+      "at": "2026-12-15T20:09:11.759Z",
+      "details": {
+        "group": "menu rows",
+        "controls": 5,
+        "shared": true,
+        "ownHover": 0,
+        "seen": [
+          {
+            "control": "menu.file.new.presentation",
+            "candidates": []
+          },
+          {
+            "control": "menu.file.open",
+            "candidates": []
+          },
+          {
+            "control": "menu.file.importSlides",
+            "candidates": [
+              "15228805"
+            ]
+          },
+          {
+            "control": "menu.file.makeCopy.entire",
+            "candidates": [
+              "15228805"
+            ]
+          },
+          {
+            "control": "menu.file.share",
+            "candidates": [
+              "15228805"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "row": "G6",
+      "case": "viewer toolbar: one shared hover plate",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 47.25 56.26 60.94",
+      "load1": 47.25,
+      "at": "2026-12-15T20:09:14.606Z",
+      "details": {
+        "group": "viewer toolbar",
+        "controls": 5,
+        "shared": true,
+        "ownHover": 0,
+        "seen": [
+          {
+            "control": "view.sidebar",
+            "candidates": [
+              "68294318"
+            ]
+          },
+          {
+            "control": "view.prev",
+            "candidates": [
+              "68294318"
+            ]
+          },
+          {
+            "control": "view.count",
+            "candidates": [
+              "68294318"
+            ]
+          },
+          {
+            "control": "view.next",
+            "candidates": [
+              "68294318"
+            ]
+          },
+          {
+            "control": "view.mode.slide",
+            "candidates": [
+              "31816758",
+              "68294318"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "row": "D2",
+      "case": "ways to start a presentation on an empty list",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 1,
+      "unit": "count",
+      "target": 1,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "home.blank; the empty state reads \"\"",
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 47.25 56.26 60.94",
+      "load1": 47.25,
+      "at": "2026-12-15T20:09:15.743Z",
+      "details": {
+        "starts": [
+          "home.blank"
+        ],
+        "empty": true,
+        "switches": [],
+        "emptyText": "",
+        "screenshot": ".turboslide/feel/166cd0a41/shots/D2-decks-empty-730-run1.png"
+      }
+    },
+    {
+      "row": "D2",
+      "case": "no view switch or sort while the list is empty",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 47.25 56.26 60.94",
+      "load1": 47.25,
+      "at": "2026-12-15T20:09:15.750Z",
+      "details": null
+    },
+    {
+      "row": "D4",
+      "case": "/ focuses search",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "focus on home.search",
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 47.25 56.26 60.94",
+      "load1": 47.25,
+      "at": "2026-12-15T20:09:16.018Z",
+      "details": null
+    },
+    {
+      "row": "G6",
+      "case": "/decks view and sort keys: one shared hover plate",
+      "width": 730,
+      "run": 1,
+      "status": "not measured",
+      "value": null,
+      "unit": null,
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "0 controls in view",
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 47.25 56.26 60.94",
+      "load1": 47.25,
+      "at": "2026-12-15T20:09:16.031Z",
+      "details": null
+    },
+    {
+      "row": "D1",
+      "case": "CLS of /decks",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:08  up 1 day,  7:38, 2 users, load averages: 55.59 59.87 62.53",
+      "load1": 55.59,
+      "at": "2026-12-15T20:09:16.031Z",
+      "details": null
+    },
+    {
+      "row": "D1",
+      "case": "static shell in the server HTML (app bar, search, start band, list frame)",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "local: no CDN to read; the shell is read from the server HTML with scripts off",
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 47.25 56.26 60.94",
+      "load1": 47.25,
+      "at": "2026-12-15T20:09:16.244Z",
+      "details": {
+        "appBar": true,
+        "search": true,
+        "startBand": true,
+        "listFrame": true,
+        "cards": 0
+      }
+    },
+    {
+      "row": "D4",
+      "case": "arrow keys walk the cards",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "2 cards; from home.open.untitled-20261215-u263xhndjxfbvarybzm6pmkz2i: ArrowRight to home.open.untitled-20261215-k5xepcmchwbf4mxgbpkyvzooea, ArrowDown to home.open.untitled-20261215-k5xepcmchwbf4mxgbpkyvzooea",
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 46.11 55.88 60.78",
+      "load1": 46.11,
+      "at": "2026-12-15T20:09:18.204Z",
+      "details": null
+    },
+    {
+      "row": "D4",
+      "case": "search filters the list: input to paint, Event Timing p75",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 16,
+      "unit": "ms",
+      "target": 16,
+      "op": "<=",
+      "targetText": "search input to paint <= 16 ms",
+      "pass": true,
+      "note": "10 of 10 keystrokes filtered the list in the next frame (frames until filtered p75 painted 8.6 ms); 10 over the reporting floor",
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 46.11 55.88 60.78",
+      "load1": 46.11,
+      "at": "2026-12-15T20:09:21.737Z",
+      "details": {
+        "n": 10,
+        "etP75": 16,
+        "etReported": 10,
+        "paintP75": 8.599999994039536,
+        "r2P75": 14.700000002980232,
+        "shownInNextFrame": 10,
+        "hitPaintP75": 8.599999994039536,
+        "samples": [
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 8.6,
+            "r2": 8.5,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 8.6
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 7,
+            "r2": 14.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 7
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 7.3,
+            "r2": 14.4,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 7.3
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 6.7,
+            "r2": 13.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 6.7
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 7.4,
+            "r2": 15,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 7.4
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 7.8,
+            "r2": 7.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 7.8
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 7.5,
+            "r2": 14.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 7.5
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 7.5,
+            "r2": 15.3,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 7.5
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 14.8,
+            "r2": 14.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 14.8
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 8.7,
+            "r2": 8.6,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 8.7
+          }
+        ]
+      }
+    },
+    {
+      "row": "D4",
+      "case": "Delete on a focused card moves it to the trash with Undo",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "card hidden true; snackbar \"Moved to trashUndo\"; restored true",
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 45.22 55.53 60.63",
+      "load1": 45.22,
+      "at": "2026-12-15T20:09:23.083Z",
+      "details": null
+    },
+    {
+      "row": "D4",
+      "case": "Enter on a focused card opens it",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 45.22 55.53 60.63",
+      "load1": 45.22,
+      "at": "2026-12-15T20:09:23.101Z",
+      "details": null
+    },
+    {
+      "row": "G5",
+      "case": "/home",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 44.36 55.00 60.38",
+      "load1": 44.36,
+      "at": "2026-12-15T20:10:13.351Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/decks",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 43.13 54.57 60.20",
+      "load1": 43.13,
+      "at": "2026-12-15T20:10:13.351Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/decks/trash",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 43.20 54.39 60.10",
+      "load1": 43.2,
+      "at": "2026-12-15T20:10:13.351Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/deck/gt-brand",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0.0003897973241092219,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": false,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 42.70 54.10 59.97",
+      "load1": 42.7,
+      "at": "2026-12-15T20:10:13.351Z",
+      "details": {
+        "shifts": [
+          {
+            "t": 1828,
+            "v": 0.0003897973241092219,
+            "input": false,
+            "src": [
+              "div.pt-viewer > section.pt-main > div.pt-toolbar.is-tight-1 > div.pt-bar-r"
+            ]
+          }
+        ],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/present/gt-brand",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 41.68 53.70 59.79",
+      "load1": 41.68,
+      "at": "2026-12-15T20:10:13.351Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/new",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:40, 2 users, load averages: 40.59 53.28 59.60",
+      "load1": 40.59,
+      "at": "2026-12-15T20:10:13.351Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/edit/gt-brand",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 42.06 53.37 59.60",
+      "load1": 42.06,
+      "at": "2026-12-15T20:10:13.351Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/home",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 67990,
+      "unit": "bytes",
+      "target": 150000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": true,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 44.36 55.00 60.38",
+      "load1": 44.36,
+      "at": "2026-12-15T20:10:13.351Z",
+      "details": {
+        "jsEncoded": 26027,
+        "jsFiles": 1,
+        "jsResourceTiming": 67990,
+        "speculativeJs": 10196450,
+        "speculativeJsEncoded": 1080591,
+        "speculativeJsFiles": 118,
+        "css": 50289,
+        "cssEncoded": 12353,
+        "fonts": 63144,
+        "fontsEncoded": 64044,
+        "images": 104856,
+        "largestScripts": [
+          {
+            "url": "/_site/site-entry.1c35ed1e6aa4.js",
+            "decoded": 67990,
+            "encoded": 26027
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/decks",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 3539966,
+      "unit": "bytes",
+      "target": 400000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 43.13 54.57 60.20",
+      "load1": 43.13,
+      "at": "2026-12-15T20:10:13.351Z",
+      "details": {
+        "jsEncoded": 1103510,
+        "jsFiles": 47,
+        "jsResourceTiming": 3539966,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 295308,
+        "cssEncoded": 83724,
+        "fonts": 161428,
+        "fontsEncoded": 162330,
+        "images": 19451,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/3ozmsp2jhn7zb.js",
+            "decoded": 423701,
+            "encoded": 130733
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/04on4djdg_lse.js",
+            "decoded": 78083,
+            "encoded": 28490
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/decks/trash",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 753620,
+      "unit": "bytes",
+      "target": 400000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 43.20 54.39 60.10",
+      "load1": 43.2,
+      "at": "2026-12-15T20:10:13.351Z",
+      "details": {
+        "jsEncoded": 254559,
+        "jsFiles": 17,
+        "jsResourceTiming": 753620,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 99734,
+        "cssEncoded": 29453,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 0,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/29z84trp_p7tw.js",
+            "decoded": 36264,
+            "encoded": 13405
+          },
+          {
+            "url": "/_next/static/chunks/19xv8dyhgf-z3.js",
+            "decoded": 33204,
+            "encoded": 12139
+          },
+          {
+            "url": "/_next/static/chunks/1dj6ggvgwnf91.js",
+            "decoded": 31426,
+            "encoded": 12576
+          },
+          {
+            "url": "/_next/static/chunks/0n1qm6x4en09y.js",
+            "decoded": 30956,
+            "encoded": 8818
+          },
+          {
+            "url": "/_next/static/chunks/00aitv8u-0u5l.js",
+            "decoded": 29691,
+            "encoded": 11654
+          },
+          {
+            "url": "/_next/static/chunks/2zeopf0v2xfd1.js",
+            "decoded": 29369,
+            "encoded": 11018
+          },
+          {
+            "url": "/_next/static/chunks/2qei8965ilfes.js",
+            "decoded": 28088,
+            "encoded": 11274
+          },
+          {
+            "url": "/_next/static/chunks/1uqpccpkipay_.js",
+            "decoded": 25877,
+            "encoded": 9844
+          },
+          {
+            "url": "/_next/static/chunks/1eupznjy3cm7v.js",
+            "decoded": 24704,
+            "encoded": 9340
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/deck/gt-brand",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 2513439,
+      "unit": "bytes",
+      "target": 900000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 42.70 54.10 59.97",
+      "load1": 42.7,
+      "at": "2026-12-15T20:10:13.351Z",
+      "details": {
+        "jsEncoded": 760184,
+        "jsFiles": 33,
+        "jsResourceTiming": 2513439,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 261657,
+        "cssEncoded": 73313,
+        "fonts": 161428,
+        "fontsEncoded": 162330,
+        "images": 1211418,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/187ozq3scuigp.js",
+            "decoded": 77505,
+            "encoded": 28263
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          },
+          {
+            "url": "/_next/static/chunks/3s82xy5td046s.js",
+            "decoded": 62952,
+            "encoded": 17491
+          },
+          {
+            "url": "/_next/static/chunks/1mczn2huiij6y.js",
+            "decoded": 58715,
+            "encoded": 19752
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/present/gt-brand",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 1616673,
+      "unit": "bytes",
+      "target": 900000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 41.68 53.70 59.79",
+      "load1": 41.68,
+      "at": "2026-12-15T20:10:13.351Z",
+      "details": {
+        "jsEncoded": 474971,
+        "jsFiles": 23,
+        "jsResourceTiming": 1616673,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 85302,
+        "cssEncoded": 28302,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 515192,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/1w-i-tyop2nvq.js",
+            "decoded": 41030,
+            "encoded": 17467
+          },
+          {
+            "url": "/_next/static/chunks/35xkkttpgwsvr.js",
+            "decoded": 38445,
+            "encoded": 12848
+          },
+          {
+            "url": "/_next/static/chunks/19m-kwjd5v7pr.js",
+            "decoded": 37043,
+            "encoded": 13449
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/125ur7kw-olwj.js",
+            "decoded": 36117,
+            "encoded": 14270
+          },
+          {
+            "url": "/_next/static/chunks/3735qldksenjh.js",
+            "decoded": 34267,
+            "encoded": 13490
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/new",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 3383128,
+      "unit": "bytes",
+      "target": 1600000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:40, 2 users, load averages: 40.59 53.28 59.60",
+      "load1": 40.59,
+      "at": "2026-12-15T20:10:13.351Z",
+      "details": {
+        "jsEncoded": 1045693,
+        "jsFiles": 43,
+        "jsResourceTiming": 3383128,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 294092,
+        "cssEncoded": 85259,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 0,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/3ozmsp2jhn7zb.js",
+            "decoded": 423701,
+            "encoded": 130733
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/04on4djdg_lse.js",
+            "decoded": 78083,
+            "encoded": 28490
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/edit/gt-brand",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 3441277,
+      "unit": "bytes",
+      "target": 1600000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 42.06 53.37 59.60",
+      "load1": 42.06,
+      "at": "2026-12-15T20:10:13.351Z",
+      "details": {
+        "jsEncoded": 1068424,
+        "jsFiles": 44,
+        "jsResourceTiming": 3441277,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 293196,
+        "cssEncoded": 83817,
+        "fonts": 141268,
+        "fontsEncoded": 268172,
+        "images": 515192,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/3ozmsp2jhn7zb.js",
+            "decoded": 423701,
+            "encoded": 130733
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/187ozq3scuigp.js",
+            "decoded": 77505,
+            "encoded": 28263
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "G9",
+      "case": "the viewer hint line (\"Arrow keys move. Press ? for every shortcut.\")",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "gone",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.02 52.78 59.32",
+      "load1": 41.02,
+      "at": "2026-12-15T20:10:13.357Z",
+      "details": null
+    },
+    {
+      "row": "G9",
+      "case": "the empty /decks line (\"No presentations yet\")",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "gone",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.02 52.78 59.32",
+      "load1": 41.02,
+      "at": "2026-12-15T20:10:13.364Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "home->new warm, document navigation",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 328.4,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.02 52.78 59.32",
+      "load1": 41.02,
+      "at": "2026-12-15T20:10:47.070Z",
+      "details": {
+        "cold": {
+          "how": "document navigation",
+          "ms": 355.2001953125,
+          "frameMs": 207.2001953125,
+          "fromPointerdown": 355.2001953125,
+          "prerendered": false,
+          "activationStart": 0
+        },
+        "warm": {
+          "how": "document navigation",
+          "ms": 328.39990234375,
+          "frameMs": 268.2998046875,
+          "fromPointerdown": 328.39990234375,
+          "prerendered": false,
+          "activationStart": 0
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "home->new cold, document navigation",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 355.2,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.02 52.78 59.32",
+      "load1": 41.02,
+      "at": "2026-12-15T20:10:47.071Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "home->decks warm, document navigation",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 231.6,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.02 52.59 59.21",
+      "load1": 41.02,
+      "at": "2026-12-15T20:10:47.071Z",
+      "details": {
+        "cold": {
+          "how": "document navigation",
+          "ms": 254,
+          "frameMs": null,
+          "fromPointerdown": 254.10009765625,
+          "prerendered": false,
+          "activationStart": 0
+        },
+        "warm": {
+          "how": "document navigation",
+          "ms": 231.599853515625,
+          "frameMs": null,
+          "fromPointerdown": 231.599853515625,
+          "prerendered": false,
+          "activationStart": 0
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "home->decks cold, document navigation",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 254,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.02 52.59 59.21",
+      "load1": 41.02,
+      "at": "2026-12-15T20:10:47.071Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "decks->new warm, same document",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 477.9,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 40.85 52.36 59.09",
+      "load1": 40.85,
+      "at": "2026-12-15T20:10:47.071Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 541.5,
+          "nextFrameMs": 93.39999999403949,
+          "fromPointerdown": 541.5,
+          "frames": 6,
+          "viewTransition": false,
+          "readyMs": 824.2000000029802,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 477.90000000596046,
+          "nextFrameMs": 83.90000000596046,
+          "fromPointerdown": 478,
+          "frames": 4,
+          "viewTransition": false,
+          "readyMs": 762.0999999940395,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "decks->new cold, same document",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 541.5,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 40.85 52.36 59.09",
+      "load1": 40.85,
+      "at": "2026-12-15T20:10:47.071Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "decks->trash warm, same document",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 86.2,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.35 52.27 59.02",
+      "load1": 41.35,
+      "at": "2026-12-15T20:10:47.071Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 88.5,
+          "nextFrameMs": 69.59999999403954,
+          "fromPointerdown": 88.59999999403954,
+          "frames": 5,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 86.20000000298023,
+          "nextFrameMs": 68.60000000298032,
+          "fromPointerdown": 86.20000000298023,
+          "frames": 5,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "decks->trash cold, same document",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 88.5,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.35 52.27 59.02",
+      "load1": 41.35,
+      "at": "2026-12-15T20:10:47.071Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "trash->decks warm, same document",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 175.9,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.35 52.27 59.02",
+      "load1": 41.35,
+      "at": "2026-12-15T20:10:47.071Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 152.1000000089407,
+          "nextFrameMs": 142.90000000596046,
+          "fromPointerdown": 152.1000000089407,
+          "frames": 8,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 175.8999999910593,
+          "nextFrameMs": 151.5,
+          "fromPointerdown": 176,
+          "frames": 8,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "trash->decks cold, same document",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 152.1,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.35 52.27 59.02",
+      "load1": 41.35,
+      "at": "2026-12-15T20:10:47.071Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "decks->edit warm, same document",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 517.1,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.64 52.15 58.94",
+      "load1": 41.64,
+      "at": "2026-12-15T20:10:47.071Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 118.80000001192093,
+          "nextFrameMs": 100.90000000000009,
+          "fromPointerdown": 118.80000001192093,
+          "frames": 6,
+          "viewTransition": false,
+          "readyMs": 797,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 517.0999999940395,
+          "nextFrameMs": 92.89999998807912,
+          "fromPointerdown": 517.0999999940395,
+          "frames": 6,
+          "viewTransition": false,
+          "readyMs": 773.0999999940395,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "decks->edit cold, same document",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 118.8,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.64 52.15 58.94",
+      "load1": 41.64,
+      "at": "2026-12-15T20:10:47.071Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "edit->decks warm, same document",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 173.4,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.27 51.90 58.81",
+      "load1": 41.27,
+      "at": "2026-12-15T20:10:47.071Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 132.1000000089407,
+          "nextFrameMs": 118.30000000000018,
+          "fromPointerdown": 132.20000000298023,
+          "frames": 5,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 173.40000000596046,
+          "nextFrameMs": 143.30000000298014,
+          "fromPointerdown": 173.40000000596046,
+          "frames": 7,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G3",
+      "case": "edit->decks cold, same document",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 132.1,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported; the target is warm",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.27 51.90 58.81",
+      "load1": 41.27,
+      "at": "2026-12-15T20:10:47.071Z",
+      "details": null
+    },
+    {
+      "row": "G3",
+      "case": "worst warm link",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 517.1,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to first drawn frame <= 50 ms warm on every link",
+      "pass": false,
+      "note": null,
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.25 51.72 58.70",
+      "load1": 41.25,
+      "at": "2026-12-15T20:10:47.076Z",
+      "details": null
+    },
+    {
+      "row": "D3",
+      "case": "decks->edit warm, same document",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 517.1,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "click to drawn editor <= 50 ms warm",
+      "pass": false,
+      "note": null,
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.64 52.15 58.94",
+      "load1": 41.64,
+      "at": "2026-12-15T20:10:47.076Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 118.80000001192093,
+          "nextFrameMs": 100.90000000000009,
+          "fromPointerdown": 118.80000001192093,
+          "frames": 6,
+          "viewTransition": false,
+          "readyMs": 797,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 517.0999999940395,
+          "nextFrameMs": 92.89999998807912,
+          "fromPointerdown": 517.0999999940395,
+          "frames": 6,
+          "viewTransition": false,
+          "readyMs": 773.0999999940395,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "D5",
+      "case": "edit->decks warm, same document",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 173.4,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "edit to decks <= 50 ms",
+      "pass": false,
+      "note": null,
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.27 51.90 58.81",
+      "load1": 41.27,
+      "at": "2026-12-15T20:10:47.076Z",
+      "details": {
+        "cold": {
+          "how": "same document",
+          "ms": 132.1000000089407,
+          "nextFrameMs": 118.30000000000018,
+          "fromPointerdown": 132.20000000298023,
+          "frames": 5,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        },
+        "warm": {
+          "how": "same document",
+          "ms": 173.40000000596046,
+          "nextFrameMs": 143.30000000298014,
+          "fromPointerdown": 173.40000000596046,
+          "frames": 7,
+          "viewTransition": false,
+          "readyMs": null,
+          "samples": []
+        }
+      }
+    },
+    {
+      "row": "G6",
+      "case": "editor toolbar and menu bar: no plate on touch",
+      "width": 390,
+      "run": 1,
+      "status": "not measured",
+      "value": null,
+      "unit": null,
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "touch has no hover; the touch half of the check needs a plate to exist, and the desktop widths read whether one does",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.31 51.55 58.61",
+      "load1": 41.31,
+      "at": "2026-12-15T20:10:49.245Z",
+      "details": null
+    },
+    {
+      "row": "G6",
+      "case": "viewer toolbar: no plate on touch",
+      "width": 390,
+      "run": 1,
+      "status": "not measured",
+      "value": null,
+      "unit": null,
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "touch has no hover; the touch half of the check needs a plate to exist, and the desktop widths read whether one does",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 41.31 51.55 58.61",
+      "load1": 41.31,
+      "at": "2026-12-15T20:10:51.891Z",
+      "details": null
+    },
+    {
+      "row": "D2",
+      "case": "ways to start a presentation on an empty list",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 1,
+      "unit": "count",
+      "target": 1,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "home.blank; the empty state reads \"\"",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 40.56 51.23 58.45",
+      "load1": 40.56,
+      "at": "2026-12-15T20:10:53.460Z",
+      "details": {
+        "starts": [
+          "home.blank"
+        ],
+        "empty": true,
+        "switches": [],
+        "emptyText": "",
+        "screenshot": ".turboslide/feel/166cd0a41/shots/D2-decks-empty-390-run1.png"
+      }
+    },
+    {
+      "row": "D2",
+      "case": "no view switch or sort while the list is empty",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 40.56 51.23 58.45",
+      "load1": 40.56,
+      "at": "2026-12-15T20:10:53.468Z",
+      "details": null
+    },
+    {
+      "row": "D4",
+      "case": "/ focuses search",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "focus on home.search",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 40.56 51.23 58.45",
+      "load1": 40.56,
+      "at": "2026-12-15T20:10:53.754Z",
+      "details": null
+    },
+    {
+      "row": "G6",
+      "case": "decks keys: no plate on touch",
+      "width": 390,
+      "run": 1,
+      "status": "not measured",
+      "value": null,
+      "unit": null,
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "touch has no hover; the touch half of the check needs a plate to exist, and the desktop widths read whether one does",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 40.56 51.23 58.45",
+      "load1": 40.56,
+      "at": "2026-12-15T20:10:53.765Z",
+      "details": null
+    },
+    {
+      "row": "D1",
+      "case": "CLS of /decks",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:09  up 1 day,  7:39, 2 users, load averages: 43.13 54.57 60.20",
+      "load1": 43.13,
+      "at": "2026-12-15T20:10:53.765Z",
+      "details": null
+    },
+    {
+      "row": "D1",
+      "case": "static shell in the server HTML (app bar, search, start band, list frame)",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "local: no CDN to read; the shell is read from the server HTML with scripts off",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 40.56 51.23 58.45",
+      "load1": 40.56,
+      "at": "2026-12-15T20:10:53.998Z",
+      "details": {
+        "appBar": true,
+        "search": true,
+        "startBand": true,
+        "listFrame": true,
+        "cards": 0
+      }
+    },
+    {
+      "row": "D4",
+      "case": "arrow keys walk the cards",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "2 cards; from home.open.untitled-20261215-zfkcuysa3inqzmbgskj6oe72qm: ArrowRight to home.open.untitled-20261215-imuq55m6v5pxxooutxfqbu5mbq, ArrowDown to home.open.untitled-20261215-imuq55m6v5pxxooutxfqbu5mbq",
+      "uptime": "12:10  up 1 day,  7:40, 2 users, load averages: 40.56 51.23 58.45",
+      "load1": 40.56,
+      "at": "2026-12-15T20:10:56.452Z",
+      "details": null
+    },
+    {
+      "row": "D4",
+      "case": "search filters the list: input to paint, Event Timing p75",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 24,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "search input to paint <= 16 ms",
+      "pass": true,
+      "note": "10 of 10 keystrokes filtered the list in the next frame (frames until filtered p75 painted 13.4 ms); 10 over the reporting floor",
+      "uptime": "12:11  up 1 day,  7:41, 2 users, load averages: 40.51 51.04 58.34",
+      "load1": 40.51,
+      "at": "2026-12-15T20:11:00.065Z",
+      "details": {
+        "n": 10,
+        "etP75": 24,
+        "etReported": 10,
+        "paintP75": 13.399999991059303,
+        "r2P75": 13.600000008940697,
+        "shownInNextFrame": 10,
+        "hitPaintP75": 13.399999991059303,
+        "samples": [
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 13.9,
+            "r2": 12.9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 13.9
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 10.3,
+            "r2": 15.2,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.3
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 8.1,
+            "r2": 13.5,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 8.1
+          },
+          {
+            "et": 16,
+            "etReported": true,
+            "paint": 8.4,
+            "r2": 8.4,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 8.4
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 8.1,
+            "r2": 13.6,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 8.1
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 8.9,
+            "r2": 13.8,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 8.9
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 11,
+            "r2": 10.5,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 11
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 11,
+            "r2": 10.8,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 11
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 13.4,
+            "r2": 12.8,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 13.5
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 13.4,
+            "r2": 12.8,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 13.4
+          }
+        ]
+      }
+    },
+    {
+      "row": "D4",
+      "case": "Delete on a focused card moves it to the trash with Undo",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": "card hidden true; snackbar \"Moved to trashUndo\"; restored true",
+      "uptime": "12:11  up 1 day,  7:41, 2 users, load averages: 40.51 51.04 58.34",
+      "load1": 40.51,
+      "at": "2026-12-15T20:11:01.448Z",
+      "details": null
+    },
+    {
+      "row": "D4",
+      "case": "Enter on a focused card opens it",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:11  up 1 day,  7:41, 2 users, load averages: 40.51 51.04 58.34",
+      "load1": 40.51,
+      "at": "2026-12-15T20:11:01.519Z",
+      "details": null
+    }
+  ],
+  "loadRequestsNotGet": [
+    {
+      "route": "/home",
+      "width": 1440,
+      "requests": [
+        "POST /api/x/csp/report"
+      ]
+    },
+    {
+      "route": "/new",
+      "width": 1440,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll"
+      ]
+    },
+    {
+      "route": "/edit/gt-brand",
+      "width": 1440,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll",
+        "POST /api/s/agentActions.runDeckAction",
+        "POST /api/decks/gt-brand/presence"
+      ]
+    },
+    {
+      "route": "/home",
+      "width": 730,
+      "requests": [
+        "POST /api/x/csp/report"
+      ]
+    },
+    {
+      "route": "/new",
+      "width": 730,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll"
+      ]
+    },
+    {
+      "route": "/edit/gt-brand",
+      "width": 730,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll",
+        "POST /api/s/agentActions.runDeckAction",
+        "POST /api/decks/gt-brand/presence"
+      ]
+    },
+    {
+      "route": "/home",
+      "width": 390,
+      "requests": [
+        "POST /api/x/csp/report"
+      ]
+    },
+    {
+      "route": "/new",
+      "width": 390,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll"
+      ]
+    },
+    {
+      "route": "/edit/gt-brand",
+      "width": 390,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/agentActions.runDeckAction",
+        "POST /api/s/sessions.poll",
+        "POST /api/decks/gt-brand/presence"
+      ]
+    }
+  ]
+}

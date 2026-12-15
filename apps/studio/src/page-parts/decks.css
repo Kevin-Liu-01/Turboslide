@@ -167,6 +167,12 @@ html:has(.ts-home-page) {
   visibility: hidden;
 }
 
+/* an empty list draws nothing under the start band (D2); the marker keeps a one pixel box where
+   the list would start, so a reader of the page (the specs) finds it on screen */
+.ts-decks-page .ts-home-empty-figure[data-empty] {
+  min-block-size: 1px;
+}
+
 /* Trash, Sign In and the way back as text: ink, no frame, the plate under the pointer */
 .ts-decks-page .ts-appbar-link,
 .ts-decks-page .ts-appbar-signin {

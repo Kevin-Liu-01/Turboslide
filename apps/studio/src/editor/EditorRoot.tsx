@@ -113,6 +113,7 @@ import { rememberLinkUrl } from '@turboslide/chrome/dialogs/share-links';
 import type { DeckCreatedDetail, EditorDeck, EditorIdentity } from '../server/write';
 import { reportRouteError } from '../report-errors';
 import { RouterLinkSlot } from '../page-parts/link-slot';
+import { replaceAddress } from '../page-parts/search-writer';
 import { readRecent, recordDeckOpened, updateDeckFacts } from '../page-parts/recent';
 import type { DeckOpenFacts } from '../page-parts/recent';
 import { editorBackend } from './backend';
@@ -691,9 +692,7 @@ export function EditorRoot({
     }
     params.delete('error');
     const search = params.toString();
-    window.history.replaceState(
-      window.history.state,
-      '',
+    replaceAddress(
       `${window.location.pathname}${search === '' ? '' : `?${search}`}${window.location.hash}`,
     );
   });

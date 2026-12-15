@@ -10,6 +10,7 @@ import { EditorRoot } from '../editor/EditorRoot';
 import { DECK_CREATED_EVENT } from '../rpc/write';
 import type { DeckCreatedDetail, EditorDeck } from '../server/write';
 import { useEditSearch, useEditSearchWriter } from './edit-page';
+import { replaceAddress } from './search-writer';
 
 /** The author of a browser session when ?author= is absent (editor/EditorRoot.tsx DEFAULT_AUTHOR). */
 const DEFAULT_AUTHOR = 'studio';
@@ -41,7 +42,7 @@ export function NewPage({ payload }: { payload: EditorDeck }) {
       if (detail.deckId !== payload.deckId) return;
       // the same document, saved: the address follows without a reload (SPEC 6.1) and without a
       // route change, so the editor and its undo history stay (SPEC-2 8.6)
-      window.history.replaceState(window.history.state, '', editAddress(detail.deckId));
+      replaceAddress(editAddress(detail.deckId));
     };
     window.addEventListener(DECK_CREATED_EVENT, onCreated);
     return () => window.removeEventListener(DECK_CREATED_EVENT, onCreated);

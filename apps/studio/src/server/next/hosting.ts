@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { layoutBlobClient } from '@turboslide/store/blob-vercel';
@@ -56,14 +56,37 @@ export function checkoutPackagesDir(env: Record<string, string | undefined>): st
   return checkout === null ? null : join(checkout, 'packages');
 }
 
+/**
+ * The dist folder of @paper-design/shaders under `root`, or null: the materials package's link in a
+ * checkout, else the pnpm store folder a function's trace carries (next.config.ts
+ * `UNTRACED_PACKAGES`). The capture module resolves the package through
+ * `createRequire(import.meta.url).resolve`, which Turbopack rewrites at build time into a module id
+ * that is not a path, so the server capture of a shader frame waited 15 s for a page that never
+ * loaded its script and failed (the core walk's `shaders.panel.one-home`). This names the folder
+ * in TURBOSLIDE_PAPER_DIST, the variable `paperDistDir` reads first.
+ */
+function paperDistUnder(root: string): string | null {
+  const linked = join(root, 'packages', 'materials', 'node_modules', '@paper-design', 'shaders');
+  if (existsSync(join(linked, 'dist'))) return join(linked, 'dist');
+  const store = join(root, 'node_modules', '.pnpm');
+  if (!existsSync(store)) return null;
+  for (const name of readdirSync(store).sort().reverse()) {
+    if (!name.startsWith('@paper-design+shaders@')) continue;
+    const dist = join(store, name, 'node_modules', '@paper-design', 'shaders', 'dist');
+    if (existsSync(dist)) return dist;
+  }
+  return null;
+}
+
 export function registerNextHosting(env: Record<string, string | undefined> = process.env): void {
   if (hostingProviders() !== null) return;
   const hosted = env.VERCEL !== undefined && env.VERCEL !== '';
   const root = hosted ? tracedRoot() : null;
-  if (!hosted) {
-    const packages = checkoutPackagesDir(env);
-    if (packages !== null) env.TURBOSLIDE_PACKAGES_DIR ??= packages;
-  }
+  const checkout = hosted ? null : checkoutPackagesDir(env);
+  if (checkout !== null) env.TURBOSLIDE_PACKAGES_DIR ??= checkout;
+  const paperRoot = root ?? (checkout === null ? null : dirname(checkout));
+  const paper = paperRoot === null ? null : paperDistUnder(paperRoot);
+  if (paper !== null) env.TURBOSLIDE_PAPER_DIST ??= paper;
   registerHostingProviders({
     source: 'next-trace',
     seed: root === null ? null : directorySeed(join(root, 'decks'), { only: SEED_FOLDERS }),

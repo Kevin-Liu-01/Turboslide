@@ -585,6 +585,139 @@ files the port wrote (the type parameter names of `server/next/`, two files outs
 project, a generated bundle) and an unused `eslint-disable` directive on every Next page. The
 studio now counts 683 errors and 85 warnings.
 
+## Step 32, the core gate
+
+The whole gate ran once on `81aa449db` against the chain's `next dev` on 4321 (15,740 s, retries
+zero): 1,204 rows, 1,095 passed, 61 failed, 48 not driven (2 of them manual) and 24 local rows
+not recorded. Main's runs for the comparison came from the baseline worktree at `9f88747c6` on a
+`vite dev` server on 4369 with the chain's environment: the 52 spec rows the port did not pass
+(main passed 10, failed 34 and did not drive 8), and the walk over brand, versions, text, arrange
+and fonts (209 rows, 203 passed, 1 failed, 5 not driven), beside the walks of the other areas
+recorded earlier in this file's browser pass.
+
+The rows split three ways.
+
+- Shared with main: 34 spec failures and the 8 non cost spec rows not driven, 14 walk failures
+  (`brand.agent.set-get`, the logo picker's three, the shader rows, the two table menus,
+  `images.present.picture-and-ground`, `inbox.bell-panel-toggle` and
+  `chrome.menus.structure-sweep`) and all 9 walk rows not driven. The 8 `cost.*` rows need a
+  cloud tier and are not driven against a local server on either side.
+- The port's alone: 10 spec rows and 3 walk rows, below.
+- Environmental: `decks.home.links-and-card` follows the footer's commit link, and GitHub answers
+  404 for a commit that is not pushed. Main's server carried the pushed `9f88747c6`.
+
+The 10 spec rows:
+
+- `decks.notfound.sentence-case`: the Not found page's buttons read 42 px for 40. The root
+  `not-found.tsx` renders under the root layout alone, which loads no app sheet, so the global
+  `box-sizing: border-box` was missing. It now imports `styles.css` as the two groups' layouts do.
+- `surface.advanced.remembered`: `describe()` read Advanced tools off 574 ms after a reload on a
+  browser that kept it on. `EditorShell` published its first commit's settings, the defaults,
+  before the mount effect read the stored set, and the Next port's hydration leaves that render
+  long enough for a reader to see it. The shell no longer publishes the defaults object.
+- `help.docs.nav-client`: two `.ts-docs-title` elements after a client navigation. With
+  `cacheComponents` Next keeps the last three routes of each level mounted inside a hidden React
+  `<Activity>` (`MAX_BF_CACHE_ENTRIES` in Next's `bfcache-state-manager.js`), so the page left
+  behind is still in the document. The spec reads the visible match.
+- `surface.skeleton.matches-editor`: the skeleton's plate read 0 by 0. The page streams behind
+  the slides group's boundary (G3 below), so the skeleton first lands in React's hidden `S:`
+  holder, and `$RC` reveals it in a `requestAnimationFrame` registered after the spec's own.
+  On `next dev` the editor's server render arrives in the same stream before that frame and
+  React reveals both boundaries in one batch, so no skeleton is painted: the first frame is the
+  server rendered editor, whose sheet stays `visibility: hidden` until the client has measured
+  the stage (`packages/viewer/src/Sheet.tsx`). The production shell carries the skeleton in its
+  static part (`.next/server/app/new.html`). The spec reads the first painted frame, whichever it
+  carries, and holds the skeleton's plate, or the editor's sheet when it first shows, to the
+  sheet's final box. On 4368 the sheet first showed at 541 ms at its final box, off by 0 px.
+- `home.page.after-editor`: the editor's overlay sheet was not loaded on `/home`. `/home` is a
+  static page with no client router on the port (docs/REBUILD.md 4.3 item 18), reached by a
+  document load that leaves the editor's sheets behind, so the hazard the row guards against
+  cannot arise. The spec accepts a document load and keeps the layout readings.
+- `share.view-link-excludes-skipped-and-notes`: the spec matched `"notes"` in the view link's
+  page. The one match was the shell's `data-control="notes"` on the notes pane, which the
+  editor's static shell draws before the role is known; no note text and no notes key reached
+  the visitor's 71 responses or the final DOM. The spec looks for the payload key, raw or as
+  flight data escapes it, and the note's words.
+- `chrome.font.one-subset`: Next names a media file `name.<13 characters>.woff2` where Vite wrote
+  `name-<8>`. The name patterns take both. The files requested are main's.
+- `export.download.one-name-rule`: the web page and the bundle came down as `five.html` and
+  `five.zip`, the picture files as `GT pitch for Acme`. `export.print.opens` runs before it on the
+  same deck and types over the cover heading. The memory room applies those ops one at a time, so
+  the emptied heading stops the deck title following it, while the store's checkpoint applies
+  them coalesced and its title follows to "five" (`packages/schema/src/reduce.ts`
+  `followTitle`). The editor reads the room's document and the export routes read the store's.
+  Run as a pair on 4368 with the typing row first, both rows passed, so the divergence depends on
+  when the checkpoint coalesces. The reducer, `server/room.ts`, the realtime and store packages
+  and the name rule (`titledFileName`, moved unchanged from main's bundle route to
+  `server/export-sync.ts`) are main's code, so the row is not counted as the port's. The
+  divergence itself is a finding for the realtime lane: two readers of one deck can see two
+  titles.
+- `decks.card.thumbnail-slide-1`: no thumbnail within 10 s at a load average near 70. It passed
+  on the rerun.
+
+The 3 walk rows passed when the port ran brand and versions alone (24 rows, 22 passed, 2 not
+driven as on main) and arrange then brand (94 rows, 90 passed, `brand.agent.set-get` failed as on
+main, 3 not driven as on main). They failed in the whole walk, which by then had opened many
+decks in one tab:
+
+- `brand.colors.primary-live` read the title slide at `#2f5ce0` after the kit primary was set to
+  `#0b3d91`, and `brand.layout.tiles-in-kit` read no tile in the kit's colour. A slide's theme
+  and kit stylesheet is a `<style>` inside the slide, scoped to the theme and not to the deck
+  (`packages/render/src/theme-css.ts`), and the `<style>` elements of a page Next keeps hidden
+  still apply. Measured on 4368: after a Simple theme deck with a kit primary, a Simple deck
+  without a kit drew `#0b3d91`; after the plain deck, the kit deck drew `#2f5ce0`. Main's router
+  unmounted the page it left. Every page of the slides group now sits in `RouteStyleScope`
+  (`components/RouteStyleScope.tsx`, `route-styles.ts`): two inert `<template>` markers around
+  the page and a layout effect that turns the page's styles off (`media="not all"`) when React
+  hides or unmounts it and back on when it shows it, inside the commit. The same walk then read
+  each deck in its own colours in every order.
+- `versions.undo-restore`: Cmd+Z after a restore left one slide apart at revision 563, restoring
+  the 52nd version. It passed alone on the port at revision 10, as on main at 175; main was not
+  run to the whole walk's state, so the row is not classified.
+
+Two dev only findings:
+
+- `/decks`, `/decks/trash` and `/decks/templates` raised Next's "uncached data during
+  prerendering or a navigation" error on every render of `next dev`, and the error opened the dev
+  overlay, whose `geist-latin.woff2` then failed the font row on `/decks`. The three pages read
+  the request outside a `<Suspense>` of their own because the slides group's layout holds the one
+  boundary they stream behind (G3 below). They now export `instant = false`, the declaration
+  Next names for a route that may hold a navigation (`next/dist/docs/app/guides/
+instant-navigation.md`); it switches off the instant navigation check and changes no prefetch
+  (Next's `create-transport-tree-from-loader-tree.js`). The font row passed after it.
+- A viewer of `/edit/<id>` sees the notes pane in the static shell until the role arrives, and
+  the pane then leaves: a layout pop on the view link, for the lane that owns E1.
+- On `next dev` the stage of `/new` stays blank paper until hydration (541 ms on 4368), where
+  main painted the skeleton's plate at 107 ms on `vite dev` (its 52 row run, off by 0 px). The sheet's fit is measured on the client,
+  so the server render hides it. A fit in CSS (container units, as the skeleton's plate already
+  uses in `packages/chrome/src/brand.css`) would show the sheet in its server render; also for
+  the lane that owns E1.
+
+The 10 rows ran again on 4368 with `help.docs.page` and `export.print.opens`, on `865e0eee8`
+and the working tree that became `f802ce15d`: 8 passed and 4 failed. `help.docs.page` failed as
+on main, `decks.home.links-and-card` on the commit link, `chrome.font.one-subset` on the dev
+overlay and `surface.skeleton.matches-editor` on the hidden holder. With `instant = false` and
+the painted frame read, the font row and the skeleton row passed. A walk over brand, versions,
+decks, view and share after `RouteStyleScope` read 50 rows: 48 passed, none failed, and
+`brand.logo.use-on-every-slide` and `brand.objects.kit-colours-first` were not driven, as on
+main. `brand.agent.set-get`, which fails on main, passed, and so did `versions.undo-restore`.
+Its 8 console errors are 404s for the thumbnails of this pass's three probe decks, which the
+walk's browser cannot read; they were deleted afterwards.
+
+So of the rows step 32 drives, the port fails none that main passes, apart from the commit link,
+which a pushed commit answers, and `versions.undo-restore` in the whole walk, which was not run on
+main to the same state. The 24 local rows are the accounts rows, which the gate lists apart and
+drives only with `--only accounts` against a node server with an identity database
+(`core-gate.mjs` `LOCAL_SPEC_DRIVERS`); this pass compared them on neither side. That is the
+working bar of the lane exit, not the exit itself: the gate is not green on either side, and its
+shared failures are recorded above.
+
+On `f802ce15d`, `pnpm exec tsc -b` passed and `pnpm test` passed 728 files (7,232 tests, 5
+skipped, 2 todo). On 4368 `/api/agent`, `/llms.txt`, `/llms-full.txt` and `/openapi.json` answered
+200, and an MCP `initialize` on `/mcp?deck=fixture` answered 200. The lane's one preview, the
+after shots against it and the hosted smoke wait for Kevin's yes to push and deploy through the
+guard.
+
 ## The feel rows
 
 `feel-99d8dd4bc.json` and `feel-99d8dd4bc.md` are the feel harness's run on `next start` of

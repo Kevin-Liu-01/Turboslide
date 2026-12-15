@@ -46,7 +46,6 @@ async function Draft() {
 }
 
 // a default export: the App Router requires one for a page (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default function NewRoute() {
   return (
     <Suspense fallback={<EditorSkeleton frames={1} />}>

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import { Suspense } from 'react';
 
 import { HOME } from '@turboslide/chrome/menus/page-words';
 
@@ -27,12 +26,8 @@ async function Trash() {
   return withPageScope(async () => <TrashPage decks={listTrashedDecks({ data: { deckIds } })} />);
 }
 
-// a default export: the App Router requires one for a page (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
+// a default export: the App Router requires one for a page (AGENTS.md, framework exception); the
+// group's layout holds the boundary it streams behind
 export default function TrashRoute() {
-  return (
-    <Suspense fallback={null}>
-      <Trash />
-    </Suspense>
-  );
+  return <Trash />;
 }

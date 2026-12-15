@@ -23,7 +23,7 @@ export const DEFAULT_SETTINGS: HomeSettings = { sort: 'opened', view: 'list' };
  * (`data-pending`) when it is not (a browser that refuses cookies, or one whose record predates
  * round four).
  */
-export const HOME_COOKIE = 'ts-home';
+const HOME_COOKIE = 'ts-home';
 const HOME_COOKIE_MAX_AGE_S = 365 * 24 * 60 * 60;
 
 export function parseHomeCookie(header: string | null | undefined): HomeSettings | null {

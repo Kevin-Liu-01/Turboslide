@@ -23,10 +23,18 @@ export function useSearchWriter(): (patch: SearchPatch) => void {
     }
     const query = next.toString();
     const hash = addressHash();
-    window.history.replaceState(
-      window.history.state,
-      '',
-      `${pathname}${query === '' ? '' : `?${query}`}${hash === '' ? '' : `#${hash}`}`,
-    );
+    replaceAddress(`${pathname}${query === '' ? '' : `?${query}`}${hash === '' ? '' : `#${hash}`}`);
   };
+}
+
+/**
+ * Moves the address in place so Next's `usePathname` and `useSearchParams` follow it. The state
+ * passed is null: Next's patched `replaceState` copies its own fields (`__NA` and the router
+ * tree) into the entry, and it takes a state that already carries `__NA`, such as
+ * `window.history.state`, for its own write and skips the sync. Through that path View > Mode >
+ * Viewing wrote `?edit=0` and the editor kept reading the old query (the core walk's
+ * `view.mode.rows`).
+ */
+export function replaceAddress(url: string): void {
+  window.history.replaceState(null, '', url);
 }

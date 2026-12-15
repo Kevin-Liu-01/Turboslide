@@ -14,7 +14,7 @@ import { TurboslideMark } from '@turboslide/chrome/TurboslideMark';
 import type { FrameBand } from '@turboslide/render/stage';
 import { bandForSlide } from '@turboslide/render/stage';
 import { Frame } from '@turboslide/viewer/Frame';
-import { SHEET_H, SHEET_W } from '@turboslide/viewer/model';
+import { SHEET_W } from '@turboslide/viewer/model';
 import type { ViewerSlide } from '@turboslide/viewer/model';
 import { applyThemeToTree } from '@turboslide/viewer/theme';
 import type { Theme } from '@turboslide/viewer/theme';
@@ -349,6 +349,3 @@ function PrintPage1({
     </article>
   );
 }
-
-/** The sheet's aspect, exported for the stylesheet's page geometry comment. */
-export const PRINT_SHEET = { width: SHEET_W, height: SHEET_H } as const;

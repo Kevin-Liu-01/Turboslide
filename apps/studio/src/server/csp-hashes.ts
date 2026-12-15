@@ -27,7 +27,7 @@ import { PRINT_FIT_SCRIPT } from '../page-parts/print-fit';
  */
 
 /** One CSP hash source for a script's text. */
-export function hashSource(text: string): string {
+function hashSource(text: string): string {
   return `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
 }
 
@@ -38,16 +38,14 @@ const CONSTANT_SCRIPTS: readonly string[] = [
   SPECULATION_RULES_JSON,
 ];
 
-export const CONSTANT_SCRIPT_HASHES: readonly string[] = [
-  ...new Set(CONSTANT_SCRIPTS.map(hashSource)),
-];
+const CONSTANT_SCRIPT_HASHES: readonly string[] = [...new Set(CONSTANT_SCRIPTS.map(hashSource))];
 
 /** The build's manifest as scripts/build-csp-manifest.mjs writes it. */
-export type ShellManifest = {
+type ShellManifest = {
   routes: { page: string; regex: string; hashes: string[] }[];
 };
 
-export const SHELL_MANIFEST = '.next/csp-shells.json';
+const SHELL_MANIFEST = '.next/csp-shells.json';
 
 type CompiledRoute = { regex: RegExp; hashes: readonly string[] };
 
@@ -71,7 +69,7 @@ function shellRoutes(): readonly CompiledRoute[] {
 }
 
 /** The hash sources of the prerendered shell a path is answered from, or none. */
-export function shellHashesFor(pathname: string): readonly string[] {
+function shellHashesFor(pathname: string): readonly string[] {
   return shellRoutes().find((route) => route.regex.test(pathname))?.hashes ?? [];
 }
 

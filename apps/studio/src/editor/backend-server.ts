@@ -21,7 +21,6 @@ import { renderSlideImages } from '../rpc/render';
 import { warmThumbnails } from '../rpc/warm';
 import {
   heldOpIds,
-  holdDraft,
   leaseSlide,
   listVersions,
   readEditorDeck,
@@ -140,7 +139,6 @@ export const serverBackend: EditorBackend = {
   saveVersion,
   leaseSlide,
   heldOpIds,
-  holdDraft,
   roomTransport: (deckId, tab, roomFacts) => roomTransport(deckId, tab, roomFacts),
   pendingStore: pendingStoreFor,
   idStorage: sessionIds,

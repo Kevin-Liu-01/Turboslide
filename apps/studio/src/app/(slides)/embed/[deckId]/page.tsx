@@ -55,7 +55,6 @@ async function Embed({ params, searchParams }: { params: Params; searchParams: S
 }
 
 // a default export: the App Router requires one for a page (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default function EmbedRoute({
   params,
   searchParams,

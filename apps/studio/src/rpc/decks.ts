@@ -21,10 +21,6 @@ import { rpcFn } from './call';
  */
 
 export const listDecks = rpcFn<typeof S.listDecks>('decks.listDecks', 'GET');
-export const listHomeDecks = rpcFn<typeof S.listHomeDecks>('decks.listHomeDecks', 'GET');
-export const listTrashedDecks = rpcFn<typeof S.listTrashedDecks>('decks.listTrashedDecks', 'GET');
-export const deckRevision = rpcFn<typeof S.deckRevision>('decks.deckRevision', 'GET');
-export const getDeck = rpcFn<typeof S.getDeck>('decks.getDeck', 'GET');
 export const getDeckSlides = rpcFn<typeof S.getDeckSlides>('decks.getDeckSlides', 'GET');
 
 const createDeckFn = rpcFn<typeof S.createDeckFn>('decks.createDeck', 'POST');

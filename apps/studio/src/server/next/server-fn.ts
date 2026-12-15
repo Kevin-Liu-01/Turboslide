@@ -14,7 +14,7 @@ import type { ServerFn, ServerFnMethod } from './server-fn-types';
  *   handler directly in the caller's request scope, as the framework did.
  */
 
-type Validate<In, Out> = (input: In) => Out | Promise<Out>;
+type Validate<TIn, TOut> = (input: TIn) => TOut | Promise<TOut>;
 
 export type ServerFnEntry = {
   name: string;
@@ -34,17 +34,18 @@ export function serverFnEntry(name: string): ServerFnEntry | undefined {
   return registry.get(name);
 }
 
-/** Every registered name with its method, for the registry test. */
-export function serverFnNames(): Array<{ name: string; method: ServerFnMethod }> {
-  return [...registry.values()].map(({ name, method }) => ({ name, method }));
-}
-
 const NAME_PATTERN = /^[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*)+$/;
 
-type Builder<In, Data> = {
-  validator<NextIn, NextData>(validate: Validate<NextIn, NextData>): Builder<NextIn, NextData>;
-  inputValidator<NextIn, NextData>(validate: Validate<NextIn, NextData>): Builder<NextIn, NextData>;
-  handler<Out>(handle: (context: { data: Data }) => Out | Promise<Out>): ServerFn<In, Awaited<Out>>;
+type Builder<TIn, TData> = {
+  validator: <TNextIn, TNextData>(
+    validate: Validate<TNextIn, TNextData>,
+  ) => Builder<TNextIn, TNextData>;
+  inputValidator: <TNextIn, TNextData>(
+    validate: Validate<TNextIn, TNextData>,
+  ) => Builder<TNextIn, TNextData>;
+  handler: <TOut>(
+    handle: (context: { data: TData }) => TOut | Promise<TOut>,
+  ) => ServerFn<TIn, Awaited<TOut>>;
 };
 
 export function createServerFn(options: {
@@ -54,19 +55,19 @@ export function createServerFn(options: {
   const method = options.method ?? 'GET';
   if (!NAME_PATTERN.test(options.name))
     throw new TypeError(`server function name ${options.name} is not <module>.<function>`);
-  const build = <In, Data>(validate: Validate<In, Data> | undefined): Builder<In, Data> => ({
+  const build = <TIn, TData>(validate: Validate<TIn, TData> | undefined): Builder<TIn, TData> => ({
     validator: (next) => build(next),
     inputValidator: (next) => build(next),
-    handler<Out>(handle: (context: { data: Data }) => Out | Promise<Out>) {
-      const run = async (input: unknown): Promise<Awaited<Out>> => {
-        const data = (validate === undefined ? input : await validate(input as In)) as Data;
-        return (await handle({ data })) as Awaited<Out>;
+    handler: <TOut>(handle: (context: { data: TData }) => TOut | Promise<TOut>) => {
+      const run = async (input: unknown): Promise<Awaited<TOut>> => {
+        const data = (validate === undefined ? input : await validate(input as TIn)) as TData;
+        return await handle({ data });
       };
       const existing = registry.get(options.name);
       if (existing !== undefined && existing.method !== method)
         throw new TypeError(`server function ${options.name} is registered twice`);
       registry.set(options.name, { name: options.name, method, run });
-      const fn = ((call?: { data: In }) => run(call?.data)) as ServerFn<In, Awaited<Out>>;
+      const fn = ((call?: { data: TIn }) => run(call?.data)) as ServerFn<TIn, Awaited<TOut>>;
       Object.defineProperties(fn, {
         fnName: { value: options.name },
         method: { value: method },

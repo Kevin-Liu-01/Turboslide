@@ -29,7 +29,6 @@ import { SPECULATION_RULES_JSON } from '../components/site/speculation-rules';
 export const config: PageConfig = { unstable_runtimeJS: false };
 
 // a default export: the Pages Router requires one for a page (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default function HomePage() {
   return (
     <SitePage

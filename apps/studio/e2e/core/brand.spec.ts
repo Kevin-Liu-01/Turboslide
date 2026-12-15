@@ -1298,10 +1298,20 @@ function woff2Version(bytes: Buffer): string | null {
 async function fontPreloads(path: string): Promise<string[]> {
   const res = await page.request.get(path, { headers: extraHTTPHeaders, maxRedirects: 5 });
   const html = await res.text();
-  return [...html.matchAll(/<link\b[^>]*>/g)]
+  const tags = [...html.matchAll(/<link\b[^>]*>/g)]
     .map((m) => m[0])
     .filter((tag) => /rel=["']?pre(load|fetch)/.test(tag) && /as=["']?font/.test(tag))
     .map((tag) => /href=["']([^"']+)["']/.exec(tag)?.[1] ?? tag);
+  /* React writes the hints it can into the response's Link header when the server streams one
+     (the Next rebuild, docs/rebuild/lane-1.md) and the rest into the head, and the browser starts
+     a header's preload as it would a tag's, so the two together are the page's preloads */
+  const header = res
+    .headersArray()
+    .filter((h) => h.name.toLowerCase() === 'link')
+    .flatMap((h) => [...h.value.matchAll(/<([^>]+)>([^<]*)/g)])
+    .filter((m) => /rel="?pre(load|fetch)/.test(m[2] ?? '') && /as="?font/.test(m[2] ?? ''))
+    .map((m) => m[1] ?? '');
+  return [...new Set([...header, ...tags])];
 }
 
 test(title('fonts.inter.italic-release'), async () => {

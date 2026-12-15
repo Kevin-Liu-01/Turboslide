@@ -88,7 +88,7 @@ async function callFn(
   let result: unknown;
   try {
     const body = (raw === '' ? {} : JSON.parse(raw)) as FnBody | null;
-    const refusal = body?.error as { message?: unknown } | string | undefined;
+    const refusal = body?.error as { message?: unknown } | string | null | undefined;
     if (refusal !== undefined)
       error =
         typeof refusal === 'object' && refusal !== null && typeof refusal.message === 'string'

@@ -45,17 +45,17 @@ export type HandlerType = 'router' | 'serverFn';
 type Params = Record<string, string | string[] | undefined>;
 
 /** The context Next hands a route handler: the dynamic segments as a promise. */
-export type RouteContext<P extends Params = Params> = { params: Promise<P> };
+export type RouteContext<TParams extends Params = Params> = { params: Promise<TParams> };
 
-export type Handler<P extends Params> = (
+export type Handler<TParams extends Params> = (
   request: Request,
-  params: P,
+  params: TParams,
 ) => Response | Promise<Response>;
 
-export function route<P extends Params = Params>(
-  handler: Handler<P>,
+export function route<TParams extends Params = Params>(
+  handler: Handler<TParams>,
   options: { handlerType?: HandlerType } = {},
-): (request: Request, context: RouteContext<P>) => Promise<Response> {
+): (request: Request, context: RouteContext<TParams>) => Promise<Response> {
   const handlerType = options.handlerType ?? 'router';
   return async (request, context) => {
     await ensureServerSeams();
@@ -64,7 +64,7 @@ export function route<P extends Params = Params>(
   };
 }
 
-export async function runChain(
+async function runChain(
   request: Request,
   handlerType: HandlerType,
   answer: () => Response | Promise<Response>,

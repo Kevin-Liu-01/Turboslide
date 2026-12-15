@@ -24,7 +24,7 @@ import {
 import { clearRestoringMarker, sessionMarkerStorage, writeRestoringMarker } from './restoring';
 import { removeStoredDeck, restoreStoredDeck } from '../rpc/decks';
 import type { DeckCard, TrashListing } from '../server/decks';
-import { DECKS_PAGE, Thumb, openFactsOf, shortDate, useStreamedList } from './decks-page';
+import { DECKS_PAGE, Thumb, openFactsOf, shortDate, useStreamedList } from './deck-card-parts';
 
 import './decks.css';
 
@@ -70,7 +70,7 @@ function errorMessage(error: unknown): string {
 type Confirm = { kind: 'one'; card: DeckCard } | { kind: 'all'; cards: ReadonlyArray<DeckCard> };
 
 /** The empty trash (SPEC-4 1.10): one line, no action. */
-export const TRASH_EMPTY = {
+const TRASH_EMPTY = {
   title: HOME.trashEmpty,
 } as const;
 
@@ -359,7 +359,7 @@ function TrashBody({
 }
 
 /** The words of the trash's column heads: the name and the count as /decks says them. */
-export const TRASH_ROWS = {
+const TRASH_ROWS = {
   trashed: 'Trashed',
   trashedOn: (when: string) => `Trashed ${when}`,
 } as const;

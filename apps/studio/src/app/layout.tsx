@@ -15,6 +15,7 @@ import { JsonLd } from '../components/site/JsonLd';
 import { siteData } from '../components/site/structured-data';
 import {
   APPEARANCE_BOOT_SCRIPT,
+  REVEAL_BOOT_SCRIPT,
   SHELL_BOOT_SCRIPT,
   THEME_COLOR_BOOT_SCRIPT,
   ZOD_JITLESS_BOOT_SCRIPT,
@@ -64,7 +65,6 @@ function BootScript({ text }: { text: string }) {
 }
 
 // a default export: the App Router requires one for a layout (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default function RootLayout({ children }: { children: ReactNode }) {
   /* every route draws its chrome in Katagami Text (Kevin, 2026-11-01: "make the whole turboslide
      in katagami text") and preloads its core file; the slide routes add Inter's Latin subset in
@@ -76,6 +76,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <BootScript text={ZOD_JITLESS_BOOT_SCRIPT} />
+        {/* before React's runtime: a streamed part is revealed on the next frame (boot-scripts.ts) */}
+        <BootScript text={REVEAL_BOOT_SCRIPT} />
         <BootScript text={APPEARANCE_BOOT_SCRIPT} />
         {/* the saved shell geometry stamped before first paint (SPEC-3 9.2 D1, D4), beside the theme */}
         <BootScript text={SHELL_BOOT_SCRIPT} />

@@ -113,6 +113,7 @@ import { rememberLinkUrl } from '@turboslide/chrome/dialogs/share-links';
 import type { DeckCreatedDetail, EditorDeck, EditorIdentity } from '../server/write';
 import { reportRouteError } from '../report-errors';
 import { RouterLinkSlot } from '../page-parts/link-slot';
+import { replaceAddress } from '../page-parts/search-writer';
 import { readRecent, recordDeckOpened, updateDeckFacts } from '../page-parts/recent';
 import type { DeckOpenFacts } from '../page-parts/recent';
 import { editorBackend } from './backend';
@@ -607,10 +608,6 @@ export function EditorRoot({
   useMountEffect(() => {
     if (search.theme) applyTheme(search.theme);
     const stopBridge = installThemeBridge();
-    // a draft stays the same draft while this editor holds it (server/write.ts holdDraft): the
-    // loader of /new reruns on every search change and would otherwise mint another
-    const releaseDraft =
-      payload.draft === true ? backend.holdDraft(payload.deckId) : () => undefined;
     // a /new document Chrome prerenders from /home's speculation rules (gslides-parity SPEC-4
     // 0.42) renders but must not attach: the room stream starts when the page is shown
     // (prerenderingchange); a document that is not prerendering starts at once
@@ -673,7 +670,6 @@ export function EditorRoot({
       stopWaiting();
       stopBridge();
       controller.stop();
-      releaseDraft();
     };
   });
   /* an error the address carries (`?error=account_not_linked`, `state_mismatch`; a magic link
@@ -696,9 +692,7 @@ export function EditorRoot({
     }
     params.delete('error');
     const search = params.toString();
-    window.history.replaceState(
-      window.history.state,
-      '',
+    replaceAddress(
       `${window.location.pathname}${search === '' ? '' : `?${search}`}${window.location.hash}`,
     );
   });

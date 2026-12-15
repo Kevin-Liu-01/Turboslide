@@ -20,7 +20,6 @@ import { rpcFn } from './call';
 
 const readEditorDeckFn = rpcFn<typeof S.readEditorDeckFn>('write.readEditorDeck', 'GET');
 const heldOpIdsFn = rpcFn<typeof S.heldOpIdsFn>('write.heldOpIds', 'POST');
-const readDraftDeckFn = rpcFn<typeof S.readDraftDeckFn>('write.readDraftDeck', 'GET');
 const writeDeckFn = rpcFn<typeof S.writeDeckFn>('write.writeDeck', 'POST');
 const saveVersionFn = rpcFn<typeof S.saveVersionFn>('write.saveVersion', 'POST');
 const listVersionsFn = rpcFn<typeof S.listVersionsFn>('write.listVersions', 'GET');
@@ -49,40 +48,6 @@ export async function readEditorDeck(input: {
   since?: number;
 }): Promise<EditorDeck | null> {
   return JSON.parse(await readEditorDeckFn({ data: JSON.stringify(input) })) as EditorDeck | null;
-}
-
-/* the drafts an editor on /new holds open in this page (holdDraft), and the last draft read */
-const heldDrafts = new Set<string>();
-let lastDraft: EditorDeck | null = null;
-
-/**
- * Marks a draft as open in an editor of this page, until the disposer runs (the editor's
- * unmount). While a draft is held, `readDraftDeck` answers it again instead of minting another:
- * the router reruns /new's loader on every search change (a Mode or View toggle after the first
- * save), and a fresh id would remount the editor on a phantom draft at revision 0 and hand the
- * window API to it (VERIFICATION-3 finding 2). A reload starts a new module, so /new before any
- * write still shows a fresh draft; two tabs are two modules, so two decks.
- */
-export function holdDraft(deckId: string): () => void {
-  heldDrafts.add(deckId);
-  return () => {
-    heldDrafts.delete(deckId);
-    if (lastDraft?.deckId === deckId) lastDraft = null;
-  };
-}
-
-/**
- * The document /new edits (gslides-parity SPEC 6.1): the blank template (one Title slide with
- * empty heading and lead, the theme starter pictures, title "Untitled presentation") under a
- * fresh draft id at revision 0, with no version log and no leases. Nothing is written; the first
- * `writeDeck` against the id creates the deck. Two calls give two ids (two tabs, two decks),
- * except while an editor of this page holds the last draft open (`holdDraft`).
- */
-export async function readDraftDeck(): Promise<EditorDeck> {
-  if (lastDraft !== null && heldDrafts.has(lastDraft.deckId)) return lastDraft;
-  const payload = JSON.parse(await readDraftDeckFn()) as EditorDeck;
-  lastDraft = payload;
-  return payload;
 }
 
 /**

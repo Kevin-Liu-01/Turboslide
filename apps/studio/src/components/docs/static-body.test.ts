@@ -79,8 +79,8 @@ describe('a docs table', () => {
       },
     );
     const box = tableBox(720, 720);
-    const body = box.parentElement!;
-    const stop = watchTables(body);
+    const article = box.parentElement!;
+    const stop = watchTables(article);
     expect(observed).toEqual([box, box.querySelector('table')]);
     notify([box]);
     expect(box.hasAttribute('role')).toBe(false);

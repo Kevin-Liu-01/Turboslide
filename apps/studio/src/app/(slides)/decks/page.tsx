@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { io } from 'next/cache';
 import { headers } from 'next/headers';
-import { Suspense } from 'react';
 
 import { HOME } from '@turboslide/chrome/menus/page-words';
 
@@ -53,12 +52,8 @@ async function Home({ searchParams }: { searchParams: SearchParams }) {
   });
 }
 
-// a default export: the App Router requires one for a page (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
+// a default export: the App Router requires one for a page (AGENTS.md, framework exception); the
+// group's layout holds the boundary it streams behind
 export default function DecksRoute({ searchParams }: { searchParams: SearchParams }) {
-  return (
-    <Suspense fallback={null}>
-      <Home searchParams={searchParams} />
-    </Suspense>
-  );
+  return <Home searchParams={searchParams} />;
 }

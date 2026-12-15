@@ -20,7 +20,7 @@ import type {
 /** Any server function: one argument (never, so every input type is assignable), a promise back. */
 type AnyServerFn = (call: never) => Promise<unknown>;
 
-export function rpcFn<F extends AnyServerFn>(name: string, method: ServerFnMethod): F {
+export function rpcFn<TFn extends AnyServerFn>(name: string, method: ServerFnMethod): TFn {
   const fn = (async (call?: { data?: unknown }) => {
     const data = call?.data;
     const address = `${SERVER_FN_PREFIX}${name}`;
@@ -59,7 +59,7 @@ export function rpcFn<F extends AnyServerFn>(name: string, method: ServerFnMetho
         status: response.status,
       });
     return body.v;
-  }) as unknown as F;
+  }) as unknown as TFn;
   Object.defineProperties(fn, { fnName: { value: name }, method: { value: method } });
   return fn;
 }

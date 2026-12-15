@@ -19,7 +19,7 @@ import { ensureServerSeams } from './seams';
  * binds it; a page scope never writes a cookie (the proxy did).
  */
 
-export async function pageRequest(): Promise<Request> {
+async function pageRequest(): Promise<Request> {
   const incoming = await headers();
   const host = incoming.get('x-forwarded-host') ?? incoming.get('host') ?? 'localhost';
   const proto =

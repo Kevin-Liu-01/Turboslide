@@ -36,7 +36,7 @@ if (typeof window !== 'undefined' && typeof Worker !== 'undefined') {
  * device code replaced by the route's parameter, so no report carries an identifier (the old
  * router reported its route id, `/edit/$deckId`).
  */
-export function routeOfPath(pathname: string): string {
+function routeOfPath(pathname: string): string {
   const deck = /^\/(edit|deck|embed|present|print)\/[^/]+/.exec(pathname);
   if (deck !== null) return `/${deck[1] ?? ''}/$deckId`;
   if (/^\/s\/[^/]+/.test(pathname)) return '/s/$token';

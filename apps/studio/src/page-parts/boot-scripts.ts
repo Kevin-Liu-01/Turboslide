@@ -55,9 +55,24 @@ export const SHELL_BOOT_SCRIPT =
  */
 export const THEME_COLOR_BOOT_SCRIPT = `(function(){try{var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',document.documentElement.getAttribute('data-theme')==='light'?'${SITE.themeColor.light}':'${SITE.themeColor.dark}')}catch(e){}})();`;
 
+/**
+ * Reveals a streamed part on the next frame (docs/rebuild/lane-1.md, step 31). React 19.2's inline
+ * runtime throttles the reveal of a server boundary: once the shell has painted a frame it records
+ * the time in the global `$RT`, and `$RC` then holds each reveal until 300 ms after that frame. A
+ * partially prerendered route sends its static shell first and its dynamic part a few milliseconds
+ * later, so whenever the browser painted between the two (every load whose CSS and fonts were
+ * cached) the page stayed blank for 300 ms: the warm loads of `/new`, `/deck`, `/edit` and
+ * `/present` measured 450 to 600 ms against main's 150 to 220 ms. The statement pins `$RT` to
+ * undefined, which `$RC` reads as no frame yet, so a reveal waits for the next frame alone, as on a
+ * cold load. Boundaries that complete in one frame are still revealed together (`$RB`).
+ */
+export const REVEAL_BOOT_SCRIPT =
+  "try{Object.defineProperty(window,'$RT',{configurable:false,get:function(){},set:function(){}})}catch(e){}";
+
 /** Every inline script the root layout writes, in its order. */
 export const BOOT_SCRIPTS: readonly string[] = [
   ZOD_JITLESS_BOOT_SCRIPT,
+  REVEAL_BOOT_SCRIPT,
   APPEARANCE_BOOT_SCRIPT,
   SHELL_BOOT_SCRIPT,
   THEME_COLOR_BOOT_SCRIPT,

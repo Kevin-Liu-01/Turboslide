@@ -11,7 +11,7 @@ import { agentSessionRequested } from '../components/agent-search';
 export type DeckSearch = { mode?: ShellMode; theme?: Theme; present?: 1; p?: string; agent?: 1 };
 
 /** The published token's grammar, the one `getDeck` validates (`publishToken`). */
-export const PUBLISH_TOKEN_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
+const PUBLISH_TOKEN_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 
 function isMode(value: unknown): value is ShellMode {
   return value === 'slide' || value === 'grid' || value === 'book';

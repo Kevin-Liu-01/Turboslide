@@ -34,7 +34,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 // a default export: the App Router requires one for a page (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default async function DocsPageRoute({ params }: { params: Params }) {
   const page = await pageOf(params);
   if (page === undefined) notFound();

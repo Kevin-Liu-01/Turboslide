@@ -9,9 +9,9 @@ export type ServerFnMethod = 'GET' | 'POST';
  * A server function as its callers see it: `fn({ data })`, or `fn()` when it takes no input,
  * answering a promise of its handler's value.
  */
-export type ServerFn<In, Out> = ([In] extends [undefined]
-  ? (call?: { data?: undefined }) => Promise<Out>
-  : (call: { data: In }) => Promise<Out>) & {
+export type ServerFn<TIn, TOut> = ([TIn] extends [undefined]
+  ? (call?: { data?: undefined }) => Promise<TOut>
+  : (call: { data: TIn }) => Promise<TOut>) & {
   readonly fnName: string;
   readonly method: ServerFnMethod;
 };

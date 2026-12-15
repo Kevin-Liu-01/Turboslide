@@ -65,7 +65,7 @@ import './decks-templates.css';
  * the page's one vermilion mark.
  */
 /** The gallery's words (docs/archive/rounds/PRODUCT.md 4.3; sentence case, headings without a period). */
-export const TEMPLATES = {
+const TEMPLATES = {
   title: HOME.gallery,
   organisation: 'Your organisation',
   turboslide: 'Turboslide',
@@ -95,7 +95,7 @@ export const TEMPLATES = {
  * `templates.card.menu` is the id the matrix's `parks` names for the card menus
  * (core-matrix.json `templates.card.rename-and-delete`).
  */
-export const TEMPLATE_CONTROLS = {
+const TEMPLATE_CONTROLS = {
   page: 'templates.page',
   organisation: 'templates.group.organisation',
   turboslide: 'templates.group.turboslide',
@@ -114,7 +114,7 @@ type CardMenuState = { id: string; anchor: HTMLElement };
  * presentations unless it is the default already. None for a viewer who does not manage the
  * collection, so the card draws no menu button.
  */
-export function cardMenuItems(card: TemplateCard, manage: boolean): MenuItem[] {
+function cardMenuItems(card: TemplateCard, manage: boolean): MenuItem[] {
   const base = TEMPLATE_CONTROLS.card(card.id);
   const items: MenuItem[] = [];
   if (!manage) return items;

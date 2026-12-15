@@ -21,7 +21,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
+import { dirname, extname, isAbsolute, join, normalize, resolve, sep } from 'node:path';
 
 import type { Browser, Page } from 'playwright-core';
 
@@ -154,6 +154,12 @@ export function paperDistDir(override?: string): string {
   const fromEnv = process.env.TURBOSLIDE_PAPER_DIST;
   if (fromEnv !== undefined && fromEnv !== '') return fromEnv;
   const entry = createRequire(import.meta.url).resolve('@paper-design/shaders');
+  // a bundler that rewrites the resolution into a module id (Turbopack) answers a string that is
+  // not a path; the host names the folder in TURBOSLIDE_PAPER_DIST instead
+  if (!isAbsolute(entry))
+    throw new Error(
+      `@paper-design/shaders resolved to ${entry}, not a path; set TURBOSLIDE_PAPER_DIST to its dist folder`,
+    );
   return dirname(entry);
 }
 

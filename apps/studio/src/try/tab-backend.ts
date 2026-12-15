@@ -322,7 +322,6 @@ export function createTabBackend(options: TabBackendOptions): TabBackend {
       const held = new Set((await entries()).map((entry) => entry.opId));
       return { held: opIds.filter((id) => held.has(id)) };
     },
-    holdDraft: () => () => undefined,
     roomTransport: (_deckId, _tab, _facts, author) => {
       const person = people.get(author.principalId ?? '');
       if (person === undefined) throw new RangeError(`${author.name} is not in this room`);

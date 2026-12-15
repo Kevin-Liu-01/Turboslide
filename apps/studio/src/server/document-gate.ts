@@ -24,7 +24,7 @@ const GATED_PAGE = /^\/(edit|deck|embed|present|print)\/([^/]+)\/?$/i;
 export type GateFacts = { nonce: string; requestId: string };
 
 /** The deck page a path names, or null. */
-export function gatedPage(pathname: string): { page: string; deckId: string } | null {
+function gatedPage(pathname: string): { page: string; deckId: string } | null {
   const match = GATED_PAGE.exec(pathname);
   if (match === null) return null;
   try {

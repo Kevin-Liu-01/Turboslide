@@ -17,7 +17,6 @@ import type { AppProps } from 'next/app';
 // from here.
 
 // a default export: the Pages Router requires one for the app (AGENTS.md, framework exception)
-// eslint-disable-next-line no-restricted-syntax
 export default function SiteApp({ Component, pageProps }: AppProps) {
   return <Component {...pageProps} />;
 }

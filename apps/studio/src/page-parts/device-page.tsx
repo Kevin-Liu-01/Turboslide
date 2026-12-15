@@ -21,9 +21,6 @@ import type { DeviceFacts } from './device-load';
 // When the address names the code, the page reads the code's request for the signed in person and
 // shows what the key will do and when the code was made (HR-SA#5, AUTH-7).
 
-/** The tries a code has before the page asks for a new one (better-auth.ts DEVICE_ATTEMPTS). */
-export const DEVICE_ATTEMPTS = 5;
-
 /** The claim, then the decision; a refusal carries the library's `error` as its code. */
 async function decideDevice(code: string, approve: boolean): Promise<void> {
   const refused = async (response: Response) => {

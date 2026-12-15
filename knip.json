@@ -7,7 +7,7 @@
     "packages/native/wasm/**",
     "apps/realtime-worker/worker-configuration.d.ts"
   ],
-  "ignoreBinaries": ["du", "openssl", "pdftotext", "pgrep", "vercel"],
+  "ignoreBinaries": ["du", "openssl", "pdftotext", "pgrep", "uptime", "vercel"],
   "workspaces": {
     ".": {
       "entry": [
@@ -32,9 +32,12 @@
         "source.config.ts",
         "vitest.config.ts",
         "e2e/**/*.{ts,mts}",
-        "src/**/*.test.{ts,tsx}"
+        "src/**/*.test.{ts,tsx}",
+        "scripts/*.mjs",
+        "src/components/site/site-entry.ts",
+        "src/browser-builtin.ts"
       ],
-      "project": ["src/**/*.{ts,tsx}", "e2e/**/*.{ts,mts}", "*.config.ts"],
+      "project": ["src/**/*.{ts,tsx}", "e2e/**/*.{ts,mts}", "*.config.ts", "scripts/*.mjs"],
       "ignoreDependencies": ["@paper-design/shaders"]
     },
     "apps/cli": {

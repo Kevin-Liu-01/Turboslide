@@ -415,3 +415,200 @@ Run past it, the next test fails on a stale line that main shares: it expects "N
 fresh draft, which the title row stops showing before the first edit since the product round
 (`TitleRow.tsx`, the same file on both sides). The landing spec's remaining failures are spec drift
 for lane 3 or 4, with the 21 shared failures above.
+
+## Steps 22 to 26 on the rebased tree
+
+Step 22 passed in 78.6 s. Step 23 skipped because this worktree has no fonts venv. Step 24 passed in
+131.0 s.
+
+Step 25 ran because a Docker daemon answered, and it failed after 1121.4 s. Inside the render worker
+image the native export's verify read seven slides over budget in each theme against LibreOffice
+26.8.3.1: 03 table, 05 links, 07 styles, 21 table-merge, 25 diagram and 27 spacing in both themes,
+and 14 word-art in dark (0.059 to 1.010 percent). The port changed nothing on that path: the export,
+render, theme, schema and headless packages, the CLI and the fixture deck are main's, apart from
+comments and a `turbopackIgnore` hint inside the sanitizer's two dynamic imports, which Node ignores.
+The failure is main's by construction. Main's own step 25 was not run to prove it (19 minutes of
+container build), and the last recorded pass is the M4 and M5 run of 2026-09-11 on an older
+LibreOffice.
+
+Step 26's first start exited in 3.9 s. Next 16 runs one `next dev` per app folder whatever the port
+("Another next dev server is already running"), and a spare port server of this lane was still up in
+`apps/studio`. Every own `next dev` in the worktree is stopped before a chain step that starts one.
+
+Step 26's second start counted 18 failed, 17 passed and 33 not run (23.7 min). Twelve of the failures
+were in `accounts.spec.ts`, and most of those waited 60 to 120 s for a page that never hydrated. The
+cause was the specs' own context helper. `e2e/core/lib.ts` `ownerContext` and the second person
+contexts of `core/share.spec.ts` and `core/realtime.spec.ts` answered every WebSocket but `/rooms/`
+with a mock that sends nothing, so that Vite's HMR client could not reload a page while another lane
+edited the worktree. Next's dev client waits on its HMR socket before it hydrates, so under the mock
+no page got a React root: `/signin`, `/device` and `/decks` showed the server's HTML with no fiber
+after 30 s, and hydrated in 2 to 18 s without the mock. The three copies of the mock are removed.
+The rule that no lane edits a source file while a run is on the checkout's servers is what keeps a
+page still now, and `core/lib.ts` and every spec that builds its contexts there (the core gate's
+seven `core/*.spec.ts` among them) reach a hydrated page again.
+
+Two of the accounts failures are spec drift that main shares: a viewer's share link lands on
+`/edit/<id>` since the polish round's item 101 (`routes/s.$token.ts` on main, `app/s/[token]` here),
+where the two tests expect `/deck/<id>`.
+
+A missing deck answered 200 to every client but a browser's navigation. The proxy's deck gate
+(`src/proxy.ts`) answered 404 only to a request whose fetch metadata said `document` or whose
+`accept` held `text/html`, so curl, an agent and a spec's request context got the streamed page
+with 200. The old route loaders answered 404 to every GET. The teardown of `core/lib.ts` waits for
+each scratch deck to answer 404 after Delete forever, so every spec that builds its decks there
+failed in its `afterAll`, and `security.spec.ts` read 200 where it wants 404. The gate now treats
+any GET or HEAD without fetch metadata as a document load; a browser's own `fetch()` says `empty`
+and a client navigation sends `rsc`, and both still stream. `/deck/<missing>` answered 404 with the
+access page only after hydration, because `notFound()` inside the streamed part reaches the
+browser as a digest, so the hosted smoke's row read no `access.page` in the HTML. The viewer now
+draws `AccessPage` in its own streamed part, `/embed` answers `notFound()` itself, and the dead
+`deck/[deckId]/not-found.tsx` is removed. Measured on `next dev`: `/edit`, `/deck`, `/present` and
+`/print` of a missing deck answer 404 to curl with `cache-control: private, no-store`; the 404 HTML
+of `/deck` carries `data-control="access.page"` and `noindex`; in a browser the page hydrates and
+keeps its address.
+
+The own chip kept a dead picture. `people.avatar-fallback-plate` removes the picture's files and
+expects a fresh context to draw the initials plate. The editor's HTML is server rendered now
+(the old route was `ssr: 'data-only'`), so the `<img>` failed before hydration attached
+`onError` and React never heard of it. `IdentityChip.tsx` also checks the image at mount
+(`complete` with `naturalWidth` 0) and falls back the same way.
+
+The link visitor saw the owner twice. `people.avatar-link-visitor` read "The owner (2)" where it
+wants "The owner". A reader who may not share the deck sees stand-ins (`ref_` and an HMAC over the
+deck and the principal) in place of other people's ids. On a checkout without
+`TURBOSLIDE_DOWNLOAD_SECRET` the HMAC key is a random value that `server/tokens.ts` mints once per
+module instance. Vite loaded that module once per process, but Next loads it once per layer (the
+page's server function and the room each have their own copy), so the page named the owner with
+one stand-in and the room's roster with another, and the visitor's identity index counted two
+people. The value now lives on `globalThis`, the way `bundle-core.ts` keeps its ticket key and
+`log.ts` its salts. A deployment is not affected, because every hosted store requires the variable.
+
+The dither row needed the parked section. `dither.spec.ts`'s timing test drives the Format options
+Dither section's slider, which the focus round parked behind Tools > Advanced tools
+(`format-sections.ts`, `advanced: true`). Main's copy of the test reached the dither runtime through
+Vite's `/@fs` module path and never opened the section; the port's copy opens it, so the test now
+turns the switch on through the product (`menu.tools.advancedTools`, read back from
+`describe().state.settings.advancedTools`) and off again after the measure. It passes with a p95 of
+44.6 ms; main's module path read 36.8 ms.
+
+Step 26's last run on the port counted 6 failed, 53 passed, 7 skipped and 2 not run. Main's own
+step 26, run from the baseline worktree at `9f88747c6` with main's `scripts/check.mjs`, counted 7
+failed, 52 passed, 7 skipped and 2 not run. The port's six failures (accounts 1406, 2325 and 2386,
+comments 533, presence 468, share 153) all fail on main too; main also fails realtime 776. Main
+skips accounts 257, 284 and 465 because its probe of `/edit/e2e-accounts` answers 404, and the
+port now skips them the same way. Presence 270 failed once in an earlier port run on a layout shift
+of the title row and passed in the two runs after it.
+
+## Steps 27 to 34
+
+Step 27, the layout shift audit, ran against `next start` on 4344 for the port and `vite preview`
+on 4344 for main, both on the tmp store with the runner's two fake secrets. Both fail. Main failed
+35 rows and the port's first run 41, seven of them the port's alone:
+
+- At 390 wide `/new` and `/edit` moved the stage's sheet by 0.0045 on load. The shell's first
+  stage measure reached the page one commit before the mount effect's `narrow`, `booted` and
+  `sidebarOpen` (read from React's fiber state at each commit), so the sheet showed at the 28 px
+  pad and moved to the 12 px pad on the next commit. Main rendered the editor in the browser only,
+  where the two landed together. `ViewerShell` now publishes the stage size once it has booted,
+  so the sheet first appears at its place.
+- With scripts blocked, `/deck`, `/decks` and `/print` read their anchors moving from
+  `[0, 0, 0, 0]` to their places. Next streams a page's dynamic part inside a hidden container
+  and an inline script swaps it into place, so before the swap the anchors have no box. The audit
+  now reads an anchor with no layout box as absent. An appearance is not a shift, and the
+  layout-shift observer recorded none on those rows.
+
+The port's second run failed 34 rows, and main's run failed every one of them. The shared rows
+are the `/deck` toolbar's count and arrows in the saved view variants, the `/edit` sheet under
+notes hidden, the `/deck` sidebar under the outline and the toolbar's right group under the saved
+grid, the `/embed` toolbar at 1280 and 390, the `/new` and `/deck` stage and toolbar at 390, the
+`/edit` state panel's frame budget, `present 1440 light`, and the text of `span.gt-word`,
+`div.big` and `p.lead` when the fonts arrive 1.5 s late. Main's one extra row is a `.ts-recent`
+height change on `/decks` with scripts blocked.
+
+Step 28, `pnpm audit --prod --audit-level=high`, fails on both sides: 19 advisories at high or
+above on the port and 22 on main, the port's set being main's without three `seroval`
+advisories (TanStack Start's serializer, gone with it). One of them is critical: better-auth
+GHSA-965c-763c-88jm, an OAuth state usable as a magic link. It is the same on main and in
+production and needs a better-auth release; it is not lane 1's to change.
+
+Step 29, the generated files, passed in 12.7 s.
+
+Step 31, the perf budget against `next start`, fails on both sides. Main's run from the baseline
+worktree at `9f88747c6` met 139 of 159 budgets, with 20 of 239 rows failed; the port's first run failed 32. Both
+sides fail the script weight of every product route but the trash, the DOM node counts of the
+viewer, the editor and the filmstrip, and the write path's paint, acknowledgement and home card
+rows. The port's own failures were these:
+
+- The warm loads. `/`, `/new`, `/deck`, `/edit` and `/present` reached ready in 450 to 600 ms on a
+  second visit, later than on their cold loads, where main took 150 to 220 ms. React 19.2's inline
+  runtime holds a streamed boundary's reveal until 300 ms after the shell's first painted frame:
+  `$RC` reads that frame's time from the global `$RT`. A partially prerendered route sends its
+  static shell and then its dynamic part, and when the CSS and fonts come from the cache the
+  browser paints the empty shell in between, so the page stayed blank for 300 ms. On a cold load
+  the stylesheets still block the first frame and the reveal happens on the next one.
+  `REVEAL_BOOT_SCRIPT` (`page-parts/boot-scripts.ts`) pins `$RT` to undefined in the head, and the
+  viewer's warm first paint moved from 400 ms to 148 ms. The warm rows of `/deck`, `/edit` and
+  `/present` and the home to `/new` transition meet their budgets again.
+- `/decks/trash` loaded 1,169,245 bytes of script against main's 569,456, because it imported five
+  small exports from the home page's module and the App Router loads a client module whole. They
+  now live in `page-parts/deck-card-parts.tsx`, and the trash loads 613,465 bytes.
+- The capture of a slide after a save read 17.6 s and 2.7 s in the two chain runs against main's
+  1.4 s. Alone on the last build it read 1.7 s, inside its 2 s budget.
+
+Two rows stay over their budgets, and the lanes that own them take them:
+
+- `/` and `/new` read a warm LCP of 264 to 272 ms and `/` a warm ready of 254 ms, against 250
+  (main 176 to 184 and 166). The editor's stage paints at boot on both sides: main rendered the
+  editor in the browser only, and the port hides the stage until the shell has measured it (step
+  27). The port boots later with 3.16 MB of script against main's 2.96 MB. Lane 4's cached first
+  slide (E1) and lane 3's per route script targets move it.
+- `/decks/trash` at 613,465 bytes against its 600,000 budget. The rest of the difference is the
+  chunks it shares with `/decks` and Next's router. Lane 3's per route script targets take it.
+
+Both sides were measured at load averages of 50 to 65.
+
+Step 33, the brand lint, passed in 5.6 s.
+
+Step 34, knip, failed with 80 new findings and 41 entries no longer reported. On main the route
+files were knip entries, so the exports they carried were never reported; in the port those moved
+to `page-parts/` and `rpc/`, and every unused one surfaced. The exports nothing imports lost
+`export` and the declarations nothing reads were deleted, each dead on main too or serving main's
+browser loaders. `holdDraft` went with them: `/new` reads its draft on the server, so the hold had
+no reader. The allow list follows the five batched export entries to `rpc/download.ts` and spells
+the namespace reads as knip does (`S.slideOrder`), and `--prune` dropped 24 entries. Step 34 now
+reports main's four new findings and nothing else (`HOME_LEAD`, `flushHeldTyping`, `heldTyping`,
+`HERO_TRANSITION`); main fails the same four.
+
+The studio's eslint is not a chain step, but the port added to it: 710 errors and 120 warnings
+against main's 687 and 89. The errors that moved with their route files cancel; the rest were in
+files the port wrote (the type parameter names of `server/next/`, two files outside the typed
+project, a generated bundle) and an unused `eslint-disable` directive on every Next page. The
+studio now counts 683 errors and 85 warnings.
+
+## The feel rows
+
+`feel-99d8dd4bc.json` and `feel-99d8dd4bc.md` are the feel harness's run on `next start` of
+`99d8dd4bc`, at load averages of 54 to 76, beside `feel-before-local`, main's build `8e9525831` at
+71 to 135. Of 269 entries, 259 have the verdict they had before, 6 pass that failed and 4 fail
+that passed.
+
+- Better: E1's first drawn frame of `/edit/gt-brand` at 1440 (480 to 160 ms), P1's blank
+  filmstrip cards at 1440 (3 to 0), G3 and H2 home to `/new` warm (261 to 49 ms), G3 home to
+  `/decks` warm (163 to 49 ms) and E6's keypress at 1440 (24 to 16 ms).
+- Worse: G3 `/decks` to `/decks/trash` at 1440 and 730 (39 and 41 ms to 314 and 320 ms), E1's first
+  drawn frame of `/new` cold at 730 (72 to 268 ms) and G1's Event Timing p75 at 390 (48 to 56 ms).
+
+The G3 rows were the port's. `/decks`, `/decks/trash` and `/decks/templates` each wrapped their
+page in a `<Suspense fallback={null}>` of their own, so a same document navigation mounted a new
+boundary, committed its empty fallback and React held the reveal 300 ms after it. The trash to
+`/decks` row (60 to 335 ms) and `/edit` to `/decks` at 730 (59 to 334 ms) had the same cause and
+kept their verdict only because both fail the 50 ms target either way. The `(slides)` layout now
+holds the one boundary, and a transition between the group's pages keeps the page it leaves
+until the next one has rendered. G3 alone on `next start` of `80b949df2` read `/decks` to
+`/decks/trash` at 49.2 and 48.7 ms, trash to `/decks` at 93.5 and 102.4 ms and `/edit` to `/decks`
+at 78.2 and 81.7 ms, at 1440 and 730.
+
+E1 on `/new` is the editor's boot, which step 31 reads too. Its editor ready rows are slower at
+every width (1440 331 to 385 ms, 730 230 to 534 ms, 390 683 to 1,105 ms) while `/edit/gt-brand`'s
+are faster at 1440 and 390. Lane 4's cached first slide (E1) takes it. G1 at 390 moved by one
+Event Timing step, inside the single run flips lane 0 recorded.

@@ -188,9 +188,9 @@ test('the document carries the lead slides alone and the deferred slides arrive;
      sidebar's first cards draw from the document; docs/rebuild/lane-6.md P1) and no later slide's
      markup, plain or encoded in a stream script (the first build streamed the other slides inside
      the document as the loader's deferred promise, which made the document 481 KB;
-     VERIFICATION-4 finding 6). The stage and a sidebar card may draw one slide twice, so the
-     sections are counted by their slide ids. The ids are read from the sidebar rows the document
-     carries, one row per slide. */
+     VERIFICATION-4 finding 6). The stage draws the first slide and the sidebar clones the lead,
+     so the document holds 1 + min(LEAD_CARDS, total) sections over min(LEAD_CARDS, total) slide
+     ids. The ids are read from the sidebar rows the document carries, one row per slide. */
   const html = await (await page.request.get(DECK)).text();
   const rowIds = [...html.matchAll(/class="pt-orow[^"]*"[^>]*data-id="([^"]+)"/g)].map((m) => m[1]);
   const sectionIds = new Set(
@@ -198,6 +198,9 @@ test('the document carries the lead slides alone and the deferred slides arrive;
   );
   const drawn = `${rowIds.length} sidebar rows, ${sectionIds.size} slides drawn`;
   console.log(`viewer document: ${html.length} bytes, ${drawn}`);
+  expect((html.match(/<section class="slide/g) ?? []).length).toBe(
+    1 + Math.min(LEAD_CARDS, rowIds.length),
+  );
   expect([...sectionIds].sort()).toEqual(rowIds.slice(0, LEAD_CARDS).sort());
   const firstDeferred = rowIds[LEAD_CARDS];
   if (firstDeferred !== undefined) {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import type { DocsTocEntry } from '../../docs/paths';
@@ -19,12 +19,18 @@ const ON_THIS_PAGE = 'On this page';
  */
 export function DocsToc({ toc: items }: { toc: DocsTocEntry[] }) {
   const [here, setHere] = useState('');
+  const own = useRef<HTMLElement | null>(null);
   useMountEffect(() => {
     let frame = 0;
     const read = (): void => {
       frame = 0;
+      /* this page's headings alone: Next keeps the pages left behind mounted and hidden (React's
+         <Activity>, up to three), and their headings sit at top 0 (help.docs.page read the column
+         marking another page's section) */
+      const page = own.current?.closest('.ts-docs-page');
+      if (page === null || page === undefined) return;
       const heads = [
-        ...document.querySelectorAll<HTMLElement>('.ts-docs-body-text .ts-docs-sec > h2[id]'),
+        ...page.querySelectorAll<HTMLElement>('.ts-docs-body-text .ts-docs-sec > h2[id]'),
       ];
       let at = heads[0]?.id ?? '';
       for (const head of heads) if (head.getBoundingClientRect().top <= 120) at = head.id;
@@ -46,6 +52,7 @@ export function DocsToc({ toc: items }: { toc: DocsTocEntry[] }) {
      27): it keeps the reader's section in view (a new ref for each section) */
   const toc = useCallback(
     (nav: HTMLElement | null): void => {
+      own.current = nav;
       const column = nav?.closest<HTMLElement>('.ts-docs-aside');
       if (nav !== null && column !== null && column !== undefined && here !== '')
         revealIn(column, nav.querySelector(`a[href="#${CSS.escape(here)}"]`), 'nearest');

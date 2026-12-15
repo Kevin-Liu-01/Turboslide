@@ -1,0 +1,1634 @@
+{
+  "label": "021a0a3e9",
+  "base": "http://localhost:4378",
+  "readOnly": false,
+  "forcedReadOnly": false,
+  "commit": "021a0a3e946b2d655ee5e1cf440ba514ebf35975",
+  "startedAt": "2026-12-15T19:29:55.356Z",
+  "finishedAt": "2026-12-15T19:33:19.583Z",
+  "widths": [
+    1440,
+    730,
+    390
+  ],
+  "runs": 1,
+  "deck": "gt-brand",
+  "chrome": "Chrome 147.0.7727.15 (chromium-1217)",
+  "userAgent": {
+    "desktop": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+    "mobile": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36"
+  },
+  "units": {
+    "KB": 1000,
+    "MB": 1000000
+  },
+  "methods": {
+    "inputToPaint": "Event Timing interaction p75 (unreported inputs counted as 8 ms, below the 16 ms floor after 8 ms rounding); frame probe beside it",
+    "pointermove": "frame probe: event.timeStamp to the task after the first frame is painted",
+    "navigation": "same document: click event to the task after the first painted frame holding the destination frame; document: new page FCP epoch minus click epoch",
+    "cls": "layout-shift without hadRecentInput, summed over load + 3 s + one scroll",
+    "bytes": "CDP Network decoded dataLength over a cold load to the end of the CLS window",
+    "blank": "cards in view whose image is not decoded or whose pixels are one dark colour, at 0.5, 1 and 2.5 s"
+  },
+  "scratch": [],
+  "strips": [],
+  "entries": [
+    {
+      "row": "P1",
+      "case": "blank strip cards every 100 ms to 2.5 s (worst mark)",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cards",
+      "target": 0,
+      "op": "<=",
+      "targetText": "no black card in the strip at any moment",
+      "pass": true,
+      "note": null,
+      "uptime": "11:30  up 1 day, 7 hrs, 2 users, load averages: 61.28 69.34 78.27",
+      "load1": 61.28,
+      "at": "2026-12-15T19:31:02.673Z",
+      "details": {
+        "marks": [
+          {
+            "mark": 100,
+            "at": 101,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 200,
+            "at": 979,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 300,
+            "at": 1471,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 400,
+            "at": 1945,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 500,
+            "at": 2576,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 600,
+            "at": 2929,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 700,
+            "at": 3432,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 800,
+            "at": 3847,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 900,
+            "at": 4303,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1000,
+            "at": 4724,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1100,
+            "at": 5240,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1200,
+            "at": 5576,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1300,
+            "at": 5935,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1400,
+            "at": 6492,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1500,
+            "at": 6853,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1600,
+            "at": 7282,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1700,
+            "at": 7598,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1800,
+            "at": 8013,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1900,
+            "at": 8536,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2000,
+            "at": 8973,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2100,
+            "at": 9415,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2200,
+            "at": 10065,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2300,
+            "at": 10431,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2400,
+            "at": 10907,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2500,
+            "at": 11440,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          }
+        ],
+        "screenshot": ".turboslide/feel/021a0a3e9/shots/cards-deck-1440-run1-2500ms.png"
+      }
+    },
+    {
+      "row": "P3",
+      "case": "the hint line is gone",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "11:31  up 1 day,  7:01, 2 users, load averages: 71.54 70.53 78.14",
+      "load1": 71.54,
+      "at": "2026-12-15T19:31:05.834Z",
+      "details": {
+        "hint": [],
+        "helpKey": true,
+        "accents": [
+          "lab(47.0995 61.2492 57.0294)"
+        ]
+      }
+    },
+    {
+      "row": "P3",
+      "case": "filled accents on the viewer bar",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 1,
+      "unit": "count",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported (section 3 names two accents on one bar); help key present",
+      "uptime": "11:31  up 1 day,  7:01, 2 users, load averages: 71.54 70.53 78.14",
+      "load1": 71.54,
+      "at": "2026-12-15T19:31:05.842Z",
+      "details": {
+        "hint": [],
+        "helpKey": true,
+        "accents": [
+          "lab(47.0995 61.2492 57.0294)"
+        ]
+      }
+    },
+    {
+      "row": "P2",
+      "case": "slide change (ArrowRight): input to paint, Event Timing p75",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 32,
+      "unit": "ms",
+      "target": 16,
+      "op": "<=",
+      "targetText": "slide change <= 16 ms (14 ms on 2026-09-14)",
+      "pass": false,
+      "note": "12 of 12 drawn in the next frame; frame probe p75 10.8 ms",
+      "uptime": "11:31  up 1 day,  7:01, 2 users, load averages: 72.79 70.85 78.17",
+      "load1": 72.79,
+      "at": "2026-12-15T19:31:12.901Z",
+      "details": {
+        "n": 12,
+        "etP75": 32,
+        "etReported": 12,
+        "paintP75": 10.799999997019768,
+        "r2P75": 10.799999997019768,
+        "shownInNextFrame": 12,
+        "hitPaintP75": 10.799999997019768,
+        "samples": [
+          {
+            "et": 40,
+            "etReported": true,
+            "paint": 11.3,
+            "r2": 10.8,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 11.4
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 14.5,
+            "r2": 13.3,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 14.5
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 10.5,
+            "r2": 9.2,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.5
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 13.2,
+            "r2": 11.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 13.2
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 8.5,
+            "r2": 7.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 8.5
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 10,
+            "r2": 9.4,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 10.1,
+            "r2": 9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.1
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 9.5,
+            "r2": 8.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 9.5
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 8.1,
+            "r2": 6.8,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 8.1
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 10.8,
+            "r2": 18.5,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.8
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 9.8,
+            "r2": 9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 9.8
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 10.5,
+            "r2": 9.6,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.5
+          }
+        ]
+      }
+    },
+    {
+      "row": "P2",
+      "case": "Present from the viewer: click to the first present frame (painted, p75)",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 11.6,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "present enters in the click's task",
+      "pass": true,
+      "note": "10 of 10 in the next frame",
+      "uptime": "11:31  up 1 day,  7:01, 2 users, load averages: 72.32 70.79 78.10",
+      "load1": 72.32,
+      "at": "2026-12-15T19:31:18.800Z",
+      "details": {
+        "n": 10,
+        "etP75": 24,
+        "etReported": 10,
+        "paintP75": 11.5,
+        "r2P75": 15,
+        "shownInNextFrame": 10,
+        "hitPaintP75": 11.599999994039536,
+        "samples": [
+          {
+            "et": 40,
+            "etReported": true,
+            "paint": 18.9,
+            "r2": 17,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 19
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 10.6,
+            "r2": 15,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.6
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 11.9,
+            "r2": 13.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 11.9
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 9.7,
+            "r2": 15.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 9.7
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 10.1,
+            "r2": 14.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.2
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 10.4,
+            "r2": 12.5,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.4
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 10.7,
+            "r2": 13.2,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.7
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 11.3,
+            "r2": 14.2,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 11.3
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 11.5,
+            "r2": 14.4,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 11.6
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 10.6,
+            "r2": 13.9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.8
+          }
+        ]
+      }
+    },
+    {
+      "row": "P1",
+      "case": "blank strip cards every 100 ms to 2.5 s (worst mark)",
+      "width": 730,
+      "run": 1,
+      "status": "not measured",
+      "value": null,
+      "unit": "cards",
+      "target": 0,
+      "op": "<=",
+      "targetText": "no black card in the strip at any moment",
+      "pass": null,
+      "note": "no strip card in view at this width",
+      "uptime": "11:31  up 1 day,  7:01, 2 users, load averages: 71.87 70.81 77.98",
+      "load1": 71.87,
+      "at": "2026-12-15T19:32:09.775Z",
+      "details": {
+        "marks": [
+          {
+            "mark": 100,
+            "at": 1303,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 200,
+            "at": 2113,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 300,
+            "at": 2661,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 400,
+            "at": 2898,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 500,
+            "at": 3328,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 600,
+            "at": 3769,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 700,
+            "at": 4087,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 800,
+            "at": 4386,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 900,
+            "at": 4643,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1000,
+            "at": 5127,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1100,
+            "at": 5408,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1200,
+            "at": 5777,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1300,
+            "at": 6001,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1400,
+            "at": 6151,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1500,
+            "at": 6254,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1600,
+            "at": 6330,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1700,
+            "at": 6448,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1800,
+            "at": 6542,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1900,
+            "at": 6684,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2000,
+            "at": 6829,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2100,
+            "at": 7031,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2200,
+            "at": 7105,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2300,
+            "at": 7273,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2400,
+            "at": 7333,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2500,
+            "at": 7414,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          }
+        ],
+        "screenshot": ".turboslide/feel/021a0a3e9/shots/cards-deck-730-run1-2500ms.png"
+      }
+    },
+    {
+      "row": "P3",
+      "case": "the hint line is gone",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "11:32  up 1 day,  7:02, 2 users, load averages: 76.84 72.02 78.08",
+      "load1": 76.84,
+      "at": "2026-12-15T19:32:13.087Z",
+      "details": {
+        "hint": [],
+        "helpKey": true,
+        "accents": []
+      }
+    },
+    {
+      "row": "P3",
+      "case": "filled accents on the viewer bar",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "count",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported (section 3 names two accents on one bar); help key present",
+      "uptime": "11:32  up 1 day,  7:02, 2 users, load averages: 76.84 72.02 78.08",
+      "load1": 76.84,
+      "at": "2026-12-15T19:32:13.095Z",
+      "details": {
+        "hint": [],
+        "helpKey": true,
+        "accents": []
+      }
+    },
+    {
+      "row": "P2",
+      "case": "slide change (ArrowRight): input to paint, Event Timing p75",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 32,
+      "unit": "ms",
+      "target": 16,
+      "op": "<=",
+      "targetText": "slide change <= 16 ms (14 ms on 2026-09-14)",
+      "pass": false,
+      "note": "12 of 12 drawn in the next frame; frame probe p75 12.5 ms",
+      "uptime": "11:32  up 1 day,  7:02, 2 users, load averages: 77.81 72.30 78.15",
+      "load1": 77.81,
+      "at": "2026-12-15T19:32:20.153Z",
+      "details": {
+        "n": 12,
+        "etP75": 32,
+        "etReported": 12,
+        "paintP75": 12.5,
+        "r2P75": 11.900000005960464,
+        "shownInNextFrame": 12,
+        "hitPaintP75": 12.5,
+        "samples": [
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 10.7,
+            "r2": 9.9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.7
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 12.7,
+            "r2": 11.9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 12.7
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 12.5,
+            "r2": 11.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 12.5
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 12.2,
+            "r2": 11.9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 12.2
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 7.9,
+            "r2": 6.6,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 7.9
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 8.8,
+            "r2": 7.9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 8.8
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 10.8,
+            "r2": 10.5,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.8
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 14.3,
+            "r2": 14,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 14.3
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 7.7,
+            "r2": 6.9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 7.7
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 12.8,
+            "r2": 12.5,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 12.8
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 10.7,
+            "r2": 10.3,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.7
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 9.9,
+            "r2": 6.4,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 9.9
+          }
+        ]
+      }
+    },
+    {
+      "row": "P2",
+      "case": "Present from the viewer",
+      "width": 730,
+      "run": 1,
+      "status": "not measured",
+      "value": null,
+      "unit": null,
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "no visible Present key at this width",
+      "uptime": "11:32  up 1 day,  7:02, 2 users, load averages: 77.81 72.30 78.15",
+      "load1": 77.81,
+      "at": "2026-12-15T19:32:20.182Z",
+      "details": null
+    },
+    {
+      "row": "P1",
+      "case": "blank strip cards every 100 ms to 2.5 s (worst mark)",
+      "width": 390,
+      "run": 1,
+      "status": "not measured",
+      "value": null,
+      "unit": "cards",
+      "target": 0,
+      "op": "<=",
+      "targetText": "no black card in the strip at any moment",
+      "pass": null,
+      "note": "no strip card in view at this width",
+      "uptime": "11:32  up 1 day,  7:02, 2 users, load averages: 79.17 72.86 78.24",
+      "load1": 79.17,
+      "at": "2026-12-15T19:33:09.789Z",
+      "details": {
+        "marks": [
+          {
+            "mark": 100,
+            "at": 204,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 200,
+            "at": 743,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 300,
+            "at": 1338,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 400,
+            "at": 1705,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 500,
+            "at": 2506,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 600,
+            "at": 2555,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 700,
+            "at": 2596,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 800,
+            "at": 2754,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 900,
+            "at": 2902,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1000,
+            "at": 3025,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1100,
+            "at": 3192,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1200,
+            "at": 3271,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1300,
+            "at": 3435,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1400,
+            "at": 3558,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1500,
+            "at": 3689,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1600,
+            "at": 3812,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1700,
+            "at": 3845,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1800,
+            "at": 4013,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1900,
+            "at": 4049,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2000,
+            "at": 4226,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2100,
+            "at": 4264,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2200,
+            "at": 4404,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2300,
+            "at": 4607,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2400,
+            "at": 4671,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2500,
+            "at": 4823,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          }
+        ],
+        "screenshot": ".turboslide/feel/021a0a3e9/shots/cards-deck-390-run1-2500ms.png"
+      }
+    },
+    {
+      "row": "P3",
+      "case": "the hint line is gone",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "11:33  up 1 day,  7:03, 2 users, load averages: 77.78 73.34 78.17",
+      "load1": 77.78,
+      "at": "2026-12-15T19:33:13.266Z",
+      "details": {
+        "hint": [],
+        "helpKey": true,
+        "accents": []
+      }
+    },
+    {
+      "row": "P3",
+      "case": "filled accents on the viewer bar",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "count",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported (section 3 names two accents on one bar); help key present",
+      "uptime": "11:33  up 1 day,  7:03, 2 users, load averages: 77.78 73.34 78.17",
+      "load1": 77.78,
+      "at": "2026-12-15T19:33:13.272Z",
+      "details": {
+        "hint": [],
+        "helpKey": true,
+        "accents": []
+      }
+    },
+    {
+      "row": "P2",
+      "case": "slide change (ArrowRight): input to paint, Event Timing p75",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 64,
+      "unit": "ms",
+      "target": 16,
+      "op": "<=",
+      "targetText": "slide change <= 16 ms (14 ms on 2026-09-14)",
+      "pass": false,
+      "note": "12 of 12 drawn in the next frame; frame probe p75 59.5 ms",
+      "uptime": "11:33  up 1 day,  7:03, 2 users, load averages: 76.44 73.13 78.07",
+      "load1": 76.44,
+      "at": "2026-12-15T19:33:19.528Z",
+      "details": {
+        "n": 12,
+        "etP75": 64,
+        "etReported": 12,
+        "paintP75": 59.5,
+        "r2P75": 47.5,
+        "shownInNextFrame": 12,
+        "hitPaintP75": 59.5,
+        "samples": [
+          {
+            "et": 72,
+            "etReported": true,
+            "paint": 72.9,
+            "r2": 62.3,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 72.9
+          },
+          {
+            "et": 56,
+            "etReported": true,
+            "paint": 53.6,
+            "r2": 45,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 53.6
+          },
+          {
+            "et": 56,
+            "etReported": true,
+            "paint": 52.9,
+            "r2": 41.4,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 52.9
+          },
+          {
+            "et": 56,
+            "etReported": true,
+            "paint": 39.4,
+            "r2": 40.9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 40.9
+          },
+          {
+            "et": 48,
+            "etReported": true,
+            "paint": 52.2,
+            "r2": 42.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 52.2
+          },
+          {
+            "et": 64,
+            "etReported": true,
+            "paint": 59.5,
+            "r2": 48.5,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 59.5
+          },
+          {
+            "et": 64,
+            "etReported": true,
+            "paint": 60.8,
+            "r2": 47.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 61.2
+          },
+          {
+            "et": 56,
+            "etReported": true,
+            "paint": 52.6,
+            "r2": 42.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 52.7
+          },
+          {
+            "et": 56,
+            "etReported": true,
+            "paint": 51.6,
+            "r2": 43.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 51.6
+          },
+          {
+            "et": 64,
+            "etReported": true,
+            "paint": 57.8,
+            "r2": 46.9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 57.8
+          },
+          {
+            "et": 64,
+            "etReported": true,
+            "paint": 59.5,
+            "r2": 45.3,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 59.5
+          },
+          {
+            "et": 64,
+            "etReported": true,
+            "paint": 46.5,
+            "r2": 47.5,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 46.7
+          }
+        ]
+      }
+    },
+    {
+      "row": "P2",
+      "case": "Present from the viewer",
+      "width": 390,
+      "run": 1,
+      "status": "not measured",
+      "value": null,
+      "unit": null,
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "no visible Present key at this width",
+      "uptime": "11:33  up 1 day,  7:03, 2 users, load averages: 76.44 73.13 78.07",
+      "load1": 76.44,
+      "at": "2026-12-15T19:33:19.575Z",
+      "details": null
+    }
+  ],
+  "loadRequestsNotGet": [
+    {
+      "route": "/home",
+      "width": 1440,
+      "requests": [
+        "POST /api/x/csp/report"
+      ]
+    },
+    {
+      "route": "/new",
+      "width": 1440,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll"
+      ]
+    },
+    {
+      "route": "/edit/gt-brand",
+      "width": 1440,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/agentActions.runDeckAction",
+        "POST /api/s/sessions.poll",
+        "POST /api/decks/gt-brand/presence"
+      ]
+    },
+    {
+      "route": "/home",
+      "width": 730,
+      "requests": [
+        "POST /api/x/csp/report"
+      ]
+    },
+    {
+      "route": "/new",
+      "width": 730,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll"
+      ]
+    },
+    {
+      "route": "/edit/gt-brand",
+      "width": 730,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/agentActions.runDeckAction",
+        "POST /api/s/sessions.poll",
+        "POST /api/decks/gt-brand/presence"
+      ]
+    },
+    {
+      "route": "/home",
+      "width": 390,
+      "requests": [
+        "POST /api/x/csp/report"
+      ]
+    },
+    {
+      "route": "/new",
+      "width": 390,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll"
+      ]
+    },
+    {
+      "route": "/edit/gt-brand",
+      "width": 390,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/agentActions.runDeckAction",
+        "POST /api/s/sessions.poll",
+        "POST /api/decks/gt-brand/presence"
+      ]
+    }
+  ]
+}

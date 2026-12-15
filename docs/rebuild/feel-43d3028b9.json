@@ -1,0 +1,963 @@
+{
+  "label": "43d3028b9",
+  "base": "http://localhost:4378",
+  "readOnly": false,
+  "forcedReadOnly": false,
+  "commit": "43d3028b992186ef6fcfb2463184147791f91530",
+  "startedAt": "2026-12-15T19:09:40.475Z",
+  "finishedAt": "2026-12-15T19:12:36.161Z",
+  "widths": [
+    1440,
+    730,
+    390
+  ],
+  "runs": 1,
+  "deck": "gt-brand",
+  "chrome": "Chrome 147.0.7727.15 (chromium-1217)",
+  "userAgent": {
+    "desktop": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+    "mobile": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36"
+  },
+  "units": {
+    "KB": 1000,
+    "MB": 1000000
+  },
+  "methods": {
+    "inputToPaint": "Event Timing interaction p75 (unreported inputs counted as 8 ms, below the 16 ms floor after 8 ms rounding); frame probe beside it",
+    "pointermove": "frame probe: event.timeStamp to the task after the first frame is painted",
+    "navigation": "same document: click event to the task after the first painted frame holding the destination frame; document: new page FCP epoch minus click epoch",
+    "cls": "layout-shift without hadRecentInput, summed over load + 3 s + one scroll",
+    "bytes": "CDP Network decoded dataLength over a cold load to the end of the CLS window",
+    "blank": "cards in view whose image is not decoded or whose pixels are one dark colour, at 0.5, 1 and 2.5 s"
+  },
+  "scratch": [],
+  "strips": [],
+  "entries": [
+    {
+      "row": "P1",
+      "case": "blank strip cards at 0.5, 1, 2.5 s (worst mark)",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cards",
+      "target": 0,
+      "op": "<=",
+      "targetText": "no black card in the strip at any moment",
+      "pass": true,
+      "note": null,
+      "uptime": "11:10  up 1 day,  6:40, 2 users, load averages: 105.38 93.80 83.95",
+      "load1": 105.38,
+      "at": "2026-12-15T19:10:33.650Z",
+      "details": {
+        "marks": [
+          {
+            "mark": 500,
+            "at": 501,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1000,
+            "at": 1000,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2500,
+            "at": 2501,
+            "inView": 4,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          }
+        ],
+        "screenshot": ".turboslide/feel/43d3028b9/shots/cards-deck-1440-run1-2500ms.png"
+      }
+    },
+    {
+      "row": "P3",
+      "case": "the hint line is gone",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "11:10  up 1 day,  6:40, 2 users, load averages: 92.92 92.03 83.65",
+      "load1": 92.92,
+      "at": "2026-12-15T19:10:36.056Z",
+      "details": {
+        "hint": [],
+        "helpKey": true,
+        "accents": []
+      }
+    },
+    {
+      "row": "P3",
+      "case": "filled accents on the viewer bar",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "count",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported (section 3 names two accents on one bar); help key present",
+      "uptime": "11:10  up 1 day,  6:40, 2 users, load averages: 92.92 92.03 83.65",
+      "load1": 92.92,
+      "at": "2026-12-15T19:10:36.061Z",
+      "details": {
+        "hint": [],
+        "helpKey": true,
+        "accents": []
+      }
+    },
+    {
+      "row": "P2",
+      "case": "slide change (ArrowRight): input to paint, Event Timing p75",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 80,
+      "unit": "ms",
+      "target": 16,
+      "op": "<=",
+      "targetText": "slide change <= 16 ms (14 ms on 2026-09-14)",
+      "pass": false,
+      "note": "12 of 12 drawn in the next frame; frame probe p75 22.3 ms",
+      "uptime": "11:10  up 1 day,  6:40, 2 users, load averages: 90.46 91.52 83.57",
+      "load1": 90.46,
+      "at": "2026-12-15T19:10:43.382Z",
+      "details": {
+        "n": 12,
+        "etP75": 80,
+        "etReported": 12,
+        "paintP75": 22.299999997019768,
+        "r2P75": 63.70000000298023,
+        "shownInNextFrame": 12,
+        "hitPaintP75": 57.599999994039536,
+        "samples": [
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 14,
+            "r2": 12.8,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 14
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 15,
+            "r2": 13.9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 15
+          },
+          {
+            "et": 88,
+            "etReported": true,
+            "paint": 57.6,
+            "r2": 71.4,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 57.6
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 14.4,
+            "r2": 13.9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 14.4
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 8.9,
+            "r2": 8.6,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 8.9
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 8.6,
+            "r2": 8,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 8.6
+          },
+          {
+            "et": 104,
+            "etReported": true,
+            "paint": 58.7,
+            "r2": 90,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 58.7
+          },
+          {
+            "et": 80,
+            "etReported": true,
+            "paint": 7.1,
+            "r2": 63.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 57.8
+          },
+          {
+            "et": 104,
+            "etReported": true,
+            "paint": 82.3,
+            "r2": 96.4,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 82.3
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 12.6,
+            "r2": 12.3,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 12.6
+          },
+          {
+            "et": 40,
+            "etReported": true,
+            "paint": 13.2,
+            "r2": 12.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 13.2
+          },
+          {
+            "et": 40,
+            "etReported": true,
+            "paint": 22.3,
+            "r2": 29.9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 22.3
+          }
+        ]
+      }
+    },
+    {
+      "row": "P2",
+      "case": "Present from the viewer: click to the first present frame (painted, p75)",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 10.9,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "present enters in the click's task",
+      "pass": true,
+      "note": "10 of 10 in the next frame",
+      "uptime": "11:10  up 1 day,  6:40, 2 users, load averages: 88.42 91.08 83.46",
+      "load1": 88.42,
+      "at": "2026-12-15T19:10:48.699Z",
+      "details": {
+        "n": 10,
+        "etP75": 24,
+        "etReported": 10,
+        "paintP75": 10.799999997019768,
+        "r2P75": 15.200000002980232,
+        "shownInNextFrame": 10,
+        "hitPaintP75": 10.900000005960464,
+        "samples": [
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 18,
+            "r2": 16,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 18
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 12.4,
+            "r2": 15.2,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 12.4
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 9.7,
+            "r2": 13.5,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 9.8
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 10.5,
+            "r2": 14.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.7
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 10.6,
+            "r2": 14.3,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.8
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 10.8,
+            "r2": 14.2,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.9
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 9.7,
+            "r2": 14.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 9.7
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 9.6,
+            "r2": 15.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 9.7
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 9.5,
+            "r2": 14,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 9.5
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 10,
+            "r2": 14.8,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.2
+          }
+        ]
+      }
+    },
+    {
+      "row": "P1",
+      "case": "blank strip cards at 0.5, 1, 2.5 s (worst mark)",
+      "width": 730,
+      "run": 1,
+      "status": "not measured",
+      "value": null,
+      "unit": "cards",
+      "target": 0,
+      "op": "<=",
+      "targetText": "no black card in the strip at any moment",
+      "pass": null,
+      "note": "no strip card in view at this width",
+      "uptime": "11:11  up 1 day,  6:41, 2 users, load averages: 82.02 89.58 83.06",
+      "load1": 82.02,
+      "at": "2026-12-15T19:11:31.198Z",
+      "details": {
+        "marks": [
+          {
+            "mark": 500,
+            "at": 499,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1000,
+            "at": 999,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2500,
+            "at": 2500,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          }
+        ],
+        "screenshot": ".turboslide/feel/43d3028b9/shots/cards-deck-730-run1-2500ms.png"
+      }
+    },
+    {
+      "row": "P3",
+      "case": "the hint line is gone",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "11:11  up 1 day,  6:41, 2 users, load averages: 75.69 87.30 82.46",
+      "load1": 75.69,
+      "at": "2026-12-15T19:11:33.274Z",
+      "details": {
+        "hint": [],
+        "helpKey": true,
+        "accents": []
+      }
+    },
+    {
+      "row": "P3",
+      "case": "filled accents on the viewer bar",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "count",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported (section 3 names two accents on one bar); help key present",
+      "uptime": "11:11  up 1 day,  6:41, 2 users, load averages: 75.69 87.30 82.46",
+      "load1": 75.69,
+      "at": "2026-12-15T19:11:33.413Z",
+      "details": {
+        "hint": [],
+        "helpKey": true,
+        "accents": []
+      }
+    },
+    {
+      "row": "P2",
+      "case": "slide change (ArrowRight): input to paint, Event Timing p75",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 32,
+      "unit": "ms",
+      "target": 16,
+      "op": "<=",
+      "targetText": "slide change <= 16 ms (14 ms on 2026-09-14)",
+      "pass": false,
+      "note": "12 of 12 drawn in the next frame; frame probe p75 13.1 ms",
+      "uptime": "11:11  up 1 day,  6:41, 2 users, load averages: 74.03 86.76 82.30",
+      "load1": 74.03,
+      "at": "2026-12-15T19:11:40.426Z",
+      "details": {
+        "n": 12,
+        "etP75": 32,
+        "etReported": 12,
+        "paintP75": 13.099999994039536,
+        "r2P75": 12.800000011920929,
+        "shownInNextFrame": 12,
+        "hitPaintP75": 13.099999994039536,
+        "samples": [
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 7.3,
+            "r2": 11.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 7.3
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 13.6,
+            "r2": 13,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 13.6
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 13.1,
+            "r2": 12.8,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 13.1
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 13.1,
+            "r2": 12.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 13.1
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 7.6,
+            "r2": 6.5,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 7.6
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 9.5,
+            "r2": 8.2,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 9.5
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 10.7,
+            "r2": 10.3,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 10.7
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 14.3,
+            "r2": 13.9,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 14.3
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 6.8,
+            "r2": 6.6,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 6.8
+          },
+          {
+            "et": 104,
+            "etReported": true,
+            "paint": 6.6,
+            "r2": 93.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 6.7
+          },
+          {
+            "et": 24,
+            "etReported": true,
+            "paint": 8.6,
+            "r2": 7.3,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 8.6
+          },
+          {
+            "et": 32,
+            "etReported": true,
+            "paint": 9.5,
+            "r2": 6.6,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 9.5
+          }
+        ]
+      }
+    },
+    {
+      "row": "P2",
+      "case": "Present from the viewer",
+      "width": 730,
+      "run": 1,
+      "status": "not measured",
+      "value": null,
+      "unit": null,
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "no visible Present key at this width",
+      "uptime": "11:11  up 1 day,  6:41, 2 users, load averages: 74.03 86.76 82.30",
+      "load1": 74.03,
+      "at": "2026-12-15T19:11:40.449Z",
+      "details": null
+    },
+    {
+      "row": "P1",
+      "case": "blank strip cards at 0.5, 1, 2.5 s (worst mark)",
+      "width": 390,
+      "run": 1,
+      "status": "not measured",
+      "value": null,
+      "unit": "cards",
+      "target": 0,
+      "op": "<=",
+      "targetText": "no black card in the strip at any moment",
+      "pass": null,
+      "note": "no strip card in view at this width",
+      "uptime": "11:11  up 1 day,  6:41, 2 users, load averages: 75.65 86.48 82.27",
+      "load1": 75.65,
+      "at": "2026-12-15T19:12:25.611Z",
+      "details": {
+        "marks": [
+          {
+            "mark": 500,
+            "at": 1213,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 1000,
+            "at": 1899,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          },
+          {
+            "mark": 2500,
+            "at": 2501,
+            "inView": 0,
+            "blank": 0,
+            "notDecoded": 0,
+            "uniformDark": 0,
+            "uniformAny": 0,
+            "blankIds": []
+          }
+        ],
+        "screenshot": ".turboslide/feel/43d3028b9/shots/cards-deck-390-run1-2500ms.png"
+      }
+    },
+    {
+      "row": "P3",
+      "case": "the hint line is gone",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "11:12  up 1 day,  6:42, 2 users, load averages: 79.74 86.37 82.40",
+      "load1": 79.74,
+      "at": "2026-12-15T19:12:29.585Z",
+      "details": {
+        "hint": [],
+        "helpKey": true,
+        "accents": []
+      }
+    },
+    {
+      "row": "P3",
+      "case": "filled accents on the viewer bar",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "count",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported (section 3 names two accents on one bar); help key present",
+      "uptime": "11:12  up 1 day,  6:42, 2 users, load averages: 79.74 86.37 82.40",
+      "load1": 79.74,
+      "at": "2026-12-15T19:12:29.590Z",
+      "details": {
+        "hint": [],
+        "helpKey": true,
+        "accents": []
+      }
+    },
+    {
+      "row": "P2",
+      "case": "slide change (ArrowRight): input to paint, Event Timing p75",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 56,
+      "unit": "ms",
+      "target": 16,
+      "op": "<=",
+      "targetText": "slide change <= 16 ms (14 ms on 2026-09-14)",
+      "pass": false,
+      "note": "12 of 12 drawn in the next frame; frame probe p75 49 ms",
+      "uptime": "11:12  up 1 day,  6:42, 2 users, load averages: 80.48 86.41 82.44",
+      "load1": 80.48,
+      "at": "2026-12-15T19:12:36.110Z",
+      "details": {
+        "n": 12,
+        "etP75": 56,
+        "etReported": 12,
+        "paintP75": 49,
+        "r2P75": 39.70000000298023,
+        "shownInNextFrame": 12,
+        "hitPaintP75": 49,
+        "samples": [
+          {
+            "et": 56,
+            "etReported": true,
+            "paint": 54,
+            "r2": 46.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 54
+          },
+          {
+            "et": 56,
+            "etReported": true,
+            "paint": 44.5,
+            "r2": 38.4,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 44.6
+          },
+          {
+            "et": 48,
+            "etReported": true,
+            "paint": 43.5,
+            "r2": 36.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 43.5
+          },
+          {
+            "et": 48,
+            "etReported": true,
+            "paint": 43.4,
+            "r2": 34.5,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 43.4
+          },
+          {
+            "et": 48,
+            "etReported": true,
+            "paint": 43.4,
+            "r2": 35.1,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 43.4
+          },
+          {
+            "et": 56,
+            "etReported": true,
+            "paint": 49,
+            "r2": 39,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 49
+          },
+          {
+            "et": 48,
+            "etReported": true,
+            "paint": 49,
+            "r2": 36.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 49.1
+          },
+          {
+            "et": 48,
+            "etReported": true,
+            "paint": 46.3,
+            "r2": 37.2,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 46.3
+          },
+          {
+            "et": 56,
+            "etReported": true,
+            "paint": 46.8,
+            "r2": 37.6,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 46.8
+          },
+          {
+            "et": 64,
+            "etReported": true,
+            "paint": 56.3,
+            "r2": 46.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 56.3
+          },
+          {
+            "et": 48,
+            "etReported": true,
+            "paint": 39.6,
+            "r2": 39.7,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 39.6
+          },
+          {
+            "et": 48,
+            "etReported": true,
+            "paint": 40.5,
+            "r2": 40.6,
+            "shown": true,
+            "hitFrame": 1,
+            "hitPaint": 40.5
+          }
+        ]
+      }
+    },
+    {
+      "row": "P2",
+      "case": "Present from the viewer",
+      "width": 390,
+      "run": 1,
+      "status": "not measured",
+      "value": null,
+      "unit": null,
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "no visible Present key at this width",
+      "uptime": "11:12  up 1 day,  6:42, 2 users, load averages: 80.48 86.41 82.44",
+      "load1": 80.48,
+      "at": "2026-12-15T19:12:36.153Z",
+      "details": null
+    }
+  ],
+  "loadRequestsNotGet": [
+    {
+      "route": "/new",
+      "width": 1440,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll"
+      ]
+    },
+    {
+      "route": "/edit/gt-brand",
+      "width": 1440,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll",
+        "POST /api/s/agentActions.runDeckAction",
+        "POST /api/decks/gt-brand/presence"
+      ]
+    },
+    {
+      "route": "/home",
+      "width": 730,
+      "requests": [
+        "POST /api/x/csp/report"
+      ]
+    },
+    {
+      "route": "/new",
+      "width": 730,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll"
+      ]
+    },
+    {
+      "route": "/edit/gt-brand",
+      "width": 730,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll",
+        "POST /api/s/agentActions.runDeckAction",
+        "POST /api/decks/gt-brand/presence"
+      ]
+    },
+    {
+      "route": "/home",
+      "width": 390,
+      "requests": [
+        "POST /api/x/csp/report"
+      ]
+    },
+    {
+      "route": "/new",
+      "width": 390,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll"
+      ]
+    },
+    {
+      "route": "/edit/gt-brand",
+      "width": 390,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/agentActions.runDeckAction",
+        "POST /api/s/sessions.poll",
+        "POST /api/decks/gt-brand/presence"
+      ]
+    }
+  ]
+}

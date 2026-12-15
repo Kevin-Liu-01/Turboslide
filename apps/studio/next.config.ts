@@ -179,13 +179,6 @@ const config: NextConfig = {
   },
   turbopack: {
     root: REPO,
-    /* the editor's graph names three built-ins it never calls in a page (src/browser-builtin.ts) */
-    resolveAlias: Object.fromEntries(
-      ['node:fs', 'node:path', 'node:zlib'].map((name) => [
-        name,
-        { browser: './src/browser-builtin.ts' },
-      ]),
-    ),
     rules: {
       /* `?raw` reads a file as its text, the Vite query the contracts, the logo index snapshot and
          the home field already import with (measured: Turbopack's `text` type, 2026-12-14; on a

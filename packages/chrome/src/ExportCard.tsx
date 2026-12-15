@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-import { Icon } from './icons-base';
+import { Icon } from './icons';
 import { useLayer } from './Layer';
 import type { NoticeAction } from './notice';
 import { tipProps } from './Tooltip';

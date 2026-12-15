@@ -585,6 +585,9 @@ const INIT = (cfg) => {
     const onEvent = (e) => {
       if (rec.ts !== null) return;
       if (filter && filter.detail !== undefined && e.detail !== filter.detail) return;
+      /* a chord's modifiers fire their own keydowns first, so a shortcut row arms on its key's
+         code: Meta+z timed the Meta keydown, a frame or more before the z the app acts on */
+      if (filter && filter.code !== undefined && e.code !== filter.code) return;
       rec.ts = e.timeStamp;
       removeEventListener(type, onEvent, true);
       let frames = 0;
@@ -3780,6 +3783,8 @@ async function e7Undo(page, width, run, mod) {
     const combo = i % 2 === 0 ? `${keyMod}+z` : `${keyMod}+Shift+z`;
     const s = await oneInput(page, {
       type: 'keydown',
+      /* the z's keydown, not the Meta or Shift before it (Shift+z reports the key `Z`) */
+      filter: { code: 'KeyZ' },
       installPred: ({ sel, b }) => {
         window.__feel.pred = () => (document.querySelector(sel)?.textContent ?? '').trim() !== b;
       },

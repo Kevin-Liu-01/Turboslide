@@ -53,3 +53,16 @@ export function isDocsPage(pathname: string): boolean {
   const bare = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
   return PAGES.has(bare);
 }
+
+/** Whether a pathname is a docs address: /docs or an address under it. */
+export function isDocsAddress(pathname: string): boolean {
+  return pathname === '/docs' || pathname.startsWith('/docs/');
+}
+
+/**
+ * The address the docs miss is prerendered at (app/(chrome)/docs/[[...slug]]/page.tsx). The proxy
+ * answers a document request for a docs address that names no page, this one included, with this
+ * shell's body and status 404 (proxy.ts). No page claims it: no page's address has a segment that
+ * starts with an underscore (page-urls.test.ts).
+ */
+export const DOCS_MISS_URL = '/docs/_miss';

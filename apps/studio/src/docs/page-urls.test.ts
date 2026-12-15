@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { DOCS_PAGE_URLS, isDocsPage } from './page-urls';
+import { DOCS_MISS_URL, DOCS_PAGE_URLS, isDocsAddress, isDocsPage } from './page-urls';
 
 // page-urls.ts is written from the MDX files under apps/studio/content/docs, the files
 // fumadocs-mdx compiles into source.ts's pages (source.ts itself needs the Next build's MDX
@@ -52,6 +52,19 @@ export function isDocsPage(pathname: string): boolean {
   const bare = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
   return PAGES.has(bare);
 }
+
+/** Whether a pathname is a docs address: /docs or an address under it. */
+export function isDocsAddress(pathname: string): boolean {
+  return pathname === '/docs' || pathname.startsWith('/docs/');
+}
+
+/**
+ * The address the docs miss is prerendered at (app/(chrome)/docs/[[...slug]]/page.tsx). The proxy
+ * answers a document request for a docs address that names no page, this one included, with this
+ * shell's body and status 404 (proxy.ts). No page claims it: no page's address has a segment that
+ * starts with an underscore (page-urls.test.ts).
+ */
+export const DOCS_MISS_URL = '/docs/_miss';
 `;
 }
 
@@ -70,5 +83,21 @@ describe('docs page addresses', () => {
     expect(isDocsPage('/docs/editor/slides/x')).toBe(false);
     expect(isDocsPage('/docs//')).toBe(false);
     expect(isDocsPage('/doc')).toBe(false);
+  });
+
+  it('keeps the miss address apart from every page', () => {
+    expect(isDocsPage(DOCS_MISS_URL)).toBe(false);
+    expect(isDocsAddress(DOCS_MISS_URL)).toBe(true);
+    expect(
+      DOCS_PAGE_URLS.filter((url) => url.split('/').some((part) => part.startsWith('_'))),
+    ).toEqual([]);
+  });
+
+  it('tells a docs address from the rest', () => {
+    expect(isDocsAddress('/docs')).toBe(true);
+    expect(isDocsAddress('/docs/editr')).toBe(true);
+    expect(isDocsAddress('/docsx')).toBe(false);
+    expect(isDocsAddress('/docs-md/editor')).toBe(false);
+    expect(isDocsAddress('/home')).toBe(false);
   });
 });

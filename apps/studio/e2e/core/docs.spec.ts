@@ -400,13 +400,68 @@ row('help.docs.page', async () => {
         faults.push(`${url} at ${width}: the document is ${overflow} px wider than the window`);
     }
   }
-  /* a miss under /docs: the docs layout with the three closest pages, 404 */
+  /* a miss under /docs: the docs layout with the three closest pages, 404 and never cached. The
+     proxy answers it with the miss's prerender (proxy.ts, docs/page-urls.ts DOCS_MISS_URL), so the
+     policy admits its scripts on every load: the second load of one address too, where the page
+     rendered on request had cached the first load's nonce. The rows rank the address asked for,
+     not the prerender's, and the prerender's own address is a miss as well */
   const miss = await open(1440, 'light');
-  const response = await miss.goto('/docs/editr');
-  expect(response?.status(), 'the miss answers 404').toBe(404);
-  await expect(miss.locator('[data-control="docs.miss"]')).toBeVisible();
-  await expect(miss.locator('[data-control="docs.nav"]')).toBeVisible();
-  await expect(miss.locator('[data-control="docs.miss.page"]')).toHaveCount(3);
+  await miss.addInitScript(() => {
+    const refused: string[] = [];
+    Object.assign(window, { __cspRefused: refused });
+    document.addEventListener('securitypolicyviolation', (event) => {
+      refused.push(`${event.violatedDirective} ${event.blockedURI}`);
+    });
+  });
+  const misses: [string, string | null][] = [
+    ['/docs/editr', '/docs/editor'],
+    ['/docs/editr', '/docs/editor'],
+    ['/docs/agents/mpc', '/docs/agents/mcp'],
+    ['/docs/_miss', null],
+  ];
+  for (const [address, first] of misses) {
+    const response = await miss.goto(address);
+    expect(response?.status(), `${address} answers 404`).toBe(404);
+    expect(response?.headers()['cache-control'], `${address} is never cached`).toBe(
+      'private, no-store',
+    );
+    await hydrated(miss);
+    await expect(miss.locator('[data-control="docs.miss"]')).toBeVisible();
+    await expect(miss.locator('[data-control="docs.nav"]')).toBeVisible();
+    await expect(miss.locator('[data-control="docs.miss.page"]')).toHaveCount(3);
+    if (first !== null)
+      await expect(
+        miss.locator('[data-control="docs.miss.page"]').first(),
+        `${address} ranks ${first} first`,
+      ).toHaveAttribute('href', first);
+    const refused = await miss.evaluate(
+      () => (window as unknown as { __cspRefused: string[] }).__cspRefused,
+    );
+    expect(refused, `${address}: the policy refused nothing`).toEqual([]);
+  }
+  /* the rows fill after hydration into a list that already holds their height (docs.css
+     `docs.miss.list`), so the footer does not move: at 390, where it is in view, the layout shift
+     after 3 s is at most 0.01 */
+  const narrow = await open(390, 'light');
+  await narrow.addInitScript(() => {
+    const shift = { total: 0 };
+    Object.assign(window, { __shift: shift });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & {
+        value: number;
+        hadRecentInput: boolean;
+      })[])
+        if (!entry.hadRecentInput) shift.total += entry.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await narrow.goto('/docs/editr');
+  await expect(narrow.locator('[data-control="docs.miss.page"]')).toHaveCount(3);
+  await narrow.waitForTimeout(3000);
+  const shift = await narrow.evaluate(
+    () => (window as unknown as { __shift: { total: number } }).__shift.total,
+  );
+  readings.push(`the miss at 390: layout shift ${shift.toFixed(4)}`);
+  expect(shift, 'the miss fills its rows without moving the footer').toBeLessThanOrEqual(0.01);
   test.info().annotations.push({ type: 'measure', description: readings.join(' | ') });
   expect(faults, faults.join('\n')).toEqual([]);
 });

@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { TITLE_ROW } from '@turboslide/chrome/menus/page-words';
 
 import { EditorSkeleton } from '../../../components/EditorSkeleton';
+import { RouteStyleScope } from '../../../components/RouteStyleScope';
 import { NewPage } from '../../../page-parts/new-page';
 import { withPageScope } from '../../../server/next/page-scope';
 import { readDraftDeckFn } from '../../../server/write';
@@ -48,8 +49,10 @@ async function Draft() {
 // a default export: the App Router requires one for a page (AGENTS.md, framework exception)
 export default function NewRoute() {
   return (
-    <Suspense fallback={<EditorSkeleton frames={1} />}>
-      <Draft />
-    </Suspense>
+    <RouteStyleScope>
+      <Suspense fallback={<EditorSkeleton frames={1} />}>
+        <Draft />
+      </Suspense>
+    </RouteStyleScope>
   );
 }

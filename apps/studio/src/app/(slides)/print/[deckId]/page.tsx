@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { RouteStyleScope } from '../../../../components/RouteStyleScope';
 import { firstValues } from '../../../../page-parts/deck-search';
 import { settle } from '../../../../page-parts/page-load';
 import { readPrintDeck } from '../../../../page-parts/print-load';
@@ -66,8 +67,10 @@ export default function PrintRoute({
   searchParams: SearchParams;
 }) {
   return (
-    <Suspense fallback={null}>
-      <Print params={params} searchParams={searchParams} />
-    </Suspense>
+    <RouteStyleScope>
+      <Suspense fallback={null}>
+        <Print params={params} searchParams={searchParams} />
+      </Suspense>
+    </RouteStyleScope>
   );
 }

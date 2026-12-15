@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { RouteStyleScope } from '../../../../components/RouteStyleScope';
 import { AccessPage } from '../../../../page-parts/access-page';
 import { deckCardPicture } from '../../../../page-parts/deck-card';
 import katagamiMonoWoff2 from '../../../../components/site/fonts/katagami-mono-core.woff2';
@@ -91,8 +92,10 @@ export default function DeckRoute({
   /* the viewer's slide numbers and strip set Katagami Mono on the first screen (Kevin, 2026-10-30) */
   preloadFont(katagamiMonoWoff2);
   return (
-    <Suspense fallback={null}>
-      <Viewer params={params} searchParams={searchParams} />
-    </Suspense>
+    <RouteStyleScope>
+      <Suspense fallback={null}>
+        <Viewer params={params} searchParams={searchParams} />
+      </Suspense>
+    </RouteStyleScope>
   );
 }

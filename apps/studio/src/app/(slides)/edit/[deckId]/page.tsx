@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import interItalicWoff2 from '@turboslide/fonts/assets/InterVariable-Italic-latin.woff2';
 
 import { EditorSkeleton } from '../../../../components/EditorSkeleton';
+import { RouteStyleScope } from '../../../../components/RouteStyleScope';
 import { EditPage } from '../../../../page-parts/edit-page';
 import { loadEditorDeck } from '../../../../page-parts/editor-load';
 import { settle } from '../../../../page-parts/page-load';
@@ -68,7 +69,7 @@ async function Editor({ params }: { params: Params }) {
 // a default export: the App Router requires one for a page (AGENTS.md, framework exception)
 export default function EditRoute({ params }: { params: Params }) {
   return (
-    <>
+    <RouteStyleScope>
       {/* the Inter italic, prefetched on the editor alone where Cmd+I is likely (docs/archive/
           rounds/FEATURES.md 3.1, row `fonts.preload.italic-on-edit-only`; audit-fonts 12): a
           prefetch warms the cache at low priority without the warning a preload draws on every
@@ -83,6 +84,6 @@ export default function EditRoute({ params }: { params: Params }) {
       <Suspense fallback={<EditorSkeleton />}>
         <Editor params={params} />
       </Suspense>
-    </>
+    </RouteStyleScope>
   );
 }

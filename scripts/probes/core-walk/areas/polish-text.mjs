@@ -589,7 +589,7 @@ export async function run(t) {
           .map((el) => ({
             control: el.getAttribute('data-control'),
             tip:
-              el.getAttribute('data-tip-doc') ??
+              el.getAttribute('aria-description') ??
               el.getAttribute('data-tip') ??
               el.getAttribute('title') ??
               '',

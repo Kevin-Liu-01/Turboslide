@@ -619,7 +619,7 @@ export async function run(t) {
                   ''
                 ).trim(),
                 tip: el.getAttribute('data-tip') ?? '',
-                doc: el.getAttribute('data-tip-doc') ?? '',
+                doc: el.getAttribute('aria-description') ?? '',
               })),
           menuId,
         );
@@ -666,7 +666,7 @@ export async function run(t) {
       const toolbarTips = await page.evaluate(() =>
         [...document.querySelectorAll('.ts-toolbar [data-tip], .ts-title-row [data-tip]')].map(
           (el) =>
-            `${el.getAttribute('data-control')}: ${el.getAttribute('data-tip')} ${el.getAttribute('data-tip-doc') ?? ''}`,
+            `${el.getAttribute('data-control')}: ${el.getAttribute('data-tip')} ${el.getAttribute('aria-description') ?? ''}`,
         ),
       );
       for (const s of toolbarTips)

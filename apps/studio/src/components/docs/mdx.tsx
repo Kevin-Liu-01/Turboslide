@@ -7,6 +7,7 @@ import type { CountsProps } from '../../docs/markdown';
 import type { DocsPage } from '../../docs/source';
 import { KEEP, codeRuns } from '../site/code-runs';
 import { Frame } from '../site/Frame';
+import { IntentLink } from '../site/IntentLink';
 import { SiteIcon } from '../site/SiteIcon';
 import type { SiteIconName } from '../site/SiteIcon';
 import { PathLink } from './PathLink';
@@ -243,7 +244,8 @@ export function Kbd({ children }: { children?: ReactNode }) {
 /**
  * An address the App Router draws, so a link to it moves within the document: the docs' pages and
  * /decks, the rule of the site's links (components/site/SiteLink.tsx). A twin, the agents' text
- * and the other site addresses (/new, /home, /mcp) load as documents.
+ * and the other site addresses (/new, /home, /mcp) load as documents. /decks prefetches on intent,
+ * not on sight (site/IntentLink.tsx): its prefetch fetches the deck list's scripts.
  */
 const ROUTED = /^\/(?:docs(?:\/[\w/-]*)?|decks)(?:#[\w-]*)?$/;
 
@@ -258,6 +260,12 @@ export function DocsLink({
   children?: ReactNode;
 }) {
   if (href === undefined) return <a className={className}>{children}</a>;
+  if (href === '/decks')
+    return (
+      <IntentLink href={href} {...(className === undefined ? {} : { className })}>
+        {children}
+      </IntentLink>
+    );
   if (ROUTED.test(href))
     return (
       <PathLink to={href} {...(className === undefined ? {} : { className })}>

@@ -116,7 +116,7 @@ export const STORY = {
     },
     {
       id: 'features',
-      heading: 'Charts, tables and themes',
+      heading: 'Charts and tables in every theme',
       lead: `Codex adds a chart, a table and a flow. Claude Code animates the chart, lines up the flow and tries three of the ${SITE_FACTS.themes} themes. Every deck downloads as PowerPoint with its text still editable.`,
     },
     {

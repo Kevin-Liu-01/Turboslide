@@ -9,6 +9,7 @@ import { HOME_META } from '../components/site/meta';
 import fieldTone from '../components/site/pictures/lighthouse-tone.webp';
 import { SitePage } from '../components/site/SitePage';
 import { SPECULATION_RULES_JSON } from '../components/site/speculation-rules';
+import { siteStaticProps } from '../components/site/static-props';
 
 /**
  * The landing, /home, in the Workbench layout Kevin picked on 2026-10-14 (docs/SITE.md): the bar
@@ -30,6 +31,7 @@ import { SPECULATION_RULES_JSON } from '../components/site/speculation-rules';
  * no editor module (components/site/graph.test.ts).
  */
 export const config: PageConfig = { unstable_runtimeJS: false };
+export const getStaticProps = siteStaticProps;
 
 // a default export: the Pages Router requires one for a page (AGENTS.md, framework exception)
 export default function HomePage() {

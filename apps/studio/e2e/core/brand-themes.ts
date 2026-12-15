@@ -696,11 +696,13 @@ export function brandThemes(): string[] {
         .waitFor({ state: 'visible', timeout: 5000 })
         .catch(() => undefined);
       await page.waitForTimeout(300);
-      tips.push(
-        await page.evaluate(
-          () => document.querySelector('.pt-tip')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
-        ),
+      /* the plate draws the name, and the sentence is the tile's accessible description
+         (docs/REBUILD.md section 9 decision 5); the tooltip a person reads is both */
+      const plate = await page.evaluate(
+        () => document.querySelector('.pt-tip')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
       );
+      const sentence = (await tile.getAttribute('aria-description')) ?? '';
+      tips.push(`${plate} ${sentence}`.trim());
     }
     await page.keyboard.press('Escape');
     test.info().annotations.push({

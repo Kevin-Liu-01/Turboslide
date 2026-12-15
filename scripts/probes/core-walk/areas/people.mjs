@@ -205,6 +205,21 @@ export async function run(t) {
    * opener is drawn empty while nobody else is present and takes no pointer click. Answers how it
    * opened, or null.
    */
+  /* the menu grows from its trigger (docs/REBUILD.md 2.2, `tokens.css` overlay entry): its
+     cells are measured once the entry has finished, at rest and not scaled */
+  const rosterAtRest = () =>
+    page
+      .locator(ROSTER_MENU)
+      .first()
+      .evaluate((el) =>
+        Promise.all(
+          el
+            .getAnimations({ subtree: true })
+            .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+            .map((a) => a.finished.catch(() => undefined)),
+        ),
+      )
+      .catch(() => undefined);
   const openRoster = async () => {
     await closeMenus();
     await t.clearAll();
@@ -215,17 +230,22 @@ export async function run(t) {
       .waitFor({ timeout: 2500 })
       .then(() => 'Shift+Tab')
       .catch(() => null);
-    if (viaKey) return viaKey;
+    if (viaKey) {
+      await rosterAtRest();
+      return viaKey;
+    }
     await page.evaluate(() => {
       const more = document.querySelector('[data-control="presence.more"]');
       if (more instanceof HTMLElement) more.click();
     });
-    return page
+    const viaClick = await page
       .locator(ROSTER_MENU)
       .first()
       .waitFor({ timeout: 2500 })
       .then(() => 'the opener’s DOM click')
       .catch(() => null);
+    if (viaClick) await rosterAtRest();
+    return viaClick;
   };
   /**
    * Opens Change avatar from the own chip's menu. With the chip not drawn (parked) the switch is

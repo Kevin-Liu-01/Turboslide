@@ -102,6 +102,22 @@ export function createToolkit({ page, context, browser, BASE, headers, lib, repo
     t[name] = PAGE_FIRST.includes(name) ? (...args) => fn(page, ...args) : fn;
   }
   const { sleep, rand } = lib;
+  /* an error notice stays until it is dismissed or replaced (docs/REBUILD.md G7), where the old
+     toast left after its hold: a row that starts from a clear editor closes one an earlier row
+     left, through its Dismiss, so the row's own notice is the one it reads */
+  const clearAllBase = t.clearAll;
+  t.clearAll = async (...args) => {
+    await clearAllBase(...args);
+    const dismissed = await page.evaluate(() => {
+      const x = document.querySelector(
+        '[data-control="snackbar"][data-tone="error"] [data-control="snackbar.dismiss"]',
+      );
+      if (!(x instanceof HTMLElement)) return false;
+      x.click();
+      return true;
+    });
+    if (dismissed) await sleep(150);
+  };
   /* the first Share on a browser with no display name asks for one once (docs/archive/rounds/PRODUCT.md section
      2 rank 4; build/b1.md R5): a click on share.open passes the prompt with Skip, so every share
      row reads the dialog it asked for */
@@ -2018,14 +2034,26 @@ export function createToolkit({ page, context, browser, BASE, headers, lib, repo
     /NotImplementedError|lands in P1|not implemented/i.test(
       error instanceof Error ? error.message : JSON.stringify(error ?? ''),
     );
-  /** The text of the one tooltip plate (`div.pt-tip`, Tooltip.tsx) when it is shown, else null. */
+  /**
+   * The tooltip a person reads when the one plate (`div.pt-tip`, Tooltip.tsx) is shown, else
+   * null: the plate draws the name and the key, and the sentence is the anchor's accessible
+   * description (docs/REBUILD.md section 9 decision 5), so the hovered or focused anchor's
+   * `aria-description` follows the plate's words.
+   */
   t.tooltipText = () =>
     page.evaluate(() => {
       const tip = document.querySelector('.pt-tip');
       if (!tip || tip.getClientRects().length === 0) return null;
       const cs = getComputedStyle(tip);
       if (cs.visibility === 'hidden' || cs.opacity === '0' || cs.display === 'none') return null;
-      return tip.textContent?.trim() ?? null;
+      const plate = tip.textContent?.trim() ?? null;
+      if (!plate) return plate;
+      const under = [...document.querySelectorAll(':hover')].pop() ?? document.activeElement;
+      const sentence = under
+        ?.closest('[aria-description]')
+        ?.getAttribute('aria-description')
+        ?.trim();
+      return sentence ? `${plate} ${sentence}` : plate;
     });
   /** True while a tooltip plate is drawn. */
   t.tooltipShown = async () => (await t.tooltipText()) !== null;

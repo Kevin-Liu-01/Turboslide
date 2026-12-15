@@ -550,11 +550,12 @@ export async function run(t) {
     for (const [name, seam] of Object.entries(seams)) {
       const thin = seam.runs.filter((r) => r.thickness >= 1 && r.thickness <= 4);
       const hairline = thin.filter((r) => (r.contrastToPrevious ?? 1) >= 1.2);
-      // every seam holds one hairline, the menu bar to toolbar seam included (Kevin, 2026-09-24:
-      // a line between the two rows; the menu bar draws it at its bottom edge)
+      // no seam draws a rule: the surfaces separate by value (docs/REBUILD.md section 9
+      // decision 4, which replaced the line between the menu bar and the toolbar Kevin asked for
+      // on 2026-09-24)
       out[name] = {
         thin: thin.map((r) => `${r.color}x${r.thickness}`).join(' ') || 'none',
-        ok: hairline.length === 1 && hairline[0].thickness === 1,
+        ok: hairline.length === 0,
       };
     }
     if (width !== VIEWPORT.width) await page.setViewportSize(VIEWPORT);
@@ -564,7 +565,7 @@ export async function run(t) {
   await t.step(
     'chrome.separators.once',
     'read the nine seams from a 1x screenshot with the Comments panel open and the notes pane present, both appearances at 1440, and the horizontal seams at 900',
-    'each seam holds one 1 px run in --pt-hair',
+    'no seam draws a 1 to 4 px rule; the surfaces separate by value (docs/REBUILD.md section 9 decision 4)',
     async () => {
       await t.clearAll();
       await ensureCommentsPanel();
@@ -865,6 +866,23 @@ async function productRound(t) {
       [selector, prop],
     );
   const contrast = (p) => (p ? t.contrastOf(p.fg, p.bg) : null);
+  /**
+   * A hovered control's ground: its own background, or the one plate its group draws under it
+   * (`span.pt-hover-plate`, a child of the `[data-plated]` group; docs/REBUILD.md G6), since a
+   * control in a plated group paints no ground of its own.
+   */
+  const hoverGround = async (selector) => {
+    const own = await paint(selector, 'background-color');
+    if (!own) return own;
+    const plate = await page.evaluate((sel) => {
+      const group = document.querySelector(sel)?.closest('[data-plated]');
+      const shown = [...(group?.children ?? [])].find(
+        (x) => x.classList.contains('pt-hover-plate') && Number(getComputedStyle(x).opacity) > 0.5,
+      );
+      return shown ? getComputedStyle(shown).backgroundColor : null;
+    }, selector);
+    return plate === null ? own : { ...own, own: plate };
+  };
   /** A css colour composited over another with an alpha (rgba over rgb). */
   const composite = (fg, bg) => {
     const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(fg ?? '');
@@ -1178,14 +1196,14 @@ async function productRound(t) {
       const undo = await t.rectOf(`[data-control="${button}"]`);
       await t.moveHuman({ x: undo.x - 30, y: undo.y + undo.h / 2 }, t.center(undo), 6);
       await t.sleep(300);
-      const hovered = await paint(`[data-control="${button}"]`, 'background-color');
+      const hovered = await hoverGround(`[data-control="${button}"]`);
       const undoGround = hovered
         ? t.contrastOf(composite(hovered.own, hovered.bg), hovered.bg)
         : null;
       const file = await t.rectOf('[data-control="menubar.file"]');
       await t.moveHuman(t.center(undo), t.center(file), 8);
       await t.sleep(300);
-      const title = await paint('[data-control="menubar.file"]', 'background-color');
+      const title = await hoverGround('[data-control="menubar.file"]');
       const titleGround = title ? t.contrastOf(composite(title.own, title.bg), title.bg) : null;
       await t.moveHuman(t.center(file), { x: 700, y: 500 }, 6);
       const clear = (c) => !c || c === 'transparent' || /rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\)/.test(c);

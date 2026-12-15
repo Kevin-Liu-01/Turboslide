@@ -739,11 +739,19 @@ export function chromeRound1(): string[] {
       .waitFor({ timeout: 5000 })
       .then(() => true)
       .catch(() => false);
-    /* the submenu drops under its row, so the Insert row stays in view (Menu.tsx placeMenu) */
-    const drop = await page.evaluate(() => {
+    /* the submenu drops under its row, so the Insert row stays in view (Menu.tsx placeMenu);
+       it is read once its entry has ended, since it grows from the row and starts 4 px toward
+       it (docs/REBUILD.md 2.2) */
+    const drop = await page.evaluate(async () => {
       const row = document.querySelector('#ts-menu-menus [data-menu-item="menus.insert"]');
       const sub = document.querySelector('[role="menu"].is-sub');
       if (!row || !sub) return null;
+      await Promise.all(
+        sub
+          .getAnimations({ subtree: true })
+          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+          .map((a) => a.finished.catch(() => undefined)),
+      );
       const r = row.getBoundingClientRect();
       const s = sub.getBoundingClientRect();
       return {

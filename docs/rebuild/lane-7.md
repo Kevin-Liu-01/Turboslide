@@ -147,7 +147,9 @@ that. A person on a real browser gets the prerender.
       "Driving an open page". DocsToc now reads its own `.ts-docs-page` (b6aba6ba0). Hidden pages
       also keep their heading ids, so an id can appear twice while two pages are mounted.
       `help.docs.*` at b6aba6ba0: 11 of 12 passed with retries 0, and the one failure is this spec
-      fault.
+      fault. Lane 1 scoped the spec's reads to the page on screen (aa3c9f64e), and
+      `help.docs.page` passed on 7929fa3f4 (1 of 1, retries 0, lane 1's run on 4368). It is
+      fast-forwarded here.
   - `home.hero.no-writes`: the hero frame (`/try`) posted two CSP reports. The editor chunk
     carried the browser `assert` and `util` polyfills, and `is-generator-function` evals. Lane 1
     removed them in 80f8bebf9. After merging it (0215e0a1b) `/home` posts no report, and

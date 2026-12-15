@@ -39,7 +39,8 @@
   overflow: hidden;
   background: var(--pt-paper);
   color: var(--pt-ink);
-  border-right: 1px solid var(--pt-hair);
+  /* no rule at the right edge: the paper column beside the well separates by value
+     (docs/REBUILD.md section 9 decision 4) */
   /* opening: visible at once, the content fades in as the column widens */
   transition: opacity var(--pt-dur-spring) var(--pt-ease);
 }

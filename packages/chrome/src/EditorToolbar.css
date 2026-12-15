@@ -1,7 +1,8 @@
 /* The editor's toolbar row (ToolbarHead.tsx, ToolbarTail.tsx; gslides-parity SPEC 1.1, 3):
    40 px (--pt-tool-h), 32 px controls in the shell's .pt-ib grammar, 4 px gaps, two 1 px
-   --pt-hair dividers 20 px tall (after Zoom and after Insert comment), the bottom edge in
-   --pt-hair (the seam with the canvas and the filmstrip, SPEC 1.2). The head never collapses;
+   --pt-hair dividers 20 px tall (after Zoom and after Insert comment), and no bottom rule: the
+   stage's well under it separates by value (docs/REBUILD.md section 9 decision 4). The head never
+   collapses;
    the tail measures itself against the bar on every selection change and folds the controls
    that do not fit into the More button, at any window width (docs/archive/rounds/PRODUCT.md 3.4; the fixed
    fold at 1100 px left with the product round), so nothing is ever cut at the bar's edge and
@@ -16,7 +17,6 @@
   align-items: center;
   gap: 4px;
   padding: 0 8px;
-  border-bottom: 1px solid var(--pt-hair);
   background: var(--pt-paper);
   color: var(--pt-ink);
   font: 13px/1 var(--pt-text);

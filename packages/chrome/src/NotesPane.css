@@ -1,7 +1,8 @@
 /* The speaker notes pane (NotesPane.tsx; gslides-parity SPEC 8, 1.1): the full canvas width under
-   the stage, 64px by default (--pt-notes-h), the divider above it in --pt-hair with the three dot
-   handle sitting on it (the one line the pane draws, SPEC 1.2), the textarea in 13px Inter with
-   the prompt in titanium. Nothing greys in the pane. Colors are tokens only. */
+   the stage, 64px by default (--pt-notes-h), its paper under the stage's well with the three dot
+   handle on the edge between them and no rule (docs/REBUILD.md section 9 decision 4), the
+   textarea in 13px Inter with the prompt in titanium. Nothing greys in the pane. Colors are
+   tokens only. */
 .ts-notes {
   position: relative;
   display: flex;
@@ -11,7 +12,6 @@
   min-height: 0;
   background: var(--pt-paper);
   color: var(--pt-ink);
-  border-top: 1px solid var(--pt-hair);
 }
 
 /* hidden: the divider and its handle stay so the pane can be dragged open again */

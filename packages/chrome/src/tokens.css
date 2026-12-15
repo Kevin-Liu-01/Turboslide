@@ -280,12 +280,13 @@
 
 /* A small floating plate (docs/DESIGN.md 3.2): the tooltip, a menu, a popover, a picker, a toast,
    the name prompt bar. An ink plate (a toast, a snackbar) sets its own ground and text over it
-   and keeps the ring. */
+   and keeps the ring. Every surface that floats takes the ladder's 8 px corner, as a window does
+   (docs/REBUILD.md section 9 decision 4); the slide stays square. */
 .pt-float {
   background: var(--pt-paper);
   color: var(--pt-ink);
   border: 1px solid var(--pt-edge);
-  border-radius: var(--pt-radius);
+  border-radius: var(--pt-radius-lg);
   box-shadow: var(--pt-ring);
 }
 

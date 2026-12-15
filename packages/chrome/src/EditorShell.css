@@ -194,6 +194,11 @@
     z-index: var(--ts-layer-docked);
   }
 
+  /* floating over the slide, the panel needs the edge its docked form leaves to the well */
+  .pt-viewer.is-editor > .ts-rpanel .ts-panel {
+    border-left: 1px solid var(--pt-edge);
+  }
+
   .pt-viewer.is-editor > .pt-main > .ts-notes-slot {
     display: none;
   }

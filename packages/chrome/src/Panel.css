@@ -1,7 +1,8 @@
 /* Panel (Panel.tsx): the right panel's frame (gslides-parity SPEC 1.1, 1.2). 320 px wide
-   (--pt-panel-w), paper, the left edge in --pt-hair (the one seam with the canvas, SPEC 2.2), a
-   40 px title row with --pt-hair-soft under it, the body a scroll region. 13 px Inter; radius 0;
-   colors are tokens only. At or below 900 px the shell floats it over the canvas
+   (--pt-panel-w), paper with no rule at its left edge (the paper beside the stage's well
+   separates by value, docs/REBUILD.md section 9 decision 4), a 40 px title row with
+   --pt-hair-soft under it, the body a scroll region. 13 px Inter; radius 0; colors are tokens
+   only. At or below 900 px the shell floats it over the canvas and gives it an edge
    (EditorShell.css). */
 .ts-panel {
   box-sizing: border-box;
@@ -12,7 +13,6 @@
   height: 100%;
   background: var(--pt-paper);
   color: var(--pt-ink);
-  border-left: 1px solid var(--pt-hair);
   font: 13px/1.45 var(--pt-text);
 }
 

@@ -229,7 +229,7 @@ function keyboardFocus(): boolean {
 function ensureLayer(): HTMLDivElement {
   if (layer !== null && layer.isConnected) return layer;
   const el = document.createElement('div');
-  /* the small floating plate of tokens.css: paper, the --pt-edge frame, the 6 px corner and the
+  /* the small floating plate of tokens.css: paper, the --pt-edge frame, the 8 px corner and the
      ring (docs/DESIGN.md 3.2) */
   el.className = 'pt-tip pt-float';
   el.id = TIP_ID;

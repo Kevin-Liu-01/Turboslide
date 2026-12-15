@@ -41,7 +41,9 @@
   flex: 0 0 auto;
 }
 
+/* the 32 px box never shrinks, so the mark stays on the pixels of EditorSkeleton and /decks */
 .ts-title-home {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;

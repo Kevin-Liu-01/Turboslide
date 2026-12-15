@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 
 import { HOME } from '@turboslide/chrome/menus/page-words';
 
@@ -20,11 +19,8 @@ async function Gallery() {
   return <GalleryPage gallery={gallery} />;
 }
 
-// a default export: the App Router requires one for a page (AGENTS.md, framework exception)
+// a default export: the App Router requires one for a page (AGENTS.md, framework exception); the
+// group's layout holds the boundary it streams behind
 export default function GalleryRoute() {
-  return (
-    <Suspense fallback={null}>
-      <Gallery />
-    </Suspense>
-  );
+  return <Gallery />;
 }

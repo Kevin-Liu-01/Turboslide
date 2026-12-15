@@ -91,12 +91,14 @@ export function downloadSecret(env: Env = process.env, hosted?: boolean): Buffer
   }
   // one value per process on a checkout (the docblock's rule): a grant signed with one key and a
   // PUT verified with another made every presigned upload 403 on a checkout without the
-  // variable, and security.spec.ts's upload row red on the check chain's server (b6 FR1)
-  checkoutSecret ??= randomBytes(32);
-  return checkoutSecret;
+  // variable, and security.spec.ts's upload row red on the check chain's server (b6 FR1). It
+  // lives on globalThis because Next loads this module once per layer (the page's server
+  // functions, the route handlers, the room), and a value per copy gave the page and the room
+  // two stand-ins for one person (docs/rebuild/lane-1.md, `people.avatar-link-visitor`).
+  const shared = globalThis as typeof globalThis & { __turboslideCheckoutSecret?: Buffer };
+  shared.__turboslideCheckoutSecret ??= randomBytes(32);
+  return shared.__turboslideCheckoutSecret;
 }
-
-let checkoutSecret: Buffer | null = null;
 
 /** What the health function reports: whether the secret is set, never its value. */
 export function downloadSecretStatus(env: Env = process.env): {

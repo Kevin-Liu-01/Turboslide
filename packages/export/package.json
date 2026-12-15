@@ -15,6 +15,7 @@
     "./check": "./src/check.ts",
     "./batch": "./src/batch/index.ts",
     "./batch/plan": "./src/batch/plan.ts",
+    "./batch/estimate": "./src/batch/estimate.ts",
     "./batch/merge": "./src/batch/merge.ts",
     "./scene/types": "./src/scene/types.ts",
     "./scene/measure": "./src/scene/measure.ts",

@@ -275,13 +275,6 @@ body {
   border-bottom: 1px solid var(--pt-hair);
 }
 
-.ts-skeleton-mark {
-  display: block;
-  width: 25px;
-  height: 16px;
-  background: var(--pt-plate);
-}
-
 .ts-skeleton-title {
   display: block;
   width: 180px;

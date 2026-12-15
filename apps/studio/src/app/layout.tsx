@@ -3,6 +3,8 @@ import '../components/site/fonts/katagami.css';
 import '@turboslide/chrome/tokens.css';
 /* the identity tokens after the chrome tokens they read (SPEC-4 0.8) */
 import '@turboslide/chrome/brand.css';
+/* the chrome's named view transitions, held still (docs/REBUILD.md 2.4 G4) */
+import '../view-transitions.css';
 
 import type { Metadata } from 'next';
 import { Suspense } from 'react';

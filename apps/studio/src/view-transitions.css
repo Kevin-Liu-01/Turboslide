@@ -1,0 +1,35 @@
+/* The named view transitions of the product chrome (docs/REBUILD.md 2.4 G4, section 6 lane 3).
+   The title row and the mark carry a view-transition-name, so any view transition that runs on a
+   page (the viewer's mode change in ViewerShell.css, the /decks card to stage morph of D3) moves
+   them as their own groups, and here those groups do not animate: the mark and the row show
+   their new state in the first frame and never fade or slide. The mark's name sits on its link
+   box: the editor's title row home link (TitleRow.tsx), the editor skeleton's box
+   (EditorSkeleton.tsx) and the app bar lockup's mark link of /decks (AppBarBrand.tsx). A hidden
+   route is display: none inside its Activity, so each name has one live element at a time.
+
+   No route wide cross fade: a React <ViewTransition> commit waits for document.fonts.ready and
+   for the images in the viewport that are not complete, up to 800 ms, before the new page shows
+   (react-dom-client 19.3, the suspensey image wait), which breaks the no wait rule of REBUILD
+   2.2 and G3's 50 ms. docs/rebuild/lane-3.md records the measurement. */
+.ts-title-row {
+  view-transition-name: ts-title-row;
+}
+
+.ts-title-row .ts-title-home,
+[data-control='appbar.home'] {
+  view-transition-name: ts-mark;
+}
+
+::view-transition-group(ts-title-row),
+::view-transition-group(ts-mark),
+::view-transition-image-pair(ts-title-row),
+::view-transition-image-pair(ts-mark),
+::view-transition-new(ts-title-row),
+::view-transition-new(ts-mark) {
+  animation: none;
+}
+
+::view-transition-old(ts-title-row),
+::view-transition-old(ts-mark) {
+  display: none;
+}

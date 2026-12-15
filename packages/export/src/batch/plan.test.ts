@@ -1,6 +1,6 @@
 // The batched export's plan (gslides-parity SPEC-2 8.1, 11.5 `batch/plan.test.ts`): the size and
 // its constants, the play list against export-pptx.ts's, the batches, the asset hashes and the
-// staleness they detect, the job names and the 24 h prune, the dialog's estimate.
+// staleness they detect, the job names and the 24 h prune.
 import { describe, expect, it } from 'vitest';
 
 import { WORKED_DECK, WORKED_SLIDES } from '@turboslide/schema/fixtures';
@@ -24,12 +24,10 @@ import {
   jobIdNow,
   jobPrefix,
   jobStartedAt,
-  leftWords,
   partNames,
   planBatches,
   planPlayList,
   referencedAssets,
-  secondsLeft,
   staleJobPaths,
 } from './plan.ts';
 import type { ExportPlan } from './plan.ts';
@@ -227,20 +225,6 @@ describe('the job names and the prune', () => {
         { now },
       ),
     ).toEqual([]);
-  });
-});
-
-describe('the dialog’s estimate', () => {
-  it('recomputes the seconds left from the measured batches and rounds to the half minute', () => {
-    expect(secondsLeft(0, 85, [])).toBeNull();
-    // 60 slides in 156 s: 2.6 s per slide, 25 left is 65 s
-    expect(secondsLeft(60, 85, [{ slides: 60, ms: 156_000 }])).toBeCloseTo(65, 5);
-    expect(secondsLeft(85, 85, [{ slides: 85, ms: 200_000 }])).toBe(0);
-    expect(leftWords(65)).toBe('1 minute');
-    expect(leftWords(20)).toBe('half a minute');
-    expect(leftWords(100)).toBe('1 and a half minutes');
-    expect(leftWords(125)).toBe('2 minutes');
-    expect(leftWords(0)).toBe('half a minute');
   });
 });
 

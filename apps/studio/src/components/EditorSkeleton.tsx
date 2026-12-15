@@ -23,6 +23,9 @@
    where the menu bar's will: the chrome's list, pinned to the menu model by a test, since the
    skeleton is in the chunk every route loads and the model is not (polish two, P2-V1.4 finding 6). */
 import { DEFAULT_MENU_TITLES } from '@turboslide/chrome/menus/default-titles';
+import { TurboslideMark } from '@turboslide/chrome/TurboslideMark';
+
+import './EditorSkeleton.css';
 
 /** The notes pane's default height (packages/chrome/src/NotesPane.tsx NOTES_DEFAULT_HEIGHT): the plate centres in the stage above it, as the sheet does. */
 const NOTES_HEIGHT = 64;
@@ -52,9 +55,16 @@ export function EditorSkeleton({ frames = DEFAULT_FRAMES }: EditorSkeletonProps 
          value keeps the stage box the height the editor's will be */
       style={{ gridTemplateRows: '44px 28px 40px minmax(0, 1fr)' }}
     >
-      <header className="ts-title-row ts-skeleton-row">
-        <span className="ts-skeleton-mark" aria-hidden="true" />
-        <span className="ts-skeleton-title" aria-hidden="true" />
+      {/* the title row's left cell as TitleRow.tsx draws it: the real mark in the 32 px home box
+          (EditorSkeleton.css), so the mark the editor draws lands on the same pixels and the
+          decks to edit frame strip shows it still (docs/REBUILD.md 2.4 G4) */}
+      <header className="ts-title-row ts-skeleton-titlerow">
+        <div className="ts-title-l">
+          <span className="ts-title-home ts-skeleton-home" aria-hidden="true">
+            <TurboslideMark size={24} aria-hidden="true" />
+          </span>
+          <span className="ts-skeleton-title" aria-hidden="true" />
+        </div>
       </header>
       <nav className="ts-menubar ts-skeleton-row" aria-hidden="true">
         <div className="ts-menubar-titles">

@@ -233,9 +233,16 @@ describe('the entry chunk graph stays without zod', () => {
   });
 
   it("the editor's skeleton reads the default menu titles, not the menu model", () => {
+    /* and the mark it draws in the title row's home box (docs/rebuild/lane-3.md, G4), which
+       reaches no schema module */
     const imports = runtimeImports(read('apps/studio/src/components/EditorSkeleton.tsx'));
-    expect(imports).toEqual(['@turboslide/chrome/menus/default-titles']);
+    expect(imports).toEqual([
+      '@turboslide/chrome/menus/default-titles',
+      '@turboslide/chrome/TurboslideMark',
+    ]);
     expect(runtimeImports(read('packages/chrome/src/menus/default-titles.ts'))).toEqual([]);
+    const mark = runtimeGraph('packages/chrome/src/TurboslideMark.tsx');
+    expect([...mark].filter((path) => path.startsWith('packages/schema/'))).toEqual([]);
   });
 });
 

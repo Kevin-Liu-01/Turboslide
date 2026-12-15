@@ -354,11 +354,7 @@ type FilmCardProps = {
   theme: 'light' | 'dark';
   dragging: boolean;
   drop: 'before' | 'after' | null;
-  /**
-   * the offset (px along the strip's axis) that shows the card at its place after the drop (E5),
-   * while a drag is on: a relative offset, never a transform, because a transformed card lost the
-   * drop in Chromium (docs/rebuild/lane-4.md, E5)
-   */
+  /** the offset (px along the strip's axis) that shows the card at its place after the drop (E5) */
   move?: number;
   /** the strip's axis for `move`: y in the column, x in the phone's sideways strip */
   axis?: 'x' | 'y';
@@ -452,7 +448,9 @@ const FilmCard = memo(function FilmCardBase({
       current || move !== undefined
         ? {
             ...(current ? CURRENT_CARD_STYLE : null),
-            ...(move === undefined ? null : axis === 'x' ? { left: move } : { top: move }),
+            ...(move === undefined
+              ? null
+              : { transform: axis === 'x' ? `translateX(${move}px)` : `translateY(${move}px)` }),
           }
         : undefined,
     [current, move, axis],
@@ -1006,10 +1004,9 @@ export function Filmstrip({
   })();
   const shown = preview ?? pending;
   const shifts = slots && shown ? roomShifts(slots, order, shown) : null;
-  /* the column makes room; the phone's sideways strip keeps the drop line, because there any
-     moved card, by transform or by offset, lost the drop in Chromium (docs/rebuild/lane-4.md, E5) */
-  const roomy = slots !== null && slots.axis === 'y';
-  const moveOfCard = (id: string): number | undefined => (roomy ? shifts?.get(id) : undefined);
+  /* the column and the phone's sideways strip make room; the drop line stays for a section's head */
+  const roomy = slots !== null;
+  const moveOfCard = (id: string): number | undefined => shifts?.get(id);
 
   const onDragStart = (item: ShellItem, event: DragEvent<HTMLElement>) => {
     const ids = selectedRef.current.includes(item.id)
@@ -1021,6 +1018,15 @@ export function Filmstrip({
     setPending(null);
     setSlots(listRef.current ? measureSlots(listRef.current) : null);
     setMenu(null);
+  };
+  /* a card that moves under a still pointer becomes the drop target with a dragenter and no
+     dragover (HTML's drag and drop processing model), so the list cancels dragenter too: without
+     it Chromium refused the drop at release (docs/rebuild/lane-4.md, E5) */
+  const onDragEnterList = (event: DragEvent<HTMLElement>) => {
+    if (!dragging || !slots) return;
+    if (event.target instanceof Element && event.target.closest('.ts-film-section')) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
   };
   /* the drop is read from the pointer against the places measured at the start (FilmSlots), on
      the list, so a card moving out from under a still pointer does not move the drop */
@@ -1322,6 +1328,7 @@ export function Filmstrip({
         aria-multiselectable="true"
         data-control="filmstrip"
         onKeyDown={onListKey}
+        onDragEnter={onDragEnterList}
         onDragOver={onDragOverList}
         onDrop={onDrop}
         data-reorder={dragging && roomy ? '' : undefined}

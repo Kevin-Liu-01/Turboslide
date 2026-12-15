@@ -41,9 +41,14 @@ is listed in the manifest and matches its digest, and that nothing the manifest 
 that every file under `assets/` is one of png, jpg, gif, webp, svg or json and, for an image,
 carries the signature of the type its extension claims (a `.png` holding JPEG bytes is refused);
 and that the document passes `validateDeck` (SPEC 4.4) with no severity 3 issue. The archive may
-inflate to at most twice the 200 MB bundle cap. The deck is then written into a staging folder
-under `<decks>/.turboslide/unpack/` and renamed into place, so a reader never sees a half-written
-deck.
+inflate to at most twice the 200 MB bundle cap. On the studio, every svg under `assets/` is then
+run through the upload's sanitizer (`sanitizeUploadSvg` in `apps/studio/src/server/upload.ts`:
+the allowlist parser of `logo-sanitize.ts` under the 2 MB svg cap) and written as it answers, so
+a bundle cannot store an svg that an upload would not; an svg the sanitizer refuses refuses the
+bundle, naming the file, and the answer's `sanitized` lists the files it dropped elements from.
+`turboslide deck unpack` in a checkout writes the files as they were packed. The deck is then
+written into a staging folder under `<decks>/.turboslide/unpack/` and renamed into place, so a
+reader never sees a half-written deck.
 
 The target id is the bundle's deck id, or `--as <id>`. An id that is taken becomes the next free
 sibling (`<id>-2`, `<id>-3`) unless `--replace` removes the deck that holds it first; an explicit

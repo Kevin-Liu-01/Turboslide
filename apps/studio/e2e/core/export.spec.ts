@@ -1040,15 +1040,18 @@ test(title('lines.connector.export-pptx'), async () => {
 
 // ---------------------------------------------------------------------------------------------
 // the product round's rows (docs/archive/rounds/PRODUCT.md section 2 ranks 7, 8, 11 and 21, 4.2, 4.5, 8.1): the
-// file named after the title, the direct PDF and PowerPoint rows with the snackbar's progress and
-// the Download options dialog, the mode sentence, the two large deck measurement rows, the kit's
-// footer text and logo in the PDF, and the catalog face named in the Editable text PowerPoint and
-// embedded in the PDF. B1 owns the rows and the dialog, B7 the file name and the per slide
-// progress, B5a the kit and the fonts. The export quota (five downloads a day per identity) holds
-// here too: the rows reserve their downloads through `withBudget`, and a plain deck (no table, no
-// chart) is built for the direct rows since the file's decks carry both.
+// file named after the title, the direct PDF and PowerPoint rows with the export card's progress
+// and the Download options dialog, the mode sentence, the two large deck measurement rows, the
+// kit's footer text and logo in the PDF, and the catalog face named in the Editable text
+// PowerPoint and embedded in the PDF. B1 owns the rows and the dialog, B7 the file name and the
+// per slide progress, B5a the kit and the fonts. The export quota (five downloads a day per
+// identity) holds here too: the rows reserve their downloads through `withBudget`, and a plain deck
+// (no table, no chart) is built for the direct rows since the file's decks carry both.
 
-/** A snackbar or dialog progress sentence read while an export runs, every 150 ms until `until`. */
+/** The progress sentence an export shows while it runs, read every 150 ms until `until`: the
+    export card's line on the direct PDF and PowerPoint path (packages/chrome/src/ExportCard.tsx,
+    docs/REBUILD.md R9), the snackbar on the other formats and the Download dialog's progress
+    line. */
 async function progressWords(p: Page, until: () => boolean): Promise<string[]> {
   const seen: string[] = [];
   while (!until()) {
@@ -1056,7 +1059,11 @@ async function progressWords(p: Page, until: () => boolean): Promise<string[]> {
       .evaluate(() =>
         [
           ...document.querySelectorAll(
-            '[data-control="snackbar"], [data-control="dialog.download.progress"]',
+            [
+              '[data-control="export.card.line"]',
+              '[data-control="snackbar"]',
+              '[data-control="dialog.download.progress"]',
+            ].join(', '),
           ),
         ]
           .map((el) => el.textContent?.trim() ?? '')
@@ -1069,7 +1076,7 @@ async function progressWords(p: Page, until: () => boolean): Promise<string[]> {
   }
   return seen;
 }
-/** A download started by `start`, with the words the snackbar showed while it ran. */
+/** A download started by `start`, with the progress words shown while it ran. */
 async function downloadWithWords(p: Page, start: () => Promise<void>, timeout = 60_000) {
   let done = false;
   const words = progressWords(p, () => done);
@@ -1190,28 +1197,34 @@ test(title('export.download.pdf-direct'), async () => {
         .click()
         .catch(() => undefined);
   });
+  /* the direct path speaks through the export card (docs/REBUILD.md R9): the file's name in bold,
+     the line "Saved, N pages" once the file is saved, and Details; the card holds 10 s */
   await page.waitForTimeout(800);
-  const saved = await ctl(page, 'snackbar')
-    .textContent({ timeout: 2000 })
-    .catch(() => null);
-  const details = await page
-    .locator('[data-control="snackbar.download.details"], [data-control="snackbar.action"]')
-    .first()
-    .textContent({ timeout: 1000 })
-    .catch(() => null);
+  const card = await page
+    .evaluate(() => {
+      const text = (control: string) =>
+        document.querySelector(`[data-control="${control}"]`)?.textContent.trim() ?? null;
+      return {
+        name: text('export.card.name'),
+        line: text('export.card.line'),
+        action: text('export.card.action'),
+      };
+    })
+    .catch(() => ({ name: null, line: null, action: null }));
   await closeDialogs(page).catch(() => undefined);
   test.info().annotations.push({
     type: 'direct pdf',
-    description: `dialog shown ${dialogShown}; ${file.ms} ms; words ${file.words.join(' > ')}; after: "${saved ?? 'none'}" action "${details ?? 'none'}"`,
+    description: `dialog shown ${dialogShown}; ${file.ms} ms; words ${file.words.join(' > ')}; after: the card "${card.name ?? 'none'}", "${card.line ?? 'none'}", action "${card.action ?? 'none'}"`,
   });
   expect(dialogShown, 'the row starts the download with no dialog').toBe(false);
   expect(file.ms, 'the file arrives within 30 s').toBeLessThan(30_000);
   expect(
     file.words.some((w) => /Preparing your PDF/.test(w)),
-    'the snackbar reads the progress',
+    'the export card reads the progress',
   ).toBe(true);
-  expect(saved ?? '', 'then the saved name').toMatch(/Saved .*\.pdf/);
-  expect(details ?? '', 'with Details').toMatch(/Details/);
+  expect(card.name ?? '', 'then the card names the file').toMatch(/\.pdf$/);
+  expect(card.line ?? '', 'and reads it saved with its pages').toMatch(/^Saved, \d+ pages?$/);
+  expect(card.action ?? '', 'with Details').toMatch(/Details/);
 });
 
 test(title('export.download.pptx-direct'), async () => {
@@ -1337,7 +1350,7 @@ test(title('export.download.progress-per-slide'), async () => {
     description: `${total} slides; words ${file.words.join(' > ')}; k read ${[...ks].join(', ') || 'none'}`,
   });
   expect(total, 'a six slide deck (deckAsWritten read it so before the download)').toBe(6);
-  expect(ks.size, 'the snackbar reads slide k of 6 with k moving').toBeGreaterThanOrEqual(2);
+  expect(ks.size, 'the export card reads slide k of 6 with k moving').toBeGreaterThanOrEqual(2);
 });
 
 test(title('export.download.mode-sentence'), async () => {
@@ -3143,9 +3156,8 @@ test(title('export.details.seller-card'), async () => {
     if (await ok.isVisible({ timeout: 2000 }).catch(() => false)) await ok.click();
   });
   await closeDialogs(page).catch(() => undefined);
-  const action = page
-    .locator('[data-control="snackbar.download.details"], [data-control="snackbar.action"]')
-    .first();
+  /* Details is the export card's action on the direct PDF path (docs/REBUILD.md R9) */
+  const action = ctl(page, 'export.card.action');
   const label = await action.textContent({ timeout: 4000 }).catch(() => null);
   let card: {
     title: string;
@@ -3186,9 +3198,9 @@ test(title('export.details.seller-card'), async () => {
   }
   test.info().annotations.push({
     type: 'details',
-    description: `${pdf.name}; the snackbar's action "${label}"; the card ${card ? `title "${card.title}", sentence "${card.sentence}", files ${card.files.join(' | ')}, advanced ${card.advanced}, text "${card.text.slice(0, 160)}"` : 'did not open'}`,
+    description: `${pdf.name}; the export card's action "${label}"; the report ${card ? `title "${card.title}", sentence "${card.sentence}", files ${card.files.join(' | ')}, advanced ${card.advanced}, text "${card.text.slice(0, 160)}"` : 'did not open'}`,
   });
-  expect(label ?? '', 'the snackbar offers Details').toMatch(/Details/);
+  expect(label ?? '', 'the export card offers Details').toMatch(/Details/);
   expect(card, 'the card opens').not.toBeNull();
   expect(card!.title, 'the heading names PDF').toMatch(/PDF/);
   expect(card!.title, 'and not PPTX').not.toMatch(/PPTX|Perfect/);
@@ -3240,16 +3252,17 @@ test(title('export.refusal.sentence-and-retry'), async () => {
      any tier (the polish round's run of record read "0 injected" twice; B5's R26 to B6, landed by
      the ship step's third attempt); apps/studio/src/server/download.test.ts judges the retry and
      its wait. The sentence is the page's: the export call's answer is refused here with the
-     store's own words in its body, and the dialog and the snackbar must read the one sentence of
-     item 82 and never the store's name. First the plain export, so the row reads the PowerPoint
-     arriving on this build before it reads the refusal. */
+     store's own words in its body, and the dialog and the export card (the snackbar before
+     docs/REBUILD.md R9) must read the one sentence of item 82 and never the store's name. First
+     the plain export, so the row reads the PowerPoint arriving on this build before it reads the
+     refusal. */
   const { page, deck } = await plainDeck(2);
   await openEditor(page, deck);
   /* OK is clicked once it draws: `isVisible` answers at once and ignores its timeout, so on a
      loaded machine it read the dialog before it drew and the plain export never started (the
      realtime round's pass 3: false 300 ms after the click, then the 120 s wait for a file). The
      wait runs beside the download helper, because a remembered choice runs direct with no
-     dialog and its refusal is a snackbar the helper reads from the first moment */
+     dialog and its refusal is the export card's line, read from the first moment */
   const startExport = async () => {
     await menuPath(page, 'file', 'file.download', 'file.download.pptx');
     const ok = ctl(page, 'dialog.download.ok');
@@ -3289,14 +3302,18 @@ test(title('export.refusal.sentence-and-retry'), async () => {
   const refused = await download(page, startExport, 60_000).catch((error: unknown) => ({
     error: error instanceof Error ? error.message : String(error),
   }));
-  /* the dialog's and the snackbar's words read together and at once: the direct path closes
-     the dialog, and the snackbar had left before the separate reads of the last run */
+  /* the dialog's and the export card's words read together and at once: the direct path closes
+     the dialog, and the notice had left before the separate reads of an earlier run */
   const readWords = () =>
     page
       .evaluate(() =>
         [
           ...document.querySelectorAll(
-            '[data-control="dialog.download.pptx"], [data-control="snackbar"]',
+            [
+              '[data-control="dialog.download.pptx"]',
+              '[data-control="export.card"]',
+              '[data-control="snackbar"]',
+            ].join(', '),
           ),
         ]
           .map((el) => el.textContent ?? '')
@@ -3313,7 +3330,7 @@ test(title('export.refusal.sentence-and-retry'), async () => {
   await closeDialogs(page).catch(() => undefined);
   test.info().annotations.push({
     type: 'refusal',
-    description: `plain export: ${'name' in arrived ? `${arrived.name} arrived in ${arrived.ms} ms` : arrived.error}; export call refused ${refusedCalls} time(s) with the store's words: ${'name' in refused ? `${refused.name} arrived` : refused.error}; the dialog and the snackbar read "${words.slice(0, 240)}"`,
+    description: `plain export: ${'name' in arrived ? `${arrived.name} arrived in ${arrived.ms} ms` : arrived.error}; export call refused ${refusedCalls} time(s) with the store's words: ${'name' in refused ? `${refused.name} arrived` : refused.error}; the dialog and the export card read "${words.slice(0, 240)}"`,
   });
   expect('name' in arrived, 'the PowerPoint arrives with no fault').toBe(true);
   expect(refusedCalls, 'the export call was refused').toBeGreaterThan(0);

@@ -553,7 +553,8 @@ async function openSubmenuRow(page, level, rowId) {
   /* the submenu renders as the row's next sibling inside its group; a sibling row's open submenu
      must not count (measured: the previous container's plate satisfied a level-wide selector) */
   const child = `${selector} ~ [role="menu"], ${selector} ~ .ts-menu.is-dynamic`;
-  /* the pointer opens a submenu after 120 ms (Menu.tsx SUBMENU_HOVER_MS); a click on a row whose
+  /* the pointer opens a submenu at once, and a row crossed on the way to an open submenu waits
+     200 ms before it acts (packages/chrome/src/menu-aim.ts AIM_HOLD_MS); a click on a row whose
      submenu is open closes it again, so the click is only for a row the hover did not open */
   await page.hover(selector);
   /* a busy page (the preview right after a write) renders the plate late; wait for it before a

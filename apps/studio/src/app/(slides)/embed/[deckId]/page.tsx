@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { RouteStyleScope } from '../../../../components/RouteStyleScope';
 import { EmbedPage } from '../../../../page-parts/deck-page';
 import { firstValues, validateDeckSearch } from '../../../../page-parts/deck-search';
 import { loadDeckView } from '../../../../page-parts/deck-view';
@@ -63,8 +64,10 @@ export default function EmbedRoute({
   searchParams: SearchParams;
 }) {
   return (
-    <Suspense fallback={null}>
-      <Embed params={params} searchParams={searchParams} />
-    </Suspense>
+    <RouteStyleScope>
+      <Suspense fallback={null}>
+        <Embed params={params} searchParams={searchParams} />
+      </Suspense>
+    </RouteStyleScope>
   );
 }

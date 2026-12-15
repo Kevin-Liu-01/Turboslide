@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 
 import { HOME } from '@turboslide/chrome/menus/page-words';
 
+import { RouteStyleScope } from '../../../components/RouteStyleScope';
 import { parseHomeCookie } from '../../../page-parts/decks-home-cookie';
 import { HomePage } from '../../../page-parts/decks-page';
 import { firstValues } from '../../../page-parts/deck-search';
@@ -23,6 +24,13 @@ import { readSignInFacts } from '../../../server/sign-in-fns';
  * (scripts/check-client-bundle.mjs; AGENTS.md).
  */
 export const metadata: Metadata = { title: `${HOME.recent}, Turboslide` };
+
+/* a blocking route on purpose (docs/rebuild/lane-1.md, G3): the `(slides)` layout holds the one
+   boundary, so a navigation keeps the page it leaves until /decks has rendered instead of
+   committing an empty fallback and waiting out React's 300 ms reveal; `false` tells Next's
+   instant navigation check so (next/dist/docs/app/guides/instant-navigation.md), whose dev error
+   otherwise opens the overlay on every visit */
+export const instant = false;
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -55,5 +63,9 @@ async function Home({ searchParams }: { searchParams: SearchParams }) {
 // a default export: the App Router requires one for a page (AGENTS.md, framework exception); the
 // group's layout holds the boundary it streams behind
 export default function DecksRoute({ searchParams }: { searchParams: SearchParams }) {
-  return <Home searchParams={searchParams} />;
+  return (
+    <RouteStyleScope>
+      <Home searchParams={searchParams} />
+    </RouteStyleScope>
+  );
 }

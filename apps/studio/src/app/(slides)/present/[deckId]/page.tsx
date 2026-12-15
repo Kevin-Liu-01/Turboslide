@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { PresenterSkeleton } from '../../../../components/PresenterSkeleton';
+import { RouteStyleScope } from '../../../../components/RouteStyleScope';
 import { firstValues } from '../../../../page-parts/deck-search';
 import { loadEditorDeck } from '../../../../page-parts/editor-load';
 import { settle } from '../../../../page-parts/page-load';
@@ -75,8 +76,10 @@ export default function PresentRoute({
   searchParams: SearchParams;
 }) {
   return (
-    <Suspense fallback={<PresenterSkeleton />}>
-      <Presenter params={params} searchParams={searchParams} />
-    </Suspense>
+    <RouteStyleScope>
+      <Suspense fallback={<PresenterSkeleton />}>
+        <Presenter params={params} searchParams={searchParams} />
+      </Suspense>
+    </RouteStyleScope>
   );
 }

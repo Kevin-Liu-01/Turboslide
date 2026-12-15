@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { RouteStyleScope } from '../../../components/RouteStyleScope';
 import { TryClient } from '../../../page-parts/try-page';
 
 /**
@@ -19,8 +20,10 @@ export const metadata: Metadata = {
 // a default export: the App Router requires one for a page (AGENTS.md, framework exception)
 export default function TryRoute() {
   return (
-    <Suspense fallback={null}>
-      <TryClient />
-    </Suspense>
+    <RouteStyleScope>
+      <Suspense fallback={null}>
+        <TryClient />
+      </Suspense>
+    </RouteStyleScope>
   );
 }

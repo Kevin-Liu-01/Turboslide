@@ -149,7 +149,12 @@ type View = {
 
 async function viewOf(page: Page): Promise<View> {
   return page.evaluate(() => {
-    const q = (selector: string): HTMLElement | null => document.querySelector(selector);
+    /* the first match outside a page Next keeps mounted and hidden after a client navigation
+       (cacheComponents: the previous route stays in React's Activity, its root display none) */
+    const q = (selector: string): HTMLElement | null =>
+      [...document.querySelectorAll<HTMLElement>(selector)].find(
+        (el) => el.closest('[style*="display: none"]') === null,
+      ) ?? null;
     const shown = (element: Element | null): boolean => {
       if (!(element instanceof HTMLElement)) return false;
       const style = getComputedStyle(element);
@@ -328,12 +333,12 @@ row('help.docs.page', async () => {
       for (const [at, { url }] of pages.entries()) {
         if (at > 0) {
           /* the next page by its Next link, a client navigation */
-          await page.locator('[data-control="docs.next"]').click();
+          await page.locator('[data-control="docs.next"]:visible').click();
           await page.waitForURL((address) => address.pathname.replace(/\/$/, '') === url, {
             timeout: 60_000,
           });
         }
-        await expect(page.locator('.ts-docs-title')).toHaveText(pages[at]?.title ?? '', {
+        await expect(page.locator('.ts-docs-title:visible')).toHaveText(pages[at]?.title ?? '', {
           timeout: 60_000,
         });
         await settled(page);
@@ -381,12 +386,12 @@ row('help.docs.page', async () => {
     await hydrated(page);
     for (const [at, { url, title: name }] of pages.entries()) {
       if (at > 0) {
-        await page.locator('[data-control="docs.next"]').click();
+        await page.locator('[data-control="docs.next"]:visible').click();
         await page.waitForURL((address) => address.pathname.replace(/\/$/, '') === url, {
           timeout: 60_000,
         });
       }
-      await expect(page.locator('.ts-docs-title')).toHaveText(name, { timeout: 60_000 });
+      await expect(page.locator('.ts-docs-title:visible')).toHaveText(name, { timeout: 60_000 });
       await settled(page);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -721,7 +726,7 @@ row('help.docs.nav-client', async () => {
     await page.waitForURL((address) => address.pathname.replace(/\/$/, '') === to.url, {
       timeout: 60_000,
     });
-    await expect(page.locator('.ts-docs-title')).toHaveText(to.title, { timeout: 60_000 });
+    await expect(page.locator('.ts-docs-title:visible')).toHaveText(to.title, { timeout: 60_000 });
     await page.waitForLoadState('networkidle');
     page.off('request', listen);
     const faults: string[] = [];
@@ -747,7 +752,7 @@ row('help.docs.nav-client', async () => {
     });
   };
   if (next !== undefined)
-    await step('Next', next, () => page.locator('[data-control="docs.next"]').click());
+    await step('Next', next, () => page.locator('[data-control="docs.next"]:visible').click());
   if (other !== undefined)
     await step('the sidebar', other, () =>
       page.locator(`[data-control="docs.nav"] a[href="${other.url}"]`).click(),

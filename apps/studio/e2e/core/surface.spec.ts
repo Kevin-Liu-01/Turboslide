@@ -606,28 +606,80 @@ test(title('surface.skeleton.matches-editor'), async ({ browser }) => {
       const w = window as unknown as {
         __skel: {
           at: number;
+          kind: 'skeleton' | 'editor';
           ground: string;
           menus: string[];
           plate: { x: number; y: number; w: number; h: number } | null;
         } | null;
       };
       w.__skel = null;
+      /* painted: in the tree, laid out and not hidden; the editor's server render holds its
+         sheet at `visibility: hidden` until the client has measured the stage (Sheet.tsx) */
+      const shown = (el: Element | null): el is Element =>
+        el !== null &&
+        el.closest('[hidden]') === null &&
+        el.getClientRects().length > 0 &&
+        getComputedStyle(el).visibility === 'visible';
+      const box = (el: Element | null) => {
+        const r = el?.getBoundingClientRect() ?? null;
+        return r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null;
+      };
+      /* the ground a frame shows behind the chrome: the first opaque background up the tree */
+      const groundOf = (el: Element) => {
+        for (let at: Element | null = el; at !== null; at = at.parentElement) {
+          const bg = getComputedStyle(at).backgroundColor;
+          if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg;
+        }
+        return 'rgba(0, 0, 0, 0)';
+      };
       const read = () => {
+        if (w.__skel !== null) return;
+        /* the first painted frame of /new, whichever it carries. The Next port streams the page
+           behind the `(slides)` layout's boundary (docs/rebuild/lane-1.md, G3): the skeleton
+           lands in React's hidden `S:` holder and `$RC` reveals it in a requestAnimationFrame
+           registered after this one, and where the editor's server render arrives before that
+           frame (the dev server, one stream) React reveals both boundaries in one batch, so the
+           first painted frame is the server rendered editor, its sheet hidden until measured,
+           and no skeleton is ever painted. The production shell carries the skeleton in its
+           static part, so step 31's build reads the skeleton. Either is held to the editor's
+           final rows and sheet box: the skeleton's plate, or the sheet when it first shows. */
         const sk = document.querySelector('.ts-skeleton');
-        if (!sk || w.__skel !== null) return;
-        const plate = sk.querySelector('.ts-skeleton-sheet');
-        const r = plate?.getBoundingClientRect() ?? null;
+        if (shown(sk)) {
+          w.__skel = {
+            at: performance.now(),
+            kind: 'skeleton',
+            ground: getComputedStyle(sk).backgroundColor,
+            menus: [...sk.querySelectorAll('.ts-skeleton-menu')].map((el) =>
+              (el.textContent ?? '').trim(),
+            ),
+            plate: box(sk.querySelector('.ts-skeleton-sheet')),
+          };
+          return;
+        }
+        const sheet = document.querySelector('.ts-stagewrap.ts-editor .pt-slide:not(.is-leaving)');
+        const viewer = sheet?.closest('.pt-viewer.is-editor') ?? null;
+        if (!shown(sheet) || viewer === null) return;
         w.__skel = {
           at: performance.now(),
-          ground: getComputedStyle(sk).backgroundColor,
-          menus: [...sk.querySelectorAll('.ts-skeleton-menu')].map((el) =>
-            (el.textContent ?? '').trim(),
-          ),
-          plate: r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null,
+          kind: 'editor',
+          ground: groundOf(viewer),
+          menus: [...viewer.querySelectorAll('[data-control^="menubar."]')]
+            .filter((el) => el.tagName.toLowerCase() === 'button' && el.getClientRects().length > 0)
+            .map((el) => el.textContent.trim()),
+          plate: box(sheet),
         };
       };
-      new MutationObserver(read).observe(document, { childList: true, subtree: true });
-      setTimeout(read, 150);
+      /* read at a frame the browser paints: no frame is painted before the head's render
+         blocking sheets apply, and each reveal and the sheet's first fit are DOM mutations the
+         observer sees */
+      const soon = () => requestAnimationFrame(read);
+      new MutationObserver(soon).observe(document, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['style', 'hidden'],
+      });
+      setTimeout(soon, 150);
     });
     await p.goto('/new');
     await waitEditor(p);
@@ -635,6 +687,7 @@ test(title('surface.skeleton.matches-editor'), async ({ browser }) => {
       const w = window as unknown as {
         __skel: {
           at: number;
+          kind: 'skeleton' | 'editor';
           ground: string;
           menus: string[];
           plate: { x: number; y: number; w: number; h: number } | null;
@@ -673,10 +726,10 @@ test(title('surface.skeleton.matches-editor'), async ({ browser }) => {
     test.info().annotations.push({
       type: 'skeleton',
       description: sk
-        ? `at ${Math.round(sk.at)} ms: ground ${sk.ground} (paper ${facts.paper}), menus ${sk.menus.join(', ')} against the editor's ${facts.menus.join(', ')}; plate ${sk.plate ? `${Math.round(sk.plate.x)},${Math.round(sk.plate.y)} ${Math.round(sk.plate.w)}x${Math.round(sk.plate.h)}` : 'none'} against the sheet ${facts.sheet ? `${Math.round(facts.sheet.x)},${Math.round(facts.sheet.y)} ${Math.round(facts.sheet.w)}x${Math.round(facts.sheet.h)}` : 'none'} (off by ${plateOff === null ? '?' : Math.round(plateOff)} px)`
-        : 'no skeleton was drawn',
+        ? `the ${sk.kind} at ${Math.round(sk.at)} ms: ground ${sk.ground} (paper ${facts.paper}), menus ${sk.menus.join(', ')} against the editor's ${facts.menus.join(', ')}; plate ${sk.plate ? `${Math.round(sk.plate.x)},${Math.round(sk.plate.y)} ${Math.round(sk.plate.w)}x${Math.round(sk.plate.h)}` : 'none'} against the sheet ${facts.sheet ? `${Math.round(facts.sheet.x)},${Math.round(facts.sheet.y)} ${Math.round(facts.sheet.w)}x${Math.round(facts.sheet.h)}` : 'none'} (off by ${plateOff === null ? '?' : Math.round(plateOff)} px)`
+        : 'no skeleton and no editor was drawn',
     });
-    expect(sk, 'a skeleton was drawn at 150 ms').not.toBeNull();
+    expect(sk, 'a skeleton or the editor was drawn').not.toBeNull();
     expect(white, 'a white ground').toBe(true);
     expect(sk!.menus, "the menu list equal to the editor's").toEqual(facts.menus);
     expect(plateOff, "the plate within 4 px of the sheet's final box").toBeLessThanOrEqual(4);

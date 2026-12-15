@@ -144,8 +144,13 @@ below). The walk passed `view.mode.rows`, `view.mode.viewing-hides-toolbar`,
 `view.comments.show-all-panel` and `chrome.filmstrip.one-ring`, which the matrix records as broken
 and which lane 2's notes list as failing in both walks.
 
-`apps/studio/e2e/viewer.spec.ts` is not a core row. Its deferred-slides test still expects one
-slide section in the document, and it fails until lane 1 updates it.
+Lane 1 rewrote both specs on `refs/heads/lane-1/for-lane-6` (59e6fcc13, a3dda312d), merged here
+as `7c723b314`. The server build did not change, because no product file changed. On it:
+
+- `view.book.hint-clear` passed through the gate (1 of 1, 62 s). It now asserts that no hint
+  shows for 6 s from the settled frame and that nothing covers the book's title.
+- `apps/studio/e2e/viewer.spec.ts`, which is not a core row, passed 8 of 8. The deferred-slides
+  test read a 326,569 byte document with 85 sidebar rows and 8 lead slides drawn.
 
 ## Requests to other lanes
 
@@ -157,11 +162,15 @@ slide section in the document, and it fails until lane 1 updates it.
     shows and nothing covers the book's title.
   - Drop the 5 s hint wait in `scripts/site/capture.mjs:155`.
   - The feel harness's P3 accent parse and the 100 ms P1 marks, both landed in d783d9b94.
+  - The three spec changes above landed on `refs/heads/lane-1/for-lane-6` and are merged here.
 - Lane 4 (a heads-up, no request on its files):
   - `Thumb` takes `serverClone`, and an empty html draws the plate.
   - `ViewerShell` drops the hint and sets `data-measured` on `.pt-viewer`, which E1 can use.
   - Integer arithmetic in `fitSheet` would close the 1 px mismatch above.
   - Lane 6 touched no file under `Sheet`, `Stage`, `LiveClone` or the filmstrip.
+  - Lane 4's E1 (uncommitted on `claude/rebuild-lane-4-editor-4f2e97` when told) fits the sheet in
+    CSS before the measure, under `.pt-sheet-stage[data-fit='css']`. Once that lands, the
+    pre-measure block in `deck-page.css` repeats it and can be removed at integration.
 
 ## Running notes
 

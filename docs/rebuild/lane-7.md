@@ -77,14 +77,34 @@ The scratch probe measured LCP and CLS after load, 3 s and one scroll:
 - CLS is 0 on `/home`, `/docs` and Not found at all three widths.
 - `/docs` and Not found each draw one h1. The two h1 lane 2 saw on `/docs` were `next dev`'s.
 
-### H1, the LCP element
+### H1, the LCP element: a known miss, kept on purpose
+
+Kevin's ruling, 2026-12-15, relayed by the session that started the lanes: "Keep the figure".
 
 The LCP element is the hero's poster, not the heading. At 1440 the poster is 468534 px² and the
-heading 189090 px². The heading can become the largest paint only by shrinking or moving the
-figure Kevin picked (`c7a2a18cb`), or by hiding the poster from the metric. Both would change the
-header or game the measure. What the row wants holds in substance: the poster and the heading
-paint in the same first contentful frame (LCP = FCP). The element check is reported as a known
-miss, and the question went to the session that started the lanes.
+heading 189090 px². The heading could become the largest paint only by shrinking or moving the
+figure Kevin picked (`c7a2a18cb`), or by hiding the poster from the metric. The first changes the
+layout Kevin kept, and the second games the measure. So the feel row's element check stays a
+known miss.
+
+What the row is for still holds:
+
+- The poster is fetched eagerly at high priority. ThemePicture gives the hero's two posters
+  `fetchPriority="high"`, and the inline script after the hero makes the drawn one `eager`.
+- The site script is fetched only after the first contentful paint.
+- The heading and the poster land in the same frame.
+
+The tracked number is therefore the paint gap: the poster's LCP time minus the first contentful
+paint, which draws the heading (H3). On `next start` at 8b0ce9135, three cold loads per width at
+4x CPU:
+
+| Width | FCP (ms)      | LCP, the poster (ms) | Gap (ms) |
+| ----- | ------------- | -------------------- | -------- |
+| 1440  | 188, 188, 180 | 188, 188, 180        | 0, 0, 0  |
+| 730   | 184, 180, 140 | 184, 180, 184        | 0, 0, 44 |
+| 390   | 180, 184, 204 | 180, 184, 204        | 0, 0, 0  |
+
+In every load the site script's fetch started 2 to 4 ms after the first contentful paint.
 
 ### H2, home to new
 
@@ -109,13 +129,19 @@ that. A person on a real browser gets the prerender.
     the shell has streamed keeps the 200. Next then stores the finished miss with the first
     request's nonce, so a later visit to that address draws a blank page with every script
     refused. The fix is a slug check in the proxy (Next's `loading.md`, "Status codes"), which is
-    not a lane 7 file. It was sent to lane 1.
+    not a lane 7 file. Lane 7 gave the proxy the list it checks: `src/docs/page-urls.ts`
+    (e8146f0fb), which exports `DOCS_PAGE_URLS` (35 pages, `/docs` included, no trailing slash)
+    and `isDocsPage(pathname)` with no MDX import. `page-urls.test.ts` writes the list from the
+    files under `content/docs` with `toMatchFileSnapshot`, so a stale list fails the tests. Lane 1
+    wires the proxy's 404 and the prerendered miss body on `rebuild-next`.
   - `home.hero.no-writes`: the hero frame (`/try`) posted two CSP reports. The editor chunk
     carried the browser `assert` and `util` polyfills, and `is-generator-function` evals. Lane 1
     removed them in 80f8bebf9. After merging it (0215e0a1b) `/home` posts no report, and
     `home.hero.no-writes`, `help.docs.nav-client`, `help.docs.prerendered` and
     `decks.home.copy-rules` passed together, 4 of 4 with retries 0. That leaves 2 of the 40 rows
     failing, both outside lane 7's files.
+- Step 30 (`check-vercel-output.mjs`) on this tree's build at 8b0ce9135: 47 of 47. The four site
+  pages' rows name `/_site/site-entry.<hash>.js` through the loader's `data-src`.
 - `/api/agent`, `/llms.txt` and `/mcp` (initialize) answer 200. `/openapi.json` is byte identical
   to `packages/agent/generated/openapi.json`.
 - Tooltip audit, default and `--advanced`: 0 missing on the pages it walked (`/edit`, `/deck`,

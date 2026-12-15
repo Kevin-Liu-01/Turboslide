@@ -626,8 +626,13 @@ test(title('surface.skeleton.matches-editor'), async ({ browser }) => {
           plate: r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null,
         };
       };
-      new MutationObserver(read).observe(document, { childList: true, subtree: true });
-      setTimeout(read, 150);
+      /* read at the frame the browser paints: a streamed document carries the skeleton before
+         the head's stylesheets have loaded, and the parser's DOM measured in between has no grid
+         (the Next port's static shell; the plate read 0 by 0 at parse time), while no frame is
+         painted until those render blocking sheets apply */
+      const soon = () => requestAnimationFrame(read);
+      new MutationObserver(soon).observe(document, { childList: true, subtree: true });
+      setTimeout(soon, 150);
     });
     await p.goto('/new');
     await waitEditor(p);

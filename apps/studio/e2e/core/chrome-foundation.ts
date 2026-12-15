@@ -273,8 +273,10 @@ export function chromeFoundation(): string[] {
   row('chrome.font.one-subset', async ({ browser }) => {
     test.setTimeout(300_000);
     const facts: string[] = [];
-    const katagami = /\/katagami-(?:text|mono|round)-(?:core|ext)(?:-[\w-]{8})?\.woff2$/;
-    const latin = /\/InterVariable-latin(?:-[\w-]{8})?\.woff2$/;
+    /* a file as the dev server names it, with Vite's `-<8>` hash, or with Next's `.<13>` media
+       hash (the Next port: `katagami-text-core.0jmvqpbm23nxk.woff2`) */
+    const katagami = /\/katagami-(?:text|mono|round)-(?:core|ext)(?:[-.][\w-]{8,16})?\.woff2$/;
+    const latin = /\/InterVariable-latin(?:[-.][\w-]{8,16})?\.woff2$/;
     for (const path of ['/home', '/decks', '/new']) {
       const { page } = await contextAt(browser, 1440, 900);
       await page.goto(path);
@@ -310,9 +312,9 @@ export function chromeFoundation(): string[] {
         expect(f.url, `${path}: a Katagami file or Inter's Latin subset`).toMatch(
           new RegExp(`${katagami.source}|${latin.source}`),
         );
-      /* the files as the dev server names them, or with the build's eight character hash */
+      /* the files as the dev server names them, or with the build's hash */
       const textCore = fonts.filter((f) =>
-        /\/katagami-text-core(?:-[\w-]{8})?\.woff2$/.test(f.url),
+        /\/katagami-text-core(?:[-.][\w-]{8,16})?\.woff2$/.test(f.url),
       );
       const inter = fonts.filter((f) => latin.test(f.url));
       expect(textCore, `${path}: the Katagami Text core, once`).toHaveLength(1);

@@ -832,8 +832,11 @@ test(title('share.view-link-excludes-skipped-and-notes'), async ({ browser }) =>
       timeout: 60_000,
     });
     const content = await viewer.content();
+    /* the payload's notes key, raw or as Next's flight data escapes it inside the document
+       (`\"notes\":`), and the note's words; the editor's static shell draws the notes pane's
+       `data-control="notes"` for every reader before the role is known, which is no note */
     expect(
-      html.includes('"notes"') || content.includes(NOTE),
+      /\\?"notes\\?"\s*:/.test(html) || html.includes(NOTE) || content.includes(NOTE),
       'no note text in the page or the payload',
     ).toBe(false);
     const total = Number(

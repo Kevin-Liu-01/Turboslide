@@ -589,6 +589,11 @@ export function EditorShell({
   const onSettingsRef = useRef(input.onSettingsChange);
   onSettingsRef.current = input.onSettingsChange;
   useEffect(() => {
+    /* the first commit's value is the defaults, before the mount effect above reads the browser's
+       stored set; published, a reader of describe() in the render between saw Advanced tools off
+       on a page that keeps it on (surface.advanced.remembered on the Next port, whose hydration
+       leaves that render long enough to read) */
+    if (settings === DEFAULT_SETTINGS) return;
     onSettingsRef.current?.(settings);
   }, [settings]);
 

@@ -174,10 +174,22 @@ export function rows(): void {
               return false;
             }
           }),
+          /* the document this page is: /home's own load, or the editor's document a client
+             navigation reached /home in */
+          loaded: (
+            performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+          )?.name,
         };
       });
       test.info().annotations.push({ type: 'after-editor', description: JSON.stringify(facts) });
-      expect(facts.overlaySheet, "the editor's overlay sheet is still loaded").toBe(true);
+      /* the hazard needs the editor's sheet in the page /home draws in: a client navigation keeps
+         it loaded. On the Next port /home is a static page with no client router (docs/REBUILD.md
+         4.3 item 18), reached by a document load that leaves the editor's sheets behind */
+      const ownDocument = /\/home(?:[?#]|$)/.test(facts.loaded ?? '');
+      expect(
+        facts.overlaySheet || ownDocument,
+        "the editor's overlay sheet is still loaded, or /home is a document of its own",
+      ).toBe(true);
       expect(facts.root, 'the root spans the window').toBe(facts.window);
       expect(facts.main, 'main spans the window').toBe(facts.window);
       expect(facts.title, 'the title spans the column').toBeGreaterThan(facts.window / 2);

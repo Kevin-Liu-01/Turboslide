@@ -14,10 +14,11 @@
 // page: the hero step's `/try?frame=1&still=1` by default, or a stored deck's share link
 // (`/s/<token>`, which signs the browser in to the deck and opens `/edit/<id>`). A tmp store's
 // notice ("Edits on this copy of Turboslide are lost when it restarts.") is a dev server's alone
-// and is hidden before the picture. The viewer: `/deck/gt-brand` on slide 2 (slide 1 draws a defect, V1 of the brief) after
-// the first visit's 5 s hint, at 1440 by 900 cut from x 260 (past the list) and at 390 by 844 cut
-// to the top 560 px. One headless browser, closed when its pictures are taken; Playwright from
-// the workspace's playwright-core and sharp from the root package.
+// and is hidden before the picture. The viewer: `/deck/gt-brand` on slide 2 (slide 1 draws a
+// defect, V1 of the brief), at 1440 by 900 cut from x 260 (past the list) and at 390 by 844 cut
+// to the top 560 px; the viewer shows no first visit hint since the rebuild (docs/REBUILD.md P3),
+// so it is shot once it settles. One headless browser, closed when its pictures are taken;
+// Playwright from the workspace's playwright-core and sharp from the root package.
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -152,8 +153,6 @@ async function viewer(browser) {
       await tab.goto(`${BASE}/deck/gt-brand#02`, { waitUntil: 'load', timeout: 120_000 });
       await tab.locator('.ts-sheet').first().waitFor({ timeout: 120_000 });
       await settle(tab);
-      /* the first visit's hint ("Arrow keys move. Press ? for every shortcut.") shows for 5 s */
-      await tab.waitForTimeout(6_500);
       await tab.mouse.move(size.width - 2, size.height - 2);
       const png = await tab.screenshot({ type: 'png' });
       await writeWebp(png, join(OUT, `viewer-${size.name}-${appearance}.webp`), size.crop);
@@ -392,7 +391,7 @@ async function figures(browser) {
       await tab.goto(address, { waitUntil: 'load', timeout: 180_000 });
       await tab.locator('.ts-sheet').first().waitFor({ timeout: 180_000 });
       await settle(tab);
-      /* first visit hints and the viewer's key hint leave after a few seconds */
+      /* the editor's first visit hints leave after a few seconds */
       await tab.waitForTimeout(6_500);
       await hideDevNotice(tab);
       await tab.mouse.move(1439, 899);

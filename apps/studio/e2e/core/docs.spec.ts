@@ -400,13 +400,45 @@ row('help.docs.page', async () => {
         faults.push(`${url} at ${width}: the document is ${overflow} px wider than the window`);
     }
   }
-  /* a miss under /docs: the docs layout with the three closest pages, 404 */
+  /* a miss under /docs: the docs layout with the three closest pages, 404 and never cached. The
+     proxy answers it with the miss's prerender (proxy.ts, docs/page-urls.ts DOCS_MISS_URL), so the
+     policy admits its scripts on every load: the second load of one address too, where the page
+     rendered on request had cached the first load's nonce. The rows rank the address asked for,
+     not the prerender's, and the prerender's own address is a miss as well */
   const miss = await open(1440, 'light');
-  const response = await miss.goto('/docs/editr');
-  expect(response?.status(), 'the miss answers 404').toBe(404);
-  await expect(miss.locator('[data-control="docs.miss"]')).toBeVisible();
-  await expect(miss.locator('[data-control="docs.nav"]')).toBeVisible();
-  await expect(miss.locator('[data-control="docs.miss.page"]')).toHaveCount(3);
+  await miss.addInitScript(() => {
+    const refused: string[] = [];
+    Object.assign(window, { __cspRefused: refused });
+    document.addEventListener('securitypolicyviolation', (event) => {
+      refused.push(`${event.violatedDirective} ${event.blockedURI}`);
+    });
+  });
+  const misses: [string, string | null][] = [
+    ['/docs/editr', '/docs/editor'],
+    ['/docs/editr', '/docs/editor'],
+    ['/docs/agents/mpc', '/docs/agents/mcp'],
+    ['/docs/_miss', null],
+  ];
+  for (const [address, first] of misses) {
+    const response = await miss.goto(address);
+    expect(response?.status(), `${address} answers 404`).toBe(404);
+    expect(response?.headers()['cache-control'], `${address} is never cached`).toBe(
+      'private, no-store',
+    );
+    await hydrated(miss);
+    await expect(miss.locator('[data-control="docs.miss"]')).toBeVisible();
+    await expect(miss.locator('[data-control="docs.nav"]')).toBeVisible();
+    await expect(miss.locator('[data-control="docs.miss.page"]')).toHaveCount(3);
+    if (first !== null)
+      await expect(
+        miss.locator('[data-control="docs.miss.page"]').first(),
+        `${address} ranks ${first} first`,
+      ).toHaveAttribute('href', first);
+    const refused = await miss.evaluate(
+      () => (window as unknown as { __cspRefused: string[] }).__cspRefused,
+    );
+    expect(refused, `${address}: the policy refused nothing`).toEqual([]);
+  }
   test.info().annotations.push({ type: 'measure', description: readings.join(' | ') });
   expect(faults, faults.join('\n')).toEqual([]);
 });

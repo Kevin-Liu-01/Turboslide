@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+import { DOCS_MISS_URL, isDocsAddress, isDocsPage } from './docs/page-urls';
 import { validatePresentSearch } from './page-parts/present-search';
 import { mergeAskStep, principalStep } from './server/auth/middleware';
 import { scriptHashesFor } from './server/csp-hashes';
@@ -23,10 +24,15 @@ import { instanceFacts, newRequestTiming, serverTimingValue } from './server/ser
  *    visit.
  * 3. The merge question (`mergeAskStep`): a document load of a page that lists or opens decks
  *    goes to /signin while the browser's merge question is open (HR-SA#2b).
- * 4. The deck read check on a document load of a deck page (server/document-gate.ts): a revoked
+ * 4. The docs miss on a document load of a docs address that names no page (docs/page-urls.ts):
+ *    404 with the body of the miss's prerender at DOCS_MISS_URL, read by a second request past
+ *    the check, so the answer is one static shell whose scripts the policy admits by their hashes.
+ *    The page rendered on request for an unknown address streamed a 200 shell before `notFound()`
+ *    and cached the first request's nonce in its HTML (Next's loading.md "Status codes").
+ * 5. The deck read check on a document load of a deck page (server/document-gate.ts): a revoked
  *    publish token is the 410 page, and a missing or unreadable deck is 404 with the page's own
  *    body, which the proxy reads by requesting the same address again past the check.
- * 5. The security headers of SPEC-3 8.8 with a nonce minted for this request and the script
+ * 6. The security headers of SPEC-3 8.8 with a nonce minted for this request and the script
  *    policy's hashes for the route (server/csp-hashes.ts), set on the answer; the policy also goes
  *    on the request Next renders, which is where Next reads the nonce it writes on its scripts.
  *    The page reads the nonce and its own address from two request headers
@@ -68,7 +74,8 @@ function withCookie(header: string | null, setCookie: string): string {
 const TRUSTED_OIDC_HEADER = 'x-vercel-trusted-oidc-idp-token';
 
 /**
- * The 404 answer: the page's own body for the same address, with the page's headers. A preview
+ * A 404 answer: the body of the page at `target` (the same address for a missing deck, the docs
+ * miss's prerender for a docs address that names no page), with that page's headers. A preview
  * sits behind Vercel Authentication, which refused this second request to the deployment's own
  * address: the held preview of bdcd4f3b5 answered a missing deck with a sign-in redirect and no
  * access page (docs/rebuild/lane-1.md, "The held preview"). The function's own OIDC token (the
@@ -76,13 +83,17 @@ const TRUSTED_OIDC_HEADER = 'x-vercel-trusted-oidc-idp-token';
  * trusted source for its project's previews, so the request carries it in the header Trusted
  * Sources reads. The token goes only to this deployment's own address.
  */
-async function missingDeckAnswer(request: NextRequest, cookie: string | null): Promise<Response> {
+async function notFoundAnswer(
+  request: NextRequest,
+  cookie: string | null,
+  target: URL,
+): Promise<Response> {
   const headers = new Headers(request.headers);
   headers.set(GATE_PASS_HEADER, '1');
   if (cookie !== null) headers.set('cookie', withCookie(headers.get('cookie'), cookie));
   const oidc = request.headers.get('x-vercel-oidc-token') ?? process.env.VERCEL_OIDC_TOKEN ?? '';
   if (oidc !== '' && !headers.has(TRUSTED_OIDC_HEADER)) headers.set(TRUSTED_OIDC_HEADER, oidc);
-  const inner = await fetch(request.nextUrl, { headers, redirect: 'manual' });
+  const inner = await fetch(target, { headers, redirect: 'manual' });
   const answer = new Headers(inner.headers);
   /* fetch decoded the body, so its length and coding no longer describe it; a 404 goes nowhere */
   for (const name of ['content-encoding', 'content-length', 'transfer-encoding', 'location'])
@@ -148,9 +159,11 @@ export async function proxy(request: NextRequest): Promise<Response> {
   if (asked !== null) return finish(asked);
 
   if (isDocumentRequest(request) && request.headers.get(GATE_PASS_HEADER) === null) {
+    if (isDocsAddress(pathname) && !isDocsPage(pathname))
+      return finish(await notFoundAnswer(request, cookie, new URL(DOCS_MISS_URL, request.url)));
     const { documentGate } = await import('./server/document-gate');
     const gate = await documentGate(request, { nonce, requestId });
-    if (gate === 'missing') return finish(await missingDeckAnswer(request, cookie));
+    if (gate === 'missing') return finish(await notFoundAnswer(request, cookie, request.nextUrl));
     if (gate !== null) return finish(gate);
   }
 

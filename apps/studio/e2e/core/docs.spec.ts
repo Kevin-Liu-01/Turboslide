@@ -155,6 +155,14 @@ async function viewOf(page: Page): Promise<View> {
       [...document.querySelectorAll<HTMLElement>(selector)].find(
         (el) => el.closest('[style*="display: none"]') === null,
       ) ?? null;
+    /* the page on screen: a hidden page keeps its title, toc, tools and pager in the document, so
+       every part of a page is read inside the one page that draws a box */
+    const shownPage =
+      [...document.querySelectorAll<HTMLElement>('[data-control="docs.page"]')].find(
+        (el) => el.getClientRects().length > 0,
+      ) ?? null;
+    const inPage = (selector: string): HTMLElement | null =>
+      shownPage?.querySelector<HTMLElement>(selector) ?? null;
     const shown = (element: Element | null): boolean => {
       if (!(element instanceof HTMLElement)) return false;
       const style = getComputedStyle(element);
@@ -165,7 +173,7 @@ async function viewOf(page: Page): Promise<View> {
       element === null ? 'absent' : getComputedStyle(element).borderTopLeftRadius;
     const radii: { name: string; radius: string }[] = [];
     const add = (name: string, selector: string): void => {
-      const element = document.querySelector(selector);
+      const element = q(selector);
       if (element !== null && shown(element)) radii.push({ name, radius: radius(element) });
     };
     add('button 6', '[data-control="docs.copyPage"]');
@@ -181,9 +189,10 @@ async function viewOf(page: Page): Promise<View> {
     add('tab 0', '.ts-docs-tab');
     add('row 0', '.ts-docs-nav-link');
     add('toc 0', '.ts-docs-toc a');
-    /* a shadow with an offset or a blur, anywhere in the page */
+    /* a shadow with an offset or a blur on anything drawn */
     const shadows: string[] = [];
     for (const element of document.querySelectorAll('*')) {
+      if (element.getClientRects().length === 0) continue;
       const value = getComputedStyle(element).boxShadow;
       if (value === 'none' || value === '') continue;
       for (const layer of value.split(/,(?![^(]*\))/)) {
@@ -201,8 +210,8 @@ async function viewOf(page: Page): Promise<View> {
     ].map((label) => label.textContent?.trim() ?? '');
     const current = q('[data-control="docs.nav"] [aria-current="page"] .ts-docs-nav-name');
     const side = q('.ts-docs-side');
-    const tools = q('[data-control="docs.tools"]');
-    const article = q('.ts-docs-article');
+    const tools = inPage('[data-control="docs.tools"]');
+    const article = inPage('.ts-docs-article');
     return {
       bar: q('.ts-docs .site-bar-row')?.getBoundingClientRect().height ?? 0,
       lockup: shown(q('.ts-docs .site-bar .site-lockup')),
@@ -218,19 +227,19 @@ async function viewOf(page: Page): Promise<View> {
       contents: shown(q('[data-control="docs.contents"]')),
       groups,
       current: current?.textContent?.trim() ?? null,
-      h1: q('.ts-docs-title')?.textContent?.trim() ?? '',
-      lead: q('.ts-docs-lead')?.textContent?.trim() ?? '',
-      copyPage: shown(q('[data-control="docs.copyPage"]')),
+      h1: inPage('.ts-docs-title')?.textContent?.trim() ?? '',
+      lead: inPage('.ts-docs-lead')?.textContent?.trim() ?? '',
+      copyPage: shown(inPage('[data-control="docs.copyPage"]')),
       article: article?.getBoundingClientRect().width ?? 0,
-      toc: shown(q('[data-control="docs.toc"]')),
-      tocItems: document.querySelectorAll('[data-control="docs.toc"] li').length,
+      toc: shown(inPage('[data-control="docs.toc"]')),
+      tocItems: shownPage?.querySelectorAll('[data-control="docs.toc"] li').length ?? 0,
       toolsBeside:
         tools !== null &&
         article !== null &&
         tools.getBoundingClientRect().left > article.getBoundingClientRect().right,
       pager: {
-        previous: shown(q('[data-control="docs.previous"]')),
-        next: shown(q('[data-control="docs.next"]')),
+        previous: shown(inPage('[data-control="docs.previous"]')),
+        next: shown(inPage('[data-control="docs.next"]')),
       },
       footer: shown(q('[data-control="site.foot.lockup"]')),
       radii,
@@ -238,7 +247,7 @@ async function viewOf(page: Page): Promise<View> {
       scrollbar: window.innerWidth - document.documentElement.clientWidth,
       sideScroll: side?.classList.contains('pt-scroll') ?? false,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      brokenCode: [...document.querySelectorAll('code.is-short, code > .ts-docs-keep')]
+      brokenCode: [...(shownPage?.querySelectorAll('code.is-short, code > .ts-docs-keep') ?? [])]
         .filter((element) => element.getClientRects().length > 1)
         .map((element) => element.textContent ?? ''),
     };

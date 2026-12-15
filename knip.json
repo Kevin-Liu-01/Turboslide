@@ -34,8 +34,7 @@
         "e2e/**/*.{ts,mts}",
         "src/**/*.test.{ts,tsx}",
         "scripts/*.mjs",
-        "src/components/site/site-entry.ts",
-        "src/browser-builtin.ts"
+        "src/components/site/site-entry.ts"
       ],
       "project": ["src/**/*.{ts,tsx}", "e2e/**/*.{ts,mts}", "*.config.ts", "scripts/*.mjs"],
       "ignoreDependencies": ["@paper-design/shaders"]

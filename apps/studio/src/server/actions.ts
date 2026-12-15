@@ -113,7 +113,6 @@ import type { NotificationCaller } from './comments';
 import { FLAG_DEFAULTS, assertFlag, flagOn, setFlag } from './flags';
 import type { FlagName } from './flags';
 import { lintLists } from './lint';
-import { sanitizeLogoSvg } from './logo-sanitize';
 import { logSecurityEvent } from './log';
 import { measureSlidesThroughWorker } from './measure';
 import { registerMigrateStorage } from './migrate';
@@ -148,7 +147,7 @@ import {
 import { studioSessions } from './sessions';
 import { boundedCapture, frameFileLister, scheduleFramePrune } from './shader-frames';
 import type { FramePruneDeps } from './shader-frames';
-import { SVG_UPLOAD_MAX_BYTES, SVG_UPLOAD_WORDS, deleteUpload, readUpload } from './upload';
+import { deleteUpload, readUpload, sanitizeUploadSvg } from './upload';
 
 /**
  * The dispatcher behind the hosted agent surface (SPEC 7.1 "one action table"; MILESTONES M4
@@ -415,30 +414,25 @@ function registerWorkerActions(dispatcher: Dispatcher, deckId: string, store: Fi
  * The intake policy of the studio's dispatchers (gslides-parity SPEC-3 8.6, 11.5 R0; report 04
  * F3 fix steps 1 and 2): the HTTP, MCP and window transports all run through this composition,
  * so a caller never names a file on the server (`allowPaths: false`), and on a hosted store the
- * loopback names leave the allowlist and svg leaves the accepted formats (`hosted`). The CLI and
- * `turboslide mcp` over stdio run in their own process with the checkout policy. A fetch the
- * pinned lookup refuses (a name resolving to a private address) is one `ssrf.refused` line.
+ * loopback names leave the allowlist (`hosted`). The CLI and `turboslide mcp` over stdio run in
+ * their own process with the checkout policy. A fetch the pinned lookup refuses (a name resolving
+ * to a private address) is one `ssrf.refused` line.
  *
- * The svg branch (docs/archive/rounds/FEATURES.md 4.7; docs/archive/rounds/VECTOR.md 4.2): the hosted intake always carries
- * the logo route's own parser (logo-sanitize.ts, an allowlist over elements and attributes) under
- * the upload's 2 MB cap with the upload's two sentences (upload.ts `SVG_UPLOAD_MAX_BYTES`,
- * `SVG_UPLOAD_WORDS`); the intake sanitizes an svg before sharp reads it, keeps the sanitized
- * file as the asset's vector and rasterizes a PNG twin (packages/headless intake.ts). The
- * features round's `TURBOSLIDE_SVG_RASTER` is unread since the vector round (docs/archive/rounds/VECTOR.md 4.7).
+ * The svg branch (docs/archive/rounds/FEATURES.md 4.7; docs/archive/rounds/VECTOR.md 4.2):
+ * every studio process carries the logo route's own parser (logo-sanitize.ts, an allowlist over
+ * elements and attributes) under the upload's 2 MB cap with the upload's two sentences (upload.ts
+ * `sanitizeUploadSvg`), whatever its store: the intake sanitizes an svg before sharp reads it,
+ * keeps the sanitized file as the asset's vector and rasterizes a PNG twin (packages/headless
+ * intake.ts). A checkout's file store serves its uploads from the studio's origin as a hosted one
+ * does, so it gets the same branch (until 2026-12-15 the intake ran it on hosted stores alone).
+ * The features round's `TURBOSLIDE_SVG_RASTER` is unread since the vector round
+ * (docs/archive/rounds/VECTOR.md 4.7).
  */
 function setStudioIntakePolicy(): void {
   setIntakePolicy({
     allowPaths: false,
     hosted: isHosted(),
-    svgRaster: {
-      sanitize: (bytes) => {
-        const sanitized = sanitizeLogoSvg(bytes, {
-          maxBytes: SVG_UPLOAD_MAX_BYTES,
-          words: SVG_UPLOAD_WORDS,
-        });
-        return { svg: sanitized.svg, removed: sanitized.removed };
-      },
-    },
+    svgRaster: { sanitize: sanitizeUploadSvg },
   });
   setSsrfReporter((event) =>
     logSecurityEvent({

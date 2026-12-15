@@ -64,7 +64,15 @@ const SEED_FILES = [
  * packages; docs/rebuild/lane-1.md, "Open for the hosting lane"), so the folders no function reads
  * leave every trace: the specs and the Vite and Nitro outputs a checkout may still hold.
  */
-const UNREAD_APP_FILES = ['./e2e/**/*', './.output/**/*', './dist/**/*', './.tanstack/**/*'];
+const UNREAD_APP_FILES = [
+  './e2e/**/*',
+  './.output/**/*',
+  './dist/**/*',
+  './.tanstack/**/*',
+  /* the GT deck's pictures the build copies into public/ for the CDN (scripts/copy-seed-twins.mjs),
+     33 MB that put every route over Vercel's cap when the app folder's trace took them */
+  './public/decks/**/*',
+];
 const PACKAGE_FILES = [
   '../../packages/theme/src/gt-ink-paper/*.css',
   '../../packages/theme/assets/sprite.svg',
@@ -74,7 +82,19 @@ const PACKAGE_FILES = [
   '../../packages/export/src/calibration/calibration.json',
   '../../packages/materials/previews/*',
 ];
+/*
+ * playwright-core is a server external whose bundle requires its own `browsers.json` and
+ * `package.json` by computed paths, so the tracer keeps `lib/coreBundle.js` and drops them; on the
+ * held preview of bdcd4f3b5 every route that loads the package (/api/agent, /api/actions/*)
+ * answered 500 with "Cannot find module .../playwright-core/browsers.json" (docs/rebuild/lane-1.md,
+ * "The held preview"). The two files alone: the whole package is 13 MB, which the cap has no room
+ * for.
+ */
+const PLAYWRIGHT_READS = ['browsers.json', 'package.json'].map(
+  (file) => `../../node_modules/.pnpm/playwright-core@*/node_modules/playwright-core/${file}`,
+);
 const UNTRACED_PACKAGES = [
+  ...PLAYWRIGHT_READS,
   '../../node_modules/.pnpm/dompurify@*/node_modules/dompurify/**/*',
   '../../node_modules/.pnpm/jsdom@*/node_modules/**/*',
   '../../node_modules/.pnpm/@paper-design+shaders@*/node_modules/@paper-design/shaders/**/*',
@@ -138,6 +158,8 @@ const config: NextConfig = {
   // Next forwards a page's console warnings to the dev server's terminal unless told not to; a
   // console loop once wrote a 10.7 GB log in eleven minutes (AGENTS.md, "Dev server rules")
   logging: { browserToTerminal: false },
+  /* the proxy answers a trailing slash with the 308 and the page headers (src/proxy.ts) */
+  skipTrailingSlashRedirect: true,
   /* The type check is `tsc -b` (scripts/check.mjs step 4, CI), which builds the project
      references in order. Next's own pass reads the referenced packages' declarations under
      dist/types, which a fresh clone and the Vercel build do not have and which the CLI's tsdown
@@ -149,18 +171,14 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     '/**/*': [...SEED_FILES, ...PACKAGE_FILES, ...UNTRACED_PACKAGES],
   },
+  /* Turbopack applies neither list to the proxy's entry under any key (the route glob,
+     `middleware` and `proxy` measured): its trace is the whole app folder, which `.vercelignore`
+     trims, and it reads the script policy's hash list by a literal path (src/server/csp-hashes.ts) */
   outputFileTracingExcludes: {
     '/**/*': ['../../.turboslide/**/*', ...UNREAD_APP_FILES],
   },
   turbopack: {
     root: REPO,
-    /* the editor's graph names three built-ins it never calls in a page (src/browser-builtin.ts) */
-    resolveAlias: Object.fromEntries(
-      ['node:fs', 'node:path', 'node:zlib'].map((name) => [
-        name,
-        { browser: './src/browser-builtin.ts' },
-      ]),
-    ),
     rules: {
       /* `?raw` reads a file as its text, the Vite query the contracts, the logo index snapshot and
          the home field already import with (measured: Turbopack's `text` type, 2026-12-14; on a

@@ -7,13 +7,15 @@
 // Dither section and `asset dither` can re-tone it, and the plate metrics recorded. The license
 // fields (title, artist, license, share-alike, source URL) become the photo provenance record,
 // and the credit line the plate needs is composed the way the deck writes it ("Photograph: Hans
-// Hillewaert, CC BY-SA 4.0"). The store write is the caller's. The hosted svg branch
-// (docs/archive/rounds/FEATURES.md 4.7; docs/archive/rounds/VECTOR.md 4.1, 4.2): under the svg raster policy, which every
-// deployment carries, an svg is sanitized by the host's parser before sharp reads a byte of it,
-// the sanitized file is kept as the asset's vector (what the sheet, the PDF and the web page
-// draw), and sharp rasterizes it into one PNG twin at 3x of the svg fitted inside an 800 by 450
-// box for the surfaces that cannot take a vector; the record is `kind: 'svg'`, `size` the svg's
-// intrinsic size in sheet px, `scale` 3.
+// Hillewaert, CC BY-SA 4.0"). The store write is the caller's. The svg branch
+// (docs/archive/rounds/FEATURES.md 4.7; docs/archive/rounds/VECTOR.md 4.1, 4.2): under the svg
+// raster policy, which the studio sets in every process whatever its store, an svg is sanitized
+// by the host's parser before sharp reads a byte of it, the sanitized file is kept as the asset's
+// vector (what the sheet, the PDF and the web page draw), and sharp rasterizes it into one PNG
+// twin at 3x of the svg fitted inside an 800 by 450 box for the surfaces that cannot take a
+// vector; the record is `kind: 'svg'`, `size` the svg's intrinsic size in sheet px, `scale` 3. A
+// process without the policy keeps an svg as it came on a checkout (the CLI) and refuses it
+// hosted (shared.ts `imageInfo`).
 import { createHash } from 'node:crypto';
 
 import sharp from 'sharp';
@@ -31,7 +33,6 @@ import {
   fullTreatment,
   imageInfo,
   inlineRuleFor,
-  intakePolicy,
   plateBoxFor,
   readInput,
   slugify,
@@ -76,7 +77,7 @@ export type AssetIntakeOptions = {
   fetchImpl?: typeof fetch;
   /** File paths as inputs; the process policy when absent (SPEC-3 8.6). */
   allowPaths?: boolean;
-  /** The hosted rules: the loopback names out of the allowlist, svg refused, the re-encode (SPEC-3 8.5). */
+  /** The hosted rules: the loopback names out of the allowlist, svg refused without a sanitizer, the re-encode (SPEC-3 8.5). */
   hosted?: boolean;
   /**
    * The store's asset write (gslides-parity SPEC-3 8.5, 0.39; report 10 F49): every file the
@@ -96,7 +97,7 @@ export type AssetIntakeOptions = {
   reencode?: boolean;
   /** Names the twins by their content digest (`assets/<id>.<sha8>.<ext>`), so nothing is ever overwritten hosted. */
   digestNames?: boolean;
-  /** The hosted svg branch (docs/archive/rounds/FEATURES.md 4.7; docs/archive/rounds/VECTOR.md 4.2); the process policy when absent (shared.ts `svgRasterPolicy`). */
+  /** The svg branch on every store (docs/archive/rounds/FEATURES.md 4.7; docs/archive/rounds/VECTOR.md 4.2); the process policy when absent (shared.ts `svgRasterPolicy`). */
   svgRaster?: SvgRasterPolicy | false;
 };
 
@@ -244,9 +245,9 @@ export async function rasterizeSvg(
 /**
  * A continuous asset re-encoded in its own format at the twin size (SPEC-3 8.5, 0.29): sharp
  * decodes with the pixel budget and writes fresh bytes, so no byte of the input survives into the
- * store; an animated GIF is flattened to its first frame; svg never reaches here (the hosted svg
- * branch above takes it, and a checkout keeps it as it came). A caller with a smaller budget (a
- * shader frame, 3200 by 3200 at most) names it in `limitInputPixels`.
+ * store; an animated GIF is flattened to its first frame; svg never reaches here (the svg branch
+ * above takes it, and a checkout without a sanitizer keeps it as it came). A caller with a
+ * smaller budget (a shader frame, 3200 by 3200 at most) names it in `limitInputPixels`.
  */
 export async function reencodeContinuous(
   bytes: Uint8Array,
@@ -344,12 +345,15 @@ export async function addAsset(
       maxBytes,
     });
   }
-  // the hosted svg branch (docs/archive/rounds/VECTOR.md 4.2) sanitizes first, so sharp reads the sanitized
-  // text and never a byte of the file as it came, and a broken or oversized file answers the
-  // sanitizer's sentence before anything decodes it; a checkout keeps the bytes as they came
-  const hosted = options.hosted ?? intakePolicy().hosted;
-  const svgPolicy =
-    hosted && sniffImage(read.bytes) === 'svg' ? svgRasterPolicy(options.svgRaster) : null;
+  // the svg branch (docs/archive/rounds/VECTOR.md 4.2) sanitizes first whenever the host injected
+  // a sanitizer, on every store: the studio serves what it stores from its own origin, a
+  // checkout's file store as much as a hosted one (before 2026-12-15 this ran on hosted stores
+  // alone, so a file store kept an uploaded svg as it came and core/svg.spec.ts's
+  // `svg.sanitize.*` rows failed there). sharp reads the sanitized text and never a byte of the
+  // file as it came, and a broken or oversized file answers the sanitizer's sentence before
+  // anything decodes it. Without a sanitizer a checkout keeps the bytes as they came and a hosted
+  // process refuses them (shared.ts `imageInfo`)
+  const svgPolicy = sniffImage(read.bytes) === 'svg' ? svgRasterPolicy(options.svgRaster) : null;
   const sanitized = svgPolicy === null ? null : svgPolicy.sanitize(read.bytes);
   const decoded =
     sanitized === null ? read.bytes : new Uint8Array(Buffer.from(sanitized.svg, 'utf8'));
@@ -372,7 +376,8 @@ export async function addAsset(
 
   const digest = options.digestNames === true;
   if (request.twoTone === true) {
-    const scaled = await scaleSource(read.bytes, info);
+    // the sanitized text when the svg branch ran, so sharp never reads an svg as it came
+    const scaled = await scaleSource(decoded, info);
     const sourceFile = await place(
       options,
       digest
@@ -424,11 +429,12 @@ export async function addAsset(
     return { asset, files, metrics: result.metrics, warnings };
   }
 
-  // the hosted svg branch (docs/archive/rounds/VECTOR.md 4.1, 4.2; docs/archive/rounds/FEATURES.md 4.7): the sanitized file is
-  // the asset's vector (`assets/<id>.<digest>.svg`), the PNG twin is sharp's raster at 3x of the
-  // svg fitted inside SVG_RASTER_BOX, `size` is the svg's intrinsic size in sheet px and the
-  // record is `kind: 'svg'` at scale 3; the elements the sanitizer dropped are recorded on a file
-  // source as `sanitized.removed`. A checkout keeps the svg as it came, below, as it always did.
+  // the svg branch (docs/archive/rounds/VECTOR.md 4.1, 4.2; docs/archive/rounds/FEATURES.md 4.7):
+  // the sanitized file is the asset's vector (`assets/<id>.<digest>.svg`), the PNG twin is sharp's
+  // raster at 3x of the svg fitted inside SVG_RASTER_BOX, `size` is the svg's intrinsic size in
+  // sheet px and the record is `kind: 'svg'` at scale 3; the elements the sanitizer dropped are
+  // recorded on a file source as `sanitized.removed`. A checkout without a sanitizer (the CLI)
+  // keeps the svg as it came, below.
   if (sanitized !== null) {
     const intrinsic: [number, number] = [
       Math.max(1, Math.round(info.width)),

@@ -1,0 +1,2820 @@
+{
+  "label": "fb5fccfde",
+  "base": "http://localhost:4379",
+  "readOnly": false,
+  "forcedReadOnly": false,
+  "commit": "fb5fccfdee8cc767f65e839347b91b3602c3e560",
+  "startedAt": "2026-12-15T20:01:56.280Z",
+  "finishedAt": "2026-12-15T20:05:26.853Z",
+  "widths": [
+    1440,
+    730,
+    390
+  ],
+  "runs": 1,
+  "deck": "gt-brand",
+  "chrome": "Chrome 147.0.7727.15 (chromium-1217)",
+  "userAgent": {
+    "desktop": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+    "mobile": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36"
+  },
+  "units": {
+    "KB": 1000,
+    "MB": 1000000
+  },
+  "methods": {
+    "inputToPaint": "Event Timing interaction p75 (unreported inputs counted as 8 ms, below the 16 ms floor after 8 ms rounding); frame probe beside it",
+    "pointermove": "frame probe: event.timeStamp to the task after the first frame is painted",
+    "navigation": "same document: click event to the task after the first painted frame holding the destination frame; document: new page FCP epoch minus click epoch",
+    "cls": "layout-shift without hadRecentInput, summed over load + 3 s + one scroll",
+    "bytes": "CDP Network decoded dataLength over a cold load to the end of the CLS window",
+    "blank": "cards in view whose image is not decoded or whose pixels are one dark colour, at 0.5, 1 and 2.5 s"
+  },
+  "scratch": [],
+  "strips": [],
+  "entries": [
+    {
+      "row": "G5",
+      "case": "/home",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:01  up 1 day,  7:31, 2 users, load averages: 65.05 62.18 64.22",
+      "load1": 65.05,
+      "at": "2026-12-15T20:02:53.123Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/decks",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:02  up 1 day,  7:32, 2 users, load averages: 65.04 62.22 64.22",
+      "load1": 65.04,
+      "at": "2026-12-15T20:02:53.123Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/decks/trash",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:02  up 1 day,  7:32, 2 users, load averages: 65.04 62.22 64.22",
+      "load1": 65.04,
+      "at": "2026-12-15T20:02:53.123Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/deck/gt-brand",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:02  up 1 day,  7:32, 2 users, load averages: 65.92 62.45 64.29",
+      "load1": 65.92,
+      "at": "2026-12-15T20:02:53.123Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/present/gt-brand",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:02  up 1 day,  7:32, 2 users, load averages: 68.93 63.26 64.53",
+      "load1": 68.93,
+      "at": "2026-12-15T20:02:53.123Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/new",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:02  up 1 day,  7:32, 2 users, load averages: 68.77 63.32 64.54",
+      "load1": 68.77,
+      "at": "2026-12-15T20:02:53.123Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/edit/gt-brand",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:02  up 1 day,  7:32, 2 users, load averages: 68.63 63.38 64.56",
+      "load1": 68.63,
+      "at": "2026-12-15T20:02:53.123Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/home",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 67990,
+      "unit": "bytes",
+      "target": 150000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": true,
+      "note": null,
+      "uptime": "12:01  up 1 day,  7:31, 2 users, load averages: 65.05 62.18 64.22",
+      "load1": 65.05,
+      "at": "2026-12-15T20:02:53.124Z",
+      "details": {
+        "jsEncoded": 26027,
+        "jsFiles": 1,
+        "prefetchJs": 0,
+        "prefetchJsEncoded": 0,
+        "prefetchJsFiles": 0,
+        "jsResourceTiming": 67990,
+        "speculativeJs": 10459297,
+        "speculativeJsEncoded": 1081918,
+        "speculativeJsFiles": 125,
+        "css": 50437,
+        "cssEncoded": 12381,
+        "fonts": 63144,
+        "fontsEncoded": 64044,
+        "images": 142134,
+        "largestScripts": [
+          {
+            "url": "/_site/site-entry.1c35ed1e6aa4.js",
+            "decoded": 67990,
+            "encoded": 26027
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/decks",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 1174589,
+      "unit": "bytes",
+      "target": 400000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:02  up 1 day,  7:32, 2 users, load averages: 65.04 62.22 64.22",
+      "load1": 65.04,
+      "at": "2026-12-15T20:02:53.124Z",
+      "details": {
+        "jsEncoded": 334087,
+        "jsFiles": 16,
+        "prefetchJs": 2337406,
+        "prefetchJsEncoded": 758497,
+        "prefetchJsFiles": 29,
+        "jsResourceTiming": 3511995,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 295397,
+        "cssEncoded": 83742,
+        "fonts": 161428,
+        "fontsEncoded": 162330,
+        "images": 19451,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/2tuy_e2ap8cw0.js",
+            "decoded": 45349,
+            "encoded": 17158
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/35qiu-prb_7ex.js",
+            "decoded": 31897,
+            "encoded": 11837
+          },
+          {
+            "url": "/_next/static/chunks/0n1qm6x4en09y.js",
+            "decoded": 30956,
+            "encoded": 8818
+          },
+          {
+            "url": "/_next/static/chunks/23z_7nfwbqno_.js",
+            "decoded": 30179,
+            "encoded": 11910
+          },
+          {
+            "url": "/_next/static/chunks/2qei8965ilfes.js",
+            "decoded": 28088,
+            "encoded": 11274
+          },
+          {
+            "url": "/_next/static/chunks/25zakesyqhsl5.js",
+            "decoded": 27585,
+            "encoded": 10980
+          },
+          {
+            "url": "/_next/static/chunks/1eupznjy3cm7v.js",
+            "decoded": 24704,
+            "encoded": 9340
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/decks/trash",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 627949,
+      "unit": "bytes",
+      "target": 400000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:02  up 1 day,  7:32, 2 users, load averages: 65.04 62.22 64.22",
+      "load1": 65.04,
+      "at": "2026-12-15T20:02:53.124Z",
+      "details": {
+        "jsEncoded": 206642,
+        "jsFiles": 12,
+        "prefetchJs": 601357,
+        "prefetchJsEncoded": 148138,
+        "prefetchJsFiles": 6,
+        "jsResourceTiming": 1229306,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 99823,
+        "cssEncoded": 29471,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 0,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/0n1qm6x4en09y.js",
+            "decoded": 30956,
+            "encoded": 8818
+          },
+          {
+            "url": "/_next/static/chunks/23z_7nfwbqno_.js",
+            "decoded": 30179,
+            "encoded": 11910
+          },
+          {
+            "url": "/_next/static/chunks/1ow_zmfhckk22.js",
+            "decoded": 29318,
+            "encoded": 10997
+          },
+          {
+            "url": "/_next/static/chunks/2qei8965ilfes.js",
+            "decoded": 28088,
+            "encoded": 11274
+          },
+          {
+            "url": "/_next/static/chunks/0vx6m8ze5o3ag.js",
+            "decoded": 25399,
+            "encoded": 9696
+          },
+          {
+            "url": "/_next/static/chunks/06pth_yt2h2d-.js",
+            "decoded": 15809,
+            "encoded": 6906
+          },
+          {
+            "url": "/_next/static/chunks/0stgtighbw8vk.js",
+            "decoded": 13874,
+            "encoded": 6131
+          },
+          {
+            "url": "/_next/static/chunks/0kxwq7fbwogc1.js",
+            "decoded": 13291,
+            "encoded": 4118
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-27u243h3tbor7.js",
+            "decoded": 11776,
+            "encoded": 5008
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/deck/gt-brand",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 2513700,
+      "unit": "bytes",
+      "target": 900000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:02  up 1 day,  7:32, 2 users, load averages: 65.92 62.45 64.29",
+      "load1": 65.92,
+      "at": "2026-12-15T20:02:53.124Z",
+      "details": {
+        "jsEncoded": 760369,
+        "jsFiles": 33,
+        "prefetchJs": 0,
+        "prefetchJsEncoded": 0,
+        "prefetchJsFiles": 0,
+        "jsResourceTiming": 2513700,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 261805,
+        "cssEncoded": 73341,
+        "fonts": 161428,
+        "fontsEncoded": 162330,
+        "images": 1211418,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/187ozq3scuigp.js",
+            "decoded": 77505,
+            "encoded": 28263
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          },
+          {
+            "url": "/_next/static/chunks/3s82xy5td046s.js",
+            "decoded": 62952,
+            "encoded": 17491
+          },
+          {
+            "url": "/_next/static/chunks/1mczn2huiij6y.js",
+            "decoded": 58715,
+            "encoded": 19752
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/present/gt-brand",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 1616934,
+      "unit": "bytes",
+      "target": 900000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:02  up 1 day,  7:32, 2 users, load averages: 68.93 63.26 64.53",
+      "load1": 68.93,
+      "at": "2026-12-15T20:02:53.124Z",
+      "details": {
+        "jsEncoded": 475164,
+        "jsFiles": 23,
+        "prefetchJs": 0,
+        "prefetchJsEncoded": 0,
+        "prefetchJsFiles": 0,
+        "jsResourceTiming": 1616934,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 85450,
+        "cssEncoded": 28330,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 515192,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/1w-i-tyop2nvq.js",
+            "decoded": 41030,
+            "encoded": 17467
+          },
+          {
+            "url": "/_next/static/chunks/35xkkttpgwsvr.js",
+            "decoded": 38445,
+            "encoded": 12848
+          },
+          {
+            "url": "/_next/static/chunks/19m-kwjd5v7pr.js",
+            "decoded": 37043,
+            "encoded": 13449
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/0jx69sd90a43g.js",
+            "decoded": 35639,
+            "encoded": 14121
+          },
+          {
+            "url": "/_next/static/chunks/3735qldksenjh.js",
+            "decoded": 34267,
+            "encoded": 13490
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/new",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 3219447,
+      "unit": "bytes",
+      "target": 1600000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:02  up 1 day,  7:32, 2 users, load averages: 68.77 63.32 64.54",
+      "load1": 68.77,
+      "at": "2026-12-15T20:02:53.124Z",
+      "details": {
+        "jsEncoded": 981898,
+        "jsFiles": 35,
+        "prefetchJs": 167376,
+        "prefetchJsEncoded": 65126,
+        "prefetchJsFiles": 7,
+        "jsResourceTiming": 3386823,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 294181,
+        "cssEncoded": 85277,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 0,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/37727bov2l-v-.js",
+            "decoded": 423591,
+            "encoded": 130696
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/04on4djdg_lse.js",
+            "decoded": 78083,
+            "encoded": 28490
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/edit/gt-brand",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 3285828,
+      "unit": "bytes",
+      "target": 1600000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:02  up 1 day,  7:32, 2 users, load averages: 68.63 63.38 64.56",
+      "load1": 68.63,
+      "at": "2026-12-15T20:02:53.124Z",
+      "details": {
+        "jsEncoded": 1008839,
+        "jsFiles": 38,
+        "prefetchJs": 158666,
+        "prefetchJsEncoded": 60767,
+        "prefetchJsFiles": 5,
+        "jsResourceTiming": 3444494,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 293285,
+        "cssEncoded": 83835,
+        "fonts": 141268,
+        "fontsEncoded": 268172,
+        "images": 1734617,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/37727bov2l-v-.js",
+            "decoded": 423591,
+            "encoded": 130696
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/187ozq3scuigp.js",
+            "decoded": 77505,
+            "encoded": 28263
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "H1",
+      "case": "LCP element is the heading",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": false,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": "the heading is the LCP",
+      "pass": false,
+      "note": null,
+      "uptime": "12:01  up 1 day,  7:31, 2 users, load averages: 65.05 62.18 64.22",
+      "load1": 65.05,
+      "at": "2026-12-15T20:03:15.158Z",
+      "details": {
+        "lcp": {
+          "t": 140,
+          "size": 468534,
+          "el": "div.site-frame > div.site-hero-box > picture.site-pic.is-light > img",
+          "tag": "IMG",
+          "inH1": false,
+          "text": "",
+          "url": "http://localhost:4379/_next/static/media/hero-1280-light.1i7-xm9lcg0ag.webp"
+        }
+      }
+    },
+    {
+      "row": "H1",
+      "case": "LCP time",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 140,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported",
+      "uptime": "12:01  up 1 day,  7:31, 2 users, load averages: 65.05 62.18 64.22",
+      "load1": 65.05,
+      "at": "2026-12-15T20:03:15.159Z",
+      "details": null
+    },
+    {
+      "row": "H1",
+      "case": "JS before first paint (external scripts fetched before FCP)",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "bytes",
+      "target": 0,
+      "op": "<=",
+      "targetText": "JS before first paint 0 bytes",
+      "pass": true,
+      "note": "5 inline scripts of 3033 characters beside them (the theme stamp among them); render-blocking external JS 0 bytes",
+      "uptime": "12:01  up 1 day,  7:31, 2 users, load averages: 65.05 62.18 64.22",
+      "load1": 65.05,
+      "at": "2026-12-15T20:03:15.159Z",
+      "details": {
+        "files": [],
+        "fcp": 140
+      }
+    },
+    {
+      "row": "H2",
+      "case": "home->new warm (document navigation)",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": 101.6,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "home to new <= 50 ms warm",
+      "pass": false,
+      "note": null,
+      "uptime": "12:02  up 1 day,  7:32, 2 users, load averages: 67.79 63.43 64.55",
+      "load1": 67.79,
+      "at": "2026-12-15T20:03:15.159Z",
+      "details": {
+        "id": "home->new",
+        "via": null,
+        "cold": {
+          "how": "document navigation",
+          "ms": 65.7998046875,
+          "frameMs": 42.999755859375,
+          "fromPointerdown": 65.89990234375,
+          "prerendered": false,
+          "activationStart": 0
+        },
+        "warm": {
+          "how": "document navigation",
+          "ms": 101.599853515625,
+          "frameMs": 75.89990234375,
+          "fromPointerdown": 101.69970703125,
+          "prerendered": false,
+          "activationStart": 0
+        },
+        "error": null,
+        "uptime": {
+          "line": "12:02  up 1 day,  7:32, 2 users, load averages: 67.79 63.43 64.55",
+          "load1": 67.79
+        }
+      }
+    },
+    {
+      "row": "H3",
+      "case": "heading and buttons readable and pressable in the first painted frame",
+      "width": 1440,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:01  up 1 day,  7:31, 2 users, load averages: 65.05 62.18 64.22",
+      "load1": 65.05,
+      "at": "2026-12-15T20:03:15.159Z",
+      "details": {
+        "fcp": 140,
+        "firstFrame": {
+          "ts": 135.8,
+          "t": 135.8999999910593,
+          "h1": true,
+          "h1Visible": true,
+          "links": 2,
+          "linksPressable": true
+        },
+        "firstReadableAt": 48.5,
+        "readableAfterFcpMs": 0,
+        "frames": 438
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/home",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 67.04 63.53 64.56",
+      "load1": 67.04,
+      "at": "2026-12-15T20:03:56.800Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/decks",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 67.43 63.67 64.60",
+      "load1": 67.43,
+      "at": "2026-12-15T20:03:56.800Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/decks/trash",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 73.57 65.01 65.07",
+      "load1": 73.57,
+      "at": "2026-12-15T20:03:56.801Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/deck/gt-brand",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 77.68 66.00 65.42",
+      "load1": 77.68,
+      "at": "2026-12-15T20:03:56.801Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/present/gt-brand",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 74.17 65.65 65.30",
+      "load1": 74.17,
+      "at": "2026-12-15T20:03:56.801Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/new",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 73.44 65.64 65.30",
+      "load1": 73.44,
+      "at": "2026-12-15T20:03:56.801Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/edit/gt-brand",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 71.24 65.32 65.19",
+      "load1": 71.24,
+      "at": "2026-12-15T20:03:56.801Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/home",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 67990,
+      "unit": "bytes",
+      "target": 150000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": true,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 67.04 63.53 64.56",
+      "load1": 67.04,
+      "at": "2026-12-15T20:03:56.801Z",
+      "details": {
+        "jsEncoded": 26027,
+        "jsFiles": 1,
+        "prefetchJs": 0,
+        "prefetchJsEncoded": 0,
+        "prefetchJsFiles": 0,
+        "jsResourceTiming": 67990,
+        "speculativeJs": 13692466,
+        "speculativeJsEncoded": 1081918,
+        "speculativeJsFiles": 160,
+        "css": 50437,
+        "cssEncoded": 12381,
+        "fonts": 63144,
+        "fontsEncoded": 64044,
+        "images": 142134,
+        "largestScripts": [
+          {
+            "url": "/_site/site-entry.1c35ed1e6aa4.js",
+            "decoded": 67990,
+            "encoded": 26027
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/decks",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 1174589,
+      "unit": "bytes",
+      "target": 400000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 67.43 63.67 64.60",
+      "load1": 67.43,
+      "at": "2026-12-15T20:03:56.801Z",
+      "details": {
+        "jsEncoded": 334087,
+        "jsFiles": 16,
+        "prefetchJs": 2337406,
+        "prefetchJsEncoded": 758497,
+        "prefetchJsFiles": 29,
+        "jsResourceTiming": 3511995,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 295397,
+        "cssEncoded": 83742,
+        "fonts": 161428,
+        "fontsEncoded": 162330,
+        "images": 19451,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/2tuy_e2ap8cw0.js",
+            "decoded": 45349,
+            "encoded": 17158
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/35qiu-prb_7ex.js",
+            "decoded": 31897,
+            "encoded": 11837
+          },
+          {
+            "url": "/_next/static/chunks/0n1qm6x4en09y.js",
+            "decoded": 30956,
+            "encoded": 8818
+          },
+          {
+            "url": "/_next/static/chunks/23z_7nfwbqno_.js",
+            "decoded": 30179,
+            "encoded": 11910
+          },
+          {
+            "url": "/_next/static/chunks/2qei8965ilfes.js",
+            "decoded": 28088,
+            "encoded": 11274
+          },
+          {
+            "url": "/_next/static/chunks/25zakesyqhsl5.js",
+            "decoded": 27585,
+            "encoded": 10980
+          },
+          {
+            "url": "/_next/static/chunks/1eupznjy3cm7v.js",
+            "decoded": 24704,
+            "encoded": 9340
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/decks/trash",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 627949,
+      "unit": "bytes",
+      "target": 400000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 73.57 65.01 65.07",
+      "load1": 73.57,
+      "at": "2026-12-15T20:03:56.801Z",
+      "details": {
+        "jsEncoded": 206642,
+        "jsFiles": 12,
+        "prefetchJs": 601357,
+        "prefetchJsEncoded": 148138,
+        "prefetchJsFiles": 6,
+        "jsResourceTiming": 1229306,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 99823,
+        "cssEncoded": 29471,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 0,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/0n1qm6x4en09y.js",
+            "decoded": 30956,
+            "encoded": 8818
+          },
+          {
+            "url": "/_next/static/chunks/23z_7nfwbqno_.js",
+            "decoded": 30179,
+            "encoded": 11910
+          },
+          {
+            "url": "/_next/static/chunks/1ow_zmfhckk22.js",
+            "decoded": 29318,
+            "encoded": 10997
+          },
+          {
+            "url": "/_next/static/chunks/2qei8965ilfes.js",
+            "decoded": 28088,
+            "encoded": 11274
+          },
+          {
+            "url": "/_next/static/chunks/0vx6m8ze5o3ag.js",
+            "decoded": 25399,
+            "encoded": 9696
+          },
+          {
+            "url": "/_next/static/chunks/06pth_yt2h2d-.js",
+            "decoded": 15809,
+            "encoded": 6906
+          },
+          {
+            "url": "/_next/static/chunks/0stgtighbw8vk.js",
+            "decoded": 13874,
+            "encoded": 6131
+          },
+          {
+            "url": "/_next/static/chunks/0kxwq7fbwogc1.js",
+            "decoded": 13291,
+            "encoded": 4118
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-27u243h3tbor7.js",
+            "decoded": 11776,
+            "encoded": 5008
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/deck/gt-brand",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 2513700,
+      "unit": "bytes",
+      "target": 900000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 77.68 66.00 65.42",
+      "load1": 77.68,
+      "at": "2026-12-15T20:03:56.801Z",
+      "details": {
+        "jsEncoded": 760369,
+        "jsFiles": 33,
+        "prefetchJs": 0,
+        "prefetchJsEncoded": 0,
+        "prefetchJsFiles": 0,
+        "jsResourceTiming": 2513700,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 261805,
+        "cssEncoded": 73341,
+        "fonts": 161428,
+        "fontsEncoded": 162330,
+        "images": 1211418,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/187ozq3scuigp.js",
+            "decoded": 77505,
+            "encoded": 28263
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          },
+          {
+            "url": "/_next/static/chunks/3s82xy5td046s.js",
+            "decoded": 62952,
+            "encoded": 17491
+          },
+          {
+            "url": "/_next/static/chunks/1mczn2huiij6y.js",
+            "decoded": 58715,
+            "encoded": 19752
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/present/gt-brand",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 1616934,
+      "unit": "bytes",
+      "target": 900000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 74.17 65.65 65.30",
+      "load1": 74.17,
+      "at": "2026-12-15T20:03:56.801Z",
+      "details": {
+        "jsEncoded": 475164,
+        "jsFiles": 23,
+        "prefetchJs": 0,
+        "prefetchJsEncoded": 0,
+        "prefetchJsFiles": 0,
+        "jsResourceTiming": 1616934,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 85450,
+        "cssEncoded": 28330,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 515192,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/1w-i-tyop2nvq.js",
+            "decoded": 41030,
+            "encoded": 17467
+          },
+          {
+            "url": "/_next/static/chunks/35xkkttpgwsvr.js",
+            "decoded": 38445,
+            "encoded": 12848
+          },
+          {
+            "url": "/_next/static/chunks/19m-kwjd5v7pr.js",
+            "decoded": 37043,
+            "encoded": 13449
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/0jx69sd90a43g.js",
+            "decoded": 35639,
+            "encoded": 14121
+          },
+          {
+            "url": "/_next/static/chunks/3735qldksenjh.js",
+            "decoded": 34267,
+            "encoded": 13490
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/new",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 3219447,
+      "unit": "bytes",
+      "target": 1600000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 73.44 65.64 65.30",
+      "load1": 73.44,
+      "at": "2026-12-15T20:03:56.801Z",
+      "details": {
+        "jsEncoded": 981898,
+        "jsFiles": 35,
+        "prefetchJs": 167376,
+        "prefetchJsEncoded": 65126,
+        "prefetchJsFiles": 7,
+        "jsResourceTiming": 3386823,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 294181,
+        "cssEncoded": 85277,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 0,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/37727bov2l-v-.js",
+            "decoded": 423591,
+            "encoded": 130696
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/04on4djdg_lse.js",
+            "decoded": 78083,
+            "encoded": 28490
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/edit/gt-brand",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 3285828,
+      "unit": "bytes",
+      "target": 1600000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 71.24 65.32 65.19",
+      "load1": 71.24,
+      "at": "2026-12-15T20:03:56.801Z",
+      "details": {
+        "jsEncoded": 1008839,
+        "jsFiles": 38,
+        "prefetchJs": 158666,
+        "prefetchJsEncoded": 60767,
+        "prefetchJsFiles": 5,
+        "jsResourceTiming": 3444494,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 293285,
+        "cssEncoded": 83835,
+        "fonts": 141268,
+        "fontsEncoded": 268172,
+        "images": 1734617,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/37727bov2l-v-.js",
+            "decoded": 423591,
+            "encoded": 130696
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/187ozq3scuigp.js",
+            "decoded": 77505,
+            "encoded": 28263
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "H1",
+      "case": "LCP element is the heading",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": false,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": "the heading is the LCP",
+      "pass": false,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 67.04 63.53 64.56",
+      "load1": 67.04,
+      "at": "2026-12-15T20:04:18.507Z",
+      "details": {
+        "lcp": {
+          "t": 128,
+          "size": 220313,
+          "el": "div.site-frame > div.site-hero-box > picture.site-pic.is-light > img",
+          "tag": "IMG",
+          "inH1": false,
+          "text": "",
+          "url": "http://localhost:4379/_next/static/media/hero-1280-light.1i7-xm9lcg0ag.webp"
+        }
+      }
+    },
+    {
+      "row": "H1",
+      "case": "LCP time",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 128,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported",
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 67.04 63.53 64.56",
+      "load1": 67.04,
+      "at": "2026-12-15T20:04:18.507Z",
+      "details": null
+    },
+    {
+      "row": "H1",
+      "case": "JS before first paint (external scripts fetched before FCP)",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "bytes",
+      "target": 0,
+      "op": "<=",
+      "targetText": "JS before first paint 0 bytes",
+      "pass": true,
+      "note": "5 inline scripts of 3033 characters beside them (the theme stamp among them); render-blocking external JS 0 bytes",
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 67.04 63.53 64.56",
+      "load1": 67.04,
+      "at": "2026-12-15T20:04:18.507Z",
+      "details": {
+        "files": [],
+        "fcp": 128
+      }
+    },
+    {
+      "row": "H2",
+      "case": "home->new warm (document navigation)",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": 77.7,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "home to new <= 50 ms warm",
+      "pass": false,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 70.02 65.16 65.13",
+      "load1": 70.02,
+      "at": "2026-12-15T20:04:18.507Z",
+      "details": {
+        "id": "home->new",
+        "via": null,
+        "cold": {
+          "how": "document navigation",
+          "ms": 101.5,
+          "frameMs": 79,
+          "fromPointerdown": 101.5,
+          "prerendered": false,
+          "activationStart": 0
+        },
+        "warm": {
+          "how": "document navigation",
+          "ms": 77.699951171875,
+          "frameMs": 48.199951171875,
+          "fromPointerdown": 77.699951171875,
+          "prerendered": false,
+          "activationStart": 0
+        },
+        "error": null,
+        "uptime": {
+          "line": "12:03  up 1 day,  7:33, 2 users, load averages: 70.02 65.16 65.13",
+          "load1": 70.02
+        }
+      }
+    },
+    {
+      "row": "H3",
+      "case": "heading and buttons readable and pressable in the first painted frame",
+      "width": 730,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:03  up 1 day,  7:33, 2 users, load averages: 67.04 63.53 64.56",
+      "load1": 67.04,
+      "at": "2026-12-15T20:04:18.508Z",
+      "details": {
+        "fcp": 128,
+        "firstFrame": {
+          "ts": 124.5,
+          "t": 124.70000000298023,
+          "h1": true,
+          "h1Visible": true,
+          "links": 2,
+          "linksPressable": true
+        },
+        "firstReadableAt": 59.6000000089407,
+        "readableAfterFcpMs": 0,
+        "frames": 436
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/home",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 60.61 63.33 64.47",
+      "load1": 60.61,
+      "at": "2026-12-15T20:04:58.977Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/decks",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 58.48 62.85 64.30",
+      "load1": 58.48,
+      "at": "2026-12-15T20:04:58.978Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/decks/trash",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 56.52 62.37 64.12",
+      "load1": 56.52,
+      "at": "2026-12-15T20:04:58.978Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/deck/gt-brand",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0.0003897973241092219,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": false,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 54.48 61.85 63.92",
+      "load1": 54.48,
+      "at": "2026-12-15T20:04:58.978Z",
+      "details": {
+        "shifts": [
+          {
+            "t": 2112,
+            "v": 0.0003897973241092219,
+            "input": false,
+            "src": [
+              "div.pt-viewer > section.pt-main > div.pt-toolbar.is-tight-1 > div.pt-bar-r"
+            ]
+          }
+        ],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/present/gt-brand",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 52.68 61.35 63.74",
+      "load1": 52.68,
+      "at": "2026-12-15T20:04:58.978Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/new",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 50.70 60.80 63.53",
+      "load1": 50.7,
+      "at": "2026-12-15T20:04:58.978Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G5",
+      "case": "/edit/gt-brand",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "cls",
+      "target": 0,
+      "op": "==",
+      "targetText": "CLS 0 over load + 3 s + one scroll",
+      "pass": true,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 49.92 60.47 63.39",
+      "load1": 49.92,
+      "at": "2026-12-15T20:04:58.978Z",
+      "details": {
+        "shifts": [],
+        "status": 200
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/home",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 67990,
+      "unit": "bytes",
+      "target": 150000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": true,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 60.61 63.33 64.47",
+      "load1": 60.61,
+      "at": "2026-12-15T20:04:58.978Z",
+      "details": {
+        "jsEncoded": 26027,
+        "jsFiles": 1,
+        "prefetchJs": 0,
+        "prefetchJsEncoded": 0,
+        "prefetchJsFiles": 0,
+        "jsResourceTiming": 67990,
+        "speculativeJs": 10200227,
+        "speculativeJsEncoded": 1081918,
+        "speculativeJsFiles": 117,
+        "css": 50437,
+        "cssEncoded": 12381,
+        "fonts": 63144,
+        "fontsEncoded": 64044,
+        "images": 104856,
+        "largestScripts": [
+          {
+            "url": "/_site/site-entry.1c35ed1e6aa4.js",
+            "decoded": 67990,
+            "encoded": 26027
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/decks",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 1174589,
+      "unit": "bytes",
+      "target": 400000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 58.48 62.85 64.30",
+      "load1": 58.48,
+      "at": "2026-12-15T20:04:58.978Z",
+      "details": {
+        "jsEncoded": 334087,
+        "jsFiles": 16,
+        "prefetchJs": 2337406,
+        "prefetchJsEncoded": 758497,
+        "prefetchJsFiles": 29,
+        "jsResourceTiming": 3511995,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 295397,
+        "cssEncoded": 83742,
+        "fonts": 161428,
+        "fontsEncoded": 162330,
+        "images": 19451,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/2tuy_e2ap8cw0.js",
+            "decoded": 45349,
+            "encoded": 17158
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/35qiu-prb_7ex.js",
+            "decoded": 31897,
+            "encoded": 11837
+          },
+          {
+            "url": "/_next/static/chunks/0n1qm6x4en09y.js",
+            "decoded": 30956,
+            "encoded": 8818
+          },
+          {
+            "url": "/_next/static/chunks/23z_7nfwbqno_.js",
+            "decoded": 30179,
+            "encoded": 11910
+          },
+          {
+            "url": "/_next/static/chunks/2qei8965ilfes.js",
+            "decoded": 28088,
+            "encoded": 11274
+          },
+          {
+            "url": "/_next/static/chunks/25zakesyqhsl5.js",
+            "decoded": 27585,
+            "encoded": 10980
+          },
+          {
+            "url": "/_next/static/chunks/1eupznjy3cm7v.js",
+            "decoded": 24704,
+            "encoded": 9340
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/decks/trash",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 627949,
+      "unit": "bytes",
+      "target": 400000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 56.52 62.37 64.12",
+      "load1": 56.52,
+      "at": "2026-12-15T20:04:58.978Z",
+      "details": {
+        "jsEncoded": 206642,
+        "jsFiles": 12,
+        "prefetchJs": 601357,
+        "prefetchJsEncoded": 148138,
+        "prefetchJsFiles": 6,
+        "jsResourceTiming": 1229306,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 99823,
+        "cssEncoded": 29471,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 0,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/0n1qm6x4en09y.js",
+            "decoded": 30956,
+            "encoded": 8818
+          },
+          {
+            "url": "/_next/static/chunks/23z_7nfwbqno_.js",
+            "decoded": 30179,
+            "encoded": 11910
+          },
+          {
+            "url": "/_next/static/chunks/1ow_zmfhckk22.js",
+            "decoded": 29318,
+            "encoded": 10997
+          },
+          {
+            "url": "/_next/static/chunks/2qei8965ilfes.js",
+            "decoded": 28088,
+            "encoded": 11274
+          },
+          {
+            "url": "/_next/static/chunks/0vx6m8ze5o3ag.js",
+            "decoded": 25399,
+            "encoded": 9696
+          },
+          {
+            "url": "/_next/static/chunks/06pth_yt2h2d-.js",
+            "decoded": 15809,
+            "encoded": 6906
+          },
+          {
+            "url": "/_next/static/chunks/0stgtighbw8vk.js",
+            "decoded": 13874,
+            "encoded": 6131
+          },
+          {
+            "url": "/_next/static/chunks/0kxwq7fbwogc1.js",
+            "decoded": 13291,
+            "encoded": 4118
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-27u243h3tbor7.js",
+            "decoded": 11776,
+            "encoded": 5008
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/deck/gt-brand",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 2513700,
+      "unit": "bytes",
+      "target": 900000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 54.48 61.85 63.92",
+      "load1": 54.48,
+      "at": "2026-12-15T20:04:58.978Z",
+      "details": {
+        "jsEncoded": 760369,
+        "jsFiles": 33,
+        "prefetchJs": 0,
+        "prefetchJsEncoded": 0,
+        "prefetchJsFiles": 0,
+        "jsResourceTiming": 2513700,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 261805,
+        "cssEncoded": 73341,
+        "fonts": 161428,
+        "fontsEncoded": 162330,
+        "images": 1211418,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/187ozq3scuigp.js",
+            "decoded": 77505,
+            "encoded": 28263
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          },
+          {
+            "url": "/_next/static/chunks/3s82xy5td046s.js",
+            "decoded": 62952,
+            "encoded": 17491
+          },
+          {
+            "url": "/_next/static/chunks/1mczn2huiij6y.js",
+            "decoded": 58715,
+            "encoded": 19752
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/present/gt-brand",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 1616934,
+      "unit": "bytes",
+      "target": 900000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 52.68 61.35 63.74",
+      "load1": 52.68,
+      "at": "2026-12-15T20:04:58.978Z",
+      "details": {
+        "jsEncoded": 475164,
+        "jsFiles": 23,
+        "prefetchJs": 0,
+        "prefetchJsEncoded": 0,
+        "prefetchJsFiles": 0,
+        "jsResourceTiming": 1616934,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 85450,
+        "cssEncoded": 28330,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 515192,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/1w-i-tyop2nvq.js",
+            "decoded": 41030,
+            "encoded": 17467
+          },
+          {
+            "url": "/_next/static/chunks/35xkkttpgwsvr.js",
+            "decoded": 38445,
+            "encoded": 12848
+          },
+          {
+            "url": "/_next/static/chunks/19m-kwjd5v7pr.js",
+            "decoded": 37043,
+            "encoded": 13449
+          },
+          {
+            "url": "/_next/static/chunks/3lo8xwkaa9xyz.js",
+            "decoded": 36926,
+            "encoded": 12963
+          },
+          {
+            "url": "/_next/static/chunks/0jx69sd90a43g.js",
+            "decoded": 35639,
+            "encoded": 14121
+          },
+          {
+            "url": "/_next/static/chunks/3735qldksenjh.js",
+            "decoded": 34267,
+            "encoded": 13490
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/new",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 3219447,
+      "unit": "bytes",
+      "target": 1600000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 50.70 60.80 63.53",
+      "load1": 50.7,
+      "at": "2026-12-15T20:04:58.978Z",
+      "details": {
+        "jsEncoded": 981898,
+        "jsFiles": 35,
+        "prefetchJs": 167376,
+        "prefetchJsEncoded": 65126,
+        "prefetchJsFiles": 7,
+        "jsResourceTiming": 3386823,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 294181,
+        "cssEncoded": 85277,
+        "fonts": 141268,
+        "fontsEncoded": 141870,
+        "images": 0,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/37727bov2l-v-.js",
+            "decoded": 423591,
+            "encoded": 130696
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/04on4djdg_lse.js",
+            "decoded": 78083,
+            "encoded": 28490
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "G10",
+      "case": "/edit/gt-brand",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 3285828,
+      "unit": "bytes",
+      "target": 1600000,
+      "op": "<=",
+      "targetText": "/home 150 KB, /decks 400 KB, /deck and /present 900 KB, /edit 1.6 MB",
+      "pass": false,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 49.92 60.47 63.39",
+      "load1": 49.92,
+      "at": "2026-12-15T20:04:58.978Z",
+      "details": {
+        "jsEncoded": 1008839,
+        "jsFiles": 38,
+        "prefetchJs": 158666,
+        "prefetchJsEncoded": 60767,
+        "prefetchJsFiles": 5,
+        "jsResourceTiming": 3444494,
+        "speculativeJs": 0,
+        "speculativeJsEncoded": 0,
+        "speculativeJsFiles": 0,
+        "css": 293285,
+        "cssEncoded": 83835,
+        "fonts": 141268,
+        "fontsEncoded": 268172,
+        "images": 515192,
+        "largestScripts": [
+          {
+            "url": "/_next/static/chunks/37727bov2l-v-.js",
+            "decoded": 423591,
+            "encoded": 130696
+          },
+          {
+            "url": "/_next/static/chunks/1ye39jvn-92ro.js",
+            "decoded": 355541,
+            "encoded": 66110
+          },
+          {
+            "url": "/_next/static/chunks/3-5f-obdfq42s.js",
+            "decoded": 285504,
+            "encoded": 91878
+          },
+          {
+            "url": "/_next/static/chunks/3a-d1nh2g2xb5.js",
+            "decoded": 263589,
+            "encoded": 81248
+          },
+          {
+            "url": "/_next/static/chunks/0s51ut45n_b5m.js",
+            "decoded": 229729,
+            "encoded": 72794
+          },
+          {
+            "url": "/_next/static/chunks/0gtwk26y2w4lh.js",
+            "decoded": 206767,
+            "encoded": 54625
+          },
+          {
+            "url": "/_next/static/chunks/2m0qjbuxb-0ua.js",
+            "decoded": 201888,
+            "encoded": 62529
+          },
+          {
+            "url": "/_next/static/chunks/17m0r32aszzvl.js",
+            "decoded": 162604,
+            "encoded": 46027
+          },
+          {
+            "url": "/_next/static/chunks/1mqjboprk-ehe.js",
+            "decoded": 116281,
+            "encoded": 32713
+          },
+          {
+            "url": "/_next/static/chunks/31hgl4aliqgu6.js",
+            "decoded": 103297,
+            "encoded": 36832
+          },
+          {
+            "url": "/_next/static/chunks/187ozq3scuigp.js",
+            "decoded": 77505,
+            "encoded": 28263
+          },
+          {
+            "url": "/_next/static/chunks/3-vs8mqh1hjmt.js",
+            "decoded": 67507,
+            "encoded": 22645
+          }
+        ]
+      }
+    },
+    {
+      "row": "H1",
+      "case": "LCP element is the heading",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": false,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": "the heading is the LCP",
+      "pass": false,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 60.61 63.33 64.47",
+      "load1": 60.61,
+      "at": "2026-12-15T20:05:26.853Z",
+      "details": {
+        "lcp": {
+          "t": 200,
+          "size": 79744,
+          "el": "div.site-frame > div.site-hero-box > picture.site-pic.is-light > img",
+          "tag": "IMG",
+          "inH1": false,
+          "text": "",
+          "url": "http://localhost:4379/_next/static/media/hero-358-light.12zmrx2ppw-4-.webp"
+        }
+      }
+    },
+    {
+      "row": "H1",
+      "case": "LCP time",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 200,
+      "unit": "ms",
+      "target": null,
+      "op": "<=",
+      "targetText": null,
+      "pass": null,
+      "note": "reported",
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 60.61 63.33 64.47",
+      "load1": 60.61,
+      "at": "2026-12-15T20:05:26.853Z",
+      "details": null
+    },
+    {
+      "row": "H1",
+      "case": "JS before first paint (external scripts fetched before FCP)",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 0,
+      "unit": "bytes",
+      "target": 0,
+      "op": "<=",
+      "targetText": "JS before first paint 0 bytes",
+      "pass": true,
+      "note": "5 inline scripts of 3033 characters beside them (the theme stamp among them); render-blocking external JS 0 bytes",
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 60.61 63.33 64.47",
+      "load1": 60.61,
+      "at": "2026-12-15T20:05:26.853Z",
+      "details": {
+        "files": [],
+        "fcp": 200
+      }
+    },
+    {
+      "row": "H2",
+      "case": "home->new warm (document navigation)",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": 231.1,
+      "unit": "ms",
+      "target": 50,
+      "op": "<=",
+      "targetText": "home to new <= 50 ms warm",
+      "pass": false,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 48.83 59.89 63.16",
+      "load1": 48.83,
+      "at": "2026-12-15T20:05:26.853Z",
+      "details": {
+        "id": "home->new",
+        "via": null,
+        "cold": {
+          "how": "document navigation",
+          "ms": 297.900146484375,
+          "frameMs": 166.2001953125,
+          "fromPointerdown": 298.000244140625,
+          "prerendered": false,
+          "activationStart": 0
+        },
+        "warm": {
+          "how": "document navigation",
+          "ms": 231.099853515625,
+          "frameMs": 208.099853515625,
+          "fromPointerdown": 231.099853515625,
+          "prerendered": false,
+          "activationStart": 0
+        },
+        "error": null,
+        "uptime": {
+          "line": "12:04  up 1 day,  7:34, 2 users, load averages: 48.83 59.89 63.16",
+          "load1": 48.83
+        }
+      }
+    },
+    {
+      "row": "H3",
+      "case": "heading and buttons readable and pressable in the first painted frame",
+      "width": 390,
+      "run": 1,
+      "status": "measured",
+      "value": true,
+      "unit": "bool",
+      "target": true,
+      "op": "==",
+      "targetText": null,
+      "pass": true,
+      "note": null,
+      "uptime": "12:04  up 1 day,  7:34, 2 users, load averages: 60.61 63.33 64.47",
+      "load1": 60.61,
+      "at": "2026-12-15T20:05:26.853Z",
+      "details": {
+        "fcp": 200,
+        "firstFrame": {
+          "ts": 195.1,
+          "t": 198.6000000089407,
+          "h1": true,
+          "h1Visible": true,
+          "links": 2,
+          "linksPressable": true
+        },
+        "firstReadableAt": 171.5,
+        "readableAfterFcpMs": 0,
+        "frames": 286
+      }
+    }
+  ],
+  "loadRequestsNotGet": [
+    {
+      "route": "/home",
+      "width": 1440,
+      "requests": [
+        "POST /api/x/csp/report"
+      ]
+    },
+    {
+      "route": "/new",
+      "width": 1440,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll"
+      ]
+    },
+    {
+      "route": "/edit/gt-brand",
+      "width": 1440,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/agentActions.runDeckAction",
+        "POST /api/s/sessions.poll",
+        "POST /api/decks/gt-brand/presence"
+      ]
+    },
+    {
+      "route": "/home",
+      "width": 730,
+      "requests": [
+        "POST /api/x/csp/report"
+      ]
+    },
+    {
+      "route": "/new",
+      "width": 730,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll"
+      ]
+    },
+    {
+      "route": "/edit/gt-brand",
+      "width": 730,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll",
+        "POST /api/s/agentActions.runDeckAction",
+        "POST /api/decks/gt-brand/presence"
+      ]
+    },
+    {
+      "route": "/home",
+      "width": 390,
+      "requests": [
+        "POST /api/x/csp/report"
+      ]
+    },
+    {
+      "route": "/new",
+      "width": 390,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/sessions.poll"
+      ]
+    },
+    {
+      "route": "/edit/gt-brand",
+      "width": 390,
+      "requests": [
+        "POST /api/x/csp/report",
+        "POST /api/s/sessions.attach",
+        "POST /api/s/agentActions.runDeckAction",
+        "POST /api/s/sessions.poll",
+        "POST /api/decks/gt-brand/presence"
+      ]
+    }
+  ]
+}

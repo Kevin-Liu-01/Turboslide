@@ -3091,6 +3091,7 @@ export const TOOLBAR_HEAD: ReadonlyArray<ToolbarControl> = [
     key: shortcut('Option+/', 'Alt+/ or Alt+Z'),
     status: 'now',
     item: 'help.searchMenus',
+    doc: 'Finds a menu item by its name and runs it',
   },
   {
     control: 'toolbar.newSlide',
@@ -3112,6 +3113,7 @@ export const TOOLBAR_HEAD: ReadonlyArray<ToolbarControl> = [
     item: 'edit.undo',
     when: 'canEdit',
     enabled: 'canUndo',
+    doc: 'Takes back the last change',
   },
   {
     control: 'toolbar.redo',
@@ -3122,6 +3124,7 @@ export const TOOLBAR_HEAD: ReadonlyArray<ToolbarControl> = [
     item: 'edit.redo',
     when: 'canEdit',
     enabled: 'canRedo',
+    doc: 'Puts back the last change Undo took',
   },
   {
     control: 'toolbar.print',
@@ -3130,6 +3133,7 @@ export const TOOLBAR_HEAD: ReadonlyArray<ToolbarControl> = [
     key: shortcut('Cmd+P'),
     status: 'now',
     item: 'file.print',
+    doc: 'Opens the slides for printing or saving as a PDF',
   },
   /* Paint format: parked by docs/FOCUS.md 3.3, returned by docs/archive/rounds/RETURN.md 2.11 and 3.2 (it
      copies the weight, the colour and the size, audit-formatting row 61) */
@@ -3170,6 +3174,7 @@ export const TOOLBAR_TAIL_DEFAULT: ReadonlyArray<ToolbarControl> = [
     icon: 'text',
     status: 'now',
     item: 'insert.textBox',
+    doc: 'Drag on the slide to draw a text box',
     when: 'canEdit',
   },
   {
@@ -3179,6 +3184,7 @@ export const TOOLBAR_TAIL_DEFAULT: ReadonlyArray<ToolbarControl> = [
     status: 'now',
     item: 'insert.image',
     arrow: 'insert.image',
+    doc: 'A picture on the slide; the arrow lists where it comes from',
     when: 'canEdit',
   },
   /* cycle 2: the two buttons left the default view with Insert > Shape and Insert > Line under
@@ -3191,6 +3197,7 @@ export const TOOLBAR_TAIL_DEFAULT: ReadonlyArray<ToolbarControl> = [
     status: 'now',
     item: 'insert.shape',
     arrow: 'insert.shape',
+    doc: 'A shape on the slide; the arrow picks which one',
     when: 'canEdit',
   },
   {
@@ -3200,6 +3207,7 @@ export const TOOLBAR_TAIL_DEFAULT: ReadonlyArray<ToolbarControl> = [
     status: 'now',
     item: 'insert.line',
     arrow: 'insert.line',
+    doc: 'A line or an arrow on the slide; the arrow picks which one',
     when: 'canEdit',
   },
   {
@@ -3232,6 +3240,7 @@ export const TOOLBAR_TAIL_DEFAULT: ReadonlyArray<ToolbarControl> = [
     status: 'now',
     item: 'slide.applyLayout',
     arrow: 'slide.applyLayout',
+    doc: 'Where the title and the text sit on this slide; the arrow picks another layout',
     when: 'canEdit',
   },
   /* docs/FOCUS.md 3.3 parked Theme, Transition (Later) and Hide the menus; Theme returned with
@@ -3244,6 +3253,7 @@ export const TOOLBAR_TAIL_DEFAULT: ReadonlyArray<ToolbarControl> = [
     text: true,
     status: 'now',
     item: 'slide.changeTheme',
+    doc: 'The fonts and colors of the whole presentation',
     when: 'canEdit',
   },
   /* HTML-SLIDES-DESIGN 2.5: Transition opens Slide > Transition; the button stays behind Tools >

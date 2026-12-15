@@ -361,7 +361,7 @@ const FilmCard = memo(function FilmCardBase({
   const name = `Slide ${n}${facts.skip ? ', skipped' : ''}`;
   const tip = tipProps({
     name: item.title,
-    ...(facts.skip ? { doc: FILMSTRIP.skipped } : {}),
+    doc: facts.skip ? FILMSTRIP.skipped : FILMSTRIP.card,
   });
   const { onPick, onOpenGrid, onMenu, onDragStart, onDragOver, onDrop, onDragEnd } = handlers;
   /* one ref callback for the observer and the follow, stable while neither changes, so the follow

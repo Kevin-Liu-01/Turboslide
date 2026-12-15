@@ -121,7 +121,7 @@ export function Snackbar() {
             aria-label="Dismiss"
             data-control="snackbar.dismiss"
             onClick={close}
-            {...tipProps({ name: 'Dismiss', key: 'Esc' })}
+            {...tipProps({ name: 'Dismiss', doc: 'Closes the message', key: 'Esc' })}
           >
             <Icon name="close" />
           </button>

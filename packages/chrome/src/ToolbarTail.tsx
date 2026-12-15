@@ -1064,6 +1064,7 @@ export function ToolbarTail() {
     key: hide.key,
     status: 'now',
     item: hide.id,
+    doc: 'Gives the slide the room of the menu bar; the same button shows it again',
   };
 
   /* the More menu lists the folded controls alone, in the tail's order, with their labels */
@@ -1663,7 +1664,7 @@ function FontSizeField({
         }}
         {...tipProps({
           name: decrease.label,
-          ...(minusEnd === undefined ? {} : { doc: minusEnd }),
+          doc: minusEnd ?? 'One step down the type ladder',
           ...(decreaseKey === undefined ? {} : { key: decreaseKey }),
         })}
       >
@@ -1715,7 +1716,7 @@ function FontSizeField({
         }}
         {...tipProps({
           name: increase.label,
-          ...(plusEnd === undefined ? {} : { doc: plusEnd }),
+          doc: plusEnd ?? 'One step up the type ladder',
           ...(increaseKey === undefined ? {} : { key: increaseKey }),
         })}
       >

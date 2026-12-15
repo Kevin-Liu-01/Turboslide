@@ -271,7 +271,7 @@ describe('the Shader section', () => {
       fireEvent.mouseEnter(strength);
       vi.advanceTimersByTime(400);
       /* the plate names the control; the sentence is its accessible description (decision 5) */
-      const plate = document.querySelector('.pt-tip');
+      const plate = document.querySelector<HTMLElement>('.pt-tip');
       expect(plate?.hidden).toBe(false);
       const unused = strength.closest('[data-tip]')?.getAttribute('aria-description') ?? '';
       expect(unused).toContain('how strong the effect is');

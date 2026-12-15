@@ -279,6 +279,7 @@ function textControls(options: { table?: boolean } = {}): TailControl[] {
       key: shortcut('Cmd+B'),
       status: 'now',
       item: 'format.text.bold',
+      doc: 'Heavier type on the selected text',
     },
     {
       control: 'toolbar.italic',
@@ -287,6 +288,7 @@ function textControls(options: { table?: boolean } = {}): TailControl[] {
       key: shortcut('Cmd+I'),
       status: 'now',
       item: 'format.text.italic',
+      doc: 'Slanted type on the selected text',
     },
     {
       control: 'toolbar.underline',
@@ -295,6 +297,7 @@ function textControls(options: { table?: boolean } = {}): TailControl[] {
       key: shortcut('Cmd+U'),
       status: 'now',
       item: 'format.text.underline',
+      doc: 'A line under the selected text',
     },
     {
       control: 'toolbar.textColor',
@@ -323,6 +326,7 @@ function textControls(options: { table?: boolean } = {}): TailControl[] {
       key: shortcut('Cmd+K'),
       status: 'now',
       item: 'insert.link',
+      doc: 'A link on the selected text or object, to a page or a slide',
       dividerBefore: true,
     },
     /* SPEC-3 5.3, 13.1: live, absent for a role that cannot comment, disabled in Viewing mode */
@@ -356,6 +360,7 @@ function textControls(options: { table?: boolean } = {}): TailControl[] {
       icon: 'bars-arrow-down',
       status: 'now',
       op: 'spacing',
+      doc: 'The space between lines and around paragraphs',
       dropdown: true,
     },
     {
@@ -385,6 +390,7 @@ function textControls(options: { table?: boolean } = {}): TailControl[] {
       key: shortcut('Cmd+['),
       status: 'now',
       item: 'format.alignIndent.decreaseIndent',
+      doc: 'Moves the paragraph one step to the left',
     },
     {
       control: 'toolbar.increaseIndent',
@@ -393,6 +399,7 @@ function textControls(options: { table?: boolean } = {}): TailControl[] {
       key: shortcut('Cmd+]'),
       status: 'now',
       item: 'format.alignIndent.increaseIndent',
+      doc: 'Moves the paragraph one step to the right',
     },
     {
       control: 'toolbar.clearFormatting',
@@ -412,6 +419,7 @@ const FORMAT_OPTIONS: TailControl = {
   text: true,
   status: 'now',
   item: 'format.formatOptions',
+  doc: 'Size, position and the other settings of the selection, in the right panel',
   op: 'formatOptions',
   dividerBefore: true,
 };

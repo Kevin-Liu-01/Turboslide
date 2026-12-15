@@ -1138,6 +1138,8 @@ export const DOWNLOAD_PROGRESS = {
 /** The filmstrip (SPEC 12 "Filmstrip"). */
 export const FILMSTRIP = {
   skipped: 'Skipped: not shown when presenting or in downloads',
+  /* a card's sentence, its accessible description (docs/REBUILD.md section 9 decision 5) */
+  card: 'Opens the slide; drag it to move it, or right click for its menu',
   empty: 'Click + to add a slide',
   gtLayouts: 'More layouts',
 } as const;

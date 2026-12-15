@@ -663,6 +663,7 @@ export function Select<T extends string>({
         aria-disabled={hold['aria-disabled']}
         autoFocus={autoFocus}
         data-tip={tipAnchor['data-tip']}
+        aria-description={tipAnchor['aria-description']}
         onMouseEnter={onMouseEnter}
         onMouseMove={onMouseMove}
         onMouseLeave={tipAnchor.onMouseLeave}

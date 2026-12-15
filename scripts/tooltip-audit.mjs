@@ -14,11 +14,11 @@
 // only under --strict; a Seg option, a menu item, an input, a select, a link and anything with a
 // button or option role is interactive; `<option>` elements, the sheet's own content (.ts-sheet,
 // .ts-stage) and elements under [aria-hidden="true"] or [hidden] (a closed dropdown's list) are
-// not. The audit opens the surfaces a first look does not show: the Insert and Export menus, the
-// palette, a slide row's menu, and, with --edit, the inspector with a block selected. Against a
-// server on this checkout (a localhost base) it also seeds a scratch deck with one freeform slide,
-// decks/tooltip-audit, selects a positioned block there and walks the stage's handles and the
-// arrange bar, then removes the deck; elsewhere pass --freeform-url <edit url of a freeform slide>
+// not. The audit opens the surfaces a first look does not show: each menu bar menu from its
+// title, the Insert and Export menus, the palette, a slide row's menu, and, with --edit, the
+// inspector with a block selected. Against a server on this checkout (a localhost base) it also
+// seeds a scratch deck with one freeform slide, decks/tooltip-audit, selects a positioned block
+// there and walks the stage's move chip and resize handles, then removes the deck; elsewhere pass --freeform-url <edit url of a freeform slide>
 // or the surface is skipped and said so. Exit 0 when every page is covered, 1 when an element is
 // missing, 2 when a page could not be walked.
 // Since the focus round (docs/FOCUS.md 3.1) the audit runs in two passes: the default view (Tools
@@ -168,6 +168,19 @@ async function openSurfaces(page, options) {
     results.push({ surface: name, hits: missing, titleOnly, sentenceless });
   };
   await collect('page');
+  /* each menu bar menu, opened from its title (the menu rows carry plates like any control) */
+  for (const title of await page.$$('[data-control^="menubar."]')) {
+    const id = (await title.getAttribute('data-control'))?.slice('menubar.'.length);
+    try {
+      await title.click({ timeout: 1000 });
+      await page.waitForSelector('[role="menu"]', { timeout: 2000 });
+      await collect(`${id} menu`);
+    } catch {
+      // a title that is not clickable at this width is not a finding
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(120);
+  }
   /* a slide row's menu */
   if (await page.$('.pt-orow-more')) {
     await clickAll('.pt-orow-more >> nth=0');
@@ -203,9 +216,11 @@ async function openSurfaces(page, options) {
 
 /**
  * The freeform stage: the page is the editor on a slide whose blocks carry `pos`; the window API
- * goes to it, the inspector's block list selects the first positioned block, and the walk sees
- * the move chip, the eight resize squares and the arrange bar (the controls the other pages
- * never show, and the ones that carried native titles before the editor depth fixes).
+ * goes to it, a click on the first positioned block selects it, and the walk sees the move chip
+ * and the eight resize squares (the controls the other pages never show, and the ones that
+ * carried native titles before the editor depth fixes). The inspector's block list and the
+ * arrange bar this walk once used are gone from the editor (SPEC 4.3; the Arrange menu and the
+ * right-click menu carry align, distribute and order), so the stage itself is clicked.
  */
 async function freeformSurface(page, options, slideId) {
   const results = [];
@@ -227,10 +242,12 @@ async function freeformSurface(page, options, slideId) {
   await page.waitForFunction(() => document.querySelector('.ts-overlay[data-freeform]'), null, {
     timeout: 15000,
   });
-  const row = await page.$('.ts-insp-block-row');
-  if (!row) throw new Error('the freeform slide lists no block in the inspector');
-  await row.click({ timeout: 2000 });
-  await page.waitForSelector('.ts-arrange', { timeout: 5000 });
+  const block = await page.$(
+    '.ts-stagewrap.ts-editor .pt-slide:not(.is-leaving) [data-block]:not([data-block=""])',
+  );
+  if (!block) throw new Error('the freeform slide draws no block on the stage');
+  await block.click({ timeout: 2000 });
+  await page.waitForSelector('.ts-overlay .ts-select-chip', { timeout: 5000 });
   await collect('freeform stage, block selected');
   return results;
 }

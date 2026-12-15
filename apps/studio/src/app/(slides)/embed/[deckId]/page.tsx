@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { EmbedPage } from '../../../../page-parts/deck-page';
@@ -24,7 +25,12 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 async function viewOf(params: Params, searchParams: SearchParams) {
   const [{ deckId }, raw] = await Promise.all([params, searchParams]);
   const search = validateDeckSearch(firstValues(raw));
-  return { search, read: await settle(() => loadDeckView(deckId, search.theme, search.p, false)) };
+  return {
+    search,
+    read: await settle(
+      async () => (await loadDeckView(deckId, search.theme, search.p, false)) ?? notFound(),
+    ),
+  };
 }
 
 export async function generateMetadata({

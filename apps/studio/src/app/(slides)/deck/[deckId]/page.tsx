@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { AccessPage } from '../../../../page-parts/access-page';
 import { deckCardPicture } from '../../../../page-parts/deck-card';
 import katagamiMonoWoff2 from '../../../../components/site/fonts/katagami-mono-core.woff2';
 import { DeckPage, DeckRefused } from '../../../../page-parts/deck-page';
@@ -24,8 +25,9 @@ import { deckMetadata } from '../../../../page-parts/site-metadata';
  * the token carries `X-Robots-Tag: noindex` (VERIFICATION-3 finding 48), and a revoked token is
  * answered 410 with "This presentation is no longer published" before any shell; the proxy runs
  * that gate and sets the header (server/published.ts; docs/REBUILD.md 4.3 item 19). A missing or
- * restricted deck is the You need access page (./not-found.tsx; VERIFICATION-3 finding 53), with
- * status 404 from the proxy on a document request (4.3 item 20).
+ * restricted deck is the You need access page (VERIFICATION-3 finding 53), drawn by the viewer's
+ * own streamed part so the HTML carries it, with status 404 from the proxy on a document request
+ * (4.3 item 20; docs/rebuild/lane-1.md).
  *
  * The page attaches a studio session only when the address carries `?agent=1`
  * (components/useStudioSession.ts `agentSessionRequested`; docs/archive/rounds/SYNC.md 3.10), so
@@ -56,6 +58,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { search, read } = await viewOf(params, searchParams);
   if (!read.ok) return search.p === undefined ? {} : { robots: { index: false } };
+  /* the You need access page is never indexed, as Next marks a `notFound()` page */
+  if (read.value === null) return { robots: { index: false } };
   const { payload } = read.value;
   return deckMetadata(
     {
@@ -69,8 +73,10 @@ export async function generateMetadata({
 }
 
 async function Viewer({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
-  const { read } = await viewOf(params, searchParams);
+  const { deckId, read } = await viewOf(params, searchParams);
   if (!read.ok) return <DeckRefused refusal={read.refusal} />;
+  /* a missing or unreadable deck: the page itself, in the HTML the proxy answers 404 with */
+  if (read.value === null) return <AccessPage deckId={deckId} />;
   return <DeckPage payload={read.value.payload} rest={read.value.rest} />;
 }
 

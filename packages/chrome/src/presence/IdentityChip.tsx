@@ -234,6 +234,12 @@ export function IdentityChip({
           width={plate}
           height={plate}
           onError={() => setFailed(wanted ?? null)}
+          /* the editor's HTML is server rendered since the Next rebuild (docs/rebuild/lane-1.md),
+             so a picture can fail before hydration attaches onError; a broken one found at mount
+             falls back the same way */
+          ref={(img) => {
+            if (img !== null && img.complete && img.naturalWidth === 0) setFailed(wanted ?? null);
+          }}
         />
       ) : (
         <svg

@@ -37,7 +37,12 @@ import { instanceFacts, newRequestTiming, serverTimingValue } from './server/ser
 /** The marker on the proxy's own second request for a 404's body: that request is not checked. */
 const GATE_PASS_HEADER = 'x-turboslide-gate';
 
-/** A document load: the browser's fetch metadata, or a GET that accepts HTML without it. */
+/**
+ * A document load: a browser's navigation by its fetch metadata, or any GET from a client that
+ * sends none (curl, an agent, a link checker, a spec's request context), which reads the status
+ * the old route loaders answered to every GET: a missing deck is 404 whatever the `accept` header
+ * (docs/rebuild/lane-1.md). A browser's own `fetch()` says `empty` and streams the page.
+ */
 function isDocumentRequest(request: Request): boolean {
   if (request.method !== 'GET' && request.method !== 'HEAD') return false;
   /* a client navigation's flight request or a prefetch */
@@ -45,7 +50,7 @@ function isDocumentRequest(request: Request): boolean {
     return false;
   const dest = request.headers.get('sec-fetch-dest');
   if (dest !== null) return dest === 'document' || dest === 'iframe';
-  return (request.headers.get('accept') ?? '').includes('text/html');
+  return true;
 }
 
 /** The `name=value` pair of a `Set-Cookie` value added to a request's cookie header. */

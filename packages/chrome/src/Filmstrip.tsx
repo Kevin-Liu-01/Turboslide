@@ -354,8 +354,14 @@ type FilmCardProps = {
   theme: 'light' | 'dark';
   dragging: boolean;
   drop: 'before' | 'after' | null;
-  /** the transform that shows the card at its place after the drop (E5), while a drag is on */
-  move?: string;
+  /**
+   * the offset (px along the strip's axis) that shows the card at its place after the drop (E5),
+   * while a drag is on: a relative offset, never a transform, because a transformed card lost the
+   * drop in Chromium (docs/rebuild/lane-4.md, E5)
+   */
+  move?: number;
+  /** the strip's axis for `move`: y in the column, x in the phone's sideways strip */
+  axis?: 'x' | 'y';
   refused: boolean;
   /** the shared window's decision (SPEC-4 0.41): the clone mounts while true */
   near: boolean;
@@ -396,6 +402,7 @@ function sameCard(prev: FilmCardProps, next: FilmCardProps): boolean {
     prev.dragging === next.dragging &&
     prev.drop === next.drop &&
     prev.move === next.move &&
+    prev.axis === next.axis &&
     prev.refused === next.refused &&
     prev.near === next.near &&
     prev.eager === next.eager &&
@@ -424,6 +431,7 @@ const FilmCard = memo(function FilmCardBase({
   dragging,
   drop,
   move,
+  axis = 'y',
   refused,
   near,
   eager = false,
@@ -441,10 +449,13 @@ const FilmCard = memo(function FilmCardBase({
   const { onPick, onOpenGrid, onMenu, onDragStart, onDragEnd } = handlers;
   const style = useMemo<CSSProperties | undefined>(
     () =>
-      current || move
-        ? { ...(current ? CURRENT_CARD_STYLE : null), ...(move ? { transform: move } : null) }
+      current || move !== undefined
+        ? {
+            ...(current ? CURRENT_CARD_STYLE : null),
+            ...(move === undefined ? null : axis === 'x' ? { left: move } : { top: move }),
+          }
         : undefined,
-    [current, move],
+    [current, move, axis],
   );
   /* one ref callback for the observer and the follow, stable while neither changes, so the follow
      still fires when the card mounts or becomes current and never on an unrelated render */
@@ -995,13 +1006,9 @@ export function Filmstrip({
   })();
   const shown = preview ?? pending;
   const shifts = slots && shown ? roomShifts(slots, order, shown) : null;
-  /* the column makes room; the phone's sideways strip keeps the drop line, because a card moved
-     along x inside that scroller lost the drop in Chromium (docs/rebuild/lane-4.md, E5) */
-  const roomy = slots !== null && slots.axis === 'y';
-  const moveOfCard = (id: string): string | undefined => {
-    const by = roomy ? shifts?.get(id) : undefined;
-    return by === undefined ? undefined : `translateY(${by}px)`;
-  };
+  /* the column and the phone's sideways strip make room; the drop line stays for a section's head */
+  const roomy = slots !== null;
+  const moveOfCard = (id: string): number | undefined => shifts?.get(id);
 
   const onDragStart = (item: ShellItem, event: DragEvent<HTMLElement>) => {
     const ids = selectedRef.current.includes(item.id)
@@ -1358,6 +1365,7 @@ export function Filmstrip({
                   !roomy && drop !== null && 'id' in drop && drop.id === item.id ? drop.half : null
                 }
                 move={moveOfCard(item.id)}
+                {...(slots ? { axis: slots.axis } : null)}
                 refused={refused === item.id}
                 near={window_.isNear(item.id)}
                 eager={firstCards.has(item.id)}

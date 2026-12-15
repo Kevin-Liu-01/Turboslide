@@ -38,7 +38,7 @@ function rect(x: number, y: number, w: number, h: number): DOMRect {
     right: x + w,
     bottom: y + h,
     toJSON: () => ({}),
-  } as DOMRect;
+  };
 }
 
 function place(element: HTMLElement, x: number, y: number, w: number, h: number): void {
@@ -231,6 +231,34 @@ describe('the hover plate (docs/REBUILD.md G6)', () => {
     /* resting 40 px past C, clear of every control: the plate leaves */
     pointer('pointermove', gap, { clientX: 148, clientY: 20 });
     expect(plate?.style.opacity).toBe('0');
+  });
+
+  it('gives the plate to the input that marked a control last: the pointer after a keyboard focus, then the keyboard again', () => {
+    document.body.innerHTML = `
+      <div role="toolbar" id="bar"><button id="a">A</button><button id="b">B</button><button id="c">C</button></div>`;
+    const bar = document.getElementById('bar') as HTMLElement;
+    const a = document.getElementById('a') as HTMLElement;
+    const b = document.getElementById('b') as HTMLElement;
+    const c = document.getElementById('c') as HTMLElement;
+    place(bar, 0, 0, 200, 40);
+    place(a, 4, 4, 32, 32);
+    place(b, 40, 4, 32, 32);
+    place(c, 76, 4, 32, 32);
+    Object.defineProperty(bar, 'scrollWidth', { configurable: true, value: 200 });
+    Object.defineProperty(bar, 'scrollHeight', { configurable: true, value: 40 });
+    /* the keyboard reaches A: no pointer-focus mark, so the focus is the keyboard's */
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    a.focus();
+    const plate = plateElement(bar);
+    expect(plate?.style.clipPath).toBe('inset(4px 164px 4px 4px round 0px)');
+    /* the pointer then crosses B: the plate follows it while A keeps the focus */
+    pointer('pointerover', b);
+    expect(document.activeElement).toBe(a);
+    expect(plate?.style.clipPath).toBe('inset(4px 128px 4px 40px round 0px)');
+    /* the keyboard moves on to C: the plate goes with it */
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    c.focus();
+    expect(plate?.style.clipPath).toBe('inset(4px 92px 4px 76px round 0px)');
   });
 
   it('never moves for a touch', () => {

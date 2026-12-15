@@ -12,8 +12,10 @@
 // `clip-path: inset(... round r)`, so it copies each control's corner at any size and moves on the
 // compositor (docs/REBUILD.md 2.2: a settle runs on transform, opacity or clip-path only).
 //
-// What the plate marks, first that applies: the control the keyboard focused (`:focus-visible`),
-// the control under a mouse or a pen, and the control whose menu is open (`aria-expanded="true"`).
+// What the plate marks: the control the keyboard focused (`:focus-visible`) or the control under
+// a mouse or a pen, whichever input marked one last (the other stands in when that one leaves),
+// else the control whose menu is open (`aria-expanded="true"`). The keyboard's ring stays on its
+// control while the pointer holds the plate.
 // It slides to a neighbour, a control at most MOTION.plate.neighbourGap px away, or to any control
 // while a slide still runs, over `plateSlideMs(d)` on the spring; it enters anywhere else from
 // scale .94, opacity .7 and 4 px back along the pointer's path; it leaves over the out duration.
@@ -226,6 +228,9 @@ class Plate {
   private readonly observer: MutationObserver | null;
   private hovered: HTMLElement | null = null;
   private focused: HTMLElement | null = null;
+  /* the input that marked a control last: a pointer that moves after the keyboard took the
+     plate takes it back, and the keyboard's next focus takes it again */
+  private lead: Reason = 'hover';
   private target: HTMLElement | null = null;
   private box: PlateBox | null = null;
   private shape: Animation | null = null;
@@ -254,6 +259,7 @@ class Plate {
   set(reason: Reason, item: HTMLElement | null, direction: { dx: number; dy: number } | null) {
     if (reason === 'focus') this.focused = item;
     else this.hovered = item;
+    if (item !== null) this.lead = reason;
     this.refresh(direction);
   }
 
@@ -274,7 +280,10 @@ class Plate {
 
   refresh(direction: { dx: number; dy: number } | null): void {
     const live = (el: HTMLElement | null) => (el !== null && el.isConnected ? el : null);
-    const next = live(this.focused) ?? live(this.hovered) ?? this.openItem();
+    const focused = live(this.focused);
+    const hovered = live(this.hovered);
+    const next =
+      (this.lead === 'hover' ? (hovered ?? focused) : (focused ?? hovered)) ?? this.openItem();
     this.moveTo(next, direction);
   }
 

@@ -155,13 +155,11 @@
 }
 
 /* while a card is dragged the others make room on the spring (docs/REBUILD.md 2.4 E5): each card
-   moves to its place in the dropped order by a relative offset (top in the column, left in the
-   phone's strip), the dragged card faded at the place it would land. Not a transform: a
-   transformed card lost the drop in Chromium (docs/rebuild/lane-4.md, E5) */
+   moves to its place in the dropped order by a relative offset, the dragged card faded at the
+   place it would land. Not a transform: a transformed card lost the drop in Chromium
+   (docs/rebuild/lane-4.md, E5) */
 .ts-film[data-reorder] > .ts-card {
-  transition:
-    top var(--pt-dur-spring) var(--pt-spring),
-    left var(--pt-dur-spring) var(--pt-spring);
+  transition: top var(--pt-dur-spring) var(--pt-spring);
 }
 
 .ts-card[data-drop]::after {

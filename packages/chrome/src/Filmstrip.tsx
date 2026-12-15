@@ -1006,9 +1006,10 @@ export function Filmstrip({
   })();
   const shown = preview ?? pending;
   const shifts = slots && shown ? roomShifts(slots, order, shown) : null;
-  /* the column and the phone's sideways strip make room; the drop line stays for a section's head */
-  const roomy = slots !== null;
-  const moveOfCard = (id: string): number | undefined => shifts?.get(id);
+  /* the column makes room; the phone's sideways strip keeps the drop line, because there any
+     moved card, by transform or by offset, lost the drop in Chromium (docs/rebuild/lane-4.md, E5) */
+  const roomy = slots !== null && slots.axis === 'y';
+  const moveOfCard = (id: string): number | undefined => (roomy ? shifts?.get(id) : undefined);
 
   const onDragStart = (item: ShellItem, event: DragEvent<HTMLElement>) => {
     const ids = selectedRef.current.includes(item.id)

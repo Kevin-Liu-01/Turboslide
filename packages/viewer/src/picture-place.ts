@@ -279,6 +279,15 @@ export function pictureInsertBox(
   return [x, y, w, h];
 }
 
+/**
+ * How many of a file's first bytes the picture sniff reads: 4096, the window of the intake's own
+ * sniff (packages/headless shared.ts `sniffImage`), so the editor never refuses an svg the server
+ * takes. At 512 the product's own icon.svg was refused as not a picture from a5dc78767
+ * (2026-10-30), when its head comment came to end past byte 512 (core/svg.spec.ts
+ * `svg.intake.long-comment`).
+ */
+export const PICTURE_SNIFF_BYTES = 4096;
+
 /** The picture formats the upload takes, told by their first bytes. */
 export type PictureKind = 'png' | 'jpeg' | 'gif' | 'webp' | 'svg' | 'avif' | 'bmp' | 'heic';
 
@@ -287,7 +296,7 @@ export type PictureKind = 'png' | 'jpeg' | 'gif' | 'webp' | 'svg' | 'avif' | 'bm
  * file renamed .png, an empty file): the sentence "the file is not a picture" is answered before
  * any upload and no placeholder is drawn (audit-brand 12; the gaps audit's replace with a broken
  * PNG went silent). SVG is read as text starting with `<`: a BOM, white space, an XML declaration
- * and any number of comments may stand before `<svg` inside the 512 bytes the intake reads
+ * and any number of comments may stand before `<svg` inside the `PICTURE_SNIFF_BYTES` read
  * (docs/archive/rounds/POLISH.md item 50; audit-media item 22: the product's own icon.svg opens with a comment
  * over 256 characters and was refused as "not a picture").
  */
@@ -313,7 +322,7 @@ export function sniffPictureKind(bytes: Uint8Array): PictureKind | null {
   while (i < bytes.length && (at(i) === 0x20 || at(i) === 0x0a || at(i) === 0x0d || at(i) === 0x09))
     i += 1;
   if (at(i) === 0x3c) {
-    const head = ascii(i, Math.min(512, bytes.length - i)).toLowerCase();
+    const head = ascii(i, Math.min(PICTURE_SNIFF_BYTES, bytes.length - i)).toLowerCase();
     if (head.startsWith('<?xml')) return 'svg';
     /* the comments and the white space before the root, then the root's name */
     const rest = head.replace(/^(?:\s|<!--[\s\S]*?-->|<!--[\s\S]*$)*/, '');

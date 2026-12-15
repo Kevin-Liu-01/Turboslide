@@ -21,11 +21,11 @@ import { isCoreId } from './matrix';
 // Lane C's rows of the Round 1 follow-up (the pages and the words the production verification of
 // Round 1 found): the editor's Sign in dialog sized to its content, the animated pattern's chip
 // noun, the refused page's words for an address that names no presentation, the /deck view's
-// first visit hint clear of the book's title, and the trash page's ruled rows. core/decks.spec.ts
-// calls `pagesR1f()` once and spreads its ids into its coverage list, so the rows live in this one
-// module. A row's test is declared only once its row is in the matrix, so each commit of the lane
-// enters its row and its test together. Each test opens its own contexts; every deck it makes is
-// torn down through the product at the end.
+// first visit with no hint and nothing over the book's title, and the trash page's ruled rows.
+// core/decks.spec.ts calls `pagesR1f()` once and spreads its ids into its coverage list, so the
+// rows live in this one module. A row's test is declared only once its row is in the matrix, so
+// each commit of the lane enters its row and its test together. Each test opens its own contexts;
+// every deck it makes is torn down through the product at the end.
 
 type Person = { context: BrowserContext; page: Page; scratch: Scratch };
 const people: Person[] = [];
@@ -87,9 +87,6 @@ async function signInBand(page: Page) {
     };
   });
 }
-
-const overlaps = (a: Rect | null, b: Rect | null): boolean =>
-  a !== null && b !== null && a.x < b.right && b.x < a.right && a.y < b.bottom && b.y < a.bottom;
 
 /** Declares the lane's rows; returns their ids for the spec file's coverage list. */
 export function pagesR1f(): string[] {
@@ -219,43 +216,72 @@ export function pagesR1f(): string[] {
     test.info().annotations.push({ type: 'refused page', description: readings.join(' | ') });
   });
 
-  /* item 4: on a phone the first visit hint hung over the book's title */
+  /* item 4: on a phone the first visit hint hung over the book's title. The rebuild removed the
+     hint (docs/REBUILD.md P3; the toolbar's Help key names every key), so a first visit draws no
+     hint and nothing covers the title */
   row('view.book.hint-clear', async ({ browser }) => {
     test.setTimeout(240_000);
     const readings: string[] = [];
     for (const theme of ['light', 'dark'] as const)
       for (const width of [1440, 1280, 390]) {
-        /* a fresh context is a first visit: the hint shows for 5 s on the shell's first open */
+        /* a fresh context is a first visit */
         const { page } = await contextAt(browser, width, width < 720 ? 844 : 900, theme);
         await page.goto('/deck/gt-brand?mode=book');
-        /* the hint holds 5 s from the shell's boot: the boxes are read in the first frame that
-           draws both the hint and the book's title */
-        type Facts = { toast: Rect | null; h1: Rect | null };
+        await expect(page.locator('.pt-viewer:not(.ts-skeleton)')).toHaveAttribute(
+          'data-settled',
+          '',
+          { timeout: 60_000 },
+        );
+        await page.locator('.pt-book-head h1').waitFor({ timeout: 60_000 });
+        /* the removed hint showed on the shell's boot and held 5 s, so the page is read every
+           100 ms for 6 s from the settled frame. A notice is the snackbar or the viewer's toast;
+           a cover is a floating plate on screen over the title's box, or another element that
+           answers the hit test at the title's centre or at its first line's ends */
+        type Facts = { hint: string | null; cover: string | null; h1: Rect | null };
         const read = (): Promise<Facts> =>
           page.evaluate(() => {
-            const box = (el: Element | null) => {
-              if (!el) return null;
-              const r = el.getBoundingClientRect();
-              return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, w: r.width, h: r.height };
-            };
-            return {
-              toast: box(document.querySelector('.ts-snackbar.is-on')),
-              h1: box(document.querySelector('.pt-book-head h1')),
-            };
+            const h1 = document.querySelector('.pt-book-head h1');
+            const r = h1?.getBoundingClientRect() ?? null;
+            const h1Box =
+              r === null
+                ? null
+                : { x: r.x, y: r.y, right: r.right, bottom: r.bottom, w: r.width, h: r.height };
+            const name = (el: Element) =>
+              [el.tagName.toLowerCase(), ...String(el.className).trim().split(/\s+/)]
+                .filter(Boolean)
+                .join('.');
+            const notice = document.querySelector('.ts-snackbar.is-on, .pt-toast.is-on');
+            let cover: string | null = null;
+            if (h1 && r) {
+              for (const plate of document.querySelectorAll('.pt-float.is-on')) {
+                const p = plate.getBoundingClientRect();
+                const meets =
+                  p.width > 0 && p.x < r.right && r.x < p.right && p.y < r.bottom && r.y < p.bottom;
+                if (meets) cover = name(plate);
+              }
+              const line = Math.min(r.height, 24) / 2;
+              for (const [x, y] of [
+                [r.x + r.width / 2, r.y + r.height / 2],
+                [r.x + 4, r.y + line],
+                [r.right - 4, r.y + line],
+              ] as const) {
+                if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+                const hit = document.elementFromPoint(x, y);
+                if (hit && hit !== h1 && !h1.contains(hit) && !hit.contains(h1)) cover = name(hit);
+              }
+            }
+            return { hint: notice ? name(notice) : null, cover, h1: h1Box };
           });
-        let facts: Facts = { toast: null, h1: null };
+        let facts: Facts = await read();
         const t0 = Date.now();
-        while (Date.now() - t0 < 60_000) {
-          facts = await read();
-          if (facts.toast !== null && facts.h1 !== null) break;
+        while (Date.now() - t0 < 6_000 && facts.hint === null && facts.cover === null) {
           await page.waitForTimeout(100);
+          facts = await read();
         }
         readings.push(`${theme} ${width}: ${JSON.stringify(facts)}`);
-        expect(facts.toast, `the hint shows on the first visit (${theme} ${width})`).not.toBeNull();
-        expect(
-          overlaps(facts.toast, facts.h1),
-          `the hint is clear of the title (${theme} ${width})`,
-        ).toBe(false);
+        expect(facts.h1, `the book's title draws (${theme} ${width})`).not.toBeNull();
+        expect(facts.hint, `no hint on the first visit (${theme} ${width})`).toBeNull();
+        expect(facts.cover, `nothing covers the title (${theme} ${width})`).toBeNull();
       }
     test.info().annotations.push({ type: 'hint and title', description: readings.join(' | ') });
   });

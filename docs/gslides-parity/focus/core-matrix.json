@@ -11071,12 +11071,12 @@
     {
       "id": "view.book.hint-clear",
       "feature": "view",
-      "interaction": "A first visit to /deck/gt-brand?mode=book at 1440, 1280 and 390 in both appearances: the hint \"Arrow keys move. Press ? for every shortcut.\" shows and its box never meets the book's title",
+      "interaction": "A first visit to /deck/gt-brand?mode=book at 1440, 1280 and 390 in both appearances: for 6 s from the settled frame no hint shows (no snackbar or toast is on) and nothing covers the book's title (no floating plate meets its box and the hit test at its centre and its first line's ends finds the title)",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "severity": 1,
       "evidence": "verify-r1.md finding 10; Round 1 pass 1 finding 10 (production 2026-10-05: surf-view-390-dark.jpg, the hint over \"Untitled presentation\")",
-      "note": "Round 1 follow-up, lane C item 4: on a phone the hint hangs 8 px under the toolbar (chrome Toast.css), so the book's head starts 48 px down under 600 px (packages/viewer/src/BookView.css); wider, the hint sits above the bottom edge. The row reads gt-brand and writes nothing"
+      "note": "The rebuild, lane 6 (docs/REBUILD.md P3, G9; docs/rebuild/lane-6.md): the first visit hint is gone, since the toolbar's Help key names every key, so the row asserts no hint and a clear title; it reads red on a tree without lane 6's ViewerShell change. Before: Round 1 follow-up, lane C item 4: on a phone the hint hung 8 px under the toolbar (chrome Toast.css), so the book's head starts 48 px down under 600 px (packages/viewer/src/BookView.css). The row reads gt-brand and writes nothing"
     },
     {
       "id": "shaders.insert.chip-noun",

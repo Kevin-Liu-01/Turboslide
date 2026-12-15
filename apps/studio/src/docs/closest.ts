@@ -1,7 +1,7 @@
 /**
- * The docs miss's ranking (docs/POLISH-2.md 5.2), with no import of the content, so the server
- * (source.ts `closestPages`) and the browser (components/docs/DocsMiss.tsx, over the page tree the
- * layout hands it) rank the same way.
+ * The docs miss's ranking (docs/POLISH-2.md 5.2), with no import of the content, so the browser
+ * (components/docs/DocsMiss.tsx, over the page tree the layout hands it) ranks without the pages'
+ * bodies.
  */
 
 /** What the ranking reads of a page: its slugs and its title. */

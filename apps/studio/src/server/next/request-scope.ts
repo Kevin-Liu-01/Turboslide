@@ -66,20 +66,11 @@ export function runInScope<T>(scope: RequestScope, work: () => T): T {
   return storage.run(scope, work);
 }
 
-export function currentScope(): RequestScope | undefined {
-  return storage.getStore();
-}
-
 /** The request being answered; throws outside a request, as the framework's call did. */
 export function getRequest(): Request {
   const scope = storage.getStore();
   if (scope === undefined) throw new Error('getRequest() was called outside a request');
   return scope.request;
-}
-
-/** The request's CSP nonce, or undefined outside a request. */
-export function requestScopeNonce(): string | undefined {
-  return storage.getStore()?.nonce;
 }
 
 export function setResponseHeader(name: string, value: string | readonly string[]): void {

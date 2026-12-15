@@ -172,7 +172,7 @@ export type ThumbGrantResult = {
   role: string;
 };
 
-export const thumbGrantFn = createServerFn({ name: 'render.thumbGrant', method: 'POST' })
+const thumbGrantFn = createServerFn({ name: 'render.thumbGrant', method: 'POST' })
   .validator((raw: string): { deckId: string } => {
     const input = parseJsonInput<{ deckId: unknown }>(raw);
     if (typeof input.deckId !== 'string' || !SLUG_PATTERN.test(input.deckId))

@@ -2,7 +2,6 @@ import { loader } from 'fumadocs-core/source';
 import type { InferPageType } from 'fumadocs-core/source';
 import { defineDocs } from 'fumadocs-mdx/macro';
 
-import { closest } from './closest';
 import { DOCS_MARKDOWN } from './markdown';
 import { DOCS_BASE } from './paths';
 import { treeItems } from './tree';
@@ -64,17 +63,4 @@ export function neighbours(url: string): { previous?: DocsPage; next?: DocsPage 
     ...(previous === undefined ? {} : { previous }),
     ...(next === undefined ? {} : { next }),
   };
-}
-
-/**
- * The three pages whose address or title is closest to a path that names no page, for the docs
- * miss (5.2; closest.ts ranks them, the browser's miss over the page tree the same way).
- */
-export function closestPages(path: string, count = 3): DocsPage[] {
-  return closest(
-    path,
-    pagesInOrder(),
-    (page) => ({ slugs: page.slugs, title: page.data.title }),
-    count,
-  );
 }

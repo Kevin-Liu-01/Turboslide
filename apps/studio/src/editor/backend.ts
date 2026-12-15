@@ -24,7 +24,6 @@ import type { lintSlides } from '../rpc/lint';
 import type { renderSlideImages } from '../rpc/render';
 import type {
   heldOpIds,
-  holdDraft,
   leaseSlide,
   listVersions,
   readEditorDeck,
@@ -54,7 +53,6 @@ export type EditorBackend = {
   saveVersion: typeof saveVersion;
   leaseSlide: typeof leaseSlide;
   heldOpIds: typeof heldOpIds;
-  holdDraft: typeof holdDraft;
   /** the room's wire for one tab of `author` (the server's stream or socket, or the tab room) */
   roomTransport: (deckId: string, tab: string, roomFacts: unknown, author: Author) => RoomTransport;
   /** where the unsent queue is mirrored (IndexedDB on the server backend) */

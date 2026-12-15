@@ -70,10 +70,8 @@ import type { HomeSettings, HomeSort, HomeView } from './decks-home-cookie';
 import './decks.css';
 
 // ---------------------------------------------------------------------------------------------
-// This browser's history and settings (SPEC 6.2 "Recent"), in localStorage; private to the browser
-
-/* the Recent record lives in ./-recent.ts since round four; re-exported for the readers of this module */
-export { RECENT_KEY, readOpened, recordDeckOpened } from './recent';
+// This browser's history and settings (SPEC 6.2 "Recent"), in localStorage; private to the browser.
+// The Recent record lives in ./recent.ts.
 
 /** the view and sort the rep last chose */
 const HOME_SETTINGS_KEY = 'turboslide:home';
@@ -110,14 +108,6 @@ function writeSettings(settings: HomeSettings): void {
 // ---------------------------------------------------------------------------------------------
 // Dates
 
-/** `2026-09-10 22:35` from an ISO stamp, in the reader's zone; the raw value when it is not a date. */
-export function formatStamp(iso: string): string {
-  const date = new Date(iso);
-  if (iso === '' || Number.isNaN(date.getTime())) return iso;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -139,7 +129,7 @@ export function shortDate(iso: string, now: Date = new Date()): string {
  * the browser's locale (docs/archive/rounds/PRODUCT.md 3.6; audit-interface 27: the card read a calendar date
  * alone). With `by` the author's name follows: `Edited yesterday at 2:02 PM by Kevin`.
  */
-export function editedLine(iso: string, now: Date = new Date(), by?: string): string {
+function editedLine(iso: string, now: Date = new Date(), by?: string): string {
   const date = new Date(iso);
   if (iso === '' || Number.isNaN(date.getTime())) return HOME.edited(iso);
   const sameDay = (a: Date, b: Date) =>
@@ -159,7 +149,7 @@ export function editedLine(iso: string, now: Date = new Date(), by?: string): st
 }
 
 /** `just now`, `5 minutes ago`, `2 hours ago`, `3 days ago`, else the short date. */
-export function timeAgo(iso: string, now: Date = new Date()): string {
+function timeAgo(iso: string, now: Date = new Date()): string {
   const date = new Date(iso);
   if (iso === '' || Number.isNaN(date.getTime())) return iso;
   const delta = Math.max(0, now.getTime() - date.getTime());
@@ -187,7 +177,7 @@ export function timeAgo(iso: string, now: Date = new Date()): string {
  * 320 px for a card and 160 px for a row's 64 by 36 frame (the route's widths are 160, 320 and
  * 640; 160 covers the frame at twice its size).
  */
-export function cardThumbUrl(
+function cardThumbUrl(
   card: Pick<DeckCard, 'id' | 'firstSlide' | 'appearance' | 'revision'>,
   width: 160 | 320 = 320,
 ) {
@@ -202,7 +192,7 @@ export function cardThumbUrl(
  * a visit asks for it once and the render function never runs for it. The GT template and the
  * seeded deck open on the same slide.
  */
-export const GT_BRAND_COVER = GT_COVER.path;
+const GT_BRAND_COVER = GT_COVER.path;
 
 /** The facts the Recent record keeps of a card (./-recent.ts). */
 export function openFactsOf(card: DeckCard): DeckOpenFacts {
@@ -218,17 +208,6 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** Downloads through a one-time anchor; a same-origin URL of ours is already an attachment. */
-export function triggerDownload(url: string): void {
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = '';
-  anchor.rel = 'noopener';
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-}
-
 function editPath(deckId: string): string {
   return `/edit/${encodeURIComponent(deckId)}`;
 }
@@ -238,7 +217,7 @@ function presentPath(deckId: string): string {
 }
 
 /** Sorts the cards for the Recent list: this browser's opens first for "Last opened by me". */
-export function sortCards(
+function sortCards(
   cards: ReadonlyArray<DeckCard>,
   sort: HomeSort,
   opened: Record<string, string>,
@@ -271,7 +250,7 @@ function openedOf(recent: ReadonlyArray<RecentEntry>): Record<string, string> {
  * listing holds the deck. The slide count is the mirror's when the writer knew it, else 0, and
  * the list view's column reads it.
  */
-export function cardOfRecent(entry: RecentEntry): DeckCard {
+function cardOfRecent(entry: RecentEntry): DeckCard {
   return {
     id: entry.id,
     title: entry.title,
@@ -291,7 +270,7 @@ export function cardOfRecent(entry: RecentEntry): DeckCard {
  * restore, while the blob tier's listing catches up) is drawn from the mirror, and once from the
  * store's own head (`readDeckCard`) when the page has asked for it. One card per deck, never two.
  */
-export function foldRecent(
+function foldRecent(
   list: ReadonlyArray<DeckCard>,
   recent: ReadonlyArray<RecentEntry>,
   heads: Readonly<Record<string, DeckCard>> = {},
@@ -359,7 +338,7 @@ export const DECKS_PAGE = {
  * start band above already offers every way to begin, so the line needs no sentence pointing at
  * it, and a search with no match offers Clear Search instead of a sentence asking for it.
  */
-export const HOME_EMPTY = {
+const HOME_EMPTY = {
   title: 'No presentations yet',
   action: 'New Presentation',
   noMatch: (query: string) => `No presentation matches "${query}"`,
@@ -1192,7 +1171,7 @@ function KeptStoreList({
 type RenamedCard = { title: string; revision: number };
 
 /** The listing with the answered renames applied where the listing is still behind them. */
-export function applyRenames(
+function applyRenames(
   list: ReadonlyArray<DeckCard>,
   renamed: Readonly<Record<string, RenamedCard>>,
 ): DeckCard[] {
@@ -1559,7 +1538,7 @@ function RenameField({
  * after 6 s and once more on viewport entry, and the load took 10 s with 46 to 77 console errors.
  * A capture that is not there is the plate; the next view asks once more.
  */
-export const THUMB_ASKS_PER_VIEW_MAX = 3;
+const THUMB_ASKS_PER_VIEW_MAX = 3;
 
 /**
  * A card's thumbnail (docs/archive/rounds/PRODUCT.md 3.6): the render route's capture of slide 1, and under it
@@ -1890,7 +1869,7 @@ function downloadAddress(url: string): string {
  * The one sentence a refused export shows (docs/archive/rounds/POLISH.md item 82): the store's and the worker's
  * words never reach the seller; the format is named and the advice is to try again.
  */
-export function exportRefusal(format: 'pptx' | 'pdf', error: unknown): string {
+function exportRefusal(format: 'pptx' | 'pdf', error: unknown): string {
   console.error(`turboslide download: the ${format} export was refused`, error);
   return DOWNLOAD_WORDS.notMade(format);
 }

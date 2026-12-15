@@ -29,8 +29,8 @@ export const CALL_TEXTS: readonly string[] = FIELD_CALLS.map(callText);
 export const FIELD_SOURCE: string = CALL_TEXTS.join('');
 
 /** The field's type: Katagami Mono at 10 px, a cell of 6.25 by 12.5 px. */
-export const FIELD_PX = 10;
-export const FIELD_CELL = cellFor(FIELD_PX);
+const FIELD_PX = 10;
+const FIELD_CELL = cellFor(FIELD_PX);
 
 /** The ink of a cell at rest: the ground's everywhere, more within a tile's reach. */
 export const FIELD_INK = { ground: 0.1, tile: 0.36, revealed: 0.66 } as const;
@@ -39,7 +39,7 @@ export const FIELD_INK = { ground: 0.1, tile: 0.36, revealed: 0.66 } as const;
 export const FIELD_REACH = { x: 168, y: 56 } as const;
 
 /** The share of the band's rows drawn at full ink before the field fades into the list. */
-export const FIELD_SOLID = 0.55;
+const FIELD_SOLID = 0.55;
 
 /**
  * A tile's pull on a point `dx` and `dy` px outside its plate: 1 at the plate's edge, easing to

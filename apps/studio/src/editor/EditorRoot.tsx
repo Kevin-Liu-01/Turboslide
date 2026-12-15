@@ -607,10 +607,6 @@ export function EditorRoot({
   useMountEffect(() => {
     if (search.theme) applyTheme(search.theme);
     const stopBridge = installThemeBridge();
-    // a draft stays the same draft while this editor holds it (server/write.ts holdDraft): the
-    // loader of /new reruns on every search change and would otherwise mint another
-    const releaseDraft =
-      payload.draft === true ? backend.holdDraft(payload.deckId) : () => undefined;
     // a /new document Chrome prerenders from /home's speculation rules (gslides-parity SPEC-4
     // 0.42) renders but must not attach: the room stream starts when the page is shown
     // (prerenderingchange); a document that is not prerendering starts at once
@@ -673,7 +669,6 @@ export function EditorRoot({
       stopWaiting();
       stopBridge();
       controller.stop();
-      releaseDraft();
     };
   });
   /* an error the address carries (`?error=account_not_linked`, `state_mismatch`; a magic link

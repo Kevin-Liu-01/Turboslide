@@ -6,7 +6,7 @@
  * constant, so the policy admits the inline element by its hash (server/csp-hashes.ts) where the
  * prerendered page has no nonce to give it.
  */
-export const SPECULATION_RULES = {
+const SPECULATION_RULES = {
   prerender: [{ source: 'list', urls: ['/new'], eagerness: 'moderate' }],
   prefetch: [
     { source: 'list', urls: ['/decks', '/deck/gt-brand'] },

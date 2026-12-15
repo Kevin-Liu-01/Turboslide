@@ -64,7 +64,7 @@ export function route<P extends Params = Params>(
   };
 }
 
-export async function runChain(
+async function runChain(
   request: Request,
   handlerType: HandlerType,
   answer: () => Response | Promise<Response>,

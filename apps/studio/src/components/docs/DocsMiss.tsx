@@ -12,8 +12,7 @@ import { PathLink } from './PathLink';
  * three pages whose address or title is closest to the one asked for, as index rows. The page
  * answers 404 (app/(chrome)/docs/[[...slug]]/page.tsx calls `notFound()`) and this draws in the
  * docs segment's not-found boundary, which takes no props, so the address comes from
- * `usePathname` and the pages from the tree the shell holds, ranked as source.ts
- * `closestPages` ranks them (closest.ts).
+ * `usePathname` and the pages from the tree the shell holds, ranked by closest.ts.
  */
 export function DocsMiss() {
   const path = docsPath(usePath());

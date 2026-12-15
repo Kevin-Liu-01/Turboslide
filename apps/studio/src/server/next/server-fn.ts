@@ -34,11 +34,6 @@ export function serverFnEntry(name: string): ServerFnEntry | undefined {
   return registry.get(name);
 }
 
-/** Every registered name with its method, for the registry test. */
-export function serverFnNames(): Array<{ name: string; method: ServerFnMethod }> {
-  return [...registry.values()].map(({ name, method }) => ({ name, method }));
-}
-
 const NAME_PATTERN = /^[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*)+$/;
 
 type Builder<In, Data> = {

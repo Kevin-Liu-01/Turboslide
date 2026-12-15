@@ -22,7 +22,7 @@ import type { Appearance } from '@turboslide/schema/deck';
  */
 
 /** deck id to its record; before round four the value was the ISO time alone. */
-export const RECENT_KEY = 'turboslide:opened';
+const RECENT_KEY = 'turboslide:opened';
 
 /** the cookie mirror the server reads for /decks (Path=/decks) */
 export const RECENT_COOKIE = 'ts-recent';
@@ -293,34 +293,6 @@ function sessionStore(): MarkerStorage | null {
   }
 }
 
-/** Marks a deck as moved to the trash from the editor: the Recent entry leaves and the marker is written. */
-export function markDeckTrashed(
-  deckId: string,
-  title: string,
-  now: number = Date.now(),
-  storage: MarkerStorage | null = sessionStore(),
-): void {
-  let facts: DeckOpenFacts | undefined;
-  try {
-    const entry = readStored()[deckId];
-    if (entry !== undefined && typeof entry !== 'string') {
-      const { at: _at, ...rest } = entry;
-      facts = rest;
-    }
-  } catch {
-    // no record to keep
-  }
-  forgetDeckOpened(deckId);
-  recordDeckTrashed(deckId, new Date(now));
-  if (storage === null) return;
-  try {
-    const marker: TrashedMarker = { id: deckId, title, at: now, ...(facts ? { facts } : {}) };
-    storage.setItem(TRASHED_KEY, JSON.stringify(marker));
-  } catch {
-    // a refused write: the deck still left the Recent row
-  }
-}
-
 /** The marker when it is young and well formed, removed as it is read; null otherwise. */
 export function takeTrashedMarker(
   now: number = Date.now(),
@@ -408,7 +380,7 @@ export function forgetDeckOpened(deckId: string): void {
  * TRASH_RECORD_KEY, mirrored in the cookie TRASH_COOKIE (Path=/decks) so the server reads the ids
  * for the trash page's first HTML, as RECENT_COOKIE serves /decks.
  */
-export const TRASH_RECORD_KEY = 'turboslide:in-trash';
+const TRASH_RECORD_KEY = 'turboslide:in-trash';
 
 /** the cookie mirror the server reads for /decks/trash (Path=/decks) */
 export const TRASH_COOKIE = 'ts-trash';
@@ -516,40 +488,6 @@ export function forgetDeckTrashed(...deckIds: ReadonlyArray<string>): void {
   } catch {
     // nothing to forget
   }
-}
-
-/** The trash record's ids, newest first. */
-export function readTrashRecord(): string[] {
-  return trashIdsOf(readTrashStored());
-}
-
-/** The id of the editor's trashed marker when one waits for /decks, read without taking it. */
-function peekTrashedMarkerId(storage: MarkerStorage | null = sessionStore()): string | null {
-  if (storage === null) return null;
-  try {
-    const raw = storage.getItem(TRASHED_KEY);
-    if (raw === null) return null;
-    const parsed: unknown = JSON.parse(raw);
-    const id =
-      typeof parsed === 'object' && parsed !== null ? (parsed as { id?: unknown }).id : undefined;
-    return typeof id === 'string' && SLUG.test(id) ? id : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * The ids an anonymous visitor's trash page asks the store about, in the browser: the editor's
- * trashed marker, the trash record, then the Recent record (a deck trashed through the window API
- * or the /decks card stays there until /decks reads it again); each id once.
- */
-export function browserTrashIds(): string[] {
-  const ids = [
-    peekTrashedMarkerId(),
-    ...readTrashRecord(),
-    ...Object.keys(readStored()).filter((id) => SLUG.test(id)),
-  ].filter((id): id is string => id !== null);
-  return [...new Set(ids)];
 }
 
 /** The same ids on the server, from the two cookie mirrors of the document request. */

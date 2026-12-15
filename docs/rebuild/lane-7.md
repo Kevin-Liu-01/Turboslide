@@ -133,7 +133,21 @@ that. A person on a real browser gets the prerender.
     (e8146f0fb), which exports `DOCS_PAGE_URLS` (35 pages, `/docs` included, no trailing slash)
     and `isDocsPage(pathname)` with no MDX import. `page-urls.test.ts` writes the list from the
     files under `content/docs` with `toMatchFileSnapshot`, so a stale list fails the tests. Lane 1
-    wires the proxy's 404 and the prerendered miss body on `rebuild-next`.
+    wired the proxy on `lane-1/for-lane-7` (148f4556a, debbe1483), merged here as 2495b1c6b:
+    - an unknown docs address answers 404 and `private, no-store` with the prerendered miss
+      (`/docs/_miss`);
+    - the miss's rows fill after hydration under a fixed minimum height, with layout shift 0 from
+      1440 to 320 by lane 1's measure.
+      The row's one remaining fault is the spec's: "/docs/agents/skills at 1440: no on this page
+      column". Next keeps up to three pages left behind mounted and hidden (React's `<Activity>`),
+      and the spec counts `[data-control="docs.toc"] li` across the whole document, which includes
+      the hidden pages' tocs. Skills has none of its own. The scoping fix went to lane 1.
+      The same cause was a real lane 7 bug: DocsToc took every heading in the document, so after a
+      move the visible column marked a hidden page's section. On HTTP actions it marked MCP's
+      "Driving an open page". DocsToc now reads its own `.ts-docs-page` (b6aba6ba0). Hidden pages
+      also keep their heading ids, so an id can appear twice while two pages are mounted.
+      `help.docs.*` at b6aba6ba0: 11 of 12 passed with retries 0, and the one failure is this spec
+      fault.
   - `home.hero.no-writes`: the hero frame (`/try`) posted two CSP reports. The editor chunk
     carried the browser `assert` and `util` polyfills, and `is-generator-function` evals. Lane 1
     removed them in 80f8bebf9. After merging it (0215e0a1b) `/home` posts no report, and

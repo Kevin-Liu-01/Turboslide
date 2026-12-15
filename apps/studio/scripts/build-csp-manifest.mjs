@@ -97,13 +97,19 @@ const dynamicOrder = new Map(
 
 const exact = [];
 const patterns = [];
+/* Next answers every address no route matches from the app's `_not-found` shell, so its hashes are
+   the last entry and match any path (lane 7 measured /nope answering 404 with its 16 flight scripts
+   refused). The pages router's error documents answer no address here. */
+let notFound = null;
 for (const root of [join(NEXT, 'server/app'), join(NEXT, 'server/pages')]) {
   for (const file of await htmlFiles(root)) {
     const page = routeOf(root, file);
-    /* Next's own error documents answer no address the proxy sees */
-    if (page === '/_not-found' || page === '/_global-error' || page === '/404' || page === '/500')
-      continue;
+    if (page === '/_global-error' || page === '/404' || page === '/500') continue;
     const hashes = [...new Set(inlineScripts(await readFile(file, 'utf8')).map(hashSource))];
+    if (page === '/_not-found') {
+      if (root.endsWith('app')) notFound = { page, regex: '^/', hashes };
+      continue;
+    }
     if (page.includes('[')) {
       const dynamic = dynamicOrder.get(page);
       if (dynamic === undefined) throw new Error(`no route pattern for the shell ${page}`);
@@ -115,11 +121,16 @@ for (const root of [join(NEXT, 'server/app'), join(NEXT, 'server/pages')]) {
 }
 exact.sort((a, b) => a.page.localeCompare(b.page));
 patterns.sort((a, b) => a.order - b.order);
-const routes = [...exact, ...patterns.map(({ page, regex, hashes }) => ({ page, regex, hashes }))];
+if (notFound === null) throw new Error('no _not-found shell under .next/server/app');
+const routes = [
+  ...exact,
+  ...patterns.map(({ page, regex, hashes }) => ({ page, regex, hashes })),
+  notFound,
+];
 await writeFile(OUT, `${JSON.stringify({ routes }, null, 1)}\n`);
 const total = routes.reduce((sum, route) => sum + route.hashes.length, 0);
 console.log(
-  `csp shells: ${routes.length} routes (${exact.length} paths, ${patterns.length} patterns), ${total} hashes`,
+  `csp shells: ${routes.length} routes (${exact.length} paths, ${patterns.length} patterns, the not-found shell), ${total} hashes`,
 );
 
 const trace = JSON.parse(await readFile(PROXY_TRACE, 'utf8'));

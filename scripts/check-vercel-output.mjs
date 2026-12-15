@@ -429,7 +429,7 @@ row('prerender', 'app shells', appShells.length > 0, `${appShells.length} docume
       ? 'missing; the package build writes it after next build'
       : `${entries.length} route(s)`,
   );
-  const ignored = new Set(['/_not-found', '/_global-error', '/404', '/500']);
+  const ignored = new Set(['/_global-error', '/404', '/500']);
   const shells = [
     ...appShells.map((file) => ({ file, page: routeOf(appDir, file) })),
     ...filesUnder(pagesDir, (name) => name.endsWith('.html')).map((file) => ({
@@ -442,8 +442,12 @@ row('prerender', 'app shells', appShells.length > 0, `${appShells.length} docume
   for (const { file, page } of shells) {
     const html = readFileSync(file, 'utf8');
     if (/\snonce="[^"]+"/.test(html)) fixedNonce.push(page);
-    /* the address a concrete shell answers is its page; a dynamic shell answers any match */
-    const address = page.replace(/\[\[?\.{0,3}[^\]]+\]\]?/g, 'x');
+    /* the address a concrete shell answers is its page; a dynamic shell answers any match; the
+       not-found shell answers an address no route matches */
+    const address =
+      page === '/_not-found'
+        ? '/no-route-answers-this-address'
+        : page.replace(/\[\[?\.{0,3}[^\]]+\]\]?/g, 'x');
     const entry = entries.find((candidate) => candidate.test.test(address));
     const hashes = new Set(entry?.page === page ? entry.hashes : []);
     const missing = inlineScripts(html).filter((text) => !hashes.has(hashSource(text)));

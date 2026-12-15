@@ -11,9 +11,6 @@ import { PathLink } from './PathLink';
 
 const noSubscription = () => () => {};
 
-/** The rows the miss holds, drawn empty in the prerender and filled once the address is known. */
-const ROWS = 3;
-
 /**
  * The address the miss ranks pages for, or null in the prerender and the render that hydrates it.
  * A document request is answered with one prerendered miss for every unknown address (proxy.ts,
@@ -38,8 +35,9 @@ function useAskedPath(): string | null {
  * three pages whose address or title is closest to the one asked for, as index rows. A document
  * request answers 404 with the miss's prerender (proxy.ts); a client navigation draws it in the
  * docs segment's not-found boundary, which takes no props. The address comes from `usePathname`
- * after hydration and the pages from the tree the shell holds, ranked by closest.ts; the rows
- * keep their place, empty, until then.
+ * after hydration and the pages from the tree the shell holds, ranked by closest.ts; until
+ * then the list is empty and keeps the height of its three rows (docs.css `docs.miss.list`), so
+ * the fill moves nothing under it.
  */
 export function DocsMiss() {
   const path = useAskedPath();
@@ -61,30 +59,15 @@ export function DocsMiss() {
           </p>
         </header>
         <div className="ts-docs-body-text">
-          <ul className="ts-docs-index" aria-busy={pages === null}>
-            {pages === null
-              ? Array.from({ length: ROWS }, (_, row) => (
-                  <li key={row}>
-                    <span className="ts-docs-index-row" aria-hidden="true">
-                      <span className="ts-docs-index-title">&nbsp;</span>
-                      <span className="ts-docs-index-text">&nbsp;</span>
-                    </span>
-                  </li>
-                ))
-              : pages.map((page) => (
-                  <li key={page.url}>
-                    <PathLink
-                      to={page.url}
-                      className="ts-docs-index-row"
-                      data-control="docs.miss.page"
-                    >
-                      <span className="ts-docs-index-title">
-                        {navName(page.url, text(page.name))}
-                      </span>
-                      <span className="ts-docs-index-text">{text(page.description)}</span>
-                    </PathLink>
-                  </li>
-                ))}
+          <ul className="ts-docs-index" data-control="docs.miss.list" aria-busy={pages === null}>
+            {pages?.map((page) => (
+              <li key={page.url}>
+                <PathLink to={page.url} className="ts-docs-index-row" data-control="docs.miss.page">
+                  <span className="ts-docs-index-title">{navName(page.url, text(page.name))}</span>
+                  <span className="ts-docs-index-text">{text(page.description)}</span>
+                </PathLink>
+              </li>
+            ))}
           </ul>
         </div>
       </article>

@@ -439,6 +439,29 @@ row('help.docs.page', async () => {
     );
     expect(refused, `${address}: the policy refused nothing`).toEqual([]);
   }
+  /* the rows fill after hydration into a list that already holds their height (docs.css
+     `docs.miss.list`), so the footer does not move: at 390, where it is in view, the layout shift
+     after 3 s is at most 0.01 */
+  const narrow = await open(390, 'light');
+  await narrow.addInitScript(() => {
+    const shift = { total: 0 };
+    Object.assign(window, { __shift: shift });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & {
+        value: number;
+        hadRecentInput: boolean;
+      })[])
+        if (!entry.hadRecentInput) shift.total += entry.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await narrow.goto('/docs/editr');
+  await expect(narrow.locator('[data-control="docs.miss.page"]')).toHaveCount(3);
+  await narrow.waitForTimeout(3000);
+  const shift = await narrow.evaluate(
+    () => (window as unknown as { __shift: { total: number } }).__shift.total,
+  );
+  readings.push(`the miss at 390: layout shift ${shift.toFixed(4)}`);
+  expect(shift, 'the miss fills its rows without moving the footer').toBeLessThanOrEqual(0.01);
   test.info().annotations.push({ type: 'measure', description: readings.join(' | ') });
   expect(faults, faults.join('\n')).toEqual([]);
 });

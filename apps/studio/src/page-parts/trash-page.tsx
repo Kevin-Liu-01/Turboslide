@@ -24,7 +24,7 @@ import {
 import { clearRestoringMarker, sessionMarkerStorage, writeRestoringMarker } from './restoring';
 import { removeStoredDeck, restoreStoredDeck } from '../rpc/decks';
 import type { DeckCard, TrashListing } from '../server/decks';
-import { DECKS_PAGE, Thumb, openFactsOf, shortDate, useStreamedList } from './decks-page';
+import { DECKS_PAGE, Thumb, openFactsOf, shortDate, useStreamedList } from './deck-card-parts';
 
 import './decks.css';
 

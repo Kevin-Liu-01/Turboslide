@@ -50,6 +50,7 @@ import {
   startExport,
   syncExport,
 } from '../rpc/download';
+import { DECKS_PAGE, Thumb, openFactsOf, shortDate, useStreamedList } from './deck-card-parts';
 import { DecksField } from './decks-field';
 import { RouterLinkSlot } from './link-slot';
 import {
@@ -63,7 +64,7 @@ import {
   takeTrashedMarker,
   updateDeckFacts,
 } from './recent';
-import type { DeckOpenFacts, RecentEntry, TrashRefusedDetail } from './recent';
+import type { RecentEntry, TrashRefusedDetail } from './recent';
 import { DEFAULT_SETTINGS, homeCookieValue } from './decks-home-cookie';
 import type { HomeSettings, HomeSort, HomeView } from './decks-home-cookie';
 
@@ -111,18 +112,6 @@ function writeSettings(settings: HomeSettings): void {
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
-
-/** `Sep 12, 2026`, or the time for a stamp of the same day. */
-export function shortDate(iso: string, now: Date = new Date()): string {
-  const date = new Date(iso);
-  if (iso === '' || Number.isNaN(date.getTime())) return iso;
-  const sameDay =
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate();
-  if (sameDay) return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
 
 /**
  * `Edited today at 2:02 PM`, `Edited yesterday at 2:02 PM`, else `Edited Sep 12, 2026`, the time in
@@ -173,19 +162,6 @@ function timeAgo(iso: string, now: Date = new Date()): string {
 // Helpers
 
 /**
- * The thumbnail of a card: the render route's downsampled capture (server/thumbs.ts thumbUrl), at
- * 320 px for a card and 160 px for a row's 64 by 36 frame (the route's widths are 160, 320 and
- * 640; 160 covers the frame at twice its size).
- */
-function cardThumbUrl(
-  card: Pick<DeckCard, 'id' | 'firstSlide' | 'appearance' | 'revision'>,
-  width: 160 | 320 = 320,
-) {
-  if (card.firstSlide === null) return null;
-  return `/api/render/${encodeURIComponent(card.firstSlide)}?deck=${encodeURIComponent(card.id)}&theme=${card.appearance}&w=${width}&r=${card.revision}`;
-}
-
-/**
  * The GT brand deck card's cover (docs/NEXT.md 4.1.3 item 10; brand-a 105): the first slide of the
  * example deck the store seeds, as the static file scripts/build-brand.ts --cover writes under
  * /brand/cover (hardening HR-PS#10, PERF-15). The file is named by its content and kept a year, so
@@ -193,16 +169,6 @@ function cardThumbUrl(
  * seeded deck open on the same slide.
  */
 const GT_BRAND_COVER = GT_COVER.path;
-
-/** The facts the Recent record keeps of a card (./-recent.ts). */
-export function openFactsOf(card: DeckCard): DeckOpenFacts {
-  return {
-    title: card.title,
-    appearance: card.appearance,
-    firstSlide: card.firstSlide,
-    revision: card.revision,
-  };
-}
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -324,14 +290,6 @@ type CardMenuState = { deckId: string; anchor: HTMLElement };
 
 // ---------------------------------------------------------------------------------------------
 // The page
-
-/** The words of the page Round 1 added (docs/NEXT.md 4.1.3 item 10), in the page's own module. */
-export const DECKS_PAGE = {
-  name: 'Name',
-  lastOpened: 'Last opened',
-  slides: 'Slides',
-  actions: 'Actions',
-} as const;
 
 /**
  * The empty states of the list (SPEC-4 1.10), one line and one action each since 2026-10-30: the
@@ -1087,37 +1045,6 @@ function GridFrame({ view, ...props }: ListProps & { view: HomeView }) {
 // The store's list: the grid or the rows, the card menu, the in place rename, Make a copy
 
 /**
- * The listing as it streams and as it refreshes (SPEC-4 0.29): the component suspends on the
- * promise it mounted with (the server part streams that one behind the document and React resumes
- * here when it lands), and every later promise of the server part (`router.refresh()` after a
- * rename, a copy, an undo) resolves through an effect into the same mounted list, so the cards
- * stay on the page while the store answers and no card is ever in the document twice. A promise
- * the store refuses on a refetch leaves the list as it was; the first one's refusal is the
- * route's error, as before.
- *
- * A promise a server component passes arrives as React's flight thenable, whose `then` answers
- * nothing and which has no `catch`, so every chain here starts from `Promise.resolve` of it.
- */
-export function useStreamedList<T>(promise: Promise<T>): T {
-  const first = useRef(promise);
-  const initial = use(first.current);
-  const [value, setValue] = useState<T>(initial);
-  useEffect(() => {
-    if (promise === first.current) return;
-    let alive = true;
-    Promise.resolve(promise)
-      .then((next) => {
-        if (alive) setValue(next);
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [promise]);
-  return value;
-}
-
-/**
  * The last listing this browser drew, kept in the module (docs/archive/rounds/POLISH.md item 89): Back from the
  * editor mounts the page again with a new listing promise, and without this the grid would show
  * its frames until the store answered; with it the cards paint at once and the new listing
@@ -1526,105 +1453,6 @@ function RenameField({
         }}
       />
     </form>
-  );
-}
-
-/**
- * How many times one card asks the render route for its capture in one page life: the first ask
- * when the browser loads the lazy image, and one more each time the card comes back into view
- * after a failed ask, up to this count. There is no timed retry (docs/archive/rounds/POLISH.md items 90 and
- * 111): the polish round's verifier read the listing asking `/api/render/<slide>` 243 times in
- * 14 s for 98 cards on the blob tier, every card that answered 404 or 204 asking again after 3 s,
- * after 6 s and once more on viewport entry, and the load took 10 s with 46 to 77 console errors.
- * A capture that is not there is the plate; the next view asks once more.
- */
-const THUMB_ASKS_PER_VIEW_MAX = 3;
-
-/**
- * A card's thumbnail (docs/archive/rounds/PRODUCT.md 3.6): the render route's capture of slide 1, and under it
- * from the first paint a plate in the deck's paper with the title in its ink (decks.css), so a
- * card is never a grey box. One ask per view (docs/archive/rounds/POLISH.md items 90 and 111): the browser asks
- * once when the lazy image nears the viewport; a failed ask leaves the plate standing, and the
- * card asks once more only when it leaves the viewport and comes back (a new view), at most
- * THUMB_ASKS_PER_VIEW_MAX times in the page's life. A fresh deck's capture on save lands behind
- * the stream's close (server/card-thumb.ts), so the seller's next view of the list draws it.
- * Exported for the trash page.
- */
-export function Thumb({
-  card,
-  eager = false,
-  plate = false,
-  size = 'card',
-}: {
-  card: Pick<DeckCard, 'id' | 'title' | 'firstSlide' | 'appearance' | 'revision'>;
-  eager?: boolean;
-  /** the card's 16:9 plate, or a ruled row's 64 by 36 frame (the 160 px capture) */
-  size?: 'card' | 'row';
-  /** true draws the plate alone: a card this browser remembers before the listing or the store's own head confirms the deck still exists (main's cdbd0dd5; the round folds those cards into the grid) */
-  plate?: boolean;
-}) {
-  const [attempt, setAttempt] = useState(0);
-  const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  /* the card left the viewport after its failed ask: the next entry is a new view */
-  const wasOut = useRef(false);
-  const box = useRef<HTMLSpanElement>(null);
-  const base = plate ? null : cardThumbUrl(card, size === 'row' ? 160 : 320);
-  const url = base === null ? null : attempt === 0 ? base : `${base}&retry=${attempt}`;
-  useEffect(() => {
-    const el = box.current;
-    if (
-      !failed ||
-      el === null ||
-      attempt + 1 >= THUMB_ASKS_PER_VIEW_MAX ||
-      typeof IntersectionObserver === 'undefined'
-    )
-      return undefined;
-    wasOut.current = false;
-    const observer = new IntersectionObserver((entries) => {
-      const inView = entries.some((entry) => entry.isIntersecting);
-      if (!inView) {
-        wasOut.current = true;
-        return;
-      }
-      if (!wasOut.current) return;
-      observer.disconnect();
-      setFailed(false);
-      setAttempt((n) => n + 1);
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [failed, attempt]);
-  const capture = url !== null && !failed;
-  return (
-    <span
-      ref={box}
-      className={size === 'row' ? 'ts-hm-card-thumb ts-row-thumb' : 'ts-hm-card-thumb'}
-      data-theme={card.appearance}
-      data-thumb={capture ? 'capture' : 'plate'}
-      data-loaded={capture && loaded ? '' : undefined}
-      aria-hidden="true"
-    >
-      {/* the title plate stands under the capture from the first paint (item 90): a card is never
-          a grey box while its picture loads or after a failed ask */}
-      <span className="ts-hm-card-plate">{card.title}</span>
-      {capture ? (
-        <img
-          key={url}
-          src={url}
-          width={size === 'row' ? 64 : 320}
-          height={size === 'row' ? 36 : 180}
-          alt=""
-          loading={eager ? 'eager' : 'lazy'}
-          decoding="async"
-          onLoad={() => setLoaded(true)}
-          onError={() => {
-            setLoaded(false);
-            setFailed(true);
-          }}
-        />
-      ) : null}
-    </span>
   );
 }
 

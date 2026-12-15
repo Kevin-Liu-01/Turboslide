@@ -18,7 +18,10 @@ import {
   isLayerName,
   layerProperty,
   plateSlideMs,
+  springAt,
   springCss,
+  springRate,
+  springSlopeAt,
   springStops,
   thumbWidth,
 } from './scale.ts';
@@ -227,6 +230,28 @@ describe('MOTION agrees with tokens.css (docs/REBUILD.md 2.3)', () => {
     /* 0.1 % from rest one stop before the end of 180 ms: the spring is done, not cut */
     expect(stops[stops.length - 2]).toBeGreaterThan(0.998);
     expect(springCss()).toMatch(/^linear\(0, /);
+  });
+
+  it('launches the spring: no launch is --pt-spring, a launch starts steeper, a negative one turns back', () => {
+    /* the stationary pointer's curve is the token tokens.css declares */
+    expect(springCss(0)).toBe(MOTION_TOKENS['--pt-spring']);
+    expect(springStops(0)).toEqual(springStops());
+    const w = springRate();
+    expect(springAt(1)).toBeGreaterThan(0.998);
+    expect(springSlopeAt(0, 3)).toBeCloseTo(3, 10);
+    /* a launch toward the end: ahead of the rest curve at every stop, never past the end */
+    const fast = springStops(w);
+    const rest = springStops();
+    for (let i = 1; i < fast.length - 1; i += 1) {
+      expect(fast[i]).toBeGreaterThan(rest[i] ?? 0);
+      expect(fast[i]).toBeLessThanOrEqual(1);
+    }
+    /* a negative launch first goes on the other way, then lands */
+    const back = springStops(-w);
+    expect(back[1]).toBeLessThan(0);
+    expect(Math.min(...back)).toBeGreaterThan(-0.25);
+    expect(back[back.length - 2]).toBeGreaterThan(0.99);
+    expect(springCss(-w)).toMatch(/^linear\(0, -0\.\d+, /);
   });
 
   it('keeps exits shorter than entries and the plate slide within its bounds', () => {

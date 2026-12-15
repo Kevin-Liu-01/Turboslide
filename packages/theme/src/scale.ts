@@ -136,10 +136,18 @@ export const MOTION = Object.freeze({
     perPx: 0.2,
     /** two controls are neighbours when the gap between them on one axis is at most this, in px */
     neighbourGap: 32,
-    /** a plate shown from rest grows from this scale and opacity, this far back along the pointer's path */
+    /** a plate shown from rest grows from this scale and opacity, this far behind the pointer */
     enterScale: 0.94,
     enterOpacity: 0.7,
     enterBack: 4,
+    /** how long a mouse's last move still counts as its velocity, in ms */
+    velocityWindowMs: 100,
+    /**
+     * the steepest start a slide may take, as a share of the spring's rate: a launch at the rate
+     * or under never passes the end; an enter from rest takes the lower share
+     */
+    launchCap: 1,
+    enterLaunchCap: 0.4,
   }),
 });
 
@@ -149,13 +157,14 @@ export function easeCss(): string {
   return `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`;
 }
 
+let rate: number | undefined;
+
 /**
- * The spring as progress at each of `MOTION.springStops` even steps over `MOTION.springMs`: a
- * critically damped spring, x(t) = 1 - (1 + wt) e^(-wt), whose w puts it 0.1 % from rest at the
- * end; the last stop is 1. Four decimals, which is finer than a pixel over any travel the chrome
- * makes.
+ * The spring's rate over its own length: the w of x(t) = 1 - (1 + wt) e^(-wt) for t from 0 to 1,
+ * found so the spring is 0.1 % from rest at t = 1 (about 9.23). Solved once.
  */
-export function springStops(): number[] {
+export function springRate(): number {
+  if (rate !== undefined) return rate;
   const end = MOTION.springMs / 1000;
   let lo = 1;
   let hi = 400;
@@ -164,18 +173,42 @@ export function springStops(): number[] {
     if ((1 + w * end) * Math.exp(-w * end) > 0.001) lo = w;
     else hi = w;
   }
-  const w = (lo + hi) / 2;
-  const count = MOTION.springStops;
-  return Array.from({ length: count }, (_, i) => {
-    if (i === count - 1) return 1;
-    const t = (end * i) / (count - 1);
-    return Math.round((1 - (1 + w * t) * Math.exp(-w * t)) * 10000) / 10000;
-  });
+  rate = ((lo + hi) / 2) * end;
+  return rate;
 }
 
-/** The spring as a CSS `linear()` easing. */
-export function springCss(): string {
-  return `linear(${springStops().join(', ')})`;
+/**
+ * The critically damped spring's progress at time `t` of its length (0 to 1), launched with the
+ * slope `launch` (progress per length; 0 from rest): x(t) = 1 - (1 + (w - launch) t) e^(-wt). A
+ * launch at the rate or under never passes the end; a negative launch first moves away from the
+ * end, then turns back (the hover plate's momentum, hover-plate.ts).
+ */
+export function springAt(t: number, launch = 0): number {
+  const w = springRate();
+  return 1 - (1 + (w - launch) * t) * Math.exp(-w * t);
+}
+
+/** The spring's slope at time `t` of its length, in progress per length. */
+export function springSlopeAt(t: number, launch = 0): number {
+  const w = springRate();
+  return (launch + w * (w - launch) * t) * Math.exp(-w * t);
+}
+
+/**
+ * The spring as progress at each of `MOTION.springStops` even steps over its length, launched with
+ * `launch`; the last stop is 1. Four decimals, which is finer than a pixel over any travel the
+ * chrome makes. With no launch this is `--pt-spring`.
+ */
+export function springStops(launch = 0): number[] {
+  const count = MOTION.springStops;
+  return Array.from({ length: count }, (_, i) =>
+    i === count - 1 ? 1 : Math.round(springAt(i / (count - 1), launch) * 10000) / 10000,
+  );
+}
+
+/** The spring as a CSS `linear()` easing, so it runs on the compositor; solved once per launch. */
+export function springCss(launch = 0): string {
+  return `linear(${springStops(launch).join(', ')})`;
 }
 
 /** The hover plate's slide between two controls whose centres are `distance` px apart. */

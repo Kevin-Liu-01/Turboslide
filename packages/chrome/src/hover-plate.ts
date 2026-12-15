@@ -13,13 +13,30 @@
 // compositor (docs/REBUILD.md 2.2: a settle runs on transform, opacity or clip-path only).
 //
 // What the plate marks, first that applies: the control the keyboard focused (`:focus-visible`),
-// the control under a mouse or a pen, and
-// the control whose menu is open (`aria-expanded="true"`). It slides to a neighbour, a control at
-// most MOTION.plate.neighbourGap px away, over `plateSlideMs(d)` on the spring; it enters anywhere
-// else from scale .94, opacity .7 and 4 px back along the pointer's path; it leaves over the out
-// duration. A touch never moves it, and tokens.css hides it on a device without hover and in
-// forced colours, where the controls keep their own grounds.
-import { MOTION, easeCss, plateSlideMs, springCss } from '@turboslide/theme/scale';
+// the control under a mouse or a pen, and the control whose menu is open (`aria-expanded="true"`).
+// It slides to a neighbour, a control at most MOTION.plate.neighbourGap px away, or to any control
+// while a slide still runs, over `plateSlideMs(d)` on the spring; it enters anywhere else from
+// scale .94, opacity .7 and 4 px back along the pointer's path; it leaves over the out duration.
+// A touch never moves it, and tokens.css hides it on a device without hover and in forced
+// colours, where the controls keep their own grounds.
+//
+// The slide carries the pointer's momentum (Recordly's `sliding-highlight.tsx` at 670e2cd2, lines
+// 41 to 118, re-typed as behaviour on this lane's timing): the mouse's velocity, read in the
+// capture phase and fresh for MOTION.plate.velocityWindowMs, is projected on the plate's
+// displacement so only motion toward the target counts, and a slide that starts while another is
+// still running takes that spring's signed velocity along the old path instead, so a quick
+// reversal goes on a moment before it turns. The launch is clamped (lower on an enter from rest),
+// the spring is solved once for it and baked into the `linear()` easing, so the plate still moves
+// on the compositor over `clip-path`. Reduced motion draws no slide at all.
+import {
+  MOTION,
+  easeCss,
+  plateSlideMs,
+  springAt,
+  springCss,
+  springRate,
+  springSlopeAt,
+} from '@turboslide/theme/scale';
 import { motionReduced } from '@turboslide/viewer/reduce-motion';
 
 /** The elements that hold one plate. */
@@ -38,22 +55,120 @@ export const PLATE_CLASS = 'pt-hover-plate';
 /** Present on a group once its plate exists; the controls' own hover grounds turn off under it. */
 export const PLATED_ATTRIBUTE = 'data-plated';
 
-/** Past this distance from the marked control, a pointer resting between controls drops it. */
+/** Past this distance from every control of its group, a pointer in a gap drops the plate. */
 const DROP_PX = MOTION.plate.neighbourGap / 2;
+
+/** How far a point is from a rectangle, 0 inside it. */
+function distanceTo(rect: DOMRect, x: number, y: number): number {
+  const dx = Math.max(rect.left - x, 0, x - rect.right);
+  const dy = Math.max(rect.top - y, 0, y - rect.bottom);
+  return Math.hypot(dx, dy);
+}
+
+/**
+ * Whether a point in a group's gaps is near one of its controls: within DROP_PX of the marked one
+ * or of any other. A fast pointer crossing the gap past a control it skipped (a flick lands one
+ * sample there) keeps the plate sliding instead of dropping it and entering again from rest.
+ */
+function nearAControl(group: HTMLElement, marked: HTMLElement, x: number, y: number): boolean {
+  if (distanceTo(marked.getBoundingClientRect(), x, y) <= DROP_PX) return true;
+  for (const item of group.querySelectorAll<HTMLElement>(PLATE_ITEM)) {
+    if (item === marked || plateItem(item)?.group !== group) continue;
+    if (distanceTo(item.getBoundingClientRect(), x, y) <= DROP_PX) return true;
+  }
+  return false;
+}
 
 /** A control's place inside its group's scrolled content, in px, and its corner. */
 export type PlateBox = { x: number; y: number; w: number; h: number; radius: string };
+
+/** A point or a velocity in px (a velocity in px per ms). */
+export type Vector = { x: number; y: number };
+
+/** A box's centre. */
+export function centreOf(box: PlateBox): Vector {
+  return { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+}
+
+/** A running slide: its centres, its length and its launch, enough to read where it is now. */
+export type Slide = { from: Vector; to: Vector; duration: number; launch: number };
+
+/** Where a slide's centre is at `elapsed` ms. */
+export function slideCentre(slide: Slide, elapsed: number): Vector {
+  const p = springAt(Math.min(1, Math.max(0, elapsed / slide.duration)), slide.launch);
+  return {
+    x: slide.from.x + (slide.to.x - slide.from.x) * p,
+    y: slide.from.y + (slide.to.y - slide.from.y) * p,
+  };
+}
+
+/** A slide's velocity at `elapsed` ms, in px per ms along its own path (signed). */
+export function slideVelocity(slide: Slide, elapsed: number): Vector {
+  const slope = springSlopeAt(Math.min(1, Math.max(0, elapsed / slide.duration)), slide.launch);
+  const perMs = slope / slide.duration;
+  return { x: (slide.to.x - slide.from.x) * perMs, y: (slide.to.y - slide.from.y) * perMs };
+}
+
+/**
+ * The launch of a slide over `displacement` px lasting `durationMs`, in progress per slide length
+ * (springCss's argument): while another slide still runs, that slide's signed velocity carried
+ * along the old path (`carried`, px per ms); else the pointer's velocity (px per ms) projected on
+ * the displacement, only its part toward the target. Clamped to the spring's rate either way, to
+ * MOTION.plate.enterLaunchCap of it on an enter from rest.
+ */
+export function plateLaunch(input: {
+  displacement: Vector;
+  durationMs: number;
+  pointer: Vector;
+  carried?: Vector | null;
+  entering?: boolean;
+}): number {
+  const { x, y } = input.displacement;
+  const squared = x * x + y * y;
+  if (squared === 0 || input.durationMs <= 0) return 0;
+  const along =
+    input.carried === undefined || input.carried === null
+      ? Math.max(0, input.pointer.x * x + input.pointer.y * y)
+      : input.carried.x * x + input.carried.y * y;
+  const w = springRate();
+  const cap = w * (input.entering === true ? MOTION.plate.enterLaunchCap : MOTION.plate.launchCap);
+  return Math.max(-w, Math.min(cap, (along / squared) * input.durationMs));
+}
+
+/** The mouse's last place and its velocity, read by the listeners below. */
+let pointerAt: { x: number; y: number; time: number } | null = null;
+let pointerMotion: { velocity: Vector; receivedAt: number } | null = null;
+
+/**
+ * Reads the mouse's velocity from `pointerover` and `pointermove` (a touch has none). A move after
+ * a rest longer than the window counts as one frame's travel.
+ */
+function trackPointer(event: PointerEvent): void {
+  if (event.pointerType !== 'mouse') return;
+  const previous = pointerAt;
+  pointerAt = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+  if (previous === null) return;
+  const dx = event.clientX - previous.x;
+  const dy = event.clientY - previous.y;
+  if (dx === 0 && dy === 0) return;
+  const elapsed = event.timeStamp - previous.time;
+  const ms = elapsed > 0 && elapsed < MOTION.plate.velocityWindowMs ? elapsed : 1000 / 60;
+  /* the delivery time decides freshness, so a queued input still steers the plate */
+  pointerMotion = { velocity: { x: dx / ms, y: dy / ms }, receivedAt: performance.now() };
+}
+
+/** The mouse's velocity in px per ms, or none once its last move is older than the window. */
+export function pointerVelocity(now = performance.now()): Vector {
+  if (pointerMotion === null || now - pointerMotion.receivedAt > MOTION.plate.velocityWindowMs)
+    return { x: 0, y: 0 };
+  return pointerMotion.velocity;
+}
 
 /** The gap between two boxes along the axis that separates them; 0 when they touch or overlap. */
 export function gapBetween(a: PlateBox, b: PlateBox): number {
   const across = Math.max(0, b.x - (a.x + a.w), a.x - (b.x + b.w));
   const down = Math.max(0, b.y - (a.y + a.h), a.y - (b.y + b.h));
   return Math.max(across, down);
-}
-
-/** The distance between two boxes' centres. */
-export function centreDistance(a: PlateBox, b: PlateBox): number {
-  return Math.hypot(a.x + a.w / 2 - (b.x + b.w / 2), a.y + a.h / 2 - (b.y + b.h / 2));
 }
 
 /** The clip-path that shows `box` on a plate of `width` by `height`. */
@@ -114,6 +229,7 @@ class Plate {
   private target: HTMLElement | null = null;
   private box: PlateBox | null = null;
   private shape: Animation | null = null;
+  private slide: Slide | null = null;
   private fade: Animation | null = null;
 
   constructor(group: HTMLElement) {
@@ -203,29 +319,60 @@ class Plate {
     this.box = box;
     const still = motionReduced() || typeof this.element.animate !== 'function';
     const from = getComputedStyle(this.element).clipPath;
+    /* the slide still running, if any, and where along it the plate is now */
+    const elapsed = this.shape?.currentTime;
+    const running =
+      this.slide !== null && typeof elapsed === 'number' && elapsed < this.slide.duration
+        ? { slide: this.slide, elapsed }
+        : null;
     this.shape?.cancel();
     this.shape = null;
+    this.slide = null;
     this.fade?.cancel();
     this.fade = null;
     this.element.style.clipPath = to;
     this.element.style.opacity = '1';
     if (still) return;
+    /* a neighbour, or any control while a slide still runs: a moving plate goes on, carrying its
+       momentum, where a flick skipped the control between (never a fresh enter mid-motion) */
     const neighbour =
       previous !== null &&
       from !== 'none' &&
-      gapBetween(previous, box) <= MOTION.plate.neighbourGap;
+      (running !== null || gapBetween(previous, box) <= MOTION.plate.neighbourGap);
     if (neighbour) {
-      this.shape = this.element.animate([{ clipPath: from }, { clipPath: to }], {
-        duration: plateSlideMs(centreDistance(previous, box)),
-        easing: springCss(),
+      const here =
+        running === null ? centreOf(previous) : slideCentre(running.slide, running.elapsed);
+      const there = centreOf(box);
+      const displacement = { x: there.x - here.x, y: there.y - here.y };
+      const duration = plateSlideMs(Math.hypot(displacement.x, displacement.y));
+      const launch = plateLaunch({
+        displacement,
+        durationMs: duration,
+        pointer: pointerVelocity(),
+        carried: running === null ? null : slideVelocity(running.slide, running.elapsed),
       });
+      this.shape = this.element.animate([{ clipPath: from }, { clipPath: to }], {
+        duration,
+        easing: springCss(launch),
+      });
+      this.slide = { from: here, to: there, duration, launch };
       return;
     }
-    const start = insetOf(enterBox(box, direction), width, height);
+    const startBox = enterBox(box, direction);
+    const start = insetOf(startBox, width, height);
+    const here = centreOf(startBox);
+    const there = centreOf(box);
+    const launch = plateLaunch({
+      displacement: { x: there.x - here.x, y: there.y - here.y },
+      durationMs: MOTION.inMs,
+      pointer: pointerVelocity(),
+      entering: true,
+    });
     this.shape = this.element.animate([{ clipPath: start }, { clipPath: to }], {
       duration: MOTION.inMs,
-      easing: springCss(),
+      easing: springCss(launch),
     });
+    this.slide = { from: here, to: there, duration: MOTION.inMs, launch };
     this.fade = this.element.animate([{ opacity: MOTION.plate.enterOpacity }, { opacity: 1 }], {
       duration: MOTION.inMs,
       easing: easeCss(),
@@ -236,6 +383,7 @@ class Plate {
     if (this.target === null) return;
     this.target = null;
     this.box = null;
+    this.slide = null;
     this.fade?.cancel();
     this.fade = null;
     const from = getComputedStyle(this.element).opacity;
@@ -275,6 +423,7 @@ function step(event: PointerEvent): { dx: number; dy: number } | null {
 
 function onPointerOver(event: PointerEvent): void {
   if (event.pointerType === 'touch') return;
+  trackPointer(event);
   const found = plateItem(event.target);
   const direction = step(event);
   if (found === null) return;
@@ -286,15 +435,15 @@ function onPointerOver(event: PointerEvent): void {
 
 function onPointerMove(event: PointerEvent): void {
   if (event.pointerType === 'touch') return;
+  trackPointer(event);
   last = { x: event.clientX, y: event.clientY };
   const plate = hoverPlate;
   if (plate === null || plate.hoverTarget === null) return;
   if (plateItem(event.target)?.group === plate.group) return;
-  const target = plate.hoverTarget;
-  const rect = target.getBoundingClientRect();
-  const dx = Math.max(rect.left - event.clientX, 0, event.clientX - rect.right);
-  const dy = Math.max(rect.top - event.clientY, 0, event.clientY - rect.bottom);
-  if (Math.hypot(dx, dy) > DROP_PX || !plate.group.contains(event.target as Node))
+  if (
+    !plate.group.contains(event.target as Node) ||
+    !nearAControl(plate.group, plate.hoverTarget, event.clientX, event.clientY)
+  )
     plate.set('hover', null, null);
 }
 
@@ -351,6 +500,8 @@ export function installHoverPlates(): () => void {
     if (installed > 0) return;
     hoverPlate = null;
     last = null;
+    pointerAt = null;
+    pointerMotion = null;
     document.removeEventListener('pointerover', onPointerOver, true);
     document.removeEventListener('pointermove', onPointerMove, { capture: true });
     document.removeEventListener('pointerout', onPointerOut, true);

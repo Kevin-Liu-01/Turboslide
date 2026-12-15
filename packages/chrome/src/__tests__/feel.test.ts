@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MOTION } from '@turboslide/theme/scale';
+import { MOTION, springCss, springRate, springStops } from '@turboslide/theme/scale';
 
 import {
   POINTER_FOCUS_ATTRIBUTE,
@@ -18,8 +18,11 @@ import {
   insetOf,
   plateElement,
   plateItem,
+  plateLaunch,
+  slideCentre,
+  slideVelocity,
 } from '../hover-plate';
-import type { PlateBox } from '../hover-plate';
+import type { PlateBox, Slide } from '../hover-plate';
 
 // The kit's document layer (docs/REBUILD.md 2.2, 2.3, G6 and R4): the press on pointerdown, the
 // finish under the pointer, the keyboard-only rings and the hover plate.
@@ -208,10 +211,98 @@ describe('the hover plate (docs/REBUILD.md G6)', () => {
     expect(plate?.style.opacity).toBe('0');
   });
 
+  it('keeps the plate across a gap beside a control the pointer skipped, and drops it clear of every control', () => {
+    document.body.innerHTML = `
+      <div role="toolbar" id="bar"><button id="a">A</button><button id="b">B</button><button id="c">C</button><span id="gap"></span></div>`;
+    const bar = document.getElementById('bar') as HTMLElement;
+    const a = document.getElementById('a') as HTMLElement;
+    const gap = document.getElementById('gap') as HTMLElement;
+    place(bar, 0, 0, 400, 40);
+    place(a, 4, 4, 32, 32);
+    place(document.getElementById('b') as HTMLElement, 40, 4, 32, 32);
+    place(document.getElementById('c') as HTMLElement, 76, 4, 32, 32);
+    Object.defineProperty(bar, 'scrollWidth', { configurable: true, value: 400 });
+    Object.defineProperty(bar, 'scrollHeight', { configurable: true, value: 40 });
+    pointer('pointerover', a);
+    const plate = plateElement(bar);
+    /* a flick sample in the gap past C, 36 px from A but 2 px from C: the plate stays */
+    pointer('pointermove', gap, { clientX: 110, clientY: 20 });
+    expect(plate?.style.opacity).toBe('1');
+    /* resting 40 px past C, clear of every control: the plate leaves */
+    pointer('pointermove', gap, { clientX: 148, clientY: 20 });
+    expect(plate?.style.opacity).toBe('0');
+  });
+
   it('never moves for a touch', () => {
     document.body.innerHTML = `<div role="toolbar" id="bar"><button id="a">A</button></div>`;
     const bar = document.getElementById('bar') as HTMLElement;
     pointer('pointerover', document.getElementById('a') as HTMLElement, { pointerType: 'touch' });
     expect(plateElement(bar)).toBeNull();
+  });
+});
+
+describe("the hover plate carries the pointer's momentum (Recordly sliding-highlight, re-typed)", () => {
+  const still = { x: 0, y: 0 };
+  /* five toolbar keys 40 px apart: the next one is 40 px to the right */
+  const right = { x: 40, y: 0 };
+
+  it("launches nothing for a pointer at rest, so the slide runs today's curve", () => {
+    const launch = plateLaunch({ displacement: right, durationMs: 128, pointer: still });
+    expect(launch).toBe(0);
+    expect(springCss(launch)).toBe(springCss());
+  });
+
+  it('starts steeper for a fast pointer toward the target, not for one moving away, and caps an enter lower', () => {
+    const w = springRate();
+    const slow = plateLaunch({ displacement: right, durationMs: 128, pointer: { x: 0.1, y: 0 } });
+    const fast = plateLaunch({ displacement: right, durationMs: 128, pointer: { x: 4, y: 0.5 } });
+    expect(slow).toBeCloseTo((0.1 * 40 * 128) / 1600, 10);
+    expect(fast).toBeGreaterThan(slow);
+    expect(fast).toBe(w * MOTION.plate.launchCap);
+    expect(springStops(fast)[1]).toBeGreaterThan(springStops()[1] ?? 0);
+    /* only motion toward the target counts: a pointer moving away launches nothing */
+    expect(plateLaunch({ displacement: right, durationMs: 128, pointer: { x: -2, y: 0 } })).toBe(0);
+    /* across the path, nothing either */
+    expect(plateLaunch({ displacement: right, durationMs: 128, pointer: { x: 0, y: 3 } })).toBe(0);
+    const enter = plateLaunch({
+      displacement: { x: 4, y: 0 },
+      durationMs: MOTION.inMs,
+      pointer: { x: 2, y: 0 },
+      entering: true,
+    });
+    expect(enter).toBe(w * MOTION.plate.enterLaunchCap);
+    expect(enter).toBeLessThan(fast);
+  });
+
+  it("carries a running slide's momentum, so a quick reversal goes on along the old path first", () => {
+    /* a slide 40 px to the right, a fifth of the way through, turned back to where it started */
+    const slide: Slide = { from: { x: 20, y: 16 }, to: { x: 60, y: 16 }, duration: 128, launch: 0 };
+    const elapsed = 128 * 0.2;
+    const here = slideCentre(slide, elapsed);
+    expect(here.x).toBeGreaterThan(20);
+    expect(here.x).toBeLessThan(60);
+    const carried = slideVelocity(slide, elapsed);
+    expect(carried.x).toBeGreaterThan(0);
+    const back = plateLaunch({
+      displacement: { x: 20 - here.x, y: 0 },
+      durationMs: 128,
+      pointer: { x: -3, y: 0 },
+      carried,
+    });
+    /* the pointer's own reversal does not count while the spring still runs: its momentum does */
+    expect(back).toBeLessThan(0);
+    expect(back).toBeGreaterThanOrEqual(-springRate());
+    const stops = springStops(back);
+    expect(stops[1]).toBeLessThan(0);
+    expect(stops[stops.length - 1]).toBe(1);
+    /* the same turn from a slide that has ended starts from rest */
+    expect(
+      plateLaunch({
+        displacement: { x: -40, y: 0 },
+        durationMs: 128,
+        pointer: still,
+        carried: null,
+      }),
+    ).toBe(0);
   });
 });

@@ -16,6 +16,7 @@ import {
   pictureInsertArea,
   pictureInsertBox,
   pictureNameOf,
+  PICTURE_SNIFF_BYTES,
   sniffPictureKind,
   SVG_BROKEN_SENTENCE,
   SVG_TOO_LARGE_SENTENCE,
@@ -288,10 +289,21 @@ describe('sniffPictureKind', () => {
     const declared = `<?xml version="1.0"?>\n${long}\n<svg/>`;
     expect(sniffPictureKind(new TextEncoder().encode(declared).subarray(0, 512))).toBe('svg');
     // a comment that never closes inside the read bytes is not a picture
-    const open = `<!-- ${'x'.repeat(600)}`;
-    expect(sniffPictureKind(new TextEncoder().encode(open).subarray(0, 512))).toBeNull();
+    const open = `<!-- ${'x'.repeat(PICTURE_SNIFF_BYTES + 100)}`;
+    expect(
+      sniffPictureKind(new TextEncoder().encode(open).subarray(0, PICTURE_SNIFF_BYTES)),
+    ).toBeNull();
     // an HTML file behind a comment is still not a picture
     expect(sniffPictureKind(new TextEncoder().encode('<!-- a --><html><body/></html>'))).toBeNull();
+  });
+
+  it('reads as far as the intake does: a head comment that ends past byte 512 (the product icon since a5dc78767)', () => {
+    expect(PICTURE_SNIFF_BYTES).toBe(4096);
+    const comment = `<!-- ${'The tab icon, the mark alone. '.repeat(17)} -->`;
+    expect(comment.length).toBeGreaterThan(512);
+    const svg = `${comment}\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M0 0h8v8z"/></svg>`;
+    const bytes = new TextEncoder().encode(svg);
+    expect(sniffPictureKind(bytes.subarray(0, PICTURE_SNIFF_BYTES))).toBe('svg');
   });
 });
 

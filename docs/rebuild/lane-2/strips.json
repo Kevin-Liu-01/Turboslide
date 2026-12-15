@@ -1,0 +1,57 @@
+{
+  "base": "http://localhost:4373",
+  "takenAt": "2026-12-15T02:32:54.925Z",
+  "method": "Playwright Chromium at 1440 by 900, device scale 1; the page animations at 0.2x through CDP Animation.setPlaybackRate while the pointer moves in real time; the PNG screencast cropped to the moving region, repeated frames dropped, the label is the real time from the first kept frame (screencast time / 5). The editor is the scratch deck opened through a share link.",
+  "facts": {
+    "slow": {
+      "keys": [
+        "toolbar.select",
+        "toolbar.textBox",
+        "toolbar.insertImage",
+        "toolbar.insertImage.arrow",
+        "toolbar.insertShape"
+      ],
+      "speedPxPerMs": 0.1875
+    },
+    "fast": {
+      "keys": [
+        "toolbar.select",
+        "toolbar.textBox",
+        "toolbar.insertImage",
+        "toolbar.insertImage.arrow",
+        "toolbar.insertShape"
+      ],
+      "speedPxPerMs": 5
+    }
+  },
+  "made": [
+    {
+      "file": "docs/rebuild/lane-2/g6-slow-sweep-1440.png",
+      "frames": 182,
+      "distinct": 159,
+      "drawn": 60,
+      "pointerMs": 1189
+    },
+    {
+      "file": "docs/rebuild/lane-2/g6-fast-flick-1440.png",
+      "frames": 98,
+      "distinct": 78,
+      "drawn": 60,
+      "pointerMs": 70
+    },
+    {
+      "file": "docs/rebuild/lane-2/overlay-entry-insert-menu-1440.png",
+      "frames": 66,
+      "distinct": 63,
+      "drawn": 16,
+      "pointerMs": 52,
+      "note": "every fourth of the first 60 kept frames (0 to 143 ms) and the last, in a 64 colour palette, to keep the file near 0.6 MB"
+    },
+    {
+      "file": "docs/rebuild/lane-2/edit-1440.png"
+    },
+    {
+      "file": "docs/rebuild/lane-2/edit-390.png"
+    }
+  ]
+}

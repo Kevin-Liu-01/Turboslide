@@ -1,0 +1,58 @@
+{
+  "base": "http://localhost:4373",
+  "takenAt": "2026-12-15T02:32:11.431Z",
+  "method": "waitUntil load, then 2.5 s, viewport screenshot at device scale 1; 390 with mobile emulation and touch, no CPU throttle",
+  "chrome": "147.0.7727.15",
+  "totalBytes": 1306726,
+  "shots": [
+    {
+      "file": "docs/rebuild/lane-2/home-1440.png",
+      "loadMs": 2900,
+      "uptime": "18:31  up 14:01, 2 users, load averages: 90.72 89.24 80.09",
+      "bytes": 236644
+    },
+    {
+      "file": "docs/rebuild/lane-2/decks-1440.png",
+      "loadMs": 631,
+      "uptime": "18:31  up 14:01, 2 users, load averages: 86.81 88.45 79.87",
+      "bytes": 141603
+    },
+    {
+      "file": "docs/rebuild/lane-2/deck-gt-brand-1440.png",
+      "loadMs": 652,
+      "uptime": "18:31  up 14:01, 2 users, load averages: 83.95 87.83 79.70",
+      "bytes": 623758
+    },
+    {
+      "file": "docs/rebuild/lane-2/new-1440.png",
+      "loadMs": 794,
+      "uptime": "18:31  up 14:01, 2 users, load averages: 83.95 87.83 79.70",
+      "bytes": 40402
+    },
+    {
+      "file": "docs/rebuild/lane-2/home-390.png",
+      "loadMs": 435,
+      "uptime": "18:32  up 14:02, 2 users, load averages: 83.07 87.59 79.66",
+      "bytes": 80690
+    },
+    {
+      "file": "docs/rebuild/lane-2/decks-390.png",
+      "loadMs": 244,
+      "uptime": "18:32  up 14:02, 2 users, load averages: 81.62 87.21 79.57",
+      "bytes": 64852
+    },
+    {
+      "file": "docs/rebuild/lane-2/deck-gt-brand-390.png",
+      "loadMs": 487,
+      "uptime": "18:32  up 14:02, 2 users, load averages: 81.62 87.21 79.57",
+      "bytes": 101027
+    },
+    {
+      "file": "docs/rebuild/lane-2/new-390.png",
+      "loadMs": 274,
+      "uptime": "18:32  up 14:02, 2 users, load averages: 78.37 86.44 79.35",
+      "bytes": 17750
+    }
+  ],
+  "skipped": []
+}

@@ -111,13 +111,24 @@ The 390 search row passes against its 50 ms mobile target in both runs.
   router's work on the way out of the editor.
 - **decks->new.** 145.1 ms against 55.9 before at 1440. Lane 3's run on the same base read 113.5
   and 161.2, so the move is the shared tree's (the `/new` route is lane 4's), not this lane's.
-- **G10.** `/decks` loads 3,539,966 bytes and `/decks/trash` 753,620 against 400,000. Of the 52
-  script files on `/decks`, 36 are the viewport prefetches of `/new`, `/edit/<id>`, `/decks/trash`
-  and `/decks/templates` preloading those routes' code at 437 ms. Lane 3 measured 3,511,859 for
-  `/decks` on the same base (45 files), and lane 7 the same. The prefetch policy is lane 3's.
-  The trash's own two chunks are 55 KB. The rest is the React, Next and layout floor, about 572 KB.
-  26 KB of the trash's own chunk is the sign-in words, which the dialogs pull through
-  `menus/strings`; lane 2 was asked to give `DIALOGS` its own module.
+- **G10.** In `feel-166cd0a41`, `/decks` loaded 3,539,966 bytes and `/decks/trash` 753,620.
+  Of the 52 script files on `/decks`, 36 were viewport prefetches. They preloaded the code of
+  `/new`, `/edit/<id>`, `/decks/trash` and `/decks/templates` at 437 ms. Lane 1's harness
+  (merged as c9f5f43f2) now leaves prefetched scripts out of G10. Under it, on 47255a956 at 1440:
+  - `/decks` reads 698,377 bytes against a 400,000 target. It read 1,174 KB of its own before
+    this lane. The rest is the React, Next and layout floor, about 572 KB, which is lane 3's.
+  - `/decks/trash` reads 584,081 bytes, under its 600,000 budget. It read 613,465 at the start
+    and 627,739 after the merge. The cut is Delete forever's confirm, which now loads when the
+    pointer or the focus reaches the list (`trash-page.tsx` `loadDeleteForever`). It carried the
+    chrome's strings with the sign-in words, about 26 KB. Lane 2 has since moved `DIALOGS` to
+    `menus/dialog-words.ts` (d8fb629d1), which reaches this branch through `rebuild-next`.
+- **G4.** At lane 3's request, the app bar of `/decks`, `/decks/trash` and `/decks/templates`
+  is now the editor's title row box: full width and 44 px, with the mark at 14,10 (10,10 under
+  480 px). The bar used to sit in the page's wrap at 64 px, with the mark at 40,20 at 1440. A
+  measure at 1440, 730, 479 and 390 read the mark at those boxes on all three pages. When the
+  search drops to its own row, it lines up with the wrap. G4 still reads no at all three widths,
+  for the editor skeleton's mark at 12,14,25,16, which lane 3 is moving. The decks gate after the
+  change read 83 passed and the same three known failures.
 - **G6** on the `/decks` view and sort keys reads "not measured": the probe hovers them on a
   fresh visitor's list, which D2 now leaves without keys.
 

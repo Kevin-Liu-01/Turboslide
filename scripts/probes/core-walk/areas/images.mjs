@@ -977,14 +977,15 @@ export async function run(t) {
             return c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent' ? c : null;
           };
           if (!sheet) return null;
-          let ground = painted(sheet);
-          if (!ground)
-            for (const el of sheet.querySelectorAll('*')) {
-              if (el.closest('[data-block]')) continue;
-              ground = painted(el);
-              if (ground) break;
-            }
-          return ground;
+          /* the ground the eye sees is the topmost painted layer under the blocks: the slide's
+             own `.slide-bg` before the sheet's paper, which the show paints under it on
+             `.pt-slide[data-paper]` (Sheet.css, 760135207) */
+          for (const el of sheet.querySelectorAll('*')) {
+            if (el.closest('[data-block]')) continue;
+            const ground = painted(el);
+            if (ground) return ground;
+          }
+          return painted(sheet);
         }, rootSelector);
       const editorGround = await groundOf('.ts-stagewrap.ts-editor');
       await t.clickControl('present.open');

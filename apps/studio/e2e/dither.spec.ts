@@ -15,8 +15,10 @@ import type { BrowserContext, Page } from '@playwright/test';
 // (`PLAYWRIGHT_BASE_URL=http://localhost:4334`); nothing is seeded, /new creates the deck on the
 // first write. The budget numbers are written to .turboslide/b5-dither-budget.json for
 // build-3/b5.md. The slider steps drive the Format options Dither section
-// (packages/chrome/src/inspector/dither.tsx); the page serves no source module to import, so a
-// panel without the section fails the row with that reason.
+// (packages/chrome/src/inspector/dither.tsx), a parked section drawn while Tools > Advanced tools
+// is on (docs/FOCUS.md 3.2; `format-sections.ts`), so the row turns the switch on through the
+// product and back off; the page serves no source module to import, so a panel without the
+// section fails the row with that reason.
 
 const ROOT = join(import.meta.dirname, '..', '..', '..');
 const ROSETTA = join(ROOT, 'decks', 'gt-brand', 'assets', 'ref-rosetta.jpg');
@@ -109,6 +111,22 @@ async function openBackgroundDialog(page: Page): Promise<void> {
   await page.click('[data-control="menubar.slide"]');
   await page.click('[data-menu-item="slide.changeBackground"]');
   await page.waitForSelector('[data-control="dialog.background"]', { timeout: 10_000 });
+}
+
+/** Tools > Advanced tools through the product's own row, read back from describe().state. */
+async function setAdvancedTools(page: Page, on: boolean): Promise<void> {
+  const read = () =>
+    page.evaluate(
+      () =>
+        (window.turboslide!.studio.describe().state as { settings?: Record<string, unknown> })
+          .settings?.['advancedTools'] === true,
+    );
+  if ((await read()) === on) return;
+  await page.locator('[data-control="menubar.tools"]').click();
+  await page.locator('[data-control="menu.tools.advancedTools"]').click();
+  await expect.poll(read, { timeout: 5000 }).toBe(on);
+  if ((await page.locator('#ts-menu-tools').count()) > 0) await page.keyboard.press('Escape');
+  await expect(page.locator('#ts-menu-tools')).toHaveCount(0);
 }
 
 async function installFrameLog(page: Page): Promise<void> {
@@ -252,7 +270,8 @@ test.describe.serial('the dither pipeline in the editor', () => {
         '.pt-stagewrap .picture[data-dither-state="live"] canvas.picture-dither:not([hidden])',
       ),
     ).toHaveCount(1, { timeout: 30_000 });
-    // the Format options Dither section when the panel carries it, else the runtime the slider drives
+    // the Format options Dither section, a parked section (docs/FOCUS.md 3.2): the switch on first
+    await setAdvancedTools(page, true);
     await openBackgroundDialog(page);
     await page.click('[data-control="dialog.background.formatOptions"]');
     await page.waitForTimeout(600);
@@ -301,6 +320,8 @@ test.describe.serial('the dither pipeline in the editor', () => {
     mkdirSync(join(ROOT, '.turboslide'), { recursive: true });
     writeFileSync(OUT, `${JSON.stringify(summary, null, 2)}\n`);
     console.log(`dither budget: ${JSON.stringify(summary)}`);
+    /* the switch back off, so the rows after this one read the default view */
+    await setAdvancedTools(page, false);
     expect(frames.length).toBeGreaterThan(20);
     expect(summary.p95Ms).toBeLessThan(100);
   });

@@ -180,6 +180,9 @@ function store(key: string, value: string): void {
   }
 }
 
+/** The stage box before the shell has booted: the sheet stays hidden until it is measured. */
+const UNMEASURED: StageSize = { width: 0, height: 0 };
+
 function isNarrow(): boolean {
   return window.innerWidth <= NARROW_PX;
 }
@@ -652,7 +655,14 @@ export function ViewerShell({
     ],
   );
 
-  const stage: StageState = useMemo(() => ({ stageSize }), [stageSize]);
+  /* the stage box reaches the sheet once the mount effect has applied the width rule (booted):
+     a server rendered shell hydrates (docs/rebuild/lane-1.md), and its first measure reached the
+     page one commit before the effect's narrow, so at 390 wide the sheet showed at the wide pad
+     and moved to the narrow pad on the next commit (the layout shift audit's E2) */
+  const stage: StageState = useMemo(
+    () => ({ stageSize: booted ? stageSize : UNMEASURED }),
+    [booted, stageSize],
+  );
 
   useShellKeys(state, {
     enabled: !isEditor,

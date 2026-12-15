@@ -554,13 +554,17 @@ const INIT_SCRIPT = ({ storage, hash, anchors, theme }) => {
   requestAnimationFrame(() => ts.mark('first-paint'));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ts.mark('fonts'));
   const start = performance.now();
+  /* an element with no layout box reads as absent: a streamed page (the Next rebuild,
+     docs/rebuild/lane-1.md) parks its content in a hidden container until the inline swap script
+     moves it into place, and the move from no box to its place is an appearance, not a shift */
+  const rendered = (el) => el !== null && el.getClientRects().length > 0;
   const readRect = (selector) => {
     if (selector.startsWith('transform:')) {
       const el = document.querySelector(selector.slice('transform:'.length));
-      return el ? getComputedStyle(el).transform : null;
+      return rendered(el) ? getComputedStyle(el).transform : null;
     }
     const el = document.querySelector(selector);
-    if (!el) return null;
+    if (!rendered(el)) return null;
     const r = el.getBoundingClientRect();
     return [
       Math.round(r.x * 100) / 100,

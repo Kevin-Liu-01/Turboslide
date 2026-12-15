@@ -14,6 +14,7 @@ import type {
   TrashState,
 } from '@turboslide/store/templates';
 import { StaleRevisionError } from '@turboslide/store/templates';
+import { LEAD_CARDS } from '@turboslide/chrome/shell-data';
 import { spriteMarkup } from '@turboslide/theme/sprite';
 import type { ViewerDeck, ViewerSlide } from '@turboslide/viewer/model';
 import { isPictureKind, motionField } from '@turboslide/viewer/model';
@@ -89,8 +90,9 @@ export type DeckPayload = {
   /** the ids of the skipped slides (SPEC 7.2.1), listed so print can name what it left out */
   skipped: string[];
   /**
-   * set when `slides: 'first'` left every slide after the first with an empty `html` (gslides-parity
-   * SPEC-4 3.11): the viewer routes fetch the rest through `getDeckSlides` behind the document
+   * set when `slides: 'first'` left every slide after the lead (`LEAD_CARDS`) with an empty `html`
+   * (gslides-parity SPEC-4 3.11; docs/rebuild/lane-6.md P1): the viewer routes fetch the rest
+   * through `getDeckSlides` behind the document
    */
   partial?: true;
   /**
@@ -136,7 +138,11 @@ function sprite(): string {
 
 type ViewerBuildOptions = {
   theme: 'light' | 'dark';
-  /** render the HTML of the first slide alone, or of every slide but the first, or of all (SPEC-4 3.11) */
+  /**
+   * render the HTML of the lead slides alone (the first `LEAD_CARDS`, the cards of the sidebar's
+   * first screen and the stage's first slide), or of every slide after the lead, or of all
+   * (SPEC-4 3.11; docs/rebuild/lane-6.md P1)
+   */
   slides?: 'all' | 'first' | 'rest';
   /** carry the speaker notes; off for the public view and embed payloads (SPEC 6.6, R10 C3 item 1) */
   notes: boolean;
@@ -187,13 +193,15 @@ function buildViewerDeck(
         if (!options.includeSkipped) continue;
       }
       n += 1;
-      // the document carries the first slide's HTML alone when asked; the viewer fetches the rest
-      // after it mounts (SPEC-4 3.11), and the request for the rest leaves the first slide out
+      // the document carries the lead slides' HTML alone when asked, so the stage and the
+      // sidebar's first cards paint from the document (docs/rebuild/lane-6.md P1); the viewer
+      // fetches the rest after it mounts (SPEC-4 3.11), and the request for the rest leaves the
+      // lead out
       const wanted =
         options.slides === 'first'
-          ? out.length === 0
+          ? out.length < LEAD_CARDS
           : options.slides === 'rest'
-            ? out.length > 0
+            ? out.length >= LEAD_CARDS
             : true;
       const rendered = wanted
         ? renderSlide(deck, slide, {
@@ -837,7 +845,8 @@ export type GetDeckInput = {
   publishToken?: string;
   /**
    * the HTML the payload carries (gslides-parity SPEC-4 3.11): every slide's (the default, print
-   * and the presenter), or the first slide's alone, the rest fetched by `getDeckSlides`
+   * and the presenter), or the lead slides' alone (`LEAD_CARDS`), the rest fetched by
+   * `getDeckSlides`
    */
   slides?: 'all' | 'first';
   /**
@@ -1107,7 +1116,9 @@ export const getDeck = createServerFn({ name: 'decks.getDeck', method: 'GET' })
       sprite: sprite(),
       issues: loaded.issues,
       skipped: built.skipped,
-      ...(data.slides === 'first' && built.deck.slides.length > 1 ? { partial: true } : {}),
+      ...(data.slides === 'first' && built.deck.slides.length > LEAD_CARDS
+        ? { partial: true }
+        : {}),
       ...(card === null ? {} : { card }),
     };
   });

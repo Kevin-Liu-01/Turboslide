@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { LiveClone } from '@turboslide/viewer/LiveClone';
 import type { Theme } from '@turboslide/viewer/theme';
@@ -53,7 +53,41 @@ export type ThumbProps = {
    * Absent, the frame watches its own position once and stays near from the first sighting.
    */
   near?: boolean;
+  /**
+   * Draw the clone in the server's HTML and the hydrating render (docs/REBUILD.md P1,
+   * docs/rebuild/lane-6.md): the sidebar's lead cards (`LEAD_CARDS`), so the first screen of
+   * cards paints with the document instead of a plate the client swaps out after hydration. The
+   * markup goes through `serverCloneMarkup`, which keeps the HTML parser from closing the row's
+   * anchor early.
+   */
+  serverClone?: boolean;
 };
+
+/**
+ * A slide's markup for a clone drawn in the server's HTML (docs/rebuild/lane-6.md P1). Two things
+ * differ from the client clone. A link inside the slide becomes a span: the clone sits inside the
+ * sidebar row's own anchor, and the HTML parser closes an anchor at a nested `<a>`, so the
+ * hydrated tree would not match (the reason the clones mounted on the client alone since
+ * 2026-09-11); the clone takes no pointer and is hidden from assistive technology, so a link in it
+ * was never followable. A picture with a small copy names it in `srcset` before the parser asks
+ * for a file, with `sizes` at the sheet's width at the clone's default scale (0.14, 224 px), so
+ * the card does not fetch the full picture first; the clone's layout effect writes the measured
+ * `sizes` after hydration (viewer small-copies.ts).
+ */
+export function serverCloneMarkup(html: string): string {
+  return html
+    .replace(/<a\b/gi, '<span data-link-inert=""')
+    .replace(/<\/a>/gi, '</span>')
+    .replace(/<img\b([^>]*)>/gi, (tag: string, rest: string) => {
+      if (/\ssrcset=/i.test(rest)) return tag;
+      const thumb = /\sdata-thumb="([^"]+)"/i.exec(rest)?.[1];
+      const thumbWidth = Number(/\sdata-thumb-w="(\d+)"/i.exec(rest)?.[1]);
+      const src = /\ssrc="([^"]+)"/i.exec(rest)?.[1];
+      const width = Number(/\swidth="(\d+)"/i.exec(rest)?.[1]);
+      if (!thumb || !src || !(thumbWidth > 0) || !(width > thumbWidth)) return tag;
+      return `<img srcset="${thumb} ${thumbWidth}w, ${src} ${width}w" sizes="224px"${rest}>`;
+    });
+}
 
 /**
  * How many captures fetch at once across every Thumb on the page (the frames with `capture`
@@ -103,6 +137,7 @@ export function Thumb({
   fallbackText = '',
   capture = 'when-available',
   near: nearProp,
+  serverClone = false,
 }: ThumbProps) {
   const src =
     capture === 'never' || shot === undefined
@@ -170,7 +205,14 @@ export function Thumb({
   };
   const ready = src !== undefined && loaded === src;
   const broken = src !== undefined && failed === src;
-  const clone = mounted && near && !ready && html !== undefined;
+  /* a clone needs markup: an item whose HTML has not arrived (the viewer's deferred slides carry
+     an empty string until `getDeckSlides` answers) draws the plate, never an empty sheet in the
+     deck's paper, which read as a black card on a dark deck (docs/rebuild/lane-6.md P1) */
+  const markup = useMemo(() => {
+    if (html === undefined || html === '') return undefined;
+    return serverClone ? serverCloneMarkup(html) : html;
+  }, [html, serverClone]);
+  const clone = (mounted || serverClone) && near && !ready && markup !== undefined;
   const state = ready ? 'static' : clone ? 'clone' : 'plate';
   return (
     <span
@@ -179,7 +221,9 @@ export function Thumb({
       data-thumb={state}
       data-capture={capture}
     >
-      {clone ? <LiveClone html={html} theme={theme} frame={frame} /> : null}
+      {clone && markup !== undefined ? (
+        <LiveClone html={markup} theme={theme} frame={frame} />
+      ) : null}
       {state === 'plate' ? (
         <span className="ts-thumb-plate" aria-hidden="true">
           {fallbackText}

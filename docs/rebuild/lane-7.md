@@ -156,6 +156,9 @@ that. A person on a real browser gets the prerender.
     `home.hero.no-writes`, `help.docs.nav-client`, `help.docs.prerendered` and
     `decks.home.copy-rules` passed together, 4 of 4 with retries 0. That leaves 2 of the 40 rows
     failing, both outside lane 7's files.
+- The 40 rows again at d803ac319 (`rebuild-next` add17cb0a merged; the build holds every app
+  change of that tip), retries 0: 39 passed. The one failure is `decks.home.links-and-card` on the
+  footer's build link to the unpushed 2495b1c, the environmental case above.
 - Step 30 (`check-vercel-output.mjs`) on this tree's build at 8b0ce9135: 47 of 47. The four site
   pages' rows name `/_site/site-entry.<hash>.js` through the loader's `data-src`.
 - `/api/agent`, `/llms.txt` and `/mcp` (initialize) answer 200. `/openapi.json` is byte identical

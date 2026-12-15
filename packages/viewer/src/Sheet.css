@@ -26,6 +26,54 @@
   position: absolute;
 }
 
+/* Before the shell measures the stage (the server render, the first client commit), the fit is
+   fitSheet() in CSS: the stage box is a size container, the sheet takes round(1600 s) by
+   round(900 s) for s = min((aw - 2 pad) / 1600, (ah - 2 pad) / 900), sits centred one pixel out,
+   and the 1600 by 900 stage scales by width / 1600 (tan(atan2(a, b)) is a / b as a number). The
+   pad is 28 px, 12 px at or below 900 px wide with the sheet under the toolbar (ViewerShell's
+   NARROW_PX), and 0 while presenting, as SHEET_PAD says. The measured fit then writes the same
+   numbers inline, so the hand over moves nothing (sheet.test.ts pins the pair). */
+.pt-sheet-stage[data-fit='css'] {
+  container-type: size;
+  --pt-fit-pad: 28px;
+}
+
+.pt-sheet-stage[data-fit='css'][data-present] {
+  --pt-fit-pad: 0px;
+}
+
+.pt-sheet-stage[data-fit='css'] > .sheet {
+  --pt-fit-w: round(
+    nearest,
+    min(100cqw - var(--pt-fit-pad) * 2, (100cqh - var(--pt-fit-pad) * 2) * 16 / 9),
+    1px
+  );
+  --pt-fit-h: round(
+    nearest,
+    min((100cqw - var(--pt-fit-pad) * 2) * 9 / 16, 100cqh - var(--pt-fit-pad) * 2),
+    1px
+  );
+
+  width: var(--pt-fit-w);
+  height: var(--pt-fit-h);
+  left: calc(round(nearest, (100cqw - var(--pt-fit-w)) / 2, 1px) - 1px);
+  top: calc(round(nearest, (100cqh - var(--pt-fit-h)) / 2, 1px) - 1px);
+}
+
+.pt-sheet-stage[data-fit='css'] > .sheet > .ts-stage {
+  transform: scale(tan(atan2(var(--pt-fit-w), 1600px)));
+}
+
+@media (max-width: 900px) {
+  .pt-sheet-stage[data-fit='css']:not([data-present]) {
+    --pt-fit-pad: 12px;
+  }
+
+  .pt-sheet-stage[data-fit='css']:not([data-present]) > .sheet {
+    top: 12px;
+  }
+}
+
 /* a keyed body of stage content: fills the stage, so the leaving and the
    arriving one stack; a rendered slide inside it is shown (sheet.css hides
    .slide until it is .is-on, the deck's all-slides-in-one-DOM device) */

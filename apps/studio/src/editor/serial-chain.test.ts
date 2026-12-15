@@ -49,4 +49,13 @@ describe('serialChain', () => {
     await p;
     expect(started).toBe(true);
   });
+
+  it('starts a task on an idle chain in the calling task, before any microtask', () => {
+    const chain = serialChain();
+    let started = false;
+    void chain(async () => {
+      started = true;
+    });
+    expect(started).toBe(true);
+  });
 });

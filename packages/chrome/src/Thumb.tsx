@@ -53,6 +53,12 @@ export type ThumbProps = {
    * Absent, the frame watches its own position once and stays near from the first sighting.
    */
   near?: boolean;
+  /**
+   * Draw the clone in the server's HTML and the hydrating render, before the mount effect: the
+   * filmstrip's first cards, which its near window counts near from the first render (docs/
+   * REBUILD.md 2.4 E5). Only a card whose `near` is true on the server may set it.
+   */
+  eager?: boolean;
 };
 
 /**
@@ -103,6 +109,7 @@ export function Thumb({
   fallbackText = '',
   capture = 'when-available',
   near: nearProp,
+  eager = false,
 }: ThumbProps) {
   const src =
     capture === 'never' || shot === undefined
@@ -170,7 +177,7 @@ export function Thumb({
   };
   const ready = src !== undefined && loaded === src;
   const broken = src !== undefined && failed === src;
-  const clone = mounted && near && !ready && html !== undefined;
+  const clone = (mounted || eager) && near && !ready && html !== undefined;
   const state = ready ? 'static' : clone ? 'clone' : 'plate';
   return (
     <span

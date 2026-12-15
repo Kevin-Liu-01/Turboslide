@@ -23,6 +23,8 @@
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
+  /* the row is the container its steps read (docs/REBUILD.md 2.4 E4, 2.5 R7) */
+  container: ts-toolbar / inline-size;
 }
 
 .ts-tb-head,
@@ -288,4 +290,32 @@
 /* the Text box glyph: a capital T in the display face (SPEC 3.1 row 9) */
 .ts-tb-glyph {
   font: 500 15px/1 var(--pt-display);
+}
+
+/* The head steps down with the row, never wrapping or scrolling (docs/REBUILD.md 2.4 E4; Recordly's
+   header steps, 2.5 R7). The tail folds into More by measure (ToolbarTail.tsx foldPlan) and the
+   head gives it room by container width, the window's width aside: under 600 px Print and Paint
+   format leave (File > Print and Format > Paint format keep them), under 440 px Search leaves (Help
+   > Search the menus) and the Menus key drops its word, the zoom field narrowest. */
+@container ts-toolbar (max-width: 599px) {
+  .ts-tb-head > [data-control='toolbar.print'],
+  .ts-tb-head > [data-control='toolbar.paintFormat'] {
+    display: none;
+  }
+}
+
+@container ts-toolbar (max-width: 439px) {
+  .ts-tb-head > [data-control='toolbar.search'] {
+    display: none;
+  }
+
+  .ts-toolbar .pt-ib.ts-menus-key {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .ts-toolbar .pt-ib.ts-menus-key > .pt-lb {
+    display: none;
+  }
 }

@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
-import { fitSheet, fitSheetAt } from '../Sheet';
+import { SHEET_PAD, fitSheet, fitSheetAt } from '../Sheet';
 
 // The fit math from tail.html fit() (SPEC 5.5): 28px pad, 12px narrow, 0 present.
 describe('fitSheet', () => {
@@ -44,5 +46,28 @@ describe('fitSheetAt', () => {
     expect(double.width).toBe(3200);
     expect(double.left).toBe(27);
     expect(double.top).toBe(27);
+  });
+});
+
+// The CSS fit the server render draws before the shell measures the stage (docs/REBUILD.md 2.4
+// E1) must be fitSheet() with SHEET_PAD's pads, so the measured fit takes over without a move.
+describe('the CSS fit in Sheet.css', () => {
+  const css = readFileSync(new URL('../Sheet.css', import.meta.url), 'utf8');
+  const px = (re: RegExp): number => Number(css.match(re)?.[1]);
+
+  it('carries the three pads of SHEET_PAD', () => {
+    expect(px(/\[data-fit='css'\] \{[^}]*--pt-fit-pad: (\d+)px/)).toBe(SHEET_PAD.wide);
+    expect(px(/\[data-fit='css'\]\[data-present\] \{[^}]*--pt-fit-pad: (\d+)px/)).toBe(
+      SHEET_PAD.present,
+    );
+    expect(px(/@media \(max-width: 900px\) \{[^@]*--pt-fit-pad: (\d+)px/)).toBe(SHEET_PAD.narrow);
+  });
+
+  it('scales the 1600 by 900 stage by its rounded width, one pixel out, as fitSheet does', () => {
+    expect(css).toContain('* 16 / 9');
+    expect(css).toContain('* 9 / 16');
+    expect(css).toContain('scale(tan(atan2(var(--pt-fit-w), 1600px)))');
+    expect(css).toContain('(100cqw - var(--pt-fit-w)) / 2, 1px) - 1px)');
+    expect(fitSheet({ aw: 1440, ah: 848, pad: 28 }).scale).toBe(1384 / 1600);
   });
 });

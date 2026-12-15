@@ -180,6 +180,75 @@ type CardFacts = {
 /** Where dragged cards would land: before or after a card, or first in a section. */
 type FilmDrop = { id: string; half: 'before' | 'after' } | { sectionId: string };
 
+/**
+ * The cards' places when a drag starts (docs/REBUILD.md 2.4 E5): their ids in strip order, and
+ * the start and size of each along the strip's axis in the list's content coordinates. The drop
+ * is read against these places, not against the card under the pointer, because the cards move
+ * out of the way while the pointer stands still.
+ */
+export type FilmSlots = { axis: 'x' | 'y'; ids: string[]; start: number[]; size: number[] };
+
+/** Measures the strip's cards; the axis is x when the first two cards share a row (the phone strip). */
+function measureSlots(list: HTMLElement): FilmSlots | null {
+  const cards = [...list.querySelectorAll<HTMLElement>(':scope > .ts-card[data-id]')];
+  if (cards.length === 0) return null;
+  const box = list.getBoundingClientRect();
+  const rects = cards.map((card) => card.getBoundingClientRect());
+  const [a, b] = rects;
+  const axis = a !== undefined && b !== undefined && Math.abs(b.top - a.top) < 1 ? 'x' : 'y';
+  return {
+    axis,
+    ids: cards.map((card) => card.dataset.id ?? ''),
+    start: rects.map((r) =>
+      axis === 'y' ? r.top - box.top + list.scrollTop : r.left - box.left + list.scrollLeft,
+    ),
+    size: rects.map((r) => (axis === 'y' ? r.height : r.width)),
+  };
+}
+
+/**
+ * The drop a pointer at `pos` (content coordinates along the axis) means: before the first card
+ * left in place whose middle lies past the pointer, else after the last such card.
+ */
+export function slotDrop(
+  slots: FilmSlots,
+  dragged: ReadonlyArray<string>,
+  pos: number,
+): FilmDrop | null {
+  let last: string | undefined;
+  for (let i = 0; i < slots.ids.length; i += 1) {
+    const id = slots.ids[i] ?? '';
+    if (dragged.includes(id)) continue;
+    if ((slots.start[i] ?? 0) + (slots.size[i] ?? 0) / 2 > pos) return { id, half: 'before' };
+    last = id;
+  }
+  return last === undefined ? null : { id: last, half: 'after' };
+}
+
+/**
+ * How far each card travels so the strip shows the drop before it lands (px along the axis): the
+ * start of the place it takes in `next` less the start of the place it holds in `order`. Cards
+ * that keep their place are left out.
+ */
+export function roomShifts(
+  slots: FilmSlots,
+  order: ReadonlyArray<string>,
+  next: ReadonlyArray<string>,
+): Map<string, number> {
+  const out = new Map<string, number>();
+  next.forEach((id, j) => {
+    const i = order.indexOf(id);
+    const from = slots.start[i];
+    const to = slots.start[j];
+    if (i < 0 || from === undefined || to === undefined || from === to) return;
+    out.set(id, to - from);
+  });
+  return out;
+}
+
+/** How long a dropped order holds while its write lands; a refused write lets the cards go back. */
+const ROOM_HOLD_MS = 1_000;
+
 type FilmMenu = {
   ids: string[];
   x: number;
@@ -274,8 +343,6 @@ type FilmCardHandlers = {
   onOpenGrid: () => void;
   onMenu: (item: ShellItem, point: { x: number; y: number }, anchor: HTMLElement) => void;
   onDragStart: (item: ShellItem, event: DragEvent<HTMLElement>) => void;
-  onDragOver: (item: ShellItem, event: DragEvent<HTMLElement>) => void;
-  onDrop: (event: DragEvent<HTMLElement>) => void;
   onDragEnd: () => void;
 };
 
@@ -287,9 +354,13 @@ type FilmCardProps = {
   theme: 'light' | 'dark';
   dragging: boolean;
   drop: 'before' | 'after' | null;
+  /** the transform that shows the card at its place after the drop (E5), while a drag is on */
+  move?: string;
   refused: boolean;
   /** the shared window's decision (SPEC-4 0.41): the clone mounts while true */
   near: boolean;
+  /** one of the first frame's cards: its clone is in the server's HTML (Thumb `eager`) */
+  eager?: boolean;
   handlers: FilmCardHandlers;
   /** the shared window's ref callback for this card */
   track: (el: HTMLElement | null) => void;
@@ -324,8 +395,10 @@ function sameCard(prev: FilmCardProps, next: FilmCardProps): boolean {
     prev.theme === next.theme &&
     prev.dragging === next.dragging &&
     prev.drop === next.drop &&
+    prev.move === next.move &&
     prev.refused === next.refused &&
     prev.near === next.near &&
+    prev.eager === next.eager &&
     prev.handlers === next.handlers &&
     prev.track === next.track &&
     prev.follow === next.follow
@@ -350,8 +423,10 @@ const FilmCard = memo(function FilmCardBase({
   theme,
   dragging,
   drop,
+  move,
   refused,
   near,
+  eager = false,
   handlers,
   track,
   follow,
@@ -363,7 +438,14 @@ const FilmCard = memo(function FilmCardBase({
     name: item.title,
     doc: facts.skip ? FILMSTRIP.skipped : FILMSTRIP.card,
   });
-  const { onPick, onOpenGrid, onMenu, onDragStart, onDragOver, onDrop, onDragEnd } = handlers;
+  const { onPick, onOpenGrid, onMenu, onDragStart, onDragEnd } = handlers;
+  const style = useMemo<CSSProperties | undefined>(
+    () =>
+      current || move
+        ? { ...(current ? CURRENT_CARD_STYLE : null), ...(move ? { transform: move } : null) }
+        : undefined,
+    [current, move],
+  );
   /* one ref callback for the observer and the follow, stable while neither changes, so the follow
      still fires when the card mounts or becomes current and never on an unrelated render */
   const ref = useMemo(
@@ -393,7 +475,7 @@ const FilmCard = memo(function FilmCardBase({
       data-skip={facts.skip ? '' : undefined}
       data-drop={drop ?? undefined}
       data-near={near ? '' : undefined}
-      style={current ? CURRENT_CARD_STYLE : undefined}
+      style={style}
       draggable={!readOnly}
       onClick={(event) => onPick(item, event)}
       onDoubleClick={(event) => {
@@ -406,8 +488,6 @@ const FilmCard = memo(function FilmCardBase({
         onMenu(item, { x: event.clientX, y: event.clientY }, event.currentTarget);
       }}
       onDragStart={(event) => (readOnly ? event.preventDefault() : onDragStart(item, event))}
-      onDragOver={(event) => onDragOver(item, event)}
-      onDrop={onDrop}
       onDragEnd={onDragEnd}
       ref={ref}
       {...tip}
@@ -424,6 +504,7 @@ const FilmCard = memo(function FilmCardBase({
           fallbackText={n}
           capture="never"
           near={near}
+          eager={eager}
         />
         <FilmstripMarks
           slideId={item.id}
@@ -440,6 +521,18 @@ const FilmCard = memo(function FilmCardBase({
     </div>
   );
 }, sameCard);
+
+/** The cards a first frame shows: up to two above the current card and ten from it (FIRST_NEAR). */
+const FIRST_NEAR = { before: 2, after: 10 } as const;
+
+function firstNear(
+  sections: readonly { items: readonly { id: string }[] }[],
+  active: string | null | undefined,
+): string[] {
+  const order = sections.flatMap((section) => section.items.map((item) => item.id));
+  const at = Math.max(0, active ? order.indexOf(active) : 0);
+  return order.slice(Math.max(0, at - FIRST_NEAR.before), at + FIRST_NEAR.after);
+}
 
 /**
  * The filmstrip (gslides-parity SPEC 4.1, 4.2, 4.5): one card per slide, passive section labels
@@ -491,8 +584,11 @@ export function Filmstrip({
     });
     return () => window.cancelAnimationFrame(frame);
   }, [active, follow, hidden]);
-  /* one observer over the list decides which cards hold a clone (SPEC-4 0.41) */
-  const window_ = useNearWindow(listRef);
+  /* one observer over the list decides which cards hold a clone (SPEC-4 0.41); before it runs,
+     the cards from the current one to a tall window's worth below it are near, so the server's
+     HTML draws them (docs/REBUILD.md 2.4 E5) */
+  const [firstCards] = useState(() => new Set(firstNear(sections, active)));
+  const window_ = useNearWindow(listRef, { initial: [...firstCards] });
 
   const order = sections.flatMap((section) => section.items.map((item) => item.id));
   const items = new Map(
@@ -880,6 +976,32 @@ export function Filmstrip({
 
   const [dragging, setDragging] = useState<string[] | null>(null);
   const [drop, setDrop] = useState<FilmDrop | null>(null);
+  /* E5: the places measured at the drag's start, and the dropped order held until its write lands */
+  const [slots, setSlots] = useState<FilmSlots | null>(null);
+  const [pending, setPending] = useState<string[] | null>(null);
+  const pendingRef = useRef<string[] | null>(null);
+  pendingRef.current = pending;
+
+  /* the order the strip shows while a drag is on (E5): the drop's order, so the others make room */
+  const preview = (() => {
+    if (!dragging || !drop) return null;
+    const view = sections.map((section) => ({
+      id: section.id,
+      slideIds: section.items.map((item) => item.id),
+    }));
+    return (
+      droppedOrder(view, kinds, dragging, drop)?.flatMap((section) => section.slideIds) ?? null
+    );
+  })();
+  const shown = preview ?? pending;
+  const shifts = slots && shown ? roomShifts(slots, order, shown) : null;
+  /* the column makes room; the phone's sideways strip keeps the drop line, because a card moved
+     along x inside that scroller lost the drop in Chromium (docs/rebuild/lane-4.md, E5) */
+  const roomy = slots !== null && slots.axis === 'y';
+  const moveOfCard = (id: string): string | undefined => {
+    const by = roomy ? shifts?.get(id) : undefined;
+    return by === undefined ? undefined : `translateY(${by}px)`;
+  };
 
   const onDragStart = (item: ShellItem, event: DragEvent<HTMLElement>) => {
     const ids = selectedRef.current.includes(item.id)
@@ -888,16 +1010,30 @@ export function Filmstrip({
     event.dataTransfer.setData('text/plain', ids.join(','));
     event.dataTransfer.effectAllowed = 'move';
     setDragging(ids);
+    setPending(null);
+    setSlots(listRef.current ? measureSlots(listRef.current) : null);
     setMenu(null);
   };
-  const onDragOverCard = (item: ShellItem, event: DragEvent<HTMLElement>) => {
-    if (!dragging || dragging.includes(item.id)) return;
+  /* the drop is read from the pointer against the places measured at the start (FilmSlots), on
+     the list, so a card moving out from under a still pointer does not move the drop */
+  const onDragOverList = (event: DragEvent<HTMLElement>) => {
+    const list = listRef.current;
+    if (!dragging || !slots || !list) return;
+    if (event.target instanceof Element && event.target.closest('.ts-film-section')) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = 'move';
-    const rect = event.currentTarget.getBoundingClientRect();
-    const half = event.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-    if (!drop || !('id' in drop) || drop.id !== item.id || drop.half !== half)
-      setDrop({ id: item.id, half });
+    const box = list.getBoundingClientRect();
+    const pos =
+      slots.axis === 'y'
+        ? event.clientY - box.top + list.scrollTop
+        : event.clientX - box.left + list.scrollLeft;
+    const next = slotDrop(slots, dragging, pos);
+    if (
+      next !== null &&
+      'id' in next &&
+      (!drop || !('id' in drop) || drop.id !== next.id || drop.half !== next.half)
+    )
+      setDrop(next);
   };
   const onDragOverSection = (section: ShellSection, event: DragEvent<HTMLElement>) => {
     if (!dragging) return;
@@ -910,15 +1046,35 @@ export function Filmstrip({
     event.preventDefault();
     const ids = dragging ?? event.dataTransfer.getData('text/plain').split(',').filter(Boolean);
     const at = drop;
+    const held = preview;
     setDragging(null);
     setDrop(null);
+    if (held) setPending(held);
+    else setSlots(null);
     if (ids.length === 0 || !at) return;
     writeOrder(ids, at);
   };
   const onDragEnd = () => {
     setDragging(null);
     setDrop(null);
+    if (!pendingRef.current) setSlots(null);
   };
+
+  /* the write landed (the strip's order is the held one) or was refused: the places go */
+  const orderKey = order.join(',');
+  useEffect(() => {
+    if (!pending) return;
+    if (pending.join(',') === orderKey) {
+      setPending(null);
+      setSlots(null);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setPending(null);
+      setSlots(null);
+    }, ROOM_HOLD_MS);
+    return () => window.clearTimeout(timer);
+  }, [pending, orderKey]);
 
   // ---- the right-click menu (SPEC 4.2)
 
@@ -1102,8 +1258,6 @@ export function Filmstrip({
     onOpenGrid: openGrid,
     onMenu: openMenu,
     onDragStart,
-    onDragOver: onDragOverCard,
-    onDrop,
     onDragEnd,
   });
   latestHandlers.current = {
@@ -1111,8 +1265,6 @@ export function Filmstrip({
     onOpenGrid: openGrid,
     onMenu: openMenu,
     onDragStart,
-    onDragOver: onDragOverCard,
-    onDrop,
     onDragEnd,
   };
   const [handlers] = useState<FilmCardHandlers>(() => ({
@@ -1120,8 +1272,6 @@ export function Filmstrip({
     onOpenGrid: () => latestHandlers.current.onOpenGrid(),
     onMenu: (item, point, anchor) => latestHandlers.current.onMenu(item, point, anchor),
     onDragStart: (item, event) => latestHandlers.current.onDragStart(item, event),
-    onDragOver: (item, event) => latestHandlers.current.onDragOver(item, event),
-    onDrop: (event) => latestHandlers.current.onDrop(event),
     onDragEnd: () => latestHandlers.current.onDragEnd(),
   }));
 
@@ -1164,6 +1314,9 @@ export function Filmstrip({
         aria-multiselectable="true"
         data-control="filmstrip"
         onKeyDown={onListKey}
+        onDragOver={onDragOverList}
+        onDrop={onDrop}
+        data-reorder={dragging && roomy ? '' : undefined}
       >
         {order.length === 0 ? (
           <div className="ts-card is-empty" role="presentation" data-control="filmstrip.empty">
@@ -1188,7 +1341,6 @@ export function Filmstrip({
                 role="presentation"
                 data-section={section.id}
                 onDragOver={(event) => onDragOverSection(section, event)}
-                onDrop={onDrop}
               >
                 {section.label}
               </div>
@@ -1202,9 +1354,13 @@ export function Filmstrip({
                 selected={selected.includes(item.id)}
                 theme={theme}
                 dragging={dragging?.includes(item.id) ?? false}
-                drop={drop !== null && 'id' in drop && drop.id === item.id ? drop.half : null}
+                drop={
+                  !roomy && drop !== null && 'id' in drop && drop.id === item.id ? drop.half : null
+                }
+                move={moveOfCard(item.id)}
                 refused={refused === item.id}
                 near={window_.isNear(item.id)}
+                eager={firstCards.has(item.id)}
                 handlers={handlers}
                 track={window_.track(item.id)}
                 follow={item.id === active && !hidden ? follow : undefined}

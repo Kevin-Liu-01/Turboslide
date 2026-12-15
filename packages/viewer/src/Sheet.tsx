@@ -130,6 +130,11 @@ export function Sheet({
   const fit: SheetFit = narrow && !present && zoom === 'fit' ? { ...fitted, top: pad } : fitted;
   /* a zoomed sheet larger than the stage: the stage scrolls to the rest (Editor.css [data-zoom]) */
   const zoomed = zoom !== 'fit';
+  /* before the shell has measured the stage (the server render and the first client commit) the
+     fit comes from CSS container units (Sheet.css [data-fit='css']), the same arithmetic as
+     fitSheet, so the server render draws the slide at its final box and the measure that follows
+     moves nothing (docs/REBUILD.md 2.4 E1; docs/rebuild/lane-4.md). A zoom waits for the measure. */
+  const cssFit = stageSize.width <= 0 && !zoomed;
 
   const onClick = (e: MouseEvent<HTMLDivElement>) => {
     if (!onStep) return;
@@ -167,6 +172,8 @@ export function Sheet({
       className="pt-sheet-stage pt-scroll-solid"
       data-dir={dir}
       data-zoom={zoomed ? String(fit.scale) : undefined}
+      data-fit={cssFit ? 'css' : undefined}
+      data-present={cssFit && present ? '' : undefined}
       hidden={hidden}
       onClick={onClick}
       onTouchStart={onTouchStart}
@@ -181,18 +188,25 @@ export function Sheet({
       <div
         ref={sheet}
         className={present ? 'sheet is-present' : 'sheet'}
-        style={{
-          left: fit.left,
-          top: fit.top,
-          width: fit.width,
-          height: fit.height,
-          /* a zoomed sheet keeps the pad past its far edges so the scroll region reaches them */
-          marginRight: zoomed ? pad : undefined,
-          marginBottom: zoomed ? pad : undefined,
-          visibility: stageSize.width > 0 ? undefined : 'hidden',
-        }}
+        style={
+          cssFit
+            ? undefined
+            : {
+                left: fit.left,
+                top: fit.top,
+                width: fit.width,
+                height: fit.height,
+                /* a zoomed sheet keeps the pad past its far edges so the scroll region reaches them */
+                marginRight: zoomed ? pad : undefined,
+                marginBottom: zoomed ? pad : undefined,
+                visibility: stageSize.width > 0 ? undefined : 'hidden',
+              }
+        }
       >
-        <div className="ts-stage stage" style={{ transform: `scale(${fit.scale})` }}>
+        <div
+          className="ts-stage stage"
+          style={cssFit ? undefined : { transform: `scale(${fit.scale})` }}
+        >
           {children}
         </div>
         {edges && !present ? (

@@ -16,6 +16,7 @@ import {
   TABLE_SENTENCE,
 } from '../dialogs/Download';
 import { buildMenuContext, DEFAULT_SETTINGS } from '../editor-shell';
+import { clearExportJob, currentExportJob } from '../ExportCard';
 import { itemById } from '../menus/model';
 import { DIALOGS } from '../menus/strings';
 import type { EditorShellInput } from '../editor-shell';
@@ -135,25 +136,33 @@ function mount(
 // the PowerPoint row of a deck without a table or a chart start the download at once with no
 // dialog, the snackbar carrying the progress and the saved name; a deck with a table opens the
 // dialog with Editable text preselected and the table sentence; Download options opens the whole
-// dialog, which closes itself when the file is saved.
+// dialog, which closes itself when the file is saved. Since the rebuild the export card carries
+// the file name, the progress and the page count (docs/REBUILD.md R9).
 describe('the one click downloads (product round)', () => {
-  it('starts a PDF at once from the row: no dialog, the estimate in the snackbar, then the saved name', async () => {
-    const { view, dispatch, say, state } = mount('pdf');
+  afterEach(clearExportJob);
+
+  it('starts a PDF at once from the row: no dialog, the progress on the export card, then the saved file', async () => {
+    const { view, dispatch, state } = mount('pdf');
     expect(view.container.querySelector('[role="dialog"]')).toBeNull();
     expect(dispatch).toHaveBeenCalledTimes(1);
     const [id, input] = dispatch.mock.calls[0] as unknown as [string, Record<string, unknown>];
     expect(id).toBe('export.run');
     expect(input.format).toBe('pdf');
     expect(input).not.toHaveProperty('includeNotes');
-    /* no estimate (docs/archive/rounds/POLISH.md item 87) */
-    expect(say.mock.calls[0]?.[0]).toBe('Preparing your PDF');
+    /* no estimate (docs/archive/rounds/POLISH.md item 87), no percentage (R9) */
+    expect(currentExportJob()).toMatchObject({
+      name: `${doc.deck.title}.pdf`,
+      state: 'running',
+      line: 'Preparing your PDF',
+    });
     await act(async () => {
       await Promise.resolve();
       await Promise.resolve();
     });
-    const saved = say.mock.calls.at(-1) as unknown as [string, { label: string } | undefined];
-    expect(saved[0]).toBe(`Saved ${doc.deck.title}.pdf`);
-    expect(saved[1]?.label).toBe('Details');
+    const saved = currentExportJob();
+    expect(saved).toMatchObject({ name: `${doc.deck.title}.pdf`, state: 'saved' });
+    expect(saved?.pages).toBeGreaterThan(0);
+    expect(saved?.action?.label).toBe('Details');
     expect(state.closeDialog).toHaveBeenCalledTimes(1);
   });
 
@@ -265,17 +274,19 @@ describe('DownloadDialog and the speaker notes (docs/FOCUS.md rank 24)', () => {
 // snackbar names the file with Details; cycle 2's Escape rule (VERIFICATION.md F-shapes-export,
 // build/b3.md R19) stays the Dialog component's and is covered by dialog.test.tsx.
 describe('DownloadDialog after a run completes', () => {
-  it('closes itself and names the saved file with Details', async () => {
-    const { control, state, say } = mount('pdf', { options: true });
+  afterEach(clearExportJob);
+
+  it('closes itself and names the saved file with Details on the export card', async () => {
+    const { control, state } = mount('pdf', { options: true });
     fireEvent.click(control('dialog.download.ok') as HTMLButtonElement);
     await act(async () => {
       await Promise.resolve();
       await Promise.resolve();
     });
     expect(state.closeDialog).toHaveBeenCalledTimes(1);
-    const saved = say.mock.calls.at(-1) as unknown as [string, { label: string } | undefined];
-    expect(saved[0]).toBe(`Saved ${doc.deck.title}.pdf`);
-    expect(saved[1]?.label).toBe('Details');
+    const saved = currentExportJob();
+    expect(saved).toMatchObject({ name: `${doc.deck.title}.pdf`, state: 'saved' });
+    expect(saved?.action?.label).toBe('Details');
   });
 });
 

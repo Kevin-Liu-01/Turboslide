@@ -262,7 +262,7 @@ import {
 } from '@turboslide/viewer/InlineText';
 import { isPictureKind, motionField } from '@turboslide/viewer/model';
 import type { ViewerDeck, ViewerSlide } from '@turboslide/viewer/model';
-import { applyTheme, readTheme } from '@turboslide/viewer/theme';
+import { DEFAULT_THEME, applyTheme, readTheme } from '@turboslide/viewer/theme';
 import {
   createShaderFrameCapturer,
   FRAME_UPLOAD_ABOVE_BYTES,
@@ -1226,8 +1226,8 @@ export function createEditorController(init: {
   const renderMissing = (
     document: DeckDocument,
     html: Map<string, string>,
+    theme: Theme = readTheme(),
   ): Map<string, string> => {
-    const theme = readTheme();
     const deckKey = renderDeckStamp(document.deck, theme, backend.assetBase(deckId));
     for (const id of slideOrder(document)) {
       if (html.has(id)) continue;
@@ -1262,6 +1262,13 @@ export function createEditorController(init: {
     }
     return html;
   };
+
+  /* The first snapshot carries every slide's markup, so the server render of /edit draws the
+     stage and the filmstrip cards before the editor hydrates (docs/REBUILD.md 2.4 E1 and E5). It
+     renders with DEFAULT_THEME on both sides: the server has no page theme, and the client's first
+     render must match the server's markup to hydrate. start() renders again with the page's theme
+     (setDocument 'all', through the memo), which changes nothing when the two agree. */
+  snapshot = { ...snapshot, html: renderMissing(snapshot.document, new Map(), DEFAULT_THEME) };
 
   /* the shell knows a new item after its next render: a select that found nothing runs once more
      when the filmstrip has rendered the id's card, checked on every animation frame for up to 2 s

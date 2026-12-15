@@ -161,6 +161,12 @@ html:has(.ts-home-page) {
   min-width: 0;
 }
 
+/* the static shell's Sign In slot (docs/REBUILD.md D1): the button's box, unseen, so the bar does
+   not move when the request's facts fill it */
+.ts-decks-page .ts-appbar-slot {
+  visibility: hidden;
+}
+
 /* Trash, Sign In and the way back as text: ink, no frame, the plate under the pointer */
 .ts-decks-page .ts-appbar-link,
 .ts-decks-page .ts-appbar-signin {
@@ -317,8 +323,8 @@ html:has(.ts-home-page) {
 }
 
 /* the opened order is this browser's alone: the band paints once, in its final order (SPEC-3 9.2 L1) */
-.ts-decks-page .ts-recent[data-pending] .ts-cards,
-.ts-decks-page .ts-recent[data-pending] .ts-rows {
+.ts-decks-page .ts-recent-body[data-pending] .ts-cards,
+.ts-decks-page .ts-recent-body[data-pending] .ts-rows {
   visibility: hidden;
 }
 

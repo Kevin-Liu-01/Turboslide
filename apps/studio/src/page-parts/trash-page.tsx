@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { AppBarBrand } from '@turboslide/chrome/AppBarBrand';
 import { DeleteForeverDialog } from '@turboslide/chrome/dialogs/DeleteForever';
@@ -67,6 +67,9 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** The date the rows never read before the mount (TrashRow words the stored date until then). */
+const PRERENDER_CLOCK = new Date(0);
+
 type Confirm = { kind: 'one'; card: DeckCard } | { kind: 'all'; cards: ReadonlyArray<DeckCard> };
 
 /** The empty trash (SPEC-4 1.10): one line, no action. */
@@ -90,6 +93,8 @@ export function TrashPage({ decks }: { decks: Promise<TrashListing> }) {
     setMounted(true);
     page.current?.setAttribute('data-hydrated', '');
   });
+  /* the confirm left open is closed when Next hides the page */
+  useLayoutEffect(() => () => setConfirm(null), []);
 
   const refresh = useCallback(() => {
     // not awaited (0.32): the card left at the click; the server part confirms behind it
@@ -172,7 +177,10 @@ export function TrashPage({ decks }: { decks: Promise<TrashListing> }) {
       snackbar.show(`Deleted ${removed} presentation${removed === 1 ? '' : 's'} forever`);
   };
 
-  const now = new Date();
+  /* the clock is read once the page has mounted: a prerender that read it would make the whole
+     page dynamic and leave the route no static shell (docs/rebuild/lane-5.md); before the mount
+     the rows word the stored date, as the server rendered it */
+  const now = mounted ? new Date() : PRERENDER_CLOCK;
 
   return (
     <main ref={page} className="ts-home ts-home-page ts-decks-page ts-trash-page">

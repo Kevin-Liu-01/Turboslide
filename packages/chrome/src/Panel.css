@@ -128,7 +128,7 @@
 
 .ts-panel-section-head .ts-panel-chev {
   margin-left: auto;
-  transition: transform var(--pt-dur-fast) var(--pt-ease-out);
+  transition: transform var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-panel-section.is-closed .ts-panel-chev {

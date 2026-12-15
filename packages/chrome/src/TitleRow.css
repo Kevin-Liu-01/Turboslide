@@ -232,7 +232,7 @@
   color: inherit;
   flex-direction: row-reverse;
   gap: 6px;
-  transition: background-color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-title-slideshow > .pt-ib.is-solid.ts-title-present {
@@ -413,7 +413,7 @@
   outline: 1px solid var(--pt-paper);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--pt-dur-fast) var(--pt-ease-out);
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
 }
 
 .has-dot > .ts-title-dot {

@@ -141,13 +141,13 @@ describe('brand.css agrees with BRAND_TOKENS', () => {
     }
   });
 
-  it('sets the two view transition rules of SPEC-4 0.40 to the leaving and entering durations', () => {
-    expect(declarationsOf(brandCss, '::view-transition-old(root)')['animation-duration']).toBe(
-      'var(--pt-dur-leave)',
-    );
-    expect(declarationsOf(brandCss, '::view-transition-new(root)')['animation-duration']).toBe(
-      'var(--pt-dur-enter)',
-    );
+  it('sets the two view transition rules of SPEC-4 0.40 to the view tokens of REBUILD.md 2.3', () => {
+    const old = declarationsOf(brandCss, '::view-transition-old(root)');
+    const next = declarationsOf(brandCss, '::view-transition-new(root)');
+    expect(old['animation-duration']).toBe('var(--pt-dur-view-out)');
+    expect(next['animation-duration']).toBe('var(--pt-dur-view)');
+    expect(old['animation-timing-function']).toBe('var(--pt-ease)');
+    expect(next['animation-timing-function']).toBe('var(--pt-ease)');
   });
 
   it('draws the mark in currentColor with its anti aliasing, and the tile as the mark alone in the host ink', () => {

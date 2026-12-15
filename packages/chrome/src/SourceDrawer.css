@@ -22,7 +22,7 @@
   font-family: var(--pt-text);
   border-top: 1px solid var(--pt-hair);
   view-transition-name: ts-drawer;
-  animation: ts-drawer-in var(--pt-dur-enter) var(--pt-ease-out) both;
+  animation: ts-drawer-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 @keyframes ts-drawer-in {

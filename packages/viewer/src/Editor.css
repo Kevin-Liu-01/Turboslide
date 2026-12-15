@@ -150,9 +150,8 @@
   overflow: hidden;
 }
 
-/* the sweep reads --pt-dur-loop, which tokens.css zeroes under reduced motion (the system's or
-   Tools > Preferences > Reduce motion); the segment then stands still at the centre, never at the
-   left edge where it would read as 40 percent done */
+/* the segment stands still at the centre (docs/REBUILD.md 2.3: no loop moves on its own), never at
+   the left edge where it would read as 40 percent done; the picture under it says what is coming */
 .ts-upload-progress > span {
   position: absolute;
   top: 0;
@@ -160,16 +159,6 @@
   left: 30%;
   width: 40%;
   background: var(--pt-ink);
-  animation: ts-upload-sweep var(--pt-dur-loop) linear infinite;
-}
-
-@keyframes ts-upload-sweep {
-  from {
-    left: -40%;
-  }
-  to {
-    left: 100%;
-  }
 }
 
 /* The editor's guide grid on every table (docs/archive/rounds/OBJECTS.md 3.3 item 2; Kevin's screenshot: an

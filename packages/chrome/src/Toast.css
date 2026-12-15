@@ -22,8 +22,8 @@
   text-overflow: ellipsis;
   opacity: 0;
   transition:
-    opacity var(--pt-dur-toast) var(--pt-ease-out),
-    transform var(--pt-dur-toast) var(--pt-ease-out);
+    opacity var(--pt-dur-in) var(--pt-ease),
+    transform var(--pt-dur-in) var(--pt-ease);
   pointer-events: none;
   z-index: var(--ts-layer-toast);
   view-transition-name: pt-toast;

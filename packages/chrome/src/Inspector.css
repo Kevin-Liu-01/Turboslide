@@ -86,7 +86,7 @@
   display: inline-flex;
   flex: 0 0 auto;
   color: var(--pt-titanium);
-  transition: color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-insp-head-icon svg {
@@ -106,7 +106,7 @@
   flex: 0 0 auto;
   fill: currentColor;
   color: var(--pt-titanium);
-  transition: transform var(--pt-dur-toast) var(--pt-ease-out);
+  transition: transform var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-insp-section.is-closed > .ts-insp-head > svg {
@@ -216,7 +216,7 @@
   background: var(--pt-paper);
   color: var(--pt-ink);
   font: 12px var(--pt-mono);
-  transition: border-color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-insp-rename:hover {
@@ -315,7 +315,7 @@
 .ts-insp-block-icon {
   display: inline-flex;
   color: var(--pt-titanium);
-  transition: color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-insp-block-icon svg {

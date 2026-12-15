@@ -22,7 +22,7 @@
   color: var(--pt-ink);
   font: 12px var(--pt-text);
   cursor: pointer;
-  transition: border-color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-ctl-icon-btn:hover {

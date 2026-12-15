@@ -29,8 +29,8 @@
   background: var(--pt-paper);
   color: var(--pt-titanium);
   transition:
-    border-color var(--pt-dur-fast) ease-out,
-    color var(--pt-dur-fast) ease-out;
+    border-color var(--pt-dur-tint) var(--pt-ease),
+    color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .pt-filter:focus-within {
@@ -98,7 +98,7 @@
   justify-content: center;
   color: var(--pt-titanium);
   cursor: pointer;
-  transition: color var(--pt-dur-fast) ease-out;
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .pt-filter-clear svg {

@@ -9,11 +9,17 @@ import {
   LAYERS,
   LAYER_NAMES,
   LOCAL_Z_LIMIT,
+  MOTION,
+  MOTION_TOKENS,
   RADII,
+  REDUCED_MOTION_TOKENS,
   RADIUS_TOKENS,
   SCROLLBAR,
   isLayerName,
   layerProperty,
+  plateSlideMs,
+  springCss,
+  springStops,
   thumbWidth,
 } from './scale.ts';
 
@@ -174,5 +180,62 @@ describe('SCROLLBAR agrees with tokens.css', () => {
       'scrollbar-gutter': 'stable',
     });
     expect(customProperties(plain, '.pt-on-ink')['pt-thumb']).toBe('rgba(255, 255, 255, 0.44)');
+  });
+});
+
+describe('MOTION agrees with tokens.css (docs/REBUILD.md 2.3)', () => {
+  const reduced = customProperties(
+    rules.filter((rule) => rule.media === '@media (prefers-reduced-motion: reduce)'),
+    ':root',
+  );
+  const preference = customProperties(plain, ':root[data-reduce-motion]');
+
+  it('declares every motion token on :root with the scale value', () => {
+    /* the formatter wraps the spring's long list; read it as one line */
+    const flat = (value: string | undefined) =>
+      value?.replace(/\s+/g, ' ').replace(/\(\s/g, '(').replace(/\s\)/g, ')');
+    for (const [name, value] of Object.entries(MOTION_TOKENS))
+      expect(flat(root[name.slice(2)]), name).toBe(value);
+    const durations = Object.keys(root).filter((key) => key.startsWith('pt-dur-'));
+    expect(durations.sort()).toEqual(
+      Object.keys(MOTION_TOKENS)
+        .filter((name) => name.startsWith('--pt-dur-'))
+        .map((name) => name.slice(2))
+        .sort(),
+    );
+  });
+
+  it('zeroes every duration and distance in both reduced motion blocks', () => {
+    for (const block of [reduced, preference])
+      for (const [name, value] of Object.entries(REDUCED_MOTION_TOKENS))
+        expect(block[name.slice(2)], name).toBe(value);
+    for (const name of Object.keys(MOTION_TOKENS).filter((each) => each.startsWith('--pt-dur-')))
+      expect(REDUCED_MOTION_TOKENS[name], name).toBe('0ms');
+  });
+
+  it('samples a critically damped spring that never passes its end', () => {
+    const stops = springStops();
+    expect(stops).toHaveLength(MOTION.springStops);
+    expect(stops[0]).toBe(0);
+    expect(stops[stops.length - 1]).toBe(1);
+    for (let i = 1; i < stops.length; i += 1) {
+      expect(stops[i]).toBeGreaterThan(stops[i - 1] ?? 0);
+      expect(stops[i]).toBeLessThanOrEqual(1);
+    }
+    /* 0.1 % from rest one stop before the end of 180 ms: the spring is done, not cut */
+    expect(stops[stops.length - 2]).toBeGreaterThan(0.998);
+    expect(springCss()).toMatch(/^linear\(0, /);
+  });
+
+  it('keeps exits shorter than entries and the plate slide within its bounds', () => {
+    expect(MOTION.outMs).toBeLessThan(MOTION.inMs);
+    expect(MOTION.viewOutMs).toBeLessThan(MOTION.viewInMs);
+    expect(MOTION.inMs).toBeLessThanOrEqual(140);
+    expect(MOTION.outMs).toBeLessThanOrEqual(90);
+    expect(plateSlideMs(0)).toBe(MOTION.plate.baseMs);
+    expect(plateSlideMs(100)).toBe(140);
+    expect(plateSlideMs(10_000)).toBe(MOTION.plate.maxMs);
+    expect(MOTION.press).toBeLessThan(MOTION.pressSmall);
+    expect(MOTION.press).toBeGreaterThanOrEqual(0.95);
   });
 });

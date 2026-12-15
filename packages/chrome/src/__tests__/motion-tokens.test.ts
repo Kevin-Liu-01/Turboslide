@@ -77,7 +77,7 @@ function literalDurations(css: string): { line: number; text: string }[] {
 /** The `--pt-dur-*` names a stretch of CSS declares, each with its last value. */
 function durationTokens(css: string): Map<string, string> {
   const out = new Map<string, string>();
-  for (const match of css.matchAll(/(--pt-dur-[a-z]+)\s*:\s*([^;]+);/g)) {
+  for (const match of css.matchAll(/(--pt-dur-[a-z-]+)\s*:\s*([^;]+);/g)) {
     const [, name, value] = match;
     /* a reduced block's 0ms never hides the value the root gave the name */
     if (name !== undefined && value !== undefined && !(out.has(name) && value.trim() === '0ms'))
@@ -120,8 +120,14 @@ describe('the motion tokens', () => {
     const declared = [...durationTokens(css)]
       .filter(([, value]) => value !== '0ms')
       .map(([n]) => n);
-    expect(declared).toContain('--pt-dur-fast');
-    expect(declared).toContain('--pt-dur-loop');
+    expect(declared).toEqual([
+      '--pt-dur-spring',
+      '--pt-dur-in',
+      '--pt-dur-out',
+      '--pt-dur-tint',
+      '--pt-dur-view',
+      '--pt-dur-view-out',
+    ]);
     for (const head of ['@media (prefers-reduced-motion: reduce)', ':root[data-reduce-motion] {']) {
       const zeroed = durationTokens(blockAfter(css, head));
       for (const name of declared) expect(zeroed.get(name), `${head} ${name}`).toBe('0ms');
@@ -131,11 +137,11 @@ describe('the motion tokens', () => {
   it('finds a literal duration in a shorthand and a longhand, and passes tokens, delays and none', () => {
     const css = [
       '.a { animation: spin 1.2s linear infinite; }',
-      '.b { transition: opacity var(--pt-dur-fast) ease-out, transform 160ms ease-out; }',
+      '.b { transition: opacity var(--pt-dur-in) var(--pt-ease), transform 160ms var(--pt-ease); }',
       '.c { transition-duration: 90ms; }',
-      '.d { animation: pt-view-in var(--pt-dur-enter) var(--pt-ease-out) 60ms both; }',
+      '.d { animation: pt-view-in var(--pt-dur-view) var(--pt-ease) var(--pt-dur-in) both; }',
       '.e { transition: none; animation: none; }',
-      '.f { transition: transform var(--pt-dur-fast) cubic-bezier(0.2, 0, 0, 1); }',
+      '.f { transition: transform var(--pt-dur-spring) var(--pt-spring); }',
       '/* animation: commented 1s; */',
       '.g { transition: opacity 0ms; }',
     ].join('\n');
@@ -162,7 +168,7 @@ describe('the exit copies (PLAN.md wave 2 item 7)', () => {
     return [...css.slice(at, end).matchAll(/([a-z-]+):/g)].map((m) => m[1] ?? '');
   };
 
-  it('animates each copy and its card at --pt-dur-leave with opacity and transform alone', () => {
+  it('animates each copy and its card at --pt-dur-out with opacity and transform alone', () => {
     expect(EXIT_COPY_ATTRIBUTE).toBe('data-exiting');
     const rows: Array<[string, string, string]> = [
       ['Menu.css', '.ts-menu[data-exiting]', 'pt-fade-out'],
@@ -174,7 +180,7 @@ describe('the exit copies (PLAN.md wave 2 item 7)', () => {
     for (const [sheet, selector, keyframes] of rows) {
       const css = read(sheet);
       expect(ruleOf(css, selector), `${sheet} ${selector}`).toContain(
-        `animation: ${keyframes} var(--pt-dur-leave) var(--pt-ease-in) both;`,
+        `animation: ${keyframes} var(--pt-dur-out) var(--pt-ease) both;`,
       );
       const props = keyframeProps(
         keyframes === 'pt-fade-out' ? read('tokens.css') : css,
@@ -193,6 +199,8 @@ describe('the exit copies (PLAN.md wave 2 item 7)', () => {
     const css = read('tokens.css');
     expect(ruleOf(css, '[data-exiting] {')).toContain('pointer-events: none;');
     expect(ruleOf(css, '[data-exiting] * {')).toContain('animation: none;');
-    expect(css).toMatch(/--pt-ease-in: ease-in;/);
+    /* the house curve is the one curve; ease-in left the product (docs/REBUILD.md 2.3) */
+    expect(css).not.toMatch(/--pt-ease-in\b/);
+    expect(css).not.toMatch(/:\s*ease-in\s*;/);
   });
 });

@@ -50,7 +50,7 @@
 /* the one layout animation the shell runs: the stage refits on every frame
    through the shell's ResizeObserver. Settled only, see the head note. */
 .pt-viewer[data-settled] {
-  transition: grid-template-columns var(--pt-dur-sb) var(--pt-ease);
+  transition: grid-template-columns var(--pt-dur-spring) var(--pt-spring);
 }
 
 /* a show starts and ends as one cut (ViewerShell.tsx setPresent): the columns change at once and
@@ -112,26 +112,26 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
 }
 
 .pt-viewer[data-sb-moving='open'] > .pt-sb:not(.is-overlay) {
-  animation: pt-fade-in var(--pt-dur-sb) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-spring) var(--pt-ease) both;
 }
 
 .pt-viewer[data-sb-moving='close'] > .pt-sb:not(.is-overlay) {
-  animation: pt-fade-out var(--pt-dur-toast) var(--pt-ease-out) both;
+  animation: pt-fade-out var(--pt-dur-out) var(--pt-ease) both;
   pointer-events: none;
 }
 
 .pt-viewer[data-sb-moving='density'] > .pt-sb .pt-tree {
-  animation: pt-fade-in var(--pt-dur-sb) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-spring) var(--pt-ease) both;
 }
 
 /* the narrow overlay leaves the way Sidebar.css brings it in */
 .pt-viewer[data-sb-moving='close'] > .pt-sb.is-overlay {
-  animation: pt-sb-out var(--pt-dur-sb) var(--pt-ease) both;
+  animation: pt-sb-out var(--pt-dur-out) var(--pt-ease) both;
   pointer-events: none;
 }
 
 .pt-viewer[data-sb-moving='close'] > .pt-sb-scrim {
-  animation: pt-fade-out var(--pt-dur-toast) var(--pt-ease-out) both;
+  animation: pt-fade-out var(--pt-dur-out) var(--pt-ease) both;
   pointer-events: none;
 }
 
@@ -224,7 +224,7 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
   appearance: none;
   background: var(--pt-scrim);
   cursor: default;
-  animation: pt-fade-in var(--pt-dur-slide) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-view) var(--pt-ease) both;
 }
 
 /* present: chrome gone, the stage reads as the window (head:365-370) */
@@ -302,12 +302,12 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
 }
 
 ::view-transition-old(pt-stage) {
-  animation: pt-view-out var(--pt-dur-leave) var(--pt-ease-out) both;
+  animation: pt-view-out var(--pt-dur-view-out) var(--pt-ease) both;
   mix-blend-mode: normal;
 }
 
 ::view-transition-new(pt-stage) {
-  animation: pt-view-in var(--pt-dur-enter) var(--pt-ease-out) 60ms both;
+  animation: pt-view-in var(--pt-dur-view) var(--pt-ease) both;
   mix-blend-mode: normal;
 }
 
@@ -315,7 +315,7 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
 .pt-viewer[data-entering='slide'] .pt-sheet-stage,
 .pt-viewer[data-entering='grid'] .pt-grid,
 .pt-viewer[data-entering='book'] .pt-book {
-  animation: pt-view-in var(--pt-dur-enter) var(--pt-ease-out) both;
+  animation: pt-view-in var(--pt-dur-view) var(--pt-ease) both;
   will-change: transform, opacity;
 }
 

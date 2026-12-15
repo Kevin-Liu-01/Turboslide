@@ -16,6 +16,7 @@ import {
   CODE_SURFACES,
   CSS_RULES,
   FACES,
+  MOTION_CONTENT,
   NUMERALS_OWNERS,
   RADIUS_EXCEPTIONS,
   SCROLLBAR_OWNERS,
@@ -33,6 +34,7 @@ import {
   shadowHasBlurOrOffset,
   splitTopLevel,
 } from './source.ts';
+import { MOTION_TOKENS } from '@turboslide/theme/scale';
 
 export type CssDeclaration = {
   /** the rule's selector list as written, nesting resolved; '' at the top level */
@@ -182,6 +184,8 @@ const MESSAGES: Record<CssRuleId, string> = {
     'A scrollbar style outside tokens.css (docs/DESIGN.md 6.5): every scroller draws the one scrollbar; a ::-webkit-scrollbar rule here may only set display: none, and scrollbar-width only none.',
   'css/numerals':
     'Tabular figures written by hand (docs/DESIGN.md 4.5): use the .pt-num class or font-variant-numeric: var(--pt-numerals).',
+  'css/motion-token':
+    "A transition or an animation names a duration or a curve outside the motion tokens (docs/REBUILD.md 2.3): a duration is var(--pt-dur-in), --pt-dur-out, --pt-dur-tint, --pt-dur-spring, --pt-dur-view or --pt-dur-view-out (or 0), a curve is var(--pt-ease) or var(--pt-spring), and a deck's own timing is named in MOTION_CONTENT of packages/lint/src/brand/config.ts.",
   'css/chrome-alternates':
     "A stylistic set, a character variant (ss01 to ss20, cv01 to cv99, salt, swsh, aalt), a font-variant-alternates or var(--display-features) outside a .ts-sheet rule: General Translation's alternates belong to its theme's slides (docs/DESIGN.md 4.2, docs/POLISH-2.md 2.3); the chrome, the pages, the landing, the marks and the card draw their faces' defaults.",
 };
@@ -273,6 +277,85 @@ function families(property: string, value: string): string[] {
 function positiveSpacing(value: string): boolean {
   const v = value.trim();
   return v !== 'normal' && !/^-|^0(?:[a-z%]+)?$/.test(v) && !/^(?:inherit|initial|unset)$/.test(v);
+}
+
+/** The properties whose values name a duration, a delay or a curve. */
+const MOTION_PROPERTY = /^(?:transition|animation)(?:-(?:duration|delay|timing-function))?$/;
+const MOTION_CURVE_KEYWORD = /^(?:ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end)$/;
+const MOTION_TOKEN_NAMES: ReadonlySet<string> = new Set(Object.keys(MOTION_TOKENS));
+const MOTION_CURVES: ReadonlySet<string> = new Set(['--pt-ease', '--pt-spring']);
+const MOTION_TIME = /^-?(\d*\.?\d+)(ms|s)$/;
+
+/** The words of one layer: each `name(...)` whole with its nested brackets, or a bare word. */
+function motionWords(layer: string): string[] {
+  const out: string[] = [];
+  let i = 0;
+  while (i < layer.length) {
+    if (/\s|,/.test(layer[i] ?? '')) {
+      i += 1;
+      continue;
+    }
+    let j = i;
+    let depth = 0;
+    while (j < layer.length) {
+      const ch = layer[j];
+      if (ch === '(') depth += 1;
+      else if (ch === ')') depth -= 1;
+      else if (depth === 0 && /\s/.test(ch ?? '')) break;
+      j += 1;
+    }
+    out.push(layer.slice(i, j));
+    i = j;
+  }
+  return out;
+}
+
+/** The custom property names a word reads, fallbacks included (`var(--a, var(--b))` reads both). */
+function readsVars(word: string): string[] {
+  return [...word.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1] ?? '');
+}
+
+/**
+ * Why one layer of a motion declaration breaks css/motion-token, or null: a literal time over 0,
+ * a variable that is neither a motion token nor a deck's own timing, or a curve that is not one of
+ * the two curve tokens. A scroll-driven animation (its block sets `animation-timeline`) has no
+ * duration and runs `linear` with the scroll; a deck's timing may take the curve MOTION_CONTENT
+ * names for it.
+ */
+function motionLayerBreak(property: string, layer: string, scrollDriven: boolean): string | null {
+  const words = motionWords(layer);
+  const content = new Map(MOTION_CONTENT.map((entry) => [entry.property, entry.curve]));
+  const curvesAllowed = new Set<string>();
+  if (scrollDriven) curvesAllowed.add('linear');
+  for (const word of words)
+    for (const name of readsVars(word)) {
+      const curve = content.get(name);
+      if (curve !== undefined) curvesAllowed.add(curve);
+    }
+  for (const word of words) {
+    const lower = word.toLowerCase();
+    const time = MOTION_TIME.exec(lower);
+    if (time !== null) {
+      if (Number(time[1]) !== 0) return `literal time ${word}`;
+      continue;
+    }
+    if (/^(?:cubic-bezier|linear|steps)\(/.test(lower)) return `literal curve ${word}`;
+    if (MOTION_CURVE_KEYWORD.test(lower)) {
+      if (curvesAllowed.has(lower)) continue;
+      return `curve keyword ${word}`;
+    }
+    for (const name of readsVars(word))
+      if (!MOTION_TOKEN_NAMES.has(name) && !content.has(name))
+        return `${name} is not a motion token`;
+    if (/^calc\(/.test(lower) && /\d(?:ms|s)\b/.test(lower.replace(/var\([^()]*\)/g, '')))
+      return `literal time in ${word}`;
+  }
+  /* a longhand of the curve names nothing but a curve token */
+  if (property.endsWith('timing-function'))
+    return words.every((word) => readsVars(word).some((name) => MOTION_CURVES.has(name)))
+      ? null
+      : `curve ${layer}`;
+  return null;
 }
 
 /** Runs the CSS rules over one stylesheet. */
@@ -375,6 +458,19 @@ export function lintCss(
       !isScaleZIndex(value)
     )
       report('css/z-index', decl);
+    if (
+      on('css/motion-token') &&
+      MOTION_PROPERTY.test(property) &&
+      !/^(?:none|inherit|initial|unset|revert)$/.test(value.trim())
+    ) {
+      const scrollDriven = (byBlock.get(decl.block) ?? []).some(
+        (d) => d.property === 'animation-timeline' && d.value.trim() !== 'auto',
+      );
+      if (
+        splitTopLevel(value, /,/).some((layer) => motionLayerBreak(property, layer, scrollDriven))
+      )
+        report('css/motion-token', decl);
+    }
     if (on('css/no-shadow') && property === 'box-shadow' && shadowHasBlurOrOffset(value))
       report('css/no-shadow', decl);
     if (on('css/scrollbar') && !isOwnedBy(file, SCROLLBAR_OWNERS)) {

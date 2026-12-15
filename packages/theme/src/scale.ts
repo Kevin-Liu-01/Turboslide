@@ -94,3 +94,128 @@ export const SCROLLBAR = Object.freeze({
 export function thumbWidth(state: 'rest' | 'pointer'): number {
   return SCROLLBAR.gutter - 2 * (state === 'rest' ? SCROLLBAR.inset : SCROLLBAR.insetOn);
 }
+
+/**
+ * The motion scale of the rebuild (docs/REBUILD.md 2.3), re-typed from the portfolio brief and the
+ * Recordly study as numbers: one curve for every enter, leave and fade; one critically damped
+ * spring for anything that moves position or size; 140 ms in, 90 ms out, 100 ms for a tint on
+ * hover, 180 ms and 90 ms for a view; the press scales; the overlay's travel from its anchor; and
+ * the hover plate's slide. `packages/chrome/src/tokens.css` declares each as a custom property on
+ * `:root` (`MOTION_TOKENS`), `scale.test.ts` holds the two to each other, and the brand lint's
+ * `css/motion-token` refuses a transition or an animation that names anything else. Scripts that
+ * animate (the hover plate, the press release) read these numbers, so a script and a sheet move
+ * alike. Reduced motion sets every duration and distance to 0 in one block of tokens.css.
+ */
+export const MOTION = Object.freeze({
+  /** the house curve: leaves fast, lands soft; never `ease-in` (design taste, "Fast-feeling UI") */
+  ease: Object.freeze([0.22, 1, 0.36, 1] as const),
+  /** the spring's length; the spring is 0.1 % from rest at its end */
+  springMs: 180,
+  /** how many stops the spring is sampled into for CSS `linear()` */
+  springStops: 17,
+  /** menus, popovers, tooltips, toasts and dialogs coming in */
+  inMs: 140,
+  /** every exit; an exit takes no pointer from its first frame */
+  outMs: 90,
+  /** colour and fill on hover, fine pointers only */
+  tintMs: 100,
+  /** a view coming in and going out, with no delay */
+  viewInMs: 180,
+  viewOutMs: 90,
+  /** the scale a control takes on pointerdown, and the scale of a small key (a chip, a row) */
+  press: 0.97,
+  pressSmall: 0.98,
+  /** an overlay's travel from its anchor's side as it enters, in px, and the scale it grows from */
+  rise: 4,
+  fromScale: 0.96,
+  /** the hover plate (REBUILD.md G6): its slide between neighbours and its first showing */
+  plate: Object.freeze({
+    /** the slide's length is min(maxMs, baseMs + distance * perPx) */
+    baseMs: 120,
+    maxMs: 180,
+    perPx: 0.2,
+    /** two controls are neighbours when the gap between them on one axis is at most this, in px */
+    neighbourGap: 32,
+    /** a plate shown from rest grows from this scale and opacity, this far back along the pointer's path */
+    enterScale: 0.94,
+    enterOpacity: 0.7,
+    enterBack: 4,
+  }),
+});
+
+/** The house curve as CSS. */
+export function easeCss(): string {
+  const [x1, y1, x2, y2] = MOTION.ease;
+  return `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`;
+}
+
+/**
+ * The spring as progress at each of `MOTION.springStops` even steps over `MOTION.springMs`: a
+ * critically damped spring, x(t) = 1 - (1 + wt) e^(-wt), whose w puts it 0.1 % from rest at the
+ * end; the last stop is 1. Four decimals, which is finer than a pixel over any travel the chrome
+ * makes.
+ */
+export function springStops(): number[] {
+  const end = MOTION.springMs / 1000;
+  let lo = 1;
+  let hi = 400;
+  for (let i = 0; i < 80; i += 1) {
+    const w = (lo + hi) / 2;
+    if ((1 + w * end) * Math.exp(-w * end) > 0.001) lo = w;
+    else hi = w;
+  }
+  const w = (lo + hi) / 2;
+  const count = MOTION.springStops;
+  return Array.from({ length: count }, (_, i) => {
+    if (i === count - 1) return 1;
+    const t = (end * i) / (count - 1);
+    return Math.round((1 - (1 + w * t) * Math.exp(-w * t)) * 10000) / 10000;
+  });
+}
+
+/** The spring as a CSS `linear()` easing. */
+export function springCss(): string {
+  return `linear(${springStops().join(', ')})`;
+}
+
+/** The hover plate's slide between two controls whose centres are `distance` px apart. */
+export function plateSlideMs(distance: number): number {
+  const { baseMs, maxMs, perPx } = MOTION.plate;
+  return Math.round(Math.min(maxMs, baseMs + Math.max(0, distance) * perPx));
+}
+
+/**
+ * The motion custom properties tokens.css declares on `:root`, by name, with their values. A
+ * duration's name starts `--pt-dur-`; the two curves are `--pt-ease` and `--pt-spring`.
+ */
+export const MOTION_TOKENS: Readonly<Record<string, string>> = Object.freeze({
+  '--pt-ease': easeCss(),
+  '--pt-spring': springCss(),
+  '--pt-dur-spring': `${MOTION.springMs}ms`,
+  '--pt-dur-in': `${MOTION.inMs}ms`,
+  '--pt-dur-out': `${MOTION.outMs}ms`,
+  '--pt-dur-tint': `${MOTION.tintMs}ms`,
+  '--pt-dur-view': `${MOTION.viewInMs}ms`,
+  '--pt-dur-view-out': `${MOTION.viewOutMs}ms`,
+  '--pt-press': String(MOTION.press),
+  '--pt-press-small': String(MOTION.pressSmall),
+  '--pt-rise': `${MOTION.rise}px`,
+  '--pt-from-scale': String(MOTION.fromScale),
+});
+
+/**
+ * What the reduced motion block of tokens.css writes over the motion tokens: every duration 0,
+ * the overlay's travel 0 and its scale 1, so a surface lands on its end state at once. The press
+ * scales stay: a press is a state shown in the frame of the pointerdown, not a motion, and its
+ * release takes the out duration, which is 0 here.
+ */
+export const REDUCED_MOTION_TOKENS: Readonly<Record<string, string>> = Object.freeze({
+  '--pt-dur-spring': '0ms',
+  '--pt-dur-in': '0ms',
+  '--pt-dur-out': '0ms',
+  '--pt-dur-tint': '0ms',
+  '--pt-dur-view': '0ms',
+  '--pt-dur-view-out': '0ms',
+  '--pt-rise': '0px',
+  '--pt-from-scale': '1',
+});

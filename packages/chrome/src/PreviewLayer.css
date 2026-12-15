@@ -29,8 +29,8 @@
   view-transition-name: pt-preview;
   /* closing: the fade out, then hidden; the transform holds its last place */
   transition:
-    opacity var(--pt-dur-fast) var(--pt-ease-out),
-    visibility 0s linear var(--pt-dur-fast);
+    opacity var(--pt-dur-out) var(--pt-ease),
+    visibility 0s var(--pt-dur-out);
 }
 
 /* open: the fade in; transform is not in this list, so a fresh card lands at once */
@@ -38,14 +38,14 @@
   opacity: 1;
   visibility: visible;
   will-change: transform;
-  transition: opacity var(--pt-dur-fast) var(--pt-ease-out);
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
 }
 
-/* a move between rows: one eased slide over the 160ms duration */
+/* a move between rows: one slide on the spring */
 .pt-preview.is-on.is-moving {
   transition:
-    opacity var(--pt-dur-fast) var(--pt-ease-out),
-    transform var(--pt-dur-toast) var(--pt-ease);
+    opacity var(--pt-dur-in) var(--pt-ease),
+    transform var(--pt-dur-spring) var(--pt-spring);
 }
 
 /* the frame: 320x180 including its border; the clone fills it */

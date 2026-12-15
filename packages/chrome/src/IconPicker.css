@@ -11,7 +11,7 @@
   background: var(--pt-paper);
   color: var(--pt-ink);
   border: 1px solid var(--pt-hair);
-  animation: pt-fade-in var(--pt-dur-fast) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .ts-iconpicker-tools {
@@ -69,8 +69,8 @@
   color: var(--pt-ink-2);
   cursor: pointer;
   transition:
-    color var(--pt-dur-fast) var(--pt-ease-out),
-    border-color var(--pt-dur-fast) var(--pt-ease-out);
+    color var(--pt-dur-tint) var(--pt-ease),
+    border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-iconpicker-cell:hover {

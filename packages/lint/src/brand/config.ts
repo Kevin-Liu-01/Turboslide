@@ -58,7 +58,9 @@ export type CssRuleId =
   | 'css/no-shadow'
   | 'css/scrollbar'
   | 'css/numerals'
-  | 'css/chrome-alternates';
+  | 'css/chrome-alternates'
+  /* the rebuild's kit (docs/REBUILD.md 2.3, G2) */
+  | 'css/motion-token';
 
 export type BrandRuleId = SourceRuleId | CssRuleId | 'brand/credits' | 'brand/parse';
 
@@ -90,6 +92,7 @@ export const CSS_RULES: readonly CssRuleId[] = [
   'css/scrollbar',
   'css/numerals',
   'css/chrome-alternates',
+  'css/motion-token',
 ];
 
 /**
@@ -122,6 +125,31 @@ export const Z_INDEX = {
   tokensFile: 'packages/chrome/src/tokens.css',
   localLimit: 5,
 };
+
+/**
+ * The timings a deck or a live session sets, which a transition or an animation may read beside
+ * the motion tokens (`css/motion-token`, docs/REBUILD.md 2.3): each custom property, the one curve
+ * other than the tokens' that may go with it, and why. Every other duration and curve is a token
+ * of packages/chrome/src/tokens.css.
+ */
+export const MOTION_CONTENT: readonly {
+  property: string;
+  curve?: string;
+  reason: string;
+}[] = [
+  {
+    property: '--ts-change',
+    curve: 'ease-in-out',
+    reason:
+      "A slide change's length, which SlideView writes on the sheet from the arriving slide's own transition (packages/viewer/src/Sheet.css): the deck's timing, not the chrome's. A picture's second-half fade runs ease-in-out over it, so the picture uncovers over its whole half and not in two frames.",
+  },
+  {
+    property: '--ts-pointer-ms',
+    curve: 'linear',
+    reason:
+      "A collaborator's pointer moves between two samples of the room over the sample interval at a constant speed (apps/studio/src/styles.css, presence.css): the network's timing, and the honest path between two known points.",
+  },
+];
 
 /**
  * The files that own the one scrollbar (docs/DESIGN.md 6.1, 6.5): the rule in tokens.css and the
@@ -580,6 +608,14 @@ export const ACCEPTED: readonly Acceptance[] = [
     reason:
       "The Workbench labels of /home and /docs (docs/SITE.md D9; Kevin's pick of the Workbench direction, 2026-10-14): 12 px capitals at +0.06em that name a figure, a table, a navigation group or a screen number, never set above a page's heading at 1024 px and over; on a phone a screen's number and label sit above its one sentence, the accepted case.",
     owner: 'the integrator',
+  },
+  {
+    rule: 'css/motion-token',
+    file: 'apps/studio/src/components/site/site.css',
+    match: 'site-caret 1.1s steps(1) infinite',
+    reason:
+      "The typing caret of /home's hero blinks as a text field's caret does, a step every 550 ms with no easing: the page's signature (docs/REBUILD.md H3), which lane 7 (the site) owns and keeps or cuts. Read by lane 2 of the rebuild, which added css/motion-token.",
+    owner: 'lane 7 of the rebuild',
   },
   {
     rule: 'css/z-index',

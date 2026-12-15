@@ -66,16 +66,18 @@
   --pt-mono: 'Katagami Mono', 'Katagami Mono Fallback', ui-monospace, Menlo, monospace;
 }
 
-/* View transitions (SPEC-4 0.40): the router starts a transition of type `route` on a path
-   change; the old root fades over the leaving duration and the new one over the entering
-   duration. tokens.css sets both to 0 ms under prefers-reduced-motion, so that reader gets the
-   cut. Slide changes keep SlideView.tsx's keyed fade. */
+/* View transitions (SPEC-4 0.40; docs/REBUILD.md 2.3): a route change's old root fades over the
+   view's out duration and the new one over its in duration, both on the house curve with no
+   delay. tokens.css sets both to 0 ms under reduced motion, so that reader gets the cut. Slide
+   changes keep SlideView.tsx's keyed fade. */
 ::view-transition-old(root) {
-  animation-duration: var(--pt-dur-leave);
+  animation-duration: var(--pt-dur-view-out);
+  animation-timing-function: var(--pt-ease);
 }
 
 ::view-transition-new(root) {
-  animation-duration: var(--pt-dur-enter);
+  animation-duration: var(--pt-dur-view);
+  animation-timing-function: var(--pt-ease);
 }
 
 /* The mark (TurboslideMark.tsx): currentColor, sized by the component's width and height

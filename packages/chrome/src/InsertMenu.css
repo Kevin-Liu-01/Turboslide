@@ -20,7 +20,7 @@
   flex-direction: column;
   padding: 6px 0 8px;
   font: 12.5px/1.4 var(--pt-text);
-  animation: pt-fade-in var(--pt-dur-fast) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .ts-insert-head {
@@ -132,8 +132,8 @@
   color: var(--pt-ink-2);
   cursor: pointer;
   transition:
-    color var(--pt-dur-fast) var(--pt-ease-out),
-    border-color var(--pt-dur-fast) var(--pt-ease-out);
+    color var(--pt-dur-tint) var(--pt-ease),
+    border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-insert-variant:hover {

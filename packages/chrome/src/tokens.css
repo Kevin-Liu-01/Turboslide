@@ -158,21 +158,50 @@
   --pt-text: 'Inter', 'Inter Fallback', 'Helvetica Neue', Arial, sans-serif;
   --pt-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  /* Motion (directive 7.4). Every transition and animation in the shell
-     reads one of these, and every one of them moves transform or opacity
-     only; the sidebar column is the one sanctioned exception. The reduced
-     motion blocks at the end of this file set every duration to 0ms, so
-     the whole layer goes still from one place. */
-  --pt-dur-fast: 120ms; /* button color and ground, frame borders, the outgoing slide */
-  --pt-dur-leave: 140ms; /* the leaving view */
-  --pt-dur-toast: 160ms; /* the toast, the help scrim, a scrim fade, the progress bar */
-  --pt-dur-slide: 180ms; /* the incoming slide, the index panel, the seg indicator */
-  --pt-dur-enter: 200ms; /* the entering view, the help card */
-  --pt-dur-sb: 220ms; /* the sidebar column */
-  --pt-dur-loop: 1.2s; /* a looping state: the saving and exporting pulses, the upload sweep */
-  --pt-ease-out: ease-out;
-  --pt-ease-in: ease-in; /* a leaving surface's exit copy */
-  --pt-ease: cubic-bezier(0.2, 0, 0, 1); /* the sidebar column */
+  /* Motion (docs/REBUILD.md 2.3; the numbers are MOTION of packages/theme/src/scale.ts, held to
+     this block by scale.test.ts). Every transition and animation of the chrome, the viewer and
+     the studio's pages names one of these durations and one of the two curves, and nothing else
+     (the brand lint's css/motion-token). A settle moves transform, opacity or clip-path, starts
+     from the value on screen and never gates an input; an exit takes no pointer from its first
+     frame. The reduced motion blocks at the end of this file set every duration and distance to
+     0, so the whole layer goes still from one place. */
+  --pt-ease: cubic-bezier(0.22, 1, 0.36, 1); /* every enter, leave, fade and view; never ease-in */
+  /* a critically damped spring sampled at 17 stops over --pt-dur-spring, 0.1 % from rest at its
+     end and never past it: anything that moves position or size (the hover plate, the seg thumb,
+     the sidebar column, the slide that arrives) */
+  --pt-spring: linear(
+    0,
+    0.1144,
+    0.3208,
+    0.5164,
+    0.6711,
+    0.7831,
+    0.8601,
+    0.9113,
+    0.9445,
+    0.9656,
+    0.9789,
+    0.9871,
+    0.9922,
+    0.9953,
+    0.9972,
+    0.9983,
+    1
+  );
+  --pt-dur-spring: 180ms;
+  --pt-dur-in: 140ms; /* menus, popovers, tooltips, toasts, dialogs */
+  --pt-dur-out: 90ms; /* every exit */
+  --pt-dur-tint: 100ms; /* colour and fill on hover, fine pointers only */
+  --pt-dur-view: 180ms; /* a view coming in, with no delay */
+  --pt-dur-view-out: 90ms; /* a view going out */
+  /* the press: set on pointerdown with no transition, released over --pt-dur-out (feel.ts); the
+     scale property, so a control's own transform is kept */
+  --pt-press: 0.97;
+  --pt-press-small: 0.98; /* a chip, a menu row, a small key */
+  /* an overlay grows from what opened it: from this scale, this far off its anchor's side, with
+     its transform-origin at the anchor (place.ts writes --pt-origin) */
+  --pt-rise: 4px;
+  --pt-from-scale: 0.96;
 }
 
 /* Native controls follow the theme (directive: light and dark hold
@@ -438,9 +467,9 @@ body[data-shell] {
   border-radius: var(--pt-radius);
   /* directive 7.4: color and ground move over the fast duration; nothing else animates */
   transition:
-    color var(--pt-dur-fast) var(--pt-ease-out),
-    background-color var(--pt-dur-fast) var(--pt-ease-out),
-    border-color var(--pt-dur-fast) var(--pt-ease-out);
+    color var(--pt-dur-tint) var(--pt-ease),
+    background-color var(--pt-dur-tint) var(--pt-ease),
+    border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .pt-ib svg {
@@ -466,6 +495,26 @@ body[data-shell] {
 .pt-ib:focus-visible {
   outline: 1px solid var(--pt-ink);
   outline-offset: -1px;
+}
+
+/* Rings for keyboard users only (docs/REBUILD.md 2.5 R4): feel.ts marks a control a pointer
+   focused with data-pointer-focus until it loses the focus or Tab moves it, so a shortcut pressed
+   after a click draws no ring on the control last clicked. The one important declaration of the
+   chrome, because it overrides every focus rule above and in the component sheets; the ring's
+   other effects (a row's ground, a frame's ink) stay. A text field never takes the mark. */
+[data-pointer-focus]:focus-visible {
+  outline-color: transparent !important;
+}
+
+/* The press (docs/REBUILD.md 2.3): feel.ts sets data-press on pointerdown and the scale lands in
+   the next frame with no transition; the release runs back over --pt-dur-out from feel.ts. The
+   scale property, so a control's own transform (a rotated chevron, a placed handle) is kept. */
+[data-press] {
+  scale: var(--pt-press);
+}
+
+[data-press='small'] {
+  scale: var(--pt-press-small);
 }
 
 /* pressed: pair with aria-pressed="true" */
@@ -611,7 +660,7 @@ body[data-shell] {
 }
 
 /* The exit copy a menu, the search card or a dialog leaves as it closes (Layer.ts): the copy's own
-   sheet animates it (Menu.css, Palette.css, Dialog.css) at --pt-dur-leave; nothing inside it
+   sheet animates it (Menu.css, Palette.css, Dialog.css) at --pt-dur-out; nothing inside it
    moves on its own, so a part with an enter animation (a dialog's card) never plays it again, and
    it takes no pointer. */
 [data-exiting] {
@@ -622,19 +671,27 @@ body[data-shell] {
   animation: none;
 }
 
-/* Reduced motion: every duration goes to zero, so each transition and
+/* A route's view transition never takes a click (docs/REBUILD.md 2.2): the pseudo-elements are
+   pointer-transparent, so a press lands on the live page under them in the transition's first
+   frame. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Reduced motion: every duration and distance goes to zero, so each transition and
    animation that reads a token lands on its end state at once. Component
    sheets also switch their own transitions off, so nothing depends on this
    block alone. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --pt-dur-fast: 0ms;
-    --pt-dur-leave: 0ms;
-    --pt-dur-toast: 0ms;
-    --pt-dur-slide: 0ms;
-    --pt-dur-enter: 0ms;
-    --pt-dur-sb: 0ms;
-    --pt-dur-loop: 0ms;
+    --pt-dur-spring: 0ms;
+    --pt-dur-in: 0ms;
+    --pt-dur-out: 0ms;
+    --pt-dur-tint: 0ms;
+    --pt-dur-view: 0ms;
+    --pt-dur-view-out: 0ms;
+    --pt-rise: 0px;
+    --pt-from-scale: 1;
   }
 
   .pt-ib {
@@ -648,13 +705,14 @@ body[data-shell] {
    sheet of the chrome or the viewer writes a duration in milliseconds or seconds
    (__tests__/motion-tokens.test.ts), so these two blocks stop every animation and transition. */
 :root[data-reduce-motion] {
-  --pt-dur-fast: 0ms;
-  --pt-dur-leave: 0ms;
-  --pt-dur-toast: 0ms;
-  --pt-dur-slide: 0ms;
-  --pt-dur-enter: 0ms;
-  --pt-dur-sb: 0ms;
-  --pt-dur-loop: 0ms;
+  --pt-dur-spring: 0ms;
+  --pt-dur-in: 0ms;
+  --pt-dur-out: 0ms;
+  --pt-dur-tint: 0ms;
+  --pt-dur-view: 0ms;
+  --pt-dur-view-out: 0ms;
+  --pt-rise: 0px;
+  --pt-from-scale: 1;
 }
 
 :root[data-reduce-motion] .pt-ib {

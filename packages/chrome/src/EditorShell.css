@@ -159,7 +159,7 @@
      dynamic plate it draws no frame of its own */
   max-height: calc(100vh - 16px);
   overflow-y: auto;
-  animation: pt-fade-in var(--pt-dur-fast) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .ts-layout-plate-head {

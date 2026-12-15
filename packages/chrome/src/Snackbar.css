@@ -22,8 +22,8 @@
   opacity: 0;
   transform: translateY(4px);
   transition:
-    opacity var(--pt-dur-toast) var(--pt-ease-out),
-    transform var(--pt-dur-toast) var(--pt-ease-out);
+    opacity var(--pt-dur-in) var(--pt-ease),
+    transform var(--pt-dur-in) var(--pt-ease);
   pointer-events: none;
 }
 

@@ -27,7 +27,7 @@
   color: var(--pt-ink);
   font: 12px/1.4 var(--pt-mono);
   resize: vertical;
-  transition: border-color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-ctl-json-field::placeholder {

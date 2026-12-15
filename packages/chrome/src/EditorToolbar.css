@@ -212,7 +212,7 @@
   border-radius: var(--pt-radius);
   box-shadow: var(--pt-ring);
   font: 12px/1.3 var(--pt-text);
-  animation: pt-fade-in var(--pt-dur-fast) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .ts-tb-swatch-grid {

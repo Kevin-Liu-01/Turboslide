@@ -18,7 +18,7 @@
   box-sizing: border-box;
   border: 1px solid var(--pt-select);
   pointer-events: none;
-  animation: pt-fade-in var(--pt-dur-fast) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 /* the ring: the selection colour as a state, never in the sheet's markup */

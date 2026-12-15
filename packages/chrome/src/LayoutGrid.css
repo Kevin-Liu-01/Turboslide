@@ -156,7 +156,7 @@
   height: 14px;
   fill: currentColor;
   background: var(--pt-paper);
-  transition: transform var(--pt-dur-fast) var(--pt-ease-out);
+  transition: transform var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-layout-rule[aria-expanded='true'] svg {

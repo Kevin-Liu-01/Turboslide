@@ -15,7 +15,7 @@
   background: var(--pt-scrim);
   z-index: var(--ts-layer-dialog);
   view-transition-name: pt-help;
-  animation: pt-fade-in var(--pt-dur-toast) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 /* the card is tokens.css's .pt-window: paper, the --pt-edge frame, the 8 px corner, the ring */
@@ -26,16 +26,16 @@
   max-height: 92vh;
   overflow-y: auto;
   font-family: var(--pt-text);
-  animation: pt-help-in var(--pt-dur-enter) var(--pt-ease-out) both;
+  animation: pt-help-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .pt-help.is-closing {
-  animation: pt-fade-out var(--pt-dur-toast) var(--pt-ease-out) both;
+  animation: pt-fade-out var(--pt-dur-out) var(--pt-ease) both;
   pointer-events: none;
 }
 
 .pt-help.is-closing .pt-help-card {
-  animation: pt-help-out var(--pt-dur-toast) var(--pt-ease-out) both;
+  animation: pt-help-out var(--pt-dur-out) var(--pt-ease) both;
 }
 
 @keyframes pt-help-in {

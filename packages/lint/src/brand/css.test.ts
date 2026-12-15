@@ -177,6 +177,43 @@ describe('the CSS checks', () => {
     expect(rulesOf('.a { z-index: 40 }', 'packages/chrome/src/tokens.css')).toEqual([]);
   });
 
+  test('css/motion-token passes the tokens, a zero, a deck timing and a scroll timeline, and reads every literal', () => {
+    expect(
+      rulesOf(
+        [
+          '.a { transition: opacity var(--pt-dur-in) var(--pt-ease), transform var(--pt-dur-spring) var(--pt-spring) }',
+          '.b { animation: pt-fade-out var(--pt-dur-out) var(--pt-ease) both }',
+          '.c { transition: none } .d { animation: none } .e { transition: inherit }',
+          '.f { transition: opacity var(--pt-dur-out) var(--pt-ease), visibility 0s var(--pt-ease) var(--pt-dur-out) }',
+          '.g { animation-duration: var(--pt-dur-view); animation-timing-function: var(--pt-ease) }',
+          '.h { animation: x calc(var(--ts-change, var(--pt-dur-view)) / 2) var(--pt-ease) calc(var(--ts-change, var(--pt-dur-view)) / 2) both }',
+          '.i { transition: transform var(--ts-pointer-ms) linear }',
+          '.j { animation: edge linear both; animation-timeline: scroll(root block) }',
+          '.k { transition-delay: var(--pt-dur-tint) }',
+        ].join('\n'),
+      ),
+    ).toEqual([]);
+    expect(rulesOf('.a { transition: color 120ms var(--pt-ease) }')).toEqual(['css/motion-token']);
+    expect(rulesOf('.a { transition: color var(--pt-dur-tint) ease-out }')).toEqual([
+      'css/motion-token',
+    ]);
+    expect(rulesOf('.a { animation: pulse var(--pt-dur-loop) var(--pt-ease) infinite }')).toEqual([
+      'css/motion-token',
+    ]);
+    expect(
+      rulesOf('.a { transition: transform var(--pt-dur-in) cubic-bezier(0.2, 0, 0, 1) }'),
+    ).toEqual(['css/motion-token']);
+    expect(rulesOf('.a { animation: edge linear both }')).toEqual(['css/motion-token']);
+    expect(rulesOf('.a { transition: transform var(--ts-change) linear }')).toEqual([
+      'css/motion-token',
+    ]);
+    expect(rulesOf('.a { transition-duration: 90ms }')).toEqual(['css/motion-token']);
+    expect(rulesOf('.a { transition-timing-function: ease-in }')).toEqual(['css/motion-token']);
+    expect(rulesOf('.a { animation: x calc(var(--pt-dur-in) + 20ms) var(--pt-ease) }')).toEqual([
+      'css/motion-token',
+    ]);
+  });
+
   test('css/no-shadow passes the ring of spreads and reads a blur or an offset', () => {
     expect(
       rulesOf(

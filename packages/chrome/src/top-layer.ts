@@ -24,11 +24,11 @@
 // surface that asks for it (`exit` on useLayer: a menu, the search card, a dialog) closes at once,
 // so focus, the accessibility tree, tests and automation see the closed state, and leaves an inert
 // copy of its last frame in its place in the top layer while the copy's `[data-exiting]` animation
-// plays (the surface's own sheet; opacity and transform at --pt-dur-leave). The copy has no ids,
+// plays (the surface's own sheet; opacity and transform at --pt-dur-out). The copy has no ids,
 // roles or control ids, sits under every surface opened since, and is removed on its animationend
 // or after EXIT_COPY_MS. Reduced motion, a browser without Web Animations and a surface that is
 // still in the document (reopened, or kept mounted while closed) leave no copy.
-import { LAYERS } from '@turboslide/theme/scale';
+import { LAYERS, MOTION } from '@turboslide/theme/scale';
 import type { LayerName } from '@turboslide/theme/scale';
 import { EXIT_COPY_ATTRIBUTE, motionReduced } from '@turboslide/viewer/reduce-motion';
 
@@ -165,8 +165,8 @@ export function openLayers(): readonly LayerEntry[] {
   return open.filter((entry) => !entry.element.hasAttribute(EXIT_COPY_ATTRIBUTE));
 }
 
-/** How long an exit copy may stay when its animationend never comes: --pt-dur-leave (140 ms) and six frames. */
-export const EXIT_COPY_MS = 240;
+/** How long an exit copy may stay when its animationend never comes: the out duration and six frames. */
+export const EXIT_COPY_MS = MOTION.outMs + 100;
 
 /**
  * What an exit copy drops from itself and every element inside it, so nothing finds it as the

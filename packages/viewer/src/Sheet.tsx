@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode, RefObject, TouchEvent, UIEvent } from 'react';
-import { useRef } from 'react';
+import { useRef, ViewTransition } from 'react';
 
 import { SHEET_H, SHEET_W } from './model';
 
@@ -96,6 +96,12 @@ export type SheetProps = {
   scrollerRef?: RefObject<HTMLDivElement | null>;
   /** the stage scrolled while zoomed: the overlay follows */
   onScroll?: (scroll: { left: number; top: number }) => void;
+  /**
+   * the paper's view transition name: the /decks card's picture morphs into the sheet when the
+   * two render in one navigation (lane 5's D3, class `ts-deck-morph`); an unpaired name starts
+   * nothing (`default="none"`)
+   */
+  transitionName?: string;
   children?: ReactNode;
 };
 
@@ -120,6 +126,7 @@ export function Sheet({
   hidden = false,
   scrollerRef,
   onScroll,
+  transitionName,
   children,
 }: SheetProps) {
   const sheet = useRef<HTMLDivElement>(null);
@@ -164,6 +171,54 @@ export function Sheet({
     if (Math.abs(dx) > SWIPE_PX) onStep(dx < 0 ? 1 : -1);
   };
 
+  const paper = (
+    <div
+      ref={sheet}
+      className={present ? 'sheet is-present' : 'sheet'}
+      style={
+        cssFit
+          ? undefined
+          : {
+              left: fit.left,
+              top: fit.top,
+              width: fit.width,
+              height: fit.height,
+              /* a zoomed sheet keeps the pad past its far edges so the scroll region reaches them */
+              marginRight: zoomed ? pad : undefined,
+              marginBottom: zoomed ? pad : undefined,
+              visibility: stageSize.width > 0 ? undefined : 'hidden',
+            }
+      }
+    >
+      <div
+        className="ts-stage stage"
+        style={cssFit ? undefined : { transform: `scale(${fit.scale})` }}
+      >
+        {children}
+      </div>
+      {edges && !present ? (
+        <>
+          <span className="pt-sheet-edge is-prev" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path
+                fillRule="evenodd"
+                d="M11.78 5.22a.75.75 0 0 1 0 1.06L8.06 10l3.72 3.72a.75.75 0 1 1-1.06 1.06l-4.25-4.25a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 0Z"
+              />
+            </svg>
+          </span>
+          <span className="pt-sheet-edge is-next" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path
+                fillRule="evenodd"
+                d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z"
+              />
+            </svg>
+          </span>
+        </>
+      ) : null}
+    </div>
+  );
+
   return (
     <div
       ref={scrollerRef}
@@ -185,51 +240,13 @@ export function Sheet({
           : undefined
       }
     >
-      <div
-        ref={sheet}
-        className={present ? 'sheet is-present' : 'sheet'}
-        style={
-          cssFit
-            ? undefined
-            : {
-                left: fit.left,
-                top: fit.top,
-                width: fit.width,
-                height: fit.height,
-                /* a zoomed sheet keeps the pad past its far edges so the scroll region reaches them */
-                marginRight: zoomed ? pad : undefined,
-                marginBottom: zoomed ? pad : undefined,
-                visibility: stageSize.width > 0 ? undefined : 'hidden',
-              }
-        }
-      >
-        <div
-          className="ts-stage stage"
-          style={cssFit ? undefined : { transform: `scale(${fit.scale})` }}
-        >
-          {children}
-        </div>
-        {edges && !present ? (
-          <>
-            <span className="pt-sheet-edge is-prev" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path
-                  fillRule="evenodd"
-                  d="M11.78 5.22a.75.75 0 0 1 0 1.06L8.06 10l3.72 3.72a.75.75 0 1 1-1.06 1.06l-4.25-4.25a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 0Z"
-                />
-              </svg>
-            </span>
-            <span className="pt-sheet-edge is-next" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path
-                  fillRule="evenodd"
-                  d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z"
-                />
-              </svg>
-            </span>
-          </>
-        ) : null}
-      </div>
+      {transitionName === undefined ? (
+        paper
+      ) : (
+        <ViewTransition name={transitionName} share="ts-deck-morph" default="none">
+          {paper}
+        </ViewTransition>
+      )}
     </div>
   );
 }

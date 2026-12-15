@@ -2,8 +2,9 @@
 # guard deploys production and every preview with the CLI (`gt-follow.sh`), so this file decides
 # what each deploy uploads; without it the CLI uploaded the working tree with .turboslide (5 GB of
 # renders) in it. The build (`apps/studio/vercel.json`: pnpm install, then `pnpm run build`, which
-# is `next build` with the site script before it) reads `apps`, `packages`, `decks`, `patches`,
-# `tooling` and the root manifests and configs, nothing else.
+# is `next build` with the site script, the GT deck's pictures and the script hash list around it)
+# reads `apps`, `packages`, `decks`, `patches`, `tooling` and the root manifests and configs,
+# nothing else.
 .git
 node_modules
 dist

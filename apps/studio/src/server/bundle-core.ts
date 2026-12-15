@@ -33,6 +33,7 @@ import {
 } from './root';
 import type { AuthContext } from './authorize';
 import { storedFileLink } from './stored-files';
+import { sanitizeUploadSvg } from './upload';
 
 /**
  * Deck transfer on the server (docs/deck-transfer.md; Kevin's directive of 2026-09-11: copy a
@@ -307,8 +308,9 @@ function purgeDerived(deckId: string): void {
  * Writes a bundle as a deck of this studio: validated and unpacked into the store's folder (a
  * taken id gets a free sibling unless `replace`), a new deck's record written (`recordNewDeck`),
  * then, on the blob backend, uploaded with deck.json last and the store's stale files of a
- * replaced deck removed, so the next instance lists and opens it. A TypeError names what a
- * refused bundle got wrong (400 in the route).
+ * replaced deck removed, so the next instance lists and opens it. Every svg under assets/ is
+ * written as the upload's sanitizer answers it, and the answer's `sanitized` names the files it
+ * dropped something from. A TypeError names what a refused bundle got wrong (400 in the route).
  */
 export async function importDeckBundle(
   zip: Uint8Array,
@@ -326,6 +328,10 @@ export async function importDeckBundle(
     ...(options.as !== undefined ? { as: options.as } : {}),
     replace: options.replace === true,
     exists: (deckId) => decks.has(deckId),
+    // every svg the bundle carries goes through the upload's sanitizer before it is written, on
+    // every store, as an uploaded one does (upload.ts `sanitizeUploadSvg`): the assets route and
+    // the Blob store serve these files, so a bundle is no way around the intake
+    sanitizeSvg: sanitizeUploadSvg,
   });
   if (result.replaced) purgeDerived(result.deckId);
   /* records precede decks (H3): the record, and with it the asset key, is in the store before

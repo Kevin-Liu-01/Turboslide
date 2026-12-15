@@ -107,12 +107,12 @@ export type IntakePolicy = {
   /** The hosted allowlist (no loopback) and the hosted format rule (svg only through the sanitizer). */
   hosted: boolean;
   /**
-   * The hosted svg branch (docs/archive/rounds/FEATURES.md 4.7; docs/archive/rounds/VECTOR.md 4.2): the seam the host injects
-   * its sanitizer through. Set, a hosted intake passes an svg through `sanitize`, keeps the
-   * sanitized file as the asset's vector and rasterizes it by sharp into a PNG twin at 3x of an
-   * 800 by 450 box (intake.ts); absent or false, a hosted intake refuses svg, which no deployment
-   * does since the vector round (the studio always sets it, apps/studio/src/server/actions.ts).
-   * A checkout's CLI keeps svg as it came either way.
+   * The svg branch (docs/archive/rounds/FEATURES.md 4.7; docs/archive/rounds/VECTOR.md 4.2): the
+   * seam the host injects its sanitizer through. Set, an intake on any store passes an svg
+   * through `sanitize`, keeps the sanitized file as the asset's vector and rasterizes it by sharp
+   * into a PNG twin at 3x of an 800 by 450 box (intake.ts); the studio sets it in every process, a
+   * checkout's file store included (apps/studio/src/server/actions.ts). Absent or false, a hosted
+   * intake refuses svg and a checkout's CLI keeps it as it came.
    */
   svgRaster?: SvgRasterPolicy | false;
 };

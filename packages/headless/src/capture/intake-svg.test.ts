@@ -4,7 +4,8 @@
 // inside 800 by 450; the record is `kind: 'svg'` at the svg's intrinsic size and scale 3, with
 // the dropped elements on its file source. An oversized file answers the sanitizer's cap sentence
 // before anything decodes it; a hosted intake without a sanitizer still refuses with the line it
-// always had; a checkout keeps the svg bytes as they came.
+// always had. A checkout with a sanitizer (the studio on a file store) takes the same branch, and
+// only a checkout without one (the CLI) keeps the svg bytes as they came.
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -147,15 +148,74 @@ describe('addAsset with an svg (docs/archive/rounds/VECTOR.md 4.1, 4.2)', () => 
     ).rejects.toThrow(/svg is not accepted here; send png, jpeg, webp or gif/);
   });
 
-  test('a checkout keeps the svg bytes as they came, policy or not', async () => {
-    const dataUrl = `data:image/svg+xml;base64,${Buffer.from(TALL).toString('base64')}`;
+  test('a checkout with a sanitizer (the studio on a file store) stores the sanitized svg and records the drop', async () => {
+    /* the core gate's svg.sanitize.* rows on a file store: before 2026-12-15 this kept WIDE's
+       <script> in the stored file because the branch ran on hosted stores alone */
+    const dataUrl = `data:image/svg+xml;base64,${Buffer.from(WIDE).toString('base64')}`;
     const result = await addAsset(
-      { id: 'acme-3', file: dataUrl, role: 'logo', alt: 'x' },
+      { id: 'acme-3', file: dataUrl, role: 'capture', alt: 'x' },
       { deckDir: dir, hosted: false, svgRaster: { sanitize } },
     );
-    expect(result.asset.scale).toBe(1);
-    expect('neutral' in result.asset.twins && result.asset.twins.neutral.endsWith('.svg')).toBe(
-      true,
+    const { asset } = result;
+    expect(asset.kind).toBe('svg');
+    expect(asset.scale).toBe(3);
+    expect(asset.source).toEqual({ kind: 'file', sanitized: { removed: ['script'] } });
+    const vector =
+      asset.vector !== undefined && 'neutral' in asset.vector ? asset.vector.neutral : '';
+    expect(vector).toBe('assets/acme-3.svg');
+    expect(readFileSync(join(dir, vector), 'utf8')).not.toMatch(/<script/);
+    expect('neutral' in asset.twins ? asset.twins.neutral : '').toBe('assets/acme-3.png');
+  });
+
+  test('a checkout with a sanitizer refuses an oversized svg with the cap sentence', async () => {
+    const big = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path d="${'M0 0h1v1z'.repeat(250_000)}"/></svg>`;
+    await expect(
+      addAsset(
+        {
+          id: 'big-checkout',
+          file: `data:image/svg+xml;base64,${Buffer.from(big).toString('base64')}`,
+          role: 'capture',
+          alt: 'x',
+        },
+        { deckDir: dir, hosted: false, svgRaster: { sanitize } },
+      ),
+    ).rejects.toThrow(CAP_SENTENCE);
+    expect(existsSync(join(dir, 'assets/big-checkout.svg'))).toBe(false);
+  });
+
+  test('a checkout without a sanitizer (the CLI) keeps the svg bytes as they came', async () => {
+    const dataUrl = `data:image/svg+xml;base64,${Buffer.from(TALL).toString('base64')}`;
+    const result = await addAsset(
+      { id: 'acme-4', file: dataUrl, role: 'logo', alt: 'x' },
+      { deckDir: dir, hosted: false, svgRaster: false },
     );
+    expect(result.asset.scale).toBe(1);
+    expect(result.asset.kind).toBeUndefined();
+    const twin = 'neutral' in result.asset.twins ? result.asset.twins.neutral : '';
+    expect(twin.endsWith('.svg')).toBe(true);
+    expect(readFileSync(join(dir, twin), 'utf8')).toBe(TALL);
+  });
+
+  test('a two-tone svg is scaled from the sanitized text, not the file as it came', async () => {
+    const dataUrl = `data:image/svg+xml;base64,${Buffer.from(WIDE).toString('base64')}`;
+    /* a stand in whose answer draws red where the file draws #0af, so the source's pixels say
+       which text sharp read */
+    const result = await addAsset(
+      { id: 'acme-5', file: dataUrl, role: 'capture', alt: 'x', twoTone: true },
+      {
+        deckDir: dir,
+        hosted: false,
+        svgRaster: {
+          sanitize: (bytes) => {
+            const answer = sanitize(bytes);
+            return { ...answer, svg: answer.svg.replace('#0af', '#f00') };
+          },
+        },
+      },
+    );
+    const sourceFile = result.asset.sourceFile ?? '';
+    expect(sourceFile).toMatch(/\.png$/);
+    const { data } = await sharp(join(dir, sourceFile)).raw().toBuffer({ resolveWithObject: true });
+    expect([data[0], data[1], data[2]]).toEqual([255, 0, 0]);
   });
 });

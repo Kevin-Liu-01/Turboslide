@@ -46,9 +46,11 @@
 // - CLS: the less-is-more-web probe (`layout-shift` entries without `hadRecentInput`, summed) over
 //   the load, then 3 s, then one scroll.
 // - Bytes per route: CDP `Network` (the decoded `dataLength` of every response, `encodedDataLength`
-//   beside it) over a cold load to the end of the CLS window, split into JS, CSS and fonts. KB and
-//   MB are decimal (1,000 and 1,000,000 bytes), as scripts/perf-budget.mjs reads its budgets.
-// - Blank thumbnails: at 0.5, 1 and 2.5 s after the navigation starts, the strip or filmstrip cards
+//   beside it) over a cold load to the end of the CLS window, split into JS, CSS and fonts. A
+//   script fetched for a later navigation (`isPrefetch`) is reported beside the route's own and
+//   not held to G10's target. KB and MB are decimal (1,000 and 1,000,000 bytes), as
+//   scripts/perf-budget.mjs reads its budgets.
+// - Blank thumbnails: every 100 ms to 2.5 s after the navigation starts, the strip or filmstrip cards
 //   in view are counted blank when an image inside is not decoded or when the card's pixels are a
 //   single dark colour (one viewport screenshot per mark, decoded in a second page).
 // - Looping motion: `document.getAnimations()` filtered to infinite iterations, sampled every
@@ -106,8 +108,13 @@ const TRUSTED_HEADERS = process.env.VERCEL_OIDC_TOKEN
 const HOVER_MS = 300;
 /** Repetitions of an input that can repeat (the brief: at least 10). */
 const REPS = 12;
-/** The marks of the blank thumbnail check, in ms after the navigation starts. */
-const BLANK_MARKS = [500, 1000, 2500];
+/**
+ * The marks of the blank thumbnail check, in ms after the navigation starts: every 100 ms to 2.5 s.
+ * A black card on a warm view lasts about 200 ms between 0.6 and 0.9 s, which marks at 0.5, 1 and
+ * 2.5 s missed (lane 6; lane 2 read 3, then 0 and 0). A mark whose screenshot runs late is taken at
+ * once, and its `at` records when.
+ */
+const BLANK_MARKS = Array.from({ length: 25 }, (_, i) => (i + 1) * 100);
 
 const WIDTHS = {
   1440: { width: 1440, height: 900, dsf: 1, mobile: false, cpu: 1 },
@@ -578,6 +585,9 @@ const INIT = (cfg) => {
     const onEvent = (e) => {
       if (rec.ts !== null) return;
       if (filter && filter.detail !== undefined && e.detail !== filter.detail) return;
+      /* a chord's modifiers fire their own keydowns first, so a shortcut row arms on its key's
+         code: Meta+z timed the Meta keydown, a frame or more before the z the app acts on */
+      if (filter && filter.code !== undefined && e.code !== filter.code) return;
       rec.ts = e.timeStamp;
       removeEventListener(type, onEvent, true);
       let frames = 0;
@@ -1053,13 +1063,30 @@ function summarize(samples) {
 // ---------------------------------------------------------------------------------------------
 // Cold loads: CLS, paints, bytes, blank cards, the first frames of /home
 
+/**
+ * A script the page fetched for a later navigation, not for itself: Chromium's prefetch type or
+ * priority, or a Low priority request sent after the load event (Next's chunks for the links in
+ * view; lane 3 measured 2,337 KB of the editor's chunks behind /decks' 1,174 KB). G10 holds the
+ * route's own scripts to the section 3 target and reports these beside it.
+ */
+function isPrefetch(r, loadEpochMs) {
+  if (r.sentType === 'Prefetch' || r.priority === 'VeryLow') return true;
+  return loadEpochMs !== null && r.priority === 'Low' && r.sentMs >= loadEpochMs;
+}
+
 function trackNetwork(cdp) {
   const requests = new Map();
+  const sent = new Map();
   const nonGet = [];
   cdp.on('Network.requestWillBeSent', (e) => {
     const method = e.request.method;
     if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS')
       nonGet.push(`${method} ${e.request.url.replace(BASE, '').split('?')[0]}`);
+    sent.set(e.requestId, {
+      sentMs: e.wallTime * 1000,
+      sentType: e.type ?? null,
+      priority: e.request.initialPriority ?? null,
+    });
   });
   cdp.on('Network.responseReceived', (e) => {
     requests.set(e.requestId, {
@@ -1069,6 +1096,10 @@ function trackNetwork(cdp) {
       status: e.response.status,
       frameId: e.frameId ?? null,
       fromCache: Boolean(e.response.fromDiskCache || e.response.fromPrefetchCache),
+      sentMs: 0,
+      sentType: null,
+      priority: null,
+      ...sent.get(e.requestId),
       decoded: 0,
       encoded: 0,
     });
@@ -1082,11 +1113,15 @@ function trackNetwork(cdp) {
     if (r) r.encoded = e.encodedDataLength;
   });
   return {
-    summary(mainFrameId) {
+    /** The bytes by kind; `loadEpochMs` is the load event in epoch ms, or null when unread. */
+    summary(mainFrameId, loadEpochMs = null) {
       const sum = {
         js: 0,
         jsEncoded: 0,
         jsCount: 0,
+        prefetchJs: 0,
+        prefetchJsEncoded: 0,
+        prefetchJsFiles: 0,
         css: 0,
         cssEncoded: 0,
         font: 0,
@@ -1113,7 +1148,11 @@ function trackNetwork(cdp) {
         }
         if (seen.has(r.url)) continue;
         seen.add(r.url);
-        if (r.type === 'Script' || /javascript|ecmascript/.test(mime)) {
+        if (isJs && isPrefetch(r, loadEpochMs)) {
+          sum.prefetchJs += r.decoded;
+          sum.prefetchJsEncoded += r.encoded;
+          sum.prefetchJsFiles += 1;
+        } else if (isJs) {
           sum.js += r.decoded;
           sum.jsEncoded += r.encoded;
           sum.jsCount += 1;
@@ -1357,7 +1396,13 @@ async function loadProbe(key, width, run) {
     await oneScroll(page, width);
     await sleep(1_000);
     const facts = await page.evaluate(COLLECT_LOAD).catch((e) => ({ error: firstLine(e) }));
-    const bytes = net.summary(mainFrameId);
+    const loadEpochMs = await page
+      .evaluate(() => {
+        const nav = performance.getEntriesByType('navigation')[0];
+        return nav && nav.loadEventStart > 0 ? performance.timeOrigin + nav.loadEventStart : null;
+      })
+      .catch(() => null);
+    const bytes = net.summary(mainFrameId, loadEpochMs);
     if (bytes.nonGet.length > 0)
       results.loadRequestsNotGet = [
         ...(results.loadRequestsNotGet ?? []),
@@ -2015,6 +2060,9 @@ async function rowLoads(width, run) {
       details: {
         jsEncoded: l.bytes.jsEncoded,
         jsFiles: l.bytes.jsCount,
+        prefetchJs: l.bytes.prefetchJs,
+        prefetchJsEncoded: l.bytes.prefetchJsEncoded,
+        prefetchJsFiles: l.bytes.prefetchJsFiles,
         jsResourceTiming: l.jsResourceTiming,
         speculativeJs: l.bytes.speculativeJs,
         speculativeJsEncoded: l.bytes.speculativeJsEncoded,
@@ -2107,7 +2155,7 @@ async function rowP1(width, run, loads) {
   const worst = Math.max(...l.blank.map((b) => b.blank ?? 0));
   const inView = Math.max(...l.blank.map((b) => b.inView ?? 0));
   record('P1', width, run, {
-    case: `blank strip cards at ${BLANK_MARKS.map((m) => m / 1000).join(', ')} s (worst mark)`,
+    case: 'blank strip cards every 100 ms to 2.5 s (worst mark)',
     value: inView === 0 ? null : worst,
     status: inView === 0 ? 'not measured' : 'measured',
     unit: 'cards',
@@ -3177,13 +3225,27 @@ async function rowsOnViewer(width, run) {
         const help = document.querySelector('[data-control="view.help"]');
         const bar = document.querySelector('.pt-toolbar');
         const colours = new Set();
+        /* Chromium reports a colour declared in oklch as lab(), which no rgba pattern reads (lane
+           6: the Present key's vermilion counted 0), so each fill is drawn on a 1x1 canvas and
+           read back as sRGB bytes */
+        const pixel = document.createElement('canvas').getContext('2d', {
+          willReadFrequently: true,
+        });
+        const rgbaOf = (value) => {
+          if (!pixel) return null;
+          pixel.clearRect(0, 0, 1, 1);
+          pixel.fillStyle = '#000';
+          pixel.fillStyle = value;
+          pixel.fillRect(0, 0, 1, 1);
+          return [...pixel.getImageData(0, 0, 1, 1).data];
+        };
         if (bar)
           for (const el of bar.querySelectorAll('button, a')) {
             if (el.getClientRects().length === 0) continue;
             const bg = getComputedStyle(el).backgroundColor;
-            const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(bg);
-            if (!m || (m[4] !== undefined && Number(m[4]) < 0.5)) continue;
-            const [r, g, b] = [m[1], m[2], m[3]].map(Number);
+            const rgba = rgbaOf(bg);
+            if (!rgba || rgba[3] < 128) continue;
+            const [r, g, b] = rgba;
             const max = Math.max(r, g, b);
             const min = Math.min(r, g, b);
             if (max - min > 60) colours.add(bg);
@@ -3721,6 +3783,8 @@ async function e7Undo(page, width, run, mod) {
     const combo = i % 2 === 0 ? `${keyMod}+z` : `${keyMod}+Shift+z`;
     const s = await oneInput(page, {
       type: 'keydown',
+      /* the z's keydown, not the Meta or Shift before it (Shift+z reports the key `Z`) */
+      filter: { code: 'KeyZ' },
       installPred: ({ sel, b }) => {
         window.__feel.pred = () => (document.querySelector(sel)?.textContent ?? '').trim() !== b;
       },
@@ -3825,44 +3889,55 @@ async function e5Reorder(page, width, run) {
     return;
   }
   const a = await cards.nth(0).boundingBox();
+  const b = await cards.nth(1).boundingBox();
   const c = await cards.nth(2).boundingBox();
-  if (!a || !c)
+  if (!a || !b || !c)
     return notMeasured('E5', width, run, 'reorder: the others make room', 'no card boxes');
+  /* the strip is a column at 1440 and a row at 390 (the filmstrip runs sideways under the stage on
+     a phone), so the probe drags and reads along the strip's own axis: a card that makes room
+     moves along it, and a reading across it measured nothing on the row */
+  const row = b.x > a.x + a.width / 2 && Math.abs(b.y - a.y) < a.height / 2;
+  const axis = row ? 'left' : 'top';
   const ids = await page.evaluate(() =>
     [...document.querySelectorAll('.ts-filmstrip .ts-card:not(.is-empty)')].map((e) =>
       e.getAttribute('data-id'),
     ),
   );
   const before = await settledState(page);
-  await page.evaluate((list) => {
-    const F = window.__feel;
-    const start = Object.fromEntries(
-      list.map((id) => [
-        id,
-        document.querySelector(`.ts-filmstrip .ts-card[data-id="${id}"]`)?.getBoundingClientRect()
-          .top ?? null,
-      ]),
-    );
-    F.reorder = { moved: {}, frames: 0, on: true };
-    const tick = () => {
-      if (!F.reorder.on) return;
-      F.reorder.frames += 1;
-      for (const id of list.slice(1)) {
-        const r = document
-          .querySelector(`.ts-filmstrip .ts-card[data-id="${id}"]`)
-          ?.getBoundingClientRect();
-        if (r && start[id] !== null && Math.abs(r.top - start[id]) >= 4)
-          F.reorder.moved[id] = Math.round(r.top - start[id]);
-      }
+  await page.evaluate(
+    ({ list, axis }) => {
+      const F = window.__feel;
+      const start = Object.fromEntries(
+        list.map((id) => [
+          id,
+          document
+            .querySelector(`.ts-filmstrip .ts-card[data-id="${id}"]`)
+            ?.getBoundingClientRect()[axis] ?? null,
+        ]),
+      );
+      F.reorder = { moved: {}, frames: 0, on: true };
+      const tick = () => {
+        if (!F.reorder.on) return;
+        F.reorder.frames += 1;
+        for (const id of list.slice(1)) {
+          const r = document
+            .querySelector(`.ts-filmstrip .ts-card[data-id="${id}"]`)
+            ?.getBoundingClientRect();
+          if (r && start[id] !== null && Math.abs(r[axis] - start[id]) >= 4)
+            F.reorder.moved[id] = Math.round(r[axis] - start[id]);
+        }
+        requestAnimationFrame(tick);
+      };
       requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }, ids);
+    },
+    { list: ids, axis },
+  );
   const body = async () => {
     await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
     await page.mouse.down();
-    const tx = c.x + c.width / 2;
-    const ty = c.y + c.height * 0.85;
+    /* past the third card's middle along the strip, so the drop lands after it */
+    const tx = row ? c.x + c.width * 0.85 : c.x + c.width / 2;
+    const ty = row ? c.y + c.height / 2 : c.y + c.height * 0.85;
     for (let i = 1; i <= 15; i += 1) {
       await page.mouse.move(
         a.x + a.width / 2 + ((tx - a.x - a.width / 2) * i) / 15,
@@ -3893,7 +3968,7 @@ async function e5Reorder(page, width, run) {
     unit: 'bool',
     target: true,
     op: '==',
-    note: `moved during the drag: ${JSON.stringify(during)}; order ${ids.join(',')} became ${idsAfter.join(',')}`,
+    note: `the strip is a ${row ? 'row' : 'column'}; moved along it during the drag: ${JSON.stringify(during)}; order ${ids.join(',')} became ${idsAfter.join(',')}`,
   });
   record('E5', width, run, {
     case: 'reorder: the drop is one write',

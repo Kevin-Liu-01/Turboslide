@@ -213,9 +213,13 @@ function inlineScripts(html) {
   return out;
 }
 
-/** The `src` of every script element of a document. */
+/**
+ * The address every script element of a document loads: its `src`, or the `data-src` an inline
+ * loader appends after the first paint (the site pages since lane 7's H1,
+ * apps/studio/src/components/site/first-paint.ts).
+ */
 const scriptSources = (html) =>
-  [...html.matchAll(/<script\b[^>]*\ssrc="([^"]*)"/gi)].map((match) => match[1] ?? '');
+  [...html.matchAll(/<script\b[^>]*\s(?:data-)?src="([^"]*)"/gi)].map((match) => match[1] ?? '');
 
 // ---------------------------------------------------------------------------------------------
 
@@ -429,7 +433,7 @@ row('prerender', 'app shells', appShells.length > 0, `${appShells.length} docume
       ? 'missing; the package build writes it after next build'
       : `${entries.length} route(s)`,
   );
-  const ignored = new Set(['/_not-found', '/_global-error', '/404', '/500']);
+  const ignored = new Set(['/_global-error', '/404', '/500']);
   const shells = [
     ...appShells.map((file) => ({ file, page: routeOf(appDir, file) })),
     ...filesUnder(pagesDir, (name) => name.endsWith('.html')).map((file) => ({
@@ -442,8 +446,12 @@ row('prerender', 'app shells', appShells.length > 0, `${appShells.length} docume
   for (const { file, page } of shells) {
     const html = readFileSync(file, 'utf8');
     if (/\snonce="[^"]+"/.test(html)) fixedNonce.push(page);
-    /* the address a concrete shell answers is its page; a dynamic shell answers any match */
-    const address = page.replace(/\[\[?\.{0,3}[^\]]+\]\]?/g, 'x');
+    /* the address a concrete shell answers is its page; a dynamic shell answers any match; the
+       not-found shell answers an address no route matches */
+    const address =
+      page === '/_not-found'
+        ? '/no-route-answers-this-address'
+        : page.replace(/\[\[?\.{0,3}[^\]]+\]\]?/g, 'x');
     const entry = entries.find((candidate) => candidate.test.test(address));
     const hashes = new Set(entry?.page === page ? entry.hashes : []);
     const missing = inlineScripts(html).filter((text) => !hashes.has(hashSource(text)));

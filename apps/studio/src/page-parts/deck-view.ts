@@ -1,4 +1,3 @@
-import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import type { Theme } from '@turboslide/viewer/theme';
@@ -24,7 +23,11 @@ import { withPageScope } from '../server/next/page-scope';
 // slide, and the CDN serves the other slides from its cache for a minute (stale for an hour)
 // under the revision's URL; streamed inside the document they made /deck/gt-brand 481 KB and
 // slower than the whole deck. `getDeck` answers null for a missing and a restricted deck alike
-// (VERIFICATION-3 finding 53; ruling 3), and the load answers `notFound()`.
+// (VERIFICATION-3 finding 53; ruling 3), and the load answers null: /deck draws the You need
+// access page in its own streamed part, so the document the proxy answers 404 with carries the
+// page (scripts/hosted-smoke.mjs `/deck/<unknown> access`), where a `notFound()` raised after the
+// shell reaches the browser as a digest and the page is drawn there alone; /embed answers
+// `notFound()` itself (docs/rebuild/lane-1.md).
 
 /** What the viewer's load answers: the document's payload and the request for the rest. */
 export type DeckLoaderData = {
@@ -38,8 +41,9 @@ export type DeckLoaderData = {
 
 /**
  * The load of /deck and /embed: the revision, the first slide's payload, and the request for the
- * rest. `card` asks for the link card's standing (GF-2.1), which /deck's title and card read and
- * /embed does not. One read per request: the page and its metadata share it (`cache`).
+ * rest, or null for a deck that is missing or that the caller may not read. `card` asks for the
+ * link card's standing (GF-2.1), which /deck's title and card read and /embed does not. One read
+ * per request: the page and its metadata share it (`cache`).
  */
 export const loadDeckView = cache(
   (
@@ -47,12 +51,12 @@ export const loadDeckView = cache(
     theme: Theme | undefined,
     p: string | undefined,
     card: boolean,
-  ): Promise<DeckLoaderData> =>
+  ): Promise<DeckLoaderData | null> =>
     withPageScope(async () => {
       const head = await deckRevision({
         data: { deckId, ...(p === undefined ? {} : { publishToken: p }) },
       });
-      if (!head) notFound();
+      if (!head) return null;
       const input: GetDeckInput = {
         deckId,
         ...(theme === undefined ? {} : { theme }),
@@ -62,7 +66,7 @@ export const loadDeckView = cache(
       const payload = await getDeck({
         data: { ...input, slides: 'first', ...(card ? { card: true } : {}) },
       });
-      if (!payload) notFound();
+      if (!payload) return null;
       return { payload, rest: payload.partial === true ? input : null };
     }),
 );

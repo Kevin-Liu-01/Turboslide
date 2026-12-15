@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 
 import { signInHref } from '@turboslide/chrome/auth/auth-model';

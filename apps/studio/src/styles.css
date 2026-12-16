@@ -275,11 +275,50 @@ body {
   border-bottom: 1px solid var(--pt-hair);
 }
 
-.ts-skeleton-mark {
-  display: block;
-  width: 25px;
-  height: 16px;
-  background: var(--pt-plate);
+/* The editor skeleton's title row (EditorSkeleton.tsx; docs/REBUILD.md 2.4 G4). The values are
+   TitleRow.css's: the 44 px row, the 10 px left inset (6 px under 480 px), the 32 px home box with
+   the 24 px mark centred, so the mark sits at x 14, y 10 (x 10 under 480 px) as the editor's does.
+   The skeleton holds them itself because it paints before the editor's chunk and its sheet
+   arrive, and they sit in this sheet, which the slides group's layout loads on /decks too, so a
+   navigation to /new or /edit waits for no new stylesheet. The box never shrinks. */
+.ts-skeleton .ts-skeleton-titlerow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 12px 0 10px;
+  overflow: hidden;
+}
+
+.ts-skeleton .ts-skeleton-titlerow > .ts-title-l {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ts-skeleton .ts-skeleton-home {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  color: var(--pt-ink);
+  border: 1px solid transparent;
+}
+
+.ts-skeleton .ts-skeleton-home > .ts-mark {
+  width: var(--ts-mark, 24px);
+  height: var(--ts-mark, 24px);
+}
+
+@media (max-width: 479px) {
+  .ts-skeleton .ts-skeleton-titlerow {
+    padding: 0 8px 0 6px;
+  }
 }
 
 .ts-skeleton-title {

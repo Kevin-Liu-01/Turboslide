@@ -21,14 +21,12 @@ export {
   jobIdNow,
   jobPrefix,
   jobStartedAt,
-  leftWords,
   partNames,
   partsPrefix,
   planBatches,
   planKey,
   planPlayList,
   referencedAssets,
-  secondsLeft,
   staleJobPaths,
 } from './plan.ts';
 export type { AssetHash, BatchExportInput, ExportPlan, StoredEntry } from './plan.ts';

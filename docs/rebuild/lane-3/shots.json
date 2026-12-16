@@ -1,0 +1,82 @@
+{
+  "base": "http://localhost:4375",
+  "takenAt": "2026-12-15T20:24:16.013Z",
+  "method": "waitUntil load, then 2.5 s, viewport screenshot at device scale 1; 390 with mobile emulation and touch, no CPU throttle",
+  "chrome": "147.0.7727.15",
+  "totalBytes": 1869736,
+  "shots": [
+    {
+      "file": "docs/rebuild/lane-3/home-1440.png",
+      "loadMs": 199,
+      "uptime": "12:23  up 1 day,  7:53, 2 users, load averages: 47.58 53.62 55.25",
+      "bytes": 197973
+    },
+    {
+      "file": "docs/rebuild/lane-3/decks-1440.png",
+      "loadMs": 111,
+      "uptime": "12:23  up 1 day,  7:53, 2 users, load averages: 47.37 53.47 55.19",
+      "bytes": 141603
+    },
+    {
+      "file": "docs/rebuild/lane-3/deck-gt-brand-1440.png",
+      "loadMs": 183,
+      "uptime": "12:23  up 1 day,  7:53, 2 users, load averages: 46.38 53.17 55.07",
+      "bytes": 623758
+    },
+    {
+      "file": "docs/rebuild/lane-3/new-1440.png",
+      "loadMs": 613,
+      "uptime": "12:23  up 1 day,  7:53, 2 users, load averages: 46.38 53.17 55.07",
+      "bytes": 40344
+    },
+    {
+      "file": "docs/rebuild/lane-3/home-730.png",
+      "loadMs": 115,
+      "uptime": "12:23  up 1 day,  7:53, 2 users, load averages: 46.67 53.11 55.04",
+      "bytes": 123220
+    },
+    {
+      "file": "docs/rebuild/lane-3/decks-730.png",
+      "loadMs": 111,
+      "uptime": "12:23  up 1 day,  7:53, 2 users, load averages: 46.67 53.11 55.04",
+      "bytes": 125284
+    },
+    {
+      "file": "docs/rebuild/lane-3/deck-gt-brand-730.png",
+      "loadMs": 243,
+      "uptime": "12:24  up 1 day,  7:54, 2 users, load averages: 46.30 52.93 54.96",
+      "bytes": 327404
+    },
+    {
+      "file": "docs/rebuild/lane-3/new-730.png",
+      "loadMs": 139,
+      "uptime": "12:24  up 1 day,  7:54, 2 users, load averages: 47.55 53.08 55.00",
+      "bytes": 25826
+    },
+    {
+      "file": "docs/rebuild/lane-3/home-390.png",
+      "loadMs": 126,
+      "uptime": "12:24  up 1 day,  7:54, 2 users, load averages: 47.55 53.08 55.00",
+      "bytes": 80695
+    },
+    {
+      "file": "docs/rebuild/lane-3/decks-390.png",
+      "loadMs": 103,
+      "uptime": "12:24  up 1 day,  7:54, 2 users, load averages: 47.03 52.88 54.92",
+      "bytes": 64852
+    },
+    {
+      "file": "docs/rebuild/lane-3/deck-gt-brand-390.png",
+      "loadMs": 913,
+      "uptime": "12:24  up 1 day,  7:54, 2 users, load averages: 47.03 52.88 54.92",
+      "bytes": 101027
+    },
+    {
+      "file": "docs/rebuild/lane-3/new-390.png",
+      "loadMs": 142,
+      "uptime": "12:24  up 1 day,  7:54, 2 users, load averages: 47.99 52.98 54.94",
+      "bytes": 17750
+    }
+  ],
+  "skipped": []
+}

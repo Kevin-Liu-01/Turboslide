@@ -1,5 +1,5 @@
 import { DOWNLOAD_PROGRESS } from '@turboslide/chrome/menus/strings';
-import { leftWords, secondsLeft } from '@turboslide/export/batch/plan';
+import { leftWords, secondsLeft } from '@turboslide/export/batch/estimate';
 
 import type * as S from '../server/download';
 import type {

@@ -41,12 +41,13 @@ import { useStudioSession } from './useStudioSession';
  * #s/<slideId> as the stable form).
  *
  * The deferred slides (gslides-parity SPEC-4 3.11; VERIFICATION-4 finding 6): the document
- * carries the first slide's HTML and `rest` is the request for the other slides' HTML, which the
- * viewer sends to `getDeckSlides` once it has mounted (a GET the CDN keeps under the revision's
- * URL) and merges into the deck when it answers, so the sidebar's clones and the grid fill in a
- * moment after first paint. Until then those items render with an empty `html`, which the clones
- * draw as the plate. The first build streamed the answer inside the document instead
- * (routes/deck.$deckId.tsx says what that cost).
+ * carries the lead slides' HTML (`LEAD_CARDS`) and `rest` is the request for the other slides'
+ * HTML, which the viewer sends to `getDeckSlides` once it has mounted (a GET the CDN keeps under
+ * the revision's URL) and merges into the deck when it answers, so the rest of the sidebar's
+ * clones and the grid fill in a moment after first paint. Until then those items render with an
+ * empty `html`, which the cards draw as the plate (Thumb.tsx, never an empty sheet). The first
+ * build streamed the answer inside the document instead (routes/deck.$deckId.tsx says what that
+ * cost).
  *
  * The document is the load's (docs/archive/rounds/SYNC.md 3.10 and 4.1; VERIFICATION.md, the sync round's pass 1,
  * F10): the page opens no stream and makes no function request after its load, so a reader here

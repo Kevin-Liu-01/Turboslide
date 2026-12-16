@@ -60,6 +60,17 @@ export type ShellMark = 'gt';
 /** The sidebar item renderer for the route's own items: captured or cloned frames, or frameless rows. */
 export type ShellThumb = 'shot' | 'row';
 
+/**
+ * The lead: how many slides, in reading order, a reading surface draws from its document
+ * (docs/REBUILD.md P1, docs/rebuild/lane-6.md). The viewer's load renders these slides' HTML into
+ * the page (server/decks.ts `slides: 'first'`) and the sidebar draws their cards as clones in the
+ * server's HTML, so the first screen of cards and the stage paint with the document and no card
+ * waits on the request for the other slides. Eight fill the sidebar's thumbnail column of a
+ * window up to about 1,450 px tall (the first card starts 132 px down and a card row is 166 px at
+ * the 256 px column).
+ */
+export const LEAD_CARDS = 8;
+
 /** The sidebar density: an outline of rows, or the strip of 16:9 frames (SPEC 6.2). */
 export type ShellDensity = 'outline' | 'thumbs';
 

@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { preload } from 'react-dom';
+
+import { isPictureKind } from '@turboslide/viewer/model';
 
 import { RouteStyleScope } from '../../../../components/RouteStyleScope';
 import { AccessPage } from '../../../../page-parts/access-page';
@@ -78,7 +81,14 @@ async function Viewer({ params, searchParams }: { params: Params; searchParams: 
   if (!read.ok) return <DeckRefused refusal={read.refusal} />;
   /* a missing or unreadable deck: the page itself, in the HTML the proxy answers 404 with */
   if (read.value === null) return <AccessPage deckId={deckId} />;
-  return <DeckPage payload={read.value.payload} rest={read.value.rest} />;
+  /* the first slide's stage-wide picture is the page's largest paint: the request leaves with the
+     streamed part's first bytes at high priority (docs/rebuild/lane-6.md P1) */
+  const { payload } = read.value;
+  const first = payload.deck.slides[0];
+  const picture = first && isPictureKind(first.kind) ? first.picture : undefined;
+  const backdrop = picture && (payload.theme === 'dark' ? picture.dark : picture.light);
+  if (backdrop) preload(backdrop, { as: 'image', fetchPriority: 'high' });
+  return <DeckPage payload={payload} rest={read.value.rest} />;
 }
 
 // a default export: the App Router requires one for a page (AGENTS.md, framework exception)

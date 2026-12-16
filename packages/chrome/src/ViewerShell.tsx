@@ -43,13 +43,6 @@ const SIDEBAR_KEY = 'gt-shell-sb';
 /** The sidebar density preference, shared by every shell. */
 const DENSITY_KEY = 'gt-shell-density';
 
-/** The shells that have shown the first-visit hint, comma separated. */
-const HINT_KEY = 'gt-shell-hint';
-
-/** The first-visit toast (directive 7.4) and how long it holds. */
-const HINT_TEXT = 'Arrow keys move. Press ? for every shortcut.';
-const HINT_HOLD_MS = 5000;
-
 /** At or below this width the sidebar is an overlay and the sheet pad shrinks. */
 const NARROW_PX = 900;
 
@@ -509,13 +502,8 @@ export function ViewerShell({
     setSidebarOpen(startNarrow ? false : load(SIDEBAR_KEY) !== '0');
     setBooted(true);
 
-    /* the first visit to a viewer shell: the toast names the arrows and the help key (the editor
-       shows no first visit toast, gslides-parity SPEC 11.3) */
-    const seen = (load(HINT_KEY) ?? '').split(',').filter(Boolean);
-    if (!seen.includes(id) && !isEditor) {
-      store(HINT_KEY, [...seen, id].join(','));
-      sayRef.current(HINT_TEXT, HINT_HOLD_MS);
-    }
+    /* no first visit hint (docs/REBUILD.md P3, G9): the toolbar's Help key (`?`) names every key,
+       and its tooltip carries the chord, so the line that repeated it on the first view is gone */
 
     const onHash = () => {
       const next = resolveSlideHash(
@@ -663,6 +651,10 @@ export function ViewerShell({
     () => ({ stageSize: booted ? stageSize : UNMEASURED }),
     [booted, stageSize],
   );
+  /* the root says when the sheet has its measured fit (`data-measured`), the commit that makes
+     Sheet.tsx visible; until then a route may fit the sheet in CSS from the stage box, so the
+     first slide paints with the document (the viewer's deck-page.css; docs/rebuild/lane-6.md P1) */
+  const measured = stage.stageSize.width > 0;
 
   useShellKeys(state, {
     enabled: !isEditor,
@@ -727,6 +719,7 @@ export function ViewerShell({
             data-sb={sb}
             data-density={density}
             data-settled={settledState ? '' : undefined}
+            data-measured={measured ? '' : undefined}
             data-present-shift={presentShift ? '' : undefined}
             data-sb-moving={sbMotion ?? undefined}
             data-entering={transition && !transition.native ? transition.to : undefined}
@@ -771,6 +764,7 @@ export function ViewerShell({
           data-sb={sb}
           data-density={density}
           data-settled={settledState ? '' : undefined}
+          data-measured={measured ? '' : undefined}
           data-present-shift={presentShift ? '' : undefined}
           data-sb-moving={sbMotion ?? undefined}
           data-entering={transition && !transition.native ? transition.to : undefined}

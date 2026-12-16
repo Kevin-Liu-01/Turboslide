@@ -25,6 +25,7 @@ import { OutlineMarks } from './presence/FilmstripMarks';
 import { Seg } from './Seg';
 import type { SegOption } from './Seg';
 import { usePtShell } from './shell-context';
+import { LEAD_CARDS, flattenShellItems } from './shell-data';
 import type { ShellDensity, ShellItem, ShellSection, ShellThumb } from './shell-data';
 import { SidebarFilter as FilterRow } from './SidebarFilter';
 import { SLIDE_TEMPLATES, templateTitle } from './slide-templates';
@@ -184,7 +185,17 @@ function pressWithoutFocus(event: MouseEvent<HTMLElement>): void {
  * the live clone until then, the blank plate when the item has neither (M3 item 5). The frame
  * fills the row's width and keeps the sheet's aspect.
  */
-function Card({ item, theme, near }: { item: ShellItem; theme: 'light' | 'dark'; near: boolean }) {
+function Card({
+  item,
+  theme,
+  near,
+  lead,
+}: {
+  item: ShellItem;
+  theme: 'light' | 'dark';
+  near: boolean;
+  lead: boolean;
+}) {
   return (
     <span className="pt-thumb-frame is-card">
       <Thumb
@@ -194,6 +205,7 @@ function Card({ item, theme, near }: { item: ShellItem; theme: 'light' | 'dark';
         frame={false}
         fallbackText={item.n || item.title.charAt(0)}
         near={near}
+        serverClone={lead}
       />
     </span>
   );
@@ -213,6 +225,8 @@ type RowProps = {
   follow?: (el: HTMLElement | null) => void;
   /** the shared window's decision for the row's clone (SPEC-4 0.41) and its ref callback */
   near: boolean;
+  /** one of the lead cards (`LEAD_CARDS`): its clone is in the server's HTML (lane-6.md P1) */
+  lead: boolean;
   track: (el: HTMLElement | null) => void;
   /** edit mode: the row drags, takes drops and opens its menu */
   edit?: {
@@ -252,6 +266,7 @@ const TreeRow = memo(function TreeRow({
   onPick,
   follow,
   near,
+  lead,
   track,
   edit,
 }: RowProps) {
@@ -307,7 +322,7 @@ const TreeRow = memo(function TreeRow({
       ref={ref}
     >
       <span className="pt-orow-n">{item.n ?? ''}</span>
-      {shots ? <Card item={item} theme={theme} near={near} /> : null}
+      {shots ? <Card item={item} theme={theme} near={near} lead={lead} /> : null}
       <svg viewBox="0 0 20 20" aria-hidden="true">
         <use href={`#${glyphOf(item)}`} />
       </svg>
@@ -733,6 +748,20 @@ function TreeSidebar({
   /* the viewer's sidebar takes the filmstrip's window (SPEC-4 0.41): the rows near the list hold
      a clone until their capture decodes, the rest the plate */
   const window_ = useNearWindow(listRef, { enabled: shots });
+  /* the reading surface's lead cards (docs/rebuild/lane-6.md P1): the first LEAD_CARDS rows draw
+     their clone in the server's HTML and keep it while scrolled away, so the first screen paints
+     with the document; the editor's tree under Show sections as a tree keeps the client clones */
+  const lead = useMemo(
+    () =>
+      new Set(
+        edit === undefined
+          ? flattenShellItems(sections)
+              .slice(0, LEAD_CARDS)
+              .map((item) => item.id)
+          : [],
+      ),
+    [sections, edit],
+  );
 
   if (filter) {
     filter.current = {
@@ -1048,7 +1077,8 @@ function TreeSidebar({
                        the row and scrolls, a forced layout inside every move of the show; the
                        active row follows when the list shows again */
                     follow={item.id === active && !hidden ? follow : undefined}
-                    near={window_.isNear(item.id)}
+                    near={lead.has(item.id) || window_.isNear(item.id)}
+                    lead={lead.has(item.id)}
                     track={window_.track(item.id)}
                     edit={rowEdit(item)}
                   />

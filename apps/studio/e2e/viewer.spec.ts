@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { LEAD_CARDS } from '@turboslide/chrome/shell-data';
+
 // MILESTONES M1 acceptance, viewer.spec.ts: open /deck/gt-brand, press g, b,
 // d, p, type digits and Enter, and assert the mode, the theme, the present
 // state and the active slide; /embed/gt-brand posts { type: 'gt-deck-slide',
@@ -179,21 +181,31 @@ test('the embed posts gt-deck-slide on navigation and applies gt-theme', async (
     .toBe(`#${total > 1 ? 2 : 1}`);
 });
 
-test('the document carries the first slide alone and the deferred slides arrive; the twins are not fetched again on a second visit (SPEC-4 3.11, 4.5)', async ({
+test('the document carries the lead slides alone and the deferred slides arrive; the twins are not fetched again on a second visit (SPEC-4 3.11, 4.5)', async ({
   page,
 }) => {
-  /* the server's HTML: one rendered slide section and no other slide's markup, plain or encoded
-     in a stream script (the first build streamed the other slides inside the document as the
-     loader's deferred promise, which made the document 481 KB; VERIFICATION-4 finding 6). The
-     second slide's id is read from the sidebar rows the document carries. */
+  /* the server's HTML: the lead slides' sections (the first LEAD_CARDS, which the stage and the
+     sidebar's first cards draw from the document; docs/rebuild/lane-6.md P1) and no later slide's
+     markup, plain or encoded in a stream script (the first build streamed the other slides inside
+     the document as the loader's deferred promise, which made the document 481 KB;
+     VERIFICATION-4 finding 6). The stage draws the first slide and the sidebar clones the lead,
+     so the document holds 1 + min(LEAD_CARDS, total) sections over min(LEAD_CARDS, total) slide
+     ids. The ids are read from the sidebar rows the document carries, one row per slide. */
   const html = await (await page.request.get(DECK)).text();
-  expect((html.match(/<section class="slide/g) ?? []).length).toBe(1);
   const rowIds = [...html.matchAll(/class="pt-orow[^"]*"[^>]*data-id="([^"]+)"/g)].map((m) => m[1]);
-  console.log(`viewer document: ${html.length} bytes, ${rowIds.length} sidebar rows`);
-  const second = rowIds[1];
-  if (second !== undefined) {
-    expect(html).not.toContain(`data-slide="${second}"`);
-    expect(html).not.toContain(`data-slide=\\"${second}\\"`);
+  const sectionIds = new Set(
+    [...html.matchAll(/<section class="slide[^"]*"[^>]*\sdata-slide="([^"]+)"/g)].map((m) => m[1]),
+  );
+  const drawn = `${rowIds.length} sidebar rows, ${sectionIds.size} slides drawn`;
+  console.log(`viewer document: ${html.length} bytes, ${drawn}`);
+  expect((html.match(/<section class="slide/g) ?? []).length).toBe(
+    1 + Math.min(LEAD_CARDS, rowIds.length),
+  );
+  expect([...sectionIds].sort()).toEqual(rowIds.slice(0, LEAD_CARDS).sort());
+  const firstDeferred = rowIds[LEAD_CARDS];
+  if (firstDeferred !== undefined) {
+    expect(html).not.toContain(`data-slide="${firstDeferred}"`);
+    expect(html).not.toContain(`data-slide=\\"${firstDeferred}\\"`);
   }
   /* on the page the other slides arrive through one getDeckSlides request the viewer sends after
      it mounts (components/DeckViewer.tsx), and a later slide's sheet renders its markup. The
@@ -222,7 +234,8 @@ test('the document carries the first slide alone and the deferred slides arrive;
   });
   const total = await openDeck(page);
   const shell = page.locator('.pt-viewer:not(.ts-skeleton)');
-  const target = Math.min(total, 3);
+  /* a slide after the lead, whose markup only the request brings */
+  const target = total > LEAD_CARDS ? Math.min(total, LEAD_CARDS + 2) : Math.min(total, 3);
   for (const digit of String(target)) await page.locator('body').press(digit);
   await page.locator('body').press('Enter');
   await expect(shell).toHaveAttribute('data-index', String(target - 1));
@@ -236,14 +249,18 @@ test('the document carries the first slide alone and the deferred slides arrive;
   await expect(sheet).toBeVisible({ timeout: 15_000 });
   const laterHtml = await sheet.evaluate((el) => el.innerHTML.length);
   expect(laterHtml).toBeGreaterThan(100);
-  if (total > 1) {
+  if (total > LEAD_CARDS) {
     /* one request, whatever the mount count (the viewer keeps the promise by its request key),
-       answering every slide but the first; the cache header's value depends on how this reader
+       answering every slide after the lead; the cache header's value depends on how this reader
        reached the deck (server/decks.ts setDeckCacheHeader), so it is printed and not asserted */
     await expect.poll(() => slideAnswers.length).toBe(1);
     expect(slideAnswers[0]?.status).toBe(200);
-    expect(slideAnswers[0]?.slides).toBe(total - 1);
+    expect(slideAnswers[0]?.slides).toBe(total - LEAD_CARDS);
     console.log(`getDeckSlides: cache-control ${slideAnswers[0]?.cache ?? '(none)'}`);
+  } else {
+    /* a deck no longer than the lead is whole in the document and sends no request */
+    await page.waitForTimeout(1_000);
+    expect(slideAnswers).toHaveLength(0);
   }
   /* the twins on a second visit in the same context (SPEC-4 4.5): the deck's assets the first
      visit loaded come from the browser's cache, none with bytes on the wire. A sidebar copy still

@@ -753,6 +753,15 @@
   font-weight: 400;
 }
 
+/* The docs miss is one prerendered shell for every address that names no page (proxy.ts), so its
+   three rows fill after hydration (DocsMiss.tsx). Its list keeps the height of three of the
+   tallest rows a page's description makes, so the fill never moves the footer: a description
+   wraps to at most three lines beside the title column (measured over every page, 2026-12-15),
+   three under the title to 390 px and four below. */
+.ts-docs .ts-docs-body-text [data-control='docs.miss.list'] {
+  min-height: calc(1px + 3 * (24px + 3 * 20px + 1px));
+}
+
 /* the action reference's counts: one sentence in small text */
 .ts-docs .ts-docs-counts {
   margin: 0 0 24px;
@@ -1261,6 +1270,10 @@
     gap: 12px;
   }
 
+  .ts-docs .ts-docs-body-text [data-control='docs.miss.list'] {
+    min-height: calc(1px + 3 * (24px + 20px + 2px + 3 * 20px + 1px));
+  }
+
   .ts-docs .site-bar-act {
     margin-left: 0;
   }
@@ -1350,6 +1363,13 @@
 @media (max-width: 359px) {
   .ts-docs .ts-docs-crumb {
     display: none;
+  }
+}
+
+/* under 390 px a page's description wraps to four lines under its title in the miss's rows */
+@media (max-width: 389px) {
+  .ts-docs .ts-docs-body-text [data-control='docs.miss.list'] {
+    min-height: calc(1px + 3 * (24px + 20px + 2px + 4 * 20px + 1px));
   }
 }
 

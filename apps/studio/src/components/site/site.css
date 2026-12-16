@@ -1847,6 +1847,17 @@ html[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
   opacity: 0.06;
 }
 
+/* the rows draw the address, which the client knows only after it hydrates (NotFoundPage.tsx
+   useDrawnPath): they fade in over the ground, and the field's box never moves */
+.ts-site .site-nf-rows-in {
+  opacity: 0;
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
+}
+
+.ts-site .site-nf-fig[data-drawn] .site-nf-rows-in {
+  opacity: 1;
+}
+
 .ts-site .site-nf-copy {
   padding-block: clamp(24px, 4vh, 48px) 96px;
 }

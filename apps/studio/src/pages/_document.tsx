@@ -6,6 +6,7 @@ import { Head, Html, Main, NextScript } from 'next/document';
 import { SITE } from '@turboslide/theme/brand/site';
 
 import katagamiTextWoff2 from '../components/site/fonts/katagami-text-core.woff2';
+import { SITE_SCRIPT_LOADER } from '../components/site/first-paint';
 import { JsonLd } from '../components/site/JsonLd';
 import { siteData } from '../components/site/structured-data';
 import { ANALYTICS_BOOT_SCRIPT } from '../page-parts/analytics';
@@ -14,7 +15,8 @@ import { GOOGLE_SITE_VERIFICATION } from '../page-parts/site-metadata';
 
 // The site pages' document (docs/REBUILD.md 4.3 item 18): the head app/layout.tsx gives every App
 // Router route, less what a site page never uses (the zod and shell boot scripts: the site script
-// holds no schema and the pages draw no editor frame), plus the site script. A built site page is
+// holds no schema and the pages draw no editor frame), plus the site script's loader at the end of
+// the body, which fetches it after the first paint (components/site/first-paint.ts). A built site page is
 // prerendered and ships no React, so its inline scripts carry no nonce; the policy admits them by
 // their hashes (server/csp-hashes.ts). The page's own title, description, Open Graph lines,
 // canonical address and extra preloads come from components/site/SitePage.tsx through next/head;
@@ -90,11 +92,14 @@ export default function SiteDocument() {
           crossOrigin="anonymous"
         />
         <JsonLd data={siteData(SITE.origin())} />
-        {script === null ? null : <script type="module" src={script} />}
       </Head>
       <body>
         <Main />
         <NextScript />
+        {/* the site script, fetched after the first paint (first-paint.ts) */}
+        {script === null ? null : (
+          <script data-src={script} dangerouslySetInnerHTML={{ __html: SITE_SCRIPT_LOADER }} />
+        )}
       </body>
     </Html>
   );

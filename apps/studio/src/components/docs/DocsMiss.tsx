@@ -1,5 +1,7 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
+
 import { closest, slugsOfUrl } from '../../docs/closest';
 import { text, treeItems } from '../../docs/tree';
 import { usePath } from '../../page-parts/navigation';
@@ -7,19 +9,46 @@ import { navName } from './DocsSidebar';
 import { docsPath, useDocsTree } from './DocsShell';
 import { PathLink } from './PathLink';
 
+const noSubscription = () => () => {};
+
+/**
+ * The address the miss ranks pages for, or null in the prerender and the render that hydrates it.
+ * A document request is answered with one prerendered miss for every unknown address (proxy.ts,
+ * DOCS_MISS_URL), so the server cannot know the address: drawing `usePathname()` there ranked the
+ * pages for `/docs/_miss`, and the hydrating render disagreed with it. The server snapshot keeps
+ * the first client render equal to the prerender, and the next commit ranks the address asked
+ * for. A client navigation to a miss ranks it in its first render (NotFoundPage.tsx draws the
+ * site's not-found field the same way).
+ */
+function useAskedPath(): string | null {
+  const path = usePath();
+  const client = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+  return client ? docsPath(path) : null;
+}
+
 /**
  * A miss under /docs (docs/POLISH-2.md 5.2): the docs layout with a heading, one sentence and the
- * three pages whose address or title is closest to the one asked for, as index rows. The page
- * answers 404 (app/(chrome)/docs/[[...slug]]/page.tsx calls `notFound()`) and this draws in the
- * docs segment's not-found boundary, which takes no props, so the address comes from
- * `usePathname` and the pages from the tree the shell holds, ranked by closest.ts.
+ * three pages whose address or title is closest to the one asked for, as index rows. A document
+ * request answers 404 with the miss's prerender (proxy.ts); a client navigation draws it in the
+ * docs segment's not-found boundary, which takes no props. The address comes from `usePathname`
+ * after hydration and the pages from the tree the shell holds, ranked by closest.ts; until
+ * then the list is empty and keeps the height of its three rows (docs.css `docs.miss.list`), so
+ * the fill moves nothing under it.
  */
 export function DocsMiss() {
-  const path = docsPath(usePath());
-  const pages = closest(path, treeItems(useDocsTree()), (item) => ({
-    slugs: slugsOfUrl(item.url),
-    title: text(item.name),
-  }));
+  const path = useAskedPath();
+  const tree = useDocsTree();
+  const pages =
+    path === null
+      ? null
+      : closest(path, treeItems(tree), (item) => ({
+          slugs: slugsOfUrl(item.url),
+          title: text(item.name),
+        }));
   return (
     <div className="ts-docs-page" data-control="docs.miss">
       <article className="ts-docs-article">
@@ -30,8 +59,8 @@ export function DocsMiss() {
           </p>
         </header>
         <div className="ts-docs-body-text">
-          <ul className="ts-docs-index">
-            {pages.map((page) => (
+          <ul className="ts-docs-index" data-control="docs.miss.list" aria-busy={pages === null}>
+            {pages?.map((page) => (
               <li key={page.url}>
                 <PathLink to={page.url} className="ts-docs-index-row" data-control="docs.miss.page">
                   <span className="ts-docs-index-title">{navName(page.url, text(page.name))}</span>

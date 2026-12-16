@@ -3,6 +3,7 @@ import type { PageConfig } from 'next';
 import { FeaturesPage } from '../components/site/FeaturesPage';
 import { FEATURES_META } from '../components/site/meta';
 import { SitePage } from '../components/site/SitePage';
+import { siteStaticProps } from '../components/site/static-props';
 
 /**
  * /features (the pages step): every capability Turboslide has today, in six groups
@@ -11,6 +12,7 @@ import { SitePage } from '../components/site/SitePage';
  * structured data in the page.
  */
 export const config: PageConfig = { unstable_runtimeJS: false };
+export const getStaticProps = siteStaticProps;
 
 // a default export: the Pages Router requires one for a page (AGENTS.md, framework exception)
 export default function FeaturesRoute() {

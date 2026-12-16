@@ -3,6 +3,7 @@ import type { PageConfig } from 'next';
 import { FaqPage } from '../components/site/FaqPage';
 import { FAQ_META } from '../components/site/meta';
 import { SitePage } from '../components/site/SitePage';
+import { siteStaticProps } from '../components/site/static-props';
 
 /**
  * /faq (the pages step): the questions and answers, with the shot of the product each answer is
@@ -11,6 +12,7 @@ import { SitePage } from '../components/site/SitePage';
  * structured data in the page.
  */
 export const config: PageConfig = { unstable_runtimeJS: false };
+export const getStaticProps = siteStaticProps;
 
 // a default export: the Pages Router requires one for a page (AGENTS.md, framework exception)
 export default function FaqRoute() {

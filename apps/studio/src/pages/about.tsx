@@ -3,6 +3,7 @@ import type { PageConfig } from 'next';
 import { AboutPage } from '../components/site/AboutPage';
 import { ABOUT_META } from '../components/site/meta';
 import { SitePage } from '../components/site/SitePage';
+import { siteStaticProps } from '../components/site/static-props';
 
 /**
  * /about (the pages step): what Turboslide is, why it is agent native, its principles, the source,
@@ -11,6 +12,7 @@ import { SitePage } from '../components/site/SitePage';
  * attached by the site script, its structured data in the page.
  */
 export const config: PageConfig = { unstable_runtimeJS: false };
+export const getStaticProps = siteStaticProps;
 
 // a default export: the Pages Router requires one for a page (AGENTS.md, framework exception)
 export default function AboutRoute() {

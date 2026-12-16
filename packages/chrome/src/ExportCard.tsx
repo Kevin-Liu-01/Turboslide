@@ -13,7 +13,8 @@ import './ExportCard.css';
  * sentence ("Preparing your PDF, slide 3 of 6") and never a percentage, so it never claims a file
  * that does not exist yet; once the file is saved it reads the page count with Details, and it
  * leaves 10 s later unless the pointer rests on it or the focus is in it. A refused download reads
- * its one sentence and leaves the same way. It enters and leaves on the in and out durations and
+ * its one sentence and stays until it is dismissed or replaced, as an error notice does
+ * (notice.ts). It enters and leaves on the in and out durations and
  * holds no looping motion. The store is module state, so the card outlives the Download dialog
  * that starts the job (dialogs/Download.tsx closes itself when the file is saved).
  */
@@ -28,7 +29,7 @@ export type ExportJob = {
   action?: NoticeAction;
 };
 
-/** How long a finished card stays while nothing holds it (R9: 10 s). */
+/** How long a saved file's card stays while nothing holds it (R9: 10 s); a refusal stays. */
 export const EXPORT_CARD_HOLD_MS = 10_000;
 
 let job: ExportJob | null = null;
@@ -80,12 +81,12 @@ export function ExportCard() {
   const plate = useRef<HTMLDivElement>(null);
   useLayer(plate, { layer: 'toast', open: current !== null });
   const [held, setHeld] = useState(false);
-  const finished = current !== null && current.state !== 'running';
+  const saved = current !== null && current.state === 'saved';
   useEffect(() => {
-    if (!finished || held) return undefined;
+    if (!saved || held) return undefined;
     const timer = window.setTimeout(clearExportJob, EXPORT_CARD_HOLD_MS);
     return () => window.clearTimeout(timer);
-  }, [finished, held, current]);
+  }, [saved, held, current]);
   return (
     <div
       ref={plate}

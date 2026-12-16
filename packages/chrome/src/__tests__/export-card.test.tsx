@@ -47,6 +47,25 @@ describe('the export card (docs/REBUILD.md R9)', () => {
     expect(currentExportJob()).toBeNull();
   });
 
+  it('keeps a refusal until it is dismissed, as an error notice', () => {
+    vi.useFakeTimers();
+    const view = render(<ExportCard />);
+    act(() =>
+      showExportJob({
+        name: 'Deck.pptx',
+        state: 'failed',
+        line: 'The PowerPoint file could not be made. Try again in a minute',
+        pages: 12,
+      }),
+    );
+    act(() => vi.advanceTimersByTime(EXPORT_CARD_HOLD_MS * 6));
+    expect(card(view.container)?.textContent).toContain('could not be made');
+    fireEvent.click(
+      view.container.querySelector('[data-control="export.card.dismiss"]') as Element,
+    );
+    expect(currentExportJob()).toBeNull();
+  });
+
   it('says one page in the singular', () => {
     expect(exportCardLine({ name: 'a.pdf', state: 'saved', line: '', pages: 1 })).toBe(
       'Saved, 1 page',

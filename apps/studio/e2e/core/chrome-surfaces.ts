@@ -524,8 +524,15 @@ async function walkOf(browser: Browser, width: number, appearance: Appearance): 
       await take(walk.structure, 'a docked panel', '.ts-panel');
     } else walk.absent.push('Format options (its button folds at this width)');
     await closeAll(page);
-    /* the search card, its key chips and the hover preview of a slide row */
-    await ctl(page, 'toolbar.search').click();
+    /* the search card, its key chips and the hover preview of a slide row; under 440 px the
+       toolbar drops its Search button (EditorToolbar.css), so the card opens from Help > Search
+       the menus, the same tool finder (keys.ts SHARED_CHORDS), through the Menus key on a phone */
+    if (await visible('toolbar.search')) await ctl(page, 'toolbar.search').click();
+    else if (phone) {
+      await ctl(page, 'toolbar.menus').click();
+      await page.locator('#ts-menu-menus [data-menu-item="menus.help"]').click();
+      await page.locator('[role="menu"].is-sub [data-menu-item="help.searchMenus"]').click();
+    } else await menuPath(page, 'help', 'help.searchMenus');
     await page.locator('.pt-search-card').waitFor({ timeout: 8000 });
     await take(walk.windows, 'the search card', '.pt-search-card');
     await page.keyboard.type('#');

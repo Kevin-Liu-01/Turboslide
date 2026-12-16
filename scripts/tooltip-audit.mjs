@@ -14,11 +14,11 @@
 // only under --strict; a Seg option, a menu item, an input, a select, a link and anything with a
 // button or option role is interactive; `<option>` elements, the sheet's own content (.ts-sheet,
 // .ts-stage) and elements under [aria-hidden="true"] or [hidden] (a closed dropdown's list) are
-// not. The audit opens the surfaces a first look does not show: the Insert and Export menus, the
-// palette, a slide row's menu, and, with --edit, the inspector with a block selected. Against a
-// server on this checkout (a localhost base) it also seeds a scratch deck with one freeform slide,
-// decks/tooltip-audit, selects a positioned block there and walks the stage's handles and the
-// arrange bar, then removes the deck; elsewhere pass --freeform-url <edit url of a freeform slide>
+// not. The audit opens the surfaces a first look does not show: each menu bar menu from its
+// title, the Insert and Export menus, the palette, a slide row's menu, and, with --edit, the
+// inspector with a block selected. Against a server on this checkout (a localhost base) it also
+// seeds a scratch deck with one freeform slide, decks/tooltip-audit, selects a positioned block
+// there and walks the stage's move chip and resize handles, then removes the deck; elsewhere pass --freeform-url <edit url of a freeform slide>
 // or the surface is skipped and said so. Exit 0 when every page is covered, 1 when an element is
 // missing, 2 when a page could not be walked.
 // Since the focus round (docs/FOCUS.md 3.1) the audit runs in two passes: the default view (Tools
@@ -32,6 +32,10 @@
 // `--url <origin>/home` is listed as skipped, never walked as misses. The `/decks` card links (the
 // card, its title, its open link: `home.card.*`, `home.title.*`, `home.open.*`) are allowed by
 // default for the same reason; the card's menu button and the page's other controls keep theirs.
+// Since the rebuild (docs/REBUILD.md section 9 decision 5) the plate draws the name and the key
+// only, and the sentence is the anchor's accessible description (`aria-description`, written by
+// tipProps and attachTip). The walk reads it there: a covered control whose anchor carries no
+// description is listed as sentenceless, and counts as missing under --strict.
 // --report prints the results without failing; --json prints them as one JSON object. The
 // verifier runs it against the server the check starts on 4321 (AGENTS.md dev server rules); a
 // browser comes from @turboslide/headless/launch through playwright-core, never a second dev
@@ -93,15 +97,34 @@ const EXCLUDED = '.ts-sheet, .ts-stage, [aria-hidden="true"], [hidden], option';
 /**
  * Runs inside the page: every interactive element outside the excluded regions that does not
  * carry the tooltip primitive (or sit under an element that does), with enough of a description
- * to find it again: `missing` has no tooltip at all, `titleOnly` a native title and nothing more.
+ * to find it again: `missing` has no tooltip at all, `titleOnly` a native title and nothing more,
+ * and `sentenceless` a tooltip whose anchor has no accessible description (decision 5).
  */
 const walk = ({ interactive, excluded, allow }) => {
   const missing = [];
   const titleOnly = [];
+  const sentenceless = [];
   const seen = new Set();
+  const anchors = new Set();
   for (const el of document.querySelectorAll(interactive)) {
     if (el.closest(excluded)) continue;
-    if (el.closest('[data-tip]')) continue;
+    const anchor = el.closest('[data-tip]');
+    if (anchor) {
+      if (anchors.has(anchor)) continue;
+      anchors.add(anchor);
+      const box = el.getBoundingClientRect();
+      if (box.width === 0 && box.height === 0) continue;
+      if ((anchor.getAttribute('aria-description') ?? '').trim() !== '') continue;
+      if (allow.some((selector) => el.matches(selector) || el.closest(selector))) continue;
+      sentenceless.push({
+        tag: el.tagName.toLowerCase(),
+        role: el.getAttribute('role'),
+        control: anchor.getAttribute('data-control') ?? el.getAttribute('data-control'),
+        label: anchor.getAttribute('data-tip'),
+        className: typeof el.className === 'string' ? el.className : '',
+      });
+      continue;
+    }
     if (allow.some((selector) => el.matches(selector) || el.closest(selector))) continue;
     const rect = el.getBoundingClientRect();
     if (rect.width === 0 && rect.height === 0) continue;
@@ -123,7 +146,7 @@ const walk = ({ interactive, excluded, allow }) => {
     if (el.closest('[title]')) titleOnly.push(hit);
     else missing.push(hit);
   }
-  return { missing, titleOnly };
+  return { missing, titleOnly, sentenceless };
 };
 
 /** The surfaces a page hides until asked: menus, the palette, a row menu, the inspector's block. */
@@ -141,10 +164,23 @@ async function openSurfaces(page, options) {
   };
   const results = [];
   const collect = async (name) => {
-    const { missing, titleOnly } = await page.evaluate(walk, options);
-    results.push({ surface: name, hits: missing, titleOnly });
+    const { missing, titleOnly, sentenceless } = await page.evaluate(walk, options);
+    results.push({ surface: name, hits: missing, titleOnly, sentenceless });
   };
   await collect('page');
+  /* each menu bar menu, opened from its title (the menu rows carry plates like any control) */
+  for (const title of await page.$$('[data-control^="menubar."]')) {
+    const id = (await title.getAttribute('data-control'))?.slice('menubar.'.length);
+    try {
+      await title.click({ timeout: 1000 });
+      await page.waitForSelector('[role="menu"]', { timeout: 2000 });
+      await collect(`${id} menu`);
+    } catch {
+      // a title that is not clickable at this width is not a finding
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(120);
+  }
   /* a slide row's menu */
   if (await page.$('.pt-orow-more')) {
     await clickAll('.pt-orow-more >> nth=0');
@@ -180,15 +216,17 @@ async function openSurfaces(page, options) {
 
 /**
  * The freeform stage: the page is the editor on a slide whose blocks carry `pos`; the window API
- * goes to it, the inspector's block list selects the first positioned block, and the walk sees
- * the move chip, the eight resize squares and the arrange bar (the controls the other pages
- * never show, and the ones that carried native titles before the editor depth fixes).
+ * goes to it, a click on the first positioned block selects it, and the walk sees the move chip
+ * and the eight resize squares (the controls the other pages never show, and the ones that
+ * carried native titles before the editor depth fixes). The inspector's block list and the
+ * arrange bar this walk once used are gone from the editor (SPEC 4.3; the Arrange menu and the
+ * right-click menu carry align, distribute and order), so the stage itself is clicked.
  */
 async function freeformSurface(page, options, slideId) {
   const results = [];
   const collect = async (name) => {
-    const { missing, titleOnly } = await page.evaluate(walk, options);
-    results.push({ surface: name, hits: missing, titleOnly });
+    const { missing, titleOnly, sentenceless } = await page.evaluate(walk, options);
+    results.push({ surface: name, hits: missing, titleOnly, sentenceless });
   };
   if (slideId) {
     await page.evaluate(
@@ -204,10 +242,12 @@ async function freeformSurface(page, options, slideId) {
   await page.waitForFunction(() => document.querySelector('.ts-overlay[data-freeform]'), null, {
     timeout: 15000,
   });
-  const row = await page.$('.ts-insp-block-row');
-  if (!row) throw new Error('the freeform slide lists no block in the inspector');
-  await row.click({ timeout: 2000 });
-  await page.waitForSelector('.ts-arrange', { timeout: 5000 });
+  const block = await page.$(
+    '.ts-stagewrap.ts-editor .pt-slide:not(.is-leaving) [data-block]:not([data-block=""])',
+  );
+  if (!block) throw new Error('the freeform slide draws no block on the stage');
+  await block.click({ timeout: 2000 });
+  await page.waitForSelector('.ts-overlay .ts-select-chip', { timeout: 5000 });
   await collect('freeform stage, block selected');
   return results;
 }
@@ -293,6 +333,7 @@ async function main() {
   const pagesOut = [];
   let missing = 0;
   let titleOnly = 0;
+  let sentenceless = 0;
   let broken = 0;
   const options = { interactive: INTERACTIVE, excluded: EXCLUDED, allow };
   const count = (surfaces, key) => surfaces.reduce((sum, surface) => sum + surface[key].length, 0);
@@ -313,6 +354,7 @@ async function main() {
         const surfaces = await openSurfaces(page, options);
         missing += count(surfaces, 'hits');
         titleOnly += count(surfaces, 'titleOnly');
+        sentenceless += count(surfaces, 'sentenceless');
         pagesOut.push({ url: target, surfaces });
       } catch (error) {
         broken += 1;
@@ -340,6 +382,7 @@ async function main() {
         );
         missing += count(surfaces, 'hits');
         titleOnly += count(surfaces, 'titleOnly');
+        sentenceless += count(surfaces, 'sentenceless');
         pagesOut.push({ url: freeformTarget, surfaces });
       } catch (error) {
         broken += 1;
@@ -364,7 +407,11 @@ async function main() {
 
   if (asJson) {
     console.log(
-      JSON.stringify({ width, theme, pages: pagesOut, missing, titleOnly, broken }, null, 2),
+      JSON.stringify(
+        { width, theme, advanced, pages: pagesOut, missing, titleOnly, sentenceless, broken },
+        null,
+        2,
+      ),
     );
   } else {
     const describe = (surface, hit) => {
@@ -386,20 +433,23 @@ async function main() {
       }
       const total = count(entry.surfaces, 'hits');
       const titles = count(entry.surfaces, 'titleOnly');
+      const bare = count(entry.surfaces, 'sentenceless');
       console.log(
-        `tooltip-audit: ${entry.url}: ${total} interactive element${total === 1 ? '' : 's'} without a tooltip, ${titles} with a native title only`,
+        `tooltip-audit: ${entry.url}: ${total} interactive element${total === 1 ? '' : 's'} without a tooltip, ${titles} with a native title only, ${bare} without a sentence`,
       );
       for (const surface of entry.surfaces) {
         for (const hit of surface.hits) console.log(describe(surface, hit));
         for (const hit of surface.titleOnly) console.log(`${describe(surface, hit)} (title only)`);
+        for (const hit of surface.sentenceless)
+          console.log(`${describe(surface, hit)} (no sentence)`);
       }
     }
     console.log(
-      `tooltip-audit: ${missing} missing, ${titleOnly} title only${strict ? ' (strict: counted as missing)' : ''}, ${broken} page${broken === 1 ? '' : 's'} not walked`,
+      `tooltip-audit: ${missing} missing, ${titleOnly} title only, ${sentenceless} without a sentence${strict ? ' (strict: both counted as missing)' : ''}, ${broken} page${broken === 1 ? '' : 's'} not walked`,
     );
   }
   if (broken > 0) process.exit(2);
-  if ((missing > 0 || (strict && titleOnly > 0)) && !report) process.exit(1);
+  if ((missing > 0 || (strict && titleOnly + sentenceless > 0)) && !report) process.exit(1);
 }
 
 main().catch((error) => {

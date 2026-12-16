@@ -324,9 +324,7 @@ export async function run(t) {
       await t.sleep(300);
       const errorEl = await page.evaluate(() => {
         const els = [
-          ...document.querySelectorAll(
-            '[role="alert"], .ts-error, .ts-stage-error, .ts-snackbar, .pt-toast',
-          ),
+          ...document.querySelectorAll('[role="alert"], .ts-error, .ts-stage-error, .ts-snackbar'),
         ];
         return (
           els
@@ -591,7 +589,7 @@ export async function run(t) {
           .map((el) => ({
             control: el.getAttribute('data-control'),
             tip:
-              el.getAttribute('data-tip-doc') ??
+              el.getAttribute('aria-description') ??
               el.getAttribute('data-tip') ??
               el.getAttribute('title') ??
               '',

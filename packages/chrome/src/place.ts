@@ -183,8 +183,8 @@ function middlewareOf(options: PlaceOptions): Middleware[] {
 }
 
 /**
- * Places a plate once: computes its position, writes `position: fixed`, `left`, `top` and
- * `data-place` on it, and resolves with the placement.
+ * Places a plate once: computes its position and resolves with the placement; `place()` writes
+ * it.
  */
 export async function placeOnce(
   anchor: PlaceAnchor,
@@ -210,11 +210,50 @@ export async function placeOnce(
   return placed;
 }
 
-function write(plate: HTMLElement, placed: Placed): void {
+/** The anchor's box in the window, for an element or a virtual anchor (a pointer). */
+function anchorBox(anchor: PlaceAnchor): { x: number; y: number; w: number; h: number } {
+  const r = anchor.getBoundingClientRect();
+  return { x: r.left, y: r.top, w: r.width, h: r.height };
+}
+
+/**
+ * Where a plate grows from (docs/REBUILD.md 2.3, "Overlay entry"): the point of its edge that faces
+ * the anchor, at the anchor's centre along that edge, and the direction it starts from, toward
+ * the anchor by --pt-rise. Pure, for the tests: the plate's place and size, the anchor's box and
+ * the side the plate took.
+ */
+export function entryOf(
+  placed: Pick<Placed, 'left' | 'top' | 'side'>,
+  size: { w: number; h: number },
+  anchor: { x: number; y: number; w: number; h: number },
+): { origin: string; x: string; y: string } {
+  const clamp = (n: number, max: number) => Math.round(Math.min(Math.max(n, 0), max));
+  const cx = clamp(anchor.x + anchor.w / 2 - placed.left, size.w);
+  const cy = clamp(anchor.y + anchor.h / 2 - placed.top, size.h);
+  const toward = 'calc(var(--pt-rise) * -1)';
+  const away = 'var(--pt-rise)';
+  switch (placed.side) {
+    case 'above':
+      return { origin: `${cx}px ${size.h}px`, x: '0px', y: away };
+    case 'right':
+      return { origin: `0px ${cy}px`, x: toward, y: '0px' };
+    case 'left':
+      return { origin: `${size.w}px ${cy}px`, x: away, y: '0px' };
+    default:
+      return { origin: `${cx}px 0px`, x: '0px', y: toward };
+  }
+}
+
+function write(plate: HTMLElement, placed: Placed, anchor: PlaceAnchor): void {
   plate.style.position = 'fixed';
   plate.style.left = `${placed.left}px`;
   plate.style.top = `${placed.top}px`;
   plate.dataset.place = placed.side;
+  /* the entry reads these (tokens.css `[data-place]`): the plate grows from its anchor */
+  const entry = entryOf(placed, { w: plate.offsetWidth, h: plate.offsetHeight }, anchorBox(anchor));
+  plate.style.setProperty('--pt-origin', entry.origin);
+  plate.style.setProperty('--pt-enter-x', entry.x);
+  plate.style.setProperty('--pt-enter-y', entry.y);
 }
 
 /**
@@ -234,7 +273,7 @@ export function place(
     const mine = run;
     void placeOnce(anchor, plate, options).then((placed) => {
       if (stopped || mine !== run) return;
-      write(plate, placed);
+      write(plate, placed, anchor);
       options.onPlace?.(placed);
     });
   };

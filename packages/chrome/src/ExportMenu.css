@@ -29,7 +29,7 @@
   border-radius: var(--pt-radius);
   box-shadow: var(--pt-ring);
   font: 12.5px/1.4 var(--pt-text);
-  animation: pt-fade-in var(--pt-dur-fast) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .ts-export-head {
@@ -97,8 +97,8 @@
   background: var(--pt-paper);
   flex: 0 0 auto;
   transition:
-    border-color var(--pt-dur-fast) var(--pt-ease-out),
-    background-color var(--pt-dur-fast) var(--pt-ease-out);
+    border-color var(--pt-dur-tint) var(--pt-ease),
+    background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-export-check:hover .ts-export-box {
@@ -192,25 +192,10 @@
   height: 6px;
   flex: 0 0 auto;
   background: var(--pt-ink);
-  animation: ts-export-pulse var(--pt-dur-loop) var(--pt-ease-out) infinite alternate;
-}
-
-@keyframes ts-export-pulse {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0.3;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ts-export {
-    animation: none;
-  }
-
-  .ts-export-dot {
     animation: none;
   }
 

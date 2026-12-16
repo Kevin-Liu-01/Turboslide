@@ -54,9 +54,12 @@ and acceptance commands per milestone are in the milestone plan; the M1 acceptan
   `/* colors:generated:end */` and are written by `node scripts/build-colors.ts` from
   `packages/theme/src/palette.ts`; edit the palette and regenerate, never the block by hand.
 - Every control, toolbar button, menu item, handle and chip carries the Tooltip primitive
-  (`packages/chrome/src/Tooltip.tsx`, `data-tip`) with its name, one sentence on what it does and
-  its key; a native `title` alone does not count. `node scripts/tooltip-audit.mjs --base <origin>`
-  walks the built client's pages and their menus and exits 1 on a miss. Icons are Heroicons 20
+  (`packages/chrome/src/Tooltip.tsx`, `data-tip`). The plate shows its name and its key, read from
+  the shortcut registry (`packages/chrome/src/menus/keys.ts`) where the control has a chord; the
+  one sentence on what it does is the anchor's accessible description (`aria-description`), not
+  drawn (docs/REBUILD.md section 9 decision 5). A native `title` alone does not count.
+  `node scripts/tooltip-audit.mjs --base <origin>` walks the built client's pages and their menus,
+  exits 1 on a miss and lists a control without the sentence (`--strict` fails on one). Icons are Heroicons 20
   solid from the theme sprite (`@turboslide/chrome/icons` over `sprite-ids.json`), never inline
   paths; a palette color is a theme token by name or one of the four semantic hues
   (`packages/schema/src/color.ts`), and a custom hex is a `color/off-palette` finding.

@@ -171,7 +171,7 @@
   color: var(--pt-ink);
   height: 24px;
   cursor: pointer;
-  transition: opacity var(--pt-dur-fast) var(--pt-ease-out);
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-presence-slot {
@@ -270,7 +270,7 @@
   padding: 4px 0;
   font: 13px/1.3 var(--pt-text);
   outline: none;
-  animation: pt-fade-in var(--pt-dur-fast) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 /* ten 32 px rows, then the region scrolls with its gutter reserved */
@@ -419,7 +419,7 @@
   background: var(--pt-ink);
   color: var(--pt-paper);
   font: 500 13px/1 var(--pt-text);
-  animation: pt-fade-in var(--pt-dur-toast) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
   pointer-events: auto;
 }
 
@@ -477,7 +477,7 @@
   white-space: nowrap;
   overflow: hidden;
   pointer-events: none;
-  transition: opacity var(--pt-dur-toast) var(--pt-ease-out);
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-flag .ts-chip {
@@ -559,7 +559,7 @@
   width: 2px;
   background: var(--ts-hue, var(--pt-ink));
   pointer-events: none;
-  transition: opacity var(--pt-dur-toast) var(--pt-ease-out);
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-remote-caret.is-dim {

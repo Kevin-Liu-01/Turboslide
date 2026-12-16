@@ -16,7 +16,7 @@
   display: grid;
   place-items: center;
   background: var(--pt-scrim);
-  animation: pt-fade-in var(--pt-dur-toast) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 /* the floating form (Dialog.tsx `modal={false}`): no scrim, the card at the bottom right above
@@ -41,7 +41,7 @@
   flex-direction: column;
   font: 13px/1.45 var(--pt-text);
   outline: none;
-  animation: ts-dialog-in var(--pt-dur-enter) var(--pt-ease-out) both;
+  animation: ts-dialog-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 @keyframes ts-dialog-in {
@@ -60,12 +60,12 @@
    the leave duration, the enter reversed and shorter */
 .ts-dialog-scrim[data-exiting],
 .ts-dialog-float[data-exiting] {
-  animation: pt-fade-out var(--pt-dur-leave) var(--pt-ease-in) both;
+  animation: pt-fade-out var(--pt-dur-out) var(--pt-ease) both;
 }
 
 .ts-dialog-scrim[data-exiting] .ts-dialog,
 .ts-dialog-float[data-exiting] .ts-dialog {
-  animation: ts-dialog-out var(--pt-dur-leave) var(--pt-ease-in) both;
+  animation: ts-dialog-out var(--pt-dur-out) var(--pt-ease) both;
 }
 
 @keyframes ts-dialog-out {
@@ -419,7 +419,7 @@
   width: 14px;
   height: 14px;
   fill: currentColor;
-  transition: transform var(--pt-dur-fast) var(--pt-ease-out);
+  transition: transform var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-dialog-row.is-more[aria-expanded='true'] svg {
@@ -496,7 +496,7 @@
   width: 14px;
   height: 14px;
   fill: currentColor;
-  transition: transform var(--pt-dur-fast) var(--pt-ease-out);
+  transition: transform var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-dialog details[open] summary svg {

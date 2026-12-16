@@ -120,7 +120,8 @@ import { usePtShell } from './shell-context';
 import type { ShellState } from './shell-context';
 import type { FilmstripHandle } from './Sidebar';
 import { Snackbar } from './Snackbar';
-import type { SnackbarAction, SnackbarState } from './Snackbar';
+import type { NoticeAction } from './notice';
+import type { SnackbarState } from './Snackbar';
 import { ThemesPanel } from './ThemesPanel';
 import { TitleRow } from './TitleRow';
 import { ToolbarHead } from './ToolbarHead';
@@ -704,9 +705,17 @@ export function EditorShell({
   /* an editor whose presentation lives in the tab alone (docs/SITE.md D10): a snackbar that
      carries the tab's sentence carries its button too, whichever path said it */
   const say = useCallback(
-    (text: string, action?: SnackbarAction) => {
+    (text: string, action?: NoticeAction) => {
       const snack = tabSnack(inputRef.current.tabOnly, text, action);
       snackbar.show(snack.text, snack.action);
+    },
+    [snackbar],
+  );
+  /* a refusal stays on screen until it is dismissed or replaced (docs/REBUILD.md G7) */
+  const fail = useCallback(
+    (text: string) => {
+      const snack = tabSnack(inputRef.current.tabOnly, text);
+      snackbar.fail(snack.text, snack.action);
     },
     [snackbar],
   );
@@ -759,7 +768,17 @@ export function EditorShell({
   );
   const closeDialog = useCallback(() => setDialog(null), []);
 
-  const openLayoutGrid = useCallback((request: LayoutGridRequest) => setLayoutGrid(request), []);
+  /* a press on the key that holds the grid open closes it (docs/REBUILD.md G8), as a menu's
+     trigger does; any other key opens the grid there */
+  const openLayoutGrid = useCallback(
+    (request: LayoutGridRequest) =>
+      setLayoutGrid((open) =>
+        open !== null && open.anchor === request.anchor && open.purpose === request.purpose
+          ? null
+          : request,
+      ),
+    [],
+  );
   const closeLayoutGrid = useCallback(() => setLayoutGrid(null), []);
 
   const navigate = useCallback((path: string, newTab?: boolean) => {
@@ -868,7 +887,7 @@ export function EditorShell({
       /* a batch plan is one write per input, in order (Slide > Delete slide on several cards,
          docs/FOCUS.md rank 22); the snackbar's Undo takes every write back */
       const inputs = plan.batch ?? [plan.input];
-      const undoAction: SnackbarAction | undefined =
+      const undoAction: NoticeAction | undefined =
         plan.undo && current.history?.undo
           ? {
               label: SNACKBARS.undo,
@@ -982,7 +1001,7 @@ export function EditorShell({
             plan.action === 'build.run'
           ) {
             console.error(`turboslide download: ${plan.action} was refused`, error);
-            say(
+            fail(
               DOWNLOAD_WORDS.notMade(
                 plan.action === 'render.slide'
                   ? pictureKindOf(plan.input as { format?: string })
@@ -993,10 +1012,10 @@ export function EditorShell({
             );
             return;
           }
-          say(errorText(error));
+          fail(errorText(error));
         });
     },
-    [facts, navigate, openDialog, runBuilt, say, setSetting],
+    [facts, fail, navigate, openDialog, runBuilt, say, setSetting],
   );
 
   /** Zoom in and Zoom out step the ladder of SPEC-2 0.81 from the effective zoom. */
@@ -2788,7 +2807,7 @@ export function EditorShell({
         }}
         onNotice={say}
       />
-      <Snackbar message={snackbar.message} onDismiss={snackbar.dismiss} />
+      <Snackbar />
       <AnnouncerRegion
         on={effectiveSettings.announce === true}
         presence={input.presence}

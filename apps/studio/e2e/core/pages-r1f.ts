@@ -239,7 +239,7 @@ export function pagesR1f(): string[] {
               return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, w: r.width, h: r.height };
             };
             return {
-              toast: box(document.querySelector('.pt-toast.is-on')),
+              toast: box(document.querySelector('.ts-snackbar.is-on')),
               h1: box(document.querySelector('.pt-book-head h1')),
             };
           });

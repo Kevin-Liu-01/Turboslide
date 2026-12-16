@@ -239,8 +239,25 @@ async function everyDropdown(page: Page, surface: string, readings: string[], fa
   readings.push(`${surface}: ${seen.join(', ') || 'none'}`);
 }
 
-/** The facts of an open list against its trigger and the viewport. */
+/**
+ * Waits for every finite animation of the page to end: an opening list grows from its trigger
+ * and a pressed control scales back on release (docs/REBUILD.md 2.2, the overlay entry and the
+ * press), so geometry and sizes are read at rest.
+ */
+async function settleMotion(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ).then(() => undefined),
+  );
+}
+
+/** The facts of an open list against its trigger and the viewport, read at rest. */
 async function openFacts(trigger: Locator) {
+  await settleMotion(trigger.page());
   return trigger.evaluate((el) => {
     const list = document.getElementById(el.getAttribute('aria-controls') ?? '') as HTMLElement;
     const t = el.getBoundingClientRect();
@@ -751,11 +768,10 @@ export function chromeDropdowns(): string[] {
     await share.waitForTimeout(300);
     const clicked = { focus: await focusedControl(), value: await emails.inputValue() };
     await emails.fill('');
-    /* the guest leaves again: Remove access, then the confirm's Remove Access (ConfirmDialog, the
-       Glyphfield port, PLAN.md wave 1 item 6; it was the browser's confirmation box) */
+    /* the guest leaves again: Remove access acts at once and offers Undo (docs/REBUILD.md G7),
+       since a guest with an address can be invited back */
     await guestRole.focus();
     for (const key of ['ArrowDown', 'End', 'Enter']) await share.keyboard.press(key);
-    await ctl(share, `dialog.share.grant.${guest}.remove.ok`).click();
     await expect(share.locator(`li[data-control="dialog.share.grant.${guest}"]`)).toHaveCount(0, {
       timeout: 15_000,
     });
@@ -1062,6 +1078,7 @@ export function chromeDropdowns(): string[] {
       await mode.click();
       /* the pointer off the trigger: a hovered trigger draws its boundary in --pt-ink-2 */
       await page.mouse.move(4, 4);
+      await settleMotion(page);
       const look = await mode.evaluate((el) => {
         const list = document.getElementById(el.getAttribute('aria-controls') ?? '') as HTMLElement;
         const token = (name: string) => {

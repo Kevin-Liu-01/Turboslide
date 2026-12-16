@@ -510,7 +510,8 @@ test('Cmd Down on the focused move chip sends the block one place back in its sl
      of the editor depth round, so the tooltip names the Cmd keys */
   await chip.focus();
   await expect(chip).toHaveAttribute('data-tip', 'Move');
-  await expect(page.locator('#pt-tip .pt-tip-doc')).toContainText('Down move it one step');
+  /* the sentence is the chip's accessible description (docs/REBUILD.md section 9 decision 5) */
+  await expect(chip).toHaveAttribute('aria-description', /Down move it one step/);
   const before = (await versions(page)).length;
   await page.keyboard.press('ControlOrMeta+ArrowDown');
   await expect.poll(async () => (await versions(page)).length).toBe(before + 1);

@@ -9,7 +9,7 @@ import type { EditorDispatch } from '../dispatch';
 import type { AssistMode } from '../editor-shell';
 import { cn } from '../lib/cn';
 import { Panel } from '../Panel';
-import type { SnackbarAction } from '../Snackbar';
+import type { NoticeAction } from '../notice';
 import { tipProps } from '../Tooltip';
 import { ASSIST } from './assist-strings';
 import type { PanelEntry } from './assist-model';
@@ -51,7 +51,7 @@ export type AssistPanelProps = {
   /** opens the Tailor dialog (the first starter card, no model call) */
   onTailor: () => void;
   /** the shell's snackbar with one action */
-  say: (text: string, action?: SnackbarAction) => void;
+  say: (text: string, action?: NoticeAction) => void;
   /** the editor's undo, for the snackbar's Undo after an accept */
   onUndo?: () => void;
   onClose: () => void;

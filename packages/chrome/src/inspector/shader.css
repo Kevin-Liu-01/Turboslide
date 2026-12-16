@@ -116,7 +116,7 @@
 .ts-shader-chev {
   display: inline-flex;
   transform: rotate(-90deg);
-  transition: transform var(--pt-dur-fast) ease-out;
+  transition: transform var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-shader-chev.is-open {

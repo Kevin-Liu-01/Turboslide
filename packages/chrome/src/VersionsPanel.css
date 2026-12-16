@@ -50,7 +50,7 @@
   background: var(--pt-paper);
   color: var(--pt-ink);
   font: 12.5px var(--pt-text);
-  transition: border-color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-versions-note::placeholder {

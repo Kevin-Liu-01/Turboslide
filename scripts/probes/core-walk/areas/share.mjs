@@ -768,7 +768,7 @@ async function peopleRound(t) {
   await t.step(
     'versions.window-mark-column',
     "Version history; read a window row's first mark, the standalone rows' marks and the day heading; expand the window and read its rule and its rows' marks; read the +N size",
-    "the window row's first chip is 16 px from the panel's left edge, level with the standalone marks and the day heading; the expanded rule at x 25, its marks at x 41; a one author window's text in the standalone text column; +N at 11 px",
+    "the window row's first chip is 16 px from the panel's left edge, level with the standalone marks and the day heading; the expanded rule at x 24, its marks at x 40, from the panel's content edge; a one author window's text in the standalone text column; +N at 11 px",
     async () => {
       await openHistory();
       /* the windows are read collapsed first: the row's own mark column */
@@ -834,7 +834,9 @@ async function peopleRound(t) {
         .catch(() => undefined);
       const expanded = await page.evaluate(() => {
         const panel = document.querySelector('[data-control="panel.versionHistory"]');
-        const pr = panel.getBoundingClientRect();
+        /* from the content edge: x 25 and 41 were read from the outer edge while the right panel
+           drew a 1 px left rule, which docs/REBUILD.md section 9 decision 4 removed */
+        const pr = { left: panel.getBoundingClientRect().left + panel.clientLeft };
         const list = document.querySelector('.ts-versions-list.is-window');
         if (!list) return null;
         const lr = list.getBoundingClientRect();
@@ -855,11 +857,11 @@ async function peopleRound(t) {
       const level =
         near(facts.chipLeft, facts.standaloneChipLeft, 0.5) &&
         near(facts.chipLeft, facts.headingLeft, 0.5);
-      const rule = expanded !== null && expanded.rule !== null && near(expanded.rule, 25, 1);
+      const rule = expanded !== null && expanded.rule !== null && near(expanded.rule, 24, 1);
       const marks =
         expanded !== null &&
         expanded.marks.length > 0 &&
-        expanded.marks.every((x) => near(x, 41, 1));
+        expanded.marks.every((x) => near(x, 40, 1));
       const oneAuthorColumn =
         facts.oneAuthorBody === null ? null : near(facts.oneAuthorBody, facts.standaloneBody, 0.5);
       const more = facts.moreSize === '11px';

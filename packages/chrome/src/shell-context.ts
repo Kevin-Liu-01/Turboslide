@@ -16,7 +16,7 @@ export type StageSize = { width: number; height: number };
 
 /**
  * The stage geometry, in its own context so the ResizeObserver's ticks
- * (every frame of the sidebar's 220ms width transition, every window
+ * (every frame of the sidebar's width spring, every window
  * resize) re-render only the fixed sheet that reads them, never the sidebar
  * rows, the toolbar or the book (directive 7.5).
  */
@@ -57,8 +57,8 @@ export type ShellState = {
   sidebarOpen: boolean;
   /**
    * True while the list should be in the DOM: it follows sidebarOpen at once
-   * when the list opens and lags it by the sidebar duration (--pt-dur-sb,
-   * 220ms) when the list closes or present mode begins, so the content can
+   * when the list opens and lags it by the sidebar's spring (--pt-dur-spring,
+   * 180ms) when the list closes or present mode begins, so the content can
    * fade out while the column narrows (directive 7.4).
    */
   sidebarShown?: boolean;

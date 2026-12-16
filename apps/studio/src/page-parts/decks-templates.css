@@ -56,7 +56,7 @@
   overflow: hidden;
   border: 1px solid var(--pt-edge);
   background: var(--pt-paper);
-  transition: border-color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-gallery-page .ts-gallery-card:hover .ts-gallery-cover,

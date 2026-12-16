@@ -1319,7 +1319,7 @@ const COLLECT_LOAD = () => {
     (s) => !s.src && (!s.type || s.type === 'module' || s.type === 'text/javascript'),
   );
   const text = document.body ? document.body.innerText : '';
-  const hint = [...document.querySelectorAll('.pt-toast')]
+  const hint = [...document.querySelectorAll('[data-control="snackbar"] .ts-snackbar-text')]
     .map((e) => (e.textContent || '').trim())
     .filter(Boolean);
   return {
@@ -2934,8 +2934,9 @@ async function hoverGroup(page, group) {
           if (st.visibility === 'hidden' || st.display === 'none' || Number(st.opacity) === 0)
             return false;
           const bg = st.backgroundColor;
+          /* parseFloat, not Number: the fourth field of `rgba(7, 7, 7, 0.06)` is " 0.06)" */
           const alpha = bg.startsWith('rgba')
-            ? Number(bg.split(',')[3])
+            ? parseFloat(bg.split(',')[3])
             : bg === 'transparent'
               ? 0
               : 1;
@@ -2946,10 +2947,26 @@ async function hoverGroup(page, group) {
           Math.abs(r.y - tr.y) <= 3 &&
           Math.abs(r.width - tr.width) <= 6 &&
           Math.abs(r.height - tr.height) <= 6;
+        /* the box a ground draws: a plate that spans its group and is cut to one control by
+           `clip-path: inset(t r b l round r)` (packages/chrome/src/hover-plate.ts insetOf) draws
+           the box inside the insets, which getBoundingClientRect does not apply */
+        const visibleRect = (el) => {
+          const r = el.getBoundingClientRect();
+          const clip = /^inset\(([^)]*)\)$/.exec(getComputedStyle(el).clipPath);
+          if (!clip) return r;
+          const px = clip[1]
+            .split(' round ')[0]
+            .trim()
+            .split(/\s+/)
+            .map((v) => (v.endsWith('%') ? Number.NaN : parseFloat(v)));
+          if (px.some((v) => Number.isNaN(v))) return r;
+          const [t, rt = t, b = t, l = rt] = px;
+          return { x: r.x + l, y: r.y + t, width: r.width - l - rt, height: r.height - t - b };
+        };
         const candidates = [];
         for (const el of root.querySelectorAll('*')) {
           if (el === target || el.contains(target) || target.contains(el)) continue;
-          const r = el.getBoundingClientRect();
+          const r = visibleRect(el);
           if (!near(r) || !draws(el)) continue;
           if (!el.dataset.feelPlate) el.dataset.feelPlate = String(Math.random()).slice(2, 10);
           candidates.push(el.dataset.feelPlate);
@@ -3202,9 +3219,9 @@ async function rowsOnViewer(width, run) {
     await guardWrites(page, blocked);
     if (wantsRow('P3')) {
       const facts = await page.evaluate(() => {
-        const toast = [...document.querySelectorAll('.pt-toast')]
-          .filter((t) => t.classList.contains('is-on'))
-          .map((t) => (t.textContent || '').trim());
+        const toast = [...document.querySelectorAll('.ts-snackbar.is-on .ts-snackbar-text')].map(
+          (t) => (t.textContent || '').trim(),
+        );
         const help = document.querySelector('[data-control="view.help"]');
         const bar = document.querySelector('.pt-toolbar');
         const colours = new Set();

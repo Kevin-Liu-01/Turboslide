@@ -178,7 +178,7 @@ export const COLLAB_COLORS: string[] = [
 
 /** The Prototemplate shell's scope (lint-lines.mjs SHELL_CHROME). */
 export const SHELL_CHROME: ChromeScope = {
-  roots: '.pt-viewer, .pt-corner, .pt-corner-layer, .pt-help, .pt-toast, .pt-preview',
+  roots: '.pt-viewer, .pt-corner, .pt-corner-layer, .pt-help, .ts-snackbar, .pt-preview',
   prefix: 'pt-',
   content: '.stage, .sheet-flow .sheet > *, .pt-page-body, .pt-root, .gv-article, .ar-doc, iframe',
   tokens: {
@@ -215,7 +215,7 @@ export const TURBOSLIDE_CHROME: ChromeScope = {
      found page's root `.ts-notfound` join, so step 18 audits both; since the site build
      (docs/SITE.md D7) the /home root is `.ts-site`, the root /docs shares */
   roots:
-    '.pt-viewer, .pt-corner, .pt-corner-layer, .pt-help, .pt-toast, .pt-preview, .ts-studio, .ts-chrome, .ts-home-page, .ts-trash-page, .ts-menu, .ts-dialog, .ts-layout-plate, .ts-site, .ts-notfound',
+    '.pt-viewer, .pt-corner, .pt-corner-layer, .pt-help, .ts-snackbar, .pt-preview, .ts-studio, .ts-chrome, .ts-home-page, .ts-trash-page, .ts-menu, .ts-dialog, .ts-layout-plate, .ts-site, .ts-notfound',
   content: '.ts-stage, .ts-sheet, .stage, .sheet-flow .sheet > *, .pt-page-body, .pt-root, iframe',
   /* .ts-title-slideshow is the one solid call to action of the title row: its wrapper owns the
      ink outline of the two halves inside it (docs/archive/rounds/RETURN.md 4.1; return/build/b1.md R10) */

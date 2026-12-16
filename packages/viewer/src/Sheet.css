@@ -52,7 +52,7 @@
   color: var(--pt-ink-2);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--pt-dur-fast) var(--pt-ease-out);
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
   z-index: 2;
 }
 
@@ -75,8 +75,8 @@
 }
 
 /* ---- the slide change (slide-change.ts, SlideView.tsx) ----
-   The arriving body fades in and rises 6px (falls on a move back) over --pt-dur-slide on the
-   decelerating --pt-ease, so it is three quarters there at 60 ms and nine tenths at 90 ms: the
+   The arriving body fades in and rises 6px (falls on a move back) over --pt-dur-view on the
+   house curve --pt-ease, so it is three quarters there at 60 ms and nine tenths at 90 ms: the
    move reads as resolved in about 100 ms, and the rest is the settle. A slide's own transition
    replaces the rise through the slide clock. The body the move left holds still under the
    arriving one until the arrival's animations end; with a full-picture slide on either side the
@@ -131,11 +131,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .pt-sheet-stage[data-dir='next'] .ts-stage > .pt-slide {
-    animation: pt-slide-up var(--pt-dur-slide) var(--pt-ease) both;
+    animation: pt-slide-up var(--pt-dur-view) var(--pt-ease) both;
   }
 
   .pt-sheet-stage[data-dir='prev'] .ts-stage > .pt-slide {
-    animation: pt-slide-down var(--pt-dur-slide) var(--pt-ease) both;
+    animation: pt-slide-down var(--pt-dur-view) var(--pt-ease) both;
   }
 
   .pt-sheet-stage[data-dir] .ts-stage > .pt-slide.is-leaving,
@@ -144,25 +144,25 @@
   }
 
   .pt-sheet-stage[data-dir] .ts-stage > .pt-slide.is-leaving[data-out='all'] {
-    animation: pt-slide-out var(--ts-change, var(--pt-dur-slide)) var(--pt-ease) both;
+    animation: pt-slide-out var(--ts-change, var(--pt-dur-view)) var(--pt-ease) both;
   }
 
   .pt-sheet-stage[data-dir] .ts-stage > .pt-slide.is-leaving[data-out='late'] {
-    animation: pt-slide-out calc(var(--ts-change, var(--pt-dur-slide)) / 2) ease-in-out
-      calc(var(--ts-change, var(--pt-dur-slide)) / 2) both;
+    animation: pt-slide-out calc(var(--ts-change, var(--pt-dur-view)) / 2) ease-in-out
+      calc(var(--ts-change, var(--pt-dur-view)) / 2) both;
   }
 
   .ts-sheet > .backdrop > img[data-in='all'] {
-    animation: pt-picture-in var(--ts-change, var(--pt-dur-slide)) var(--pt-ease) both;
+    animation: pt-picture-in var(--ts-change, var(--pt-dur-view)) var(--pt-ease) both;
   }
 
   .ts-sheet > .backdrop > img[data-in='early'] {
-    animation: pt-picture-in calc(var(--ts-change, var(--pt-dur-slide)) / 2) var(--pt-ease) both;
+    animation: pt-picture-in calc(var(--ts-change, var(--pt-dur-view)) / 2) var(--pt-ease) both;
   }
 
   .ts-sheet > .backdrop > img[data-out='late'] {
-    animation: pt-slide-out calc(var(--ts-change, var(--pt-dur-slide)) / 2) ease-in-out
-      calc(var(--ts-change, var(--pt-dur-slide)) / 2) both;
+    animation: pt-slide-out calc(var(--ts-change, var(--pt-dur-view)) / 2) ease-in-out
+      calc(var(--ts-change, var(--pt-dur-view)) / 2) both;
   }
 }
 

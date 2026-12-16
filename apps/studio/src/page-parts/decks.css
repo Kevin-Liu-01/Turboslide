@@ -192,7 +192,7 @@ html:has(.ts-home-page) {
   display: block;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 480ms var(--pt-ease-out);
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-decks-page .ts-decks-field[data-ready] {
@@ -254,7 +254,7 @@ html:has(.ts-home-page) {
   border: 1px solid var(--pt-edge);
   background: var(--pt-paper);
   color: var(--pt-ink);
-  transition: border-color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-decks-page .ts-template-plate svg {
@@ -395,7 +395,7 @@ html:has(.ts-home-page) {
   overflow: hidden;
   border: 1px solid var(--pt-edge);
   background: var(--pt-plate);
-  transition: border-color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-decks-page .ts-hm-card:hover .ts-hm-card-thumb,

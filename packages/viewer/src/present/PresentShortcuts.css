@@ -11,7 +11,7 @@
   display: grid;
   place-items: center;
   background: var(--pt-scrim);
-  animation: ts-present-fade-in var(--pt-dur-toast) var(--pt-ease-out) both;
+  animation: ts-present-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .ts-present-card {

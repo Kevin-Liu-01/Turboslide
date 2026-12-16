@@ -270,9 +270,12 @@ describe('the Shader section', () => {
       fireEvent.mouseMove(document.body);
       fireEvent.mouseEnter(strength);
       vi.advanceTimersByTime(400);
-      const plate = document.querySelector('.pt-tip');
-      expect(plate?.textContent).toContain('how strong the effect is');
-      expect(plate?.textContent?.toLowerCase()).toContain('not used by this pattern');
+      /* the plate names the control; the sentence is its accessible description (decision 5) */
+      const plate = document.querySelector<HTMLElement>('.pt-tip');
+      expect(plate?.hidden).toBe(false);
+      const unused = strength.closest('[data-tip]')?.getAttribute('aria-description') ?? '';
+      expect(unused).toContain('how strong the effect is');
+      expect(unused.toLowerCase()).toContain('not used by this pattern');
       // the gesture is refused: a change writes nothing and previews nothing
       fireEvent.change(strength, { target: { value: '1.8' } });
       fireEvent.pointerUp(strength);
@@ -281,9 +284,9 @@ describe('the Shader section', () => {
       fireEvent.mouseMove(document.body);
       fireEvent.mouseEnter(amplitude);
       vi.advanceTimersByTime(400);
-      const used = document.querySelector('.pt-tip');
-      expect(used?.textContent).toContain('how far the pattern moves from rest');
-      expect(used?.textContent?.toLowerCase()).not.toContain('not used');
+      const used = amplitude.closest('[data-tip]')?.getAttribute('aria-description') ?? '';
+      expect(used).toContain('how far the pattern moves from rest');
+      expect(used.toLowerCase()).not.toContain('not used');
     } finally {
       vi.useRealTimers();
     }

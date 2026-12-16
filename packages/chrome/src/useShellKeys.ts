@@ -129,6 +129,17 @@ export function shellKeyRows(
   return rows;
 }
 
+/**
+ * A menu, a popup list or a dialog other than the help card holds the focus: its arrows, letters
+ * and Enter are its own, so the reading keys do not page or switch views behind it (docs/REBUILD.md
+ * R5). The help card is left out because `?` and Escape close it from inside.
+ */
+const OWNS_KEYS = '[role="menu"], [role="listbox"], [role="dialog"]:not(.pt-help-card)';
+
+function ownsKeys(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest(OWNS_KEYS) !== null;
+}
+
 function isEditable(target: EventTarget | null): target is HTMLElement {
   if (!(target instanceof HTMLElement)) return false;
   return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
@@ -147,7 +158,8 @@ function isEditable(target: EventTarget | null): target is HTMLElement {
  * the defaultPrevented bail so it wins over a focused thumb's own Enter
  * activation, as in the deck. Every other event a component already handled
  * (defaultPrevented) passes through, so Space on a focused thumb selects it
- * and does not also page.
+ * and does not also page. A held key repeats only the paging keys; a held
+ * letter, digit or Escape acts once (docs/REBUILD.md R5).
  *
  * Paged routes: Right, Space, PageDown, J, L next; Left, PageUp, K, H,
  * Backspace previous; Down and Up page in book mode only; Home and End.
@@ -192,6 +204,8 @@ export function useShellKeys(state: ShellState, options: ShellKeyOptions): void 
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
+      if (ownsKeys(e.target)) return;
+
       if (isEditable(e.target)) {
         if (key === 'Escape' && !e.defaultPrevented) {
           e.preventDefault();
@@ -221,6 +235,8 @@ export function useShellKeys(state: ShellState, options: ShellKeyOptions): void 
       if (e.defaultPrevented) return;
 
       if (key.length === 1 && key >= '0' && key <= '9') {
+        /* a held digit types it once (docs/REBUILD.md R5) */
+        if (e.repeat) return;
         digits += key;
         window.clearTimeout(digitTimer);
         digitTimer = window.setTimeout(clearDigits, DIGIT_HOLD_MS);
@@ -270,6 +286,10 @@ export function useShellKeys(state: ShellState, options: ShellKeyOptions): void 
           return;
         }
       }
+
+      /* the letters below and Escape toggle or step back one layer, so a held key acts once; the
+         paging keys above repeat as a held arrow does (docs/REBUILD.md R5) */
+      if (e.repeat) return;
 
       switch (low) {
         case 'g':

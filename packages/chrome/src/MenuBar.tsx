@@ -6,8 +6,9 @@ import { cn } from './lib/cn';
 import { Menu } from './Menu';
 import type { MenuCloseReason } from './Menu';
 import { assignAccessKeys, tooltipKey } from './menus/keys';
-import { MENUS, visibleMenus } from './menus/model';
-import type { Menu as MenuData, MenuId, MenuItem } from './menus/model';
+import { DIVIDER } from './menus/context';
+import { MENUS, visibleItems, visibleMenus } from './menus/model';
+import type { Menu as MenuData, MenuContext, MenuId, MenuItem } from './menus/model';
 import { tipProps } from './Tooltip';
 
 import './MenuBar.css';
@@ -35,6 +36,20 @@ let withAccessKeys: ReadonlyArray<MenuData> | null = null;
  * renders the editor twice, assigning the keys over every row was 21 ms of each move at 4x CPU
  * (the slide motion round). The answer is built on the first call and kept.
  */
+/**
+ * A menu title's sentence, its accessible description (docs/REBUILD.md section 9 decision 5): the
+ * first rows the menu shows in this context, so a reader learns what is inside before opening it.
+ */
+export function menuSentence(menu: MenuData, context: MenuContext): string {
+  const rows = visibleItems(menu.items, { context }).filter((item) => item.id !== DIVIDER);
+  const first = rows.slice(0, 3).map((item) => item.label);
+  if (first.length === 0) return `The ${menu.label} menu`;
+  const rest = rows.length - first.length;
+  return rest > 0
+    ? `Holds ${first.join(', ')} and ${rest} more`
+    : `Holds ${first.slice(0, -1).join(', ')}${first.length > 1 ? ' and ' : ''}${first.at(-1)}`;
+}
+
 export function menusWithAccessKeys(): ReadonlyArray<MenuData> {
   withAccessKeys ??= MENUS.map((menu) => ({ ...menu, items: assignAccessKeys(menu.items) }));
   return withAccessKeys;
@@ -148,6 +163,7 @@ export function MenuBar({ className }: MenuBarProps) {
           const key = tooltipKey(menu.key, platform);
           const tip = tipProps({
             name: `${menu.label} menu`,
+            doc: menuSentence(menu, menuContext),
             ...(key === undefined ? {} : { key }),
           });
           const onKey = onTitleKey(menu);

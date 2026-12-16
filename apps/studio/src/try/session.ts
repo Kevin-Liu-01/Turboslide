@@ -3,6 +3,7 @@ import { TAB_ONLY } from '@turboslide/chrome/menus/strings';
 import { assignHueSlot, hueFor, isHueSlot } from '@turboslide/identity/hues';
 import type { HueSlot } from '@turboslide/identity/hues';
 import { labelFor } from '@turboslide/identity/labels';
+import { MOTION, easeCss } from '@turboslide/theme/scale';
 
 import { bindEditorBackend } from '../editor/backend';
 import { createEditorController } from '../editor/controller';
@@ -272,18 +273,20 @@ function createTrySession(options: { win: Window; still: boolean }): TrySession 
     );
     for (const el of marked) {
       if (typeof el.animate !== 'function') continue;
+      /* the motion scale's view length on the house curve (docs/REBUILD.md 2.3); reduced motion
+         shows the ring for that length and moves nothing */
       if (el.classList.contains('ts-presence-chip'))
         el.animate(
           still
             ? [{ boxShadow: `0 0 0 3px ${hue}` }, { boxShadow: '0 0 0 3px transparent' }]
             : [{ boxShadow: `0 0 0 0 ${hue}` }, { boxShadow: '0 0 0 9px transparent' }],
-          { duration: still ? 900 : 700, easing: 'ease-out' },
+          { duration: MOTION.viewInMs, easing: easeCss() },
         );
       else if (!still) {
         const target = el.querySelector<SVGElement>('svg') ?? el;
         target.animate([{ scale: '1' }, { scale: '1.35' }, { scale: '1' }], {
-          duration: 600,
-          easing: 'ease-out',
+          duration: MOTION.viewInMs,
+          easing: easeCss(),
         });
       }
     }

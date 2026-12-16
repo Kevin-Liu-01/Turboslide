@@ -178,16 +178,6 @@
       "commit": "ae0a765170ffc6df8067afd521b734d848eaf753",
       "changes": []
     },
-    "src/Toast.tsx": {
-      "source": "src/components/viewer/Toast.tsx",
-      "commit": "432a416adeffecf357a2345884929cdf6c0de4b2",
-      "changes": []
-    },
-    "src/Toast.css": {
-      "source": "src/components/viewer/Toast.css",
-      "commit": "50b480184b8d0b5b86a8c74753085986d4a49f48",
-      "changes": ["the phone fallback for --pt-toolbar-h is 52px (the toolbar stays one row)"]
-    },
     "src/Progress.tsx": {
       "source": "src/components/viewer/Progress.tsx",
       "commit": "50b480184b8d0b5b86a8c74753085986d4a49f48",

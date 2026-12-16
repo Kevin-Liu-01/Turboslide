@@ -94,7 +94,7 @@ afterEach(() => {
 });
 
 describe('the rows’ tooltips (item 61)', () => {
-  it('draws a plate for an enabled row with a sentence, none for a disabled row, a submenu row or a row without a sentence; every row keeps data-tip', () => {
+  it('draws no plate over any row, since the row shows its name and key (decision 5); a row with a sentence carries it as its description, and every row keeps data-tip', () => {
     render(<Harness />);
     const hover = (id: string) => {
       fireEvent.mouseMove(document.body);
@@ -106,7 +106,9 @@ describe('the rows’ tooltips (item 61)', () => {
       hideTooltip();
       return shown;
     };
-    expect(hover('edit.undo')).toBe(true);
+    expect(hover('edit.undo')).toBe(false);
+    expect(row('edit.undo').getAttribute('aria-description')).not.toBeNull();
+    expect(row('edit.plain').getAttribute('aria-description')).toBeNull();
     expect(hover('edit.paste')).toBe(false);
     expect(hover('edit.more')).toBe(false);
     expect(hover('edit.plain')).toBe(false);

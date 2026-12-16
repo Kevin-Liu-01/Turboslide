@@ -332,8 +332,8 @@ body:has(.ts-deckview) {
   transform: scaleY(0.5);
   transform-origin: 50% 100%;
   transition:
-    transform var(--pt-dur-fast) var(--pt-ease-out),
-    opacity var(--pt-dur-fast) var(--pt-ease-out);
+    transform var(--pt-dur-in) var(--pt-ease),
+    opacity var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-deckview .ts-deck-tick.is-start::before {
@@ -537,13 +537,13 @@ body:has(.ts-deckview) {
   font-weight: 400;
 }
 
-/* above the strip on a window wider than a phone (Toast.css hangs it under the toolbar there) */
+/* the notice region above the strip on a window wider than a phone (docs/REBUILD.md G7) */
 @media (min-width: 601px) {
-  .ts-deckview .pt-toast {
+  .ts-deckview .ts-snackbar {
     bottom: calc(22px + var(--deck-strip-h));
   }
 
-  .ts-deckview .pt-viewer.is-present ~ .pt-toast {
+  .ts-deckview .pt-viewer.is-present ~ .ts-snackbar {
     bottom: 22px;
   }
 }

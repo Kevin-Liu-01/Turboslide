@@ -90,7 +90,7 @@
   border: 1px solid var(--pt-edge);
   overflow: hidden;
   background: var(--pt-paper);
-  transition: border-color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 /* the static capture (M3 item 5): hidden until decoded, then over the clone in one cut */

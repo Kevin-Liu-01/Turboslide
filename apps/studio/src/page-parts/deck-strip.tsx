@@ -100,6 +100,7 @@ export function DeckStrip({ deck }: { deck: Pick<ViewerDeck, 'sections' | 'slide
       aria-valuetext={current ? `Slide ${at + 1} of ${ticks.length}, ${current.title}` : undefined}
       data-control="view.strip"
       data-tip={tip['data-tip']}
+      aria-description={tip['aria-description']}
       onFocus={tip.onFocus}
       onBlur={tip.onBlur}
       onKeyDown={tip.onKeyDown}

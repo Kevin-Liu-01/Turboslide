@@ -185,9 +185,9 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color 120ms ease-out,
-    border-color 120ms ease-out,
-    color 120ms ease-out;
+    background-color var(--pt-dur-tint) var(--pt-ease),
+    border-color var(--pt-dur-tint) var(--pt-ease),
+    color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-site .site-btn svg {
@@ -274,7 +274,7 @@
   line-height: 20px;
   color: var(--pt-ink-2);
   text-decoration: none;
-  transition: color 120ms ease-out;
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 /* the link under the pointer and the page's own link in the site accent */
@@ -422,7 +422,7 @@
   height: 100%;
   border: 0;
   opacity: 0;
-  transition: opacity 150ms var(--pt-ease-out);
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-site .site-hero-box[data-state='live'] .site-hero-frame,
@@ -698,7 +698,7 @@
 
 .ts-site .site-shot-link {
   text-decoration: none;
-  transition: color 120ms ease-out;
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-site .site-shot-link:hover {
@@ -960,7 +960,7 @@
 
 .ts-site .site-faq-item summary svg {
   color: var(--pt-titanium);
-  transition: rotate 120ms ease-out;
+  transition: rotate var(--pt-dur-spring) var(--pt-spring);
 }
 
 .ts-site .site-faq-item[open] summary svg {
@@ -1215,8 +1215,8 @@
   cursor: pointer;
   translate: calc(var(--i) * var(--spread, 0em)) 0;
   transition:
-    translate 180ms var(--pt-ease),
-    scale 180ms var(--pt-ease);
+    translate var(--pt-dur-spring) var(--pt-spring),
+    scale var(--pt-dur-spring) var(--pt-spring);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1331,7 +1331,7 @@
 
 /* a press: the figure clicks once, down and back, about its tip or its middle */
 .ts-site .site-av[data-pressed] {
-  animation: site-av-click 260ms var(--pt-ease-out) 1;
+  animation: site-av-click var(--pt-dur-in) var(--pt-ease) 1;
 }
 
 @keyframes site-av-click {
@@ -1533,7 +1533,7 @@
 .ts-site .site-foot a {
   color: var(--pt-ink-2);
   text-decoration: none;
-  transition: color 120ms ease-out;
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-site .site-foot a:hover {
@@ -1594,8 +1594,8 @@
   font-weight: 500;
   cursor: pointer;
   transition:
-    background-color 120ms ease-out,
-    color 120ms ease-out;
+    background-color var(--pt-dur-tint) var(--pt-ease),
+    color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-site .site-appear-opt:hover {

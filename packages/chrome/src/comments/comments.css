@@ -35,7 +35,7 @@
   font: 13px/1.4 var(--pt-text);
   outline: none;
   pointer-events: auto;
-  animation: pt-fade-in var(--pt-dur-fast) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .ts-comment-card:focus-visible {
@@ -128,7 +128,7 @@
   width: 24px;
   height: 24px;
   opacity: 0;
-  transition: opacity var(--pt-dur-fast) var(--pt-ease-out);
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-comment:hover .ts-comment-react,

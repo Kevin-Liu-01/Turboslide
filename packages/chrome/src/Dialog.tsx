@@ -11,7 +11,7 @@ import { Icon } from './icons-base';
 import { cn } from './lib/cn';
 import { useLayer } from './Layer';
 import { useMountEffect } from './lib/useMountEffect';
-import { DIALOGS } from './menus/strings';
+import { DIALOGS } from './menus/dialog-words';
 import { hideTooltipUntilInput, tipProps } from './Tooltip';
 
 import './Dialog.css';

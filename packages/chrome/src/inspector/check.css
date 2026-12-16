@@ -30,8 +30,8 @@
   border: 1px solid var(--pt-hair);
   background: var(--pt-paper);
   transition:
-    border-color var(--pt-dur-fast) var(--pt-ease-out),
-    background-color var(--pt-dur-fast) var(--pt-ease-out);
+    border-color var(--pt-dur-tint) var(--pt-ease),
+    background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-ctl-check:hover .ts-ctl-check-box {

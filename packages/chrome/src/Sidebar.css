@@ -39,9 +39,10 @@
   overflow: hidden;
   background: var(--pt-paper);
   color: var(--pt-ink);
-  border-right: 1px solid var(--pt-hair);
+  /* no rule at the right edge: the paper column beside the well separates by value
+     (docs/REBUILD.md section 9 decision 4) */
   /* opening: visible at once, the content fades in as the column widens */
-  transition: opacity var(--pt-dur-sb) var(--pt-ease);
+  transition: opacity var(--pt-dur-spring) var(--pt-ease);
 }
 
 /* the list toggled off, or presenting: the content fades while the column
@@ -51,8 +52,8 @@
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity var(--pt-dur-sb) var(--pt-ease),
-    visibility 0s linear var(--pt-dur-sb);
+    opacity var(--pt-dur-out) var(--pt-ease),
+    visibility 0s var(--pt-dur-spring);
 }
 
 /* at or below 900px an open list floats over the stage, above its scrim */
@@ -63,7 +64,7 @@
   bottom: 0;
   width: min(84vw, 300px);
   z-index: var(--ts-layer-docked);
-  animation: pt-sb-in var(--pt-dur-sb) var(--pt-ease) both;
+  animation: pt-sb-in var(--pt-dur-spring) var(--pt-ease) both;
 }
 
 @keyframes pt-sb-in {
@@ -103,7 +104,7 @@ a.pt-sb-mark {
   padding: 4px;
   margin: 0 -4px;
   outline: 1px solid transparent;
-  transition: outline-color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: outline-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 a.pt-sb-mark:hover {
@@ -203,7 +204,7 @@ a.pt-sb-mark:focus-visible {
 }
 
 .pt-grp:not(.is-closed) > .pt-orow {
-  animation: pt-fade-in var(--pt-dur-fast) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 /* the header: 24px, the chevron in a 16px slot at the head of a 24px
@@ -231,7 +232,7 @@ a.pt-sb-mark:focus-visible {
   font-size: 12.5px;
   text-align: left;
   cursor: pointer;
-  transition: color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 /* the chevron: 12px in a 16px slot, turned while closed */
@@ -243,7 +244,7 @@ a.pt-sb-mark:focus-visible {
   box-sizing: border-box;
   flex: 0 0 auto;
   fill: currentColor;
-  transition: transform var(--pt-dur-toast) var(--pt-ease-out);
+  transition: transform var(--pt-dur-in) var(--pt-ease);
 }
 
 .pt-grp.is-closed > .pt-grp-head > svg:first-child {
@@ -312,7 +313,7 @@ a.pt-sb-mark:focus-visible {
   height: 16px;
   fill: currentColor;
   color: var(--pt-titanium);
-  transition: color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .pt-orow-name {
@@ -322,7 +323,7 @@ a.pt-sb-mark:focus-visible {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 /* the marks at the right end: the lint badge at severity 2 or 3 and the
@@ -401,7 +402,7 @@ a.pt-sb-mark:focus-visible {
   border: 1px solid var(--pt-edge);
   background: var(--pt-paper);
   overflow: hidden;
-  transition: border-color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .pt-tree.is-shots .pt-orow {
@@ -596,8 +597,8 @@ a.pt-sb-mark:focus-visible {
   cursor: pointer;
   opacity: 0;
   transition:
-    opacity var(--pt-dur-fast) var(--pt-ease-out),
-    color var(--pt-dur-fast) var(--pt-ease-out);
+    opacity var(--pt-dur-in) var(--pt-ease),
+    color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .pt-orow:hover .pt-orow-more,
@@ -632,7 +633,7 @@ a.pt-sb-mark:focus-visible {
   max-height: calc(100vh - var(--ts-plate-top, 0px) - 8px);
   overflow-y: auto;
   font-family: var(--pt-text);
-  animation: pt-fade-in var(--pt-dur-fast) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .pt-orow-menu-head {

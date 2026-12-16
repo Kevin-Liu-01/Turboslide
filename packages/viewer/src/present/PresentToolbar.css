@@ -4,7 +4,7 @@
    --pt-panel-text for the glyphs, the line between the two groups mixed from the text. Hidden by
    opacity alone so Tab still reaches the buttons; .is-shown is the translucent rest state the
    parent sets while the pointer is near, and hover or focus inside the bar makes it opaque. The
-   fade reads --pt-dur-toast, which the reduced motion block zeroes. The ladder of docs/DESIGN.md
+   fade reads --pt-dur-in, which the reduced motion block zeroes. The ladder of docs/DESIGN.md
    3.1: the plate is a small floating plate at the 6 px corner, its buttons sit inside it at the
    4 px chip corner; no shadow, no red anywhere (the chrome has no red). Its z-index is local order
    inside the show (under 5, DESIGN.md 2.6): the bar, then the end plate, the blank slides and the
@@ -25,9 +25,10 @@
   border-radius: var(--pt-radius);
   font: 13px/1 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
+  --pt-hover-plate: color-mix(in srgb, var(--pt-panel-text, #fff) 14%, transparent);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--pt-dur-toast) var(--pt-ease-out);
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-present-bar.is-shown {
@@ -69,6 +70,15 @@
 .ts-present-btn:hover,
 .ts-present-count:hover {
   border-color: color-mix(in srgb, var(--pt-panel-text, #fff) 40%, transparent);
+}
+
+/* under the bar's hover plate (docs/REBUILD.md G6, P3) the keys draw no hover frame: the plate, in
+   the on-ink shade, is the one ground that moves */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  [data-plated] .ts-present-btn:not(.is-on):hover,
+  [data-plated] .ts-present-count:not(.is-on):hover {
+    border-color: transparent;
+  }
 }
 
 .ts-present-btn:focus-visible,

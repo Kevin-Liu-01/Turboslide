@@ -7,6 +7,7 @@ import {
   PHONE_WIDTH,
   SUBMENU_INDENT,
   VIEWPORT_MARGIN,
+  entryOf,
   fallbacksOf,
   phoneSubmenu,
   place,
@@ -300,5 +301,30 @@ describe('place', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(plate.style.top).toBe('190px');
     expect(seen).toEqual([70, 190]);
+  });
+});
+
+describe('the overlay entry (docs/REBUILD.md 2.3)', () => {
+  const anchor = { x: 100, y: 20, w: 40, h: 28 };
+  const size = { w: 200, h: 300 };
+
+  it('grows a plate below its anchor from the top edge under the anchor, starting toward it', () => {
+    expect(entryOf({ left: 90, top: 50, side: 'below' }, size, anchor)).toEqual({
+      origin: '30px 0px',
+      x: '0px',
+      y: 'calc(var(--pt-rise) * -1)',
+    });
+  });
+
+  it('grows a plate above from its bottom edge and a submenu from its side', () => {
+    expect(entryOf({ left: 90, top: -290, side: 'above' }, size, anchor).origin).toBe('30px 300px');
+    expect(entryOf({ left: 90, top: -290, side: 'above' }, size, anchor).y).toBe('var(--pt-rise)');
+    const right = entryOf({ left: 140, top: 10, side: 'right' }, size, anchor);
+    expect(right).toEqual({ origin: '0px 24px', x: 'calc(var(--pt-rise) * -1)', y: '0px' });
+    expect(entryOf({ left: -100, top: 10, side: 'left' }, size, anchor).origin).toBe('200px 24px');
+  });
+
+  it('keeps the origin on the plate when the anchor sits past its edge', () => {
+    expect(entryOf({ left: 300, top: 50, side: 'below' }, size, anchor).origin).toBe('0px 0px');
   });
 });

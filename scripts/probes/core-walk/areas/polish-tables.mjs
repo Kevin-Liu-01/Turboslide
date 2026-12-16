@@ -413,7 +413,7 @@ export async function run(t) {
       const plusDisabled =
         (await t.attr('[data-control="toolbar.fontSize.plus"]', 'aria-disabled')) === 'true';
       const plusTip =
-        (await t.attr('[data-control="toolbar.fontSize.plus"]', 'data-tip-doc')) ??
+        (await t.attr('[data-control="toolbar.fontSize.plus"]', 'aria-description')) ??
         (await t.attr('[data-control="toolbar.fontSize.plus"]', 'data-tip')) ??
         (await t.attr('[data-control="toolbar.fontSize.plus"]', 'title'));
       /* a "+" that is not disabled at 20 is pressed once more: the older build wrote 22 and the

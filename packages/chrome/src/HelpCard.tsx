@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
+import { MOTION } from '@turboslide/theme/scale';
 import { motionReduced } from '@turboslide/viewer/reduce-motion';
 
 import { useLayer } from './Layer';
@@ -32,8 +33,8 @@ export type HelpCardProps = {
 
 const GROUPS: readonly ShellKeyGroup[] = ['Move', 'View', 'Panels', 'Theme'];
 
-/** How long the card stays for its exit; matches --pt-dur-toast in tokens.css. */
-const OUT_MS = 160;
+/** How long the card stays for its exit: the out duration (--pt-dur-out). */
+const OUT_MS = MOTION.outMs;
 
 /** The footnote for a route. */
 export function helpNote(keys: ShellKeys): string {

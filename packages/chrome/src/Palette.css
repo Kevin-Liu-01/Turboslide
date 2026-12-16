@@ -26,7 +26,7 @@
   background: var(--pt-scrim);
   color: var(--pt-ink);
   font-family: var(--pt-text);
-  animation: pt-fade-in var(--pt-dur-toast) var(--pt-ease-out) both;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .pt-search-card {
@@ -34,7 +34,7 @@
   max-height: min(70vh, 640px);
   display: flex;
   flex-direction: column;
-  animation: pt-search-in var(--pt-dur-enter) var(--pt-ease-out) both;
+  animation: pt-search-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 @keyframes pt-search-in {
@@ -52,11 +52,11 @@
 /* the exit copy of the search card that closed (Layer.ts): the scrim fades and the card sinks
    4 px over the leave duration, as a dialog's does */
 .pt-search[data-exiting] {
-  animation: pt-fade-out var(--pt-dur-leave) var(--pt-ease-in) both;
+  animation: pt-fade-out var(--pt-dur-out) var(--pt-ease) both;
 }
 
 .pt-search[data-exiting] .pt-search-card {
-  animation: pt-search-out var(--pt-dur-leave) var(--pt-ease-in) both;
+  animation: pt-search-out var(--pt-dur-out) var(--pt-ease) both;
 }
 
 @keyframes pt-search-out {
@@ -92,8 +92,8 @@
   color: var(--pt-titanium);
   cursor: text;
   transition:
-    border-color var(--pt-dur-fast) var(--pt-ease-out),
-    color var(--pt-dur-fast) var(--pt-ease-out);
+    border-color var(--pt-dur-tint) var(--pt-ease),
+    color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .pt-search-field:focus-within {
@@ -246,7 +246,7 @@
   width: 16px;
   height: 16px;
   color: var(--pt-titanium);
-  transition: color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .pt-search-ic svg {
@@ -268,7 +268,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   font-variant-numeric: var(--pt-numerals);
-  transition: color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .pt-search-keys {

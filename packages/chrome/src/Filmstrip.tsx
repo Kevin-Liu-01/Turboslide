@@ -1,4 +1,5 @@
 import type { CSSProperties, DragEvent, KeyboardEvent, MouseEvent, RefObject } from 'react';
+import { MOTION } from '@turboslide/theme/scale';
 import { Fragment, memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { applyLayout, appliedLabel } from '@turboslide/schema/apply-layout';
 import { slideKindOf } from '@turboslide/schema/canvas';
@@ -191,8 +192,8 @@ type FilmMenu = {
 
 /** Page Up and Page Down move this many cards. */
 const PAGE_STEP = 5;
-/** How long a refused drop line shakes (SPEC 4.1). */
-export const DROP_SHAKE_MS = 200;
+/** How long a refused drop line shakes (SPEC 4.1): the in duration its sheet reads (--pt-dur-in). */
+export const DROP_SHAKE_MS = MOTION.inMs;
 
 /**
  * The layout New slide inserts after a slide (SPEC 5.3, 0.27): the slide's own layout; Title and
@@ -360,7 +361,7 @@ const FilmCard = memo(function FilmCardBase({
   const name = `Slide ${n}${facts.skip ? ', skipped' : ''}`;
   const tip = tipProps({
     name: item.title,
-    ...(facts.skip ? { doc: FILMSTRIP.skipped } : {}),
+    doc: facts.skip ? FILMSTRIP.skipped : FILMSTRIP.card,
   });
   const { onPick, onOpenGrid, onMenu, onDragStart, onDragOver, onDrop, onDragEnd } = handlers;
   /* one ref callback for the observer and the follow, stable while neither changes, so the follow

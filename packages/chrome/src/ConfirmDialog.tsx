@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 
 import { Dialog } from './Dialog';
-import { DIALOGS } from './menus/strings';
+import { DIALOGS } from './menus/dialog-words';
 
 /**
  * The confirm of a destructive act (the Glyphfield port, PLAN.md wave 1 item 6, from Glyphfield's

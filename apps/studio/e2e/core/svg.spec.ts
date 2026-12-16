@@ -695,14 +695,17 @@ test(title('svg.render.picture-gestures'), async () => {
   await crop.hover().catch(() => undefined);
   await page.waitForTimeout(700);
   /* a disabled row draws no plate (docs/archive/rounds/POLISH.md 2.6 item 61), so the one `.pt-tip` layer on
-     the page is read only while the row anchors it (`aria-describedby`, Tooltip.tsx); the words
+     the page is read only while it names the row (its `data-tip`, Tooltip.tsx); the words
      of record are the row's own attributes and, below, the toolbar Crop button's doc, which
      carries the disabled reason (ToolbarHead.tsx). The ship's run of record read the rotate
      handle's plate, left on the page from the gesture before, twice (the polish fix round 3, B6) */
   const tip = await page.evaluate(() => {
     const row = document.querySelector('[data-control="menu.format.image.cropImage"]');
     const plate = document.querySelector('.pt-tip');
-    const anchored = row?.getAttribute('aria-describedby') === 'pt-tip';
+    const anchored =
+      plate instanceof HTMLElement &&
+      !plate.hidden &&
+      plate.querySelector('.pt-tip-name')?.textContent === row?.getAttribute('data-tip');
     return anchored ? (plate?.textContent?.trim() ?? null) : null;
   });
   const rowWords = `${tip ?? ''} ${(await crop.getAttribute('data-tip-doc').catch(() => null)) ?? ''} ${(await crop.getAttribute('data-tip').catch(() => null)) ?? ''} ${(await crop.getAttribute('title').catch(() => null)) ?? ''} ${(await crop.getAttribute('aria-description').catch(() => null)) ?? ''}`;

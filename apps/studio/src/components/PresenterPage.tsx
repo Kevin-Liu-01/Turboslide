@@ -6,7 +6,8 @@ import { createLiveAdapter } from '@turboslide/agent/window/adapter';
 import type { StudioAdapter } from '@turboslide/agent/window/adapter';
 import { presenterActionIds, registerStudioAutomation } from '@turboslide/agent/window/registry';
 import { detectPlatform } from '@turboslide/chrome/menus/platform';
-import { Toast, useToast } from '@turboslide/chrome/Toast';
+import { notify } from '@turboslide/chrome/notice';
+import { Snackbar } from '@turboslide/chrome/Snackbar';
 import { tipProps } from '@turboslide/chrome/Tooltip';
 import { loadPurifier, purifierNow } from '@turboslide/render/blocks/html-escape';
 import { slideCounter } from '@turboslide/render/deck';
@@ -150,7 +151,6 @@ export function PresenterPage({
   /* the slide clock's step and the slide's click steps, from the audience's state or this console's moves */
   const [clock, setClock] = useState({ step: 0, steps: 0 });
   const [connected, setConnected] = useState(false);
-  const toast = useToast();
   const channel = useRef<PresentChannel | null>(null);
   /* this window's move in flight: a late answer to an older press is never followed */
   const moves = useRef<MoveTracker | null>(null);
@@ -268,11 +268,11 @@ export function PresenterPage({
         connected={connected}
         platform={platform}
         onGoto={goto}
-        onSay={toast.say}
+        onSay={(message) => void notify(message)}
         icons={ICONS}
         tip={tip}
       />
-      <Toast message={toast.message} on={toast.on} />
+      <Snackbar />
       <span ref={setOwnerEl} className="ts-owner" data-owner="presenter" data-active="true" />
     </>
   );

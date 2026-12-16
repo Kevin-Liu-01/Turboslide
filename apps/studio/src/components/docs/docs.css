@@ -44,8 +44,8 @@
   line-height: 20px;
   cursor: pointer;
   transition:
-    border-color 120ms ease-out,
-    color 120ms ease-out;
+    border-color var(--pt-dur-tint) var(--pt-ease),
+    color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-docs .ts-docs-search:hover {
@@ -130,7 +130,7 @@
   line-height: 20px;
   color: var(--pt-ink-2);
   text-decoration: none;
-  transition: color 120ms ease-out;
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-docs .ts-docs-nav-link:hover {
@@ -273,7 +273,7 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   text-decoration-color: var(--pt-field);
-  transition: text-decoration-color 120ms ease-out;
+  transition: text-decoration-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-docs .ts-docs-body-text a:hover {
@@ -312,7 +312,7 @@
   letter-spacing: 0;
   color: var(--pt-titanium);
   text-decoration: none;
-  transition: color 120ms ease-out;
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-docs .ts-docs-anchor::before {
@@ -402,8 +402,8 @@
   font-weight: 500;
   cursor: pointer;
   transition:
-    background-color 120ms ease-out,
-    color 120ms ease-out;
+    background-color var(--pt-dur-tint) var(--pt-ease),
+    color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-docs .ts-docs-code-copy:hover {
@@ -681,7 +681,7 @@
   line-height: 20px;
   font-weight: 500;
   cursor: pointer;
-  transition: color 120ms ease-out;
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-docs .ts-docs-tab:hover,
@@ -807,7 +807,7 @@
   /* an action's id breaks after its group's dot (a <wbr>, DocsArticle.tsx), any other word too
      long for the column inside it */
   overflow-wrap: break-word;
-  transition: color 120ms ease-out;
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-docs .ts-docs-toc li[data-depth='2'] a::before {
@@ -859,7 +859,7 @@
   gap: 8px;
   color: var(--pt-ink-2);
   text-decoration: none;
-  transition: color 120ms ease-out;
+  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-docs .ts-docs-tool:hover {

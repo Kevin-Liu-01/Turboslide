@@ -21,7 +21,7 @@
   width: 1px;
   background: var(--pt-ink);
   transform-origin: 0 0;
-  transition: transform var(--pt-dur-slide) var(--pt-ease-out);
+  transition: transform var(--pt-dur-spring) var(--pt-spring);
   pointer-events: none;
 }
 

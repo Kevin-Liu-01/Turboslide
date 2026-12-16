@@ -25,8 +25,8 @@
    square, the seg is icon-only; at or below 600px Previous, Next and Copy
    link leave too (the sheet's edges and a swipe page).
 
-   The bar's bottom edge is the structural rule (--pt-hair) that the stage
-   and everything under it never redraw (SPEC 2.2 line law). Ported from
+   The bar draws no bottom rule: the stage's well under it separates by
+   value (docs/REBUILD.md section 9 decision 4). Ported from
    Prototemplate/src/components/viewer/Toolbar.css without the Index button;
    the Search pill's rules returned with the palette (M3, SPEC 6.3), and the
    status chip (StatusChip.css) and the lint count badge are Turboslide's. */
@@ -38,7 +38,6 @@
   align-items: center;
   gap: 8px;
   padding: 0 12px 0 10px;
-  border-bottom: 1px solid var(--pt-hair);
   min-width: 0;
   color: var(--pt-ink);
   font-family: var(--pt-text);

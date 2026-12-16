@@ -83,7 +83,9 @@ test('digits then Enter go to a slide by number and write the stable hash', asyn
   const body = page.locator('body');
   const target = total >= 12 ? 12 : total;
   for (const digit of String(target)) await body.press(digit);
-  await expect(page.locator('.pt-toast')).toHaveText(`Slide ${target}, press Enter`);
+  await expect(page.locator('[data-control="snackbar"] .ts-snackbar-text')).toHaveText(
+    `Slide ${target}, press Enter`,
+  );
   await body.press('Enter');
   await expect(shell).toHaveAttribute('data-index', String(target - 1));
   const active = await shell.getAttribute('data-active');

@@ -1,3 +1,4 @@
+import { installFeel } from '@turboslide/chrome/feel';
 import { attachTip } from '@turboslide/chrome/tip';
 import { readTheme, setDocumentTheme } from '@turboslide/viewer/theme-state';
 
@@ -17,8 +18,9 @@ import { attachSignInSlot } from './sign-in-slot';
  * one file, bundled on its own by scripts/build-site-script.mjs, attaches every behaviour a page
  * has to the markup the server drew, through the same functions the components call: the fields,
  * the hero's live editor with the title's presses, the chapters' editors, the avatar rows, the
- * bar's theme button and Sign In, the footer's appearance switch, /faq's answers and shots and
- * the tooltips the markup names. Then the root takes `data-hydrated`. Its links are document
+ * bar's theme button and Sign In, the footer's appearance switch, /faq's answers and shots, the
+ * tooltips the markup names, and the kit's press and keyboard-only rings
+ * (`@turboslide/chrome/feel`). Then the root takes `data-hydrated`. Its links are document
  * navigations; /home's Speculation Rules fetch their pages ahead. It imports no module that
  * imports a stylesheet or React (components/site/graph.test.ts), so the bundle stays plain
  * script.
@@ -52,5 +54,6 @@ if (root !== null) {
   attachFaq(root);
   for (const anchor of root.querySelectorAll<HTMLElement>('[data-tip]'))
     attachTip(anchor, anchor.dataset.tip ?? '');
+  installFeel();
   root.setAttribute('data-hydrated', '');
 }

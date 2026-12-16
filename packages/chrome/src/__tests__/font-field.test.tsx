@@ -115,7 +115,10 @@ function field(document: DeckDocument, slideId: string, blockId: string): HTMLEl
    window, so the move precedes the enter, at a fresh point each time */
 let pointerStep = 0;
 
-/** The sentence the control's tooltip shows on hover (the layer ends it with a period). */
+/**
+ * The sentence of the control's tooltip: shown on hover, then read from the anchor's accessible
+ * description, where the plate leaves it (docs/REBUILD.md section 9 decision 5).
+ */
 function tooltipDoc(control: HTMLElement): string | null {
   pointerStep += 1;
   fireEvent.mouseMove(control, { clientX: 40 + pointerStep, clientY: 20 + pointerStep });
@@ -123,8 +126,10 @@ function tooltipDoc(control: HTMLElement): string | null {
   act(() => {
     vi.advanceTimersByTime(TIP_DELAY_MS);
   });
-  const doc = window.document.querySelector('[role="tooltip"] .pt-tip-doc');
-  const text = doc?.textContent ?? null;
+  const shown = window.document.querySelector('[role="tooltip"]:not([hidden])') !== null;
+  const text = shown
+    ? (control.closest('[data-tip]')?.getAttribute('aria-description') ?? null)
+    : null;
   fireEvent.mouseLeave(control);
   return text;
 }

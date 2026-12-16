@@ -9,11 +9,20 @@ import {
   LAYERS,
   LAYER_NAMES,
   LOCAL_Z_LIMIT,
+  MOTION,
+  MOTION_TOKENS,
   RADII,
+  REDUCED_MOTION_TOKENS,
   RADIUS_TOKENS,
   SCROLLBAR,
   isLayerName,
   layerProperty,
+  plateSlideMs,
+  springAt,
+  springCss,
+  springRate,
+  springSlopeAt,
+  springStops,
   thumbWidth,
 } from './scale.ts';
 
@@ -86,6 +95,8 @@ describe('RADII agree with tokens.css', () => {
 
   it('draws the shared plate classes on the ladder with the edge frame and the ring', () => {
     const float = declarationsOf(plain, '.pt-float');
+    /* a small floating plate keeps the 6 px rung; 8 px is the windows' (docs/REBUILD.md
+       section 9 decision 4, read against the ladder above :root in tokens.css) */
     expect(float['border-radius']).toBe('var(--pt-radius)');
     expect(float.border).toBe('1px solid var(--pt-edge)');
     expect(float['box-shadow']).toBe('var(--pt-ring)');
@@ -174,5 +185,84 @@ describe('SCROLLBAR agrees with tokens.css', () => {
       'scrollbar-gutter': 'stable',
     });
     expect(customProperties(plain, '.pt-on-ink')['pt-thumb']).toBe('rgba(255, 255, 255, 0.44)');
+  });
+});
+
+describe('MOTION agrees with tokens.css (docs/REBUILD.md 2.3)', () => {
+  const reduced = customProperties(
+    rules.filter((rule) => rule.media === '@media (prefers-reduced-motion: reduce)'),
+    ':root',
+  );
+  const preference = customProperties(plain, ':root[data-reduce-motion]');
+
+  it('declares every motion token on :root with the scale value', () => {
+    /* the formatter wraps the spring's long list; read it as one line */
+    const flat = (value: string | undefined) =>
+      value?.replace(/\s+/g, ' ').replace(/\(\s/g, '(').replace(/\s\)/g, ')');
+    for (const [name, value] of Object.entries(MOTION_TOKENS))
+      expect(flat(root[name.slice(2)]), name).toBe(value);
+    const durations = Object.keys(root).filter((key) => key.startsWith('pt-dur-'));
+    expect(durations.sort()).toEqual(
+      Object.keys(MOTION_TOKENS)
+        .filter((name) => name.startsWith('--pt-dur-'))
+        .map((name) => name.slice(2))
+        .sort(),
+    );
+  });
+
+  it('zeroes every duration and distance in both reduced motion blocks', () => {
+    for (const block of [reduced, preference])
+      for (const [name, value] of Object.entries(REDUCED_MOTION_TOKENS))
+        expect(block[name.slice(2)], name).toBe(value);
+    for (const name of Object.keys(MOTION_TOKENS).filter((each) => each.startsWith('--pt-dur-')))
+      expect(REDUCED_MOTION_TOKENS[name], name).toBe('0ms');
+  });
+
+  it('samples a critically damped spring that never passes its end', () => {
+    const stops = springStops();
+    expect(stops).toHaveLength(MOTION.springStops);
+    expect(stops[0]).toBe(0);
+    expect(stops[stops.length - 1]).toBe(1);
+    for (let i = 1; i < stops.length; i += 1) {
+      expect(stops[i]).toBeGreaterThan(stops[i - 1] ?? 0);
+      expect(stops[i]).toBeLessThanOrEqual(1);
+    }
+    /* 0.1 % from rest one stop before the end of 180 ms: the spring is done, not cut */
+    expect(stops[stops.length - 2]).toBeGreaterThan(0.998);
+    expect(springCss()).toMatch(/^linear\(0, /);
+  });
+
+  it('launches the spring: no launch is --pt-spring, a launch starts steeper, a negative one turns back', () => {
+    /* the stationary pointer's curve is the token tokens.css declares */
+    expect(springCss(0)).toBe(MOTION_TOKENS['--pt-spring']);
+    expect(springStops(0)).toEqual(springStops());
+    const w = springRate();
+    expect(springAt(1)).toBeGreaterThan(0.998);
+    expect(springSlopeAt(0, 3)).toBeCloseTo(3, 10);
+    /* a launch toward the end: ahead of the rest curve at every stop, never past the end */
+    const fast = springStops(w);
+    const rest = springStops();
+    for (let i = 1; i < fast.length - 1; i += 1) {
+      expect(fast[i]).toBeGreaterThan(rest[i] ?? 0);
+      expect(fast[i]).toBeLessThanOrEqual(1);
+    }
+    /* a negative launch first goes on the other way, then lands */
+    const back = springStops(-w);
+    expect(back[1]).toBeLessThan(0);
+    expect(Math.min(...back)).toBeGreaterThan(-0.25);
+    expect(back[back.length - 2]).toBeGreaterThan(0.99);
+    expect(springCss(-w)).toMatch(/^linear\(0, -0\.\d+, /);
+  });
+
+  it('keeps exits shorter than entries and the plate slide within its bounds', () => {
+    expect(MOTION.outMs).toBeLessThan(MOTION.inMs);
+    expect(MOTION.viewOutMs).toBeLessThan(MOTION.viewInMs);
+    expect(MOTION.inMs).toBeLessThanOrEqual(140);
+    expect(MOTION.outMs).toBeLessThanOrEqual(90);
+    expect(plateSlideMs(0)).toBe(MOTION.plate.baseMs);
+    expect(plateSlideMs(100)).toBe(140);
+    expect(plateSlideMs(10_000)).toBe(MOTION.plate.maxMs);
+    expect(MOTION.press).toBeLessThan(MOTION.pressSmall);
+    expect(MOTION.press).toBeGreaterThanOrEqual(0.95);
   });
 });

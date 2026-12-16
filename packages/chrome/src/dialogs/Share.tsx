@@ -1225,7 +1225,27 @@ export function ShareDialog() {
               expiring={expiring === whoKey(grant)}
               onExpiring={(on) => setExpiring(on ? whoKey(grant) : null)}
               onRole={(next) => write('share.setRole', { who: grantWhoOf(grant), role: next })}
-              onRemove={() => write('share.remove', { who: grantWhoOf(grant) })}
+              onRemove={() =>
+                write('share.remove', { who: grantWhoOf(grant) }, () => {
+                  /* Undo over confirm (docs/REBUILD.md G7): a grant with an address is granted
+                     again at its role, with no mail */
+                  const email = grant.email;
+                  shell.say(
+                    DIALOGS.share.removed(who(grant)),
+                    email === undefined
+                      ? undefined
+                      : {
+                          label: SNACKBARS.undo,
+                          run: () =>
+                            write('share.invite', {
+                              emails: [email],
+                              role: grant.role,
+                              notify: false,
+                            }),
+                        },
+                  );
+                })
+              }
               onExpiry={(at) => write('share.setExpiry', { who: grantWhoOf(grant), expiresAt: at })}
               onTransfer={() =>
                 write('share.transferOwnership', { to: grantWhoOf(grant) }, () =>
@@ -1718,8 +1738,10 @@ function GrantRow({
   const identity: IdentityView | undefined = grant.principal;
   const key = whoKey(grant);
   const row = useRef<HTMLLIElement>(null);
-  /* Remove access asks first (ConfirmDialog, the Glyphfield port, PLAN.md wave 1 item 6); the
-     confirm is drawn in the row, inside the Share card, so the card's focus trap counts it */
+  /* Remove access acts at once and offers Undo when the grant has an address to grant again
+     (docs/REBUILD.md G7); a grant held by a principal alone has no way back, so it asks first
+     (ConfirmDialog, the Glyphfield port, PLAN.md wave 1 item 6), drawn in the row inside the Share
+     card so the card's focus trap counts it */
   const [removing, setRemoving] = useState(false);
   return (
     <li
@@ -1781,8 +1803,10 @@ function GrantRow({
           onChange={(value) => {
             if (value === 'transfer') onTransfer();
             else if (value === 'expiry') onExpiring(true);
-            else if (value === 'remove') setRemoving(true);
-            else onRole(value);
+            else if (value === 'remove') {
+              if (grant.email !== undefined) onRemove();
+              else setRemoving(true);
+            } else onRole(value);
           }}
           tip={{
             name: 'Role',

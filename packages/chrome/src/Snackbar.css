@@ -1,8 +1,9 @@
-/* Snackbar (Snackbar.tsx): paper text on an ink plate, the toast's grammar (Toast.css): the
-   small floating plate of tokens.css (.pt-float: the frame, the 6 px corner, the ring), at the bottom left 8 px above the bottom bar (--pt-status-h, 32 px until
-   tokens.css carries it) and 8 px from the left edge; 40 px tall, one sentence, the one action
-   as a paper text button at weight 500, the X as a 32 px icon square. It fades and rises 4 px
-   over the toast duration and settles the same way; it takes the pointer only while on. */
+/* The notice region (Snackbar.tsx, docs/REBUILD.md G7): paper text on an ink plate, the small
+   floating plate of tokens.css (.pt-float: the frame, the 6 px corner, the ring), at the bottom
+   left 8 px above the bottom bar (--pt-status-h, 32 px until tokens.css carries it) and 8 px from
+   the left edge; 40 px tall, one line, the one action as a paper text button at weight 500, the X
+   as a 32 px icon square. It fades and rises 4 px over the in duration and leaves over the out
+   duration; it takes the pointer only while on, so a leaving plate never takes a click. */
 .ts-snackbar {
   position: fixed;
   left: 8px;
@@ -20,16 +21,19 @@
   font: 13px/1.4 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
   opacity: 0;
-  transform: translateY(4px);
+  transform: translateY(var(--pt-rise));
   transition:
-    opacity var(--pt-dur-toast) var(--pt-ease-out),
-    transform var(--pt-dur-toast) var(--pt-ease-out);
+    opacity var(--pt-dur-out) var(--pt-ease),
+    transform var(--pt-dur-out) var(--pt-ease);
   pointer-events: none;
 }
 
 .ts-snackbar.is-on {
   opacity: 1;
   transform: translateY(0);
+  transition:
+    opacity var(--pt-dur-in) var(--pt-ease),
+    transform var(--pt-dur-in) var(--pt-ease);
   pointer-events: auto;
 }
 

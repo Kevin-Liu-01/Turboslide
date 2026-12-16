@@ -13,7 +13,7 @@ import { useMountEffect } from './lib/useMountEffect';
 /* the chord labels and the context readers, without the menu table and the key tables behind
    ./menus/model.ts and ./menus/keys.ts (hardening HR-PC#2): a page that draws a menu and no
    editor loads neither */
-import { shortcutLabel, ariaKeyShortcuts, tooltipKey } from './menus/chords.ts';
+import { shortcutLabel, ariaKeyShortcuts } from './menus/chords.ts';
 import {
   DIVIDER,
   isChecked,
@@ -28,7 +28,7 @@ import { openRoster } from './presence/roster-hook';
 import { noteMenuRowActivated } from './Dialog';
 import { pointAnchor } from './place';
 import type { PlaceAnchor } from './place';
-import { hideTooltip, hideTooltipUntilInput, sentence, tipProps } from './Tooltip';
+import { hideTooltip, hideTooltipUntilInput, sentence } from './Tooltip';
 import { usePlate, useStart } from './usePlate';
 
 import './Menu.css';
@@ -535,16 +535,14 @@ function MenuList({
               ? 'menuitemradio'
               : 'menuitemcheckbox';
         const doc = tooltipDoc(item, context);
-        /* a row draws a plate only when it is enabled, leads nowhere else and has a sentence to
-           say (docs/archive/rounds/POLISH.md 2.6 item 61; audit-chrome item 21: a disabled row's plate covered
-           the rows under it, a submenu row's the submenu, a row without a doc repeated its name);
-           `data-tip` stays on every row for the tooltip audit */
-        const quiet = !rowEnabled || submenu || doc === undefined;
-        const tip = tipProps({
-          name: text,
-          key: tooltipKey(item.key, context.platform),
-          doc: doc === undefined ? undefined : sentence(doc),
-        });
+        /* a row draws no plate: its name and its key are already on the row, and the plate shows
+           only those since decision 5 (docs/REBUILD.md section 9), so it would repeat the row; the
+           sentence is the row's accessible description, and `data-tip` stays on every row for the
+           tooltip audit (docs/archive/rounds/POLISH.md 2.6 item 61; audit-chrome item 21) */
+        const tip = {
+          'data-tip': text,
+          ...(doc === undefined ? {} : { 'aria-description': sentence(doc) }),
+        };
         const isOpen = openId === item.id;
         const rowIndex = index;
         return (
@@ -578,12 +576,7 @@ function MenuList({
                 event.stopPropagation();
                 activate(item, false);
               }}
-              {...(quiet ? { 'data-tip': tip['data-tip'] } : tip)}
-              onMouseEnter={(event) => {
-                /* a row whose submenu or grid is open shows no plate over it (rank 28) */
-                if (isOpen || quiet) return;
-                tip.onMouseEnter(event);
-              }}
+              {...tip}
               onMouseMove={(event) => {
                 /* the pointer's own movement over a row takes the roving focus (the entry the
                    resting rule above left alone lights on the first real move) */
@@ -595,8 +588,6 @@ function MenuList({
                   pointerMoved.current = true;
                   armRow(item);
                 }
-                if (isOpen || quiet) return;
-                tip.onMouseMove(event);
               }}
             >
               <span className="ts-menu-ic" aria-hidden="true">

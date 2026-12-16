@@ -336,7 +336,7 @@ test.describe('text editing on the canvas (SPEC 10.2, 7.2.15, 7.4)', () => {
     /* the Editor hands "Row added" to its onNotice prop; the route's snackbar shows it once the
        integrator wires the prop (docs/gslides-parity/build/b4.md, request 3). The write itself is
        the assertion above; the sentence is checked when a snackbar is on the page */
-    const snackbar = page.locator('[data-control="snackbar"], .pt-toast');
+    const snackbar = page.locator('[data-control="snackbar"]');
     if ((await snackbar.count()) > 0 && (await snackbar.first().textContent())?.includes('Row')) {
       await expect(snackbar.first()).toContainText(/Row added/);
     }

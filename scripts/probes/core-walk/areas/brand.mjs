@@ -82,15 +82,21 @@ export async function run(t) {
       await t.sleep(30);
     }
     /* the plate's text once it is drawn: the tooltip layer's box is the reading (the manager's
-       fade is a style, not the words), read again once when the delay ran long */
+       fade is a style, not the words), read again once when the delay ran long; the sentence
+       follows from the swatch's `aria-description` (docs/REBUILD.md section 9 decision 5) */
     const read = () =>
-      page.evaluate(() => {
+      page.evaluate((c) => {
         const tip = document.querySelector('.pt-tip');
         if (!tip || tip.getClientRects().length === 0) return null;
         if (getComputedStyle(tip).display === 'none' || tip.hidden) return null;
         const text = tip.textContent?.trim() ?? '';
-        return text === '' ? null : text;
-      });
+        if (text === '') return null;
+        const sentence = document
+          .querySelector(`[data-control="${c}"]`)
+          ?.getAttribute('aria-description')
+          ?.trim();
+        return sentence ? `${text} ${sentence}` : text;
+      }, control);
     await t.sleep(600);
     const first = await read();
     if (first !== null) return first;

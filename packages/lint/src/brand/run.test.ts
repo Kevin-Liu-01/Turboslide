@@ -98,7 +98,16 @@ describe('the brand lint run', () => {
     // 0d75ab90 is the tree the design round was cut from: Menu.css and Dialog.css draw the old
     // z-index values, the dialog's drop shadow, tabular figures by hand and the alternates
     const files = ['packages/chrome/src/Menu.css', 'packages/chrome/src/Dialog.css'];
-    const enforced = runBrandLint({ root: ROOT, mode: 'enforce', ref: '0d75ab90', files });
+    /* the rules of that round alone: the rebuild's css/motion-token reads the same old tree too
+       (its own test below) */
+    const roundRules = new Set<BrandRuleId>(round);
+    const enforced = runBrandLint({
+      root: ROOT,
+      mode: 'enforce',
+      ref: '0d75ab90',
+      files,
+      rules: roundRules,
+    });
     expect(enforced.reported).toEqual([]);
     expect(new Set(enforced.open.map((f) => f.rule))).toEqual(
       new Set(['css/z-index', 'css/no-shadow', 'css/numerals', 'css/chrome-alternates']),
@@ -113,6 +122,7 @@ describe('the brand lint run', () => {
       mode: 'enforce',
       ref: '0d75ab90',
       files,
+      rules: roundRules,
       reportOnly: [...round],
     });
     expect(reported.reported.length).toBe(
@@ -122,6 +132,18 @@ describe('the brand lint run', () => {
     expect(
       formatBrandLint(reported).some((line) => line.startsWith('reported, never failing')),
     ).toBe(true);
+  });
+
+  test('css/motion-token fails the tree before the rebuild and passes the working tree', () => {
+    // 0d75ab90's Menu.css and Dialog.css read the retired --pt-dur-* and --pt-ease-* names
+    const files = ['packages/chrome/src/Menu.css', 'packages/chrome/src/Dialog.css'];
+    const rules = new Set<BrandRuleId>(['css/motion-token']);
+    const before = runBrandLint({ root: ROOT, mode: 'enforce', ref: '0d75ab90', files, rules });
+    expect(before.open.length).toBeGreaterThan(0);
+    expect(before.failed).toBe(true);
+    const now = runBrandLint({ root: ROOT, mode: 'enforce', files, rules });
+    expect(now.open).toEqual([]);
+    expect(now.failed).toBe(false);
   });
 
   test('since DR-D1#5 the accepted inline z-index line is weighed, so none is open or stale', () => {
@@ -169,7 +191,9 @@ describe('the brand lint run', () => {
   test('the configured mode is enforce, and every acceptance names its owner and its reason', () => {
     expect(BRAND_LINT_MODE).toBe('enforce');
     for (const a of ACCEPTED) {
-      expect(a.owner, JSON.stringify(a)).toMatch(/^(?:B\d[ab]?|the integrator)$/);
+      expect(a.owner, JSON.stringify(a)).toMatch(
+        /^(?:B\d[ab]?|the integrator|lane \d of the rebuild)$/,
+      );
       expect(a.reason.length, JSON.stringify(a)).toBeGreaterThan(40);
       expect(a.match.length, JSON.stringify(a)).toBeGreaterThan(3);
     }

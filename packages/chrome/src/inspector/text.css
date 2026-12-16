@@ -25,7 +25,7 @@
   font: 12.5px/1.4 var(--pt-text);
   resize: none;
   overflow: hidden;
-  transition: border-color var(--pt-dur-fast) var(--pt-ease-out);
+  transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 /* the multiline field holds slide text, set in the chrome's Inter; monospace is the code panel's

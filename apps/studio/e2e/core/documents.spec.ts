@@ -186,7 +186,7 @@ test(title('tables.paste.tsv-makes-table'), async () => {
   const table = fresh.find((o) => o.type === 'table') ?? null;
   const other = fresh.filter((o) => o.type !== 'table').map((o) => `${o.type}:${o.id}`);
   const snackbar = await page
-    .locator('[data-control="snackbar"], .ts-snackbar, .pt-toast')
+    .locator('[data-control="snackbar"], .ts-snackbar')
     .filter({ hasText: /Table pasted/ })
     .first()
     .textContent({ timeout: 4000 })

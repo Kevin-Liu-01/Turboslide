@@ -610,8 +610,10 @@ Each has a recommended default; the build starts on the defaults unless Kevin sa
    for structure, with hairlines between the title row, the menu bar, the toolbar and the panels
    ([[turboslide-design-round]]). His 2026-11-18 rule says rounded, never right-angled, and the
    portfolio kit separates surfaces by value with no hairlines (`BRIEF.md` 4). Default: panels,
-   menus and the stage's well separate by value instead of hairlines, take the ladder's 8 px where
-   they float, and the slide itself stays square. The other way keeps today's hairlines and
+   menus and the stage's well separate by value instead of hairlines; on the radius ladder
+   (`packages/chrome/src/tokens.css` above `:root`, pinned by `scale.test.ts`) a small floating
+   plate keeps 6 px and only a window (a dialog, a card, the hover preview, a /home figure frame)
+   takes 8 px; and the slide itself stays square. The other way keeps today's hairlines and
    square structure.
 5. **Tooltips.** `AGENTS.md` requires every control's tooltip to show its name, one sentence and
    its key; the portfolio kit and the design taste page want the name and the key only. Default:

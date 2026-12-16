@@ -9,5 +9,6 @@ export default defineConfig({
     name: 'chrome',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     environment: 'node',
+    setupFiles: ['./src/__tests__/setup-notices.ts'],
   },
 });

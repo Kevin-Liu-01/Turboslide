@@ -412,6 +412,24 @@ row(
           ? `a type the assets route must serve as an attachment: ${other.slice(0, 3).join(', ')}`
           : `${twins.length} of ${twins.length}`,
   );
+  /* the other types stay with the assets route (scripts/copy-seed-twins.mjs), so its function
+     carries them; without them production's route answered a 302 to the Blob copy of the recipe
+     (docs/rebuild/lane-1.md, "The recipe") */
+  const routeTrace = join(appDir, 'decks/[deckId]/assets/[[...path]]/route.js.nft.json');
+  const trace = readJson(routeTrace);
+  const carried = new Set((trace?.files ?? []).map((file) => join(dirname(routeTrace), file)));
+  const others = existsSync(from) ? readdirSync(from).filter((name) => !raster.test(name)) : [];
+  const uncarried = others.filter((name) => !carried.has(join(from, name)));
+  row(
+    'static',
+    "the GT deck's other assets in the assets route",
+    trace !== null && uncarried.length === 0,
+    trace === null
+      ? 'no trace for the assets route'
+      : uncarried.length > 0
+        ? `${uncarried.length} of ${others.length} not carried: ${uncarried.slice(0, 3).join(', ')}`
+        : `${others.length} of ${others.length}`,
+  );
 }
 
 // decision 7: the shells' inline scripts pass by their hashes, under each shell's own entry

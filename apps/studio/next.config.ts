@@ -49,15 +49,20 @@ const WORKSPACE_PACKAGES = [
 
 /**
  * Paths are relative to this app (apps/studio); the trace root is the repository. The GT deck
- * travels without its assets folder, the 34 MB of pictures the CDN serves as public files and the
- * tmp tier fetches on first use (gslides-parity SPEC-4 0.35; the old DROP_SEED_TWINS): Turbopack
- * adds an include after it applies the excludes, so the include names the deck's documents.
+ * travels without its pictures, the 34 MB the CDN serves as public files and the tmp tier fetches
+ * on first use (gslides-parity SPEC-4 0.35; the old DROP_SEED_TWINS): Turbopack adds an include
+ * after it applies the excludes, so the include names the deck's documents. Its assets of the
+ * other types (the material recipe's `.json`) travel with it: scripts/copy-seed-twins.mjs leaves
+ * them to the assets route, which serves them as attachments, and without them in the function
+ * production's route answered a 302 to the Blob copy (docs/rebuild/lane-1.md, "The recipe").
  */
 const SEED_FILES = [
   '../../decks/templates/**/*',
   '../../decks/gt-brand/*.json',
   '../../decks/gt-brand/slides/**/*',
   '../../decks/gt-brand/versions/**/*',
+  '../../decks/gt-brand/assets/*.json',
+  '../../decks/gt-brand/assets/*.svg',
 ];
 /**
  * Turbopack traces the whole app folder where a module reads a computed path (27 sites across the

@@ -799,6 +799,31 @@ cache, and the same error. The fix:
   is not visible from here. The preview smoke's `static csp /docs` row reads the served policy
   against the page's inline scripts, so a list that did not reach the function holds the pass.
 
+## The recipe
+
+On Kevin's "Fix, push, ship" `a00b309dd` went to `main` and the guard ran a second pass. The
+adapter fix held on Vercel: the preview `turboslide-ez51h0aol` built and passed the smoke at 61
+of 61, the walk at 129 0 2 0 and the specs at 9 of 9. Promoted as `turboslide-4vlxjfrgq` at
+19:06:57Z, it read 60 of 61 on the production smoke, and the guard put `87312187e` back at
+19:11:34Z.
+
+The row was `json asset attachment`: GET `/decks/gt-brand/assets/liquid-metal-diamond.recipe.json`
+answered 302 on production, where the row takes a 200 attachment or a 404. The preview answered
+404, because its store has no copy of the file, and the old app answers 200 with `attachment` and
+`nosniff`. The function carried the GT deck without its `assets` folder (`next.config.ts`
+`SEED_FILES`), and `scripts/copy-seed-twins.mjs` copies the raster types alone into `public/` and
+leaves the other types to the assets route. So the route found no local file on production and
+redirected to the Blob copy, whose answer carries none of the route's attachment rules.
+
+The deck's `.json` and `.svg` assets join `SEED_FILES` (the one file today, 1,098 bytes), so the
+seed the route reads (`server/next/hosting.ts` `directorySeed`) carries them, and step 30 gains
+the row "the GT deck's other assets in the assets route", which reads the assets route's trace.
+On the build from before the fix the row reads "1 of 1 not carried"; on the fixed build step 30
+meets 48 of 48 assertions (the largest route 228.1 MB, one file more), and `next start` of it on
+the tmp store answers the recipe with 200, `attachment`, `nosniff` and `sandbox; default-src
+'none'`. The preview's `json asset attachment` row should read the seed's copy, a 200 where it
+read a 404.
+
 ## The feel rows
 
 `feel-99d8dd4bc.json` and `feel-99d8dd4bc.md` are the feel harness's run on `next start` of

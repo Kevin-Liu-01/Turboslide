@@ -40,7 +40,7 @@ let withAccessKeys: ReadonlyArray<MenuData> | null = null;
  * A menu title's sentence, its accessible description (docs/REBUILD.md section 9 decision 5): the
  * first rows the menu shows in this context, so a reader learns what is inside before opening it.
  */
-export function menuSentence(menu: MenuData, context: MenuContext): string {
+function menuSentence(menu: MenuData, context: MenuContext): string {
   const rows = visibleItems(menu.items, { context }).filter((item) => item.id !== DIVIDER);
   const first = rows.slice(0, 3).map((item) => item.label);
   if (first.length === 0) return `The ${menu.label} menu`;

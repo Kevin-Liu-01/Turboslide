@@ -22,7 +22,7 @@ type ProductLinkProps = Omit<ComponentProps<typeof Link>, 'href' | 'prefetch'> &
  * nothing past the shell, and one still in flight at the click held the navigation (lane 5's D3:
  * 170 ms at 1440 against 145 ms with the shell alone; docs/rebuild/lane-3.md).
  */
-export function ProductLink({ href, replace, scroll, onNavigate, ...props }: ProductLinkProps) {
+function ProductLink({ href, replace, scroll, onNavigate, ...props }: ProductLinkProps) {
   if (isStaticPagePath(href)) return <a href={href} {...props} />;
   return <Link href={href} replace={replace} scroll={scroll} onNavigate={onNavigate} {...props} />;
 }

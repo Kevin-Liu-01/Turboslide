@@ -5,7 +5,7 @@ import { SITE } from '@turboslide/theme/brand/site';
  * the page's lead, the one sentence that says what an agent does with it. A module of its own,
  * so the head's words never pull the page's copy into a module that only needs the head.
  */
-export const HOME_LEAD =
+const HOME_LEAD =
   'Turboslide is a slides editor in the browser. Every menu command is also an action that an agent can run over the command line, MCP or HTTP.';
 
 export const HOME_META = {

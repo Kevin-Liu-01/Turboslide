@@ -62,7 +62,6 @@
     "exports apps/studio/src/components/PresenterPage.tsx presenterSlides",
     "exports apps/studio/src/components/Slideshow.tsx BAR_ENTRY_MS",
     "exports apps/studio/src/components/agent-search.ts AGENT_SEARCH_KEY",
-    "exports apps/studio/src/components/docs/CopyPageMenu.tsx copyPageRows",
     "exports apps/studio/src/components/docs/DocsShell.tsx DOCS_WORDS",
     "exports apps/studio/src/components/docs/DocsSidebar.tsx groupsOf",
     "exports apps/studio/src/components/docs/mdx.tsx ActionCounts",

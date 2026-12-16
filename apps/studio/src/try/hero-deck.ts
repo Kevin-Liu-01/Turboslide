@@ -258,7 +258,7 @@ const SLIDES: readonly Slide[] = [
  * The deck's transition, which the slideshow of the story's fourth chapter plays (story.ts): the
  * deck carries it from the start, so no agent writes it there.
  */
-export const HERO_TRANSITION = { name: 'blur-swipe', durationMs: 700 } as const;
+const HERO_TRANSITION = { name: 'blur-swipe', durationMs: 700 } as const;
 
 /** The document under `deckId`, at revision 0, stamped now. */
 export function heroDocument(deckId: string, now: Date = new Date()): DeckDocument {

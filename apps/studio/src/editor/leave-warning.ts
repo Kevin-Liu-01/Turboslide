@@ -14,12 +14,12 @@ import type { EditorSnapshot } from './controller';
  * heldBursts; the burst waits TEXT_BURST_MS after the last key) and the speaker notes pane's
  * draft (NotesPane heldNotes; NOTES_BURST_MS after the last key).
  */
-export function heldTyping(): number {
+function heldTyping(): number {
   return heldBursts() + heldNotes();
 }
 
 /** Writes the held typing now: the text sessions' bursts, then the notes pane's draft. */
-export function flushHeldTyping(): void {
+function flushHeldTyping(): void {
   flushHeldBursts();
   flushHeldNotes();
 }

@@ -3932,12 +3932,17 @@ async function e5Reorder(page, width, run) {
     },
     { list: ids, axis },
   );
+  /* past the third card's middle along the strip, so the drop lands after it, and inside the
+     viewport: at 390 the row's third card runs to x 452, and a release off the page ends the drag
+     with dragend and no drop (lane 4's trace), where a finger cannot release either */
+  const view = page.viewportSize() ?? { width: Infinity, height: Infinity };
+  const tx = Math.round(Math.min(row ? c.x + c.width * 0.85 : c.x + c.width / 2, view.width - 8));
+  const ty = Math.round(
+    Math.min(row ? c.y + c.height / 2 : c.y + c.height * 0.85, view.height - 8),
+  );
   const body = async () => {
     await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
     await page.mouse.down();
-    /* past the third card's middle along the strip, so the drop lands after it */
-    const tx = row ? c.x + c.width * 0.85 : c.x + c.width / 2;
-    const ty = row ? c.y + c.height / 2 : c.y + c.height * 0.85;
     for (let i = 1; i <= 15; i += 1) {
       await page.mouse.move(
         a.x + a.width / 2 + ((tx - a.x - a.width / 2) * i) / 15,
@@ -3968,7 +3973,7 @@ async function e5Reorder(page, width, run) {
     unit: 'bool',
     target: true,
     op: '==',
-    note: `the strip is a ${row ? 'row' : 'column'}; moved along it during the drag: ${JSON.stringify(during)}; order ${ids.join(',')} became ${idsAfter.join(',')}`,
+    note: `the strip is a ${row ? 'row' : 'column'}; released at ${tx},${ty}; moved along it during the drag: ${JSON.stringify(during)}; order ${ids.join(',')} became ${idsAfter.join(',')}`,
   });
   record('E5', width, run, {
     case: 'reorder: the drop is one write',

@@ -120,6 +120,7 @@ import { usePtShell } from './shell-context';
 import type { ShellState } from './shell-context';
 import type { FilmstripHandle } from './Sidebar';
 import { Snackbar } from './Snackbar';
+import { ExportCard } from './ExportCard';
 import type { NoticeAction } from './notice';
 import type { SnackbarState } from './Snackbar';
 import { ThemesPanel } from './ThemesPanel';
@@ -2808,6 +2809,7 @@ export function EditorShell({
         onNotice={say}
       />
       <Snackbar />
+      <ExportCard />
       <AnnouncerRegion
         on={effectiveSettings.announce === true}
         presence={input.presence}

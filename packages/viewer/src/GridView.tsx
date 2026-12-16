@@ -49,11 +49,20 @@ const serverHasOne = () => true;
  */
 export function useNearWindow(
   root: RefObject<HTMLElement | null>,
-  options: { rootMargin?: string; enabled?: boolean } = {},
+  options: {
+    rootMargin?: string;
+    enabled?: boolean;
+    /**
+     * The cards near before the observer has run, the same on the server and in the first client
+     * render: the cards the first frame shows, so they draw their clone in the server's HTML
+     * (docs/REBUILD.md 2.4 E5). The observer's entries replace the guess from then on.
+     */
+    initial?: readonly string[];
+  } = {},
 ): NearWindow {
   const { rootMargin = NEAR_ROOT_MARGIN, enabled = true } = options;
   const supported = useSyncExternalStore(neverChanges, hasIntersectionObserver, serverHasOne);
-  const [near, setNear] = useState<ReadonlySet<string>>(() => new Set());
+  const [near, setNear] = useState<ReadonlySet<string>>(() => new Set(options.initial ?? []));
   const observer = useRef<IntersectionObserver | null>(null);
   const elements = useRef(new Map<Element, string>());
   const pending = useRef(new Map<string, HTMLElement>());

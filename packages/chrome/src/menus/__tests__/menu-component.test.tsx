@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { MenuCloseReason, MenuProps } from '../../Menu';
-import { Menu, SUBMENU_HOVER_MS } from '../../Menu';
+import { Menu } from '../../Menu';
 import { TIP_DELAY_MS, TIP_ID, hideTooltip } from '../../Tooltip';
 import { assignAccessKeys } from '../keys.ts';
 import type { MenuContext, MenuItem } from '../model.ts';
@@ -339,33 +339,25 @@ describe('Menu keys', () => {
 });
 
 describe('Menu pointer', () => {
-  it('opens a submenu after resting on its row for 120 ms and switches when another row is hovered', () => {
+  it('opens a submenu when the pointer enters its row and switches at once when another row is entered', () => {
     render(<Harness autoFocus={false} />);
     expect(document.activeElement).toBe(menu());
     /* an enter in the list's first moments with no pointer movement is the browser's own for a
        list that opened under the pointer and lights nothing (docs/archive/rounds/POLISH.md 2.6 item 74); the
        person's entry comes after them */
     fireEvent.pointerEnter(row('edit.more'), { pointerType: 'mouse' });
-    act(() => {
-      vi.advanceTimersByTime(SUBMENU_HOVER_MS);
-    });
     expect(screen.queryByRole('menu', { name: 'More' })).toBeNull();
     expect(document.activeElement).toBe(menu());
     act(() => {
       vi.advanceTimersByTime(400);
     });
+    /* no hover delay (docs/REBUILD.md 2.4 E3): the safe triangle (menu-aim.ts) keeps an open
+       submenu while the pointer heads for it, so the row acts in the enter's own task */
     fireEvent.pointerEnter(row('edit.more'), { pointerType: 'mouse' });
-    expect(screen.queryByRole('menu', { name: 'More' })).toBeNull();
-    act(() => {
-      vi.advanceTimersByTime(SUBMENU_HOVER_MS);
-    });
     expect(screen.getByRole('menu', { name: 'More' })).toBeTruthy();
     /* the pointer opened it: focus stays on the parent row, not on the first child */
     expect(document.activeElement).toBe(row('edit.more'));
     fireEvent.pointerEnter(row('edit.undo'), { pointerType: 'mouse' });
-    act(() => {
-      vi.advanceTimersByTime(SUBMENU_HOVER_MS);
-    });
     expect(screen.queryByRole('menu', { name: 'More' })).toBeNull();
   });
 

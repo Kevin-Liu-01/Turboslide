@@ -154,6 +154,12 @@
   opacity: 0.4;
 }
 
+/* while a card is dragged the others make room on the spring (docs/REBUILD.md 2.4 E5): each card
+   moves to its place in the dropped order, the dragged card faded at the place it would land */
+.ts-film[data-reorder] > .ts-card {
+  transition: transform var(--pt-dur-spring) var(--pt-spring);
+}
+
 .ts-card[data-drop]::after {
   content: '';
   position: absolute;

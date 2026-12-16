@@ -140,6 +140,14 @@
   pointer-events: none;
 }
 
+/* the phone layout puts the toolbar in the bottom row (PhoneEditor.css, docs/REBUILD.md 2.4 E4):
+   the banner stands on that row, not over it */
+@media (max-width: 719px) {
+  .ts-banner {
+    bottom: calc(var(--pt-tool-h, 40px) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (max-width: 900px) {
   .ts-conflict-both {
     grid-template-columns: 1fr;

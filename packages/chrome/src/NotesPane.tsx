@@ -260,7 +260,8 @@ export function NotesPane({
           ref={field}
           className="ts-notes-field"
           value={draft}
-          placeholder={PROMPTS.notes}
+          /* a reader cannot add notes, so the prompt to add them is not drawn (lane 4) */
+          placeholder={readOnly ? undefined : PROMPTS.notes}
           aria-label="Speaker notes"
           data-control="notes.text"
           spellCheck

@@ -1,0 +1,123 @@
+/* The export card (ExportCard.tsx, docs/REBUILD.md R9): the small floating plate of tokens.css
+   (.pt-float: the frame, the 6 px corner, the ring) on paper, at the bottom right 8 px above the
+   bottom bar (or the phone's bottom toolbar) and 8 px from the right edge. A 16 px glyph, the file
+   name over the line, then the one action and the X. It fades and rises 4 px over the in duration
+   and leaves over the out duration, and takes the pointer only while on; nothing in it loops. */
+.ts-export-card {
+  position: fixed;
+  right: 8px;
+  bottom: calc(var(--pt-status-h, 32px) + 8px);
+  z-index: var(--ts-layer-toast);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  width: min(360px, calc(100vw - 16px));
+  padding: 6px 4px 6px 12px;
+  background: var(--pt-paper);
+  color: var(--pt-ink);
+  font: 13px/1.4 var(--pt-text);
+  opacity: 0;
+  transform: translateY(var(--pt-rise));
+  transition:
+    opacity var(--pt-dur-out) var(--pt-ease),
+    transform var(--pt-dur-out) var(--pt-ease);
+  pointer-events: none;
+}
+
+.ts-export-card.is-on {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity var(--pt-dur-in) var(--pt-ease),
+    transform var(--pt-dur-in) var(--pt-ease);
+  pointer-events: auto;
+}
+
+.ts-export-card > svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.ts-export-card-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+}
+
+.ts-export-card-name {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ts-export-card-line {
+  color: var(--pt-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ts-export-card[data-state='failed'] .ts-export-card-line {
+  color: var(--pt-ink);
+}
+
+.ts-export-card-action,
+.ts-export-card-x {
+  appearance: none;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--pt-radius-sm);
+  color: var(--pt-ink);
+  cursor: pointer;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 13px/1 var(--pt-text);
+}
+
+.ts-export-card-action {
+  padding: 0 10px;
+}
+
+.ts-export-card-x {
+  width: 32px;
+  padding: 0;
+}
+
+.ts-export-card-x svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.ts-export-card-action:hover,
+.ts-export-card-x:hover {
+  border-color: var(--pt-edge);
+}
+
+.ts-export-card-action:focus-visible,
+.ts-export-card-x:focus-visible {
+  outline: 1px solid var(--pt-ink);
+  outline-offset: -1px;
+}
+
+/* the phone layout's toolbar is the bottom row (PhoneEditor.css): the card stands on it */
+@media (max-width: 719px) {
+  .ts-export-card {
+    bottom: calc(var(--pt-tool-h, 40px) + env(safe-area-inset-bottom, 0px) + 8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-export-card,
+  .ts-export-card.is-on {
+    transition: none;
+    transform: none;
+  }
+}

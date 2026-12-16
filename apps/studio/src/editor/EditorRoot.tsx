@@ -493,16 +493,18 @@ type EditorRootProps = {
  */
 /**
  * The facts the Recent record keeps of the open deck (page-parts/recent.ts; gslides-parity SPEC-4
- * 0.29): the title, the appearance, the first slide id and the revision, read from the document
- * the editor holds so the /decks Recent row draws the card without the store.
+ * 0.29): the title, the appearance, the first slide id, the revision and the slide count, read from
+ * the document the editor holds so the /decks Recent row draws the card without the store (with
+ * no count the mirror's card read "0 slides").
  */
 function openFactsOf(document: EditorDeck['document']): DeckOpenFacts {
-  const first = document.deck.sections.flatMap((section) => section.slideIds)[0];
+  const slideIds = document.deck.sections.flatMap((section) => section.slideIds);
   return {
     title: document.deck.title,
     appearance: deckAppearance(document.deck),
-    firstSlide: first ?? null,
+    firstSlide: slideIds[0] ?? null,
     revision: document.deck.revision,
+    slides: slideIds.length,
   };
 }
 

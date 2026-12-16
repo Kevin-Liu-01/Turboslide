@@ -15,6 +15,13 @@
   pointer-events: none;
 }
 
+/* --k is the frame's width over 1600, written by the clone's layout effect; until it runs (the
+   server's HTML, the hydrating render) the same ratio comes from the frame as a container,
+   tan(atan2(a, b)) being a / b as a number (docs/REBUILD.md 2.4 E5) */
+.ts-sheet.sheet.is-clone {
+  container-type: inline-size;
+}
+
 .ts-sheet.sheet.is-clone > .ts-stage {
-  transform: scale(var(--k, 0.14));
+  transform: scale(var(--k, tan(atan2(100cqw, 1600px))));
 }

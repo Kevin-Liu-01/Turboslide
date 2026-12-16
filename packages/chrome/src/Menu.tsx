@@ -9,6 +9,8 @@ import { createPortal } from 'react-dom';
 /* the base glyphs alone (hardening HR-PC#2): the editor registers the whole set as it loads */
 import { Icon } from './icons-base';
 import { cn } from './lib/cn';
+import { AIM_HOLD_MS, aimsAt } from './menu-aim';
+import type { AimPoint } from './menu-aim';
 import { useMountEffect } from './lib/useMountEffect';
 /* the chord labels and the context readers, without the menu table and the key tables behind
    ./menus/model.ts and ./menus/keys.ts (hardening HR-PC#2): a page that draws a menu and no
@@ -107,8 +109,8 @@ export type MenuProps = {
   className?: string;
 };
 
-/** How long a pointer rests on a submenu row before it opens (SPEC 2.11). */
-export const SUBMENU_HOVER_MS = 120;
+/** The pointer positions the safe triangle reads: the oldest is the move's start (menu-aim.ts). */
+const TRAIL_POINTS = 4;
 /** How long after a list opens an enter with no pointer movement is the browser's own (the list appeared under the pointer), not a person's. */
 const RESTING_POINTER_MS = 300;
 
@@ -268,9 +270,14 @@ function MenuList({
      pointer once it has moved, or after the first moments of the list, when an enter is a real entry */
   const mountedAt = useRef(Date.now());
   const pointerMoved = useRef(false);
+  /* the pointer's last positions, for the safe triangle (menu-aim.ts) */
+  const trail = useRef<AimPoint[]>([]);
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
       if (event.movementX !== 0 || event.movementY !== 0) pointerMoved.current = true;
+      const last = trail.current;
+      last.push({ x: event.clientX, y: event.clientY });
+      if (last.length > TRAIL_POINTS) last.shift();
     };
     document.addEventListener('pointermove', onMove, true);
     return () => document.removeEventListener('pointermove', onMove, true);
@@ -474,17 +481,40 @@ function MenuList({
     }
   };
 
-  /* the pointer settled on a row: the roving focus and, after the hover delay, its submenu (or
-     the open one's close) */
+  /* the open submenu's plate: the row's wrapper holds it beside the row */
+  const openPlate = (): Element | null =>
+    openId === null
+      ? null
+      : (rows.current.get(openId)?.parentElement?.querySelector(':scope > .ts-menu.is-sub') ??
+        null);
+  /* the pointer is on its way to the open submenu (docs/REBUILD.md 2.4 E3; menu-aim.ts) */
+  const aiming = (): boolean => {
+    const plate = openPlate();
+    const points = trail.current;
+    const from = points[0];
+    const to = points[points.length - 1];
+    if (plate === null || from === undefined || to === undefined) return false;
+    return aimsAt(from, to, plate.getBoundingClientRect());
+  };
+  /* the pointer entered a row: the roving focus and its submenu open at once (or the open one
+     closes), unless the pointer is crossing the row on its way to the open submenu; then the row
+     waits AIM_HOLD_MS and acts only if the pointer is still on it */
   const armRow = (item: MenuItem) => {
     window.clearTimeout(hoverTimer.current);
+    if (openId !== null && openId !== item.id && aiming()) {
+      hoverTimer.current = window.setTimeout(() => {
+        if (rows.current.get(item.id)?.matches(':hover')) enterRow(item);
+      }, AIM_HOLD_MS);
+      return;
+    }
+    enterRow(item);
+  };
+  const enterRow = (item: MenuItem) => {
     if (isEnabled(item, context)) setFocusId(item.id);
     if (hasSubmenu(item, context, renderDynamic) && isEnabled(item, context)) {
-      if (openId !== item.id) {
-        hoverTimer.current = window.setTimeout(() => openSubmenu(item, false), SUBMENU_HOVER_MS);
-      }
+      if (openId !== item.id) openSubmenu(item, false);
     } else if (openId !== null) {
-      hoverTimer.current = window.setTimeout(() => closeSubmenu(false), SUBMENU_HOVER_MS);
+      closeSubmenu(false);
     }
   };
   const onRowPointerEnter = (item: MenuItem) => (event: ReactPointerEvent<HTMLElement>) => {

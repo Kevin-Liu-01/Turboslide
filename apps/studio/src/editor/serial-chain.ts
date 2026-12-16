@@ -10,12 +10,25 @@
  */
 export function serialChain(): <T>(task: () => Promise<T>) => Promise<T> {
   let tail: Promise<unknown> = Promise.resolve();
+  let queued = 0;
+  const settle = () => {
+    queued -= 1;
+  };
   return <T>(task: () => Promise<T>): Promise<T> => {
-    const next = tail.then(task, task);
-    tail = next.then(
-      () => undefined,
-      () => undefined,
-    );
+    /* an idle chain starts the task in the caller's task, not a microtask later: a Cmd+Z then
+       commits inside the keydown, whose discrete priority renders the result in the next frame
+       (docs/REBUILD.md 2.4 E7; a microtask's update took the default lane and painted a frame
+       late, 0 of 12 in the next frame) */
+    let next: Promise<T>;
+    if (queued === 0) {
+      try {
+        next = task();
+      } catch (error) {
+        next = Promise.reject(error instanceof Error ? error : new Error(String(error)));
+      }
+    } else next = tail.then(task, task);
+    queued += 1;
+    tail = next.then(settle, settle);
     return next;
   };
 }

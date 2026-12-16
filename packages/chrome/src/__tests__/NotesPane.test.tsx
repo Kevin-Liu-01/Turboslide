@@ -351,4 +351,20 @@ describe('NotesPane', () => {
     fireEvent.keyDown(window, { key: 'S', metaKey: true, altKey: true, shiftKey: true });
     expect(onHeightChange).toHaveBeenLastCalledWith(NOTES_DEFAULT_HEIGHT);
   });
+
+  it('draws no prompt for a reader, who cannot add notes', () => {
+    render(
+      <NotesPane
+        slideId="s1"
+        notes=""
+        onCommit={() => undefined}
+        height={NOTES_DEFAULT_HEIGHT}
+        onHeightChange={() => undefined}
+        windowHeight={900}
+        readOnly
+      />,
+    );
+    expect(field().placeholder).toBe('');
+    expect(field().readOnly).toBe(true);
+  });
 });

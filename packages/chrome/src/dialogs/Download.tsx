@@ -11,6 +11,7 @@ import { Icon } from '../icons';
 import { cn } from '../lib/cn';
 import { DIALOGS } from '../menus/strings';
 import { DOWNLOAD_WORDS } from '../download';
+import { showExportJob, updateExportJob } from '../ExportCard';
 import { useMountEffect } from '../lib/useMountEffect';
 import { isParked } from '../parked-controls';
 import { Select } from '../Select';
@@ -21,8 +22,9 @@ import { tipProps } from '../Tooltip';
  * and 21): three ways in, one component.
  *
  * File > Download > PDF Document starts the download at once from the menu row, with no dialog:
- * the snackbar reads the progress ("Preparing your PDF, slide 3 of 6") and then the saved name
- * with a Details action, and this component draws nothing while it runs. File > Download >
+ * the export card (ExportCard.tsx, docs/REBUILD.md R9) names the file, reads the progress
+ * ("Preparing your PDF, slide 3 of 6") and then the page count with a Details action, and this
+ * component draws nothing while it runs. File > Download >
  * Microsoft PowerPoint (.pptx) does the same in the Perfect mode when the deck holds no table and
  * no chart; when it holds either the row opens the dialog with Editable text preselected and one
  * sentence above the modes saying why (the Perfect mode writes a table and a chart as a picture,
@@ -271,13 +273,17 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
       theme: chosen.theme,
     }).join(' and ');
 
-  /** Tells the seller the file is saved: the name, with Details when the report exists (rank 8). */
+  /** Tells the seller the file is saved on the export card: the name, the pages, and Details when
+      the report exists (rank 8; docs/REBUILD.md R9). */
   const announceSaved = (name: string) => {
     const show = input.export?.onShowReport;
-    shell.say(
-      `Saved ${name}`,
-      show === undefined ? undefined : { label: DIALOGS.download.details, run: show },
-    );
+    showExportJob({
+      name,
+      state: 'saved',
+      line: '',
+      pages: slides,
+      ...(show === undefined ? {} : { action: { label: DIALOGS.download.details, run: show } }),
+    });
   };
 
   const run = (chosen: {
@@ -326,16 +332,22 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
         setState('failed');
         setError(sentence);
         if (direct) {
-          shell.say(sentence);
+          updateExportJob({ state: 'failed', line: sentence });
           shell.closeDialog();
         }
       });
   };
 
-  /* the direct path starts at once and speaks through the snackbar alone */
+  /* the direct path starts at once and speaks through the export card alone (docs/REBUILD.md R9):
+     the file's name and the progress sentence, no percentage */
   useMountEffect(() => {
     if (!direct) return;
-    shell.say(DOWNLOAD_WORDS.preparing(format));
+    showExportJob({
+      name: savedName({ mode: 'flatten', theme: deckAppearance(input.document.deck) }),
+      state: 'running',
+      line: DOWNLOAD_WORDS.preparing(format),
+      pages: slides,
+    });
     run({
       mode: 'flatten',
       theme: deckAppearance(input.document.deck),
@@ -347,7 +359,7 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
     });
   });
 
-  /* the progress reaches the snackbar while the direct download runs (rank 8, "slide 3 of 6"):
+  /* the progress reaches the export card while the direct download runs (rank 8, "slide 3 of 6"):
      one sentence per change of the progress text, never the same sentence twice */
   const progress = input.export?.progress;
   const progressSentenceNow =
@@ -360,7 +372,7 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
   useEffect(() => {
     if (progressSentenceNow === null || progressSentenceNow === lastSaid.current) return;
     lastSaid.current = progressSentenceNow;
-    sayRef.current(progressSentenceNow);
+    updateExportJob({ line: progressSentenceNow });
   }, [progressSentenceNow]);
 
   /* the report rows of an export in flight (the features round, ship two, docs/archive/rounds/FEATURES.md 5.5;

@@ -192,3 +192,18 @@ this server).
   `HERO_TRANSITION`, `menuSentence`), all already there at the base 295c652ce.
 - The tooltip audit's freeform pass reads `/edit/tooltip-audit?edit=1`, which the tmp store
   answers 404, so the audit exits 2 with no control missing in the passes it walked.
+
+## At integration
+
+- The CSS fit of a show did not know the show's bar row. Opened as `/deck/<id>?present=1` at
+  1440 by 900, the server render drew the sheet at y 44, and the measured fit moved it to y 16,
+  because `showStageSize()` (`apps/studio/src/components/show-stage.ts`) takes the bar's 56 px
+  row off the box when the letterbox under the sheet is thinner than the row. That shift of
+  0.0181 failed `present.link.first-paint-show` on the merged tree. Lane 6's branch passed the
+  row because its present sheet stayed hidden until it was measured. On rebuild-next,
+  `Sheet.css` now takes the same row off `--pt-fit-ah`, the box height the sheet fits and
+  centres in, under the same bounds, and `show-stage.test.ts` pins the number and the bound to
+  `SHOW_BAR_ROW`. In the browser the first CSS-fit frame (66 to 101 ms) and the measured fit
+  agree to the pixel at 1440 by 900, 1280 by 800, 1920 by 1080, 1366 by 768, 1024 by 768,
+  1280 by 1000, and 1440 by 810, 811, 920 and 921 (letterbox bands of 0, 1, 110 and 111 px).
+  CLS is 0 at all ten sizes and at 390 by 844.

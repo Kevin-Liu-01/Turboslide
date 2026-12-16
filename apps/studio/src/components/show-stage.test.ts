@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
 import { pinShowToStage, SHOW_BAR_ROW, showStageSize } from './show-stage';
@@ -33,6 +35,18 @@ describe('showStageSize', () => {
 
   it('passes an unmeasured box through', () => {
     expect(showStageSize({ width: 0, height: 0 })).toEqual({ width: 0, height: 0 });
+  });
+
+  // the server render's CSS fit of a show (packages/viewer/src/Sheet.css) takes the same row off
+  // the box under the same bounds, so the measured fit moves nothing when it takes over
+  it('agrees with the CSS fit of a show in Sheet.css', () => {
+    const css = readFileSync(
+      new URL('../../../../packages/viewer/src/Sheet.css', import.meta.url),
+      'utf8',
+    );
+    expect(css).toContain(`--pt-show-row: ${SHOW_BAR_ROW}px;`);
+    expect(css).toContain(`var(--pt-show-d) / ${2 * SHOW_BAR_ROW - 1} + 0.000001`);
+    expect(css).toContain('--pt-fit-ah: calc(100cqh - var(--pt-show-row) * var(--pt-show-on));');
   });
 });
 

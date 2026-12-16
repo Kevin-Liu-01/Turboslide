@@ -161,3 +161,11 @@ The 390 search row passes against its 50 ms mobile target in both runs.
 `docs/rebuild/lane-5/`: `decks-empty-1440.png`, `decks-empty-730.png` and `decks-empty-390.png`
 (the D2 empty state, from the feel run), `trash-1440.png`, `trash-390.png`, `templates-1440.png`
 and `templates-390.png`, all on `next start` of 166cd0a41 on the tmp store.
+
+## At integration
+
+`544057f47` set the bar's end inset to 8 px under 480 px, while `.ts-appbar-nav` still gave back
+the last button's 10 px padding, so on `/decks/trash` at 390 the Recent presentations button
+ended at 392 px and `decks.trash.ruled-rows` failed on the merged tree. On rebuild-next the nav
+gives back the padding up to the inset (`max(-10px, -1 * var(--bar-end))`): unchanged at 480 px
+and wider, and the button's box ends on the window's edge at 390. The row passes.

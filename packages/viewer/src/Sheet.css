@@ -32,7 +32,8 @@
    and the 1600 by 900 stage scales by width / 1600 (tan(atan2(a, b)) is a / b as a number). The
    pad is 28 px, 12 px at or below 900 px wide with the sheet under the toolbar (ViewerShell's
    NARROW_PX), and 0 while presenting, as SHEET_PAD says. The measured fit then writes the same
-   numbers inline, so the hand over moves nothing (sheet.test.ts pins the pair). */
+   numbers inline, so the hand over moves nothing (sheet.test.ts pins the pair). --pt-fit-ah is
+   the box height the sheet fits and centres in: the whole stage, less the show bar's row below. */
 .pt-sheet-stage[data-fit='css'] {
   container-type: size;
   --pt-fit-pad: 28px;
@@ -43,21 +44,39 @@
 }
 
 .pt-sheet-stage[data-fit='css'] > .sheet {
+  --pt-fit-ah: 100cqh;
   --pt-fit-w: round(
     nearest,
-    min(100cqw - var(--pt-fit-pad) * 2, (100cqh - var(--pt-fit-pad) * 2) * 16 / 9),
+    min(100cqw - var(--pt-fit-pad) * 2, (var(--pt-fit-ah) - var(--pt-fit-pad) * 2) * 16 / 9),
     1px
   );
   --pt-fit-h: round(
     nearest,
-    min((100cqw - var(--pt-fit-pad) * 2) * 9 / 16, 100cqh - var(--pt-fit-pad) * 2),
+    min((100cqw - var(--pt-fit-pad) * 2) * 9 / 16, var(--pt-fit-ah) - var(--pt-fit-pad) * 2),
     1px
   );
 
   width: var(--pt-fit-w);
   height: var(--pt-fit-h);
   left: calc(round(nearest, (100cqw - var(--pt-fit-w)) / 2, 1px) - 1px);
-  top: calc(round(nearest, (100cqh - var(--pt-fit-h)) / 2, 1px) - 1px);
+  top: calc(round(nearest, (var(--pt-fit-ah) - var(--pt-fit-h)) / 2, 1px) - 1px);
+}
+
+/* A show fits the box apps/studio's showStageSize() hands the measured fit: when the stage has a
+   letterbox under a 16:9 sheet and that band, round(d / 2) for d = ah - min(aw * 9 / 16, ah), is
+   1 px or more and thinner than the bar's row, the row leaves the box. The row is the present
+   bar's 40 px plate 12 px up from the edge with 4 px clear above it (present/PresentToolbar.css),
+   SHOW_BAR_ROW in show-stage.ts; show-stage.test.ts pins the two. In px as numbers, the band is
+   at least 1 when d >= 1 and thinner than the row when d < 2 row - 1; the 0.000001 keeps a
+   value that lands on a bound on the side Math.round() puts it. */
+.pt-sheet-stage[data-fit='css'][data-present] > .sheet {
+  --pt-show-row: 56px;
+  --pt-show-d: tan(atan2(100cqh - min(100cqw * 9 / 16, 100cqh), 1px));
+  --pt-show-on: calc(
+    clamp(0, round(down, var(--pt-show-d) + 0.000001, 1), 1) *
+      (1 - clamp(0, round(down, var(--pt-show-d) / 111 + 0.000001, 1), 1))
+  );
+  --pt-fit-ah: calc(100cqh - var(--pt-show-row) * var(--pt-show-on));
 }
 
 .pt-sheet-stage[data-fit='css'] > .sheet > .ts-stage {

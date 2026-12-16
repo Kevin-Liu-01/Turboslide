@@ -159,8 +159,9 @@ html:has(.ts-home-page) {
   justify-content: flex-end;
   gap: 4px;
   min-width: 0;
-  /* the last button's ink ends on the wrap's edge: its 10 px padding is given back */
-  margin-right: -10px;
+  /* the last button's ink ends on the bar's end inset: its 10 px padding is given back, but no
+     more than the inset, so its box stays inside the window where the inset is 8 px */
+  margin-right: max(-10px, -1 * var(--bar-end));
 }
 
 .ts-decks-page .ts-appbar-end {

@@ -3482,19 +3482,42 @@ test(title('export.picture.progress-and-capture'), async () => {
   await settled(page);
   await page.waitForTimeout(3000);
   const switched = await reachDownloadRow(page, 'file.download.jpg');
-  const t0 = Date.now();
-  let progressAt: number | null = null;
-  const watcher = (async () => {
-    const until = Date.now() + 4000;
-    while (Date.now() < until) {
-      const words = await snackbarText(page).catch(() => null);
-      if (words && /Preparing your JPEG/.test(words)) {
-        progressAt = Date.now() - t0;
-        return;
-      }
-      await page.waitForTimeout(50);
-    }
-  })();
+  /* the snackbar's texts recorded in the page from the click on the JPEG row: on a cached render
+     "Saved <name>" replaces "Preparing your JPEG" about 16 ms after it lands, sooner than a read
+     from the test returns (about 55 ms each), so a poll never saw the progress notice */
+  await page.evaluate(() => {
+    const log: { clickAt: number | null; texts: { at: number; text: string }[] } = {
+      clickAt: null,
+      texts: [],
+    };
+    (window as unknown as { __tsJpegLog: typeof log }).__tsJpegLog = log;
+    window.addEventListener(
+      'click',
+      (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (log.clickAt === null && target?.closest('[data-control="menu.file.download.jpg"]'))
+          log.clickAt = performance.now();
+      },
+      { capture: true },
+    );
+    const read = () => {
+      const text = [
+        ...document.querySelectorAll(
+          '[data-control="snackbar"], [data-control="snackbar.upload.failed"], .ts-snackbar, [role="alert"]',
+        ),
+      ]
+        .map((el) => el.textContent.trim())
+        .filter((words) => words.length > 0)
+        .join(' | ');
+      if (text.length > 0 && text !== log.texts.at(-1)?.text)
+        log.texts.push({ at: performance.now(), text });
+    };
+    new MutationObserver(read).observe(document.body, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
+  });
   const file = await download(
     page,
     async () => {
@@ -3502,15 +3525,29 @@ test(title('export.picture.progress-and-capture'), async () => {
     },
     30_000,
   );
-  await watcher;
+  const log = await page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          __tsJpegLog?: { clickAt: number | null; texts: { at: number; text: string }[] };
+        }
+      ).__tsJpegLog ?? null,
+  );
+  const clickAt = log?.clickAt ?? null;
+  const texts = (log?.texts ?? []).map((entry) => ({
+    ms: clickAt === null ? null : Math.round(entry.at - clickAt),
+    text: entry.text,
+  }));
+  const progressAt = texts.find((entry) => /Preparing your JPEG/.test(entry.text))?.ms ?? null;
   await closeDialogs(page).catch(() => undefined);
   if (switched) await menuPath(page, 'tools', 'tools.advancedTools');
   test.info().annotations.push({
     type: 'jpeg',
-    description: `Preparing your JPEG after ${progressAt ?? 'never'} ms; ${file.name} in ${file.ms} ms`,
+    description: `Preparing your JPEG ${progressAt ?? 'never'} ms after the click; ${file.name} in ${file.ms} ms; the snackbar read ${texts.map((entry) => `"${entry.text}" at ${entry.ms ?? '?'} ms`).join(', ') || 'nothing'}`,
   });
+  expect(clickAt, 'the click on File > Download > JPEG was recorded').not.toBeNull();
   expect(progressAt, 'Preparing your JPEG within 500 ms').not.toBeNull();
-  expect(progressAt!).toBeLessThanOrEqual(500 + 150);
+  expect(progressAt!).toBeLessThanOrEqual(500);
   expect(file.ms, 'the file within 4 s on an unchanged slide').toBeLessThanOrEqual(4000);
 });
 

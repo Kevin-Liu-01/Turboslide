@@ -759,6 +759,46 @@ deploy sets (`TURBOSLIDE_BUILD_COMMIT`). Every row the held preview failed passe
 header on the access page's second request can only be checked on a preview, because a local server
 has no Vercel Authentication in front of it.
 
+## The adapter layout
+
+On Kevin's "Push it" (2026-12-16) the seven lane tree went to `main` as `f4f5f006f..dc6d4204b`, a
+fast-forward, and on his "Ship it" the guard ran one pass (`gt-follow.sh --once`). The preview
+build `turboslide-a02i2moeh` (`dpl_AxsvsCL1VG9uK3wfTZNxMeFDreaF`) failed after `next build`, in
+`build-csp-manifest.mjs`: "no _not-found shell under .next/server/app". No check ran, the guard
+recorded an error (attempt 1 of 3), and production stayed on `87312187e`.
+
+Vercel builds Next 16.5 through a build adapter: it sets `NEXT_ADAPTER_PATH`, and the build log
+reads "Running onBuildComplete from Vercel". With an adapter, Next writes every prerendered
+document to `.next/server/route-cache/<kind>/<sha256 of the source route>/$<path>.html`
+(`next/dist/server/lib/route-cache-key.js` `getRouteCacheKey`, the path through
+`normalizePagePath`), and `.next/server/app` holds none. The step read `server/app` and
+`server/pages` alone, so on Vercel it found no shell at all. Before `d783d9b94` made the
+not-found shell required, it wrote an empty list there without a word, and every shell's flight
+scripts would have been refused, the `static csp /docs` fault of the held preview above.
+Step 30 read the same two folders, so it passed on the local build.
+
+A local build reproduces Vercel's layout with `NEXT_ADAPTER_PATH` set to a module whose default
+export is `{ name, onBuildComplete() {} }`: 0 documents under `server/app`, 55 under the route
+cache, and the same error. The fix:
+
+- `apps/studio/scripts/prerendered-shells.mjs` lists the prerendered documents of either layout,
+  each with its page and its router: the route cache's `APP_PAGE` and `PAGES` folders with
+  `normalizePagePath` inverted, else `server/app` and `server/pages` with the route groups
+  dropped. `build-csp-manifest.mjs` and `scripts/check-vercel-output.mjs` read the documents
+  through it, and `scripts/prerendered-shells.test.mjs` holds both layouts to the same pages.
+- On the adapter build the step writes 55 routes (48 paths, 6 patterns, the not-found shell) and
+  1,523 hashes from the adapter layout, and the proxy's trace names the list. On a plain build it
+  writes the same 55 pages, patterns, order and hash counts from the plain layout. Step 30 meets
+  47 of 47 assertions on the plain build. On the adapter build it meets 46 of 47: every prerender
+  and csp row passes, and `route traces` reads no server runtime, because Next writes no
+  `next-server.js.nft.json` with an adapter. Step 30 runs on the plain build of step 6.
+- The proxy's trace records the list's hash during `next build`, while the file is the
+  placeholder, and Vercel's adapter passes that hash with the file (`.vc-config.json`
+  `fileHashes`). The placeholder now carries a value unique to the build, so the recorded hash
+  never names another build's list. Whether Vercel reads the file at upload or trusts the hash
+  is not visible from here. The preview smoke's `static csp /docs` row reads the served policy
+  against the page's inline scripts, so a list that did not reach the function holds the pass.
+
 ## The feel rows
 
 `feel-99d8dd4bc.json` and `feel-99d8dd4bc.md` are the feel harness's run on `next start` of

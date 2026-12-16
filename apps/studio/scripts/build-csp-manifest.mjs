@@ -3,7 +3,9 @@
 // "Drop strict-dynamic"). A prerendered shell is served as the build wrote it, so the inline
 // scripts Next put in it (the flight data) carry no nonce, and the policy admits them by their
 // hashes. This step runs after `next build` (the package's `build`), reads every prerendered HTML
-// file under .next/server/app and .next/server/pages, and writes generated/csp-shells.json: one
+// file the build wrote, in either of Next's two layouts (scripts/prerendered-shells.mjs: a local
+// build's `.next/server/app` and `pages`, or Vercel's adapter build's `.next/server/route-cache`),
+// and writes generated/csp-shells.json: one
 // entry per shell with the route's pattern and the `'sha256-…'` source of each inline script that
 // runs (a data block, `application/json` or `application/ld+json`, is not script and needs none).
 // The proxy reads it through src/server/csp-hashes.ts `shellHashesFor`; concrete paths come first,
@@ -15,15 +17,20 @@
 // puts the path in the proxy's trace, and the run after the build fills the file the trace already
 // names. It exits 1 when the trace
 // does not name it: the held preview of bdcd4f3b5 read no list from `.next/` and refused the
-// shells' scripts (docs/rebuild/lane-1.md, "The held preview").
+// shells' scripts (docs/rebuild/lane-1.md, "The held preview"). The trace also records the
+// file's hash while it is the placeholder, and Vercel's adapter passes that hash with the file
+// (`.vc-config.json` `fileHashes`), so the placeholder carries a value unique to the build: the
+// recorded hash then never names another build's list.
 //
 //   node scripts/build-csp-manifest.mjs --placeholder   before `next build`
 //   node scripts/build-csp-manifest.mjs                 after it
 
-import { createHash } from 'node:crypto';
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { prerenderedShells } from './prerendered-shells.mjs';
 
 const APP = fileURLToPath(new URL('..', import.meta.url));
 const NEXT = join(APP, '.next');
@@ -33,7 +40,7 @@ const PROXY_TRACE = join(NEXT, 'server', 'middleware.js.nft.json');
 
 await mkdir(dirname(OUT), { recursive: true });
 if (process.argv.includes('--placeholder')) {
-  await writeFile(OUT, `${JSON.stringify({ routes: [] })}\n`);
+  await writeFile(OUT, `${JSON.stringify({ routes: [], placeholder: randomUUID() })}\n`);
   console.log("csp shells: an empty list at generated/csp-shells.json for the proxy's trace");
   process.exit(0);
 }
@@ -63,31 +70,6 @@ function inlineScripts(html) {
   return out;
 }
 
-async function htmlFiles(dir) {
-  let entries;
-  try {
-    entries = await readdir(dir, { withFileTypes: true, recursive: true });
-  } catch {
-    return [];
-  }
-  return entries
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
-    .map((entry) => join(entry.parentPath, entry.name));
-}
-
-/**
- * The route a prerendered file answers: its path under the folder without the route groups
- * (`(slides)/decks.html` answers `/decks`), `index` as `/`.
- */
-function routeOf(root, file) {
-  const path = relative(root, file)
-    .split(sep)
-    .filter((segment) => !/^\(.+\)$/.test(segment))
-    .join('/')
-    .replace(/\.html$/, '');
-  return path === 'index' || path === '' ? '/' : `/${path.replace(/\/index$/, '')}`;
-}
-
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const manifest = JSON.parse(await readFile(join(NEXT, 'routes-manifest.json'), 'utf8'));
@@ -101,27 +83,30 @@ const patterns = [];
    the last entry and match any path (lane 7 measured /nope answering 404 with its 16 flight scripts
    refused). The pages router's error documents answer no address here. */
 let notFound = null;
-for (const root of [join(NEXT, 'server/app'), join(NEXT, 'server/pages')]) {
-  for (const file of await htmlFiles(root)) {
-    const page = routeOf(root, file);
-    if (page === '/_global-error' || page === '/404' || page === '/500') continue;
-    const hashes = [...new Set(inlineScripts(await readFile(file, 'utf8')).map(hashSource))];
-    if (page === '/_not-found') {
-      if (root.endsWith('app')) notFound = { page, regex: '^/', hashes };
-      continue;
-    }
-    if (page.includes('[')) {
-      const dynamic = dynamicOrder.get(page);
-      if (dynamic === undefined) throw new Error(`no route pattern for the shell ${page}`);
-      patterns.push({ page, regex: dynamic.regex, hashes, order: dynamic.index });
-    } else {
-      exact.push({ page, regex: `^${escape(page === '/' ? '' : page)}(?:/)?$`, hashes });
-    }
+const { layout, shells } = prerenderedShells(NEXT);
+const seen = new Set();
+for (const { file, page, router } of shells) {
+  if (page === '/_global-error' || page === '/404' || page === '/500') continue;
+  if (seen.has(page)) throw new Error(`two prerendered shells answer ${page}`);
+  seen.add(page);
+  const hashes = [...new Set(inlineScripts(await readFile(file, 'utf8')).map(hashSource))];
+  if (page === '/_not-found') {
+    if (router === 'app') notFound = { page, regex: '^/', hashes };
+    continue;
+  }
+  if (page.includes('[')) {
+    const dynamic = dynamicOrder.get(page);
+    if (dynamic === undefined) throw new Error(`no route pattern for the shell ${page}`);
+    patterns.push({ page, regex: dynamic.regex, hashes, order: dynamic.index });
+  } else {
+    exact.push({ page, regex: `^${escape(page === '/' ? '' : page)}(?:/)?$`, hashes });
   }
 }
 exact.sort((a, b) => a.page.localeCompare(b.page));
 patterns.sort((a, b) => a.order - b.order);
-if (notFound === null) throw new Error('no _not-found shell under .next/server/app');
+if (notFound === null) {
+  throw new Error(`no app _not-found shell among the ${shells.length} of the ${layout} layout`);
+}
 const routes = [
   ...exact,
   ...patterns.map(({ page, regex, hashes }) => ({ page, regex, hashes })),
@@ -130,7 +115,7 @@ const routes = [
 await writeFile(OUT, `${JSON.stringify({ routes }, null, 1)}\n`);
 const total = routes.reduce((sum, route) => sum + route.hashes.length, 0);
 console.log(
-  `csp shells: ${routes.length} routes (${exact.length} paths, ${patterns.length} patterns, the not-found shell), ${total} hashes`,
+  `csp shells: ${routes.length} routes (${exact.length} paths, ${patterns.length} patterns, the not-found shell), ${total} hashes, from the ${layout} layout`,
 );
 
 const trace = JSON.parse(await readFile(PROXY_TRACE, 'utf8'));

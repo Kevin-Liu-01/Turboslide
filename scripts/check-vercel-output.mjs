@@ -25,7 +25,11 @@
 //   and the GT deck's pictures under public/decks/gt-brand/assets (REBUILD.md 4.3 item 14), the
 //   raster types alone.
 // - prerendered: /home, /features, /faq and /about as static documents that ship no framework
-//   script (REBUILD.md 4.3 item 18), and the docs pages.
+//   script (REBUILD.md 4.3 item 18), and the docs pages. The documents are read in either of the
+//   layouts Next writes (apps/studio/scripts/prerendered-shells.mjs): a local build's
+//   `server/app` and `server/pages`, or the `server/route-cache` of a build with an adapter, which
+//   is how Vercel builds; the guard's pass of dc6d4204b failed on Vercel where this step passed on
+//   the local layout (docs/rebuild/lane-1.md, "The adapter layout").
 // - csp: generated/csp-shells.json admits every inline script of every prerendered shell under
 //   the shell's own entry, the proxy's trace names it, and no shell carries a nonce fixed at
 //   build (decision 7: a shell's inline scripts pass by their hashes, a rendered page's by the
@@ -51,6 +55,8 @@ import {
 import { createHash } from 'node:crypto';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { prerenderedShells } from '../apps/studio/scripts/prerendered-shells.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -189,16 +195,6 @@ function filesUnder(dir, test) {
   return readdirSync(dir, { withFileTypes: true, recursive: true })
     .filter((entry) => entry.isFile() && test(entry.name))
     .map((entry) => join(entry.parentPath, entry.name));
-}
-
-/** The route a prerendered file answers, its route groups dropped (build-csp-manifest.mjs `routeOf`). */
-function routeOf(root, file) {
-  const path = relative(root, file)
-    .split(sep)
-    .filter((segment) => !/^\(.+\)$/.test(segment))
-    .join('/')
-    .replace(/\.html$/, '');
-  return path === 'index' || path === '' ? '/' : `/${path.replace(/\/index$/, '')}`;
 }
 
 /** Every inline script of a document that runs, by its text. */
@@ -356,10 +352,18 @@ row(
 // the prerendered documents
 const appDir = join(NEXT, 'server/app');
 const pagesDir = join(NEXT, 'server/pages');
+const prerendered = prerenderedShells(NEXT);
 for (const page of SITE_PAGES) {
-  const file = join(pagesDir, `${page}.html`);
-  if (!existsSync(file)) {
-    row('prerender', `/${page}`, false, `no .next/server/pages/${page}.html`);
+  const file = prerendered.shells.find(
+    (shell) => shell.router === 'pages' && shell.page === `/${page}`,
+  )?.file;
+  if (file === undefined) {
+    row(
+      'prerender',
+      `/${page}`,
+      false,
+      `no prerendered /${page} in the ${prerendered.layout} layout`,
+    );
     continue;
   }
   const sources = scriptSources(readFileSync(file, 'utf8'));
@@ -373,10 +377,16 @@ for (const page of SITE_PAGES) {
       : `scripts ${sources.join(', ') || 'none'}`,
   );
 }
-const appShells = filesUnder(appDir, (name) => name.endsWith('.html'));
-const docsShells = appShells.filter((file) => routeOf(appDir, file).startsWith('/docs'));
+const appShells = prerendered.shells.filter((shell) => shell.router === 'app');
+const docsShells = appShells.filter((shell) => shell.page.startsWith('/docs'));
 row('prerender', 'the docs pages', docsShells.length > 1, `${docsShells.length} document(s)`);
-row('prerender', 'app shells', appShells.length > 0, `${appShells.length} document(s)`, false);
+row(
+  'prerender',
+  'app shells',
+  appShells.length > 0,
+  `${appShells.length} document(s), ${prerendered.layout} layout`,
+  false,
+);
 
 // REBUILD.md 4.3 item 14: the GT deck's pictures as public files, which the functions do not carry
 {
@@ -434,13 +444,7 @@ row('prerender', 'app shells', appShells.length > 0, `${appShells.length} docume
       : `${entries.length} route(s)`,
   );
   const ignored = new Set(['/_global-error', '/404', '/500']);
-  const shells = [
-    ...appShells.map((file) => ({ file, page: routeOf(appDir, file) })),
-    ...filesUnder(pagesDir, (name) => name.endsWith('.html')).map((file) => ({
-      file,
-      page: routeOf(pagesDir, file),
-    })),
-  ].filter(({ page }) => !ignored.has(page));
+  const shells = prerendered.shells.filter(({ page }) => !ignored.has(page));
   const uncovered = [];
   const fixedNonce = [];
   for (const { file, page } of shells) {

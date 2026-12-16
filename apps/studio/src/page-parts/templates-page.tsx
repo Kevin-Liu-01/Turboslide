@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { useRef, useState } from 'react';
+import type { FormEvent, KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
+import { Suspense, useLayoutEffect, useRef, useState } from 'react';
 
 import { AppBarBrand } from '@turboslide/chrome/AppBarBrand';
 import { Dialog } from '@turboslide/chrome/Dialog';
@@ -21,6 +21,7 @@ import { tipProps } from '@turboslide/chrome/Tooltip';
 import { LiveClone } from '@turboslide/viewer/LiveClone';
 
 import { useMountEffect } from '../components/useMountEffect';
+import { useStreamedList } from './deck-card-parts';
 import { RouterLinkSlot } from './link-slot';
 import { recordDeckOpened } from './recent';
 import {
@@ -138,10 +139,90 @@ function cardMenuItems(card: TemplateCard, manage: boolean): MenuItem[] {
   return items;
 }
 
-/** The gallery's client part over the gallery the server part read. */
-export function GalleryPage({ gallery }: { gallery: TemplateGallery }) {
-  const router = useRouter();
+/**
+ * The gallery's client part. The bar and the heading read nothing of the request, so they are the
+ * route's static shell (docs/REBUILD.md D1, docs/rebuild/lane-5.md); the gallery the server part
+ * reads streams under its own boundary with a frame of the groups at their size, and it is held
+ * across refetches and across the page being hidden and shown again.
+ */
+export function GalleryPage({ gallery }: { gallery: Promise<TemplateGallery> }) {
   const page = useRef<HTMLElement>(null);
+  return (
+    <main
+      ref={page}
+      className="ts-home ts-home-page ts-decks-page ts-gallery-page"
+      data-control={TEMPLATE_CONTROLS.page}
+    >
+      <header className="ts-appbar">
+        <div className="ts-decks-wrap ts-appbar-row">
+          <AppBarBrand linkComponent={RouterLinkSlot} homeTo="/decks" aboutTo="/home" />
+          <nav className="ts-appbar-nav" aria-label="Presentations">
+            <Link
+              href="/decks"
+              className="pt-ib is-text ts-appbar-link"
+              data-control="templates.back"
+              {...tipProps({ name: TEMPLATES.back, doc: 'Back to your presentations.' })}
+            >
+              <span className="pt-lb">{TEMPLATES.back}</span>
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <section className="ts-gallery ts-decks-wrap" aria-labelledby="ts-gallery-heading">
+        <h1 id="ts-gallery-heading">{TEMPLATES.title}</h1>
+        <Suspense fallback={<GalleryFrame />}>
+          <GalleryBody gallery={gallery} page={page} />
+        </Suspense>
+      </section>
+
+      <Snackbar />
+    </main>
+  );
+}
+
+/** how many cover frames stand in for each group while the gallery streams */
+const FRAME_CARDS = 3;
+
+/** The two groups' heads and a row of empty covers each, at the cards' size (D1). */
+function GalleryFrame() {
+  const frames = (
+    <ul className="ts-gallery-cards ts-gallery-cards-pending" aria-hidden="true">
+      {Array.from({ length: FRAME_CARDS }, (_, i) => (
+        <li key={i} className="ts-gallery-card ts-gallery-card-frame">
+          <span className="ts-gallery-cover" />
+          <div className="ts-gallery-body">
+            <span className="ts-frame-line" />
+            <span className="ts-frame-line is-short" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <div aria-busy="true" data-control="templates.pending">
+      <section className="ts-gallery-group">
+        <h2>{TEMPLATES.organisation}</h2>
+        {frames}
+      </section>
+      <section className="ts-gallery-group">
+        <h2>{TEMPLATES.turboslide}</h2>
+        {frames}
+      </section>
+    </div>
+  );
+}
+
+/** The gallery once it lands: the groups, the card menu, the rename and the delete confirm. */
+function GalleryBody({
+  gallery: galleryPromise,
+  page,
+}: {
+  gallery: Promise<TemplateGallery>;
+  page: RefObject<HTMLElement | null>;
+}) {
+  const gallery = useStreamedList(galleryPromise);
+  const router = useRouter();
   const snackbar = useSnackbar();
   const [creating, setCreating] = useState<string | null>(null);
   const [menu, setMenu] = useState<CardMenuState | null>(null);
@@ -150,9 +231,21 @@ export function GalleryPage({ gallery }: { gallery: TemplateGallery }) {
   /* a write in flight for a card: its menu takes no second click */
   const [busy, setBusy] = useState<string | null>(null);
 
-  useMountEffect(() => {
+  /* the page announces hydration once the cards can take a click, and names the default */
+  useLayoutEffect(() => {
+    page.current?.setAttribute('data-default', gallery.default);
+  }, [page, gallery.default]);
+  useLayoutEffect(() => {
     page.current?.setAttribute('data-hydrated', '');
-  });
+  }, [page]);
+  /* a menu or a dialog left open is closed when Next hides the page */
+  useLayoutEffect(
+    () => () => {
+      setMenu(null);
+      setConfirm(null);
+    },
+    [],
+  );
 
   const refresh = () => {
     router.refresh();
@@ -268,28 +361,7 @@ export function GalleryPage({ gallery }: { gallery: TemplateGallery }) {
   });
 
   return (
-    <main
-      ref={page}
-      className="ts-home ts-home-page ts-decks-page ts-gallery-page"
-      data-control={TEMPLATE_CONTROLS.page}
-      data-default={gallery.default}
-    >
-      <header className="ts-appbar">
-        <div className="ts-decks-wrap ts-appbar-row">
-          <AppBarBrand linkComponent={RouterLinkSlot} homeTo="/decks" aboutTo="/home" />
-          <nav className="ts-appbar-nav" aria-label="Presentations">
-            <Link
-              href="/decks"
-              className="pt-ib is-text ts-appbar-link"
-              data-control="templates.back"
-              {...tipProps({ name: TEMPLATES.back, doc: 'Back to your presentations.' })}
-            >
-              <span className="pt-lb">{TEMPLATES.back}</span>
-            </Link>
-          </nav>
-        </div>
-      </header>
-
+    <>
       {/* the theme's sprite once, so a cover's GT mark (`<use href="#gt-mark">`) draws (SPEC 5.1), the way DeckViewer mounts it */}
       <div
         className="ts-sprite"
@@ -297,40 +369,36 @@ export function GalleryPage({ gallery }: { gallery: TemplateGallery }) {
         dangerouslySetInnerHTML={{ __html: gallery.sprite }}
       />
 
-      <section className="ts-gallery ts-decks-wrap" aria-labelledby="ts-gallery-heading">
-        <h1 id="ts-gallery-heading">{TEMPLATES.title}</h1>
-
-        <section
-          className="ts-gallery-group"
-          aria-labelledby="ts-gallery-organisation"
-          data-control={TEMPLATE_CONTROLS.organisation}
-        >
-          <h2 id="ts-gallery-organisation">{TEMPLATES.organisation}</h2>
-          {gallery.organisation.length === 0 ? (
-            <p className="ts-gallery-empty" data-control="templates.group.organisation.empty">
-              {TEMPLATES.empty}
-            </p>
-          ) : (
-            <ul className="ts-gallery-cards">
-              {gallery.organisation.map((card) => (
-                <GalleryCard key={card.id} card={card} {...cardProps(card)} />
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section
-          className="ts-gallery-group"
-          aria-labelledby="ts-gallery-turboslide"
-          data-control={TEMPLATE_CONTROLS.turboslide}
-        >
-          <h2 id="ts-gallery-turboslide">{TEMPLATES.turboslide}</h2>
+      <section
+        className="ts-gallery-group"
+        aria-labelledby="ts-gallery-organisation"
+        data-control={TEMPLATE_CONTROLS.organisation}
+      >
+        <h2 id="ts-gallery-organisation">{TEMPLATES.organisation}</h2>
+        {gallery.organisation.length === 0 ? (
+          <p className="ts-gallery-empty" data-control="templates.group.organisation.empty">
+            {TEMPLATES.empty}
+          </p>
+        ) : (
           <ul className="ts-gallery-cards">
-            {gallery.turboslide.map((card) => (
+            {gallery.organisation.map((card) => (
               <GalleryCard key={card.id} card={card} {...cardProps(card)} />
             ))}
           </ul>
-        </section>
+        )}
+      </section>
+
+      <section
+        className="ts-gallery-group"
+        aria-labelledby="ts-gallery-turboslide"
+        data-control={TEMPLATE_CONTROLS.turboslide}
+      >
+        <h2 id="ts-gallery-turboslide">{TEMPLATES.turboslide}</h2>
+        <ul className="ts-gallery-cards">
+          {gallery.turboslide.map((card) => (
+            <GalleryCard key={card.id} card={card} {...cardProps(card)} />
+          ))}
+        </ul>
       </section>
 
       {menu !== null && menuCard !== undefined ? (
@@ -371,9 +439,7 @@ export function GalleryPage({ gallery }: { gallery: TemplateGallery }) {
           <p>{TEMPLATES.slides(confirm.slides)} and the template record leave this Turboslide.</p>
         </Dialog>
       ) : null}
-
-      <Snackbar />
-    </main>
+    </>
   );
 }
 

@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { AppBarBrand } from '@turboslide/chrome/AppBarBrand';
-import { DeleteForeverDialog } from '@turboslide/chrome/dialogs/DeleteForever';
 /* the base glyphs alone, without the editor's set (hardening HR-PC#2) */
 import { Icon } from '@turboslide/chrome/icons-base';
 /* the page words without the rest of the strings file (hardening HR-PC#2) */
@@ -67,6 +66,19 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/*
+ * Delete forever's confirm, loaded when the pointer or the focus reaches the list (G10): the
+ * dialog's module carries the chrome's strings, which the page never shows until then, and the
+ * route's script stays under its budget (docs/rebuild/lane-5.md)
+ */
+const loadDeleteForever = () => import('@turboslide/chrome/dialogs/DeleteForever');
+const DeleteForeverDialog = lazy(() =>
+  loadDeleteForever().then((module) => ({ default: module.DeleteForeverDialog })),
+);
+
+/** The date the rows never read before the mount (TrashRow words the stored date until then). */
+const PRERENDER_CLOCK = new Date(0);
+
 type Confirm = { kind: 'one'; card: DeckCard } | { kind: 'all'; cards: ReadonlyArray<DeckCard> };
 
 /** The empty trash (SPEC-4 1.10): one line, no action. */
@@ -90,6 +102,8 @@ export function TrashPage({ decks }: { decks: Promise<TrashListing> }) {
     setMounted(true);
     page.current?.setAttribute('data-hydrated', '');
   });
+  /* the confirm left open is closed when Next hides the page */
+  useLayoutEffect(() => () => setConfirm(null), []);
 
   const refresh = useCallback(() => {
     // not awaited (0.32): the card left at the click; the server part confirms behind it
@@ -172,7 +186,10 @@ export function TrashPage({ decks }: { decks: Promise<TrashListing> }) {
       snackbar.show(`Deleted ${removed} presentation${removed === 1 ? '' : 's'} forever`);
   };
 
-  const now = new Date();
+  /* the clock is read once the page has mounted: a prerender that read it would make the whole
+     page dynamic and leave the route no static shell (docs/rebuild/lane-5.md); before the mount
+     the rows word the stored date, as the server rendered it */
+  const now = mounted ? new Date() : PRERENDER_CLOCK;
 
   return (
     <main ref={page} className="ts-home ts-home-page ts-decks-page ts-trash-page">
@@ -192,7 +209,12 @@ export function TrashPage({ decks }: { decks: Promise<TrashListing> }) {
         </div>
       </header>
 
-      <section className="ts-trash" aria-labelledby="ts-trash-heading">
+      <section
+        className="ts-trash"
+        aria-labelledby="ts-trash-heading"
+        onPointerOver={() => void loadDeleteForever()}
+        onFocus={() => void loadDeleteForever()}
+      >
         <div className="ts-decks-wrap">
           {/* the listing streams behind the shell (SPEC-4 0.29): the frames stand in until it lands,
           and a refetch keeps the cards on the page (decks.index.tsx useStreamedList) */}
@@ -225,15 +247,17 @@ export function TrashPage({ decks }: { decks: Promise<TrashListing> }) {
       </section>
 
       {confirm !== null ? (
-        <DeleteForeverDialog
-          title={confirm.kind === 'one' ? confirm.card.title : HOME.trash}
-          {...(confirm.kind === 'one'
-            ? { slides: confirm.card.slides }
-            : { count: confirm.cards.length })}
-          busy={busy.size > 0}
-          onClose={() => setConfirm(null)}
-          onConfirm={() => void remove(confirm.kind === 'one' ? [confirm.card] : confirm.cards)}
-        />
+        <Suspense fallback={null}>
+          <DeleteForeverDialog
+            title={confirm.kind === 'one' ? confirm.card.title : HOME.trash}
+            {...(confirm.kind === 'one'
+              ? { slides: confirm.card.slides }
+              : { count: confirm.cards.length })}
+            busy={busy.size > 0}
+            onClose={() => setConfirm(null)}
+            onConfirm={() => void remove(confirm.kind === 'one' ? [confirm.card] : confirm.cards)}
+          />
+        </Suspense>
       ) : null}
 
       <Snackbar />

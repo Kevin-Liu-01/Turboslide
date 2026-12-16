@@ -81,12 +81,20 @@ html:has(.ts-home-page) {
 
 /* ---- the bar: the lockup, the search field, then Trash and Sign In (or the way back) ---- */
 
+/* full width and 44 px, the editor's title row (TitleRow.css): the mark sits where the title row
+   draws it, 14 px in and 10 px down (10 px in under 480 px), so it stays still from /decks to
+   /edit (feel row G4) */
 .ts-decks-page .ts-appbar-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 24px;
-  min-height: 64px;
+  --bar-start: 14px;
+  --bar-end: 12px;
+  width: auto;
+  min-height: 44px;
+  margin-inline: 0;
+  padding: 0 var(--bar-end) 0 var(--bar-start);
 }
 
 /* the gallery and the trash have no search: the way back takes the bar's end */
@@ -159,6 +167,18 @@ html:has(.ts-home-page) {
   display: inline-flex;
   justify-content: flex-end;
   min-width: 0;
+}
+
+/* the static shell's Sign In slot (docs/REBUILD.md D1): the button's box, unseen, so the bar does
+   not move when the request's facts fill it */
+.ts-decks-page .ts-appbar-slot {
+  visibility: hidden;
+}
+
+/* an empty list draws nothing under the start band (D2); the marker keeps a one pixel box where
+   the list would start, so a reader of the page (the specs) finds it on screen */
+.ts-decks-page .ts-home-empty-figure[data-empty] {
+  min-block-size: 1px;
 }
 
 /* Trash, Sign In and the way back as text: ink, no frame, the plate under the pointer */
@@ -317,8 +337,8 @@ html:has(.ts-home-page) {
 }
 
 /* the opened order is this browser's alone: the band paints once, in its final order (SPEC-3 9.2 L1) */
-.ts-decks-page .ts-recent[data-pending] .ts-cards,
-.ts-decks-page .ts-recent[data-pending] .ts-rows {
+.ts-decks-page .ts-recent-body[data-pending] .ts-cards,
+.ts-decks-page .ts-recent-body[data-pending] .ts-rows {
   visibility: hidden;
 }
 
@@ -768,7 +788,7 @@ html:has(.ts-home-page) {
 
   .ts-decks-page .ts-appbar-row > .ts-brand-lockup {
     grid-column: 1;
-    min-height: 64px;
+    min-height: 44px;
   }
 
   .ts-decks-page .ts-appbar-row > .ts-appbar-nav {
@@ -776,9 +796,21 @@ html:has(.ts-home-page) {
     grid-row: 1;
   }
 
+  /* the search on its own row lines up with the page's wrap, not the bar's insets */
   .ts-decks-page .ts-appbar-search {
     grid-column: 1 / -1;
     max-width: none;
+    width: auto;
+    justify-self: stretch;
+    margin-inline: calc(var(--decks-side) - var(--bar-start))
+      calc(var(--decks-side) - var(--bar-end));
+  }
+}
+
+@media (max-width: 479px) {
+  .ts-decks-page .ts-appbar-row {
+    --bar-start: 10px;
+    --bar-end: 8px;
   }
 }
 

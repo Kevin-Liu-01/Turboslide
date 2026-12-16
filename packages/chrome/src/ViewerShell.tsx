@@ -174,7 +174,7 @@ function store(key: string, value: string): void {
   }
 }
 
-/** The stage box before the shell has booted: the sheet stays hidden until it is measured. */
+/** The stage box before the shell has booted; until it is measured the sheet fits in CSS. */
 const UNMEASURED: StageSize = { width: 0, height: 0 };
 
 function isNarrow(): boolean {
@@ -651,10 +651,6 @@ export function ViewerShell({
     () => ({ stageSize: booted ? stageSize : UNMEASURED }),
     [booted, stageSize],
   );
-  /* the root says when the sheet has its measured fit (`data-measured`), the commit that makes
-     Sheet.tsx visible; until then a route may fit the sheet in CSS from the stage box, so the
-     first slide paints with the document (the viewer's deck-page.css; docs/rebuild/lane-6.md P1) */
-  const measured = stage.stageSize.width > 0;
 
   useShellKeys(state, {
     enabled: !isEditor,
@@ -719,7 +715,6 @@ export function ViewerShell({
             data-sb={sb}
             data-density={density}
             data-settled={settledState ? '' : undefined}
-            data-measured={measured ? '' : undefined}
             data-present-shift={presentShift ? '' : undefined}
             data-sb-moving={sbMotion ?? undefined}
             data-entering={transition && !transition.native ? transition.to : undefined}
@@ -764,7 +759,6 @@ export function ViewerShell({
           data-sb={sb}
           data-density={density}
           data-settled={settledState ? '' : undefined}
-          data-measured={measured ? '' : undefined}
           data-present-shift={presentShift ? '' : undefined}
           data-sb-moving={sbMotion ?? undefined}
           data-entering={transition && !transition.native ? transition.to : undefined}

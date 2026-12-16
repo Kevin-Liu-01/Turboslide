@@ -279,45 +279,6 @@ body:has(.ts-deckview) {
   }
 }
 
-/* ---- the first paint (docs/REBUILD.md P1, docs/rebuild/lane-6.md) ----
-   Sheet.tsx draws the sheet hidden until the shell has measured the stage box after hydration
-   (ViewerShell.tsx `data-measured`), so the first slide's HTML sat in the document unseen for the
-   whole of the script's load: 1.1 to 1.45 s on a cold view of /deck/gt-brand at 1440. Until the
-   root is measured this rule fits the sheet from the stage box itself, with the arithmetic of
-   Sheet.tsx `fitSheet` (the sheet at round(min(w - 2 pad, (h - 2 pad) 16/9)) wide, centred, its
-   border one pixel out, the stage scaled by width / 1600; `tan(atan2(a, b))` is a / b as a
-   number), so the slide paints with the document and the measured fit lands on the same pixels.
-   A show (`?present=1`) keeps the measured path. */
-.ts-deckview .pt-viewer:not([data-measured], .is-present) .pt-sheet-stage {
-  --fit-pad: 28px;
-  --fit-w: round(min(100cqw - 2 * var(--fit-pad), (100cqh - 2 * var(--fit-pad)) * 16 / 9), 1px);
-  --fit-h: round(min((100cqw - 2 * var(--fit-pad)) * 9 / 16, 100cqh - 2 * var(--fit-pad)), 1px);
-  container-type: size;
-}
-
-.ts-deckview .pt-viewer:not([data-measured], .is-present) .pt-sheet-stage > .sheet {
-  left: calc(round((100cqw - var(--fit-w)) / 2, 1px) - 1px) !important;
-  top: calc(round((100cqh - var(--fit-h)) / 2, 1px) - 1px) !important;
-  width: var(--fit-w) !important;
-  height: var(--fit-h) !important;
-  visibility: visible !important;
-}
-
-.ts-deckview .pt-viewer:not([data-measured], .is-present) .pt-sheet-stage > .sheet > .ts-stage {
-  transform: scale(tan(atan2(var(--fit-w), 1600px))) !important;
-}
-
-/* at or below 900 px the pad is 12 px and the sheet sits under the toolbar (Sheet.tsx) */
-@media (max-width: 900px) {
-  .ts-deckview .pt-viewer:not([data-measured], .is-present) .pt-sheet-stage {
-    --fit-pad: 12px;
-  }
-
-  .ts-deckview .pt-viewer:not([data-measured], .is-present) .pt-sheet-stage > .sheet {
-    top: var(--fit-pad) !important;
-  }
-}
-
 /* the strip carries the place, so the progress row closes */
 .ts-deckview .pt-main {
   grid-template-rows: var(--pt-toolbar-h) minmax(0, 1fr) 0;

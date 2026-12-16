@@ -170,7 +170,8 @@ as `7c723b314`. The server build did not change, because no product file changed
   - Lane 6 touched no file under `Sheet`, `Stage`, `LiveClone` or the filmstrip.
   - Lane 4's E1 (uncommitted on `claude/rebuild-lane-4-editor-4f2e97` when told) fits the sheet in
     CSS before the measure, under `.pt-sheet-stage[data-fit='css']`. Once that lands, the
-    pre-measure block in `deck-page.css` repeats it and can be removed at integration.
+    pre-measure block in `deck-page.css` repeats it and can be removed at integration. It was
+    removed at the integration, with the `data-measured` attribute only it read.
 
 ## Running notes
 

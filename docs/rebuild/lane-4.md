@@ -85,8 +85,8 @@ at 295c652ce. The before is lane 2's run, `docs/rebuild/feel-12524a223.md`.
   folds the Search button; record the JPEG row's snackbar in the page instead of polling it; and
   clamp feel's E5 release point to the viewport on a row strip.
 
-Lane 1 answered the first two with `98fcb626d` and `251f35435` (both merged); the E5 clamp is
-open. Lane 1 answered the first three: `46d768260` (merged) moves the PDF and PowerPoint export rows to
+Lane 1 answered the first two with `98fcb626d` and `251f35435` (both merged) and the E5 clamp
+with `eb5a3366a` on rebuild-next (every E5 row passes at 390 and 1440 on this lane's build). Lane 1 answered the first three: `46d768260` (merged) moves the PDF and PowerPoint export rows to
 `export.card`, and the JPG, PNG, HTML and ZIP rows stay on the snackbar, since only those two
 formats use the card. `28052a0a6` reads the strip's own axis in E5. `add17cb0a` arms E7 on the
 z keydown.
@@ -153,7 +153,8 @@ rows are not measured because the strip is hidden at that width):
 - E5: the other cards make room at 1440 and now at 390 (no at `06d46f04a`). The drop is one
   write at 1440. At 390 the probe releases at 85 percent of the third card, x 431 in a 390 px
   viewport, so the release is off the page and no drop fires. Released at the card's middle, the
-  same drag moves the slide. The clamp is lane 1's probe (sent).
+  same drag moves the slide. Lane 1's `eb5a3366a` clamps the release to the viewport (382 at
+  390), and the drop is one write there too.
 - E6 to E8: the caret shows in the second click's next frame, and delete shows Undo. Undo and
   redo read 32, 32 and 48 ms, and no animation loops during a save.
 - E9: 13.2 and 12.9 ms at 1440 and 730. At 390 it is 71.6 ms (74.6 before), lane 6's open item.

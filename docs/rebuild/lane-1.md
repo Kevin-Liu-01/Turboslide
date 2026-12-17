@@ -918,3 +918,29 @@ The tmp store reads in milliseconds, so the check's saving shows only on Blob. A
 the change should read `x-vercel-cache: HIT` on `/new` and on `/api/s/write.readDraftBase` after
 the first request, no `Vercel-CDN-Cache-Control` header at the browser, and `/deck/gt-brand`'s
 first byte without the 0.38 to 0.75 s read on the second document within a minute.
+
+### On production (2026-12-17)
+
+The first guard pass held: production `realtime.title.two-typers` was red twice at load 9, in
+round 1 alone (a second word never showed live in the other browser while it was typed; no word
+was lost). The same signature was red on the first realtime runs of `4f2074648` and `9f88747c6`.
+The change touches no package code and the realtime Worker's bundle was unchanged; the draft's
+writes on `/new` never raise the name prompt, so the prompt's place in the test is as before. On
+Kevin's "Retry as is" the second pass promoted `24c3052e3` at 19:21:30Z as
+`turboslide-caz7spqei` (smoke 61/61, walk 129 0 2 0, specs 9/9, check 1340 s at load 6;
+production smoke 61/61; two-typers red once, in round 3, and green on the rerun).
+
+Read on `https://www.turboslide.com` after the promote:
+
+- `/new` is `x-vercel-cache: HIT` with its document's first byte at 44 to 151 ms.
+- `/api/s/write.readDraftBase` answers `HIT`, or `STALE` past the minute (served at once while
+  the CDN reads it again; the next request is `HIT` at age 2), in 18 to 39 ms. The browser sees
+  `Cache-Control: public, max-age=10` and no `Vercel-CDN-Cache-Control`. One of fourteen browser
+  loads met a miss and waited 2.7 s for the function.
+- The editor on `/new` is ready (studio handle and settled stage) at 313 to 426 ms at 1440 in
+  seven of eight loads (the eighth is the miss, 2.9 s), 324 to 402 ms at 730 and 351 to 442 ms at 390, against 629 to 864 ms warm
+  and 3.1 to 3.7 s cold in `feel-after-prod-838ec74.md`. The identity lands after the mount and
+  the editor adopts it (an anonymous label in every load); no console error.
+- `/deck/gt-brand`'s first byte is 37 to 120 ms while the open deck answer holds, 0.83 s on the
+  first request after it expired and 6.5 s on the first request after the promote, a cold
+  function. `/deck/no-such-deck-xyz` and `/deck/bad%2Fid` answer 404.

@@ -2583,21 +2583,8 @@ export function createEditorController(init: {
         forward: mutations.length,
         inverse: applied.inverse.length,
       });
-      /* a presentation that lives in the tab alone stores no name (docs/SITE.md D10): no prompt */
-      if (
-        identity !== undefined &&
-        identity.trust === 'label' &&
-        backend.tabOnly === undefined &&
-        !latest().namePrompt &&
-        !promptedName
-      ) {
-        // the name prompt fires on the first edit, never on open (SPEC-3 0.18); a burst of typing
-        // is an edit, so the dialog waits for the inline session to end rather than taking the
-        // caret mid word (measured: the first 100 keystroke run lost every character after the
-        // first burst to the prompt's field)
-        if (inlineActive || pointerHeld) namePromptDue = true;
-        else openNamePrompt();
-      }
+      edited = true;
+      askNameIfDue();
     }
     setDocument(applied.document, changedBy(mutations));
     stopFollowing();
@@ -2622,6 +2609,27 @@ export function createEditorController(init: {
   /* an inline text session is open (the Editor reports the caret); the name prompt waits for its end */
   let inlineActive = false;
   let namePromptDue = false;
+  /* an edit was written: /new reads the identity after the mount, so a visitor can edit first */
+  let edited = false;
+  /*
+   * The name prompt fires on the first edit, never on open (SPEC-3 0.18), or when the identity
+   * lands after that edit (`adoptIdentity`). A presentation that lives in the tab alone stores no
+   * name (docs/SITE.md D10): no prompt. A burst of typing is an edit, so the dialog waits for the
+   * inline session to end rather than taking the caret mid word (measured: the first 100
+   * keystroke run lost every character after the first burst to the prompt's field).
+   */
+  const askNameIfDue = (): void => {
+    if (
+      identity === undefined ||
+      identity.trust !== 'label' ||
+      backend.tabOnly !== undefined ||
+      latest().namePrompt ||
+      promptedName
+    )
+      return;
+    if (inlineActive || pointerHeld) namePromptDue = true;
+    else openNamePrompt();
+  };
   /* a pointer button is down (a drag of a card or a block may be live): the prompt waits for
      the release (docs/archive/rounds/POLISH.md item 103: it opened over the stage mid drag) */
   let pointerHeld = false;
@@ -4897,6 +4905,7 @@ export function createEditorController(init: {
       inboxCache = null;
       identitiesCache = null;
       publish({});
+      if (edited) askNameIfDue();
     },
     setActiveSlide(slideId) {
       if (slideId === snapshot.activeSlide) return;

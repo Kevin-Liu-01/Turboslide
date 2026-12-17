@@ -52,13 +52,14 @@ import { agentPrincipalId, parsePrincipalId } from '@turboslide/identity/ids';
 import type { LinkGrant, Principal } from '@turboslide/identity/access';
 import type { PrincipalRecord } from '@turboslide/identity/principal';
 import { DeniedError, authorize, boundDecide, denialBody, missingRecordMode } from './authorize';
+import { newDeckId } from './deck-id';
+import { forgetOpen } from './open-decks';
 import type { RequestIdentity } from './room';
 import {
   decksDir,
   exportBlobClient,
   hasStoredDeck,
   isSeedDeck,
-  newDeckId,
   openDeckStore,
   stateDir,
   storeSelection,
@@ -657,7 +658,11 @@ export async function writeAccess(
   ifMatch: string | null | undefined,
 ): Promise<StoredAccess> {
   const parsed = accessRecordSchema.parse(record);
-  return (await accessStore()).write(deckId, parsed, ifMatch === undefined ? {} : { ifMatch });
+  const stored = await (
+    await accessStore()
+  ).write(deckId, parsed, ifMatch === undefined ? {} : { ifMatch });
+  await forgetOpen(deckId);
+  return stored;
 }
 
 /**
@@ -1014,6 +1019,8 @@ export function hostedAccessHooks(
       if (loaded === undefined) loaded = await fresh(d.store);
       await indexNewLinks(d.links, deckId, loaded?.record ?? null, parsed);
       loaded = await writeBasedOn(d.store, deckId, parsed, loaded);
+      // the proxy's document check keeps an open deck's answer for a minute (server/open-decks.ts)
+      await forgetOpen(deckId);
       await d.announce(deckId, parsed.revision).catch(() => undefined);
     },
     // `share.get` over HTTP and MCP names no other principal to a reader without share (HR-SD#1)

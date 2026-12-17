@@ -3,12 +3,15 @@ import type { Author, Lease, Version } from '@turboslide/schema/mutations';
 import type * as S from '../server/write';
 import type {
   DeckCreatedDetail,
+  DraftBase,
   EditorDeck,
+  EditorIdentity,
   LeaseSlideInput,
   StoreBusyAnswer,
   WriteDeckInput,
   WriteDeckResult,
 } from '../server/write';
+import { SERVER_FN_PREFIX } from '../server/next/server-fn-path';
 import { rpcFn } from './call';
 
 /**
@@ -19,11 +22,29 @@ import { rpcFn } from './call';
  */
 
 const readEditorDeckFn = rpcFn<typeof S.readEditorDeckFn>('write.readEditorDeck', 'GET');
+const readDraftBaseFn = rpcFn<typeof S.readDraftBaseFn>('write.readDraftBase', 'GET');
+const readOwnIdentityFn = rpcFn<typeof S.readOwnIdentityFn>('write.readOwnIdentity', 'GET');
 const heldOpIdsFn = rpcFn<typeof S.heldOpIdsFn>('write.heldOpIds', 'POST');
 const writeDeckFn = rpcFn<typeof S.writeDeckFn>('write.writeDeck', 'POST');
 const saveVersionFn = rpcFn<typeof S.saveVersionFn>('write.saveVersion', 'POST');
 const listVersionsFn = rpcFn<typeof S.listVersionsFn>('write.listVersions', 'GET');
 const leaseSlideFn = rpcFn<typeof S.leaseSlideFn>('write.leaseSlide', 'POST');
+
+/**
+ * The address of `readDraftBase`, which /new's document preloads at its first byte
+ * (app/(slides)/new/page.tsx) so the request `readDraftBase` sends finds its answer there.
+ */
+export const DRAFT_BASE_ADDRESS = `${SERVER_FN_PREFIX}write.readDraftBase`;
+
+/** The part of /new's payload every visitor shares, from the CDN (server/write.ts `readDraftBaseFn`). */
+export async function readDraftBase(): Promise<DraftBase> {
+  return JSON.parse(await readDraftBaseFn()) as DraftBase;
+}
+
+/** The caller's own identity, for the draft of /new (server/write.ts `readOwnIdentityFn`). */
+export async function readOwnIdentity(): Promise<EditorIdentity> {
+  return JSON.parse(await readOwnIdentityFn()) as EditorIdentity;
+}
 
 export async function heldOpIds(input: {
   deckId: string;

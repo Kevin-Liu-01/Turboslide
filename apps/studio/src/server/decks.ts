@@ -26,7 +26,7 @@ import { bandAssetResolver, frameBandOf } from '@turboslide/render/stage';
 
 import type { DeckCardStanding } from '../page-parts/deck-card';
 import { viewerAssetBase } from './asset-base';
-import type { AuthContext } from './authorize';
+import type { AuthContext, Via } from './authorize';
 import type { ListingScope } from './deck-scope';
 import { getRequest, setResponseHeader } from './next/request-scope';
 import { createServerFn } from './next/server-fn';
@@ -1033,10 +1033,41 @@ const deckInputValidator = (input: GetDeckInput): GetDeckInput => {
 };
 
 /**
- * The revision a deck is at (gslides-parity SPEC-4 3.11; PP 5 "The Blob read path"), read from
- * the manifest after the store synced it (on Blob the open pulls a moved manifest); null for a
- * missing deck. The viewer routes read it first so the `getDeck` and `getDeckSlides` requests
- * carry the revision in their URL, which is the CDN key.
+ * The revision a deck is at and how the caller may read it (gslides-parity SPEC-4 3.11; PP 5 "The
+ * Blob read path"), read from the manifest after the store synced it (on Blob the open pulls a
+ * moved manifest); null for a missing deck and for one the caller may not read. The read cell
+ * comes first (H3, DATA-1 and DATA-V1): a refusal is the missing deck's null, so the revision of
+ * a restricted deck never reaches a stranger and its existence neither. `via` is the decision's
+ * (`open` when the deck's general access lets anyone read it), which the proxy's document check
+ * keeps (server/open-decks.ts).
+ */
+export async function deckHead(data: {
+  deckId: string;
+  publishToken?: string;
+}): Promise<{ revision: number; via: Via } | null> {
+  const { DeniedError, authorize, denialBody, requestContext } = await import('./authorize');
+  const ctx = await requestContext();
+  if (data.publishToken !== undefined) ctx.publishToken = data.publishToken;
+  const read = await authorize(ctx, data.deckId, 'read', {
+    action: 'deck.revision',
+    transport: 'window',
+  });
+  if (!read.ok) {
+    // a revoked publish token travels to the page as getDeck's does (SPEC-3 6.4)
+    if (read.status === 410) throw new DeniedError(410, denialBody(read, 'read'));
+    return null;
+  }
+  try {
+    return { revision: await (await openDeckStore(data.deckId)).revision(), via: read.via };
+  } catch (error) {
+    if (error instanceof RangeError || error instanceof TypeError) return null;
+    throw error;
+  }
+}
+
+/**
+ * The revision a deck is at (`deckHead`), for a client that names it in the `getDeck` and
+ * `getDeckSlides` requests' URL, which is the CDN key; null for a missing deck.
  */
 export const deckRevision = createServerFn({ name: 'decks.deckRevision', method: 'GET' })
   .validator((input: { deckId: string; publishToken?: string }) => {
@@ -1053,26 +1084,8 @@ export const deckRevision = createServerFn({ name: 'decks.deckRevision', method:
         // outside a request: nothing to set
       }
     }
-    // the read cell first (H3, DATA-1 and DATA-V1): a refusal is the missing deck's null, so the
-    // revision of a restricted deck never reaches a stranger and its existence neither
-    const { DeniedError, authorize, denialBody, requestContext } = await import('./authorize');
-    const ctx = await requestContext();
-    if (data.publishToken !== undefined) ctx.publishToken = data.publishToken;
-    const read = await authorize(ctx, data.deckId, 'read', {
-      action: 'deck.revision',
-      transport: 'window',
-    });
-    if (!read.ok) {
-      // a revoked publish token travels to the page as getDeck's does (SPEC-3 6.4)
-      if (read.status === 410) throw new DeniedError(410, denialBody(read, 'read'));
-      return null;
-    }
-    try {
-      return { revision: await (await openDeckStore(data.deckId)).revision() };
-    } catch (error) {
-      if (error instanceof RangeError || error instanceof TypeError) return null;
-      throw error;
-    }
+    const head = await deckHead(data);
+    return head === null ? null : { revision: head.revision };
   });
 
 /**

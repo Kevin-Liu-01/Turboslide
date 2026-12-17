@@ -2,23 +2,25 @@ import { cache } from 'react';
 
 import type { Theme } from '@turboslide/viewer/theme';
 
-import { deckRevision, getDeck } from '../server/decks';
+import { getDeck } from '../server/decks';
 import type { DeckPayload, GetDeckInput } from '../server/decks';
 import { withPageScope } from '../server/next/page-scope';
 
 // The viewer's load (SPEC 3.4, 6.1), shared by /deck and /embed (gslides-parity SPEC-4 3.11; PP 6,
 // 5 "The Blob read path"): the document carries the lead slides' HTML alone (`LEAD_CARDS` of
 // @turboslide/chrome/shell-data, the stage's first slide and the sidebar's first screen of cards;
-// docs/rebuild/lane-6.md P1). The load reads the revision first (`deckRevision`), asks `getDeck`
-// for the payload with the lead's markup (`slides: 'first'`) and returns the request for the
-// other slides as `rest`, the input DeckViewer hands to `getDeckSlides` once it has mounted, so
-// the rest of the sidebar's clones and the grid fill in a moment after first paint while the
-// document holds the lead alone (85 slides were 381 KB of HTML and 6,470 nodes to hydrate).
-// Both reads are GET server functions whose URL names the deck, the theme and the revision, so a
-// client's request is a CDN key: the answer carries
-// `public, s-maxage=60, stale-while-revalidate=3600` when the reader reached the deck as anyone
-// would and the shape is the public one (server/decks.ts setDeckCacheHeader), else
-// `private, no-store`.
+// docs/rebuild/lane-6.md P1). The load asks `getDeck` for the payload with the lead's markup
+// (`slides: 'first'`) and returns the request for the other slides as `rest`, named by the
+// revision the payload carries: the input DeckViewer hands to `getDeckSlides` once it has
+// mounted, so the rest of the sidebar's clones and the grid fill in a moment after first paint
+// while the document holds the lead alone (85 slides were 381 KB of HTML and 6,470 nodes to
+// hydrate). That GET's URL names the deck, the theme and the revision, so the client's request
+// is a CDN key: the answer carries `public, s-maxage=60, stale-while-revalidate=3600` when the
+// reader reached the deck as anyone would and the shape is the public one (server/decks.ts
+// setDeckCacheHeader), else `private, no-store`. The load once read the revision first
+// (`deckRevision`) and passed it to `getDeck`, which uses an input revision only for an RPC's
+// cache header: a second authorize and manifest read on every document for nothing
+// (docs/rebuild/lane-1.md "The fresh presentation from the cache").
 //
 // The round four fixer (VERIFICATION-4 finding 6): the other slides travel as data and the viewer
 // fetches them after hydration through the cacheable GET, so the document is the shell and one
@@ -42,10 +44,10 @@ export type DeckLoaderData = {
 };
 
 /**
- * The load of /deck and /embed: the revision, the lead slides' payload, and the request for the
- * rest, or null for a deck that is missing or that the caller may not read. `card` asks for the
- * link card's standing (GF-2.1), which /deck's title and card read and /embed does not. One read
- * per request: the page and its metadata share it (`cache`).
+ * The load of /deck and /embed: the lead slides' payload and the request for the rest, or null
+ * for a deck that is missing or that the caller may not read. `card` asks for the link card's
+ * standing (GF-2.1), which /deck's title and card read and /embed does not. One read per request:
+ * the page and its metadata share it (`cache`).
  */
 export const loadDeckView = cache(
   (
@@ -55,20 +57,16 @@ export const loadDeckView = cache(
     card: boolean,
   ): Promise<DeckLoaderData | null> =>
     withPageScope(async () => {
-      const head = await deckRevision({
-        data: { deckId, ...(p === undefined ? {} : { publishToken: p }) },
-      });
-      if (!head) return null;
       const input: GetDeckInput = {
         deckId,
         ...(theme === undefined ? {} : { theme }),
-        revision: head.revision,
         ...(p === undefined ? {} : { publishToken: p }),
       };
       const payload = await getDeck({
         data: { ...input, slides: 'first', ...(card ? { card: true } : {}) },
       });
       if (!payload) return null;
-      return { payload, rest: payload.partial === true ? input : null };
+      const rest = payload.partial === true ? { ...input, revision: payload.deck.revision } : null;
+      return { payload, rest };
     }),
 );

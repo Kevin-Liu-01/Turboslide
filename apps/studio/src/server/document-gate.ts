@@ -1,5 +1,6 @@
-import { deckRevision } from './decks';
+import { deckHead } from './decks';
 import { newScope, runInScope } from './next/request-scope';
+import { isKnownOpen, noteOpen } from './open-decks';
 import { PUBLISH_TOKEN_PATTERN, publishedPlayerGate } from './published';
 
 /**
@@ -13,13 +14,18 @@ import { PUBLISH_TOKEN_PATTERN, publishedPlayerGate } from './published';
  *   404 with the page's own body (proxy.ts), the one answer for both, so a stranger learns
  *   nothing (H3, DATA-1).
  *
- * The read is `deckRevision`'s handler (server/decks.ts), the authorize cell and the store's
- * revision, inside a request scope over the proxy's `Request`, to which `principalStep` bound the
- * principal. A client navigation is not checked: the page streams the same page.
+ * The read is `deckHead` (server/decks.ts), the authorize cell and the store's revision, inside a
+ * request scope over the proxy's `Request`, to which `principalStep` bound the principal. A deck
+ * open to anyone keeps that answer for a minute (server/open-decks.ts), so its next documents
+ * skip the read; a request with a publish token always reads. A client navigation is not
+ * checked: the page streams the same page.
  */
 
 /** The deck pages the check covers, with the deck id as the second segment. */
 const GATED_PAGE = /^\/(edit|deck|embed|present|print)\/([^/]+)\/?$/i;
+
+/** A deck id, as the deck reads' validators take it (server/decks.ts). */
+const DECK_ID = /^[a-z0-9][a-z0-9-]*$/i;
 
 export type GateFacts = { nonce: string; requestId: string };
 
@@ -56,17 +62,18 @@ export async function documentGate(
     const gone = await publishedPlayerGate(request, gated.deckId);
     if (gone !== null) return gone;
   }
+  /* no deck has an id that is not a slug (`deckRevision`'s validator) */
+  if (!DECK_ID.test(gated.deckId)) return 'missing';
+  if (publishToken === undefined && (await isKnownOpen(gated.deckId))) return null;
   const scope = newScope(request, { ...facts, kind: 'page' });
   try {
     const head = await runInScope(scope, () =>
-      deckRevision({
-        data: { deckId: gated.deckId, ...(publishToken === undefined ? {} : { publishToken }) },
-      }),
+      deckHead({ deckId: gated.deckId, ...(publishToken === undefined ? {} : { publishToken }) }),
     );
-    return head === null ? 'missing' : null;
-  } catch (error) {
-    /* the validator refuses an id that is not a slug: no deck has it */
-    if (error instanceof Error && /deckId must be a slug/.test(error.message)) return 'missing';
+    if (head === null) return 'missing';
+    if (publishToken === undefined && head.via === 'open') noteOpen(gated.deckId);
+    return null;
+  } catch {
     return null;
   }
 }

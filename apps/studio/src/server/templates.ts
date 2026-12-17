@@ -157,7 +157,7 @@ export const listTemplateGalleryFn = createServerFn({
   };
 });
 
-/* the kit travels as JSON text, the way write.ts readDraftDeckFn carries the draft: TanStack
+/* the kit travels as JSON text, the way write.ts readDraftBaseFn carries the draft: TanStack
    Start's serializable check did not read through B5a's BrandKit (its hex colour and tuple types),
    and the form stays under the JSON transport of `/api/s/` (docs/REBUILD.md 4.3 item 1) */
 export const readDefaultKitFn = createServerFn({
@@ -175,8 +175,9 @@ export const readDefaultKitFn = createServerFn({
  * What the deployment's default kit is named and looks like (docs/archive/rounds/PRODUCT.md 4.1 "The deployment
  * default"; B5a's `DefaultKit` with the template it comes from): the template /new and the Blank
  * card start from, the kit's name for "Reset to <name>", the appearance a new presentation opens
- * in and the kit record itself. The request to the integrator in build/b5b.md has `readDraftDeck`
- * and the first write of /new read the template through `readDefaultTemplateId`.
+ * in and the kit record itself. The request to the integrator in build/b5b.md has `readDraftBase`
+ * (once `readDraftDeck`) and the first write of /new read the template through
+ * `readDefaultTemplateId`.
  */
 export async function readDeploymentDefaultKit(): Promise<DefaultKit> {
   return JSON.parse(await readDefaultKitFn()) as DefaultKit;

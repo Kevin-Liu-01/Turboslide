@@ -29,7 +29,8 @@ import {
   tierOf,
 } from '../../../../server/ratelimit';
 import { bearerKeyContext } from '../../../../server/route-caller';
-import { ensureDecks, newDeckId } from '../../../../server/root';
+import { newDeckId } from '../../../../server/deck-id';
+import { ensureDecks } from '../../../../server/root';
 
 // POST /api/decks/bundle (docs/deck-transfer.md): uploads a deck bundle and creates the deck it
 // holds on this studio, or replaces one. The body is the zip itself (`application/zip` or

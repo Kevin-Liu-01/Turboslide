@@ -25,9 +25,10 @@ import type { RealtimeTier } from '@turboslide/realtime/channel';
 import { spriteMarkup } from '@turboslide/theme/sprite';
 
 import type { MailMode } from './auth/mail/mailer';
+import { cacheDraftBase } from './draft-base-cdn';
 import { parseJsonInput } from './json';
 import type { Untrusted } from './json';
-import { getRequest, setCookie, setResponseStatus } from './next/request-scope';
+import { getRequest, setCookie, setResponseHeader, setResponseStatus } from './next/request-scope';
 import { createServerFn } from './next/server-fn';
 import { resyncReadSince } from './origins';
 import type { RecordOrigin } from './origins';
@@ -37,7 +38,6 @@ import {
   hasStoredDeck,
   hostingFacts,
   isUnsavedDraft,
-  newDraftDeckId,
   openDeckStore,
   templateDir,
 } from './root';
@@ -64,8 +64,9 @@ import {
  * or the hosted overlay, or the Blob mirror, whose write pushes to the store before it answers.
  *
  * The fresh presentation (gslides-parity SPEC 6.1): /new edits a draft built from the blank
- * template under an id of root.ts's draft shape that the store has not seen. `readDraftDeck`
- * hands the editor that document; the first write against revision 0 creates the deck through
+ * template under an id of the draft shape (deck-id.ts) that the store has not seen. The browser
+ * builds that document from `readDraftBase`, the part every visitor shares, and names it itself
+ * (page-parts/new-draft.ts); the first write against revision 0 creates the deck through
  * `createStoredDeck` (the Blob backend uploads it before the write lands) and then applies the
  * write, so a visit that only looks creates nothing; a lease or a thumbnail warm on an unsaved
  * draft answers as an empty deck would instead of failing, so the editor shows no error before
@@ -754,21 +755,32 @@ async function defaultKitOfCollection(): Promise<DefaultKit> {
 /** A draft's first save at or over this many milliseconds is logged with its phases (C2-F9). */
 const FIRST_SAVE_LOG_MS = 1000;
 
-export const readDraftDeckFn = createServerFn({
-  name: 'write.readDraftDeck',
+/**
+ * The part of /new's payload every visitor shares (gslides-parity SPEC 6.1): the default
+ * template's document titled "Untitled presentation" at revision 0, the sprite and the
+ * deployment's facts. The browser names the draft and stamps it (page-parts/new-draft.ts
+ * `draftPayload`) and reads its own identity apart (`readOwnIdentityFn`), so the document of /new
+ * is the same for every visit and the CDN serves it whole.
+ */
+export type DraftBase = {
+  document: DeckDocument;
+  sprite: string;
+  hosting: HostingFacts;
+  defaultKit: DefaultKit;
+  room: EditorRoom;
+  auth: EditorAuthFacts;
+};
+
+export const readDraftBaseFn = createServerFn({
+  name: 'write.readDraftBase',
   method: 'GET',
 }).handler(async (): Promise<string> => {
-  /* the person the draft belongs to (docs/archive/rounds/PEOPLE.md 3.11; production 1 and 2): the same identity
-     the editor boot carries, so the own chip, the account menu and the name prompt on the first
-     edit read the person and not the page's default author; the sign in facts beside it so the
-     Sign in row exists on /new where the deployment offers one */
-  const room = await import('./room');
   const auth = await import('./auth/identity');
-  const identity = await room.requestIdentity(getRequest(), { freshIndex: true });
-  sendMintedCookie(identity.setCookie);
-  const resolved = await room.resolveRequestIdentity(identity);
+  const room = await import('./room');
   const runtime = auth.identityRuntime();
   const decks = await ensureDecks();
+  // the default set on another instance (Use for new presentations) is in the store's templates
+  // index; one head brings it and the template's folder here (blob-templates.ts)
   await decks.templates.pull();
   const from = readDefaultTemplateId(decks.decksDir);
   const dir = await templateDir(from);
@@ -780,44 +792,24 @@ export const readDraftDeckFn = createServerFn({
      false for 45 s on every realtime row made from /new) */
   const selection = room.realtimeSelection();
   const { document } = loadDeckDir(dir);
-  const now = new Date();
-  let deckId = newDraftDeckId(now);
-  // 128 random bits make a collision a non event (H3, DATA-V1); a saved deck under the id is
-  // skipped anyway
-  while (await hasStoredDeck(deckId)) deckId = newDraftDeckId(now);
-  const stamp = now.toISOString();
   const defaultKit = readDefaultKit(decks.decksDir);
-  /* the appearance a new presentation opens in (docs/archive/rounds/PRODUCT.md 4.1, section 1's decision;
-     build/b5.md R8): the template's own when its manifest names one, else its kit's, light on
-     General Translation's deployment; a stored deck keeps whatever it has */
+  /* the appearance a new presentation opens in (docs/archive/rounds/PRODUCT.md 4.1, section 1's
+     decision; build/b5.md R8): the template's own when its manifest names one, else its kit's,
+     light on General Translation's deployment; a stored deck keeps whatever it has */
   const defaults =
     document.deck.defaults?.appearance === undefined
       ? { ...document.deck.defaults, appearance: defaultKit.appearance }
       : document.deck.defaults;
-  const result: EditorDeck = {
-    deckId,
+  const base: DraftBase = {
     document: {
-      deck: {
-        ...document.deck,
-        id: deckId,
-        title: DEFAULT_BLANK_TITLE,
-        revision: 0,
-        createdAt: stamp,
-        updatedAt: stamp,
-        defaults,
-      },
+      deck: { ...document.deck, title: DEFAULT_BLANK_TITLE, revision: 0, defaults },
       slides: document.slides,
     },
-    issues: [],
-    ok: true,
     sprite: readSprite(),
-    versions: [],
-    leases: [],
     hosting: hostingFacts(),
     defaultKit,
-    draft: true,
     room: { seq: 0, tier: selection.tier, notice: selection.notice },
-    identity: ownIdentityOf(resolved),
+    /* the sign in facts, so the Sign in row exists on /new where the deployment offers one */
     auth: {
       signIn: runtime.methods.available,
       email: runtime.methods.email,
@@ -826,7 +818,26 @@ export const readDraftDeckFn = createServerFn({
       mail: runtime.mailMode,
     },
   };
-  return JSON.stringify(result);
+  await cacheDraftBase();
+  return JSON.stringify(base);
+});
+
+/**
+ * The caller's own identity for /new (docs/archive/rounds/PEOPLE.md 3.11; production 1 and 2):
+ * the same identity the editor boot of /edit carries, so the own chip, the account menu and the
+ * name prompt on the first edit read the person and not the page's default author. The draft
+ * mounts without it and takes it when it lands (editor/controller.tsx `adoptIdentity`).
+ */
+export const readOwnIdentityFn = createServerFn({
+  name: 'write.readOwnIdentity',
+  method: 'GET',
+}).handler(async (): Promise<string> => {
+  const room = await import('./room');
+  const identity = await room.requestIdentity(getRequest(), { freshIndex: true });
+  sendMintedCookie(identity.setCookie);
+  const resolved = await room.resolveRequestIdentity(identity);
+  setResponseHeader('Cache-Control', 'private, no-store');
+  return JSON.stringify(ownIdentityOf(resolved));
 });
 
 /**

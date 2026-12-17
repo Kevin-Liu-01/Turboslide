@@ -851,3 +851,70 @@ E1 on `/new` is the editor's boot, which step 31 reads too. Its editor ready row
 every width (1440 331 to 385 ms, 730 230 to 534 ms, 390 683 to 1,105 ms) while `/edit/gt-brand`'s
 are faster at 1440 and 390. Lane 4's cached first slide (E1) takes it. G1 at 390 moved by one
 Event Timing step, inside the single run flips lane 0 recorded.
+
+## The fresh presentation from the cache
+
+The feel run on production after the ship of `838ec743a` (`feel-after-prod-838ec74.md`) found two
+pages that waited on a function behind a shell the CDN already had. `/new` streamed its draft
+from the function on every request, so its document ended 0.45 to 0.58 s after the request on a
+warm function and about 3 s on a cold one, and the editor's handle waited for that end. On
+`/deck/gt-brand` the proxy's document check read the access record and the store's revision
+before the first byte (0.38 to 0.75 s on a CDN hit), and the page then read the revision again.
+
+`/new` is a static page now (`○ /new` in the build's route table). Its document is the editor's
+skeleton and a preload of `write.readDraftBase`, a GET answer every visitor shares: the default
+template's document titled Untitled presentation at revision 0, the sprite, the hosting facts,
+the default kit, the realtime tier and the sign in methods. The browser names the draft and stamps
+it (`page-parts/new-draft.ts`, the id module `server/deck-id.ts` shared by both sides); the
+first write to an unsaved draft id creates the deck under the id the client sends, so a client
+made id behaves as the server made one did. The visitor's own identity is a second GET,
+`write.readOwnIdentity` (`private, no-store`), which the editor adopts when it arrives
+(`controller.adoptIdentity`), so the editor mounts on the shared part alone.
+
+The shared part's cache (`server/draft-base-cdn.ts`):
+
+- The CDN keeps it a minute and serves it stale for a day while it reads it again
+  (`Vercel-CDN-Cache-Control`), under the tag `turboslide-draft-base`.
+- The browser keeps it ten seconds (`Cache-Control: public, max-age=10`). Chromium hands a
+  preloaded answer to `fetch()` only while the answer is fresh in the browser's own terms (a
+  `fetch()` is a raw resource, which the per document reuse rule exempts). With no browser
+  lifetime the editor's call reloaded the preloaded answer: on `next start` every load sent the
+  request twice, the second with the preload's headers and no initiator. With ten seconds the
+  load sends it once.
+- Every template write (save, rename, delete and Use for new presentations, on every transport)
+  ends in the store's `templates.push`, which `server/root.ts` wraps so the push deletes the
+  tagged CDN entry; the next `/new` reads the new default. The other parts move only with a
+  deployment, which starts with an empty CDN cache.
+
+`/deck` and `/embed` read the deck once per document: `loadDeckView` calls `getDeck` alone and
+names the rest of the slides by the revision the payload carries. `getDeck` used an input revision
+only for an RPC's cache header, so the earlier `deckRevision` call was an authorize and a
+manifest read for nothing.
+
+The proxy's check keeps the answer for a deck open to anyone (`via: 'open'`) for 60 s in Vercel's
+Runtime Cache (`server/open-decks.ts`; an in-memory map on a checkout) and skips its read while the
+entry holds. An owner's, a grant's or a link's answer is never kept, a request with a publish
+token always reads, and an id that is not a slug answers 404 without a read. A share write
+deletes the entry in its region. What the entry can get wrong: a deck made restricted or deleted
+within the minute answers the check as open, so the page answers 200 with the You need access
+page its own `getDeck` draws (no slide reaches the caller) where the check answered 404. Each
+gated document costs one Runtime Cache read, and an open deck one write a minute per region.
+
+Measured on `next start` of this tree (port 4368, load 12 to 32):
+
+- `/new`: the document ends 6 to 10 ms after the request, first paint 44 to 72 ms at 1440, the
+  editor ready (studio handle and settled stage) at 160 to 231 ms at 1440, 158 to 212 ms at 730
+  and 711 to 807 ms at 390 (feel row E1, three runs); the first write accepted at 213 to 239 ms
+  at 1440 and 216 to 224 ms at 730, and 992 to 1,016 ms at 390, over the 600 ms target as in
+  every earlier local run. One `readDraftBase` request per load.
+- `/deck/gt-brand`: 200; `/deck/<unknown>` and `/deck/bad%2Fid`: 404 with the page's body.
+- `scripts/probes/new-write-probe.mjs` against the tmp store: every step ok.
+- `landing.spec.ts` on the file store: 7 of 7, after two stale lines main shares were corrected
+  (the created deck's asset count, which is the starting template's since the blank template
+  lost its four in `b997e9f14`, and the save cell of an untouched draft, which holds no words
+  since the product round).
+
+The tmp store reads in milliseconds, so the check's saving shows only on Blob. A deployment of
+the change should read `x-vercel-cache: HIT` on `/new` and on `/api/s/write.readDraftBase` after
+the first request, no `Vercel-CDN-Cache-Control` header at the browser, and `/deck/gt-brand`'s
+first byte without the 0.38 to 0.75 s read on the second document within a minute.

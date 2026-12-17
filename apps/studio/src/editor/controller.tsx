@@ -614,6 +614,12 @@ export type EditorController = {
   refreshPresence: () => void;
   /** the answer of Change name or Change avatar the editor wrote back (docs/archive/rounds/PEOPLE.md 3.11), so describe().state.account reads what the own chip draws until the room's own row carries it */
   noteOwnAnswer: (facts: MeAnswerFacts) => void;
+  /**
+   * the caller's own identity when it lands after the mount (the draft of /new reads it apart from
+   * the draft, page-parts/new-page.tsx): every own surface, the comment and inbox names and the
+   * name prompt of the next edit read it from then on
+   */
+  adoptIdentity: (identity: NonNullable<EditorDeck['identity']>) => void;
   setActiveSlide: (slideId: string) => void;
   select: (selection: Selection | null) => void;
   /** one Write: applied locally now, sent through the room; resolves when the room admitted it */
@@ -1138,7 +1144,8 @@ export function createEditorController(init: {
     } else list.push(burst);
   };
   let versionsTimer: ReturnType<typeof setTimeout> | undefined;
-  const identity = init.payload.identity;
+  /* the payload's, or the one /new reads after the mount (`adoptIdentity`) */
+  let identity = init.payload.identity;
   const pendingStore = backend.pendingStore();
   /* the tab's memory of its client ids (hotfix 2 cause B1): sessionStorage on the server backend */
   const idStorage = () => backend.idStorage(author);
@@ -4655,7 +4662,7 @@ export function createEditorController(init: {
               // the admin's alone (H3, DATA-V3)
               claimable:
                 record.owner === null &&
-                init.payload.identity?.kind === 'account' &&
+                identity?.kind === 'account' &&
                 snapshot.access.via === 'admin',
             }),
         role: snapshot.access.role,
@@ -4881,6 +4888,15 @@ export function createEditorController(init: {
     },
     noteOwnAnswer(facts) {
       ownAnswer = facts;
+    },
+    adoptIdentity(next) {
+      if (identity !== undefined && JSON.stringify(identity) === JSON.stringify(next)) return;
+      identity = next;
+      /* the three name maps read the identity; their keys do not, so they are dropped */
+      viewsCache = null;
+      inboxCache = null;
+      identitiesCache = null;
+      publish({});
     },
     setActiveSlide(slideId) {
       if (slideId === snapshot.activeSlide) return;

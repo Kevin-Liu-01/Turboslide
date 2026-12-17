@@ -4,9 +4,11 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { newDraftDeckId } from '../src/server/deck-id';
+
 // The root route and the fresh presentation (gslides-parity SPEC 6.1, 6.3; SPEC 14.3
 // `landing.spec.ts`): `/` redirects to /new with X-Robots-Tag: noindex; the draft shows Untitled
-// presentation, the two prompts and Not saved yet; nothing is written to the store until the first
+// presentation, the two prompts and no save words; nothing is written to the store until the first
 // edit; the first edit creates the deck under decks/untitled-<yyyymmdd>-<4 chars>, moves the
 // address to /edit/<id> and renames the deck to the heading (the auto-title, one write). The
 // draft decks the spec creates are removed afterwards with their caches, so `git status decks`
@@ -23,6 +25,22 @@ const DRAFT_ID = /^untitled-\d{8}-[a-z2-7]{26}$/;
 function draftDecks(): string[] {
   if (!existsSync(DECKS)) return [];
   return readdirSync(DECKS).filter((name) => DRAFT_ID.test(name));
+}
+
+/**
+ * How many assets the template a draft starts from carries: the one `default.json` names, else
+ * the blank template (store/templates.ts `readDefaultTemplateId`). A created deck carries them
+ * all; the blank template carries none since DR-D3#3 (b997e9f14), where it carried four before.
+ */
+function draftTemplateAssets(): number {
+  const record = join(DECKS, 'templates', 'default.json');
+  const id = existsSync(record)
+    ? (JSON.parse(readFileSync(record, 'utf8')) as { template: string }).template
+    : 'blank';
+  const manifest = JSON.parse(readFileSync(join(DECKS, 'templates', id, 'deck.json'), 'utf8')) as {
+    assets?: Record<string, unknown>;
+  };
+  return Object.keys(manifest.assets ?? {}).length;
 }
 
 function removeDeck(id: string): void {
@@ -72,12 +90,12 @@ async function invoke<T>(page: Page, action: string, input?: unknown): Promise<T
 /**
  * One of the editor's two write functions, called from the page so the request carries the
  * page's identity cookie and origin, over the server function wire (apps/studio/src/rpc/call.ts,
- * rpc/write.ts): `GET /api/s/write.readDraftDeck`, `POST /api/s/write.writeDeck` with the body
+ * rpc/write.ts): `GET /api/s/write.readDraftBase`, `POST /api/s/write.writeDeck` with the body
  * `{ d: <input> }`, and the answer `{ v: <value> }` or `{ error }`.
  */
 async function writeFn<T>(
   page: Page,
-  name: 'readDraftDeck' | 'writeDeck',
+  name: 'readDraftBase' | 'writeDeck',
   input?: unknown,
 ): Promise<T> {
   return page.evaluate(
@@ -85,7 +103,7 @@ async function writeFn<T>(
       const address = `/api/s/write.${fn}`;
       const headers = { accept: 'application/json' };
       const response =
-        fn === 'readDraftDeck'
+        fn === 'readDraftBase'
           ? await fetch(address, { headers })
           : await fetch(address, {
               method: 'POST',
@@ -151,23 +169,22 @@ test('the first write against a draft id creates the deck in the store (server f
   page,
 }) => {
   /* the same two server functions the editor calls, driven from a page so the calls carry its
-     identity: readDraftDeck hands out a draft, writeDeck against revision 0 creates the deck
-     first */
+     identity: readDraftBase hands out the part every draft shares, the id is made here as the
+     browser makes it (page-parts/new-draft.ts), and writeDeck against revision 0 creates the
+     deck first */
   await page.goto('/decks');
   await page.locator('.ts-home-page[data-hydrated]').waitFor({ timeout: 30_000 });
-  const draft = await writeFn<{ deckId: string; document: { deck: { title: string } } }>(
-    page,
-    'readDraftDeck',
-  );
+  const base = await writeFn<{ document: { deck: { title: string } } }>(page, 'readDraftBase');
+  const deckId = newDraftDeckId();
   const result = await writeFn<WriteAnswer>(page, 'writeDeck', {
-    deckId: draft.deckId,
+    deckId,
     write: {
       baseRevision: 0,
       author: { kind: 'human', name: 'e2e-landing' },
       mutations: [{ op: 'slide.set', slideId: 'title', path: '/heading', value: 'Draft saved' }],
     },
   });
-  const outcome = { deckId: draft.deckId, title: draft.document.deck.title, result };
+  const outcome = { deckId, title: base.document.deck.title, result };
   expect(outcome.title).toBe('Untitled presentation');
   expect(outcome.deckId).toMatch(DRAFT_ID);
   expect(outcome.result.ok).toBe(true);
@@ -180,7 +197,7 @@ test('the first write against a draft id creates the deck in the store (server f
   };
   expect(manifest.id).toBe(outcome.deckId);
   expect(manifest.revision).toBe(1);
-  expect(Object.keys(manifest.assets)).toHaveLength(4);
+  expect(Object.keys(manifest.assets)).toHaveLength(draftTemplateAssets());
   const slide = JSON.parse(
     readFileSync(join(DECKS, outcome.deckId, 'slides', 'title.json'), 'utf8'),
   ) as { heading: string };
@@ -201,7 +218,7 @@ test('the first write against a draft id creates the deck in the store (server f
   removeDeck(outcome.deckId);
 });
 
-test('the draft (editor attached) reads Untitled presentation, one Title slide, the two prompts and Not saved yet', async ({
+test('the draft (editor attached) reads Untitled presentation, one Title slide, the two prompts and an empty save cell', async ({
   page,
 }) => {
   await page.goto('/new');
@@ -219,8 +236,12 @@ test('the draft (editor attached) reads Untitled presentation, one Title slide, 
   await expect(prompts).toHaveCount(2, { timeout: 15_000 });
   await expect(prompts.nth(0)).toHaveText('Click to add title');
   await expect(prompts.nth(1)).toHaveText('Click to add subtitle');
-  /* the title row's save words (SPEC 12 "Title row") */
-  await expect(page.getByText('Not saved yet', { exact: true })).toBeVisible();
+  /* the title row's save cell (SPEC 12 "Title row"): on a draft nothing has written it keeps its
+     width and holds no words until the first edit (TitleRow.tsx, the product round), where it
+     read Not saved yet before */
+  const save = page.locator('[data-control="deck.saveState"]');
+  await expect(save).toHaveClass(/is-untouched/);
+  await expect(save).toHaveText('');
   /* nothing written */
   expect(draftDecks().filter((id) => !before.has(id))).toEqual([]);
 });
@@ -252,8 +273,9 @@ test('the first edit (editor attached) creates the deck, moves the address to /e
   };
   expect(manifest.id).toBe(info.id);
   expect(manifest.revision).toBe(1);
-  expect(Object.keys(manifest.assets)).toHaveLength(4);
-  expect(existsSync(join(DECKS, info.id, 'assets'))).toBe(true);
+  const assets = draftTemplateAssets();
+  expect(Object.keys(manifest.assets)).toHaveLength(assets);
+  if (assets > 0) expect(existsSync(join(DECKS, info.id, 'assets'))).toBe(true);
   /* the address follows the save without a reload (SPEC 6.1 history.replaceState) */
   await expect(page).toHaveURL(new RegExp(`/edit/${info.id}`));
   await expect(page.locator('.pt-viewer')).toHaveAttribute('data-settled', '');

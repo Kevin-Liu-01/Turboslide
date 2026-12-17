@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, rmSync, rmdirSync, statSync } from 'node:fs';
 import { statfs } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -18,6 +17,8 @@ import type { DeckStore } from '@turboslide/store/store';
 import type { CreateDeckInput, CreateDeckResult, DeckHead } from '@turboslide/store/templates';
 import { TEMPLATES_DIR } from '@turboslide/store/templates';
 
+import { isDraftDeckId } from './deck-id';
+import { purgingTemplates } from './draft-base-cdn';
 import { TOKEN_TTL_MS } from './tokens';
 
 /**
@@ -164,7 +165,7 @@ function runtime(): Runtime {
     blob = providers?.blob ?? (selection.kind === 'blob' ? devBlobClient : null);
     if (seed === null) log('no seed: the bundle carries no decks and there is no checkout');
   }
-  const decks = openHostedDecks({
+  const opened = openHostedDecks({
     selection,
     // the file store outside a workspace keeps the old behaviour: decks/ under the working directory
     workspaceDecksDir:
@@ -175,6 +176,8 @@ function runtime(): Runtime {
     ...(selection.kind === 'file' ? {} : { fetchAsset: fetchSeedAsset }),
     log,
   });
+  // every template write ends in `templates.push`, which deletes /new's cached draft base
+  const decks: HostedDecks = { ...opened, templates: purgingTemplates(opened.templates) };
   if (selection.kind !== 'file') {
     // the render worker's local mode reads these (apps/render-worker/src/paths.ts); pointing them
     // at the overlay keeps every worker client in this process on the same decks and a writable
@@ -406,54 +409,6 @@ export function deckCardFacts(deckId: string): {
 /** The folder of a deck template (decks/templates/<id>), materialized when hosted. */
 export async function templateDir(templateId: string): Promise<string> {
   return join((await ensureDecks()).decksDir, TEMPLATES_DIR, templateId);
-}
-
-// ---------------------------------------------------------------------------------------------
-// The ids of new decks (security hotfix H3, DATA-V1). A deck the studio makes from a browser
-// (the draft of /new, deck.create, deck.copy, a bundle upload) is named by 128 random bits, never
-// by the slug of its title or four characters of `Math.random`: the slug ids were a dictionary
-// away from every deck on the store, and a day's drafts were 1,679,616 ids. The title lives in the
-// manifest; the templates and the seed deck keep their slugs.
-
-/** The length of a new deck's id: 26 lower case base32 characters carrying 128 random bits. */
-export const DECK_ID_RANDOM_LENGTH = 26;
-
-const BASE32 = 'abcdefghijklmnopqrstuvwxyz234567';
-
-/** A new deck's id: 16 random bytes in lower case base32, a slug that names nothing guessable. */
-export function newDeckId(bytes: Uint8Array = randomBytes(16)): string {
-  let bits = 0;
-  let value = 0;
-  let out = '';
-  for (const byte of bytes) {
-    // at most 12 bits are pending after a byte, so 12 are kept
-    value = ((value << 8) | byte) & 0xfff;
-    bits += 8;
-    while (bits >= 5) {
-      out += BASE32[(value >>> (bits - 5)) & 31];
-      bits -= 5;
-    }
-  }
-  if (bits > 0) out += BASE32[(value << (5 - bits)) & 31];
-  return out;
-}
-
-// The fresh presentation (gslides-parity SPEC 6.1): /new edits a draft the store has not seen,
-// under an id of this shape, and the first write creates the deck under that id.
-
-/** `untitled-<yyyymmdd>-<26 base32 characters>`: a draft's id, the store's on its first write. */
-export const DRAFT_ID_PATTERN = /^untitled-\d{8}-[a-z2-7]{26}$/;
-
-/** A fresh draft id: the day, then 128 random bits (H3); two tabs on /new get two ids (SPEC 6.1). */
-export function newDraftDeckId(now: Date = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const day = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}`;
-  return `untitled-${day}-${newDeckId()}`;
-}
-
-/** True for an id of the draft shape; with `hasStoredDeck` false it names a draft nothing has saved. */
-export function isDraftDeckId(deckId: string): boolean {
-  return DRAFT_ID_PATTERN.test(deckId);
 }
 
 /**

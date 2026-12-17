@@ -535,6 +535,13 @@ export function EditorRoot({
   useLayoutEffect(() => {
     onController?.(controller);
   }, [controller, onController]);
+  /* the identity the draft of /new reads after the mount (page-parts/new-page.tsx): the
+     controller's own reads take it here and the render below reads it from the payload; on /edit
+     the payload carries it from the start and the controller already holds it */
+  const ownIdentity = payload.identity;
+  useEffect(() => {
+    if (ownIdentity !== undefined) controller.adoptIdentity(ownIdentity);
+  }, [controller, ownIdentity]);
   const [capabilities, setCapabilities] = useState<ExportCapabilities | null>(null);
   /* View > Mode for an editor (SPEC-3 5.3): Editing or Commenting; Viewing is the `?edit=0` flag */
   const [chosenMode, setChosenMode] = useState<'editing' | 'commenting'>('editing');

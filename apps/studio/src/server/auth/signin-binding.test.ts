@@ -343,6 +343,6 @@ describe('another browser', () => {
 
   test('the stored key of a token is the library hash', () => {
     // sha256 in base64url without padding, as better-auth's magic link defaultKeyHasher
-    expect(storedTokenOf('abc')).toBe('ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0');
+    expect(storedTokenOf('abc')).toBe('magic-link:ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0');
   });
 });

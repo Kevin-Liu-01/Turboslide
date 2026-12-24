@@ -195,6 +195,15 @@ describe('the regular expression fallback (no parser loaded)', () => {
   });
 });
 
+describe('the parser under jsdom', () => {
+  // patches/parse5@7.3.0.patch (GHSA-wp8c-jm64-5g84): unpatched, the pair decodes to 0x110000 and
+  // the parse throws a RangeError
+  it('parses two low surrogates in a row', () => {
+    const { window } = new JSDOM('<p>\uDC00\uDC00 kept</p>');
+    expect(window.document.querySelector('p')?.textContent).toContain(' kept');
+  });
+});
+
 describe('in a page the inline path waits for the parser (HR-W#6, CRIT-M9)', () => {
   const parser = () => createPurifier(DOMPurify(new JSDOM('').window), 'jsdom');
   afterEach(() => {

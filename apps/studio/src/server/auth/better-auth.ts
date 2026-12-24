@@ -1,4 +1,4 @@
-// Sign in through better-auth 1.7.4 (gslides-parity SPEC-3 0.20, 7.3, 7.4; research 03 C2, C4,
+// Sign in through better-auth 1.7.31 (gslides-parity SPEC-3 0.20, 7.3, 7.4; research 03 C2, C4,
 // E, F, H): the library's handler is mounted at `/api/auth/$` (routes/api/auth.$.ts), the Kysely
 // adapter runs over the identity database of db.ts, and the plugins are the magic link, the
 // email OTP (both in one mail through mail/), the device authorization flow for `turboslide
@@ -139,7 +139,7 @@ export function authHosts(env: Env): string[] {
 }
 
 /**
- * The library's base URL per request (better-auth 1.7.4's dynamic config): the request's Host
+ * The library's base URL per request (better-auth's dynamic config): the request's Host
  * when it is on the list, the public origin as the hosted fallback, else a refusal. A checkout
  * has no fallback, so a foreign Host is refused there too (better-auth.test.ts).
  */

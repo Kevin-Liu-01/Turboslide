@@ -19,6 +19,7 @@
 // missed is visible after the isolate that saw it is gone: `GET /control/db-unlisted` under the
 // database bearer answers the rows, and `realtime-env.mjs db-unlisted` prints their number.
 import { statementAllowed } from '@turboslide/realtime/d1-statements';
+import type { StatementList } from '@turboslide/realtime/d1-statements';
 
 import list from './db-statements.json';
 
@@ -37,8 +38,11 @@ export const dbCounters = {
   unlisted: 0,
 };
 
-/** The allowlist's skeletons, read once per isolate. */
-export const ALLOWED_STATEMENTS: ReadonlySet<string> = new Set(list.statements);
+/** The allowlist's skeletons, with those the release before still sends, read once per isolate. */
+export const ALLOWED_STATEMENTS: ReadonlySet<string> = new Set([
+  ...list.statements,
+  ...((list as StatementList).previous ?? []),
+]);
 
 /** The mode the Worker's `TURBOSLIDE_DB_STATEMENTS` names; anything but `report` enforces. */
 export function statementMode(value: string | undefined): StatementMode {

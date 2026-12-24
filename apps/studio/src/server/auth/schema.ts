@@ -198,6 +198,9 @@ export const TURBOSLIDE_TABLES = [
  * schema statement, so a build that read another version would try to migrate through `/db` and
  * fail. The release before keeps reading this value, so it boots on the newer database and its
  * rollback holds (docs/hardening/HARDENING.md 1.3 item 4).
+ *
+ * The version names the schema, not the installed library: better-auth 1.7.31 makes the tables of
+ * 1.7.4, so the value stays (the 2026-12-24 upgrade).
  */
 export const AUTH_SCHEMA_VERSION = 'better-auth 1.7.4; turboslide 2026-10-01.1';
 export const AUTH_SCHEMA_KEY = 'turboslide';

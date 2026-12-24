@@ -3,7 +3,7 @@
   "statements": [
     "delete from \"account\" where \"account\".\"userId\" = ?",
     "delete from \"deviceCode\" where \"deviceCode\".\"id\" = ?",
-    "delete from \"deviceCode\" where \"deviceCode\".\"id\" in (select \"deviceCode\".\"id\" from \"deviceCode\" where (\"deviceCode\".\"id\" = ? and \"deviceCode\".\"clientId\" = ? and \"deviceCode\".\"status\" = ?) limit ?) returning *",
+    "delete from \"deviceCode\" where \"deviceCode\".\"id\" in (select \"deviceCode\".\"id\" from \"deviceCode\" where (\"deviceCode\".\"id\" = ? and \"deviceCode\".\"clientId\" = ? and \"deviceCode\".\"status\" = ?) limit ?) and (\"deviceCode\".\"id\" = ? and \"deviceCode\".\"clientId\" = ? and \"deviceCode\".\"status\" = ?) returning *",
     "delete from \"session\" where \"session\".\"token\" = ?",
     "delete from \"session\" where \"session\".\"userId\" = ?",
     "delete from \"ts_alias\" where \"userId\" = ?",
@@ -13,8 +13,9 @@
     "delete from \"ts_reports\" where \"day\" < ?",
     "delete from \"user\" where \"user\".\"id\" = ?",
     "delete from \"verification\" where \"verification\".\"expiresAt\" < ?",
-    "delete from \"verification\" where \"verification\".\"id\" in (select \"verification\".\"id\" from \"verification\" where \"verification\".\"id\" = ? limit ?) returning *",
+    "delete from \"verification\" where \"verification\".\"id\" in (select \"verification\".\"id\" from \"verification\" where \"verification\".\"id\" = ? limit ?) and \"verification\".\"id\" = ? returning *",
     "delete from \"verification\" where \"verification\".\"identifier\" = ?",
+    "delete from \"verification\" where (\"verification\".\"identifier\" = ? and \"verification\".\"id\" <> ? and \"verification\".\"createdAt\" <= ?)",
     "insert into \"account\" ({columns}) values ({values}) returning *",
     "insert into \"deviceCode\" ({columns}) values ({values}) returning *",
     "insert into \"session\" ({columns}) values ({values}) returning *",
@@ -70,5 +71,9 @@
     "update \"ts_quota\" set {assignments} where \"key\" = ?",
     "update \"user\" set {assignments} where \"id\" = ?",
     "update \"user\" set {assignments} where \"user\".\"id\" = ? returning *"
+  ],
+  "previous": [
+    "delete from \"deviceCode\" where \"deviceCode\".\"id\" in (select \"deviceCode\".\"id\" from \"deviceCode\" where (\"deviceCode\".\"id\" = ? and \"deviceCode\".\"clientId\" = ? and \"deviceCode\".\"status\" = ?) limit ?) returning *",
+    "delete from \"verification\" where \"verification\".\"id\" in (select \"verification\".\"id\" from \"verification\" where \"verification\".\"id\" = ? limit ?) returning *"
   ]
 }

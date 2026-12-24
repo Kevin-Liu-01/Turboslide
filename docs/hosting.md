@@ -1566,7 +1566,10 @@ Kevin approved the setting changes on 2026-10-08 ("Yes, do it"). Since this chan
   characters of the text's SHA-256. A new statement of the accounts code is recorded with
   `TURBOSLIDE_RECORD_STATEMENTS=write node_modules/.bin/vitest run
 apps/studio/src/server/auth/record-statements.test.ts` and committed with the code that sends
-  it. The hand switch for a statement the recording missed: `pnpm exec wrangler secret put
+  it. A statement the write replaces moves to the list's `previous`, which the Worker still runs,
+  because the Worker deploys before the app and the live app sends the old text until the promote;
+  `TURBOSLIDE_RECORD_STATEMENTS=prune` drops `previous` in a later push. The hand switch for a
+  statement the recording missed: `pnpm exec wrangler secret put
 TURBOSLIDE_DB_STATEMENTS [--env preview]` from `apps/realtime-worker` with the value `report`
   on stdin. The Worker then runs an unlisted statement and logs `db.statement.unlisted`; delete
   the secret once the list carries the statement. `/db` refuses every schema statement: a schema

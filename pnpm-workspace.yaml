@@ -26,7 +26,7 @@ catalog:
   # editor and the pages through one shared place() (packages/chrome/src/place.ts), 7,057 B gzip
   '@floating-ui/dom': 1.8.0
   '@lezer/highlight': 1.2.3
-  '@modelcontextprotocol/sdk': 1.31.0
+  '@modelcontextprotocol/sdk': 1.32.3
   '@paper-design/shaders': 0.0.78
   '@playwright/test': 1.62.1
   # chrome-headless-shell 147 for Linux x64 functions (docs/hosting-chromium.md); optional in @turboslide/headless
@@ -44,12 +44,14 @@ catalog:
   # integrator, round four day 0); SPEC-4 names no version, so the newest release on the registry
   # on 2026-09-14 is pinned (3.9.7, published 2026-09-09; build-4/integrator.md section 5)
   '@vercel/functions': 3.9.7
-  better-auth: 1.7.4
+  # signin-binding.ts reads the magic link plugin's verification row by its key, so a bump runs
+  # signin-binding.test.ts, and the Worker's statement list (db-statements.json) is re-recorded
+  better-auth: 1.7.31
   # The design round (docs/DESIGN.md 5.1, decision C10): the chrome's colour tokens generated in
   # OKLCH and solved to their WCAG 2.2 floors at build time and in tests (scripts/build-colors.ts);
   # a devDependency, 0 B on any page
   colorjs.io: 0.7.1
-  dompurify: 3.4.16
+  dompurify: 3.5.2
   # The rebuild (docs/REBUILD.md 4.3 item 18): the site pages' one script, bundled on its own by
   # apps/studio/scripts/build-site-script.mjs; the version the workspace already held through vitest
   esbuild: 0.28.2
@@ -71,7 +73,7 @@ catalog:
   # the pinned react and react-dom 19.3.0. TanStack Start, the TanStack Router, Nitro and Vite's
   # app plugins left in lane 1; vitest keeps the vite it depends on.
   next: 16.5.1
-  parse5: 8.0.1
+  parse5: 8.1.1
   pixelmatch: 7.2.0
   playwright-core: 1.62.1
   pngjs: 7.0.0
@@ -85,9 +87,9 @@ catalog:
   turbo: 2.10.12
   typescript: 6.0.3
   ulid: 3.0.2
-  vitest: 4.1.11
+  vitest: 4.1.12
   wrangler: 4.146.0
-  zod: 4.6.1
+  zod: 4.6.7
 
 # The server sanitizer's jsdom (2026-10-19; docs/html-layers.md 2): packages/render loads it with
 # DOMPurify in the Vercel function, whose runtime refuses require() of an ES module (measured on the
@@ -115,8 +117,8 @@ overrides:
   # (GHSA-qhr7-859c-m2p7, GHSA-6j4f-fj2g-mc7p, GHSA-q2hr-2g5m-vwhr) through eslint's minimatch.
   # Drop an entry once its dependents resolve the patched release on their own.
   'proxy-addr@<2.0.8': 2.0.8
-  'ip-address@<10.7.1': 10.7.3
-  'fast-uri@>=3.0.0 <3.1.8': 3.1.8
+  'ip-address@<10.7.4': 10.7.7
+  'fast-uri@>=3.0.0 <3.1.9': 3.1.9
   'source-map-js@<1.2.2': 1.2.2
   'brace-expansion@>=5.0.0 <5.0.12': 5.0.12
   # HR-W#1e (WEB-2): seroval 1.5.6 (GHSA-p6vx-979v-rg4c critical, GHSA-jp82-f5mq-hwhp) comes with
@@ -124,6 +126,25 @@ overrides:
   # moving the devtools to devDependencies alone leaves it in the production graph. solid-js 1.9.16
   # is the first release on seroval ~1.6.8; the TanStack Start serializer is on seroval 1.6.7.
   'solid-js@<1.9.16': 1.9.16
+  # The audit of 2026-12-24: patched releases of packages that only reach the tree through another
+  # package, each on the major its dependent declares. body-parser (GHSA-27r3-jxmh-p828), qs, hono and
+  # @hono/node-server through the MCP SDK; cross-spawn (GHSA-ghv9-86vm-4v8m critical,
+  # GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f) through the MCP SDK and @vercel/functions; undici through
+  # @vercel/blob (6) and jsdom (8); ws (GHSA-37g9-w4hg-h9qr) through @vercel/functions and jsdom; zod
+  # (GHSA-mrhx-c7xc-m3w5) through @vercel/cli-config, which pins 4.1.11; vite (GHSA-p4f5-76q4-ffq7
+  # critical, GHSA-587h-7wmj-h5pm) through vitest; parse5 8 (GHSA-wp8c-jm64-5g84)
+  # through the tests' jsdom.
+  'body-parser@>=2.0.0 <2.4.0': 2.4.0
+  'qs@>=6.7.0 <6.16.1': 6.16.3
+  'hono@>=4.0.0 <4.13.26': 4.13.27
+  '@hono/node-server@>=2.0.0 <2.1.6': 2.1.13
+  'cross-spawn@>=7.0.0 <7.1.1': 7.1.2
+  'undici@>=6.0.0 <6.29.1': 6.29.2
+  'undici@>=8.0.0 <8.12.2': 8.14.1
+  'ws@>=8.0.0 <8.23.0': 8.23.4
+  'zod@>=4.0.0 <4.6.6': 4.6.7
+  'vite@>=8.2.0 <8.2.5': 8.2.6
+  'parse5@>=8.0.0 <8.1.1': 8.1.1
 
 # The Glyphfield port (wave 1.1): Paper Shaders 0.0.78's ShaderMount pools two disposed WebGL
 # contexts with their compiled programs, keyed by the context attributes, and its dispose no longer
@@ -134,6 +155,11 @@ overrides:
 # patch forward or drop it.
 patchedDependencies:
   '@paper-design/shaders@0.0.78': patches/@paper-design__shaders@0.0.78.patch
+  # The sanitizer's jsdom 26.1.0 needs the CommonJS parse5 7 line, which has no release with the fix
+  # for GHSA-wp8c-jm64-5g84 (two low surrogates in a row throw a RangeError): this is the one condition
+  # 8.1.1 added to _processSurrogate, in both builds of 7.3.0. Drop it when the sanitizer's jsdom
+  # moves to parse5 8.1.1 or later; scripts/audit-allow.json carries the acceptance.
+  parse5@7.3.0: patches/parse5@7.3.0.patch
 
 # pnpm 11 refuses to run dependency build scripts it has not been told about
 # (strictDepBuilds; https://pnpm.io/settings/build). The old pnpm.onlyBuiltDependencies
@@ -147,10 +173,9 @@ allowBuilds:
   # platform binary of its optional dependency and downloads it when absent, esbuild's shape
   workerd: true
 
-# pnpm 11 holds back releases younger than its default minimumReleaseAge; pnpm appended this
-# exclusion for the pinned zod on the first install. Keep entries here only for pinned catalog versions.
+# pnpm 11 holds back releases younger than its default minimumReleaseAge. Keep entries here only for
+# pinned catalog versions.
 minimumReleaseAgeExclude:
-  - zod@4.6.1
   - '@cloudflare/vitest-plugin@1.3.5'
   - '@cloudflare/workerd-darwin-64@1.20261001.1'
   - '@cloudflare/workerd-darwin-arm64@1.20261001.1'

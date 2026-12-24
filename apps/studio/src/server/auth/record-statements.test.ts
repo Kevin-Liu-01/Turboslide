@@ -26,6 +26,10 @@ import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 //   TURBOSLIDE_RECORD_STATEMENTS=write node_modules/.bin/vitest run \
 //     apps/studio/src/server/auth/record-statements.test.ts
 //
+// A write moves a replaced statement to `previous`, which the Worker still runs: it deploys before
+// the app, and the live app sends the old text until the new one is promoted. `=prune` writes the
+// list without `previous`, after that ship.
+//
 // Google's token endpoint is stubbed on the global fetch (the library's code exchange) with a
 // token answer whose ID token is unsigned: the library reads Google's profile by decoding it
 // (@better-auth/core google.mjs `getUserInfo`). Every value below is a test value.
@@ -49,7 +53,8 @@ import type { IdentityRuntime } from './identity.ts';
 import { AUTH_SCHEMA_KEY, AUTH_SCHEMA_VERSION } from './schema.ts';
 import { reportCounter } from '../reports.ts';
 
-const WRITE = process.env.TURBOSLIDE_RECORD_STATEMENTS === 'write';
+const PRUNE = process.env.TURBOSLIDE_RECORD_STATEMENTS === 'prune';
+const WRITE = PRUNE || process.env.TURBOSLIDE_RECORD_STATEMENTS === 'write';
 const LIST = fileURLToPath(
   new URL('../../../../realtime-worker/src/db-statements.json', import.meta.url),
 );
@@ -576,20 +581,31 @@ describe('the accounts statements, recorded over a database in production’s st
       .filter((skeleton): skeleton is string => skeleton !== null)
       .sort();
     if (WRITE) {
+      const before = readList();
+      const previous = PRUNE
+        ? []
+        : [...new Set([...before.statements, ...(before.previous ?? [])])]
+            .filter((skeleton) => !recorded.includes(skeleton))
+            .sort();
       const list: StatementList = {
         about:
           'The accounts allowlist of the realtime Worker’s /db routes (AUTH-3): the statement skeletons the accounts code sends, recorded by apps/studio/src/server/auth/record-statements.test.ts (@turboslide/realtime/d1-statements has the skeleton rule). Regenerate with TURBOSLIDE_RECORD_STATEMENTS=write node_modules/.bin/vitest run apps/studio/src/server/auth/record-statements.test.ts; never edit by hand.',
         statements: recorded,
+        ...(previous.length > 0 ? { previous } : {}),
       };
       writeFileSync(LIST, `${JSON.stringify(list, null, 2)}\n`);
       return;
     }
     expect(fake.refused, HINT).toEqual([]);
-    const listed = readList().statements;
+    const { statements: listed, previous = [] } = readList();
     expect(
       listed.filter((skeleton) => !recorded.includes(skeleton)),
       'listed statements no flow sent: regenerate the list',
     ).toEqual([]);
     expect([...listed].sort()).toEqual(listed);
+    expect(
+      previous.filter((skeleton) => recorded.includes(skeleton)),
+      'a statement still sent is not a previous one',
+    ).toEqual([]);
   });
 });

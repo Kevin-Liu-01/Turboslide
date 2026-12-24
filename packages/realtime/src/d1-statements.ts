@@ -62,4 +62,10 @@ export type StatementList = {
   about: string;
   /** the skeletons, sorted */
   statements: string[];
+  /**
+   * The skeletons this release replaced, sorted: the Worker deploys before the app, so until the
+   * app is promoted the release before still sends them. Dropped with
+   * `TURBOSLIDE_RECORD_STATEMENTS=prune` once the app is live.
+   */
+  previous?: string[];
 };

@@ -46,8 +46,7 @@
   line-height: 1.25;
 }
 
-.ts-conflict-head span,
-.ts-conflict-error {
+.ts-conflict-head span {
   color: var(--pt-ink-2);
 }
 

@@ -156,7 +156,6 @@
   /* the band's fixed slots, there from the first paint so a join or a notice moves nothing */
   --pt-presence-w: 176px;
   --pt-inbox-w: 72px;
-  --pt-rail: 1170px;
 
   /* Motion (docs/redesign/WASH.md 5; MOTION of packages/theme/src/scale.ts, held to this block by
      scale.test.ts). Every transition and animation names one of these durations and one of the
@@ -693,7 +692,6 @@ body[data-shell] {
   .pt-ib.is-soft,
   .ts-dropdown-trigger,
   .ts-tb-size,
-  .ts-tb-hex input,
   .ts-title-name-plate-field,
   .ts-notes-field,
   .ts-fo-field:not(:where(.is-select, .ts-fo-slider > *)),

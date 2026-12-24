@@ -6,7 +6,6 @@
    gap of the ground it stands on */
 :root {
   --pt-chosen: 0 0 0 2px var(--pt-paper), 0 0 0 5px var(--pt-accent-fill);
-  --pt-near: 0 0 0 2px var(--pt-paper), 0 0 0 5px var(--pt-tone-3);
 }
 
 /* ---- a text field, one line or many ---- */

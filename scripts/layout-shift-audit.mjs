@@ -258,7 +258,7 @@ const DRIVEN_STATES = {
     routes: ['decks'],
     enter: async (page) => page.fill('[data-control="home.search"]', 'zzzz-no-match'),
     leave: async (page) => page.fill('[data-control="home.search"]', ''),
-    sources: ['.ts-recent', '.ts-cards', '.ts-rows', '.ts-home-empty'],
+    sources: ['.ts-recent', '.ts-cards', '.ts-rows', '.ts-home-empty-figure'],
     frames: 1,
     require: '[data-control="home.search"]',
   },

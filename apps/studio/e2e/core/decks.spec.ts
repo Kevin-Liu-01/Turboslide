@@ -2845,10 +2845,7 @@ test(title('decks.back.list-restored'), async () => {
     .catch(() => false);
   const ms = Date.now() - t0;
   const frames = await page.evaluate(
-    () =>
-      document.querySelectorAll(
-        '[data-control="home.pending"], .ts-hm-card.is-pending, .ts-hm-skeleton',
-      ).length,
+    () => document.querySelectorAll('[data-control="home.pending"], .ts-hm-card-frame').length,
   );
   test.info().annotations.push({
     type: 'back',

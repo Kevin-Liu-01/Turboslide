@@ -1053,7 +1053,11 @@ async function showCanvases(
   const t0 = Date.now();
   for (;;) {
     const facts = await p.evaluate(() => {
-      const show = document.querySelector('[data-control="present.show"]');
+      /* the show's slide is the stage's own sheet; `present.show` holds the controls over it */
+      const show =
+        document.querySelector('[data-control="present.show"]') === null
+          ? null
+          : document.querySelector('.ts-stagewrap.is-present .pt-slide:not(.is-leaving)');
       const img = show?.querySelector('.material img, [data-recipe] img');
       return {
         canvases: show ? show.querySelectorAll('canvas').length : -1,
@@ -1124,7 +1128,7 @@ test(title('shaders.show.plays-when-on'), async () => {
   await page.waitForTimeout(1200);
   const facts = await showCanvases(page, 0);
   const rect = await page.evaluate(() => {
-    const c = document.querySelector('[data-control="present.show"] canvas');
+    const c = document.querySelector('.ts-stagewrap.is-present .pt-slide:not(.is-leaving) canvas');
     if (!c) return null;
     const r = c.getBoundingClientRect();
     return { x: r.x + 2, y: r.y + 2, width: r.width - 4, height: r.height - 4 };

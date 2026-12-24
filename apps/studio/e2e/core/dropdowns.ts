@@ -1210,7 +1210,7 @@ export function chromeDropdowns(): string[] {
     expect(field.height, 'a field is 40 px').toBeCloseTo(40, 0);
     expect(field.radius, "a field's corner").toBe('16px');
     expect(field.border, 'a field draws no line').toBe('0px');
-    expect(field.ground, 'a field is a tone').toBe(field.tone);
+    expect(parseColor(field.ground), 'a field is a tone').toEqual(parseColor(field.tone));
     await size.click();
     const widths = await size.evaluate((el) => {
       const list = document.getElementById(el.getAttribute('aria-controls') ?? '')!;

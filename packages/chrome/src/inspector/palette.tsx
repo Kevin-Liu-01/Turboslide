@@ -115,7 +115,7 @@ const TOKEN_DOC: Readonly<Record<ColorToken, string>> = {
   ink: 'The text color; follows the theme.',
   paper: 'The sheet ground; follows the theme.',
   'ink-2': 'Body ink, a step lighter than ink.',
-  titanium: 'The hint colour of slide numbers, prompts and credits.',
+  titanium: 'The hint color of slide numbers, prompts and credits.',
   hair: 'The 1 px rule.',
   'hair-soft': 'The soft rule between rows.',
   plate: 'The faint ground of a plate.',
@@ -123,7 +123,7 @@ const TOKEN_DOC: Readonly<Record<ColorToken, string>> = {
   green: `The semantic ok hue ${SEMANTIC_PALETTE.green}.`,
   amber: `The semantic warn hue ${SEMANTIC_PALETTE.amber}.`,
   red: `The semantic no hue ${SEMANTIC_PALETTE.red}.`,
-  blue: 'The brand kit’s Primary: links and the key colour of charts and highlights.',
+  blue: 'The brand kit’s Primary: links and the key color of charts and highlights.',
   accent:
     'The brand kit’s Accent, the second color of charts and highlights; Primary until a kit sets it.',
 };

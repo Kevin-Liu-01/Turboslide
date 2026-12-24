@@ -220,7 +220,7 @@ export function TextMarksSection({ block, selection, write }: TextMarksSectionPr
             control="formatOptions.text.color"
             onPick={(value) => dispatchStyle({ color: value })}
             disabled={write.busy}
-            doc="The colour of the selected text"
+            doc="The color of the selected text"
           />
           <ColorRow
             label={words.highlightColor}
@@ -228,7 +228,7 @@ export function TextMarksSection({ block, selection, write }: TextMarksSectionPr
             control="formatOptions.text.highlight"
             onPick={(value) => dispatchStyle({ highlight: value })}
             disabled={write.busy}
-            doc="The colour behind the selected text"
+            doc="The color behind the selected text"
           />
         </>
       ) : null}

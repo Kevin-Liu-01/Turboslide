@@ -2107,7 +2107,7 @@ async function windowBand(p: Page): Promise<number> {
 }
 
 /**
- * The open dialog's box, rounded: 400 px wide and as tall as its content since the Round 1
+ * The open dialog's box, rounded: 440 px wide and as tall as its content since the Round 1
  * follow-up (lane C item 1; SPEC-3 7.3 named one 400 by 320 box, which left an empty band of about
  * 150 px under Continue with Google where Google is the only method).
  */
@@ -2173,14 +2173,14 @@ test.describe('the realtime round: the Google sign in rows (docs/REALTIME.md 4.4
     /* the e2e mail mode is capture: the email field and Continue are present */
     await expect(ctl(A, 'dialog.signIn.email')).toHaveCount(1);
     await expect(ctl(A, 'dialog.signIn.continue')).toHaveCount(1);
-    /* the window of the auth plate (polish two, P2-A#4): 400 px wide and as tall as its content */
+    /* the window of the auth plate (polish two, P2-A#4): 440 px wide and as tall as its content */
     const box = await dialogBox(A);
     const band = await windowBand(A);
-    expect(box.width).toBe(400);
+    expect(box.width).toBe(440);
     expect(
       band,
-      `at most 24 px under the last box (${band} px, ${box.height} px tall)`,
-    ).toBeLessThanOrEqual(25);
+      `at most 28 px under the last box (${band} px, ${box.height} px tall)`,
+    ).toBeLessThanOrEqual(29);
     await A.keyboard.press('Escape');
     await expect(ctl(A, 'dialog.signIn')).toHaveCount(0);
   });
@@ -2278,8 +2278,8 @@ test.describe('the realtime round: the Google sign in rows (docs/REALTIME.md 4.4
       /* the title, the lede, Continue with Google and the foot sentence: no band under them */
       const box = await dialogBox(page);
       const band = await windowBand(page);
-      expect(box.width).toBe(400);
-      expect(band, `at most 24 px under the last box (${band} px)`).toBeLessThanOrEqual(25);
+      expect(box.width).toBe(440);
+      expect(band, `at most 28 px under the last box (${band} px)`).toBeLessThanOrEqual(29);
       await page.keyboard.press('Escape');
     } finally {
       await context.close();

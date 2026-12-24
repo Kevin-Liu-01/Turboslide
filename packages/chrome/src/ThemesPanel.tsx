@@ -972,7 +972,7 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
           <div
             className="ts-fo-toggles ts-brand-switch"
             role="radiogroup"
-            aria-label="Appearance of the colours"
+            aria-label="Appearance of the colors"
           >
             {(['light', 'dark'] as const).map((appearance) => (
               <button

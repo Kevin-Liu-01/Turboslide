@@ -92,7 +92,7 @@ export function DecksBand({
           onClick={() => setCustomizing((open) => !open)}
           {...tipProps({
             name: 'Customize',
-            doc: 'The colour, the corners, the size and the layout.',
+            doc: 'The color, the corners, the size and the layout.',
           })}
         >
           <Icon name="adjustments" />

@@ -149,12 +149,12 @@ export function pagesR1f(): string[] {
       const facts = await signInBand(page);
       readings.push(`${width}: ${JSON.stringify(facts)}`);
       expect(facts, 'the window is open').not.toBeNull();
-      /* polish two, P2-A#4 (docs/POLISH-2.md 6.6): at most the 24 px padding under the last box,
+      /* polish two, P2-A#4 (docs/POLISH-2.md 6.6): at most the 28 px padding under the last box,
          no action row, and no error line on the methods (it is reserved only where a code answers) */
       expect(
         facts!.band,
-        `at most 24 px under the last box at ${width} (${facts!.band} px)`,
-      ).toBeLessThanOrEqual(25);
+        `at most 28 px under the last box at ${width} (${facts!.band} px)`,
+      ).toBeLessThanOrEqual(29);
       expect(facts!.actions, 'no action row').toBe(false);
       expect(facts!.dialog.right, 'the window is inside the viewport').toBeLessThanOrEqual(width);
       expect(facts!.state ?? '', 'the methods').toMatch(/^methods\./);

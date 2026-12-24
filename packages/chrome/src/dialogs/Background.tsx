@@ -582,7 +582,7 @@ export function BackgroundDialog() {
             type="text"
             value={hex}
             placeholder="#rrggbb"
-            aria-label="Custom colour"
+            aria-label="Custom color"
             data-control="dialog.background.color.hex"
             spellCheck={false}
             autoComplete="off"

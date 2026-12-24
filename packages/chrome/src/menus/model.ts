@@ -1428,7 +1428,7 @@ const VIEW: Menu = {
       icon: 'adjustments',
       turboslide: true,
       dividerBefore: true,
-      doc: 'The colour, the corners, the size and where everything stands',
+      doc: 'The color, the corners, the size and where everything stands',
       terms: ['settings', 'layout', 'toolbar', 'color', 'theme', 'compact', 'corners', 'dark'],
     }),
     /* Round 1 (docs/NEXT.md 4.1.3 item 20; audit-clutter 101): Play shaders and Appearance moved

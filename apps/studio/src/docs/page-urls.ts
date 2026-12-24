@@ -16,6 +16,7 @@ export const DOCS_PAGE_URLS: readonly string[] = [
   '/docs/agents/skills',
   '/docs/editor',
   '/docs/editor/advanced-tools',
+  '/docs/editor/customize',
   '/docs/editor/objects',
   '/docs/editor/slides',
   '/docs/export',

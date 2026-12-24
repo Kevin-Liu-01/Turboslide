@@ -172,11 +172,11 @@ describe('SelectControl', () => {
   const rows = () =>
     [...document.querySelectorAll('[role="option"] .ts-menu-label')].map((row) => row.textContent);
 
-  it('reads the removing row "Default" beside a tag that reads "none", and "None" elsewhere', () => {
+  it('reads the removing row "Default" beside a tag that reads "None", and "None" elsewhere', () => {
     render(<SelectControl spec={legend(['none', 'right', 'bottom'])} onChange={vi.fn()} />);
-    expect(rows()).toEqual(['Default', 'none', 'right', 'bottom']);
+    expect(rows()).toEqual(['Default', 'None', 'Right', 'Bottom']);
     cleanup();
     render(<SelectControl spec={legend(['right', 'bottom'])} onChange={vi.fn()} />);
-    expect(rows()).toEqual(['None', 'right', 'bottom']);
+    expect(rows()).toEqual(['None', 'Right', 'Bottom']);
   });
 });

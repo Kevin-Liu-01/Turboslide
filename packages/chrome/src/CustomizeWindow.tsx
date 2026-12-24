@@ -55,9 +55,9 @@ const option = <T extends string>(value: T, label: string, doc: string): SegOpti
 });
 
 const COLOURS = [
-  option('slide', 'Slide', 'The interface takes the colour of the slide you are on'),
-  option('hue', 'Yours', 'One colour of your own on every page'),
-  option('grey', 'Grey', 'No colour in the interface'),
+  option('slide', 'Slide', 'The interface takes the color of the slide you are on'),
+  option('hue', 'Yours', 'One color of your own on every page'),
+  option('grey', 'Gray', 'No color in the interface'),
 ] satisfies SegOption<Look['colour']>[];
 
 const CORNERS = [
@@ -161,7 +161,7 @@ function ColourField({ look }: { look: Look }) {
         max={359}
         step={1}
         value={look.hue}
-        aria-label="Colour"
+        aria-label="Color"
         aria-valuetext={look.colour === 'hue' ? hueName(look.hue) : undefined}
         data-control="customize.hue"
         onKeyDown={(event) => {
@@ -187,7 +187,7 @@ function ColourField({ look }: { look: Look }) {
         max={STRENGTH_HIGH}
         step={0.05}
         value={look.strength}
-        aria-label="Colour strength"
+        aria-label="Color strength"
         aria-valuetext={`${Math.round(look.strength * 100)}%`}
         data-control="customize.strength"
         onChange={(event) => setLook({ strength: strengthOf(Number(event.target.value)) })}
@@ -536,7 +536,7 @@ export function CustomizeWindow({
         <ColourField look={look} />
         <div className="ts-customize-pair">
           <Seg
-            label="Colour from"
+            label="Color from"
             control="customize.colour"
             value={look.colour}
             options={COLOURS}
@@ -628,7 +628,7 @@ export function CustomizeWindow({
             <ToolKeys key={row.id} look={look} label={row.label} tools={row.tools} />
           ))}
         </Group>
-        <Group title="Behaviour">
+        <Group title="Behavior">
           <Toggle
             label="Reduce motion"
             doc="Everything opens, closes and moves at once"

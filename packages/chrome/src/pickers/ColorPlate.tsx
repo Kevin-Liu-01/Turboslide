@@ -143,7 +143,7 @@ export function ColorPlate({
       onKeyDown={onKey}
     >
       {kitOptions.length > 0 ? (
-        <div className="ts-color-grid ts-color-kit" role="group" aria-label="Brand kit colours">
+        <div className="ts-color-grid ts-color-kit" role="group" aria-label="Brand kit colors">
           {kitOptions.map((option) => (
             <button
               key={option.role}

@@ -457,7 +457,9 @@ const COUNTDOWN = /^Send another in \d+:\d\d$/;
 export function plateFaults(read: PlateRead, where: string): string[] {
   const faults: string[] = [];
   if (!read.found) return [`${where}: no plate is drawn`];
-  const inset = read.host === 'window' ? 24 : 0;
+  /* the window's own padding: 28 px, and 20 px as a phone's sheet (Dialog.css --ts-dialog-pad) */
+  const pad = read.frame.width < 430 ? 20 : 28;
+  const inset = read.host === 'window' ? pad : 0;
   const content = read.boxes.filter((b) => b.kind !== 'heading' || read.host === 'page');
   /* every block starts at the column's inset: a row's second control (Send Another beside Use
      Another Address, Deny beside Approve, the code's second group) stands beside the first */
@@ -502,7 +504,7 @@ export function plateFaults(read: PlateRead, where: string): string[] {
   }
   if (read.host === 'window') {
     const under = read.frame.bottom - reach;
-    if (under > 25.5) faults.push(`${where}: ${Math.round(under)} px under the last box`);
+    if (under > pad + 1.5) faults.push(`${where}: ${Math.round(under)} px under the last box`);
   }
   if (read.focused !== null) {
     const fault = ringFault(read.focused, read.ink, read.paper);

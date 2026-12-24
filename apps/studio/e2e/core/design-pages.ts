@@ -1028,7 +1028,7 @@ export function designDecks(): string[] {
  * plate. In the window the row reads what a person sees (auth-plate.ts `plateFaults`): the lead and
  * every control at the 24 px inset, every label at 4.5:1 or more enabled, disabled (Continue with
  * Google busy while the browser leaves, accounts.google.com answered by nothing) and after typing,
- * the ring 2 px of ink, the window at most 24 px under its last box.
+ * the ring 2 px of ink, the window at most its 28 px padding under its last box.
  */
 export function designSignIn(): string[] {
   const { declared, row } = rowsOf('D5 sign in');

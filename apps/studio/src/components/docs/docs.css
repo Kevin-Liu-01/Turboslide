@@ -1043,6 +1043,11 @@
     margin-top: 52px;
   }
 
+  /* an action's name breaks inside its line instead of widening the page */
+  .ts-docs .ts-docs-sec h2 {
+    min-width: 0;
+  }
+
   .ts-docs .ts-docs-body-text a.ts-docs-anchor {
     position: static;
     flex: none;

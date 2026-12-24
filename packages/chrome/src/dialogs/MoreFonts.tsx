@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import type { FontCategory, FontId } from '@turboslide/schema/fonts';
 import { FONT_CATEGORIES } from '@turboslide/schema/fonts';
 
-import { Dialog, DialogField } from '../Dialog';
+import { Dialog } from '../Dialog';
 import { FONT_CATEGORY_LABELS, FONT_PICKER, filterRows, licenceUrlOf } from '../font-picker-model';
 import type { FontRow } from '../font-picker-model';
 import { FontRowLabel } from '../FontPicker';
@@ -12,9 +12,10 @@ import { cn } from '../lib/cn';
 import { Select } from '../Select';
 import { tipProps } from '../Tooltip';
 
+import './MoreFonts.css';
+
 /**
- * More fonts (gslides-parity SPEC-5-amendments A5 item 4; docs/archive/rounds/PRODUCT.md 4.2; ported from round
- * five): Google's dialog form. The left column searches the catalog and filters it by category,
+ * More fonts: Google's dialog form. The left column searches the catalog and filters it by category,
  * every face drawn in itself with its licence line under the name, "SIL Open Font License 1.1"
  * or "Apache License 2.0", linked to the licence text; a click picks it. The right column, "In
  * this presentation", lists the families the presentation uses and the pick. OK applies the pick
@@ -48,7 +49,7 @@ export function MoreFontsDialog({ rows, used, picked, onPick, onClose }: MoreFon
     <Dialog
       title={words.title}
       onClose={onClose}
-      width={640}
+      width={760}
       control="dialog.moreFonts"
       cancel
       actions={[
@@ -64,36 +65,33 @@ export function MoreFontsDialog({ rows, used, picked, onPick, onClose }: MoreFon
       <div className="ts-more-fonts">
         <div className="ts-more-fonts-left">
           <div className="ts-more-fonts-filters">
-            <DialogField label={FONT_PICKER.search} className="ts-more-fonts-search">
-              <input
-                type="search"
-                value={query}
-                autoFocus
-                placeholder={FONT_PICKER.search}
-                aria-label={FONT_PICKER.search}
-                data-control="dialog.moreFonts.search"
-                autoComplete="off"
-                spellCheck={false}
-                {...tipProps({ name: FONT_PICKER.search, doc: FONT_PICKER.searchDoc })}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </DialogField>
-            <DialogField label={words.categories}>
-              <Select<FontCategory | 'all'>
-                value={category}
-                options={[
-                  { value: 'all', label: words.allCategories },
-                  ...FONT_CATEGORIES.map((each) => ({
-                    value: each,
-                    label: FONT_CATEGORY_LABELS[each],
-                  })),
-                ]}
-                label={words.categories}
-                control="dialog.moreFonts.category"
-                tip={{ name: words.categories, doc: words.categoryDoc }}
-                onChange={setCategory}
-              />
-            </DialogField>
+            <input
+              className="pt-field"
+              type="search"
+              value={query}
+              autoFocus
+              placeholder={FONT_PICKER.search}
+              aria-label={FONT_PICKER.search}
+              data-control="dialog.moreFonts.search"
+              autoComplete="off"
+              spellCheck={false}
+              {...tipProps({ name: FONT_PICKER.search, doc: FONT_PICKER.searchDoc })}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            <Select<FontCategory | 'all'>
+              value={category}
+              options={[
+                { value: 'all', label: words.allCategories },
+                ...FONT_CATEGORIES.map((each) => ({
+                  value: each,
+                  label: FONT_CATEGORY_LABELS[each],
+                })),
+              ]}
+              label={words.categories}
+              control="dialog.moreFonts.category"
+              tip={{ name: words.categories, doc: words.categoryDoc }}
+              onChange={setCategory}
+            />
           </div>
           <div
             className="ts-more-fonts-list pt-scroll"
@@ -148,7 +146,7 @@ export function MoreFontsDialog({ rows, used, picked, onPick, onClose }: MoreFon
           </div>
         </div>
         <div className="ts-more-fonts-right">
-          <h4 className="ts-picker-title">{words.chosen}</h4>
+          <h3 className="ts-dialog-field-label">{words.chosen}</h3>
           <ul className="ts-more-fonts-chosen" data-control="dialog.moreFonts.chosen">
             {chosen.map((row) => (
               <li key={row.id} data-font={row.id}>

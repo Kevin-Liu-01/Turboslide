@@ -24,12 +24,9 @@ export type PanelBoundaryProps = {
 type PanelBoundaryState = { failed: boolean; mount: number };
 
 /**
- * The error boundary of the filmstrip, the side panel and each dialog (hardening HR-O#7,
- * RELIABILITY-23; docs/hardening/HARDENING.md 4.8). Before it one render error in any of them
- * reached the route's boundary and replaced the whole editor. Now the error is drawn in place as
- * "This panel stopped working." with Reload Panel, which mounts the children again, and it is
- * reported through `onError` (the studio passes the HR-O#2a reporter). The stage keeps the
- * route's boundary. React requires a class component for an error boundary.
+ * The error boundary of the filmstrip, the side panel and each dialog: a render error in one of
+ * them is drawn in its place with Reload Panel, which mounts the children again, and is reported
+ * through `onError`. React requires a class component for an error boundary.
  */
 export class PanelBoundary extends Component<PanelBoundaryProps, PanelBoundaryState> {
   override state: PanelBoundaryState = { failed: false, mount: 0 };
@@ -83,7 +80,7 @@ export class PanelBoundary extends Component<PanelBoundaryProps, PanelBoundarySt
         <p className="ts-panel-broken-text">{PANEL_BROKEN}</p>
         <button
           type="button"
-          className="pt-ib is-text"
+          className="pt-ib is-text is-soft"
           data-control={`${control}.reload`}
           onClick={this.reload}
           {...tipProps({ name: RELOAD_PANEL, doc: 'Draws this panel again' })}

@@ -1,26 +1,16 @@
-.ts-shortcuts .ts-dialog-body {
-  gap: 10px;
-}
-
-.ts-shortcuts-search input {
-  width: 100%;
-}
-
+/* Keyboard shortcuts: the action at the left, its keys at the right, the groups apart. */
 .ts-shortcuts-list {
-  max-height: min(60vh, 560px);
-  margin: 0 -8px;
-  padding: 0 8px;
+  height: min(60vh, 600px);
+}
+
+.ts-shortcuts-group + .ts-shortcuts-group {
+  margin-top: 28px;
 }
 
 .ts-shortcuts-group h3 {
-  margin: 12px 0 4px;
-  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-text);
-  color: var(--pt-dim);
-  text-transform: none;
-}
-
-.ts-shortcuts-group:first-child h3 {
-  margin-top: 0;
+  margin: 0 0 6px;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-lg) / 1.3 var(--pt-display);
 }
 
 .ts-shortcuts-group table {
@@ -29,42 +19,27 @@
 }
 
 .ts-shortcuts-group td {
-  padding: 6px 0;
-  vertical-align: top;
-  color: var(--pt-ink);
-}
-
-.ts-shortcuts-group tr:last-child td {
-  border-bottom: 0;
+  height: 36px;
+  padding: 0;
+  color: var(--pt-ink-2);
 }
 
 .ts-shortcuts-keys {
   text-align: right;
   white-space: nowrap;
-  width: 40%;
 }
 
-.ts-shortcuts-keys kbd {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 2px 6px;
-  border: 0;
-  background: var(--pt-tone);
-  color: var(--pt-ink-2);
-  font: var(--pt-weight) var(--pt-fs-sm)/1.3 var(--pt-text);
-  font-variant-numeric: var(--pt-numerals);
+.ts-shortcuts-keys .pt-kbd {
+  margin-left: 20px;
+  color: var(--pt-ink);
 }
 
-tr.is-later td {
-  color: var(--pt-dim);
-}
-
-tr.is-later .ts-shortcuts-keys kbd {
+.is-later :is(.ts-shortcuts-action, .pt-kbd) {
   color: var(--pt-dim);
 }
 
 .ts-shortcuts-reason {
-  display: block;
-  font-size: var(--pt-fs-sm);
+  margin-left: 10px;
   color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
 }

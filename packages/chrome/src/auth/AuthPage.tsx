@@ -10,15 +10,12 @@ import { AuthPlate, useAuthState } from './AuthPlate';
 import type { AuthActions, DeviceRequestFacts } from './AuthPlate';
 
 /**
- * The page host of the auth plate (docs/POLISH-2.md 4.2, C13, C18): /signin and /device, after
- * General Translation's plate frame on Turboslide's tokens. The mark at the head (a link to the
- * person's presentations), the plate in a column of min(464px, 100vw - 40px), the foot row with
- * the shared theme button 24 px over the bottom edge; from 1024 px the column stands in a left
- * region of min(584px, 56vw) and the picture region holds the caller's figure (the Blue Marble
- * twin with its credit on /signin and /device, MoodFigure.tsx; the chrome imports nothing from the
- * studio, so the figure is a prop). Under 1024 px the column alone, centred, and no picture. No
- * box around the column and no shadow. The page is rendered on the server with the state the
- * address names (`?error=`), so the first paint is the state.
+ * The page host of the auth plate: /signin and /device. The room at full strength holds one column:
+ * the mark (a link to the person's presentations), the plate, and the theme button at the bottom
+ * edge. From 1024 px the caller's figure stands in the room beside the column, drawn into the
+ * ground (MoodFigure.tsx; the chrome imports nothing from the studio, so the figure is a prop).
+ * The page is rendered on the server with the state the address names (`?error=`), so the first
+ * paint is the state.
  */
 export type AuthPageProps = {
   purpose?: AuthPurpose;
@@ -27,7 +24,7 @@ export type AuthPageProps = {
   initial?: AuthState;
   /** the root of the controls' ids: `page.signIn` on /signin, `device` on /device */
   control?: string;
-  /** the picture region's content, drawn from 1024 px */
+  /** the picture in the room beside the column, drawn from 1024 px */
   figure?: ReactNode;
   /** the router's Link for the mark, so the way to /decks is same document */
   linkComponent?: LinkComponent;
@@ -63,7 +60,7 @@ export function AuthPage({
      handlers attach would submit the form as a document request */
   const [hydrated, setHydrated] = useState(false);
   useMountEffect(() => setHydrated(true));
-  const mark = <TurboslideMark size={24} aria-hidden="true" />;
+  const mark = <TurboslideMark size={32} aria-hidden="true" />;
   const Link = linkComponent;
   return (
     <main
@@ -72,6 +69,11 @@ export function AuthPage({
       data-control={control}
       data-hydrated={hydrated ? '' : undefined}
     >
+      {figure === undefined ? null : (
+        <div className="ts-auth-figure" data-control={`${control}.figure`}>
+          {figure}
+        </div>
+      )}
       <div className="ts-auth-side">
         <div className="ts-auth-column">
           {Link === undefined ? (
@@ -114,11 +116,6 @@ export function AuthPage({
           <ThemeButton label={false} className="ts-auth-theme" />
         </div>
       </div>
-      {figure === undefined ? null : (
-        <div className="ts-auth-figure" data-control={`${control}.figure`}>
-          {figure}
-        </div>
-      )}
     </main>
   );
 }

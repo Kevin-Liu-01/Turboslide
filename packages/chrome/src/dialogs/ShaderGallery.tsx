@@ -33,7 +33,7 @@ import { tipProps } from '../Tooltip';
 import './ShaderGallery.css';
 
 /**
- * The Shader gallery (docs/archive/rounds/FEATURES.md 5.4; audit-shaders 3 and 14): one picker for Insert >
+ * The Shader gallery: one picker for Insert >
  * Shader and Change background > Shader > Choose. A grid of 320 by 200 stills, one card per
  * gallery entry with its kit and recorded presets as a row of small tiles under the name (Paper's
  * form presets, wave 2.3, are listed in the Shader section once placed); a search field where
@@ -181,7 +181,7 @@ export function shaderWordsOf(materialId: string, presetName?: string): string {
 }
 
 /**
- * The one sentence a failed Place shows (5.5; audit-shaders 1): the rejection's message when it
+ * The one sentence a failed Place shows: the rejection's message when it
  * is one sentence, else the sentence of 5.5, so a log, a command line or a stack never reaches the
  * dialog whatever the transport answered.
  */
@@ -450,25 +450,25 @@ export function ShaderGalleryGrid({
         type="button"
         role="radio"
         aria-checked={on}
-        className={cn('ts-dialog-chip', on && 'is-on')}
+        className={cn('pt-ib is-text', on && 'is-on')}
         data-control={id}
         onClick={set}
         {...tipProps({ name: label, doc })}
       >
-        {label}
+        <span className="pt-lb">{label}</span>
       </button>
     );
 
   return (
     <div
       ref={root}
-      className={cn('ts-shader', compact && 'is-compact')}
+      className={cn('ts-shader ts-shader-gallery', compact && 'is-compact')}
       data-control={control}
       data-hover-live={hoverAllowed ? 'true' : undefined}
     >
       {parked('dialog.shader.search') ? null : (
         <input
-          className="ts-shader-search"
+          className="pt-field is-hero"
           type="search"
           value={query}
           autoFocus={autoFocus}
@@ -488,7 +488,7 @@ export function ShaderGalleryGrid({
       )}
       {parked('dialog.shader.categories') ? null : (
         <div
-          className="ts-dialog-chips ts-shader-chips"
+          className="ts-shader-chips"
           role="radiogroup"
           aria-label={words.categories}
           data-control="dialog.shader.categories"
@@ -516,7 +516,7 @@ export function ShaderGalleryGrid({
       {engines.length > 1 && !parked('dialog.shader.engines') ? (
         /* P1 (5.2 item 2): the engine chips draw only once a second engine family is available */
         <div
-          className="ts-dialog-chips ts-shader-chips"
+          className="ts-shader-chips"
           role="radiogroup"
           aria-label={words.engines}
           data-control="dialog.shader.engines"
@@ -691,7 +691,7 @@ export function ShaderGalleryDialog() {
     <Dialog
       title={words.title}
       onClose={shell.closeDialog}
-      width={720}
+      width={760}
       control="dialog.shader"
       className="ts-shader-dialog"
     >

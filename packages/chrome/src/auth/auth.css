@@ -1,204 +1,135 @@
+/* The auth plate in its two hosts, the page (/signin, /device) and the editor's window. */
 .ts-auth {
+  /* Google's button ground, as its brand rules name it */
   --ts-auth-google-fill: #ffffff;
-  --ts-auth-google-edge: #747775;
-  --ts-auth-control-h: 44px;
-  --ts-auth-gap: 20px;
+  --ts-auth-control-h: 52px;
+  --ts-auth-gap: 24px;
 }
 
 :root[data-theme='dark'] .ts-auth {
   --ts-auth-google-fill: #131314;
-  --ts-auth-google-edge: #8e918f;
 }
 
 .ts-auth-window {
-  --ts-auth-control-h: 40px;
-  --ts-auth-gap: 14px;
+  --ts-auth-control-h: 48px;
+  --ts-auth-gap: 16px;
 }
-.ts-auth .ts-auth-plate {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ts-auth-gap);
+
+/* the plate */
+.ts-auth-plate {
   min-width: 0;
   color: var(--pt-ink);
   font-family: var(--pt-text);
 }
 
-.ts-auth .ts-auth-heading {
-  margin: 0;
-  font-family: var(--pt-display);
-  font-size: 30px;
-  line-height: 1.08;
-  color: var(--pt-ink);
+.ts-auth-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ts-auth-gap);
 }
-.ts-auth .ts-auth-plate > .ts-auth-heading + .ts-auth-lede {
-  margin-top: calc(12px - var(--ts-auth-gap));
+
+.ts-auth-step.is-arriving {
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
+}
+
+.ts-auth-heading {
+  margin: 0;
+  font: var(--pt-weight) clamp(38px, 3.4vw, 56px) / 1.02 var(--pt-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.ts-auth-heading + .ts-auth-lede {
+  margin-top: calc(16px - var(--ts-auth-gap));
 }
 
 .ts-auth .ts-auth-lede {
   margin: 0;
-  max-width: 58ch;
   color: var(--pt-ink-2);
   font-size: var(--pt-fs-lg);
-  line-height: 1.55;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .ts-auth-window .ts-auth-lede {
   font-size: var(--pt-fs);
-  line-height: 1.45;
 }
 
-.ts-auth .ts-auth-providers,
-.ts-auth .ts-auth-form {
+.ts-auth-providers,
+.ts-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* the controls are the column's width */
+.ts-auth .pt-ib:is(.ts-auth-provider, .ts-auth-button) {
+  width: 100%;
+  height: var(--ts-auth-control-h);
+  font-size: var(--pt-fs-lg);
+}
+
+.ts-auth .pt-ib.ts-auth-provider {
+  gap: 12px;
+}
+
+.ts-auth .pt-ib.ts-auth-provider.is-google:not(:disabled) {
+  background: var(--ts-auth-google-fill);
+}
+
+.ts-auth .ts-auth-provider[aria-busy='true'] {
+  cursor: progress;
+}
+
+.ts-auth-mark {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+}
+
+.ts-auth-field {
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
 }
 
-/* ---- the controls: the column's width, 44 px on the page and 40 px in the window ---- */
-.ts-auth .ts-auth-provider,
-.ts-auth .ts-auth-button {
-  appearance: none;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: var(--ts-auth-control-h);
-  margin: 0;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-tone);
-  color: var(--pt-ink);
-  font-family: var(--pt-text);
-  font-size: var(--pt-fs);
-  line-height: 1.2;
-  cursor: pointer;
-}
-
-/* a provider row: the provider's mark and its words aligned left */
-.ts-auth .ts-auth-provider {
-  justify-content: flex-start;
-  gap: 12px;
-  padding: 0 12px;
-  text-align: left;
-}
-
-.ts-auth .ts-auth-provider.is-google {
-  background: var(--ts-auth-google-fill);
-}
-
-.ts-auth .ts-auth-mark {
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-}
-
-.ts-auth .ts-auth-button {
-  justify-content: center;
-  padding: 0 16px;
-  text-align: center;
-}
-
-.ts-auth .ts-auth-button.is-solid {
-  background: var(--pt-ink);
-  color: var(--pt-on-ink);
-}
-.ts-auth .ts-auth-provider:disabled,
-.ts-auth .ts-auth-button:disabled,
-.ts-auth .ts-auth-button.is-solid:disabled {
-  background: var(--pt-tone);
-  color: var(--pt-dim);
-  cursor: default;
-}
-
-.ts-auth .ts-auth-provider[aria-busy='true'] {
-  cursor: progress;
-}
-.ts-auth .ts-auth-provider:focus-visible,
-.ts-auth .ts-auth-button:focus-visible,
-.ts-auth .ts-auth-plate .ts-auth-input:focus-visible,
-.ts-auth .ts-auth-text:focus-visible,
-.ts-auth-home:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
-}
-
-.ts-auth .ts-auth-button.is-solid:focus-visible {
-  outline-color: var(--pt-on-ink);
-}
-
-/* ---- the field: the label over a 44 px box on the field boundary ---- */
-.ts-auth .ts-auth-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.ts-auth .ts-auth-field-label {
+.ts-auth-field-label {
   display: block;
+  margin: 0;
   padding: 0;
-  margin: 0 0 6px;
   color: var(--pt-ink-2);
   font-size: var(--pt-fs);
   line-height: 1.3;
 }
 
-.ts-auth .ts-auth-field > .ts-auth-field-label {
-  margin: 0;
-}
-
-.ts-auth .ts-auth-plate .ts-auth-input {
-  box-sizing: border-box;
-  width: 100%;
+.ts-auth .ts-auth-input {
   height: var(--ts-auth-control-h);
-  margin: 0;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-tone);
-  color: var(--pt-ink);
-  font-family: var(--pt-text);
+  padding: 0 18px;
   font-size: var(--pt-fs-lg);
-  line-height: 1.2;
 }
 
-.ts-auth-window .ts-auth-plate .ts-auth-input {
-  font-size: var(--pt-fs);
+/* a code is read digit by digit */
+.ts-auth .ts-auth-input.pt-num {
+  height: 72px;
+  padding: 0 0 0 0.24em;
+  font-size: clamp(28px, 8vw, 34px);
+  letter-spacing: 0.24em;
+  text-align: center;
 }
 
-/* the codes' tabular figures over the window's field rule (Dialog.css `.ts-dialog input`, whose
-   font shorthand resets them) */
-.ts-auth .ts-auth-plate .ts-auth-input.pt-num {
-  font-variant-numeric: var(--pt-numerals);
-}
-
-.ts-auth .ts-auth-plate .ts-auth-input.pt-num[data-num='code'] {
+.ts-auth .ts-auth-input[data-num='code'] {
   font-variant-numeric: var(--pt-numerals) slashed-zero;
 }
 
-.ts-auth .ts-auth-plate .ts-auth-input::placeholder {
-  color: var(--pt-dim);
-  opacity: 1;
-}
-.ts-auth .ts-auth-or {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  color: var(--pt-dim);
-  font-size: var(--pt-fs-sm);
-  line-height: 16px;
+.ts-auth-or {
+  color: var(--pt-ink-2);
+  font-size: var(--pt-fs);
+  line-height: 1;
+  text-align: center;
 }
 
-.ts-auth .ts-auth-or::before,
-.ts-auth .ts-auth-or::after {
-  content: '';
-  height: 1px;
-  background: none;
-}
-
-/* ---- the error line: one line under the control that caused it ---- */
 .ts-auth .ts-auth-error {
   margin: 0;
   color: var(--pt-ink);
@@ -210,15 +141,14 @@
   min-height: 20px;
 }
 
-/* ---- the sent state's two text buttons ---- */
-.ts-auth .ts-auth-links {
+.ts-auth-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 20px;
+  gap: 4px 24px;
 }
 
-.ts-auth .ts-auth-text {
+.ts-auth-text {
   appearance: none;
   min-height: var(--pt-ctl-h);
   margin: 0;
@@ -227,122 +157,120 @@
   border-radius: var(--pt-radius-sm);
   background: none;
   color: var(--pt-ink);
-  font-family: var(--pt-text);
-  font-size: var(--pt-fs);
-  line-height: 1.2;
-  text-decoration: underline;
-  text-decoration-color: var(--pt-tone-3);
-  text-underline-offset: 3px;
+  font: var(--pt-weight) var(--pt-fs) / 1.2 var(--pt-text);
   cursor: pointer;
 }
 
-.ts-auth .ts-auth-text:hover:not(:disabled) {
-  text-decoration-color: currentColor;
+.ts-auth-text:focus-visible,
+.ts-auth-home:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 2px;
 }
 
-.ts-auth .ts-auth-text:disabled {
-  color: var(--pt-dim);
+.ts-auth-text:disabled {
+  color: var(--pt-ink-2);
   text-decoration: none;
   cursor: default;
 }
 
-/* ---- the error state's code, the foot sentence ---- */
 .ts-auth .ts-auth-code {
   margin: calc(8px - var(--ts-auth-gap)) 0 0;
-  color: var(--pt-dim);
+  color: var(--pt-ink-2);
   font-size: var(--pt-fs-sm);
-  line-height: 1.4;
 }
 
 .ts-auth .ts-auth-foot-line {
   margin: 0;
-  max-width: 58ch;
-  color: var(--pt-dim);
-  font-size: var(--pt-fs);
+  color: var(--pt-ink-2);
+  font-size: var(--pt-fs-sm);
   line-height: 1.5;
 }
 
-.ts-auth-window .ts-auth-foot-line {
-  font-size: var(--pt-fs-sm);
-}
-
-/* ---- the device code: two groups of four ---- */
-.ts-auth .ts-auth-code-field {
+/* the device code: two groups of four, the largest type on the page */
+.ts-auth-code-field {
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.ts-auth .ts-auth-code-groups {
+.ts-auth-code-field .ts-auth-field-label {
+  margin-bottom: 8px;
+}
+
+.ts-auth-code-groups {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
-.ts-auth .ts-auth-plate .ts-auth-code-groups .ts-auth-input {
-  text-align: center;
-  font-size: var(--pt-fs-xl);
+.ts-auth .ts-auth-code-groups .ts-auth-input {
+  padding: 0 0 0 0.12em;
+  letter-spacing: 0.12em;
 }
 
-.ts-auth .ts-auth-code-dash {
-  color: var(--pt-dim);
+.ts-auth-code-dash {
+  color: var(--pt-ink-2);
 }
 
-.ts-auth .ts-auth-pair {
+.ts-auth-pair,
+.ts-auth-choice {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));
+  gap: 10px;
 }
 
-/* ---- the merge question's two answers (HR-SA#2b): side by side, stacked when a column is narrow ---- */
-.ts-auth .ts-auth-choice {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
-  gap: 8px;
-}
-
-/* ---- the code another browser asks for (HR-SA#2a) ---- */
-.ts-auth .ts-auth-pair-code {
+/* the code another browser asks for */
+.ts-auth-pair-code {
   display: grid;
   gap: 4px;
 }
 
 .ts-auth .ts-auth-pair-value {
   margin: 0;
-  color: var(--pt-ink);
-  font-size: var(--pt-fs-xl);
-  line-height: 1.4;
+  font-size: var(--pt-fs-2xl);
+  letter-spacing: 0.06em;
+  line-height: 1.3;
 }
 
-/* ---- the page host ---- */
+/* the page: the room, one column in it, the figure in the ground beside the column */
 .ts-auth-page {
+  position: relative;
   box-sizing: border-box;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0;
-  background: var(--pt-paper);
+  overflow: hidden;
+  background: var(--pt-ground-deep);
   color: var(--pt-ink);
 }
 
+/* what stands on the room itself is paper */
+.ts-auth-page .ts-auth-side {
+  --pt-tone: var(--pt-paper);
+  --pt-tone-2: color-mix(in oklab, var(--pt-paper) 76%, var(--pt-ground-deep));
+}
+
+.ts-auth-page .ts-auth-plate .pt-ib:is(.is-soft, .is-solid):disabled {
+  background: color-mix(in oklab, var(--pt-paper) 40%, var(--pt-ground-deep));
+}
+
 .ts-auth-side {
+  position: relative;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
+  width: min(464px, 100% - 40px);
   min-width: 0;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 48px 0 24px;
-  box-sizing: border-box;
+  margin-inline: auto;
+  padding: 40px 0 24px;
 }
 
-/* the column: centred between the top and the foot row, at least 48 px from the top */
 .ts-auth-column {
-  box-sizing: border-box;
-  width: min(464px, 100% - 48px);
-  margin: auto;
+  margin-block: auto;
 }
 
 .ts-auth-home {
@@ -353,61 +281,29 @@
 }
 
 .ts-auth-foot {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: min(464px, 100% - 48px);
-  margin: 24px auto 0;
+  margin: 24px 0 0 -12px;
 }
 
 .ts-auth-figure {
   display: none;
 }
 
-@media (max-width: 767px) {
-  .ts-auth-column,
-  .ts-auth-foot {
-    width: min(464px, 100% - 40px);
-  }
-}
-
-/* from 1024 px: the column in a left region of min(584px, 56vw), the picture region beside it */
 @media (min-width: 1024px) {
-  .ts-auth-page {
-    grid-template-columns: min(584px, 56vw) minmax(0, 1fr);
-  }
-
-  .ts-auth-column,
-  .ts-auth-foot {
-    width: min(464px, 100vw - 40px);
-    margin-left: max(24px, (min(584px, 56vw) - min(464px, 100vw - 40px)) / 2);
-  }
-
-  .ts-auth-column {
-    margin-top: auto;
-    margin-bottom: auto;
+  .ts-auth-side {
+    margin-inline-start: clamp(56px, 8vw, 160px);
   }
 
   .ts-auth-figure {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-width: 0;
-    padding: 48px 48px 24px 0;
-    box-sizing: border-box;
-  }
-
-  .ts-auth-figure > * {
-    width: 100%;
-    margin: 0;
+    position: absolute;
+    inset: 0;
+    display: block;
   }
 }
 
-/* the gallery's state select (apps/studio/src/routes/dev.auth.tsx), on a local server alone */
+/* the gallery's state select (apps/studio/src/page-parts/auth-gallery.tsx), on a local server alone */
 .ts-auth-gallery-pick {
   position: fixed;
-  top: 8px;
-  left: 8px;
+  top: 12px;
+  right: 12px;
   z-index: var(--ts-layer-bar);
 }

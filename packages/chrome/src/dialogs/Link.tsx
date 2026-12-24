@@ -10,7 +10,7 @@ import { Select } from '../Select';
 import { tipProps } from '../Tooltip';
 
 /**
- * Insert > Link on a selected block (gslides-parity SPEC 2.4, 7.2.7; Cmd+K): a Link (URL) field
+ * Insert > Link on a selected block: a Link (URL) field
  * and Slides in this presentation (Next, Previous, First, Last, then each slide by title), Apply;
  * Remove on a linked block. One `block.set /link`. The canvas link popover for a text selection
  * is the editor's (B4); this dialog serves the whole block when the route passes no `onLink`.
@@ -89,6 +89,7 @@ export function LinkDialog() {
       {block === undefined ? <p>Select a block first.</p> : null}
       <DialogField label="Link">
         <input
+          className="pt-field is-hero"
           type="url"
           value={url}
           autoFocus

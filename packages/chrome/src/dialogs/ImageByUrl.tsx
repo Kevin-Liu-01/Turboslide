@@ -2,15 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { Asset } from '@turboslide/schema/assets';
 
-import { Dialog, DialogField } from '../Dialog';
+import { Dialog } from '../Dialog';
 import type { PictureTarget } from '../editor-shell';
 import { useEditorShell } from '../editor-shell-context';
 import { DIALOGS } from '../menus/strings';
 import { tipProps } from '../Tooltip';
 
+import './ImageByUrl.css';
+
 /**
- * Insert > Image > By URL and Replace image > By URL (gslides-parity SPEC 2.4, 2.5; docs/archive/rounds/PRODUCT.md
- * section 5 "Image by URL"; audit-gaps 13): a field with a preview that waits for a 600 ms pause or
+ * Insert > Image > By URL and Replace image > By URL: a field with a preview that waits for a 600 ms pause or
  * the blur (typing at human speed fetched every partial address), then one `asset.add` from the
  * URL and the write the target names: a new picture centred in the body slot through the stage's
  * own placement (`insertPictureAsset`, the path the upload takes, so a slide that is not a canvas
@@ -94,10 +95,7 @@ export function ImageByUrlDialog({ target }: { target?: PictureTarget }) {
     const where: PictureTarget = target ?? { kind: 'insert', slideId: input.slideId };
     const editor = input.editor as PlacingEditor | undefined;
     if (editor?.insertPictureFromUrl !== undefined && where.kind !== 'background') {
-      /* the stage's own route (VERIFICATION.md product pass 1 finding 7: the plain `asset.add`
-         by URL never reached a picture on a checkout or a preview, since the server may not fetch
-         a private or an unlisted host and a block naming an asset the document had not received
-         was refused); a failure reads in the dialog as one sentence */
+      /* the stage's own route; a failure reads in the dialog as one sentence */
       editor
         .insertPictureFromUrl(
           address,
@@ -171,7 +169,7 @@ export function ImageByUrlDialog({ target }: { target?: PictureTarget }) {
     <Dialog
       title={DIALOGS.imageByUrl.title}
       onClose={shell.closeDialog}
-      width={480}
+      width={560}
       control="dialog.imageByUrl"
       cancel
       actions={[
@@ -187,44 +185,43 @@ export function ImageByUrlDialog({ target }: { target?: PictureTarget }) {
         },
       ]}
     >
-      <DialogField label="Image address" hint="Pictures up to 25 MB">
-        <input
-          type="url"
-          value={url}
-          autoFocus
-          placeholder="https://"
-          aria-label="Image address"
-          data-control="dialog.imageByUrl.url"
-          autoComplete="off"
-          spellCheck={false}
-          {...tipProps({ name: 'Image address', doc: 'A web address of a picture' })}
-          onChange={(event) => {
-            setUrl(event.target.value);
-            setError(null);
-          }}
-          onBlur={showPreviewNow}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && valid && !busy) {
-              event.preventDefault();
-              insert();
-            }
-          }}
-        />
-      </DialogField>
-      {preview !== '' ? (
-        <div className="ts-dialog-slide-frame" style={{ maxHeight: 200 }}>
-          {/* the preview fits inside the frame whole (docs/archive/rounds/POLISH.md item 50; audit-media item 21:
-              a 180 px icon was stretched to the dialog's width and cut by the footer) */}
+      <input
+        className="pt-field is-hero"
+        type="url"
+        value={url}
+        autoFocus
+        placeholder="https://"
+        aria-label="Image address"
+        data-control="dialog.imageByUrl.url"
+        autoComplete="off"
+        spellCheck={false}
+        {...tipProps({ name: 'Image address', doc: 'A web address of a picture' })}
+        onChange={(event) => {
+          setUrl(event.target.value);
+          setError(null);
+        }}
+        onBlur={showPreviewNow}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && valid && !busy) {
+            event.preventDefault();
+            insert();
+          }
+        }}
+      />
+      {/* the well is there from the start, so the picture that loads moves nothing */}
+      <div className="ts-image-well">
+        {preview !== '' ? (
           <img
             src={preview}
             alt=""
-            style={{ objectFit: 'contain', height: 200 }}
             data-control="dialog.imageByUrl.preview"
             onError={() => setError('Turboslide couldn’t load a picture from this address')}
             onLoad={() => setError(null)}
           />
-        </div>
-      ) : null}
+        ) : (
+          <span>Pictures up to 25 MB</span>
+        )}
+      </div>
       {error !== null ? (
         <p className="ts-dialog-error" role="alert">
           {error}

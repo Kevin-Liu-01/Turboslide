@@ -1,79 +1,71 @@
+/* The refused page and You need access: the room, the lockup and one column. */
 .ts-page-frame {
-  position: relative;
+  /* what stands on the room itself is paper */
+  --pt-tone: var(--pt-paper);
+  --pt-tone-2: color-mix(in oklab, var(--pt-paper) 76%, var(--pt-ground-deep));
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   min-height: 100vh;
-  margin: 0;
-  padding: 0 0 96px;
-  max-width: none;
+  min-height: 100dvh;
+  padding-inline: clamp(20px, 2vw, 40px);
+  background: var(--pt-ground-deep);
   color: var(--pt-ink);
-  background: var(--pt-paper);
-  font: var(--pt-weight) var(--ts-body) / 1.6 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-lg) / 1.5 var(--pt-text);
 }
 
-.ts-page-frame-row {
+.ts-page-frame-bar {
   display: flex;
   align-items: center;
-  min-height: var(--ts-nav-h, 58px);
+  height: var(--pt-title-h);
 }
 
 .ts-page-frame-body {
-  padding-top: 72px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: clamp(48px, 20vh, 220px) 0 64px;
 }
 
-/* the heading and the sentences of the page */
-.ts-page-frame-body .ts-page-title {
+.ts-page-title {
   margin: 0;
-  max-width: 640px;
-  font-family: var(--pt-display);
-  font-size: var(--ts-h2);
-  line-height: 1.18;
+  max-width: 14ch;
+  font: var(--pt-weight) clamp(40px, 6.4vw, 104px) / 0.98 var(--pt-display);
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
-.ts-page-frame-body .ts-page-sentence {
-  margin: 16px 0 0;
-  max-width: 560px;
-  font-size: var(--ts-lead);
-  line-height: 1.55;
-  color: var(--pt-ink-2);
+.ts-access-frame .ts-page-frame-body {
+  padding-top: clamp(40px, 11vh, 160px);
+}
+
+.ts-refused .ts-page-title {
+  max-width: 18ch;
+}
+
+.ts-page-sentence {
+  margin: 24px 0 0;
+  max-width: 46ch;
+  font-size: var(--pt-fs-xl);
+  line-height: 1.4;
+  text-wrap: pretty;
 }
 
 .ts-page-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 32px;
+  gap: 10px;
+  margin-top: 40px;
 }
 
-.ts-page-actions .pt-ib {
-  box-sizing: border-box;
-  height: 40px;
-  padding: 0 16px;
-  font-size: var(--pt-fs);
-  border-radius: var(--pt-radius);
+.ts-page-frame .ts-page-actions .pt-ib {
+  height: 52px;
+  padding: 0 24px;
+  font-size: var(--pt-fs-lg);
   text-decoration: none;
-}
-
-.ts-page-actions .pt-ib:not(.is-solid) {
-  color: var(--pt-ink);
-}
-.ts-page-figure {
-  margin: 56px 0 0;
-}
-
-@media (max-width: 1023px) {
-  .ts-page-frame-body {
-    padding-top: 48px;
-  }
 }
 
 @media (max-width: 720px) {
   .ts-page-actions {
     flex-direction: column;
-  }
-
-  .ts-page-actions .pt-ib {
-    width: 100%;
-    justify-content: center;
   }
 }

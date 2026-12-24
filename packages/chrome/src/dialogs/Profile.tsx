@@ -14,21 +14,16 @@ import { tipProps } from '../Tooltip';
 import './accounts.css';
 
 /**
- * The profile dialog (gslides-parity SPEC-3 7.4, 7.7; research 11 8 P9): 560 by 640, fixed for
- * every tab. The name with Change name, the avatar with Change avatar, the email and trust state
- * in one sentence, the sessions list (browser, platform, coarse location, times, "This browser",
- * Sign out per row, Sign out everywhere else; 40 px rows with a three row minimum), the agent
- * keys of an account (name, scopes, created, last used, Revoke; a key is shown once by the action
- * that minted it), and Delete account, refused while other people hold grants on decks the caller
- * owns. Every action runs through the route's account handlers.
+ * The profile window: the face and the name with Change name and Change avatar, the sessions with
+ * Sign out per row and Sign out everywhere else, an account's agent keys with Revoke, and Delete
+ * account, which asks first. Every action runs through the route's account handlers.
  */
 export function ProfileDialog() {
   const shell = useEditorShell();
   const account = shell.input.account;
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  /* Delete account asks first (ConfirmDialog, the Glyphfield port, PLAN.md wave 1 item 6); the
-     confirm is drawn inside the profile card, so the card's focus trap counts it */
+  /* the confirm is drawn inside the profile window, so the window's focus trap counts it */
   const [deleting, setDeleting] = useState(false);
   const run = (promise: Promise<unknown> | undefined, done?: string) => {
     if (!promise || busy) return;
@@ -39,7 +34,7 @@ export function ProfileDialog() {
       .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)))
       .finally(() => setBusy(false));
   };
-  /* the head reads the one own identity every surface reads (docs/archive/rounds/PEOPLE.md 3.11) */
+  /* the head reads the one own identity every surface reads */
   const identity = meOf({ account, presence: shell.input.presence }) ?? undefined;
   const sessions = account?.sessions ?? [];
   const tokens = account?.tokens ?? [];
@@ -74,6 +69,7 @@ export function ProfileDialog() {
         {
           label: 'Done',
           primary: true,
+          quiet: true,
           onClick: shell.closeDialog,
           control: 'dialog.profile.done',
           doc: 'Closes the dialog',
@@ -87,13 +83,12 @@ export function ProfileDialog() {
           <div className="ts-profile-head" data-control="dialog.profile.head">
             <IdentityChip
               identity={identity}
-              size={24}
+              size={48}
               self
-              /* the head reads the 128 px file (docs/archive/rounds/PEOPLE.md 4.4), 64 at 1x through srcset */
               pictureUrl={pictureUrlAt(account?.pictureUrl, 128) ?? account?.pictureUrl}
             />
-            <span className="ts-profile-row-text">
-              <span className="ts-profile-row-main">
+            <span className="ts-profile-who">
+              <span className="ts-profile-name">
                 {nameOf(identity)}
                 <TrustMark identity={identity} />
               </span>
@@ -101,10 +96,10 @@ export function ProfileDialog() {
                 {trustSentence}
               </span>
             </span>
-            <span className="ts-share-row-acts">
+            <span className="ts-dialog-row-actions">
               <button
                 type="button"
-                className="pt-ib is-text"
+                className="pt-ib is-text is-soft"
                 data-control="dialog.profile.changeName"
                 onClick={() => shell.openDialog('namePrompt')}
                 {...tipProps({ name: ACCOUNT.changeName, doc: 'How others see you' })}
@@ -113,7 +108,7 @@ export function ProfileDialog() {
               </button>
               <button
                 type="button"
-                className="pt-ib is-text"
+                className="pt-ib is-text is-soft"
                 data-control="dialog.profile.changeAvatar"
                 onClick={() => shell.openDialog('avatarBuilder')}
                 {...tipProps({
@@ -128,10 +123,10 @@ export function ProfileDialog() {
 
           <section className="ts-profile-section" aria-label={ACCOUNT.profile.sessions}>
             <div className="ts-profile-section-head">
-              <span>{ACCOUNT.profile.sessions}</span>
+              <h3 className="ts-dialog-part">{ACCOUNT.profile.sessions}</h3>
               {account?.signedIn === true && sessions.length > 1 ? (
                 <HoldButton
-                  className="pt-ib is-text"
+                  className="pt-ib is-text is-soft"
                   disabled={busy}
                   data-control="dialog.profile.signOutOthers"
                   onClick={() =>
@@ -153,7 +148,7 @@ export function ProfileDialog() {
             >
               {sessions.length === 0 ? (
                 <li className="ts-profile-empty">
-                  {account?.signedIn === true ? '' : ACCOUNT.notSignedIn}
+                  {account?.signedIn === true ? ACCOUNT.profile.thisBrowser : ACCOUNT.notSignedIn}
                 </li>
               ) : (
                 sessions.map((session) => (
@@ -174,7 +169,6 @@ export function ProfileDialog() {
                         {session.current ? ` · ${ACCOUNT.profile.thisBrowser}` : ''}
                       </span>
                     </span>
-                    <span />
                     <HoldButton
                       className="pt-ib is-text"
                       disabled={busy}
@@ -199,10 +193,7 @@ export function ProfileDialog() {
               )}
             </ul>
             {account?.signedIn === true && sessions.length > 1 ? (
-              <p
-                className="ts-profile-sentence ts-profile-section-foot"
-                data-control="dialog.profile.signOutWithin"
-              >
+              <p className="ts-profile-sentence" data-control="dialog.profile.signOutWithin">
                 {ACCOUNT.profile.signedOutWithinMinute}
               </p>
             ) : null}
@@ -211,8 +202,10 @@ export function ProfileDialog() {
           {account?.signedIn === true ? (
             <section className="ts-profile-section" aria-label={ACCOUNT.profile.keys}>
               <div className="ts-profile-section-head">
-                <span>{ACCOUNT.profile.keys}</span>
-                <span className="ts-profile-sentence">{ACCOUNT.profile.keyShownOnce}</span>
+                <h3 className="ts-dialog-part">{ACCOUNT.profile.keys}</h3>
+                {tokens.length === 0 ? null : (
+                  <span className="ts-profile-sentence">{ACCOUNT.profile.keyShownOnce}</span>
+                )}
               </div>
               <ul
                 className="ts-profile-rows pt-scroll"
@@ -235,7 +228,6 @@ export function ProfileDialog() {
                           {token.lastUsedAt ? ` · used ${when(token.lastUsedAt)}` : ''}
                         </span>
                       </span>
-                      <span />
                       <HoldButton
                         className="pt-ib is-text"
                         disabled={busy || !account.revokeToken}

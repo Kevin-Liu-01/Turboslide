@@ -1,4 +1,5 @@
 import type {
+  CSSProperties,
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   ReactNode,
@@ -17,43 +18,36 @@ import { hideTooltipUntilInput, tipProps } from './Tooltip';
 import './Dialog.css';
 
 /**
- * The one dialog of the chrome (gslides-parity SPEC 13.3; R08 B9): a centred paper card over a
- * scrim, `role="dialog"` named by its title, a focus trap, Esc to cancel, Enter to run the default
- * button (outside a textarea), the dismissive button first and the confirming button last, and
- * focus returned to the element that opened it on close. Every dialog of `dialogs/` is one of
- * these; the card takes the title, the body and the actions row and owns nothing else. Lines: one
- * `--pt-edge` frame, the card floats over a scrim where the hairline would vanish (SPEC 2.2, the
- * help card's rule). New in Turboslide (no Prototemplate source).
+ * The one window of the interface: a paper card over a scrim, `role="dialog"` named by its title,
+ * with a focus trap, Escape to close, Enter to run the default button (outside a textarea), the
+ * dismissive button first and the confirming button last, and the focus returned to the element
+ * that opened it. On a phone the same card is a sheet from the bottom edge. Every dialog of
+ * `dialogs/` is one of these.
  *
- * The focus round, cycle 2 (docs/gslides-parity/focus/VERIFICATION.md F-share-copy and
- * F-shapes-export, build/b3.md R19, build/b4.md FR1): a modal card closes on Escape wherever the
- * focus sits in the page, through a document listener while it is mounted, because the focused
- * button can leave the document (the Download dialog's OK becomes Done when a run completes, the
- * Share dialog's Copy link re-renders busy) and a key pressed with the focus on the body never
- * reached the card. When the actions row changes and the focus has left the card, the confirming
- * button takes it, so Enter and Escape keep working. Enter runs the default button only when the
- * field under the caret did not handle the key itself (`defaultPrevented`): the Change background
- * dialog's hex field applies its colour on Enter and the same key must not also run Done from a
- * render that has not seen the colour yet (F-hex-field, `images.background.hex-field`).
+ * A modal card closes on Escape wherever the focus sits in the page, through a document listener
+ * while it is mounted, because a focused button can leave the document (Download's OK becomes Done
+ * when a run completes). When the actions row changes and the focus has left the card, the
+ * confirming button takes it, so Enter and Escape keep working. Enter runs the default button only
+ * when the field under the caret did not handle the key itself (`defaultPrevented`): Background's
+ * hex field applies its colour on Enter and the same key must not also run Done.
  *
- * `role="alertdialog"` is the confirm of a destructive act (ConfirmDialog.tsx, the Glyphfield port,
- * PLAN.md wave 1 item 6): it has no default button, so Enter acts on the focused button alone and
- * never reaches an outer card's default, the solid button's tooltip names no key (docs/FOCUS.md
- * rank 29), a confirming button does not take a focus that left the card, and the card is
- * described by its lead and its body.
+ * `role="alertdialog"` is the confirm of a destructive act (ConfirmDialog.tsx): it has no default
+ * button, so Enter acts on the focused button alone and never reaches an outer card's default, the
+ * solid button's tooltip names no key, and the card is described by its lead and its body.
  */
 export type DialogAction = {
   label: string;
   onClick: () => void;
   /** the confirming button: the one solid button, Enter runs it */
   primary?: boolean;
+  /** draws the confirming button soft, for a window whose ink button is in its body (Share) */
+  quiet?: boolean;
   disabled?: boolean;
   /** one sentence for the tooltip */
   doc?: string;
   control?: string;
   /**
-   * The button takes the focus on open instead of the first field (docs/FOCUS.md rank 29: a
-   * confirm whose one act is the button, Delete forever, so Enter runs it and Esc keeps).
+   * The button takes the focus on open instead of the first field.
    */
   autoFocus?: boolean;
 };
@@ -71,7 +65,7 @@ export type DialogProps = {
   cancel?: boolean;
   /** the word on the added dismissive button */
   cancelLabel?: string;
-  /** the width in px; 480 unless set */
+  /** the width in px on a window wide enough for it; 480 unless set. A phone draws a sheet */
   width?: number;
   /** the data-control id of the card */
   control?: string;
@@ -79,15 +73,12 @@ export type DialogProps = {
   /**
    * false draws the card as a floating box with no scrim and no focus trap, at the place the
    * caller's class names, and leaves focus where it is: the one prompt of SPEC-3 7.2 (the name
-   * prompt) uses it so the person typing keeps the caret and the menu bar (VERIFICATION-3
-   * finding 8). Esc still closes it and Enter still runs the primary button from inside it.
+   * prompt) uses it so the person typing keeps the caret and the menu bar. Esc still closes it and Enter still runs the primary button from inside it.
    */
   modal?: boolean;
   children?: ReactNode;
   /**
-   * One sentence under the buttons, in titanium: the reason the primary action is disabled
-   * (docs/archive/rounds/POLISH.md 2.9 item 116; audit-assist item 18: a disabled button takes no pointer, so
-   * its tooltip never reached the seller). Drawn as `<control>.reason` when the dialog has a
+   * One sentence under the buttons, in titanium: the reason the primary action is disabled. Drawn as `<control>.reason` when the dialog has a
    * control id.
    */
   footnote?: string;
@@ -113,14 +104,12 @@ export function titleWords(title: string): ReactNode {
   );
 }
 
-/* a `summary` is focusable by the browser without a tabindex, so the trap counts it too
-   (docs/archive/rounds/POLISH.md 2.6 item 65; audit-chrome item 16: four Tabs left the Logo dialog through its
-   More summary) */
+/* a `summary` is focusable by the browser without a tabindex, so the trap counts it too */
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
 /**
- * Where the focus goes when a dialog closes (docs/archive/rounds/POLISH.md 2.6 item 65; audit-chrome item 15):
+ * Where the focus goes when a dialog closes:
  * the element that opened it while it is still in the document, else, for a dialog a menu row
  * opened (the row left with its menu), the menubar button of that row's menu, so a keyboard user
  * lands where the menu was and not on the page body. Null when neither exists.
@@ -157,8 +146,7 @@ export function recentMenuRow(): string | null {
 /**
  * The focusable elements inside a root, in document order, that a Tab can reach: an element
  * inside a closed `details` (past its summary) is one the browser skips, and a trap that counted
- * it as the last element never saw the focus reach it, so Tab from the summary left the card
- * (docs/archive/rounds/POLISH.md 2.6 item 65; the walk's Logo dialog kept three of eight Tabs inside).
+ * it as the last element never saw the focus reach it, so Tab from the summary left the card.
  */
 export function focusableIn(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
@@ -224,8 +212,7 @@ function takesFocus(el: HTMLElement, root: HTMLElement): boolean {
 }
 
 /**
- * Where a focus the page body took goes back to in a modal card (docs/DROPDOWNS.md 3.5; the
- * keyboard verifier's final pass 3 on the dropdown round, F1): the same control while it is in the
+ * Where a focus the page body took goes back to in a modal card: the same control while it is in the
  * card and takes the focus; else the nearest control after it in document order that does (for a
  * row that left, the next row's first control or the next section's), else the nearest before it;
  * else the card itself. Never Close, and never a button of the actions row (Done, Cancel) for a
@@ -243,6 +230,9 @@ function focusLandingIn(root: HTMLElement, held: HeldFocus | null): HTMLElement 
   if (held === null) return focusableIn(root).find(fits) ?? root;
   return held.after.find(fits) ?? held.before.find(fits) ?? root;
 }
+
+/** Under this width a window's title takes the smaller size. */
+const SMALL_WINDOW_PX = 480;
 
 export function Dialog({
   title,
@@ -262,8 +252,7 @@ export function Dialog({
   const card = useRef<HTMLDivElement>(null);
   /* the scrim with its card, or the floating card, in the dialog layer of the stacking scale: the
      browser's top layer through popover="manual", never showModal(), so a menu, a select list or
-     a snackbar raised from the dialog stays above it and takes the pointer (docs/DESIGN.md 2.2,
-     2.3, decision C2); the Tab trap and aria-modal below stay the dialog's own. On close the scrim
+     a snackbar raised from the dialog stays above it and takes the pointer; the Tab trap and aria-modal below stay the dialog's own. On close the scrim
      and the card leave an exit copy that fades out (Layer.ts, Dialog.css) */
   const layer = useRef<HTMLDivElement>(null);
   useLayer(layer, { layer: 'dialog', exit: true });
@@ -298,8 +287,7 @@ export function Dialog({
      leaves focus where it is, and returns it only if it took it) */
   useMountEffect(() => {
     /* a plate over the opener leaves as the card opens, and the focus the close returns to the
-       opener draws none (docs/archive/rounds/POLISH.md 2.6 item 61: the "Format menu" plate over the toolbar
-       after a dialog closed on a click) */
+       opener draws none */
     hideTooltipUntilInput();
     if (!modal) {
       return () => {
@@ -339,29 +327,25 @@ export function Dialog({
   /* the focus never rests on the page body while a modal card is open: a control that held it
      and leaves the document (a person's row after Remove access, a request after Approve) or
      takes the disabled attribute drops it to the body with no element to receive a key, and from
-     the body the editor's keys acted on the slide behind the card (the keyboard verifier's pass 1
-     on the dropdown round, finding 1). A control the person pressed keeps the focus through its
+     the body the editor's keys acted on the slide behind the card. A control the person pressed keeps the focus through its
      own write (FocusHold.tsx), so the drop is a control that left or one a site disabled for
      another reason. After the render that dropped it, the focus goes where focusLandingIn says:
      the same control, else its nearest neighbour after it, never Done or Close, scrolled into
-     view (the keyboard verifier's final pass 3, F1: the control at the old index of a list the
-     write had shrunk was Done, and Approve's landing sat below the body's visible part). The card
+     view. The card
      keeps the control that holds the focus with its neighbours, read again at each change while
      it is in the card, so a row that leaves is followed by what stood after it. The window
      losing focus keeps the active element, so it is no drop.
      Two signals start the check. Chromium sends a focusout with no related target as the control
      leaves. Firefox sends no focusout and no blur when the focused element leaves the document,
      so the card also watches its own tree and the disabled and hidden attributes in it, and
-     checks after each change (the keyboard verifier's final pass 1 on the dropdown round,
-     finding 2: in Firefox, Remove access left the focus on the body).
+     checks after each change.
      The check runs in a task of its own, after the task that changed the card. A browser moves
      the focus in steps: the old control's focusout, then the new control's focus, with the page
      body as the active element between them, and the microtasks a listener queues run in that
      gap. A control that changes the card as it loses the focus (the Share expiry field hides,
      a dropdown trigger that kept the focus through its write takes the disabled attribute,
      Image by URL shows its preview) made a check in the gap read the body and move the focus,
-     and the browser then dropped the person's Tab, Shift+Tab or click (the keyboard verifier's
-     final pass 2 on the dropdown round, F1). After the task the move has ended: the focus is on
+     and the browser then dropped the person's Tab, Shift+Tab or click. After the task the move has ended: the focus is on
      the control it reached, or on the body when a control dropped it. */
   const held = useRef<HeldFocus | null>(null);
   useEffect(() => {
@@ -478,7 +462,7 @@ export function Dialog({
     const active = document.activeElement;
     if (active instanceof HTMLElement && active !== el && el.contains(active)) return;
     const list = focusableIn(el);
-    const confirming = alert ? undefined : list.find((each) => each.classList.contains('is-solid'));
+    const confirming = alert ? undefined : list.find((each) => each.hasAttribute('data-default'));
     (confirming ?? list.find((each) => !each.closest('.ts-dialog-x')) ?? el).focus();
   }, [modal, actionsKey, alert]);
 
@@ -535,6 +519,7 @@ export function Dialog({
     if (event.target === event.currentTarget) onClose();
   };
 
+  const size: CSSProperties & Record<'--ts-dialog-w', string> = { '--ts-dialog-w': `${width}px` };
   return (
     <div
       ref={layer}
@@ -544,13 +529,18 @@ export function Dialog({
     >
       <div
         ref={card}
-        className={cn('ts-dialog pt-window', !modal && 'is-float', className)}
+        className={cn(
+          'ts-dialog pt-window',
+          (alert || width < SMALL_WINDOW_PX) && 'is-small',
+          !modal && 'is-float',
+          className,
+        )}
         role={role}
         aria-modal={modal ? 'true' : undefined}
         aria-labelledby={titleId}
         aria-describedby={describedBy}
         tabIndex={-1}
-        style={{ width: `min(${width}px, calc(100vw - 32px))` }}
+        style={size}
         data-control={control}
         onKeyDown={onKeyDown}
       >
@@ -560,7 +550,7 @@ export function Dialog({
           </h2>
           <button
             type="button"
-            className="ts-dialog-x"
+            className="pt-ib pt-icon ts-dialog-x"
             aria-label="Close"
             data-control={control === undefined ? undefined : `${control}.close`}
             onClick={onClose}
@@ -574,18 +564,30 @@ export function Dialog({
             {lead}
           </p>
         ) : null}
-        <div id={alert ? bodyId : undefined} className="ts-dialog-body">
+        <div id={alert ? bodyId : undefined} className="ts-dialog-body pt-scroll">
           {children}
         </div>
-        {rows.length > 0 ? (
+        {rows.length > 0 || (footnote !== undefined && footnote !== '') ? (
           <div className="ts-dialog-actions">
+            {footnote !== undefined && footnote !== '' ? (
+              <p
+                className="ts-dialog-footnote"
+                data-control={control === undefined ? undefined : `${control}.reason`}
+              >
+                {footnote}
+              </p>
+            ) : null}
             {rows.map((action) => (
               /* a button pressed for a run that disables it keeps the focus (FocusHold.tsx) */
               <HoldButton
                 key={action.label}
-                className={cn('pt-ib', action.primary ? 'is-solid' : 'is-text', 'ts-dialog-btn')}
+                className={cn(
+                  'pt-ib ts-dialog-btn',
+                  action.primary && !action.quiet ? 'is-solid' : 'is-text is-soft',
+                )}
                 disabled={action.disabled}
                 data-control={action.control}
+                data-default={action.primary ? '' : undefined}
                 data-autofocus={action.autoFocus ? '' : undefined}
                 onClick={action.onClick}
                 {...tipProps({
@@ -598,14 +600,6 @@ export function Dialog({
               </HoldButton>
             ))}
           </div>
-        ) : null}
-        {footnote !== undefined && footnote !== '' ? (
-          <p
-            className="ts-dialog-footnote"
-            data-control={control === undefined ? undefined : `${control}.reason`}
-          >
-            {footnote}
-          </p>
         ) : null}
       </div>
     </div>
@@ -642,7 +636,7 @@ export function DialogField({
 /**
  * A check row of a dialog: the box, then the words. A box disabled while it holds the focus (the
  * write its own Space started) keeps the focus with `aria-disabled` and takes no toggle until it
- * is enabled again (FocusHold.tsx; the keyboard verifier's final pass 3, F1).
+ * is enabled again.
  */
 export function DialogCheck({
   label,
@@ -651,6 +645,7 @@ export function DialogCheck({
   control,
   doc,
   disabled = false,
+  asSwitch = false,
 }: {
   label: string;
   checked: boolean;
@@ -658,15 +653,18 @@ export function DialogCheck({
   control?: string;
   doc?: string;
   disabled?: boolean;
+  /** the words first and a switch at the end of the row, for a choice that applies at once */
+  asSwitch?: boolean;
 }) {
   const hold = useFocusHold(disabled);
   return (
     <label
-      className={cn('ts-dialog-check', disabled && 'is-disabled')}
+      className={cn('ts-dialog-check', asSwitch && 'is-switch', disabled && 'is-disabled')}
       {...tipProps({ name: label, ...(doc === undefined ? {} : { doc }) })}
     >
       <input
         type="checkbox"
+        className={asSwitch ? 'pt-switch' : undefined}
         checked={checked}
         disabled={hold.disabled}
         aria-disabled={hold['aria-disabled']}
@@ -678,8 +676,8 @@ export function DialogCheck({
           if (!disabled) onChange(event.target.checked);
         }}
       />
-      <span className="ts-dialog-check-box" aria-hidden="true" />
-      <span>{label}</span>
+      {asSwitch ? null : <span className="pt-check-box ts-dialog-check-box" aria-hidden="true" />}
+      <span className="ts-dialog-check-words">{label}</span>
     </label>
   );
 }
@@ -717,8 +715,8 @@ export function DialogRadio<T extends string>({
             data-control={control === undefined ? undefined : `${control}.${option.value}`}
             onChange={() => onChange(option.value)}
           />
-          <span className="ts-dialog-radio-dot" aria-hidden="true" />
-          <span>{option.label}</span>
+          <span className="pt-check-box is-radio" aria-hidden="true" />
+          <span className="ts-dialog-check-words">{option.label}</span>
         </label>
       ))}
     </div>
@@ -738,19 +736,19 @@ export function DialogTabs<T extends string>({
   control?: string;
 }) {
   return (
-    <div className="ts-dialog-tabs" role="tablist">
+    <div className="pt-seg ts-dialog-tabs" role="tablist">
       {tabs.map((tab) => (
         <button
           key={tab.value}
           type="button"
           role="tab"
           aria-selected={value === tab.value}
-          className={cn('ts-dialog-tab', value === tab.value && 'is-on')}
+          className={cn('pt-ib', value === tab.value && 'is-on')}
           data-control={control === undefined ? undefined : `${control}.${tab.value}`}
           onClick={() => onChange(tab.value)}
           {...tipProps({ name: tab.label })}
         >
-          {tab.label}
+          <span className="pt-lb">{tab.label}</span>
         </button>
       ))}
     </div>

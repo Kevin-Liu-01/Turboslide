@@ -37,9 +37,7 @@ describe('RefusedPage', () => {
 
   it('is the Not found page’s structure inside the document shell', () => {
     const html = render();
-    /* the page frame of Round 1 (docs/NEXT.md 4.1.3 item 11): the rails, the bar with the lockup */
     expect(html).toMatch(/^<main class="ts-page-frame ts-notfound ts-refused"/);
-    expect(html).toContain('class="ts-rails"');
     expect(html).toContain('ts-brand-lockup');
     expect(html).not.toContain('data-figure="notfound"');
     expect(html).toContain('class="ts-page-actions ts-notfound-actions"');

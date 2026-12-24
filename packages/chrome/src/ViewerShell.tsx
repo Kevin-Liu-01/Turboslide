@@ -706,7 +706,7 @@ export function ViewerShell({
               {children}
             </EditorShell>
           </div>
-          <PreviewLayer resolve={resolvePreview} />
+          <PreviewLayer resolve={resolvePreview} appearance={appearance} />
         </StageContext>
       </ShellContext>
     );
@@ -750,7 +750,7 @@ export function ViewerShell({
         <HelpCard />
         <Snackbar />
         {/* the one preview layer (directive 8.6): every data-preview under the shell opens its clone here */}
-        <PreviewLayer resolve={resolvePreview} />
+        <PreviewLayer resolve={resolvePreview} appearance={appearance} />
       </StageContext>
     </ShellContext>
   );

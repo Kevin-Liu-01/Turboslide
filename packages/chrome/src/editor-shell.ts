@@ -54,7 +54,7 @@ import type { EditorDispatch } from './dispatch';
 import type { DitherWorkerLike } from './inspector/dither';
 import type { ControlContext } from './inspector/props';
 import type { ArtifactRun, ExportDownload } from './ExportReportCard';
-import type { ExportCapabilities, ExportProgress } from './ExportMenu';
+import type { ExportCapabilities, ExportProgress } from './export-run';
 import type {
   BlockFamily,
   CommentsDisplay,

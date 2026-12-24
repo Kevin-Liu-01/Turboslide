@@ -13,16 +13,10 @@ import type { ShellKeyGroup, ShellKeyRow } from './useShellKeys';
 import './HelpCard.css';
 
 /**
- * The keyboard card, opened with ? from every route. Ported from
- * Prototemplate/src/components/viewer/HelpCard.tsx. Its rows come from the
- * one key table in useShellKeys (shellKeyRows), grouped as Move, View,
- * Panels and Theme (directive 7.6), so the card is always true for the route
- * that shows it. Click anywhere closes it; Escape is handled by the key
- * owner.
- *
- * Motion (directive 7.4): the scrim fades over the toast duration and the
- * card fades and rises 8px over the enter duration. On close the card stays
- * mounted for the toast duration with .is-closing so both can fade back out.
+ * The keyboard card of the routes that are not the editor, opened with ?. Its rows come from the one
+ * key table in useShellKeys (shellKeyRows), so the card is always true for the route that shows it.
+ * A click anywhere closes it; Escape is handled by the key owner. On close the card stays mounted
+ * for the out duration with .is-closing so it can leave.
  */
 export type HelpCardProps = {
   /** replaces the rows derived from the shell */
@@ -50,8 +44,7 @@ export function HelpCard({ rows, note }: HelpCardProps) {
   const [closing, setClosing] = useState(false);
   const wasOpen = useRef(false);
   const timer = useRef(0);
-  /* the card and its scrim in the dialog layer of the stacking scale, in the browser's top layer
-     while it is open or fading out (docs/DESIGN.md 2.2, 2.3) */
+  /* in the browser's top layer while it is open or leaving */
   const scrim = useRef<HTMLDivElement>(null);
   useLayer(scrim, { layer: 'dialog', open: helpOpen || closing });
 
@@ -86,7 +79,7 @@ export function HelpCard({ rows, note }: HelpCardProps) {
       onClick={() => shell.setHelp(false)}
     >
       <div
-        className="pt-help-card pt-window"
+        className="pt-help-card pt-window pt-scroll"
         role="dialog"
         aria-modal="true"
         aria-label="Keyboard shortcuts"
@@ -100,8 +93,8 @@ export function HelpCard({ rows, note }: HelpCardProps) {
               </tr>
               {entry.rows.map((row) => (
                 <tr key={row.keys}>
-                  <td>{row.keys}</td>
                   <td>{row.action}</td>
+                  <td className="pt-help-keys">{row.keys}</td>
                 </tr>
               ))}
             </tbody>

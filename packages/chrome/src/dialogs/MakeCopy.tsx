@@ -15,10 +15,10 @@ function versionLead(version: Version): string {
 }
 
 /**
- * File > Make a copy (gslides-parity SPEC 2.1, 6.5, 12 "Dialogs"; SPEC-3 5.3): Name prefilled
+ * File > Make a copy: Name prefilled
  * "Copy of <title>" and selected, Remove speaker notes, "Copy comments" under it (unticked,
  * Google's default; `deck.copy { copyComments }`), Make a copy. `selected` copies the filmstrip's
- * selection only. `version` (Version history > a version's More > Make a copy, SPEC-3 5.7)
+ * selection only. `version`
  * copies the document at that version, `deck.copy { atRevision }`, and the lead names it. One
  * `deck.copy`; the copy opens in a new tab. A copier who may not take the speaker notes out of the
  * deck (no `exportNotes`: a viewer, a commenter) gets a copy without them whatever the box says
@@ -113,6 +113,7 @@ export function MakeCopyDialog({
     >
       <DialogField label={DIALOGS.makeCopy.name}>
         <input
+          className="pt-field is-hero"
           type="text"
           value={name}
           autoFocus

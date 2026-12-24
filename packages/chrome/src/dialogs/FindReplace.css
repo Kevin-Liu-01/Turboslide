@@ -1,0 +1,23 @@
+/* Edit > Find and replace: the count and the two steps stand inside the find field. */
+.ts-find-field {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 6px;
+}
+
+.ts-dialog-body .ts-find-count {
+  flex: 0 0 auto;
+  padding-inline: 8px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
+  font-variant-numeric: var(--pt-numerals);
+  white-space: nowrap;
+}
+
+.ts-find-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}

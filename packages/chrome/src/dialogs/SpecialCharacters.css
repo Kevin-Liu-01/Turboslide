@@ -1,0 +1,78 @@
+/* Insert > Special characters: the search, the set, then ten columns of characters large enough
+   to read, and the ones used last under them. */
+.ts-char-tools {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.ts-chars {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  align-content: start;
+  height: min(320px, 40vh);
+  margin: 0 -8px;
+  outline: none;
+}
+
+.ts-chars-empty {
+  height: min(320px, 40vh);
+}
+
+.ts-char {
+  appearance: none;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 56px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pt-radius);
+  background: none;
+  color: var(--pt-ink);
+  font: var(--pt-weight) calc(24px * var(--ts-text)) / 1 var(--pt-text);
+  cursor: pointer;
+}
+
+.ts-char:hover {
+  background: var(--pt-tone);
+}
+
+.ts-char.is-active {
+  background: var(--pt-tone-2);
+}
+
+.ts-chars:focus-visible .ts-char.is-active,
+.ts-char:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
+}
+
+.ts-char-recent-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* the row is there before the first character is used, so using one moves nothing */
+.ts-char-recent {
+  display: flex;
+  height: 56px;
+  margin: 0 -8px;
+}
+
+.ts-char-recent .ts-char {
+  width: 56px;
+}
+
+@media (max-width: 720px) {
+  .ts-char-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ts-chars .ts-char {
+    height: 44px;
+  }
+}

@@ -18,11 +18,12 @@ import { pictureGate } from './picture-gate';
 import type { PictureGate, PictureTurn } from './picture-gate';
 import { recentRowsOf, withRecent } from './recent-rows';
 
+import './ImportSlides.css';
 import './upload.css';
 
 /**
  * The words on the Import button: the count of the picked slides, as Google's "Import slides"
- * reads its count (docs/archive/rounds/PRODUCT.md section 8.1 `slides.import.none-preselected`; audit-brand 19).
+ * reads its count.
  */
 export function importButtonLabel(picked: number, fallback: string): string {
   if (picked === 0) return fallback;
@@ -56,20 +57,19 @@ export function togglePick(
 }
 
 /**
- * File > Import slides (gslides-parity SPEC 2.1, 6.5, 12 "Dialogs"): step 1 picks a presentation
+ * File > Import slides: step 1 picks a presentation
  * of this studio (deck.list) or a bundle upload; step 2 lists its slides with All, None, Back and
  * Import slides. One `slide.import` copies the chosen slides with fresh ids and their assets
- * after the current slide; the copies take this presentation's theme (docs/DESIGN.md question 18), as
+ * after the current slide; the copies take this presentation's theme, as
  * the dialog says under the slides. Nothing is picked when the
- * list opens (the product round, docs/archive/rounds/PRODUCT.md `slides.import.none-preselected`; audit-brand 19
- * measured 84 slides coming over after one click on a tile meant to pick one); the button counts
+ * list opens; the button counts
  * the picks and a Shift click picks a range.
  */
 export function ImportSlidesDialog() {
   const shell = useEditorShell();
   const { input } = shell;
   const [tab, setTab] = useState<'presentations' | 'upload'>('presentations');
-  /* this browser's own decks first (docs/archive/rounds/POLISH.md item 75), never the deck imported into; the
+  /* this browser's own decks first, never the deck imported into; the
      store's listing replaces them when it lands and the list is marked busy until then */
   const [decks, setDecks] = useState<ReadonlyArray<DeckHeadRow> | null>(() =>
     recentRowsOf(input.recentDecks, input.deckId),
@@ -84,7 +84,7 @@ export function ImportSlidesDialog() {
   const [over, setOver] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  /* the Upload tab is a drop zone with a button (docs/archive/rounds/POLISH.md item 88): a dropped or picked
+  /* the Upload tab is a drop zone with a button: a dropped or picked
      bundle is uploaded and its slides listed next */
   const takeFile = (file: File | null | undefined) => {
     if (!file) return;
@@ -189,7 +189,7 @@ export function ImportSlidesDialog() {
     <Dialog
       title={DIALOGS.importSlides.title}
       onClose={shell.closeDialog}
-      width={640}
+      width={760}
       control="dialog.importSlides"
       actions={
         step2
@@ -291,7 +291,7 @@ export function ImportSlidesDialog() {
                 onChange={(event) => takeFile(event.target.files?.[0])}
               />
               <HoldButton
-                className="pt-ib"
+                className="pt-ib is-soft"
                 disabled={busy}
                 data-control="dialog.importSlides.upload.button"
                 onClick={() => fileInput.current?.click()}
@@ -309,11 +309,11 @@ export function ImportSlidesDialog() {
         </>
       ) : (
         <>
-          <div className="ts-dialog-code" role="group" aria-label="Selection">
-            <span className="ts-dialog-row-title">{source.title}</span>
+          <div className="ts-import-bar" role="group" aria-label="Selection">
+            <span className="ts-import-source">{source.title}</span>
             <button
               type="button"
-              className="pt-ib is-text"
+              className="pt-ib is-text is-soft"
               data-control="dialog.importSlides.all"
               onClick={() => setPicked(new Set(source.slides.map((slide) => slide.id)))}
               {...tipProps({ name: DIALOGS.importSlides.all, doc: 'Selects every slide' })}
@@ -322,7 +322,7 @@ export function ImportSlidesDialog() {
             </button>
             <button
               type="button"
-              className="pt-ib is-text"
+              className="pt-ib is-text is-soft"
               data-control="dialog.importSlides.none"
               onClick={() => setPicked(new Set())}
               {...tipProps({ name: DIALOGS.importSlides.none, doc: 'Clears the selection' })}
@@ -363,8 +363,7 @@ export function rowMeta(deck: Pick<DeckHeadRow, 'slides' | 'example'>): string {
 /**
  * The picture of one tile: the source's slide at 320 px in the appearance of the deck imported
  * into, the appearance its copy is drawn in, so the tile shows what the sentence under the grid
- * promises (design round pass 2 finding 1: every tile asked for `theme=dark`, and a light deck's
- * slides showed black).
+ * promises.
  */
 export function importTileSrc(sourceId: string, slideId: string, appearance: Theme): string {
   return `/api/render/${encodeURIComponent(slideId)}?deck=${encodeURIComponent(sourceId)}&theme=${appearance}&w=320`;
@@ -404,7 +403,7 @@ function SlideTiles({
           type="button"
           role="option"
           aria-selected={picked.has(slide.id)}
-          className={cn('ts-dialog-slide', picked.has(slide.id) && 'is-on')}
+          className={cn('pt-tile ts-dialog-slide', picked.has(slide.id) && 'is-on')}
           data-control={`dialog.importSlides.slide.${slide.id}`}
           onClick={(event) => onToggle(slide.id, event)}
           {...tipProps({
@@ -414,7 +413,7 @@ function SlideTiles({
               : 'Click to pick it; Shift and click to pick every slide up to here',
           })}
         >
-          <span className="ts-dialog-slide-frame">
+          <span className="pt-tile-pic">
             <TilePicture
               src={importTileSrc(source.id, slide.id, appearance)}
               gate={gate}

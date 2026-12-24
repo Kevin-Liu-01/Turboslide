@@ -1,31 +1,34 @@
+/* Insert > Word art: one large line over the canvas. */
 .ts-wordart {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 12px;
+  left: 50%;
   z-index: var(--ts-layer-docked);
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 48px;
-  padding: 0 16px;
-  background: var(--pt-paper);
+  gap: 4px;
+  width: min(560px, calc(100% - 24px));
+  margin-left: calc(min(560px, 100% - 24px) / -2);
+  padding: 8px 8px 8px 20px;
+  border-radius: calc((var(--pt-ctl-h) + 16px) / 2 * var(--ts-round));
   color: var(--pt-ink);
+  animation: pt-pop-in var(--pt-dur-in) var(--pt-bounce) both;
 }
 
 .ts-wordart-field {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   height: var(--pt-ctl-h);
-  padding: 0 8px;
+  padding: 0;
   border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  outline: none;
+  background: none;
   color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs-xl)/1.2 var(--pt-display);
+  font: var(--pt-weight) var(--pt-fs-xl) / 1.2 var(--pt-display);
 }
 
-.ts-wordart-field:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
+.ts-wordart-field::placeholder {
+  color: var(--pt-dim);
+  opacity: 1;
 }

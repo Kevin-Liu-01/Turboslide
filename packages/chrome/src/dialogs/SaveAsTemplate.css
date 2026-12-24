@@ -1,0 +1,24 @@
+/* File > Save as template: the cover the gallery will show beside the name and the sentence. */
+.ts-template-save {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.ts-template-cover {
+  aspect-ratio: 16 / 9;
+}
+
+.ts-template-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .ts-template-save {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

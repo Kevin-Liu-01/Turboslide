@@ -1,23 +1,37 @@
+/* The place a file is dropped on (Open, Import slides). */
 .ts-upload-zone {
-  display: grid;
-  gap: 10px;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   box-sizing: border-box;
-  min-height: 140px;
-  padding: 24px 16px;
-  border: 0;
-  text-align: center;
-  color: var(--pt-ink-2);
-  font-size: var(--pt-fs);
+  min-height: 260px;
+  padding: 32px 24px;
+  border-radius: var(--pt-radius-md);
   background: var(--pt-tone);
+  text-align: center;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-upload-zone.is-over {
-  color: var(--pt-ink);
+  background: var(--pt-tone-3);
+  box-shadow: var(--pt-chosen);
 }
 
-.ts-upload-zone p {
-  margin: 0;
+.ts-dialog-body .ts-upload-zone p {
+  max-width: 44ch;
+  color: var(--pt-dim);
+  text-wrap: balance;
+}
+
+.ts-dialog-body .ts-upload-zone p:first-child {
+  color: var(--pt-ink);
+  font-size: var(--pt-fs-lg);
+}
+
+.ts-upload-zone .pt-ib {
+  margin-top: 12px;
 }
 
 .ts-upload-zone input[type='file'] {
@@ -31,5 +45,4 @@
 
 .ts-upload-file {
   color: var(--pt-ink);
-  font-variant-numeric: var(--pt-numerals);
 }

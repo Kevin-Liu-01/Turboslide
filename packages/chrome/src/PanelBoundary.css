@@ -1,11 +1,15 @@
 .ts-panel-broken {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 16px;
-  font: var(--pt-weight) var(--pt-fs)/1.45 var(--pt-text);
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  box-sizing: border-box;
+  padding: var(--pt-pad, 20px);
   color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-lg) / 1.35 var(--pt-text);
+  text-align: center;
+  text-wrap: balance;
 }
 
 .ts-panel-broken-text {

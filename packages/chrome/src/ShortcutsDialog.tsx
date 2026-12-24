@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { Dialog } from './Dialog';
+import { Icon } from './icons';
 import { cn } from './lib/cn';
 import { buildKeyTable, shortcutLabels } from './menus/keys';
 import type { KeyBinding, ShortcutGroup } from './menus/keys';
@@ -12,24 +13,18 @@ import { tipProps } from './Tooltip';
 import './ShortcutsDialog.css';
 
 /**
- * Keyboard shortcuts (gslides-parity SPEC 2.10, 10.1, 13.10; Cmd+/): the key table of the menu
- * model under Google's group names with a search box. Every row is real text, so a screen reader
- * reads it; a Later row is greyed with its reason. Groups follow Google's shortcut page order
- * (R04 Part B): Common actions, Filmstrip actions, Navigation, Menus, Text, Move and arrange
- * objects, Presenting, then the groups whose rows are all Later. Built from `buildKeyTable()`,
- * so the dialog is always true for the editor. Replaces HelpCard.tsx for the editor; the view
- * route keeps the card. Since the focus round (docs/FOCUS.md 3.1) the dialog takes the menu
- * context and lists a binding only while its row is present: a parked row and a Later stub leave
- * the list with Tools > Advanced tools off and return with it on. The product round
- * (docs/archive/rounds/PRODUCT.md section 2 rank 31; audit-seller 33): one row per action, its chords joined
- * (Redo listed once), and Common actions lead with New slide, Undo, Redo, Copy, Paste, Slideshow
- * and Search the menus, in that order. The `?` key opens the dialog as Cmd+/ does (useEditorKeys).
+ * Keyboard shortcuts (Cmd+/ and ?): the key table of the menu model under Google's group names with
+ * a search field. Every row is real text, so a screen reader reads it. Built from
+ * `buildKeyTable()`, so the dialog is always true for the editor. With the menu context a binding
+ * is listed only while its row is present: a parked row and a Later stub leave the list with
+ * Tools > Advanced tools off. One row per action, its chords joined, and Common actions lead with
+ * New slide, Undo, Redo, Copy, Paste, Slideshow and Search the menus, in that order.
  */
 export type ShortcutsDialogProps = {
   platform: Platform;
   /** the shell's menu context; without it every binding of the table is listed */
   context?: MenuContext;
-  /** the presentation lives in this tab alone (/try, docs/SITE.md D10): the Save row says so */
+  /** the presentation lives in this tab alone: the Save row says so */
   tabOnly?: boolean;
   onClose: () => void;
 };
@@ -86,8 +81,7 @@ function orderRows(group: ShortcutGroup, rows: ShortcutRow[]): ShortcutRow[] {
 
 /**
  * The rows of a group for a platform, one per binding, menu access keys included. With a menu
- * context a binding whose menu row exists and is not present (parked or Later with the switch
- * off, docs/FOCUS.md 3.1) is skipped; a binding with no menu row (the filmstrip and canvas keys)
+ * context a binding whose menu row exists and is not present is skipped; a binding with no menu row (the filmstrip and canvas keys)
  * is always listed. With `tabOnly` the Save row reads SAVE_TAB_ONLY_LABEL.
  */
 export function shortcutRows(
@@ -101,7 +95,7 @@ export function shortcutRows(
      so Redo reads once with both its chords */
   const byId = new Map<string, ShortcutRow>();
   for (const binding of table) {
-    /* one row per chord (docs/archive/rounds/POLISH.md 2.6 item 73; audit-chrome item 52): the toolbar's Paint
+    /* one row per chord: the toolbar's Paint
        format prints both chords at once while Copy formatting and Paste formatting print one
        each, so the toolbar's row is left out of the page */
     if (binding.id === 'toolbar.paintFormat') continue;
@@ -172,11 +166,12 @@ export function ShortcutsDialog({
     <Dialog
       title={DIALOGS.keyboardShortcuts.title}
       onClose={onClose}
-      width={640}
+      width={680}
       control="dialog.keyboardShortcuts"
       className="ts-shortcuts"
     >
-      <label className="ts-shortcuts-search">
+      <label className="pt-field is-hero">
+        <Icon name="search" />
         <input
           type="search"
           value={query}

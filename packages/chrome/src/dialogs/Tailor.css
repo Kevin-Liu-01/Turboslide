@@ -1,0 +1,50 @@
+/* Tools > Tailor for a customer: the two names, the logo, the slides to skip. */
+.ts-tailor-part {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.ts-tailor-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ts-tailor-find .ts-logo-pair {
+  width: 148px;
+  order: -1;
+}
+
+.ts-tailor-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ts-tailor-file input {
+  max-width: 100%;
+  color: var(--pt-ink-2);
+  font: inherit;
+}
+
+.ts-tailor-file input::file-selector-button {
+  height: var(--pt-ctl-h);
+  margin: 0 12px 0 0;
+  padding: 0 calc(var(--pt-ctl-h) * 0.4);
+  border: 0;
+  border-radius: var(--pt-radius-pill);
+  background: var(--pt-tone);
+  color: var(--pt-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ts-tailor-file input:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 2px;
+  border-radius: var(--pt-radius-pill);
+}

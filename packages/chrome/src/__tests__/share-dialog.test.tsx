@@ -1195,15 +1195,15 @@ describe('the two stages of the Share dialog (product round)', () => {
     expect(address?.value).toBe('https://x.test/s/generaltokentokentokentok?present=1');
     fireEvent.click(document.querySelector('[data-control="dialog.share.slideshow"]')!);
     expect(address?.value).toBe('https://x.test/s/generaltokentokentokentok');
-    /* the invite row, the link rows and the gear wait behind More, which reads Settings once open */
-    expect(document.querySelector('[data-control="dialog.share.emails"]')).toBeNull();
+    /* the invite field stands first; the link rows and the gear wait behind More, which reads
+       Settings once open */
+    expect(document.querySelector('[data-control="dialog.share.emails"]')).not.toBeNull();
     expect(document.querySelector('[data-control="dialog.share.links"]')).toBeNull();
     expect(document.querySelector('[data-control="dialog.share.footer"]')).toBeNull();
     const more = document.querySelector('[data-control="dialog.share.more"]');
     expect(more?.textContent).toContain('More');
     openMore();
     expect(more?.textContent).toContain('Settings');
-    expect(document.querySelector('[data-control="dialog.share.emails"]')).not.toBeNull();
     expect(document.querySelector('[data-control="dialog.share.links"]')).not.toBeNull();
     expect(document.querySelector('[data-control="dialog.share.gear"]')).not.toBeNull();
     /* the own row reads You (rank 4) */
@@ -1513,9 +1513,9 @@ describe('the focus after a choice in the Share dialog (dropdown round, keyboard
       expect(trigger(leeRole)).toBeNull();
       expect(document.activeElement).not.toBe(document.body);
       expect(card.contains(document.activeElement)).toBe(true);
-      /* the control that stood after the row: More (final pass 3, F1: never by the old index) */
+      /* the control that stood after the row: the link's access */
       expect(document.activeElement).toBe(
-        document.querySelector('[data-control="dialog.share.more"]'),
+        document.querySelector('[data-control="dialog.share.mode"]'),
       );
     } finally {
       Node.prototype.removeChild = removeChild;
@@ -1541,7 +1541,7 @@ describe('the focus after a choice in the Share dialog (dropdown round, keyboard
     expect(document.activeElement).not.toBe(document.body);
     expect(card.contains(document.activeElement)).toBe(true);
     expect(document.activeElement).toBe(
-      document.querySelector('[data-control="dialog.share.more"]'),
+      document.querySelector('[data-control="dialog.share.mode"]'),
     );
   });
 

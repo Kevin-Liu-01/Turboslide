@@ -2,21 +2,18 @@ import { useRef } from 'react';
 
 import type { ExportReport } from '@turboslide/schema/export';
 
-import type { ExportMenuInput } from './ExportMenu';
+import type { ExportOptions } from './export-run';
+import { Icon } from './icons';
 import { useLayer } from './Layer';
 import { tipProps } from './Tooltip';
 
+import './Dialog.css';
 import './ExportReportCard.css';
 
 /**
- * The summary card after an export or a build (SPEC 8.5: the report is the claim; the polish
- * round, docs/archive/rounds/POLISH.md item 80: a seller's card first). The head names the file kind the run
- * made (PDF, PowerPoint file, web page), the files follow with their name, their size and a
- * Download button each, and one sentence says what the file holds and how long it took. The gate's
- * rows (the mode, the pages, Perfect, the page rasters, the worst fraction, the raster blocks, the
- * fonts, the geometry, the revision) and the residual lines sit behind Advanced tools, for the
- * person who reads reports; a seller never meets "SwiftShader" or "Perfect: no". The card draws
- * the ink frame the conflict card draws: the one dialog state (SPEC 2.2).
+ * The window after an export or a build. The title names the kind of file, one sentence says what
+ * it holds and how long it took, and each file has its size and a Download button. The gate's rows
+ * and the residual lines are behind Advanced tools.
  */
 export type ExportDownload = {
   /** the file's base name: gt-brand-light.pptx */
@@ -29,7 +26,7 @@ export type ExportDownload = {
 export type ArtifactRun =
   | {
       kind: 'export';
-      input: ExportMenuInput;
+      input: ExportOptions;
       report: ExportReport;
       downloads: ExportDownload[];
       jobId: string;
@@ -148,8 +145,6 @@ export function runSentence(run: ArtifactRun): string {
 }
 
 export function ExportReportCard({ run, downloads, onDownload, onClose }: ExportReportCardProps) {
-  /* the report in the dialog layer of the stacking scale, in the browser's top layer
-     (docs/DESIGN.md 2.2, 2.3) */
   const card = useRef<HTMLDivElement>(null);
   useLayer(card, { layer: 'dialog' });
   const kind = runKindWord(run);
@@ -178,19 +173,21 @@ export function ExportReportCard({ run, downloads, onDownload, onClose }: Export
       data-perfect={run.kind === 'export' && run.report.perfect ? 'true' : undefined}
     >
       <div className="ts-report-head">
-        <b data-control="export.report.title">{title}</b>
+        <h2 data-control="export.report.title">{title}</h2>
         <span data-control="export.report.sentence">{runSentence(run)}</span>
       </div>
       {run.downloads.length > 0 ? (
         <ul className="ts-report-files">
           {run.downloads.map((file) => (
             <li key={file.name} data-control="export.report.file">
-              <span className="ts-report-file">{file.name}</span>
-              <span className="ts-report-bytes">{formatBytes(file.bytes)}</span>
+              <span className="ts-report-name">
+                <span className="ts-report-file">{file.name}</span>
+                <span className="ts-report-bytes">{formatBytes(file.bytes)}</span>
+              </span>
               {downloads ? (
                 <button
                   type="button"
-                  className="pt-ib is-text"
+                  className="pt-ib is-text is-solid"
                   aria-label={`Download ${file.name}`}
                   {...tipProps({ name: 'Download', doc: `Saves ${file.name} to this computer` })}
                   data-control={`export.download.${file.name}`}
@@ -205,9 +202,11 @@ export function ExportReportCard({ run, downloads, onDownload, onClose }: Export
           ))}
         </ul>
       ) : null}
-      {/* the gate's rows and the residual lines, for the person who reads reports (item 80) */}
       <details className="ts-report-advanced" data-control="export.report.advanced">
-        <summary>Advanced tools</summary>
+        <summary>
+          <Icon name="chevron-down" />
+          Advanced tools
+        </summary>
         <p className="ts-report-verdict" data-passed={passed ? 'true' : 'false'}>
           {`${passed ? 'Passed' : 'Did not pass'} the gate in ${(run.ms / 1000).toFixed(1)} s`}
         </p>
@@ -230,7 +229,7 @@ export function ExportReportCard({ run, downloads, onDownload, onClose }: Export
       <div className="ts-report-actions">
         <button
           type="button"
-          className="pt-ib is-text"
+          className="pt-ib is-text is-soft"
           aria-label="Close the report"
           {...tipProps({ name: 'Close', doc: 'Closes the report' })}
           data-control="export.report.close"

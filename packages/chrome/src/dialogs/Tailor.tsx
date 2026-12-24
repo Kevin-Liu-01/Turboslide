@@ -17,8 +17,10 @@ import { tipProps } from '../Tooltip';
 import { countMatches, slideStrings } from './FindReplace';
 import { LogoMarkPair, insertLogo, kitGrounds, searchLogos } from './Logo';
 
+import './Tailor.css';
+
 /**
- * Tools > Tailor for a customer (docs/archive/rounds/PRODUCT.md section 5; audit-gaps 16; research 07): the
+ * Tools > Tailor for a customer: the
  * tailoring pass as one dialog with three steps on one card. The customer name (Replace "Acme"
  * with "Globex", counted live as "4 places on 3 slides" over the same texts Find and replace
  * reads), the logo (Replace the pictures named after the old customer with a file you choose;
@@ -30,7 +32,7 @@ import { LogoMarkPair, insertLogo, kitGrounds, searchLogos } from './Logo';
  * picture is added with `asset.add` first (its own record, as every upload), then named in the
  * pass, so the text, the skips and the swaps stay one undo step.
  *
- * The features round (docs/archive/rounds/FEATURES.md 4.5; audit-logos 3): the Logo step gains "Find the <To>
+ * The features round: the Logo step gains "Find the <To>
  * logo" (`dialog.tailor.logo.find`) beside the chooser, drawn once the To field names a brand the
  * server's cache knows by title or alias, showing the mark on paper and on ink (the Logo dialog's
  * pair); a click stores the mark through `logo.insert` and the stored asset feeds `deck.tailor`'s
@@ -60,7 +62,7 @@ export function tailorCounts(
   return { places, slides };
 }
 
-/** The four raster types the hosted intake accepts (docs/archive/rounds/FEATURES.md 4.5; audit-logos 4). */
+/** The four raster types the hosted intake accepts. */
 const PICTURE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 
 /** How long the To field rests before the cache is asked whether it knows the name. */
@@ -167,7 +169,7 @@ export function TailorDialog({ logoFinder }: { logoFinder?: TailorLogoFinder | n
   });
 
   const order = useMemo(() => slideOrder(input.document.deck), [input.document]);
-  /* the count is frozen while the write is in flight (docs/archive/rounds/POLISH.md 2.9 item 116): the live
+  /* the count is frozen while the write is in flight: the live
      memo recomputed from the document as the replacements landed and read "Not found in the
      text" while the dialog still stood */
   const liveCounts = useMemo(() => tailorCounts(input.document, from), [input.document, from]);
@@ -237,7 +239,7 @@ export function TailorDialog({ logoFinder }: { logoFinder?: TailorLogoFinder | n
   };
 
   /**
-   * Apply is one pass (docs/archive/rounds/POLISH.md 2.9 item 116; audit-assist item 11): the dialog closes as
+   * Apply is one pass: the dialog closes as
    * the pass is sent and the snackbar carries the result, the counts with Undo, or the refusal's
    * sentence, so the seller never watches the counts change under a dialog that stays. A chosen
    * file is uploaded first with the dialog reading "Adding the picture", since the asset must
@@ -275,8 +277,7 @@ export function TailorDialog({ logoFinder }: { logoFinder?: TailorLogoFinder | n
       /* the result is said as the pass is sent, with the dialog's own counts (item 116: "the
          snackbar carrying the result"): the pass applies to the page at once and the dispatch
          resolves on the server's acknowledgement, seconds later on the blob tier, where the
-         seller saw the words change under no snackbar (VERIFICATION.md "Polish round, pass 1"
-         finding 14). Undo reads the editor's history when it is pressed. The same sentence is
+         seller saw the words change under no snackbar. Undo reads the editor's history when it is pressed. The same sentence is
          said again once the pass is acknowledged, so it is the one left on screen, and a refusal
          replaces it */
       const result = TAILOR.result(
@@ -312,7 +313,7 @@ export function TailorDialog({ logoFinder }: { logoFinder?: TailorLogoFinder | n
       title={TAILOR.title}
       lead={TAILOR.lead}
       onClose={shell.closeDialog}
-      width={520}
+      width={600}
       control="dialog.tailor"
       cancel
       cancelLabel={TAILOR.cancel}
@@ -328,107 +329,115 @@ export function TailorDialog({ logoFinder }: { logoFinder?: TailorLogoFinder | n
         },
       ]}
     >
-      <DialogField label={TAILOR.from} doc={TAILOR.fromDoc}>
-        <input
-          ref={fromField}
-          type="text"
-          value={from}
-          data-control="dialog.tailor.from"
-          autoComplete="off"
-          spellCheck={false}
-          {...fromTip}
-          onChange={(event) => setFrom(event.target.value)}
-        />
-      </DialogField>
-      <DialogField label={TAILOR.to} doc={TAILOR.toDoc}>
-        <input
-          type="text"
-          value={to}
-          data-control="dialog.tailor.to"
-          autoComplete="off"
-          spellCheck={false}
-          {...toTip}
-          onChange={(event) => setTo(event.target.value)}
-        />
-      </DialogField>
+      <div className="ts-dialog-pair">
+        <DialogField label={TAILOR.from} doc={TAILOR.fromDoc}>
+          <input
+            className="pt-field"
+            ref={fromField}
+            type="text"
+            value={from}
+            data-control="dialog.tailor.from"
+            autoComplete="off"
+            spellCheck={false}
+            {...fromTip}
+            onChange={(event) => setFrom(event.target.value)}
+          />
+        </DialogField>
+        <DialogField label={TAILOR.to} doc={TAILOR.toDoc}>
+          <input
+            className="pt-field"
+            type="text"
+            value={to}
+            data-control="dialog.tailor.to"
+            autoComplete="off"
+            spellCheck={false}
+            {...toTip}
+            onChange={(event) => setTo(event.target.value)}
+          />
+        </DialogField>
+      </div>
       {from === '' ? null : (
         <p className="ts-dialog-hint" data-control="dialog.tailor.count" aria-live="polite">
           {TAILOR.count(counts.places, counts.slides)}
         </p>
       )}
-      <p className="ts-dialog-field-label">{TAILOR.logoHead}</p>
-      {finder !== null && foundLogo !== null && to.trim() !== '' ? (
-        <div className="ts-tailor-find" data-control="dialog.tailor.logo.found">
-          <HoldButton
-            className="pt-ib is-text ts-dialog-btn ts-tailor-find-button"
-            data-control="dialog.tailor.logo.find"
-            data-slug={foundLogo.slug}
-            disabled={storing || busy !== null}
-            aria-pressed={storedLogo !== null}
-            onClick={() => void findLogo()}
-            {...tipProps({ name: TAILOR_LOGO.find(to.trim()), doc: TAILOR_LOGO.findDoc })}
-          >
-            <span className="pt-lb">
-              {storing ? TAILOR_LOGO.storing : TAILOR_LOGO.find(to.trim())}
-            </span>
-          </HoldButton>
-          <LogoMarkPair row={foundLogo} grounds={grounds} control="dialog.tailor.logo.find" />
-          {storedLogo !== null ? (
-            <span className="ts-dialog-hint" data-control="dialog.tailor.logo.stored">
-              {TAILOR_LOGO.found(storedLogo.title)}
-            </span>
-          ) : null}
-        </div>
-      ) : null}
-      <DialogCheck
-        label={TAILOR.logoReplaceAlt}
-        checked={replaceAlt}
-        onChange={setReplaceAlt}
-        control="dialog.tailor.logo.replaceAlt"
-        doc={TAILOR.logoReplaceAltDoc}
-      />
-      {replaceAlt ? (
-        <div className="ts-dialog-field">
-          <input
-            ref={fileField}
-            type="file"
-            accept={PICTURE_TYPES.join(',')}
-            data-control="dialog.tailor.logo.file"
-            aria-label={TAILOR.logoFile}
-            {...tipProps({ name: TAILOR.logoFile, doc: TAILOR.logoFileDoc })}
-            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-          />
-          {file !== null ? (
-            <span className="ts-dialog-hint">{TAILOR.logoChosen(file.name)}</span>
-          ) : null}
-        </div>
-      ) : null}
-      <p
-        className="ts-dialog-field-label"
-        {...tipProps({ name: TAILOR.skipHead, doc: TAILOR.skipDoc })}
-      >
-        {TAILOR.skipHead}
-      </p>
-      <div className="ts-dialog-list pt-scroll" data-control="dialog.tailor.skip">
-        {order.map((id, index) => {
-          const slide = input.document.slides[id];
-          if (slide === undefined) return null;
-          const skipped = slide.skip === true;
-          return (
-            <DialogCheck
-              key={id}
-              label={TAILOR.skipRow(index + 1, slideTitle(slide, index + 1))}
-              checked={skipped || skip.has(id)}
-              disabled={skipped}
-              onChange={(on) => toggleSkip(id, on)}
-              control={`dialog.tailor.skip.${id}`}
-              doc={skipped ? 'This slide is skipped already' : TAILOR.skipDoc}
+      <section className="ts-tailor-part" aria-label={TAILOR.logoHead}>
+        <h3 className="ts-dialog-part">{TAILOR.logoHead}</h3>
+        {finder !== null && foundLogo !== null && to.trim() !== '' ? (
+          <div className="ts-tailor-find" data-control="dialog.tailor.logo.found">
+            <HoldButton
+              className="pt-ib is-soft"
+              data-control="dialog.tailor.logo.find"
+              data-slug={foundLogo.slug}
+              disabled={storing || busy !== null}
+              aria-pressed={storedLogo !== null}
+              onClick={() => void findLogo()}
+              {...tipProps({ name: TAILOR_LOGO.find(to.trim()), doc: TAILOR_LOGO.findDoc })}
+            >
+              <span className="pt-lb">
+                {storing ? TAILOR_LOGO.storing : TAILOR_LOGO.find(to.trim())}
+              </span>
+            </HoldButton>
+            <LogoMarkPair row={foundLogo} grounds={grounds} control="dialog.tailor.logo.find" />
+            {storedLogo !== null ? (
+              <span className="ts-dialog-hint" data-control="dialog.tailor.logo.stored">
+                {TAILOR_LOGO.found(storedLogo.title)}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+        <DialogCheck
+          label={TAILOR.logoReplaceAlt}
+          checked={replaceAlt}
+          onChange={setReplaceAlt}
+          control="dialog.tailor.logo.replaceAlt"
+          doc={TAILOR.logoReplaceAltDoc}
+        />
+        {replaceAlt ? (
+          <div className="ts-tailor-file">
+            <input
+              ref={fileField}
+              type="file"
+              accept={PICTURE_TYPES.join(',')}
+              data-control="dialog.tailor.logo.file"
+              aria-label={TAILOR.logoFile}
+              {...tipProps({ name: TAILOR.logoFile, doc: TAILOR.logoFileDoc })}
+              onChange={(event) => setFile(event.target.files?.[0] ?? null)}
             />
-          );
-        })}
-      </div>
+            {file !== null ? (
+              <span className="ts-dialog-hint">{TAILOR.logoChosen(file.name)}</span>
+            ) : null}
+          </div>
+        ) : null}
+      </section>
+      <section className="ts-tailor-part" aria-label={TAILOR.skipHead}>
+        <h3
+          className="ts-dialog-part"
+          {...tipProps({ name: TAILOR.skipHead, doc: TAILOR.skipDoc })}
+        >
+          {TAILOR.skipHead}
+        </h3>
+        <div className="ts-dialog-list pt-scroll" data-control="dialog.tailor.skip">
+          {order.map((id, index) => {
+            const slide = input.document.slides[id];
+            if (slide === undefined) return null;
+            const skipped = slide.skip === true;
+            return (
+              <DialogCheck
+                key={id}
+                label={TAILOR.skipRow(index + 1, slideTitle(slide, index + 1))}
+                checked={skipped || skip.has(id)}
+                disabled={skipped}
+                onChange={(on) => toggleSkip(id, on)}
+                control={`dialog.tailor.skip.${id}`}
+                doc={skipped ? 'This slide is skipped already' : TAILOR.skipDoc}
+              />
+            );
+          })}
+        </div>
+      </section>
       {error !== null ? (
-        <p className="ts-dialog-hint" role="alert" data-control="dialog.tailor.error">
+        <p className="ts-dialog-error" role="alert" data-control="dialog.tailor.error">
           {error}
         </p>
       ) : null}

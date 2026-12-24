@@ -35,11 +35,9 @@ import { tipProps } from '../Tooltip';
 import './Logo.css';
 
 /**
- * Insert > Logo, Insert > Image > Logo and Replace image > Logo (docs/archive/rounds/FEATURES.md 4.3, 4.4, 4.6,
- * 4.9; audit-logos 1, 6, 12, 15, 17, 21): the picker over thesvg.org. The head holds the search
+ * Insert > Logo, Insert > Image > Logo and Replace image > Logo: the picker over thesvg.org. The head holds the search
  * field "Company name" with the focus; the body is a box of one fixed height holding the groups
- * Results (the cache's matches, twenty at a time, more on scroll; drawn first while a query is
- * typed, docs/archive/rounds/POLISH.md item 39), Your brand (the deployment's default kit logo and the deck's kit
+ * Results, Your brand (the deployment's default kit logo and the deck's kit
  * logo when it is a picture) and Recent (the deck's `role: 'logo'` assets, then the last twelve
  * picks on this browser; item 46); the foot holds the check "Use as this presentation's logo on
  * every slide" with its sentence, the selected tile's license row as a seller's sentence with the
@@ -312,7 +310,7 @@ export type Grounds = {
 
 /**
  * The grounds of a deck's tiles: the light and dark Background and Text its slides draw, the
- * kit's where it names them and its theme's where it is silent (docs/DESIGN.md 7.5), so a tile on
+ * kit's where it names them and its theme's where it is silent, so a tile on
  * a Mint deck sits on Mint's paper and ink.
  */
 export function kitGrounds(deck: ThemeDeck): Grounds {
@@ -489,7 +487,7 @@ export function LogoMarkPair({
   control: string;
 }) {
   return (
-    <span className="ts-logo-pair" data-control={`${control}.pair`}>
+    <span className="ts-logo-pic ts-logo-pair" data-control={`${control}.pair`}>
       <HalfOfMark row={row} ground="paper" grounds={grounds} control={control} />
       <HalfOfMark row={row} ground="ink" grounds={grounds} control={control} />
     </span>
@@ -531,7 +529,7 @@ export function LogoTile({
       role="option"
       id={id}
       aria-selected={active}
-      className={cn('ts-logo-tile', active && 'is-active')}
+      className={cn('pt-tile ts-logo-tile', active && 'is-active')}
       data-control={control}
       data-slug={pick.kind === 'thesvg' ? pick.row.slug : undefined}
       tabIndex={-1}
@@ -542,42 +540,49 @@ export function LogoTile({
       }}
       {...tip}
     >
-      {pick.kind === 'thesvg' ? (
-        <>
-          <HalfOfMark row={pick.row} ground="paper" grounds={grounds} control={control} />
-          <HalfOfMark row={pick.row} ground="ink" grounds={grounds} control={control} />
-        </>
-      ) : pick.kind === 'asset' ? (
-        <>
-          <HalfOfAsset
-            src={assetUrl(twinOf(pick.asset, 'light'))}
-            ground="paper"
-            grounds={grounds}
-            control={control}
-          />
-          <HalfOfAsset
-            src={assetUrl(twinOf(pick.asset, 'dark'))}
-            ground="ink"
-            grounds={grounds}
-            control={control}
-          />
-        </>
-      ) : pick.kit.logo !== undefined ? (
-        <>
-          <HalfOfAsset
-            src={pick.kit.logo.light}
-            ground="paper"
-            grounds={grounds}
-            control={control}
-          />
-          <HalfOfAsset src={pick.kit.logo.dark} ground="ink" grounds={grounds} control={control} />
-        </>
-      ) : (
-        <>
-          <HalfOfGlyph ground="paper" grounds={grounds} control={control} />
-          <HalfOfGlyph ground="ink" grounds={grounds} control={control} />
-        </>
-      )}
+      <span className="pt-tile-pic ts-logo-pic">
+        {pick.kind === 'thesvg' ? (
+          <>
+            <HalfOfMark row={pick.row} ground="paper" grounds={grounds} control={control} />
+            <HalfOfMark row={pick.row} ground="ink" grounds={grounds} control={control} />
+          </>
+        ) : pick.kind === 'asset' ? (
+          <>
+            <HalfOfAsset
+              src={assetUrl(twinOf(pick.asset, 'light'))}
+              ground="paper"
+              grounds={grounds}
+              control={control}
+            />
+            <HalfOfAsset
+              src={assetUrl(twinOf(pick.asset, 'dark'))}
+              ground="ink"
+              grounds={grounds}
+              control={control}
+            />
+          </>
+        ) : pick.kit.logo !== undefined ? (
+          <>
+            <HalfOfAsset
+              src={pick.kit.logo.light}
+              ground="paper"
+              grounds={grounds}
+              control={control}
+            />
+            <HalfOfAsset
+              src={pick.kit.logo.dark}
+              ground="ink"
+              grounds={grounds}
+              control={control}
+            />
+          </>
+        ) : (
+          <>
+            <HalfOfGlyph ground="paper" grounds={grounds} control={control} />
+            <HalfOfGlyph ground="ink" grounds={grounds} control={control} />
+          </>
+        )}
+      </span>
       <span className="ts-logo-title">{title}</span>
     </button>
   );
@@ -642,9 +647,8 @@ export function LogoDialog({ target }: { target?: PictureTarget }) {
   const assetUrl = input.assetUrl ?? ((path: string) => `/decks/${input.deckId}/${path}`);
   const grounds = useMemo<Grounds>(() => kitGrounds(deck), [deck]);
 
-  /* Your brand (4.3; audit-logos 15; docs/archive/rounds/POLISH.md item 46): the default kit's logo and the deck's
-     kit logo when it is a picture, one brand. The deck's other logo assets (a customer's mark
-     inserted from the picker, audit-media item 16) list under Recent with the browser's picks */
+  /* Your brand: the default kit's logo and the deck's
+     kit logo when it is a picture, one brand. The deck's other logo assets list under Recent with the browser's picks */
   const kitAsset =
     kit?.mark?.kind === 'picture' && kit.mark.assetId !== undefined
       ? deck.assets[kit.mark.assetId]
@@ -676,8 +680,7 @@ export function LogoDialog({ target }: { target?: PictureTarget }) {
   const showResults = query.trim() !== '' && !parked(LOGO_GROUP_CONTROLS.results);
 
   /* the flat order the arrows walk, the order the groups draw in: the results first while a query
-     is typed (docs/archive/rounds/POLISH.md item 39: what the seller searched for is in view before the tiles of
-     Your brand and Recent), then brand, then recent */
+     is typed, then brand, then recent */
   const walk = useMemo<{ key: string; pick: LogoPick }[]>(() => {
     const out: { key: string; pick: LogoPick }[] = [];
     if (showResults)
@@ -825,7 +828,7 @@ export function LogoDialog({ target }: { target?: PictureTarget }) {
           editorPlaces &&
           editor?.insertPictureAsset !== undefined
         ) {
-          /* Replace image > Logo (docs/archive/rounds/POLISH.md 2.5 item 37): the picture route swaps the
+          /* Replace image > Logo: the picture route swaps the
              block's asset and refits its box to the mark's aspect around the same centre in one
              write (Editor.tsx placePictureAsset, the replacing branch), as Upload and By URL do;
              the logo route below keeps the box, and stays for a replace that also takes the kit's
@@ -987,7 +990,7 @@ export function LogoDialog({ target }: { target?: PictureTarget }) {
       title={words.title}
       lead={words.lead}
       onClose={shell.closeDialog}
-      width={640}
+      width={760}
       control="dialog.logo"
       className="ts-logo-dialog"
       actions={[
@@ -1005,7 +1008,7 @@ export function LogoDialog({ target }: { target?: PictureTarget }) {
     >
       <div className="ts-logo">
         <input
-          className="ts-logo-search"
+          className="pt-field is-hero ts-logo-search"
           type="search"
           value={query}
           autoFocus
@@ -1046,7 +1049,7 @@ export function LogoDialog({ target }: { target?: PictureTarget }) {
                   {parked('dialog.logo.upload') ? null : (
                     <button
                       type="button"
-                      className="pt-ib is-text ts-dialog-btn"
+                      className="pt-ib is-text is-soft"
                       data-control="dialog.logo.upload"
                       onClick={upload}
                       {...tipProps({ name: words.upload, doc: words.uploadDoc })}
@@ -1064,8 +1067,9 @@ export function LogoDialog({ target }: { target?: PictureTarget }) {
         </div>
         <div className="ts-logo-foot">
           {parked('dialog.logo.everySlide') ? null : (
-            <>
+            <div className="ts-logo-every">
               <DialogCheck
+                asSwitch
                 label={words.everySlide}
                 checked={everySlide}
                 onChange={setEverySlide}
@@ -1076,14 +1080,24 @@ export function LogoDialog({ target }: { target?: PictureTarget }) {
               <p className="ts-logo-check-line" data-control="dialog.logo.everySlide.line">
                 {words.everySlideDoc}
               </p>
-            </>
+            </div>
+          )}
+          {parked('dialog.logo.includeCloud') ? null : (
+            <DialogCheck
+              asSwitch
+              label={words.includeCloud}
+              checked={includeCloud}
+              onChange={setIncludeCloud}
+              control="dialog.logo.includeCloud"
+              doc={words.includeCloudDoc}
+            />
           )}
           {/* the license row keeps its line while no mark is selected, so the dialog's height holds
-              from open through a search and a pick (docs/archive/rounds/POLISH.md item 39) */}
+              from open through a search and a pick */}
           {parked('dialog.logo.license') ? null : selectedRow !== undefined &&
             license !== undefined ? (
             <p
-              className="ts-logo-license"
+              className="ts-logo-licence"
               data-control="dialog.logo.licence"
               data-license={selectedRow.license}
               {...tipProps({ name: licenceTooltipOf(selectedRow.license) })}
@@ -1099,7 +1113,7 @@ export function LogoDialog({ target }: { target?: PictureTarget }) {
               </a>
             </p>
           ) : (
-            <p className="ts-logo-license is-empty" aria-hidden="true" />
+            <p className="ts-logo-licence is-empty" aria-hidden="true" />
           )}
           {parked('dialog.logo.source') ? null : (
             <p className="ts-logo-source" data-control="dialog.logo.source">
@@ -1115,20 +1129,6 @@ export function LogoDialog({ target }: { target?: PictureTarget }) {
                 </>
               )}
             </p>
-          )}
-          {parked('dialog.logo.includeCloud') ? null : (
-            <details>
-              <summary>{words.more}</summary>
-              <div>
-                <DialogCheck
-                  label={words.includeCloud}
-                  checked={includeCloud}
-                  onChange={setIncludeCloud}
-                  control="dialog.logo.includeCloud"
-                  doc={words.includeCloudDoc}
-                />
-              </div>
-            </details>
           )}
           {error !== null ? (
             <p className="ts-dialog-error" role="alert" data-control="dialog.logo.error">

@@ -7,7 +7,7 @@ import {
   registerStudioAutomation,
   studioAutomationForOwner,
 } from '@turboslide/agent/window/registry';
-import type { ExportCapabilities } from '@turboslide/chrome/ExportMenu';
+import type { ExportCapabilities } from '@turboslide/chrome/export-run';
 import { ContextMenu, contextMenuLabel } from '@turboslide/chrome/ContextMenu';
 import { errorCallbackURL, holdSignInError } from '@turboslide/chrome/auth/auth-model';
 import type { EditorDispatch } from '@turboslide/chrome/dispatch';

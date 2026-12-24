@@ -41,40 +41,21 @@ import { tipProps } from '../Tooltip';
 import './share.css';
 
 /**
- * The Share dialog (gslides-parity SPEC-3 0.16, 6.5, 9.3; research 09 3.6, 8.5; docs/FOCUS.md 2.7
- * and section 5 rank 1; docs/archive/rounds/PRODUCT.md section 2 rank 3): two stages at a fixed width of 520.
+ * The Share dialog. The people come first: the field that invites them, then the owner and each
+ * grant with its role. Then what the link does, the address and one Copy Link; then Publish, Agent
+ * access and More, which opens the links table, Stop sharing and the owner's permissions. A claim
+ * and the requests that wait stand above everything.
  *
- * The seller's stage first: the General access dropdown (Restricted, Anyone with the link) with the
- * role dropdown beside it (Viewer, Commenter, Editor), one sentence under them that states what the
- * chosen access does on this deployment, the address in a read only field with the one Copy link
- * beside it, a checkbox that swaps the address for the present link, the people rows when any
- * exist, Done. The address is the link for the selected access: under Anyone with the link the
- * tokenized general link `share.setGeneralAccess` answers, minted by the first Copy link and
- * remembered on this browser (`linkUrl`), and Copy link copies that field; under Restricted the
- * deck's own `/edit/<id>` address with the sentence that only you can open it. Behind one row,
- * More (Settings while open): Add people by email with the role dropdown, Notify people and the
- * message; the requests band; the people list (the owner first, then each grant with its chip,
- * a per row dropdown with the roles, Transfer ownership, Add expiration and Remove access); the
- * three link rows of the focus round (View link, Present link, Edit link) with their Created dates,
- * each minted on the first Copy link and remembered so a second copy sends the same address; the
- * links list with Rotate and Revoke; Stop sharing; the gear's five switches for the owner; Publish
- * to the web. The two footer sentences of the parity rounds left: the sentence under the dropdown
- * carries the deployment's mode. The own row reads You (rank 4). The first Share on a browser with
- * no display name asks for one ("Your name, shown to collaborators"), once per browser, in a band at
- * the head of the body (`ShareNameAsk`): the dialog itself opens on the page's record at once, so
- * a person by link meets the dialog the owner meets. The people round's fix round moved the ask
- * here from a modal prompt that stood in the dialog's place: to a driver waiting for
- * `dialog.share` that prompt read as a 48 s open (VERIFICATION.md, People round pass 1, finding 4).
- * Every write is one `share.*` action based on the freshest revision the dialog knows and retried
- * once on a conflict after a re-read (SPEC-3 6.4 "re-read and retry").
+ * The address is the link for the chosen access: under Anyone with the link the tokenized general
+ * link `share.setGeneralAccess` answers, minted by the first Copy Link and remembered on this
+ * browser (share-links.ts), and under Restricted the deck's own `/edit/<id>` address. Every write
+ * is one `share.*` action based on the freshest revision the dialog knows and retried once on a
+ * conflict after a re-read.
  *
- * The record the dialog reads. The shell's `input.access` when the page carries it; else, on a
- * saved deck, the dialog reads `GET /api/access/<deckId>` itself, which is how the page of `/new`
- * shows its record right after the first write created it (the page keeps its draft payload until
- * a reload, `audit-present` row 17: the dialog with no role control). The same read names the
- * deployment's `TURBOSLIDE_AUTHORIZE` mode. A deck with no record is the legacy open deck: its
- * rows carry the plain addresses, which are the truth for such a deck, and no note promising a
- * read only address (the words "Read only, opens on slide 1" left with the focus round).
+ * The record is the shell's `input.access` when the page carries it; else, on a saved deck, the
+ * dialog reads `GET /api/access/<deckId>` itself, which also names the deployment's
+ * `TURBOSLIDE_AUTHORIZE` mode. A deck with no record is the legacy open deck, whose rows carry the
+ * plain addresses.
  */
 const ROLES: ReadonlyArray<{ value: EditorRole; label: string }> = [
   { value: 'viewer', label: DIALOGS.share.roles.viewer },
@@ -101,8 +82,7 @@ export type ShareLinkRowId = 'view' | 'present' | 'edit';
 export const GENERAL_LINK_LABEL = 'Anyone with the link';
 
 /**
- * The three link rows (docs/FOCUS.md 2.7, the rows `share.copy-view-link`,
- * `share.copy-present-link`, `share.copy-edit-link`): the label is the one the minted link carries
+ * The three link rows: the label is the one the minted link carries
  * on the record, so the rows find their links again; `note` is the role word beside the label.
  */
 export const LINK_ROWS: ReadonlyArray<{
@@ -176,7 +156,7 @@ export function liveLinksFor(
    dialog's tests and the callers that reached them here */
 export { LINK_URLS_KEY, pruneLinkUrls, readLinkUrls, rememberLinkUrl } from './share-links';
 
-/** The 409 a share write meets when the record moved under it (SPEC-3 6.4; server/access.ts). */
+/** The 409 a share write meets when the record moved under it. */
 export function isShareConflict(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
   return /re-read and retry|changed since they were read|is stale/i.test(message);
@@ -200,8 +180,7 @@ export function conflictRevision(error: unknown): number | null {
 export type AuthorizeMode = 'shadow' | 'enforce';
 
 /**
- * The sentence naming the deployment's mode (docs/FOCUS.md section 5 rank 1: "the dialog says
- * which mode the deployment runs"). In shadow mode the roles are shown and logged and the server
+ * The sentence naming the deployment's mode. In shadow mode the roles are shown and logged and the server
  * refuses nothing, so the dialog says so instead of promising a restriction.
  */
 export function authorizeSentence(mode: AuthorizeMode | undefined): string | null {
@@ -224,7 +203,7 @@ export function accessSentence(
 ): string {
   if (mode === 'open') return LEGACY_SENTENCE;
   if (mode === 'link') {
-    /* one statement, no instruction after it (docs/archive/rounds/POLISH.md item 78) */
+    /* one statement, no instruction after it */
     if (role === 'editor') return 'Anyone with the link can open and edit this presentation';
     if (role === 'commenter') return 'Anyone with the link can open it and leave comments';
     return 'Anyone with the link can open it and cannot change it';
@@ -233,8 +212,7 @@ export function accessSentence(
 }
 
 /**
- * The sentence under Restricted for the owner of a deck no person and no live link opens
- * (docs/archive/rounds/POLISH.md item 96).
+ * The sentence under Restricted for the owner of a deck no person and no live link opens.
  */
 export const RESTRICTED_SENTENCE = 'Only you can open this presentation';
 
@@ -312,7 +290,7 @@ export type FetchedAccess = {
 };
 
 /**
- * The view of a principal the record names (docs/archive/rounds/PEOPLE.md 3.10): the resolved view of the page's
+ * The view of a principal the record names: the resolved view of the page's
  * `identities` map (the name, the trust, the mark and, for a sharer, the address), else the
  * least a reader can be told from the id alone until the route's answer carries the map: the
  * generated label and the trust the id's prefix gives.
@@ -339,7 +317,7 @@ export function accessViewOfRecord(
     signedIn: boolean;
     via?: EditorAccess['via'] | null;
     now?: number;
-    /** the resolved people of the page payload, by principal id (docs/archive/rounds/PEOPLE.md 3.8, 3.10) */
+    /** the resolved people of the page payload, by principal id */
     identities?: Readonly<Record<string, IdentityView>>;
   } = {
     signedIn: false,
@@ -612,11 +590,9 @@ export function ShareDialog() {
   /* Open as a slideshow: the address field reads the present link */
   const [asShow, setAsShow] = useState(false);
   /* the display name is asked by the title row's plate on the first write (TitleRow.css, the
-     name prompt the route opens), never by Share (docs/NEXT.md 4.1.3 item 17, the row
-     share.dialog.ruled-rows; audit-brand-surfaces rank 21: the dialog opened with a prompt the
-     reader did not ask for) */
+     name prompt the route opens), never by Share */
   const account = input.account;
-  /* the one own identity every surface reads (docs/archive/rounds/PEOPLE.md 3.11) */
+  /* the one own identity every surface reads */
   const me = meOf({ account, presence: input.presence }) ?? undefined;
   /** The name a row shows (rank 4): You for this browser's own principal. */
   const personName = (identity: IdentityView): string =>
@@ -626,7 +602,7 @@ export function ShareDialog() {
      it through the write (FocusHold.tsx), and a focus a leaving row dropped goes to the card's
      landing (Dialog.tsx). It went to Done after a copy (b4.md fix round FR1; VERIFICATION.md pass 1
      F8, when the busy state dropped it to the body), where the next Space or Enter closed the
-     dialog (the keyboard verifier's final pass 3 on the dropdown round, F1) */
+     dialog */
   const copy = (url: string) => {
     navigator.clipboard
       .writeText(url)
@@ -647,7 +623,7 @@ export function ShareDialog() {
 
   /**
    * One share write, based on the freshest revision the dialog knows; a conflict re-reads the
-   * record through the route and retries once on its revision (SPEC-3 6.4).
+   * record through the route and retries once on its revision.
    */
   const write = (
     action: string,
@@ -709,9 +685,12 @@ export function ShareDialog() {
     );
   };
 
+  const typed = emails.trim() !== '';
+
   const doneAction = {
     label: DIALOGS.share.done,
     primary: true,
+    quiet: true,
     onClick: shell.closeDialog,
     control: 'dialog.share.done',
     doc: 'Closes the dialog',
@@ -750,7 +729,7 @@ export function ShareDialog() {
       >
         {failed ? (
           <section aria-labelledby="ts-share-links">
-            <h3 id="ts-share-links" className="ts-dialog-field-label">
+            <h3 id="ts-share-links" className="ts-dialog-part">
               Links
             </h3>
             <ul className="ts-dialog-list pt-scroll">
@@ -879,7 +858,7 @@ export function ShareDialog() {
   };
 
   /* the link rows of the second stage: the plain addresses of a legacy deck, else the row's live
-     link this browser minted, else a new link with the row's role and label (docs/FOCUS.md 2.7) */
+     link this browser minted, else a new link with the row's role and label */
   const copyRow = (row: (typeof LINK_ROWS)[number]) => {
     if (legacy) {
       const found = plain.find((link) => link.id === row.id);
@@ -949,7 +928,7 @@ export function ShareDialog() {
    * One live link of the table: its label, its role, its dates, Copy, Rotate and Revoke. The row
    * is keyed by its place (`key`), not by the link: Rotate replaces the link with one of a new id,
    * and a row keyed by the link left the document with the focused button, so the focus went to
-   * the next row (the keyboard verifier's final pass 3 on the dropdown round, F1). Kept, the row's
+   * the next row. Kept, the row's
    * Rotate holds the focus through the rotation.
    */
   const linkRow = (link: AccessLinkView, rowId: ShareLinkRowId | 'general', key: string) => (
@@ -1042,11 +1021,57 @@ export function ShareDialog() {
         ? 'Copy link creates the address for the chosen access'
         : 'The address Copy link copies; click to select it',
   });
-  const moreLabel = more
-    ? 'Settings'
-    : requests.length === 0
-      ? 'More'
-      : `More · ${requests.length === 1 ? 'one request' : `${requests.length} requests`}`;
+  const moreLabel = more ? 'Settings' : 'More';
+
+  /* the requests that wait: above the people while there are any, else one line behind More */
+  const reviewBand = (
+    <>
+      <div
+        className={cn('ts-share-review', requests.length > 0 && 'has-requests')}
+        data-control="dialog.share.review"
+        data-count={requests.length}
+      >
+        {requests.length === 0 ? (
+          <span className="ts-share-quiet">{DIALOGS.share.noPendingRequests}</span>
+        ) : (
+          <>
+            <span>
+              {requests.length === 1
+                ? 'One person asked for access'
+                : `${requests.length} people asked for access`}
+            </span>
+            <button
+              type="button"
+              className="pt-ib is-text is-soft"
+              aria-expanded={review}
+              data-control="dialog.share.review.toggle"
+              onClick={() => setReview((on) => !on)}
+              {...tipProps({
+                name: DIALOGS.share.review,
+                doc: 'Who asked, for what, and your answer',
+              })}
+            >
+              <span className="pt-lb">{DIALOGS.share.review}</span>
+            </button>
+          </>
+        )}
+      </div>
+      {review && requests.length > 0 ? (
+        <ul className="ts-share-requests pt-scroll" data-control="dialog.share.requests">
+          {requests.map((request) => (
+            <RequestRow
+              key={request.id}
+              request={request}
+              busy={busy}
+              onRespond={(grant, notifyThem) =>
+                write('share.respond', { requestId: request.id, grant, notify: notifyThem })
+              }
+            />
+          ))}
+        </ul>
+      ) : null}
+    </>
+  );
 
   return (
     <Dialog
@@ -1079,108 +1104,82 @@ export function ShareDialog() {
         </div>
       ) : null}
 
-      {/* the first stage (rank 3): the access, its sentence, the address, the show checkbox */}
-      <section className="ts-share-general" aria-label={DIALOGS.share.generalAccess}>
-        <h3 className="ts-dialog-field-label">{DIALOGS.share.generalAccess}</h3>
-        {legacy ? (
-          <div className="ts-share-access is-restricted" data-control="dialog.share.legacy">
-            <Icon name="link" />
-            <span className="ts-share-general-words">{DIALOGS.share.legacy}</span>
-          </div>
-        ) : (
-          <div
-            className={cn('ts-share-access', mode === 'restricted' && 'is-restricted')}
-            data-control="dialog.share.general"
-          >
-            <Icon name={mode === 'restricted' ? 'lock-closed' : 'link'} />
-            <Select
-              className="ts-share-mode"
-              value={mode}
-              options={MODES}
-              disabled={!canShare || busy}
-              label={DIALOGS.share.generalAccess}
-              control="dialog.share.mode"
-              onChange={(next) => {
-                if (next === 'link')
-                  write('share.setGeneralAccess', { mode: 'link', role: 'viewer' }, (result) =>
-                    setLinkUrl(rememberGeneral(result) ?? null),
-                  );
-                else
-                  write('share.setGeneralAccess', { mode: 'restricted' }, () => setLinkUrl(null));
-              }}
-              tip={{
-                name: DIALOGS.share.generalAccess,
-                doc:
-                  mode === 'restricted'
-                    ? 'Only people with access, until you pick Anyone with the link'
-                    : 'No sign in needed; the link can be revoked',
+      {requests.length > 0 ? reviewBand : null}
+
+      {canShare ? (
+        <section className="ts-share-people" aria-label={DIALOGS.share.addPeople}>
+          <div className={cn('pt-field is-hero ts-share-invite', typed && 'has-text')}>
+            <input
+              type="text"
+              className="ts-share-emails"
+              value={emails}
+              placeholder={DIALOGS.share.addPeople}
+              aria-label={DIALOGS.share.addPeople}
+              data-control="dialog.share.emails"
+              autoComplete="off"
+              {...tipProps({
+                name: DIALOGS.share.addPeople,
+                doc: 'Addresses separated by commas; Enter sends',
+              })}
+              onChange={(event) => setEmails(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  invite();
+                }
               }}
             />
-            {mode === 'link' ? (
-              <Select
-                className="ts-share-role"
-                value={access.generalAccess.role}
-                options={ROLES}
-                disabled={!canShare || busy}
-                label="Link role"
-                control="dialog.share.linkRole"
-                onChange={(role) =>
-                  write('share.setGeneralAccess', { mode: 'link', role }, (result) =>
-                    setLinkUrl(rememberGeneral(result) ?? linkUrl),
-                  )
-                }
-                tip={{ name: 'Link role', doc: 'What anyone with the link may do' }}
-              />
-            ) : null}
+            <Select
+              className="ts-share-role"
+              value={inviteRole}
+              options={ROLES}
+              label="Role"
+              control="dialog.share.inviteRole"
+              onChange={setInviteRole}
+              tip={{ name: 'Role', doc: 'Viewer, Commenter or Editor' }}
+            />
+            <HoldButton
+              className={cn('pt-ib', typed ? 'is-solid' : 'is-text')}
+              disabled={busy || !typed}
+              data-control="dialog.share.send"
+              onClick={invite}
+              {...tipProps({
+                name: DIALOGS.share.send,
+                doc: 'One invitation per address; the mail carries your message',
+              })}
+            >
+              <span className="pt-lb">{DIALOGS.share.send}</span>
+            </HoldButton>
           </div>
-        )}
-        <p
-          className="ts-dialog-sentence"
-          data-control="dialog.share.accessSentence"
-          data-mode={authorize}
-        >
-          {sentence}
-        </p>
-        <div className="ts-share-address" data-control="dialog.share.addressRow">
-          <input
-            type="text"
-            readOnly
-            value={address}
-            placeholder={mode === 'link' ? 'Copy link creates the address' : ''}
-            aria-label="Link"
-            data-control="dialog.share.address"
-            {...addressTip}
-            onFocus={(event) => {
-              addressTip.onFocus(event);
-              event.currentTarget.select();
-            }}
-          />
-          <HoldButton
-            className="pt-ib is-text"
-            disabled={busy || (mode === 'link' && !canShare && address === '')}
-            data-control="dialog.share.copy"
-            onClick={generalCopy}
-            {...tipProps({
-              name: DIALOGS.share.copyLink,
-              doc:
-                mode === 'link'
-                  ? 'Copies the link; it carries no notes and no skipped slides'
-                  : 'Copies the address of this presentation',
-            })}
-          >
-            <span className="pt-lb">{DIALOGS.share.copyLink}</span>
-          </HoldButton>
-        </div>
-        <DialogCheck
-          label="Open as a slideshow"
-          checked={asShow}
-          onChange={setAsShow}
-          control="dialog.share.slideshow"
-          doc="The address opens the presentation as a show, on slide 1"
-        />
-      </section>
+          {typed ? (
+            <div className="ts-share-notify">
+              <DialogCheck
+                label={DIALOGS.share.notifyPeople}
+                checked={notify}
+                onChange={setNotify}
+                control="dialog.share.notify"
+                doc="A mail with the link and your message"
+              />
+              {notify ? (
+                <input
+                  type="text"
+                  className="pt-field ts-share-message"
+                  value={message}
+                  placeholder={DIALOGS.share.message}
+                  aria-label={DIALOGS.share.message}
+                  data-control="dialog.share.message"
+                  onChange={(event) => setMessage(event.target.value)}
+                  {...tipProps({
+                    name: DIALOGS.share.message,
+                    doc: 'Goes in the invitation mail',
+                  })}
+                />
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
-      {/* the people rows, when any exist (rank 3): the owner first, then each grant */}
       {peopleRows ? (
         <ul
           className="ts-share-list pt-scroll"
@@ -1189,27 +1188,26 @@ export function ShareDialog() {
         >
           {access.owner ? (
             <li className="ts-share-row is-owner" data-control="dialog.share.owner">
-              <IdentityChip identity={access.owner} size={24} />
+              <IdentityChip identity={access.owner} size={48} />
               <span className="ts-share-row-who">
                 <span className="ts-share-row-name">
                   {personName(access.owner)}
                   <PersonTrust identity={access.owner} />
                 </span>
               </span>
-              <span className="ts-share-row-chip" aria-hidden="true" />
               <span className="ts-share-row-role">{DIALOGS.share.roles.owner}</span>
             </li>
           ) : null}
           {access.pendingOwner ? (
             <li className="ts-share-row is-pending-owner" data-control="dialog.share.pendingOwner">
-              <IdentityChip identity={access.pendingOwner} size={24} />
+              <IdentityChip identity={access.pendingOwner} size={48} />
               <span className="ts-share-row-who">
                 <span className="ts-share-row-name">
                   {personName(access.pendingOwner)}
                   <PersonTrust identity={access.pendingOwner} />
                 </span>
               </span>
-              <span className="ts-share-row-chip">{DIALOGS.share.pending}</span>
+              <span className="pt-chip ts-share-row-chip">{DIALOGS.share.pending}</span>
               <span className="ts-share-row-role">{DIALOGS.share.pendingOwnership}</span>
             </li>
           ) : null}
@@ -1227,7 +1225,7 @@ export function ShareDialog() {
               onRole={(next) => write('share.setRole', { who: grantWhoOf(grant), role: next })}
               onRemove={() =>
                 write('share.remove', { who: grantWhoOf(grant) }, () => {
-                  /* Undo over confirm (docs/REBUILD.md G7): a grant with an address is granted
+                  /* Undo over confirm: a grant with an address is granted
                      again at its role, with no mail */
                   const email = grant.email;
                   shell.say(
@@ -1257,21 +1255,147 @@ export function ShareDialog() {
         </ul>
       ) : null}
 
-      {/* the More row (rank 3): the second stage opens under it and the row reads Settings */}
+      <section className="ts-share-general" aria-label={DIALOGS.share.generalAccess}>
+        <div
+          className="ts-share-row is-access"
+          data-control={legacy ? 'dialog.share.legacy' : 'dialog.share.general'}
+        >
+          <span className="ts-share-disc" aria-hidden="true">
+            <Icon name={mode === 'restricted' ? 'lock-closed' : 'link'} />
+          </span>
+          <span className="ts-share-row-who">
+            {legacy ? (
+              <span className="ts-share-row-name">{DIALOGS.share.legacy}</span>
+            ) : (
+              <Select
+                className="ts-share-mode"
+                value={mode}
+                options={MODES}
+                disabled={!canShare || busy}
+                label={DIALOGS.share.generalAccess}
+                control="dialog.share.mode"
+                onChange={(next) => {
+                  if (next === 'link')
+                    write('share.setGeneralAccess', { mode: 'link', role: 'viewer' }, (result) =>
+                      setLinkUrl(rememberGeneral(result) ?? null),
+                    );
+                  else
+                    write('share.setGeneralAccess', { mode: 'restricted' }, () => setLinkUrl(null));
+                }}
+                tip={{
+                  name: DIALOGS.share.generalAccess,
+                  doc:
+                    mode === 'restricted'
+                      ? 'Only people with access, until you pick Anyone with the link'
+                      : 'No sign in needed; the link can be revoked',
+                }}
+              />
+            )}
+            <span
+              className="ts-share-row-meta"
+              data-control="dialog.share.accessSentence"
+              data-mode={authorize}
+            >
+              {sentence}
+            </span>
+          </span>
+          {mode === 'link' ? (
+            <Select
+              className="ts-share-role"
+              value={access.generalAccess.role}
+              options={ROLES}
+              disabled={!canShare || busy}
+              label="Link role"
+              control="dialog.share.linkRole"
+              onChange={(role) =>
+                write('share.setGeneralAccess', { mode: 'link', role }, (result) =>
+                  setLinkUrl(rememberGeneral(result) ?? linkUrl),
+                )
+              }
+              tip={{ name: 'Link role', doc: 'What anyone with the link may do' }}
+            />
+          ) : null}
+        </div>
+        <div className="ts-share-address" data-control="dialog.share.addressRow">
+          <input
+            type="text"
+            className="pt-field"
+            readOnly
+            value={address}
+            placeholder={mode === 'link' ? 'Copy Link creates the address' : ''}
+            aria-label="Link"
+            data-control="dialog.share.address"
+            {...addressTip}
+            onFocus={(event) => {
+              addressTip.onFocus(event);
+              event.currentTarget.select();
+            }}
+          />
+          <HoldButton
+            className="pt-ib is-solid ts-share-copy"
+            disabled={busy || (mode === 'link' && !canShare && address === '')}
+            data-control="dialog.share.copy"
+            onClick={generalCopy}
+            {...tipProps({
+              name: DIALOGS.share.copyLink,
+              doc:
+                mode === 'link'
+                  ? 'Copies the link; it carries no notes and no skipped slides'
+                  : 'Copies the address of this presentation',
+            })}
+          >
+            <span className="pt-lb">{DIALOGS.share.copyLink}</span>
+          </HoldButton>
+        </div>
+        <DialogCheck
+          label="Open as a slideshow"
+          checked={asShow}
+          onChange={setAsShow}
+          control="dialog.share.slideshow"
+          doc="The address opens the presentation as a show, on slide 1"
+        />
+      </section>
+
       <div className="ts-share-more">
+        {may('publish') ? (
+          <button
+            type="button"
+            className="pt-ib is-text is-soft"
+            data-control="dialog.share.publish"
+            onClick={() => shell.openDialog('publish')}
+            {...tipProps({
+              name: DIALOGS.share.publishToWeb,
+              doc: 'A player link and an embed code; Stop publishing lives there too',
+            })}
+          >
+            <span className="pt-lb">{DIALOGS.share.publishToWeb}</span>
+          </button>
+        ) : null}
         <button
           type="button"
-          className="ts-dialog-row is-button is-more"
+          className="pt-ib is-text is-soft"
+          data-control="dialog.share.agents"
+          onClick={() => shell.openDialog('agentAccess')}
+          {...tipProps({
+            name: DIALOGS.agentAccess.title,
+            doc: 'The addresses and commands an assistant works through',
+          })}
+        >
+          <span className="pt-lb">{DIALOGS.agentAccess.title}</span>
+        </button>
+        <button
+          type="button"
+          className="pt-ib is-text is-soft ts-share-more-btn"
           aria-expanded={more}
           aria-controls="ts-share-settings"
           data-control="dialog.share.more"
           onClick={() => setMore((on) => !on)}
           {...tipProps({
-            name: more ? 'Settings' : 'More',
-            doc: 'Add people by email, the requests, the view and present links and the settings',
+            name: moreLabel,
+            doc: 'The view, present and edit links, Stop sharing and the permissions',
           })}
         >
-          <span className="ts-dialog-row-title">{moreLabel}</span>
+          <span className="pt-lb">{moreLabel}</span>
           <Icon name="chevron-down" />
         </button>
       </div>
@@ -1282,134 +1406,15 @@ export function ShareDialog() {
           id="ts-share-settings"
           data-control="dialog.share.settings"
         >
-          {/* the Review banner slot (9.3), present while the stage is open */}
-          <div
-            className={cn('ts-share-review', requests.length > 0 && 'has-requests')}
-            data-control="dialog.share.review"
-            data-count={requests.length}
-          >
-            {requests.length === 0 ? (
-              <span className="ts-share-quiet">{DIALOGS.share.noPendingRequests}</span>
-            ) : (
-              <>
-                <span>
-                  {requests.length === 1
-                    ? 'One person asked for access'
-                    : `${requests.length} people asked for access`}
-                </span>
-                <button
-                  type="button"
-                  className="pt-ib is-text"
-                  aria-expanded={review}
-                  data-control="dialog.share.review.toggle"
-                  onClick={() => setReview((on) => !on)}
-                  {...tipProps({
-                    name: DIALOGS.share.review,
-                    doc: 'Who asked, for what, and your answer',
-                  })}
-                >
-                  <span className="pt-lb">{DIALOGS.share.review}</span>
-                </button>
-              </>
-            )}
-          </div>
-          {review && requests.length > 0 ? (
-            <ul className="ts-share-requests pt-scroll" data-control="dialog.share.requests">
-              {requests.map((request) => (
-                <RequestRow
-                  key={request.id}
-                  request={request}
-                  busy={busy}
-                  onRespond={(grant, notifyThem) =>
-                    write('share.respond', { requestId: request.id, grant, notify: notifyThem })
-                  }
-                />
-              ))}
-            </ul>
-          ) : null}
+          {requests.length === 0 ? reviewBand : null}
 
-          {/* Add people by email */}
-          {canShare ? (
-            <section className="ts-share-people" aria-label={DIALOGS.share.addPeople}>
-              <div className="ts-share-invite">
-                <input
-                  type="text"
-                  className="ts-share-emails"
-                  value={emails}
-                  placeholder={DIALOGS.share.addPeople}
-                  aria-label={DIALOGS.share.addPeople}
-                  data-control="dialog.share.emails"
-                  autoComplete="off"
-                  {...tipProps({
-                    name: DIALOGS.share.addPeople,
-                    doc: 'Addresses separated by commas; Enter sends',
-                  })}
-                  onChange={(event) => setEmails(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      event.preventDefault();
-                      invite();
-                    }
-                  }}
-                />
-                <Select
-                  className="ts-share-role"
-                  value={inviteRole}
-                  options={ROLES}
-                  label="Role"
-                  control="dialog.share.inviteRole"
-                  onChange={setInviteRole}
-                  tip={{ name: 'Role', doc: 'Viewer, Commenter or Editor' }}
-                />
-                <HoldButton
-                  className="pt-ib is-solid"
-                  disabled={busy || emails.trim() === ''}
-                  data-control="dialog.share.send"
-                  onClick={invite}
-                  {...tipProps({
-                    name: DIALOGS.share.send,
-                    doc: 'One invitation per address; the mail carries your message',
-                  })}
-                >
-                  <span className="pt-lb">{DIALOGS.share.send}</span>
-                </HoldButton>
-              </div>
-              <div className="ts-share-notify">
-                <DialogCheck
-                  label={DIALOGS.share.notifyPeople}
-                  checked={notify}
-                  onChange={setNotify}
-                  control="dialog.share.notify"
-                  doc="A mail with the link and your message"
-                />
-                {notify ? (
-                  <input
-                    type="text"
-                    className="ts-share-message"
-                    value={message}
-                    placeholder={DIALOGS.share.message}
-                    aria-label={DIALOGS.share.message}
-                    data-control="dialog.share.message"
-                    onChange={(event) => setMessage(event.target.value)}
-                    {...tipProps({
-                      name: DIALOGS.share.message,
-                      doc: 'Goes in the invitation mail',
-                    })}
-                  />
-                ) : (
-                  <span className="ts-share-message is-empty" aria-hidden="true" />
-                )}
-              </div>
-            </section>
-          ) : null}
-
-          {/* one links table (docs/archive/rounds/POLISH.md item 96; docs/FOCUS.md 2.7): the plain addresses of
+          {/* one links table: the plain addresses of
               a legacy deck, else every live link once, the general link first, then the View,
               Present and Edit rows with Copy, Rotate and Revoke on a minted link and Copy link on
               one not minted yet; nothing under Restricted, where no link opens the presentation */}
           {legacy ? (
             <section className="ts-share-rows" aria-labelledby="ts-share-links">
-              <h3 id="ts-share-links" className="ts-dialog-field-label">
+              <h3 id="ts-share-links" className="ts-dialog-part">
                 Links
               </h3>
               <ul className="ts-dialog-list pt-scroll" data-control="dialog.share.rows">
@@ -1450,7 +1455,7 @@ export function ShareDialog() {
             </section>
           ) : mode !== 'restricted' && showRows ? (
             <section className="ts-share-rows" aria-labelledby="ts-share-links">
-              <h3 id="ts-share-links" className="ts-dialog-field-label">
+              <h3 id="ts-share-links" className="ts-dialog-part">
                 Links
               </h3>
               <ul className="ts-share-links pt-scroll" data-control="dialog.share.links">
@@ -1547,8 +1552,8 @@ export function ShareDialog() {
                   doc: 'What editors, viewers and commenters may do',
                 })}
               >
-                <Icon name="adjustments" />
                 <span className="pt-lb">Permissions</span>
+                <Icon name="chevron-down" />
               </button>
               {gear ? (
                 <div className="ts-share-switches" data-control="dialog.share.permissions">
@@ -1570,6 +1575,7 @@ export function ShareDialog() {
                     ] as const
                   ).map(([key, label, fallback]) => (
                     <DialogCheck
+                      asSwitch
                       key={key}
                       label={label}
                       checked={access.settings?.[key] ?? fallback}
@@ -1589,20 +1595,6 @@ export function ShareDialog() {
           ) : null}
 
           <div className="ts-share-foot">
-            {may('publish') ? (
-              <button
-                type="button"
-                className="pt-ib is-text"
-                data-control="dialog.share.publish"
-                onClick={() => shell.openDialog('publish')}
-                {...tipProps({
-                  name: DIALOGS.share.publishToWeb,
-                  doc: 'A player link and an embed code; Stop publishing lives there too',
-                })}
-              >
-                <span className="pt-lb">{DIALOGS.share.publishToWeb}</span>
-              </button>
-            ) : null}
             <p className="ts-share-footer-sentence" data-control="dialog.share.footer">
               {DIALOGS.share.footer}
             </p>
@@ -1641,18 +1633,18 @@ function RequestRow({
     <li className="ts-share-request" data-control={`dialog.share.request.${request.id}`}>
       <span className="ts-share-request-who">
         {request.principal ? (
-          <IdentityChip identity={request.principal} size={24} />
+          <IdentityChip identity={request.principal} size={48} />
         ) : (
-          <span className="ts-chip is-blank" />
+          <span className="ts-share-disc" aria-hidden="true">
+            {[...name][0]?.toUpperCase()}
+          </span>
         )}
         <span className="ts-share-row-name">{name}</span>
         <span className="ts-share-row-role">{roleLabel}</span>
       </span>
       {request.message !== undefined && request.message !== '' ? (
         <q className="ts-share-request-message">{request.message}</q>
-      ) : (
-        <span className="ts-share-request-message" />
-      )}
+      ) : null}
       <span className="ts-share-request-acts">
         <label
           className="ts-share-request-notify"
@@ -1696,7 +1688,7 @@ function RequestRow({
 }
 
 /**
- * The word after a person's name on a Share row (docs/archive/rounds/PEOPLE.md 3.7, 3.10): the badge for a
+ * The word after a person's name on a Share row: the badge for a
  * signed in account, " · guest" for a typed name, nothing for a label.
  */
 function PersonTrust({ identity }: { identity: IdentityView }) {
@@ -1720,7 +1712,7 @@ function GrantRow({
   onTransfer,
 }: {
   grant: AccessGrantView;
-  /** the row's place in the list, for the email line's control id (docs/archive/rounds/PEOPLE.md 5.2) */
+  /** the row's place in the list, for the email line's control id */
   index: number;
   /** the name the row shows: You for this browser (rank 4), else the person's name or address */
   name?: string;
@@ -1738,9 +1730,7 @@ function GrantRow({
   const identity: IdentityView | undefined = grant.principal;
   const key = whoKey(grant);
   const row = useRef<HTMLLIElement>(null);
-  /* Remove access acts at once and offers Undo when the grant has an address to grant again
-     (docs/REBUILD.md G7); a grant held by a principal alone has no way back, so it asks first
-     (ConfirmDialog, the Glyphfield port, PLAN.md wave 1 item 6), drawn in the row inside the Share
+  /* Remove access acts at once and offers Undo when the grant has an address to grant again; a grant held by a principal alone has no way back, so it asks first, drawn in the row inside the Share
      card so the card's focus trap counts it */
   const [removing, setRemoving] = useState(false);
   return (
@@ -1751,12 +1741,12 @@ function GrantRow({
       data-status={status ?? 'active'}
     >
       {identity ? (
-        <IdentityChip identity={identity} size={24} />
+        <IdentityChip identity={identity} size={48} />
       ) : (
-        <span className="ts-chip is-blank" />
+        <span className="ts-share-disc" aria-hidden="true">
+          {[...who(grant)][0]?.toUpperCase()}
+        </span>
       )}
-      {/* the name, the badge or the guest word after it, and for a sharer the address as an 11 px
-          line under the name in place of the title attribute it was (docs/archive/rounds/PEOPLE.md 3.10) */}
       <span className="ts-share-row-who">
         <span className="ts-share-row-name">
           {name ?? who(grant)}
@@ -1768,19 +1758,16 @@ function GrantRow({
           </span>
         ) : null}
       </span>
-      <span className="ts-share-row-chip">
-        {status === 'pending'
-          ? DIALOGS.share.pending
-          : status === 'expired'
-            ? DIALOGS.share.expired
-            : ''}
-      </span>
+      {status === null ? null : (
+        <span className="pt-chip ts-share-row-chip">
+          {status === 'pending' ? DIALOGS.share.pending : DIALOGS.share.expired}
+        </span>
+      )}
       {canShare ? (
         <Select<EditorRole | 'transfer' | 'expiry' | 'remove'>
           className="ts-share-role"
           /* the person's role stays the field's value while the expiry field beside it is open:
-             Add expiration is an action, and a screen reader read it as the role (the keyboard
-             verifier's final pass 1 on the dropdown round, finding 4) */
+             Add expiration is an action, and a screen reader read it as the role */
           value={grant.role}
           options={[
             { options: ROLES },
@@ -1832,7 +1819,7 @@ function GrantRow({
             /* the field leaves with its choice: the focus goes back to the person's role field
                first, while that field still takes it, and the role field keeps it through the
                write (Select.tsx), so it never falls to the page body, where the editor's keys
-               acted on the slide behind the dialog (the keyboard verifier's pass 1, finding 1) */
+               acted on the slide behind the dialog */
             row.current
               ?.querySelector<HTMLElement>(
                 `[data-control="dialog.share.grant.${key}.role"][role="combobox"]`,

@@ -18,32 +18,14 @@ import { REFUSED_PAGE, isAddressRefusal } from './refused-words';
 export { REFUSED_PAGE, isAddressRefusal };
 
 /**
- * The product's error page (the focus round, cycle 3 fix round; VERIFICATION.md C3-F3). Before
- * it, a route without an `errorComponent` fell through to the router's global catch boundary and
- * its built in page, the words "Something went wrong!" and a "Show Error" button on bare paper:
- * the text walk of cycle 3 pass 1 met it when the store's rate limit sentence reached the /edit
- * route through a server function and the editor vanished under it for 22 rows. This page is the
- * Not found page's structure (__root.tsx NotFound; SPEC-4 1.10; the same `.ts-notfound` rules of
- * brand.css): the 64 px mark over the notfound twin's crop, a heading, one sentence and two
- * `.pt-ib` buttons, Reload solid and Your Presentations plain, inside the document shell with
- * its theme, tokens and face. Reload is `router.refresh()` with the boundary's `reset()` in one
- * transition: the server parts render again and the segment's error boundary clears, so the
- * page draws in place without a document reload. The heading names what the reader lost: an
- * error the server rendered (it carries Next's `digest`) means the page could not be opened, an
- * error the browser threw while the page stood means it has stopped. The sentence is
- * `refusalSentence`'s (editor/refusal.ts), the product's words for a store error. Since the Next
- * port the page is the `error.tsx` of each route group (docs/REBUILD.md 4.3, the `router.tsx`
- * row) and it reports the error once (report-errors.ts).
- *
- * Round 1 (docs/NEXT.md 4.1.3 item 11): the page stands in the page frame (PageFrame.tsx: the
- * 1104 px column, its rails and the 58 px bar with the lockup), its heading and sentence at the
- * ladder's sizes, its two buttons Title Case (DECK-GRAMMAR 22); the dithered figure and its mark
- * left, so the lockup is the page's one mark.
- *
- * The Round 1 follow-up (lane C item 3): an address whose deck id is not a slug (/edit/Not_A_Slug)
- * drew the store's words, "deckId must be a slug.", under "This presentation didn’t open".
- * Such an address names no presentation, so the page says that in the product's words, drops
- * Reload (the same address refuses the same way) and makes Your Presentations its one action.
+ * The product's error page, the `error.tsx` of each route group: a heading that names what the
+ * reader lost, one sentence and two buttons, Reload and Your Presentations, in the page frame.
+ * Reload is `router.refresh()` with the boundary's `reset()` in one transition, so the page draws
+ * in place without a document reload. An error the server rendered (it carries Next's `digest`)
+ * means the page could not be opened; an error the browser threw while the page stood means it has
+ * stopped. The sentence is `refusalSentence`'s (editor/refusal.ts). An address whose deck id is
+ * not a slug names no presentation: the page says so and draws no Reload, since the same address
+ * refuses the same way.
  */
 /**
  * The page's fixed part: the frame with the lockup, the heading, the sentence and the Reload
@@ -142,7 +124,7 @@ export function RouteRefused({
     >
       <Link
         href="/decks"
-        className={address ? 'pt-ib is-solid' : 'pt-ib'}
+        className={address ? 'pt-ib is-solid' : 'pt-ib is-soft'}
         data-control="refused.decks"
         {...tipProps({ name: REFUSED_PAGE.decks, doc: REFUSED_PAGE.decksDoc })}
       >

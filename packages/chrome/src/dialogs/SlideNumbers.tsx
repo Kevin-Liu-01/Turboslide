@@ -11,16 +11,13 @@ import { useEditorShell } from '../editor-shell-context';
 import { DIALOGS } from '../menus/strings';
 
 /**
- * Insert > Slide numbers (gslides-parity SPEC 2.4, 7.2.4, 12 "Dialogs"; docs/archive/rounds/RETURN.md section 5
- * `slides.numbers.apply`, research 07 "Number slides"): Google's dialog, On or Off, a Skip title
+ * Insert > Slide numbers: Google's dialog, On or Off, a Skip title
  * slides check under On, Apply for the whole presentation and Apply to selected for the selected
- * slides alone. Apply writes the brand kit's Slide numbers (`brand.set /counter/show` and
- * `/counter/skipTitle`, docs/archive/rounds/PRODUCT.md 4.1: the Brand kit panel's section writes the same
- * fields, and the older `defaults.counter` is read as the fallback until it is gone) and Apply to
+ * slides alone. Apply writes the brand kit's Slide numbers and Apply to
  * selected one `slide.set /counter` per selected slide (on or off; the deck's mode stands for the
  * others), each through the editor's commit as one history entry, so Cmd+Z takes the numbers
  * back in one step. The per slide field is the return round's request to the schema and the
- * renderer (docs/gslides-parity/return/build/b5.md request 5); the Apply to selected button is
+ * renderer; the Apply to selected button is
  * drawn only once the slide schema carries `counter` (`SLIDE_COUNTER_FIELD`), because a write the
  * schema refuses sat in the save queue and held every later save ("Couldn't save, retrying",
  * measured on the checkout, b5.md section 7).
@@ -83,7 +80,7 @@ export function SlideNumbersDialog() {
     <Dialog
       title={DIALOGS.slideNumbers.title}
       onClose={shell.closeDialog}
-      width={400}
+      width={440}
       control="dialog.slideNumbers"
       cancel
       actions={[
@@ -124,6 +121,7 @@ export function SlideNumbersDialog() {
         ]}
       />
       <DialogCheck
+        asSwitch
         label={DIALOGS.slideNumbers.skipTitles}
         checked={numbering === 'on' && skipTitles}
         onChange={setSkipTitles}

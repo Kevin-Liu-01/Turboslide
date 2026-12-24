@@ -7,7 +7,7 @@ import { ACCESS_PAGE, DIALOGS, REFUSALS } from '../menus/strings';
 import { Select } from '../Select';
 
 /**
- * Request access from inside the editor (gslides-parity SPEC-3 6.3, 6.5): the View only button's
+ * Request access from inside the editor: the View only button's
  * "Request edit access" with the role picker defaulting to what the button asked for, an optional
  * message, an email field for an anonymous requester. The answer is always "If this presentation
  * exists, its owner has been asked." (0.47): the dialog closes on it and the snackbar says it.
@@ -48,7 +48,7 @@ export function RequestAccessDialog({ role: initial = 'editor' }: { role?: Edito
     <Dialog
       title={REFUSALS.requestEditAccess}
       onClose={shell.closeDialog}
-      width={400}
+      width={440}
       control="dialog.requestAccess"
       cancel
       actions={[
@@ -77,6 +77,7 @@ export function RequestAccessDialog({ role: initial = 'editor' }: { role?: Edito
       </DialogField>
       <DialogField label={ACCESS_PAGE.message} doc="A line for the owner">
         <textarea
+          className="pt-field"
           value={message}
           rows={3}
           aria-label={ACCESS_PAGE.message}
@@ -87,6 +88,7 @@ export function RequestAccessDialog({ role: initial = 'editor' }: { role?: Edito
       {anonymous ? (
         <DialogField label={ACCESS_PAGE.email} doc="Where the owner's answer reaches you">
           <input
+            className="pt-field"
             type="email"
             value={email}
             aria-label={ACCESS_PAGE.email}

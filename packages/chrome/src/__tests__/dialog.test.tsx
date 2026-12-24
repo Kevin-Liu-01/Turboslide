@@ -188,8 +188,8 @@ describe('Dialog role="alertdialog" (the confirm of a destructive act; the Glyph
         act(() => {
           vi.advanceTimersByTime(TIP_DELAY_MS);
         });
+        /* a tooltip that would only repeat the button's own word is not shown (tip.ts) */
         const tip = document.getElementById(TIP_ID);
-        expect(tip?.hidden).toBe(false);
         const key = tip?.querySelector('kbd')?.textContent ?? null;
         fireEvent.mouseLeave(button);
         return key;

@@ -3,22 +3,23 @@
   top: 0;
   left: 0;
   z-index: var(--ts-layer-preview);
-  width: 322px;
-  height: 214px;
+  width: 336px;
+  height: 228px;
   box-sizing: border-box;
-  padding: 0;
+  padding: 8px;
+  border-radius: calc(20px * var(--ts-round));
   font-family: var(--pt-text);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
   view-transition-name: pt-preview;
-  /* closing: the fade out, then hidden; the transform holds its last place */
+  /* closing fades out, then hides; the transform keeps its last place */
   transition:
     opacity var(--pt-dur-out) var(--pt-ease),
     visibility 0s var(--pt-dur-out);
 }
 
-/* open: the fade in; transform is not in this list, so a fresh card lands at once */
+/* transform is not in this list, so a fresh card lands at its place at once */
 .pt-preview.is-on {
   opacity: 1;
   visibility: visible;
@@ -26,47 +27,40 @@
   transition: opacity var(--pt-dur-in) var(--pt-ease);
 }
 
-/* a move between rows: one slide on the spring */
+/* a move between rows is one slide on the spring */
 .pt-preview.is-on.is-moving {
   transition:
     opacity var(--pt-dur-in) var(--pt-ease),
     transform var(--pt-dur-spring) var(--pt-spring);
 }
+
 .pt-preview-frame {
   position: relative;
   box-sizing: border-box;
   width: 320px;
   height: 180px;
-  border-radius: calc(var(--pt-radius-lg) - 1px) calc(var(--pt-radius-lg) - 1px) 0 0;
+  border-radius: var(--pt-radius-slide);
   background: var(--pt-tone);
   overflow: hidden;
 }
+
 .pt-preview-plate {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-lg);
   color: var(--pt-dim);
+  font-size: var(--pt-fs-xl);
 }
 
 .pt-preview-title {
-  height: var(--pt-ctl-h);
   box-sizing: border-box;
-  padding: 7px 10px 8px;
-  font-size: var(--pt-fs-sm);
-  line-height: 17px;
-  color: var(--pt-ink);
-  white-space: nowrap;
+  height: 32px;
+  padding: 8px 6px 0;
   overflow: hidden;
+  color: var(--pt-ink);
+  font-size: var(--pt-fs);
+  line-height: 20px;
   text-overflow: ellipsis;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pt-preview,
-  .pt-preview.is-on,
-  .pt-preview.is-on.is-moving {
-    transition: none;
-  }
+  white-space: nowrap;
 }

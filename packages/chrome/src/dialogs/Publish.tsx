@@ -8,11 +8,10 @@ import { DIALOGS, SNACKBARS, stubClause } from '../menus/strings';
 import { Select } from '../Select';
 import { tipProps } from '../Tooltip';
 
-import './share.css';
+import './Publish.css';
 
 /**
- * Publish to the web (gslides-parity SPEC 2.1, 6.6; SPEC-3 6.4: File > Share > Publish to web,
- * the Share dialog's footer link, Extensions > Embed in a site): the published player is
+ * Publish to the web: the published player is
  * `/deck/<id>?p=<token>&present=1` and the embed `/embed/<id>?p=<token>`, minted once by
  * `deck.publish`; the dialog shows the Link and Embed tabs with a size dropdown, "Stop publishing"
  * (`deck.unpublish`, after which the URL answers 410), and reads "Anyone with the published link
@@ -92,6 +91,7 @@ export function PublishDialog({ tab: initialTab = 'link' }: { tab?: 'link' | 'em
         {
           label: 'Done',
           primary: true,
+          quiet: true,
           onClick: shell.closeDialog,
           control: 'dialog.publish.done',
           doc: 'Closes the dialog',
@@ -103,13 +103,14 @@ export function PublishDialog({ tab: initialTab = 'link' }: { tab?: 'link' | 'em
         data-control="dialog.publish.state"
         data-published={published ? '' : undefined}
       >
-        <span>{published ? DIALOGS.publish.published : DIALOGS.publish.notPublished}</span>
+        <span className="ts-publish-word">
+          {published ? DIALOGS.publish.published : DIALOGS.publish.notPublished}
+        </span>
         {/* one button that reads Publish, then Stop publishing: the focus stays on it through the
-            write and after it (FocusHold.tsx; the keyboard verifier's final pass 3 on the dropdown
-            round, F1: Publish took the disabled attribute and the focus went to the Link tab) */}
+            write and after it */}
         {!legacy && canPublish ? (
           <HoldButton
-            className={cn('pt-ib', published ? 'is-text' : 'is-solid')}
+            className={cn('pt-ib', published ? 'is-text is-soft' : 'is-solid')}
             disabled={busy}
             data-control={published ? 'dialog.publish.stop' : 'dialog.publish.publish'}
             onClick={() => write(published ? 'deck.unpublish' : 'deck.publish')}
@@ -147,7 +148,7 @@ export function PublishDialog({ tab: initialTab = 'link' }: { tab?: 'link' | 'em
           </code>
           <button
             type="button"
-            className="pt-ib is-text"
+            className={cn('pt-ib is-text', playerUrl !== null && 'is-solid')}
             disabled={playerUrl === null}
             data-control="dialog.publish.link.copy"
             onClick={() => playerUrl !== null && copy(playerUrl)}
@@ -172,9 +173,10 @@ export function PublishDialog({ tab: initialTab = 'link' }: { tab?: 'link' | 'em
             />
           </DialogField>
           {size === 'custom' ? (
-            <div className="ts-dialog-modes">
+            <div className="ts-dialog-pair">
               <DialogField label="Width">
                 <input
+                  className="pt-field"
                   type="number"
                   value={custom.w}
                   min={160}
@@ -186,6 +188,7 @@ export function PublishDialog({ tab: initialTab = 'link' }: { tab?: 'link' | 'em
               </DialogField>
               <DialogField label="Height">
                 <input
+                  className="pt-field"
                   type="number"
                   value={custom.h}
                   min={90}
@@ -211,7 +214,7 @@ export function PublishDialog({ tab: initialTab = 'link' }: { tab?: 'link' | 'em
             />
             <button
               type="button"
-              className="pt-ib is-text"
+              className={cn('pt-ib is-text', embedUrl !== null && 'is-solid')}
               disabled={embedUrl === null}
               data-control="dialog.publish.embed.copy"
               onClick={() => embedUrl !== null && copy(embedSnippet(embedUrl, width, height))}

@@ -11,37 +11,23 @@ import { useMountEffect } from './lib/useMountEffect';
 import './PreviewLayer.css';
 
 /**
- * The one preview layer (directive 8.6; SPEC 2.2: one delegated layer at
- * the shell root, a 320 by 180 capture after 80ms of hover or at once on
- * focus, a 120ms grace before hiding, one eased 160ms move between rows).
- * Ported from Prototemplate/src/components/viewer/PreviewLayer.tsx and
- * adapted for M1: the subject is a live clone of the slide's rendered HTML
- * instead of a decoded capture, so the image cache, the preload observers
- * and the crossfade of the source are gone; the render worker's thumbnails
- * bring them back in M3 (SPEC 5.5). Any element carrying
- * data-preview="<slideId>" opens the card beside it: the sidebar's rows, the
- * grid's captions, the book's page numbers and the toolbar's count all carry
- * the attribute and draw nothing of their own.
+ * The one hover preview, a delegated layer at the shell root. Any element carrying
+ * data-preview="<slideId>" opens the card beside it: a live clone of the slide's HTML and its name.
  *
- * Mechanics. Four delegated listeners on the document (mouseover, mouseout,
- * focusin, focusout), never one per item. The card is one fixed element in
- * a portal at the end of the body, positioned with translate3d alone and
- * clamped to the viewport. Beside a list it sits 8px outside the list's
- * edge with its top on the row's top; its place is computed once per row.
- * While it is open, a hover on another row moves it there in one eased
- * transition (.is-moving), the name and clone changing at once. Leaving
- * every row starts a 120ms grace before the card hides; re-entering inside
- * the grace cancels the hide. A touch screen never opens a preview from a
- * pointer, only from focus; a pointer press, Escape, a resize or a hidden
- * tab closes it; a scroll with the pointer still resting on the row moves
- * the card with the row, a scroll that leaves no row under the pointer
- * closes it.
+ * Four listeners on the document serve every row. The card is one fixed element in a portal at the
+ * end of the body, placed with translate3d and clamped to the viewport; beside a list it stands
+ * outside the list's edge with its top on the row's top. While it is open, a hover on another row
+ * slides it there (.is-moving). Leaving every row starts a short grace before it hides. A touch
+ * screen opens it from focus alone; a press, Escape, a resize or a hidden tab closes it; a scroll
+ * moves it with the row under the pointer, or closes it when no row is there.
  */
 export type PreviewSubject = { name: string; html: string };
 
 export type PreviewLayerProps = {
   /** the subject a data-preview id names, or null for none */
   resolve: (id: string) => PreviewSubject | null;
+  /** the deck's own appearance, which the slide is drawn in whatever the page's theme is */
+  appearance?: 'light' | 'dark';
 };
 
 /** How long an element is hovered before its preview opens. */
@@ -50,9 +36,9 @@ export const PREVIEW_DELAY_MS = 80;
 /** how long the card stays after the pointer has left every row */
 const GRACE_MS = 120;
 
-/** The card's box: a 1px mat around a 320x180 frame and a 32px title row. */
-const CARD_W = 322;
-const CARD_H = 214;
+/** The card's box: 8 px of room round a 320 by 180 frame, and the 32 px title row. */
+const CARD_W = 336;
+const CARD_H = 228;
 
 /** the card's distance from the element's list and from the viewport edges */
 const GAP = 8;
@@ -119,8 +105,9 @@ function focusVisible(el: HTMLElement): boolean {
  */
 type Card = PreviewSubject & Place & { id: string; moved: boolean; on: boolean };
 
-export function PreviewLayer({ resolve }: PreviewLayerProps) {
-  const theme = useTheme();
+export function PreviewLayer({ resolve, appearance }: PreviewLayerProps) {
+  const pageTheme = useTheme();
+  const theme = appearance ?? pageTheme;
   const [host, setHost] = useState<HTMLElement | null>(null);
   const [card, setCard] = useState<Card | null>(null);
   const resolveRef = useRef(resolve);
@@ -132,8 +119,7 @@ export function PreviewLayer({ resolve }: PreviewLayerProps) {
   const moved = useRef(false);
   const openTimer = useRef(0);
   const hideTimer = useRef(0);
-  /* the preview layer of the stacking scale while the card shows, in the browser's top layer over
-     every other surface (docs/DESIGN.md 2.2, 2.3); it fades out in its own place */
+  /* the preview layer while the card shows, in the browser's top layer over every other surface */
   const plate = useRef<HTMLDivElement>(null);
   useLayer(plate, { layer: 'preview', open: card?.on === true });
 

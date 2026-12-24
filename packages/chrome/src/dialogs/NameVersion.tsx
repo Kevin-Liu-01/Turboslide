@@ -6,7 +6,7 @@ import { DIALOGS } from '../menus/strings';
 import { tipProps } from '../Tooltip';
 
 /**
- * File > Version history > Name current version (gslides-parity SPEC 2.1, 12 "Dialogs"): Name,
+ * File > Version history > Name current version: Name,
  * Save. One `version.save` with the note.
  */
 export function NameVersionDialog() {
@@ -28,7 +28,7 @@ export function NameVersionDialog() {
     <Dialog
       title={DIALOGS.nameVersion.title}
       onClose={shell.closeDialog}
-      width={400}
+      width={440}
       control="dialog.nameVersion"
       cancel
       actions={[
@@ -44,6 +44,7 @@ export function NameVersionDialog() {
     >
       <DialogField label={DIALOGS.nameVersion.name}>
         <input
+          className="pt-field is-hero"
           type="text"
           value={name}
           autoFocus

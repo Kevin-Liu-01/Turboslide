@@ -4,11 +4,11 @@ import type { Browser, Frame, Locator, Page } from '@playwright/test';
 import { CARET, PEOPLE, STORY, TITLE_TEXT } from '../../../src/components/site/copy';
 import { extraHTTPHeaders, title } from '../lib';
 
-// The landing's rows of the site build (docs/SITE.md; the landing step, plan A, B and D): the
-// Workbench layout in both appearances at 1440 and 390, the two line title with its rows of
-// pointers and marks and what pressing one does in the live editor,
-// the hero's poster in a box whose size never changes, the chapters after the hero each playing
-// in a live editor, and the page's own script without an editor module. The hero
+// The landing's rows: the page in both appearances at 1440 and 390 with no border and no shadow,
+// the title with its rows of pointers and marks and what pressing one does in the live editor, the
+// hero's poster in a box whose size never changes, the chapters after the hero, each playing in a
+// live editor in the room of its slide (docs/redesign/WASH.md 2), and the page's own script
+// without an editor module. The hero
 // step's rows of the live editor are hero.ts's.
 // Every observation is through the page and the network; /home writes no store.
 
@@ -33,7 +33,7 @@ const CELLS: readonly { width: number; height: number; theme: Theme }[] = [
 ];
 
 /* the bar at a phone's narrow widths (2026-10-16: at 320 the bar's New Presentation scrolled /faq,
-   /home, /features and /about sideways by 37 px; under 390 site.css draws the lockup's T alone) */
+   /home, /features and /about sideways by 37 px; under 390 site.css draws the mark alone) */
 const NARROW_WIDTHS: readonly number[] = [320, 360, 390];
 const BAR_PAGES: readonly string[] = ['/home', '/features', '/about', '/faq', '/docs'];
 
@@ -210,12 +210,17 @@ export function rows(): void {
         const facts = await page.evaluate(() => {
           const root = document.querySelector('.ts-site') as HTMLElement;
           const bar = root.querySelector('.site-bar') as HTMLElement;
-          const radii = new Set<string>();
+          const borders = new Set<string>();
           const shadows: string[] = [];
           for (const el of root.querySelectorAll<HTMLElement>('*')) {
             const cs = getComputedStyle(el);
             if (cs.display === 'none') continue;
-            radii.add(cs.borderTopLeftRadius);
+            for (const side of ['top', 'right', 'bottom', 'left'])
+              if (
+                parseFloat(cs.getPropertyValue(`border-${side}-width`)) > 0 &&
+                !/transparent|[,/] 0\)$/.test(cs.getPropertyValue(`border-${side}-color`))
+              )
+                borders.add(`${el.tagName} ${el.className}`);
             /* a shadow with an offset or a blur: the first three lengths of any layer non zero
                (a spread alone is allowed) */
             if (cs.boxShadow !== 'none')
@@ -234,29 +239,28 @@ export function rows(): void {
             figures: root.querySelectorAll('main figure').length,
             footer: root.querySelectorAll('footer .site-foot-cols h2').length,
             wide: document.documentElement.scrollWidth - innerWidth,
-            radii: [...radii],
+            borders: [...borders],
             shadows,
           };
         });
         const label = `${cell.width} ${cell.theme}`;
         notes.push(
-          `${label}: bar ${facts.bar}, ${facts.h2.length} chapters, overflow ${facts.wide}`,
+          `${label}: bar ${facts.bar}, ${facts.h2.length} sections, overflow ${facts.wide}`,
         );
-        expect(facts.bar, `${label}: the 56 px bar`).toBe(56);
+        expect(facts.bar, `${label}: the 68 px bar`).toBe(68);
         expect(facts.marks, `${label}: the mark in the bar and the footer`).toBe(2);
         expect(facts.h1, `${label}: one h1`).toBe(1);
-        expect(facts.h2, `${label}: the story's four chapter headings`).toEqual(
-          STORY.chapters.map((chapter) => chapter.heading),
-        );
-        expect(facts.figures, `${label}: the hero's editor and one in each chapter`).toBe(
-          1 + STORY.chapters.length,
-        );
+        expect(facts.h2, `${label}: the chapters' headings and the themes'`).toEqual([
+          ...STORY.chapters.map((chapter) => chapter.heading),
+          STORY.themes.heading,
+        ]);
+        expect(
+          facts.figures,
+          `${label}: the hero's editor, one in each chapter and the themes' slide`,
+        ).toBe(2 + STORY.chapters.length);
         expect(facts.footer, `${label}: four footer columns`).toBe(4);
         expect(facts.wide, `${label}: nothing wider than the viewport`).toBeLessThanOrEqual(0);
-        expect(
-          facts.radii.filter((r) => !['0px', '4px', '6px', '8px', '50%'].includes(r)),
-          `${label}: corners on the ladder`,
-        ).toEqual([]);
+        expect(facts.borders, `${label}: nothing draws a border`).toEqual([]);
         expect(facts.shadows, `${label}: no shadow with a blur or an offset`).toEqual([]);
       } finally {
         await close();
@@ -419,9 +423,8 @@ export function rows(): void {
               ? face
               : `${face} (not loaded)`;
           });
-          /* the header as a text object (Kevin, 2026-11-12: "Build S"): the selection ring round
-             the h1 with its eight squares on its line, and Claude Code's caret after "agents" with
-             its flag under it */
+          /* the header as a text object: the selection ring round the h1 with its eight handles on
+             its line, and Claude Code's caret after "agents" with its flag under it */
           const ring = (
             document.querySelector('.site-sel-ring') as HTMLElement
           ).getBoundingClientRect();
@@ -430,8 +433,9 @@ export function rows(): void {
             const r = sq.getBoundingClientRect();
             const x = (r.left + r.right) / 2;
             const y = (r.top + r.bottom) / 2;
-            const onX = Math.abs(x - ring.left - 0.5) <= 1 || Math.abs(x - ring.right + 0.5) <= 1;
-            const onY = Math.abs(y - ring.top - 0.5) <= 1 || Math.abs(y - ring.bottom + 0.5) <= 1;
+            /* the 2 px line is drawn outside the ring's box */
+            const onX = Math.abs(x - ring.left + 1) <= 1 || Math.abs(x - ring.right - 1) <= 1;
+            const onY = Math.abs(y - ring.top + 1) <= 1 || Math.abs(y - ring.bottom - 1) <= 1;
             return onX || onY;
           });
           const caretEl = h1.querySelector('.site-caret') as HTMLElement;
@@ -445,6 +449,10 @@ export function rows(): void {
           const lead = (
             document.querySelector('.site-hero .t-lead') as HTMLElement
           ).getBoundingClientRect();
+          /* the selection colour as the page computes it, in the ring's own room */
+          const select = document.createElement('i');
+          select.style.color = 'var(--pt-select)';
+          h1.parentElement?.append(select);
           const selection = {
             encloses:
               ring.left <= box.left - 8 &&
@@ -454,10 +462,8 @@ export function rows(): void {
             onScreen: ring.left >= 0 && ring.right <= innerWidth && ring.top >= bar.bottom,
             squares,
             ringColor: getComputedStyle(document.querySelector('.site-sel-ring') as HTMLElement)
-              .borderTopColor,
-            select: getComputedStyle(document.documentElement)
-              .getPropertyValue('--pt-select')
-              .trim(),
+              .boxShadow,
+            select: getComputedStyle(select).color,
             caretAfterWord: caret.left >= agentsWord.right - 0.5 && caret.right <= firstMark.left,
             caretHidden: caretEl.getAttribute('aria-hidden') === 'true',
             flagWords: getComputedStyle(flagEl, '::after').content,
@@ -471,6 +477,7 @@ export function rows(): void {
             flagOnScreen: flag.left >= 0 && flag.right <= innerWidth,
             leadClear: lead.top >= Math.max(flag.bottom, ring.bottom),
           };
+          select.remove();
           return { out, starts, bare, figures, faces, selection };
         });
         const label = `${cell.width} ${cell.theme}`;
@@ -504,15 +511,8 @@ export function rows(): void {
         const sel = facts.selection;
         expect(sel.encloses, `${label}: the ring stands 8 px or more off the h1`).toBe(true);
         expect(sel.onScreen, `${label}: the ring under the bar and on the screen`).toBe(true);
-        expect(sel.squares, `${label}: eight squares on the ring`).toEqual(Array(8).fill(true));
-        const hex = (rgb: string): string =>
-          `#${(rgb.match(/\d+/g) ?? [])
-            .slice(0, 3)
-            .map((n) => Number(n).toString(16).padStart(2, '0'))
-            .join('')}`;
-        expect(hex(sel.ringColor), `${label}: the ring in the selection blue`).toBe(
-          sel.select.toLowerCase(),
-        );
+        expect(sel.squares, `${label}: eight handles on the ring`).toEqual(Array(8).fill(true));
+        expect(sel.ringColor, `${label}: the ring in the selection colour`).toContain(sel.select);
         expect(sel.caretAfterWord, `${label}: the caret after "agents"`).toBe(true);
         expect(sel.caretHidden, `${label}: the caret hidden from assistive technology`).toBe(true);
         expect(sel.flagWords, `${label}: the caret's flag`).toBe(`"${CARET.flag}"`);
@@ -611,19 +611,32 @@ export function rows(): void {
     }
   });
 
-  /* the chapters after the hero (docs/SITE.md 5, "The chapters"; Kevin, 2026-11-03): each
-     section's editor plays its chapter in the hero's deck, the hero's own editor stays at rest,
-     and a section far from the window unloads its editor */
+  /* the chapters after the hero: each section's editor plays its chapter in the hero's deck, the
+     page takes the room of the section in the middle of the window, the hero's own editor stays at
+     rest, and a section far from the window unloads its editor */
   test(title('home.story.chapters'), async ({ browser }) => {
     test.setTimeout(420_000);
     const { page, close } = await open(browser, CELLS[0] as (typeof CELLS)[number]);
     try {
-      const sections = page.locator('.site-chapter');
+      const sections = page.locator('.site-chapter:has(.site-chapter-box)');
       await expect(sections).toHaveCount(STORY.chapters.length);
       for (const [i, chapter] of STORY.chapters.entries()) {
         const section = sections.nth(i);
         await section.scrollIntoViewIfNeeded();
         await expect(section.locator('h2')).toHaveText(chapter.heading);
+        /* the page stands in this section's room, dark for the slideshow */
+        await section.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await expect
+          .poll(() =>
+            section.evaluate((el) => {
+              const site = el.closest<HTMLElement>('.ts-site');
+              return (
+                site?.style.getPropertyValue('--ts-room-slide-h') === el.dataset['roomH'] &&
+                site?.dataset['lights'] === el.dataset['roomLights']
+              );
+            }),
+          )
+          .toBe(true);
         const box = section.locator('.site-chapter-box');
         await expect(box, `${chapter.id}: its editor is ready`).toHaveAttribute(
           'data-state',

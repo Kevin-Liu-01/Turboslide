@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
 
-/* the base glyphs alone, without the editor's set (hardening HR-PC#2) */
+/* the base glyphs alone, without the editor's set */
 import { Icon } from '@turboslide/chrome/icons-base';
 import type { IconName } from '@turboslide/chrome/icons';
 import { useLayer } from '@turboslide/chrome/Layer';
@@ -12,21 +12,21 @@ import { place } from '@turboslide/chrome/place';
 import { useMountEffect } from '../useMountEffect';
 
 /**
- * The Copy Page menu (docs/POLISH-2.md 5.6): a 6 px plate (`.pt-float`) on the popover layer,
- * placed under the chevron by the chrome's `place()`, loaded on first use so a page's first load
- * carries neither the menu nor floating-ui. Each row is a link with its address: the twin, the
- * agents' index, the full text, Claude and ChatGPT with a question that names the twin, and the
- * OpenAPI document on the reference pages. The keys are the kit's menu keys (docs/REBUILD.md 2.4
- * G8): the arrows move between rows and wrap, Home and End go to the first and last, a letter goes
- * to the next row whose label starts with it, Enter and Space open the row, Escape closes and puts
- * the focus back on the chevron; a press outside closes.
+ * The Copy Page menu: a plate (`.pt-float`) on the popover layer, placed under the chevron by the
+ * chrome's `place()`, loaded on first use so a page's first load carries neither the menu nor
+ * floating-ui. Each row is a link with its address: the twin, the agents' index, the full text,
+ * Claude and ChatGPT with a question that names the twin, and the OpenAPI document on the
+ * reference pages. The arrows move between rows and wrap, Home and End go to the first and last, a
+ * letter goes to the next row whose label starts with it, Enter and Space open the row, Escape
+ * closes and puts the focus back on the chevron; a press outside closes.
  *
  * The two brand marks are the providers' own (thesvg.org: claude, CC0 1.0; openai/light, MIT),
- * drawn in the text's colour; they are the only brand marks of the docs.
+ * drawn in the text's colour.
  */
 type Row = {
   id: string;
   label: string;
+  /** what the row gives, read after its name */
   sentence: string;
   href: string;
   icon: ReactNode;
@@ -130,7 +130,7 @@ export default function CopyPageMenu({
     const element = plate.current;
     const at = anchor.current;
     if (element === null || at === null) return undefined;
-    return place(at, element, { side: 'below', align: 'end', gap: 4 });
+    return place(at, element, { side: 'below', align: 'end', gap: 8 });
   }, [anchor]);
   useMountEffect(() => {
     plate.current?.querySelector<HTMLAnchorElement>('a')?.focus();
@@ -200,17 +200,12 @@ export default function CopyPageMenu({
           target="_blank"
           rel="noopener"
           className="ts-docs-menu-row"
+          aria-description={row.sentence}
           data-control={`docs.copyPage.${row.id}`}
           onClick={() => onClose(false)}
         >
           <span className="ts-docs-menu-icon">{row.icon}</span>
-          <span className="ts-docs-menu-text">
-            <span className="ts-docs-menu-label">{row.label}</span>
-            <span className="ts-docs-menu-sentence">{row.sentence}</span>
-          </span>
-          <span className="ts-docs-menu-out" aria-hidden="true">
-            <Icon name="external" />
-          </span>
+          <span className="ts-docs-menu-label">{row.label}</span>
         </a>
       ))}
     </div>

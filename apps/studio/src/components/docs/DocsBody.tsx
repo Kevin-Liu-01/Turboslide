@@ -9,7 +9,7 @@ const watchBody = (node: HTMLDivElement | null): (() => void) | undefined =>
   node === null ? undefined : watchTables(node);
 
 /**
- * The article's body element (hardening HR-PC#5, PERF-11): the page's server components draw the
+ * The article's body element: the page's server components draw the
  * body inside it (mdx.tsx), and this element runs its controls from two handlers, Copy and the
  * tabs (static-body.ts), and makes a table that scrolls a region Tab reaches (`watchTables`).
  */

@@ -1,5 +1,5 @@
 /**
- * A docs article's body as static HTML (hardening HR-PC#5, PERF-11; docs/REBUILD.md 4.3 item 12).
+ * A docs article's body as static HTML.
  * The page renders the body from its compiled MDX as server components (components/docs/mdx.tsx),
  * so the browser runs none of them, and the body's controls run from one click and one key
  * handler on the body's element (DocsBody.tsx): Copy on a code block and the tabs of a Tabs block.

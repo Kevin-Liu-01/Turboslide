@@ -46,7 +46,7 @@ function Pointer() {
 
 /**
  * One row of the title (docs/SITE.md B), each figure drawn as the editor draws it, with no disc and
- * no plate (Kevin, 2026-10-31): after "people" the five people's pointers in their live hues
+ * no plate: after "people" the five people's pointers in their live hues
  * (packages/identity/src/hues.ts), resting at different heights; after "agents" the four tools'
  * own marks. A pointer over a figure or the keyboard's focus on it lifts it and shows its flag,
  * ink with the name in paper at the side the editor's flag takes (site.css).

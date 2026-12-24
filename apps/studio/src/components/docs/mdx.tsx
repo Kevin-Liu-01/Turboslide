@@ -5,26 +5,23 @@ import { FIGURE_SIZES } from '../../docs/figures';
 import { calloutLabel, countsText, figureSource } from '../../docs/markdown';
 import type { CountsProps } from '../../docs/markdown';
 import type { DocsPage } from '../../docs/source';
+import { preloadFont } from '../../page-parts/font-preload';
 import { KEEP, codeRuns } from '../site/code-runs';
-import { Frame } from '../site/Frame';
+import katagamiMonoWoff2 from '../site/fonts/katagami-mono-core.woff2';
 import { IntentLink } from '../site/IntentLink';
 import { SiteIcon } from '../site/SiteIcon';
 import type { SiteIconName } from '../site/SiteIcon';
 import { PathLink } from './PathLink';
 
 /**
- * The components a docs page's MDX draws, in the Workbench reference (docs/SITE.md section 6;
- * plan E.4): numbered section heads whose number in the gutter is the anchor, code on the #101010
- * panel with a head row (the language and Copy), inline code with no ground, callouts as a rule
- * with a solid icon and a capital label, steps and index rows on hairlines, tables with capital
- * heads over an edge rule, key chips and links. Each has its markdown form in src/docs/markdown.ts,
- * which the twins print (C27). Plain CSS in docs.css under `.ts-docs`.
+ * The components a docs page's MDX draws: section heads with their anchor, code on a tone with
+ * Copy, callouts as tone blocks, steps, index rows, tables, keys and links. Each has its markdown
+ * form in src/docs/markdown.ts, which the twins print. Plain CSS in docs.css under `.ts-docs`.
  *
- * Server components (hardening HR-PC#5, PERF-11; docs/REBUILD.md 4.3 item 12): the page renders
- * the body on the server and the browser never runs these. Copy on a code block, the tabs of a
- * Tabs block and the tables that scroll are driven by the body's two handlers (static-body.ts,
- * DocsBody.tsx) over the markup drawn here, so no hook but `useId` appears in this module, and the
- * body's links are Next's `Link` (PathLink.tsx).
+ * Server components: the page renders the body on the server and the browser never runs these.
+ * Copy on a code block, the tabs of a Tabs block and the tables that scroll are driven by the
+ * body's two handlers (static-body.ts, DocsBody.tsx) over the markup drawn here, so no hook but
+ * `useId` appears in this module, and the body's links are Next's `Link` (PathLink.tsx).
  */
 
 type MdxComponents = NonNullable<Parameters<DocsPage['data']['body']>[0]['components']>;
@@ -35,7 +32,7 @@ const CALLOUT_ICONS: Record<string, SiteIconName> = {
   warning: 'exclamation-triangle',
 };
 
-/** A callout: a 2 px ink rule on the left, its solid icon and its capital label, no ground. */
+/** A callout: a tone block with its icon and its label. */
 export function Callout({
   type = 'note',
   title,
@@ -47,7 +44,7 @@ export function Callout({
 }) {
   return (
     <aside className="ts-docs-callout" data-callout={type} role="note">
-      <p className="ts-docs-callout-title t-label site-label">
+      <p className="ts-docs-callout-title">
         <SiteIcon name={CALLOUT_ICONS[type] ?? 'information-circle'} />
         {title ?? calloutLabel(type)}
       </p>
@@ -58,7 +55,7 @@ export function Callout({
 
 type StepProps = { title: string; children?: ReactNode; n?: number };
 
-/** A step: a ruled row with its number in titanium and its title at 500. */
+/** A step: its number on a tone, its title and what it says. */
 export function Step({ title, children, n }: StepProps) {
   return (
     <li className="ts-docs-step">
@@ -105,14 +102,14 @@ export function Tabs({ children }: { children?: ReactNode }) {
   const id = useId();
   return (
     <div className="ts-docs-tabs">
-      <div className="ts-docs-tablist" role="tablist">
+      <div className="ts-docs-tablist pt-seg pt-scroll-x" role="tablist">
         {tabs.map((tab, index) => (
           <button
             key={index}
             type="button"
             role="tab"
             id={`${id}-tab-${index}`}
-            className="ts-docs-tab"
+            className="pt-ib ts-docs-tab"
             aria-selected={index === 0}
             aria-controls={`${id}-panel-${index}`}
             tabIndex={index === 0 ? 0 : -1}
@@ -138,8 +135,8 @@ export function Tabs({ children }: { children?: ReactNode }) {
 }
 
 /**
- * An index row: a page's title and its description on a hairline (the front page's lists and
- * the agents page's ways in). `sub` indents a folder's page under its parent.
+ * An index row: a page's title and its description (the front page's lists and the agents page's
+ * ways in). `sub` indents a folder's page under its parent.
  */
 export function Card({
   title,
@@ -167,12 +164,11 @@ export function Cards({ children }: { children?: ReactNode }) {
 }
 
 /**
- * A figure cut from a capture of the product (plan E.5): `<Figure name alt caption />` draws
+ * A figure cut from a capture of the product: `<Figure name alt caption />` draws
  * /docs/figures/<name>-light.webp or -dark.webp after the page's appearance (one `<picture>` per
- * appearance, the other never fetched), the -390- cut at 720 px and under where one exists, at
- * its native size at most, in the square frame with corner crosses; a leader under it where the
- * capture names one; and "Figure N" (a CSS counter) before the caption. Its markdown form is the
- * light picture and the caption (src/docs/markdown.ts).
+ * appearance, the other never fetched), the -390- cut at 720 px and under where one exists, at its
+ * native size at most, and its caption. Its markdown form is the light picture and the caption
+ * (src/docs/markdown.ts).
  */
 function Figure({ name, alt, caption }: { name: string; alt: string; caption: string }) {
   const size = FIGURE_SIZES[name];
@@ -180,16 +176,10 @@ function Figure({ name, alt, caption }: { name: string; alt: string; caption: st
   const vars = {
     '--fig-w': `${size.width}px`,
     ...(size.phone === undefined ? {} : { '--fig-phone-w': `${size.phone.width}px` }),
-    ...(size.leader === undefined
-      ? {}
-      : {
-          '--fig-at': `${size.leader.at}%`,
-          '--fig-phone-at': `${size.leader.phoneAt ?? size.leader.at}%`,
-        }),
   } as CSSProperties;
   return (
     <figure className="ts-docs-fig" data-figure={name} style={vars}>
-      <Frame className="ts-docs-fig-frame">
+      <div className="ts-docs-fig-frame">
         {(['light', 'dark'] as const).map((appearance) => (
           <picture key={appearance} className={`site-pic is-${appearance}`}>
             {size.phone === undefined ? null : (
@@ -210,19 +200,8 @@ function Figure({ name, alt, caption }: { name: string; alt: string; caption: st
             />
           </picture>
         ))}
-      </Frame>
-      {size.leader === undefined ? null : (
-        <div className="ts-docs-leader" aria-hidden="true">
-          <i />
-          <span className="t-label">{size.leader.label}</span>
-        </div>
-      )}
-      <figcaption className="t-small">
-        <span className="t-label">
-          Figure <span className="ts-docs-fig-n" />
-        </span>
-        {caption}
-      </figcaption>
+      </div>
+      <figcaption>{caption}</figcaption>
     </figure>
   );
 }
@@ -285,16 +264,6 @@ export function DocsLink({
   );
 }
 
-/** The head row's name of a fence's language; a fence without one is Code. */
-const LANGUAGES: Record<string, string> = {
-  sh: 'Shell',
-  bash: 'Shell',
-  shell: 'Shell',
-  js: 'JavaScript',
-  ts: 'TypeScript',
-  json: 'JSON',
-};
-
 /** The language a code block's fence names (`language-sh`), from the `code` inside its `pre`. */
 function languageOf(children: ReactNode): string | undefined {
   if (!isValidElement<{ className?: string }>(children)) return undefined;
@@ -302,36 +271,31 @@ function languageOf(children: ReactNode): string | undefined {
 }
 
 /**
- * A code block: the #101010 panel in both appearances, square, with a 40 px head row that names
- * the language in capitals and holds Copy (4 px). Copy writes the code as written, its drawn lines
- * read back without the prompt (static-body.ts `onBodyClick`).
+ * A code block on a tone, with Copy at its corner. Copy writes the code as written, its drawn
+ * lines read back without the prompt (static-body.ts `onBodyClick`).
  */
 function Pre(props: ComponentProps<'pre'>) {
-  const language = languageOf(props.children);
   return (
-    <div className="ts-docs-code" data-language={language}>
-      <div className="ts-docs-code-head">
-        <span className="t-label">{LANGUAGES[language ?? ''] ?? 'Code'}</span>
-        <button
-          type="button"
-          className="ts-docs-code-copy"
-          data-control="docs.code.copy"
-          aria-label="Copy the code"
-        >
-          <span className="ts-docs-swap" data-state="idle">
-            <span className="is-idle">Copy</span>
-            <span className="is-copied">Copied</span>
-            <span className="is-failed">Copy Failed</span>
-          </span>
-        </button>
-      </div>
+    <div className="ts-docs-code" data-language={languageOf(props.children)}>
       <pre {...props} className="pt-scroll-x" />
+      <button
+        type="button"
+        className="pt-ib ts-docs-code-copy"
+        data-control="docs.code.copy"
+        aria-label="Copy the code"
+      >
+        <span className="ts-docs-swap" data-state="idle">
+          <span className="is-idle">Copy</span>
+          <span className="is-copied">Copied</span>
+          <span className="is-failed">Copy Failed</span>
+        </span>
+      </button>
     </div>
   );
 }
 
 /**
- * Inline code (docs.css): no ground, in the platform monospace. Code of 24 characters or fewer, a
+ * Inline code (docs.css), in Katagami Mono on a tone. Code of 24 characters or fewer, a
  * flag such as `--deck <dir>`, stays on one line; in longer code a flag stays with its value and
  * each other word of 24 characters or fewer stays whole (`codeRuns`), so a line never ends after
  * a flag's hyphens. A code block (its text ends in a newline) is drawn one line to a block, so a
@@ -340,6 +304,8 @@ function Pre(props: ComponentProps<'pre'>) {
  * copied.
  */
 function Code(props: ComponentProps<'code'>) {
+  /* only a page that sets code asks for the face; React writes the address once */
+  preloadFont(katagamiMonoWoff2);
   const text = props.children;
   if (typeof text !== 'string') return <code {...props} />;
   if (text.includes('\n')) {
@@ -390,7 +356,7 @@ function Code(props: ComponentProps<'code'>) {
 function headsOf(node: ReactNode): string[] {
   return Children.toArray(node).flatMap((child) => {
     if (!isValidElement<{ children?: ReactNode }>(child)) return [];
-    if (child.type === Th || child.type === 'th') return [textOf(child.props.children).trim()];
+    if (child.type === 'th') return [textOf(child.props.children).trim()];
     return headsOf(child.props.children);
   });
 }
@@ -408,8 +374,7 @@ function tableLabel(heads: readonly string[]): string {
  * A table: a box that scrolls sideways when the table is wider than the column (a phone), with
  * the table's name from its columns in `data-label`; in the browser a table that scrolls becomes
  * a region that Tab reaches under that name, so the keyboard scrolls it too, and a table that
- * fits stays plain (static-body.ts `watchTables`). docs.css fades the edge where more of the
- * table is (`scroll(self inline)`), the cue that it scrolls.
+ * fits stays plain (static-body.ts `watchTables`).
  */
 function Table(props: ComponentProps<'table'>) {
   return (
@@ -417,11 +382,6 @@ function Table(props: ComponentProps<'table'>) {
       <table {...props} />
     </div>
   );
-}
-
-/** A table's head cell: a capital label over the table's edge rule. */
-function Th(props: ComponentProps<'th'>) {
-  return <th {...props} className={`${props.className ?? ''} t-label`.trim()} />;
 }
 
 /** The text of a heading's children, for its anchor's name. */
@@ -433,22 +393,17 @@ function textOf(node: ReactNode): string {
 }
 
 /**
- * A numbered section head (plan E.4): the h2 at the Head step, and after it its anchor, a link
- * whose number (a CSS counter, so the heading's text stays its title) sits in the gutter 16 px left
- * of the article, inline before the title under 1024 px.
+ * A section head: the h2, and after it its anchor, a link whose sign docs.css draws in the margin
+ * while the head has the pointer or the link has the focus.
  */
 function H2({ id, children, ...rest }: ComponentProps<'h2'>) {
   return (
     <div className="ts-docs-sec">
-      <h2 id={id} className="t-head" {...rest}>
+      <h2 id={id} {...rest}>
         {children}
       </h2>
       {id === undefined ? null : (
-        <a
-          className="ts-docs-anchor pt-num"
-          href={`#${id}`}
-          aria-label={`Link to ${textOf(children)}`}
-        />
+        <a className="ts-docs-anchor" href={`#${id}`} aria-label={`Link to ${textOf(children)}`} />
       )}
     </div>
   );
@@ -468,7 +423,6 @@ export const DOCS_COMPONENTS: MdxComponents = {
   pre: Pre,
   code: Code,
   table: Table,
-  th: Th,
   Callout,
   Steps,
   Step,

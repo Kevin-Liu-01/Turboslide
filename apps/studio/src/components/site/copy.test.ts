@@ -19,8 +19,8 @@ import { HOME_META } from './meta';
 
 /**
  * The proper names and tokens of these words: tools, transports, the company, the poster deck's
- * client, and the product's own control names the alt texts read out (Share, File to Help, the
- * viewer's Previous, Next, Slide, Grid, Book, Theme and Present).
+ * client, and the product's own control names the alt texts read out (Share, Slideshow, Format
+ * options, the viewer's Previous, Next, Slide, Grid, Book, Theme and Present).
  */
 const NAMES = [
   'Claude Code',
@@ -36,8 +36,8 @@ const NAMES = [
   'Page',
   'Northwind',
   'Share',
-  'File',
-  'Help',
+  'Slideshow',
+  'Format',
   'Previous',
   'Next',
   'Slide',
@@ -64,6 +64,8 @@ const sentences: ReadonlyArray<[string, string]> = [
     chapter.heading,
   ]),
   ...STORY.chapters.map((chapter): [string, string] => [`story.${chapter.id}`, chapter.lead]),
+  ['story.themes.heading', STORY.themes.heading],
+  ['story.themes.name', STORY.themes.name],
   ...FOOTER.columns.flatMap((column): Array<[string, string]> => [
     [`footer.${column.id}`, column.title],
     ...column.links.map((link): [string, string] => [`footer.${column.id}.link`, link.label]),

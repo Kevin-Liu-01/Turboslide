@@ -1,30 +1,21 @@
 import { SITE } from '@turboslide/theme/brand/site';
 
-import { SITE_FACTS } from './facts';
-
 /**
- * Every word of /home in one module (docs/SITE.md A.1), so copy.test.ts and the competitor guard
- * read one file. Plain technical English in the manner of ASD-STE100 (Kevin, 2026-10-30): one idea
- * per sentence, active voice, present tense, complete sentences in sentence case, no em dash, no
- * metaphor. Each screen's heading is a short phrase in sentence case (Kevin, 2026-12-08: "make the
- * headers all sentence case"), and only the buttons are Title Case (DECK-GRAMMAR.md:22). Names,
- * table heads and diagram labels stay noun phrases. The h1 stays "Presentations for people and
- * agents" (Kevin, 2026-10-14). The header names no product, since the bar above it does (Kevin,
- * 2026-11-12, on the hero: "make the header better. it's turboslide", then "no turboslide shouldnt
- * be in the header"): the lead begins with what a visitor does, and the name stays in the bar, the
- * page's title and its description (meta.ts). The counts come from facts.ts and the recorded
- * commands from run.ts; nothing here types a number the tree holds.
+ * Every word of /home, the bar and the footer in one module, so copy.test.ts reads one file. Plain
+ * technical English: one idea per sentence, active voice, present tense, no em dash, no metaphor.
+ * Headings and links are in sentence case, buttons in Title Case. The h1 names no product, since
+ * the bar above it does.
  */
 
 const REPOSITORY = SITE.repository;
 const GITHUB_FILE = `${REPOSITORY}/blob/main`;
-/** Kevin Liu, the maker the footer names (Kevin, 2026-10-30): his name alone, a link to his portfolio. */
+/** Kevin Liu, the maker the footer names. */
 const MAKER = 'https://www.kevinliu.studio';
 
 export const NAV = {
   skip: 'Skip to Content',
   lockup: { word: 'Turboslide', name: 'Turboslide home' },
-  /* `wide` links leave the bar under 1024 px, where the row has room for two (site.css); the
+  /* `wide` links leave the bar under 1024 px, where the band has room for two (site.css); the
      footer carries every one */
   links: [
     { id: 'site.nav.features', label: 'Features', href: '/features', external: false, wide: false },
@@ -36,7 +27,7 @@ export const NAV = {
   newPresentation: { label: 'New Presentation', href: '/new' },
 } as const;
 
-/** The h1 in its four runs of words; the two rows sit after `people` and after `agents`. */
+/** The h1 in its four runs of words; the two rows stand after `people` and after `agents`. */
 export const TITLE = {
   before: 'Presentations for',
   people: 'people',
@@ -68,10 +59,9 @@ export const AGENTS = [
 ] as const;
 
 /**
- * The agent writing the title (docs/SITE.md section 4; Kevin, 2026-11-12: "Build S", the header
- * drawn as a text object the visitor has selected on a slide): Claude Code's caret after "agents"
- * with the flag the editor gives an agent at work, its mark and the step it names (docs/SITE.md
- * D5). The flag is drawn from the caret's `data-flag`, so the h1's text stays the sentence.
+ * The agent writing the title: Claude Code's caret after "agents" with the flag the editor gives
+ * an agent at work, its mark and the step it names. The flag is drawn from the caret's
+ * `data-flag`, so the h1's text stays the sentence.
  */
 export const CARET = { brand: 'claude-code', flag: 'Claude Code: writing the title' } as const;
 
@@ -95,15 +85,15 @@ export const HERO = {
   primary: { label: 'New Presentation', href: '/new', id: 'site.hero.new' },
   secondary: { label: 'Open the Example Deck', href: '/deck/gt-brand', id: 'site.hero.example' },
   figure: {
-    alt: 'The Turboslide editor shows a presentation titled Northwind quarterly review. The top holds the title row with Share, the menus from File to Help and the toolbar. The filmstrip holds five slides, and the stage shows the title slide. The pointers of Claude Code and Codex are on the slide.',
+    alt: 'The Turboslide editor shows a presentation titled Northwind quarterly review. The top holds its name, the tools, and the Share and Slideshow buttons. The filmstrip on the left holds five slides, the stage shows the title slide, and the Format options panel is on the right. The pointers of Claude Code and Codex are on the slide.',
     frameTitle: 'The Turboslide editor with Claude Code and Codex',
   },
 } as const;
 
 /**
- * The chapters after the hero (Chapters.tsx): one section each, its heading and one sentence
- * beside a live editor that plays the chapter in the deck (try/story.ts). Each heading is a short
- * phrase in sentence case; each sentence says what that editor shows.
+ * The sections after the hero. Each chapter (Chapters.tsx) is a live editor that plays one part of
+ * the deck's story (try/story.ts) under its heading, with one sentence that says what the editor
+ * cannot show. The themes (ThemeShow.tsx) are one slide drawn nine times.
  */
 export const STORY = {
   /** each chapter's editor frame, named for the screen reader */
@@ -112,24 +102,29 @@ export const STORY = {
     {
       id: 'agents',
       heading: 'Agents edit beside you',
-      lead: 'Claude Code and Codex build a slide while you watch, ask each other in comments and answer with edits.',
+      lead: 'Claude Code and Codex build a slide, ask each other in comments and answer with edits.',
     },
     {
       id: 'features',
       heading: 'Charts and tables in every theme',
-      lead: `Codex adds a chart, a table and a flow. Claude Code animates the chart, lines up the flow and tries three of the ${SITE_FACTS.themes} themes. Every deck downloads as PowerPoint with its text still editable.`,
+      lead: 'Every deck downloads as PowerPoint with its text still editable.',
     },
     {
       id: 'together',
       heading: 'Edit together',
-      lead: 'People and agents open the same link, each with a pointer, and talk in comments on the slide.',
+      lead: 'People and agents open the same link and talk in comments on the slide.',
     },
     {
       id: 'present',
       heading: 'Present from the editor',
-      lead: 'The slideshow starts from any slide with its transitions, and the deck you edit is the deck you show.',
+      lead: 'The slideshow starts from any slide, and the deck you edit is the deck you show.',
     },
   ],
+  themes: {
+    heading: 'One deck, nine themes',
+    name: 'Themes',
+    alt: (theme: string): string => `A title slide in the ${theme} theme`,
+  },
 } as const;
 
 /**
@@ -137,7 +132,6 @@ export const STORY = {
  * four columns of links, then the maker, the build and the appearance switch.
  */
 export const FOOTER = {
-  word: 'Turboslide',
   /** the lockup's name on /home, where it goes back to the top, and on every other page */
   top: 'Turboslide, back to the top',
   home: 'Turboslide home',

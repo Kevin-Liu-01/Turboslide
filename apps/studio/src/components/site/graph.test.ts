@@ -110,7 +110,8 @@ const script = [
 describe("the site pages' script", () => {
   it('attaches the behaviours through the modules the components call', () => {
     for (const file of [
-      'field-canvas.ts',
+      'rooms.ts',
+      'theme-show.ts',
       'frame-boxes.ts',
       'avatar-stack.ts',
       'appearance.ts',

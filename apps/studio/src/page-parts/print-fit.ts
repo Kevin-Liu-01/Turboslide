@@ -1,7 +1,7 @@
 import { SHEET_W } from '@turboslide/viewer/model';
 
 /**
- * The print page's inline fit (gslides-parity SPEC-3 9.2 R1): runs as the parser reaches it,
+ * The print page's inline fit: runs as the parser reaches it,
  * before first paint, and writes `--k` on every `.ts-print-sheet` from its width over the sheet's
  * 1600 px, the same value the page's observer computes after hydration; a print layout ignores it
  * (`@media print` fixes `--k`). A module of its own, without React, so the proxy reads the exact

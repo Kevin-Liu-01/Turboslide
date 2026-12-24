@@ -323,9 +323,7 @@ export function rows(): void {
       const frame = await live(page);
       const facts = await frame.evaluate(() => ({
         width: innerWidth,
-        menus: [...document.querySelectorAll('button')].some((b) =>
-          /Menus/.test(b.textContent ?? ''),
-        ),
+        menus: document.querySelector('[data-control="toolbar.menus"]') !== null,
         filmstrip: document.querySelector('.ts-filmstrip') !== null,
       }));
       expect(facts.width).toBeLessThan(720);
@@ -351,10 +349,12 @@ export function rows(): void {
       );
       const tab = page.frameLocator('iframe.site-hero-frame');
       const snack = tab.locator('.ts-snackbar.is-on');
-      const file = tab
-        .getByRole('menuitem', { name: 'File' })
-        .or(tab.getByRole('button', { name: 'File', exact: true }))
-        .first();
+      /* the File menu, from the panel behind the band's Menus key */
+      const file = async (): Promise<void> => {
+        await tab.locator('[data-control="toolbar.menus"]').click();
+        const name = tab.locator('[data-control="menubar.file"]');
+        if ((await name.getAttribute('aria-expanded')) !== 'true') await name.click();
+      };
       await tab
         .getByRole('button', { name: /^Share/ })
         .first()
@@ -362,11 +362,11 @@ export function rows(): void {
       await expect(snack).toContainText('This presentation lives only in this tab.');
       await expect(snack.getByRole('button', { name: 'New Presentation' })).toBeVisible();
       await page.keyboard.press('Escape');
-      await file.click();
+      await file();
       await tab.getByText('Download', { exact: true }).first().hover();
       await tab.getByText('Microsoft PowerPoint (.pptx)').first().click();
       await expect(snack).toContainText('This presentation lives only in this tab.');
-      await file.click();
+      await file();
       await tab.getByText('Print', { exact: true }).first().click();
       await expect(snack).toContainText('This presentation lives only in this tab.');
       expect(await tab.locator('[role="dialog"]').count()).toBe(0);

@@ -4,6 +4,7 @@ import { AboutPage } from '../components/site/AboutPage';
 import { ABOUT_META } from '../components/site/meta';
 import { SitePage } from '../components/site/SitePage';
 import { siteStaticProps } from '../components/site/static-props';
+import { themeRoom } from '../components/site/theme-shots';
 
 /**
  * /about (the pages step): what Turboslide is, why it is agent native, its principles, the source,
@@ -17,7 +18,7 @@ export const getStaticProps = siteStaticProps;
 // a default export: the Pages Router requires one for a page (AGENTS.md, framework exception)
 export default function AboutRoute() {
   return (
-    <SitePage page="about" meta={ABOUT_META}>
+    <SitePage page="about" meta={ABOUT_META} room={themeRoom('mint')}>
       <AboutPage />
     </SitePage>
   );

@@ -4,13 +4,15 @@ import type * as PageTree from 'fumadocs-core/page-tree';
 import { Suspense, createContext, lazy, use, useCallback, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
-/* the base glyphs alone, without the editor's set (hardening HR-PC#2) */
+/* the base glyphs alone, without the editor's set */
 import { Icon } from '@turboslide/chrome/icons-base';
+import { DEFAULT_ROOM, roomStyle } from '@turboslide/chrome/room';
 import { tipProps } from '@turboslide/chrome/Tooltip';
 
 import { usePath } from '../../page-parts/navigation';
 import { SiteBar } from '../site/SiteBar';
 import { SiteFooter } from '../site/SiteFooter';
+import { SiteIcon } from '../site/SiteIcon';
 import { SiteLink } from '../site/SiteLink';
 import { useMountEffect } from '../useMountEffect';
 import { DocsSidebar, placeOf } from './DocsSidebar';
@@ -18,12 +20,11 @@ import { revealIn } from './reveal';
 
 const SearchWindow = lazy(() => import('./SearchWindow'));
 
-/** The docs' words outside the pages (docs/SITE.md section 6). */
+/** The docs' words outside the pages. */
 export const DOCS_WORDS = {
   documentation: 'Documentation',
   search: 'Search the documentation',
   contents: 'Contents',
-  in: 'in',
 } as const;
 
 /** The path of a docs address without a trailing slash, the form the page tree's urls take. */
@@ -45,18 +46,13 @@ function useCurrent(): string {
 }
 
 /**
- * The docs layout in the Workbench reference (docs/SITE.md section 6; plan E.1): the site's root
- * `.ts-site` with the docs' own class, the site's bar with the docs' slot (a hairline,
- * Documentation and the 288 px search field), then three columns across the 1280 px column: the
- * navigation (224 px), the page (the route's page: the article, 720 px, and its on this page
- * column, 208 px), then the site's footer. At 1024 to 1279 px the on this page column leaves and its
- * tools move under the article (docs.css); at 1023 px and under one column, where the navigation
- * becomes the Contents disclosure at the top of the page (a `<details>`, no sheet and no scrim) and
- * the search field becomes a 32 px button.
+ * The docs layout: the room across the window, on it the site's band with Documentation and the
+ * search, the navigation, and the page as one solid surface (the route's page), then the site's
+ * footer. Under 1280 px the on this page column leaves; under 1024 px it is one column, where the
+ * navigation becomes the Contents disclosure over the page and the search field its icon button.
  *
- * The App Router keeps the layout mounted while the reader moves between pages (app/(chrome)/docs/
- * layout.tsx); the parts that mark the current page read the address (`usePathname`), which every
- * prerendered page knows (generateStaticParams; Next's use-pathname.md, "Cache Components"). Each
+ * The App Router keeps the layout mounted while the reader moves between pages; the parts that
+ * mark the current page read the address (`usePathname`), which every prerendered page knows. Each
  * sits in a `<Suspense>` whose fallback is the same part with no current page, so a render whose
  * address is not known yet draws the navigation and keeps the rest of the shell.
  *
@@ -109,7 +105,7 @@ export function DocsShell({ tree, children }: { tree: PageTree.Root; children: R
 
   const slot = (
     <>
-      <SiteLink href="/docs" control="docs.bar.documentation" className="ts-docs-crumb">
+      <SiteLink href="/docs" control="docs.bar.documentation" className="pt-ib ts-docs-crumb">
         {DOCS_WORDS.documentation}
       </SiteLink>
       <button
@@ -123,14 +119,20 @@ export function DocsShell({ tree, children }: { tree: PageTree.Root; children: R
       >
         <Icon name="search" />
         <span className="ts-docs-search-label">{DOCS_WORDS.search}</span>
-        <kbd className="pt-kbd ts-docs-search-key">{mac ? '⌘K' : 'Ctrl K'}</kbd>
+        <kbd className="pt-kbd">{mac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
     </>
   );
 
   return (
     <DocsTree value={tree}>
-      <div className="ts-site ts-docs" id="top" data-control="docs">
+      <div
+        className="ts-site ts-docs"
+        id="top"
+        data-control="docs"
+        data-room=""
+        style={roomStyle(DEFAULT_ROOM)}
+      >
         <SiteBar docs slot={slot} />
         <div className="site-wrap ts-docs-body">
           <Suspense
@@ -187,8 +189,8 @@ function CurrentContents({ tree, onNavigate }: { tree: PageTree.Root; onNavigate
 }
 
 /**
- * The Contents disclosure under 1024 px: its summary names the current page and its group, and
- * it opens on the same navigation, which closes it when a page is chosen.
+ * The Contents disclosure under 1024 px: its summary names the current page, and it opens on the
+ * same navigation, which closes it when a page is chosen.
  */
 function Contents({
   tree,
@@ -199,21 +201,12 @@ function Contents({
   current: string;
   onNavigate: () => void;
 }) {
-  const place = placeOf(tree, current);
+  const here = placeOf(tree, current)?.name ?? DOCS_WORDS.documentation;
   return (
     <>
-      <summary className="t-small">
-        <span className="ts-docs-contents-here">
-          {place === null ? (
-            DOCS_WORDS.documentation
-          ) : (
-            <>
-              <b>{place.name}</b>
-              {place.group === undefined ? null : ` ${DOCS_WORDS.in} ${place.group}`}
-            </>
-          )}
-        </span>
-        <span className="t-label">{DOCS_WORDS.contents}</span>
+      <summary aria-label={`${DOCS_WORDS.contents}, ${here}`}>
+        {here}
+        <SiteIcon name="chevron-down" />
       </summary>
       <DocsSidebar
         tree={tree}

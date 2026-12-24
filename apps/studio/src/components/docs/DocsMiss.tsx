@@ -31,8 +31,7 @@ function useAskedPath(): string | null {
 }
 
 /**
- * A miss under /docs (docs/POLISH-2.md 5.2): the docs layout with a heading, one sentence and the
- * three pages whose address or title is closest to the one asked for, as index rows. A document
+ * A miss under /docs: the docs layout with a heading, one sentence and the three pages whose address or title is closest to the one asked for, as index rows. A document
  * request answers 404 with the miss's prerender (proxy.ts); a client navigation draws it in the
  * docs segment's not-found boundary, which takes no props. The address comes from `usePathname`
  * after hydration and the pages from the tree the shell holds, ranked by closest.ts; until
@@ -50,13 +49,11 @@ export function DocsMiss() {
           title: text(item.name),
         }));
   return (
-    <div className="ts-docs-page" data-control="docs.miss">
+    <div className="ts-docs-page pt-surface" data-control="docs.miss">
       <article className="ts-docs-article">
         <header className="ts-docs-head">
-          <h1 className="ts-docs-title t-title">Not found</h1>
-          <p className="ts-docs-lead t-lead">
-            No documentation page is at this address. These pages have the closest names.
-          </p>
+          <h1 className="ts-docs-title">Not found</h1>
+          <p className="ts-docs-lead">These pages have the closest names.</p>
         </header>
         <div className="ts-docs-body-text">
           <ul className="ts-docs-index" data-control="docs.miss.list" aria-busy={pages === null}>

@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 
-/* the base glyphs alone, without the editor's set (hardening HR-PC#2) */
+/* the base glyphs alone, without the editor's set */
 import { Icon } from '@turboslide/chrome/icons-base';
 import { useLayer } from '@turboslide/chrome/Layer';
 
@@ -31,9 +31,9 @@ function hitUrl(hit: SearchHit): string {
 }
 
 /**
- * The search window (docs/POLISH-2.md 5.5): an 8 px window (`.pt-window`) over the scrim on the
- * dialog layer, loaded with its index on the first open (`React.lazy` in DocsShell.tsx and one
- * fetch here). The field has the focus; the hits update as the reader types; Up and Down move the
+ * The search window (`.pt-window`) over the scrim on the dialog layer, a sheet from the bottom edge
+ * on a phone, loaded with its index on the first open (`React.lazy` in DocsShell.tsx and one fetch
+ * here). The field has the focus; the hits update as the reader types; Up and Down move the
  * selection, Enter opens the selected hit (the first by default) at its heading through Next's
  * router, Escape closes and puts the focus back where it was.
  */
@@ -112,7 +112,7 @@ export default function SearchWindow({ onClose }: { onClose: () => void }) {
           event.preventDefault();
         }}
       >
-        <label className="ts-docs-search-field">
+        <label className="pt-field ts-docs-search-field">
           <Icon name="search" />
           <input
             ref={field}
@@ -130,7 +130,15 @@ export default function SearchWindow({ onClose }: { onClose: () => void }) {
             }}
           />
         </label>
-        <p className="ts-docs-search-status" role="status">
+        {/* drawn only where the list has nothing to show; always read */}
+        <p
+          className={
+            failed || (hits.length === 0 && query.trim() !== '')
+              ? 'ts-docs-search-status'
+              : 'site-sr'
+          }
+          role="status"
+        >
           {status}
         </p>
         {hits.length > 0 ? (

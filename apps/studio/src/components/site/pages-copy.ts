@@ -1,11 +1,12 @@
+import type { Room } from '@turboslide/chrome/room';
 import { SITE } from '@turboslide/theme/brand/site';
 
 import { SITE_FACTS } from './facts';
 import type { SiteIconName } from './SiteIcon';
+import { SECTION_ROOMS, themeRoom } from './theme-shots';
 
 /**
- * Every word of /features, /faq and /about (Kevin, 2026-10-15: "add an about, faq, and features
- * page"), in one module. Plain technical English as copy.ts writes it. Each claim is one the
+ * Every word of /features, /faq and /about, in one module. Plain technical English as copy.ts writes it. Each claim is one the
  * documentation or the code states (the docs chapter a feature links to,
  * packages/schema/src/access.ts for a new presentation's access, docs/export.mdx and docs/editor
  * for the limits); a fact the code does not settle, such as a price, is left out. The counts come
@@ -27,8 +28,8 @@ type PageAction = {
 };
 
 /**
- * A site page's head: the h1 with its key words in the accent (Keyed.tsx), the lead where the page
- * has one, and the page's two buttons, New Presentation first, as /home draws its own.
+ * A site page's head: the h1 with its key words in the room's colour (Keyed.tsx), the lead where
+ * the page has one, and the page's two buttons, New Presentation first.
  */
 export type PageHeadCopy = {
   title: string;
@@ -40,17 +41,14 @@ export type PageHeadCopy = {
 /** New Presentation, the first button of every page's head. */
 const NEW_PRESENTATION = { label: 'New Presentation', href: '/new', icon: 'plus' } as const;
 
-/**
- * One framed shot of a page's first screen: a docs figure (public/docs/figures) or a code panel,
- * under a head that names it and, where it has one, links to the block or question it belongs to.
- */
+/** The part of the product an answer is about: a docs figure (public/docs/figures) or commands. */
 export type Shot = {
   id: string;
   label: string;
   icon: SiteIconName;
-  /** the block or answer of the page the shot belongs to */
-  href?: string;
-} & ({ kind: 'crop'; name: string; alt: string } | { kind: 'code'; lines: readonly string[] });
+  /** the answer it belongs to */
+  href: string;
+} & GroupFigure;
 
 /** One feature: its name, one sentence, and its chapter of the documentation. */
 type Feature = { name: string; sentence: string; href: string };
@@ -62,8 +60,10 @@ type GroupFigure =
 export type FeatureGroup = {
   id: string;
   heading: string;
-  /** the words of the heading drawn in the accent */
+  /** the words of the heading in the room's colour */
   keys: readonly string[];
+  /** the room the page takes at this group */
+  room: Room;
   docs: { label: string; href: string };
   figure: GroupFigure;
   features: readonly Feature[];
@@ -78,47 +78,7 @@ export const FEATURES_HEAD: PageHeadCopy = {
   ],
 };
 
-/**
- * The first screen of /features: the Theme panel and File > Download that a person uses, and the
- * commands an agent runs for the same work, each a shot that links to its group below.
- */
-export const FEATURES_SHOTS: readonly Shot[] = [
-  {
-    id: 'make',
-    kind: 'crop',
-    name: 'themes-panel',
-    label: 'Theme panel',
-    icon: 'pencil-square',
-    href: '#make',
-    alt: 'The Theme panel shows the Light and Dark appearances, the Swiss theme and brand kit of this presentation, and the first theme tile, Simple.',
-  },
-  {
-    id: 'export',
-    kind: 'crop',
-    name: 'file-download',
-    label: 'File > Download',
-    icon: 'arrow-down-tray',
-    href: '#export',
-    alt: 'The File menu is open at Download, which lists Microsoft PowerPoint, PDF Document, JPEG image, PNG image and More formats.',
-  },
-  {
-    id: 'agents',
-    kind: 'code',
-    label: 'Command line',
-    icon: 'command-line',
-    href: '#agents',
-    lines: [
-      'turboslide info --json',
-      'turboslide slides --json',
-      'turboslide slide new --layout split --after title',
-      'turboslide render all --theme light,dark --out renders --json',
-      'turboslide lint all --json',
-      'turboslide export pptx --mode flatten --theme both --out exports',
-    ],
-  },
-];
-
-/** The counts under the shots, read from facts.ts. */
+/** The counts under the head, read from facts.ts. */
 export const FEATURE_COUNTS = [
   { id: 'actions', label: 'Actions', value: F.actions, href: '/docs/reference' },
   { id: 'layouts', label: 'Layouts', value: F.layouts, href: '/docs/editor/slides#layouts' },
@@ -131,6 +91,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     id: 'make',
     heading: 'Make slides in the browser',
     keys: ['browser'],
+    room: SECTION_ROOMS.northwind,
     docs: { label: 'The editor', href: '/docs/editor' },
     figure: {
       kind: 'crop',
@@ -188,6 +149,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     id: 'present',
     heading: 'Present full screen',
     keys: ['full screen'],
+    room: themeRoom('night'),
     docs: { label: 'Presenting', href: '/docs/presenting' },
     figure: {
       kind: 'crop',
@@ -230,6 +192,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     id: 'share',
     heading: 'Share and edit together',
     keys: ['together'],
+    room: themeRoom('mint'),
     docs: { label: 'Sharing and people', href: '/docs/sharing' },
     figure: {
       kind: 'crop',
@@ -278,6 +241,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     id: 'export',
     heading: 'Downloads that match the slide',
     keys: ['match'],
+    room: themeRoom('signal'),
     docs: { label: 'Download and export', href: '/docs/export' },
     figure: {
       kind: 'crop',
@@ -318,6 +282,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     id: 'agents',
     heading: 'Feature parity for agents',
     keys: ['agents'],
+    room: SECTION_ROOMS.light,
     docs: { label: 'Agents', href: '/docs/agents' },
     figure: {
       kind: 'code',
@@ -371,6 +336,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     id: 'self-hosting',
     heading: 'Run it yourself',
     keys: ['yourself'],
+    room: themeRoom('slate'),
     docs: { label: 'Run Turboslide yourself', href: '/docs/self-hosting' },
     figure: {
       kind: 'code',
@@ -439,9 +405,8 @@ export const FAQ_HEAD: PageHeadCopy = {
 };
 
 /**
- * The shots of /faq: the part of the product an answer talks about, in a column beside the list
- * that holds the shot of the answer opened last (FaqPage.tsx). `href` is the answer the shot
- * belongs to.
+ * The shots of /faq: the part of the product an answer talks about, beside the list, which holds
+ * the shot of the answer opened last (FaqPage.tsx).
  */
 export const FAQ_SHOTS = {
   share: {
@@ -669,11 +634,11 @@ export const QUESTIONS: readonly Question[] = [
   },
 ];
 
-/** A block of /about: its sentence, then its paragraphs. */
+/** A block of /about: its heading, then its paragraphs. */
 export type AboutBlock = {
   id: string;
   heading: string;
-  /** the words of the heading drawn in the accent */
+  /** the words of the heading in the room's colour */
   keys: readonly string[];
   body: readonly string[];
   points?: readonly { name: string; sentence: string }[];
@@ -702,14 +667,14 @@ export const ABOUT_HEAD: PageHeadCopy = {
  */
 export const ABOUT_FIGURE = {
   editor: {
-    alt: 'The Turboslide editor shows a presentation titled Northwind quarterly review with its menus, toolbar, filmstrip and title slide. The pointers of Claude Code and Codex are on the slide.',
+    alt: 'The Turboslide editor shows a presentation titled Northwind quarterly review with its toolbar, filmstrip, title slide and Format options. The pointers of Claude Code and Codex are on the slide.',
   },
   viewer: {
-    alt: 'The Turboslide viewer shows the example deck in the Book view on a phone. Its bar holds the slide counter, the Slide, Grid and Book views, Theme and Help.',
+    alt: "The Turboslide viewer shows the example deck in the Book view on a phone. Its bar holds the presentation's name, Theme, Copy link, Help and Present.",
   },
 } as const;
 
-/** The maker /about names (Kevin, 2026-10-30). */
+/** The maker /about names. */
 export const KEVIN_LIU = 'https://www.kevinliu.studio';
 
 export const ABOUT_BLOCKS: readonly AboutBlock[] = [
@@ -792,9 +757,7 @@ export const ABOUT_ISSUE = { label: 'Open an Issue', href: `${REPOSITORY}/issues
 
 /** The labels the pages share. */
 export const PAGES = {
-  docsLink: 'Read the chapter',
   countsName: 'Turboslide in numbers',
-  shotsName: 'Turboslide for people and agents',
   shotName: 'The product this answer is about',
   aboutShotsName: 'The editor and the viewer',
   questionsName: 'Questions',

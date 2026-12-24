@@ -5,10 +5,9 @@ import { SITE } from '@turboslide/theme/brand/site';
 import { deckCardMeta } from './deck-card';
 import type { DeckCardPicture } from './deck-card';
 
-// The site card (SPEC-4 1.6; R02 4.1) as Next's metadata objects. Next merges a page's
-// `openGraph` and `twitter` over the root layout's as whole objects, not tag by tag as the old
-// router kept the deepest route's tag of each name, so a page that sets its own card spreads these
-// first and keeps the site name, type, locale and the site's picture where it names none.
+// The site card as Next's metadata objects. Next merges a page's `openGraph` and `twitter` over the
+// root layout's as whole objects, so a page that sets its own card spreads these first and keeps
+// the site name, type, locale and the site's picture where it names none.
 
 /**
  * The Search Console token of the https://www.turboslide.com/ property, read from the head of the

@@ -2,7 +2,6 @@ import type { CSSProperties } from 'react';
 
 import { FIGURE_SIZES } from '../../docs/figures';
 import { figureSource } from '../../docs/markdown';
-import { Frame } from './Frame';
 
 /**
  * A docs figure's two `<picture>` elements, one per appearance (the other never fetched, as
@@ -49,18 +48,19 @@ export function CropPictures({
 }
 
 /**
- * A crop of the product on a site page: one of the docs' figures (public/docs/figures, written by
- * scripts/site/capture.mjs), in the square frame with corner crosses, at its native width at most.
+ * A capture of the product on a site page: one of the docs' figures (public/docs/figures, written
+ * by scripts/site/capture.mjs), at its native width at most.
  */
 export function ProductCrop({ name, alt }: { name: string; alt: string }) {
   const size = FIGURE_SIZES[name];
   if (size === undefined) return null;
-  const vars = { '--crop-w': `${size.width}px` } as CSSProperties;
   return (
-    <figure className="site-crop" data-figure={name} style={vars}>
-      <Frame className="site-crop-frame">
-        <CropPictures name={name} alt={alt} />
-      </Frame>
+    <figure
+      className="site-crop"
+      data-figure={name}
+      style={{ '--crop-w': `${size.width}px` } as CSSProperties}
+    >
+      <CropPictures name={name} alt={alt} />
     </figure>
   );
 }

@@ -1,3 +1,4 @@
+import { shareRoom } from './rooms';
 import { TRY_CHAPTER, TRY_FRAME_SRC, TRY_PRESS, TRY_VISIBLE, isTryReady } from './try-frame';
 import type { TryPressed } from './try-frame';
 
@@ -6,8 +7,8 @@ export type OnPress = (who: TryPressed) => void;
 
 /** The longest the frame waits for an idle moment after `load` (the old landing's live import rule). */
 const IDLE_CAP_MS = 1500;
-/** The frame's fade in; the poster leaves after it. */
-const FADE_MS = 150;
+/** The frame's fade in (`--pt-dur-in`); the poster leaves after it. */
+const FADE_MS = 260;
 
 /**
  * How far outside the window a chapter's editor starts loading: a little ahead of the reader, so
@@ -43,7 +44,7 @@ function postTo(frame: HTMLIFrameElement | null, data: unknown): void {
  * The hero's box (HeroBox.tsx draws it; docs/SITE.md A.3, C.11): the poster first, a capture of
  * the live editor painted in a box whose size never changes; after the page's `load` and one idle
  * moment the live editor loads in a same origin frame over it, invisible, and when the frame says
- * it is ready the frame shows (a 150 ms fade, none under reduced motion) and the poster leaves.
+ * it is ready the frame shows (a short fade, none under reduced motion) and the poster leaves.
  * Nothing moves: the frame takes the poster's box. Without script the poster stays. The page tells
  * the frame whenever the box enters or leaves the screen, so the agents work only while someone
  * can see them. The box's `data-state` names the step: `poster`, `loading`, `live`, `done`.
@@ -51,7 +52,8 @@ function postTo(frame: HTMLIFrameElement | null, data: unknown): void {
  * A press on an avatar of the title (`press`) goes to the frame as `ts-try:press`: when the
  * poster is still up the frame starts loading at once and the press waits for its ready; when
  * less than half of the box is on screen the page brings it into view first, at once (the product
- * does not smooth-scroll).
+ * does not smooth-scroll). Once live, the editor and the section it stands in are one room
+ * (rooms.ts `shareRoom`).
  */
 export function attachHeroBox(box: HTMLElement): { press: OnPress; detach: () => void } {
   let cancelled = false;
@@ -60,6 +62,7 @@ export function attachHeroBox(box: HTMLElement): { press: OnPress; detach: () =>
   let ready = false;
   let queued: TryPressed[] = [];
   let frame: HTMLIFrameElement | null = null;
+  let leaveRoom: (() => void) | null = null;
   const load = (): void => {
     if (cancelled || frame !== null) return;
     frame = frameIn(box, 'site-hero-frame');
@@ -90,6 +93,8 @@ export function attachHeroBox(box: HTMLElement): { press: OnPress; detach: () =>
     if (event.origin !== window.location.origin) return;
     if (frame === null || event.source !== frame.contentWindow || !isTryReady(event.data)) return;
     ready = true;
+    leaveRoom?.();
+    leaveRoom = shareRoom(box.closest<HTMLElement>('section'), frame);
     box.dataset.state = 'live';
     postTo(frame, { type: TRY_VISIBLE, visible: onScreen });
     for (const who of queued) send(who);
@@ -121,6 +126,7 @@ export function attachHeroBox(box: HTMLElement): { press: OnPress; detach: () =>
       if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle);
       window.clearTimeout(idle);
       observer?.disconnect();
+      leaveRoom?.();
     },
   };
 }
@@ -128,7 +134,7 @@ export function attachHeroBox(box: HTMLElement): { press: OnPress; detach: () =>
 /**
  * A chapter's live editor (ChapterBox.tsx draws its box; docs/SITE.md 5, "The chapters"): the
  * same frame of /try as the hero's, which plays one chapter of the story (try/story.ts), named by
- * the box's `data-chapter`. The box keeps its size and shows paper until the frame says it is
+ * the box's `data-chapter`. The box keeps its size and shows a still tone until the frame says it is
  * ready, then the frame fades in over it, so nothing moves. The frame loads once the box has
  * stayed within LOAD_MARGIN of the window for LOAD_DWELL_MS and unloads past DROP_MARGIN, so the
  * page holds the hero's editor and one or two of these, and a fling past a box loads nothing. On
@@ -142,6 +148,7 @@ export function attachChapterBox(box: HTMLElement): () => void {
   let onScreen = false;
   let ready = false;
   let frame: HTMLIFrameElement | null = null;
+  let leaveRoom: (() => void) | null = null;
   /* the dwell's timer while the box is near and its editor not loaded yet */
   let dwell: number | undefined;
   const settle = (): void => {
@@ -170,6 +177,8 @@ export function attachChapterBox(box: HTMLElement): () => void {
       if (last(entries)?.isIntersecting !== false) return;
       settle();
       ready = false;
+      leaveRoom?.();
+      leaveRoom = null;
       frame?.remove();
       frame = null;
       box.dataset.state = 'empty';
@@ -189,6 +198,8 @@ export function attachChapterBox(box: HTMLElement): () => void {
     /* whether it is on screen first, so a chapter that starts off screen sets no timer at all */
     postTo(frame, { type: TRY_VISIBLE, visible: onScreen });
     postTo(frame, { type: TRY_CHAPTER, chapter });
+    leaveRoom?.();
+    leaveRoom = shareRoom(box.closest<HTMLElement>('section'), frame);
     box.dataset.state = 'live';
   };
   window.addEventListener('message', onMessage);
@@ -197,6 +208,7 @@ export function attachChapterBox(box: HTMLElement): () => void {
   seen.observe(box);
   return () => {
     settle();
+    leaveRoom?.();
     window.removeEventListener('message', onMessage);
     near.disconnect();
     far.disconnect();

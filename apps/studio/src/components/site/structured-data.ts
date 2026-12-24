@@ -27,7 +27,7 @@ export const KEVIN = {
 /**
  * The site's WebSite and Organization, in the root document's head on every route (__root.tsx):
  * the name, the address and the 512 px icon as the logo, founded by Kevin Liu, who /about names as
- * its publisher (Kevin, 2026-10-30: Turboslide is his personal project).
+ * its publisher.
  */
 export function siteData(origin: string) {
   return {

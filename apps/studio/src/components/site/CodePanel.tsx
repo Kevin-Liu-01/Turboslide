@@ -1,8 +1,8 @@
 import { codeRuns } from './code-runs';
 
 /**
- * A code panel of the site pages: commands on the #101010 panel of the landing's recorded run
- * (site.css `.site-term`), each line after a prompt. A narrow panel wraps a line between its runs (code-runs.ts), so a flag stays with its value.
+ * Commands on the dark panel (site.css `.site-term`), each line after a prompt. A narrow panel
+ * wraps a line between its runs (code-runs.ts), so a flag stays with its value.
  */
 export function CodePanel({ lines }: { lines: readonly string[] }) {
   return (

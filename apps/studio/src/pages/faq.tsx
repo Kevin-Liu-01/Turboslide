@@ -4,6 +4,7 @@ import { FaqPage } from '../components/site/FaqPage';
 import { FAQ_META } from '../components/site/meta';
 import { SitePage } from '../components/site/SitePage';
 import { siteStaticProps } from '../components/site/static-props';
+import { themeRoom } from '../components/site/theme-shots';
 
 /**
  * /faq (the pages step): the questions and answers, with the shot of the product each answer is
@@ -17,7 +18,7 @@ export const getStaticProps = siteStaticProps;
 // a default export: the Pages Router requires one for a page (AGENTS.md, framework exception)
 export default function FaqRoute() {
   return (
-    <SitePage page="faq" meta={FAQ_META}>
+    <SitePage page="faq" meta={FAQ_META} room={themeRoom('signal')}>
       <FaqPage />
     </SitePage>
   );

@@ -2,19 +2,15 @@ import type * as PageTree from 'fumadocs-core/page-tree';
 
 import { text as textOf } from '../../docs/tree';
 import { SITE_FACTS } from '../site/facts';
-import { SiteIcon } from '../site/SiteIcon';
-import type { SiteIconName } from '../site/SiteIcon';
 import { PathLink } from './PathLink';
 
 /**
- * The docs navigation (docs/SITE.md section 6; the Workbench reference, plan E.2): the page tree
- * of `meta.json` as three groups (Use Turboslide, Agents, Reference), each under a capital label
- * with its solid icon, on one hairline rail. A folder's index page is a row and its pages follow
- * it, indented 32 px and a step lighter, while the reader is inside the folder or when its
- * `meta.json` opens it by default. The current page is in ink at weight 500 with a 2 px ink rule
- * on the rail and `aria-current="page"`. Action reference carries the count of actions from the
- * site's counts (components/site/facts.ts, pinned to the action table), never typed. The same
- * list draws the Contents disclosure under 1024 px.
+ * The docs navigation: the page tree of `meta.json` as three groups (Use Turboslide, Agents,
+ * Reference) standing on the room. A folder's index page is a row and its pages follow it,
+ * indented, while the reader is inside the folder or when its `meta.json` opens it by default. The
+ * current page is on the brightest tone with `aria-current="page"`. Action reference carries the
+ * count of actions from the site's counts (components/site/facts.ts), never typed. The same list
+ * draws the Contents disclosure under 1024 px.
  *
  * No hook and no `'use client'`: the shell (DocsShell.tsx) draws it in the browser over the plain
  * tree the layout hands it (src/docs/tree.ts), and the server's article reads `navName` from here.
@@ -35,12 +31,7 @@ export function DocsSidebar({
     <nav className="ts-docs-nav" aria-label="Documentation" data-control={control}>
       {groups.map((group, index) => (
         <div className="ts-docs-nav-group" key={index}>
-          {group.label === undefined ? null : (
-            <p className="ts-docs-nav-label t-label site-label">
-              <SiteIcon name={GROUP_ICONS[group.label] ?? 'book-open'} />
-              {group.label}
-            </p>
-          )}
+          {group.label === undefined ? null : <p className="ts-docs-nav-label">{group.label}</p>}
           <ul className="ts-docs-nav-list">
             {group.nodes.map((node, at) => (
               <Row key={at} node={node} current={current} onNavigate={onNavigate} sub={false} />
@@ -51,13 +42,6 @@ export function DocsSidebar({
     </nav>
   );
 }
-
-/** The solid icon of each navigation group (docs/SITE.md D11). */
-const GROUP_ICONS: Record<string, SiteIconName> = {
-  'Use Turboslide': 'book-open',
-  Agents: 'command-line',
-  Reference: 'queue-list',
-};
 
 /**
  * The navigation's name for a page whose title is written for its own heading: the docs' front

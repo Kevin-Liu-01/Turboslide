@@ -10,6 +10,7 @@ The documents of Turboslide. Start with the first table. `docs/readme/docs-index
 | [../AGENTS.md](../AGENTS.md)                                  | The rules for working in this repository                                                                                        |
 | [NEXT.md](NEXT.md)                                            | The next program from 2026-10-02: the rounds for speed, cost, features, the brand and sign in                                   |
 | [REBUILD.md](REBUILD.md)                                      | The rebuild of 2026-12-13 on Next.js 16.5: the product feel, the move off TanStack Start and the lanes; records in `rebuild/`   |
+| [redesign/WASH.md](redesign/WASH.md)                          | The Wash redesign: the interface takes its colour from the slide on screen; the audit and the prototypes are in `redesign/`     |
 | [LANDING.md](LANDING.md)                                      | The landing redesign of `/home`: one eight slide deck the visitor edits, tailors, runs and presents                             |
 | [SITE.md](SITE.md)                                            | The site of 2026-10-14: `/home` and `/docs` in the Workbench layout, the title's stacks, the agent marks and the solid icons    |
 | [DESIGN.md](DESIGN.md)                                        | The design round of 2026-10-05: layers, corners, Inter, colour, scrollbars, the theme library and the landing on every page     |

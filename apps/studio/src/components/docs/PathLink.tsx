@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 /**
  * A link to a page the App Router draws, through Next's `Link`, so a move between docs pages
- * keeps the docs layout mounted and swaps the page alone (docs/REBUILD.md 4.3 item 12). A plain
+ * keeps the docs layout mounted and swaps the page alone. A plain
  * module, no `'use client'`: the server's article and the browser's navigation both draw it, and
  * `Link` is the client component. `aria-current` is the caller's to set (the navigation marks its
  * current page), so a docs page never marks its parents.

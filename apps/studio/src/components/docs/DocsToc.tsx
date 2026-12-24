@@ -11,11 +11,11 @@ import { revealIn } from './reveal';
 const ON_THIS_PAGE = 'On this page';
 
 /**
- * On this page: the h2 entries numbered as their sections are (docs.css counters), the grammar
- * page's h3 entries indented under them, and the entry of the section the reader is in drawn in
- * ink (`aria-current="true"`): the last h2 whose top has passed 120 px under the window's top, or
- * the last one once the page is scrolled to its end. The entries are the page's plain data from
- * the server; the page remounts this per address, so a move to another page starts over.
+ * On this page: the h2 entries, the grammar page's h3 entries indented under them, and the entry of
+ * the section the reader is in marked (`aria-current="true"`): the last h2 whose top has passed
+ * 120 px under the window's top, or the last one once the page is scrolled to its end. The entries
+ * are the page's plain data from the server; the page remounts this per address, so a move to
+ * another page starts over.
  */
 export function DocsToc({ toc: items }: { toc: DocsTocEntry[] }) {
   const [here, setHere] = useState('');
@@ -25,8 +25,7 @@ export function DocsToc({ toc: items }: { toc: DocsTocEntry[] }) {
     const read = (): void => {
       frame = 0;
       /* this page's headings alone: Next keeps the pages left behind mounted and hidden (React's
-         <Activity>, up to three), and their headings sit at top 0 (help.docs.page read the column
-         marking another page's section) */
+         <Activity>, up to three), and their headings sit at top 0 */
       const page = own.current?.closest('.ts-docs-page');
       if (page === null || page === undefined) return;
       const heads = [
@@ -62,7 +61,7 @@ export function DocsToc({ toc: items }: { toc: DocsTocEntry[] }) {
   if (items.length === 0) return null;
   return (
     <nav className="ts-docs-toc" aria-label={ON_THIS_PAGE} data-control="docs.toc" ref={toc}>
-      <p className="t-label">{ON_THIS_PAGE}</p>
+      <p className="ts-docs-toc-name">{ON_THIS_PAGE}</p>
       <ol>
         {items.map((item) => (
           <li key={item.url} data-depth={item.depth}>
@@ -82,7 +81,7 @@ export function DocsToc({ toc: items }: { toc: DocsTocEntry[] }) {
 /**
  * An action's id in the entries (`slide.setBackgroundMaterial`) may break after its group's dot
  * alone, so a long one reads "slide." over "setBackgroundMaterial" and never loses a letter or two
- * to the next line (VERIFICATION.md, polish two pass 2 finding 2).
+ * to the next line.
  */
 function breakable(title: string): ReactNode {
   const action = /^([a-z]+\.)([A-Za-z]+)$/.exec(title);

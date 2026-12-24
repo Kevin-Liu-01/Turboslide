@@ -114,6 +114,8 @@
 
 :root[data-ui-colour='grey'],
 :root[data-ui-colour='grey'] [data-room] {
+  /* what is chosen is still marked, in the default hue */
+  --ts-room-h: 264;
   --ts-room-c: 0;
 }
 

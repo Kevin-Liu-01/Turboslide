@@ -10,7 +10,7 @@
     padding-bottom: 0;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows:
-      var(--pt-title-h) auto calc(var(--ts-strip-h) + var(--pt-gap)) minmax(0, 1fr)
+      var(--pt-title-h) minmax(0, 1fr) calc(var(--ts-strip-h) + var(--pt-gap)) auto
       var(--ts-foot);
     grid-template-areas:
       'band'
@@ -36,8 +36,14 @@
 
   .pt-viewer.is-editor:not(.is-present) > .pt-main > .pt-stagewrap {
     grid-area: stage;
-    aspect-ratio: 16 / 10;
     min-height: 0;
+  }
+
+  /* an open panel covers the lower part, so the slide moves up to stay in sight */
+  .pt-viewer.is-editor[data-rpanel]:not(.is-present) > .pt-main > .pt-stagewrap {
+    align-self: start;
+    width: 100%;
+    aspect-ratio: 16 / 10;
   }
 
   .pt-viewer.is-editor:not(.is-present) > .pt-main > .ts-notes-slot,
@@ -45,7 +51,8 @@
     grid-area: notes;
     display: block;
     min-height: 0;
-    margin: 0 0 var(--pt-gap);
+    max-height: 30vh;
+    margin: var(--pt-gap) 0;
     overflow: auto;
   }
 

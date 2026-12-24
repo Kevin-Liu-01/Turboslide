@@ -3158,9 +3158,7 @@ export function Editor({
 
   /* the zoom centre: the stage scrolls the named sheet point under its centre (SPEC-2 0.81) */
   const pad = present ? SHEET_PAD.present : narrow ? SHEET_PAD.narrow : SHEET_PAD.wide;
-  const fitted = fitSheetAt({ aw: stageSize.width, ah: stageSize.height, pad, zoom });
-  /* the same placement Sheet makes for `high` */
-  const fit = narrow && !present && zoom === 'fit' ? { ...fitted, top: pad } : fitted;
+  const fit = fitSheetAt({ aw: stageSize.width, ah: stageSize.height, pad, zoom });
   const k = fit.scale;
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -8104,7 +8102,6 @@ export function Editor({
           zoom={zoom}
           present={present}
           narrow={narrow}
-          high
           dir="next"
           edges={false}
           scrollerRef={scroller}

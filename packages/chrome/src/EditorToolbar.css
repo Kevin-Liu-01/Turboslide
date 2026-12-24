@@ -24,7 +24,6 @@
 /* The head sits in the band's middle, or as near to it as the slots at the right end allow. Those
    slots have fixed widths, so the place is known before anything loads. */
 .ts-tb-head {
-  --ts-head-w: 288px;
   grid-area: band;
   align-self: center;
   justify-self: start;
@@ -271,7 +270,7 @@
 }
 
 /* one pill for both parts */
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   :root[data-ui-tools='bottom'] .ts-toolbar {
     grid-area: tools;
     align-self: end;
@@ -293,7 +292,7 @@
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1199px) {
   .ts-toolbar {
     grid-area: tools;
     align-self: start;

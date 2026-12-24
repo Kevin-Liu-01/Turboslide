@@ -234,6 +234,13 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
   }
 }
 
+/* a tablet's closed list keeps no column of its own */
+@media (min-width: 720px) and (max-width: 900px) {
+  .pt-viewer > .pt-sb.is-hidden {
+    position: absolute;
+  }
+}
+
 /* a phone: the pager and the views stand under the thumb, over the deck's line (Toolbar.css) */
 @media (max-width: 719px) {
   .pt-viewer:not(.is-editor, .is-present) {

@@ -14,9 +14,15 @@
   font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
 }
 
-/* the room the right end takes, which the tools in the middle leave to it */
+/* the width of the general tools, and the room the right end takes, which they leave to it */
 .pt-viewer.is-editor {
-  --ts-band-r: 652px;
+  --ts-head-w: 354px;
+  --ts-band-r: calc(678px + 190px * (var(--ts-text) - 1));
+}
+
+:root[data-ui-size='compact'] .pt-viewer.is-editor {
+  --ts-head-w: 306px;
+  --ts-band-r: calc(614px + 180px * (var(--ts-text) - 1));
 }
 
 .ts-title-l,
@@ -36,9 +42,11 @@
 }
 
 /* beside the tools the left end stops where they begin */
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .ts-title-l {
-    max-width: calc(min(50% - 144px, 100% - var(--ts-band-r) - 288px) - 16px);
+    max-width: calc(
+      min(50% - var(--ts-head-w) / 2, 100% - var(--ts-band-r) - var(--ts-head-w)) - 16px
+    );
   }
 }
 
@@ -431,9 +439,13 @@
 }
 
 /* a small laptop: the two filled words become their glyphs */
-@media (max-width: 1279px) {
+@media (max-width: 1359px) {
   .pt-viewer.is-editor {
-    --ts-band-r: 520px;
+    --ts-band-r: calc(550px + 90px * (var(--ts-text) - 1));
+  }
+
+  :root[data-ui-size='compact'] .pt-viewer.is-editor {
+    --ts-band-r: calc(494px + 80px * (var(--ts-text) - 1));
   }
 
   .ts-title-share .pt-lb,
@@ -452,7 +464,7 @@
   }
 }
 
-@media (max-width: 719px) {
+@media (max-width: 799px) {
   .ts-title-r > .ts-presence,
   .ts-title-r > .ts-title-slot,
   .ts-title-l > .ts-title-clock-slot {

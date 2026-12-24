@@ -147,8 +147,10 @@
     'inspector stage strip';
 }
 
-:root[data-ui-slides='right'] .pt-viewer.is-editor > .pt-sb {
-  justify-self: end;
+@media (min-width: 720px) {
+  :root[data-ui-slides='right'] .pt-viewer.is-editor > .pt-sb {
+    justify-self: end;
+  }
 }
 
 :root[data-ui-slides='right'] .pt-viewer.is-editor > .ts-rpanel {

@@ -15,6 +15,10 @@
   --ts-pointer-ms: 80ms;
 }
 
+:root[data-ui-size='compact'] {
+  --ts-presence-tracks: 24px 22px 22px 28px 28px 28px;
+}
+
 /* ---- the mark ---- */
 .ts-chip {
   /* white text holds 4.5:1 on every hue once it is a step darker */

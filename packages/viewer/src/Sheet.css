@@ -97,10 +97,6 @@
   .pt-sheet-stage[data-fit='css']:not([data-present]) {
     --pt-fit-pad: 8px;
   }
-
-  .pt-viewer.is-editor .pt-sheet-stage[data-fit='css']:not([data-present]) > .sheet {
-    top: 8px;
-  }
 }
 
 /* a keyed body of stage content: fills the stage, so the leaving and the

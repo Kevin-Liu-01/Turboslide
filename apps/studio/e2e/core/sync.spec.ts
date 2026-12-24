@@ -1368,7 +1368,17 @@ async function refusalUi(p: Page) {
       document
         .querySelector('.ts-conflict, [data-control^="conflict."]')
         ?.closest('.ts-conflict') ?? document.querySelector('.ts-conflict');
-    const toolbar = document.querySelector('.ts-toolbar');
+    /* the tools stand in the band and in the row under it: the lowest of their keys */
+    const tools = [...document.querySelectorAll('.ts-toolbar [data-control]')].filter(
+      (el) => el.getClientRects().length > 0,
+    );
+    const toolbar = tools.reduce<Element | null>(
+      (low, el) =>
+        low !== null && low.getBoundingClientRect().bottom >= el.getBoundingClientRect().bottom
+          ? low
+          : el,
+      null,
+    );
     const snack = document.querySelector('[data-control="snackbar"], .ts-snackbar.is-on');
     const box = (el: Element | null) => {
       if (!el || el.getClientRects().length === 0) return null;

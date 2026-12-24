@@ -91,7 +91,7 @@ import type { EditorTool } from '@turboslide/viewer/Gestures';
 import type { CaretInfo } from '@turboslide/viewer/InlineText';
 import { GRID_DEFAULT_TILE, GridView } from '@turboslide/viewer/GridView';
 import type { GridTileSize } from '@turboslide/viewer/GridView';
-import { pad2, trimTitle } from '@turboslide/viewer/model';
+import { trimTitle } from '@turboslide/viewer/model';
 import type { ViewerDeck } from '@turboslide/viewer/model';
 import { currentPlayIndex, playList, stepPlayIndex } from '@turboslide/viewer/present/presentModel';
 import type { Selection as StageSelection } from '@turboslide/viewer/Selection';
@@ -306,7 +306,7 @@ function toSections(
       return [
         {
           id: slide.id,
-          n: pad2(slide.n),
+          n: String(slide.n),
           title: trimTitle(slide.title),
           kind: slide.kind,
           html: slide.html,
@@ -1988,7 +1988,6 @@ export function EditorRoot({
       <ViewerShell
         id={`edit:${deckId}`}
         title={deck.title}
-        count={`${viewerDeck.slides.length} slides`}
         sections={sections}
         modes={MODES}
         /* the URL carries the view (SPEC 6.1): without ?mode the editor opens on the slide, at
@@ -2004,7 +2003,6 @@ export function EditorRoot({
            render, and every move of a show rendered the whole editor twice before its first
            frame (the slide motion round). The effect stays for the moves that skip `select`. */
         onSelect={(id) => controller.setActiveSlide(id)}
-        homeHref="/decks"
         sidebarEdit={sidebarEdit}
         editor={editorInput}
       >
@@ -2382,7 +2380,6 @@ function EditorStage({
             shell.setMode('slide');
             shell.select(id);
           }}
-          lead={`${viewerDeck.slides.length} slides in ${viewerDeck.sections.length} sections.`}
           meta={[
             { key: 'Sections', value: String(viewerDeck.sections.length) },
             { key: 'Slides', value: String(viewerDeck.slides.length) },

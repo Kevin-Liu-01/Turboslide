@@ -24,8 +24,6 @@ export type ShellKeyOptions = {
   toggleFullscreen?: () => void | Promise<void>;
   /** the Escape ladder's filter rung: clears the sidebar filter and returns true when it held text */
   clearFilter?: () => boolean;
-  /** opens the search palette on Cmd K or Ctrl K (SPEC 6.3, M3) */
-  openSearch?: () => void;
   /**
    * False under the editor shell (gslides-parity SPEC 0.28, 10.2): the editor binds no bare
    * letter and useEditorKeys owns the document; the view route /deck/:deckId keeps this map.
@@ -65,19 +63,16 @@ function capitalize(word: string): string {
  * The key table for a route, grouped as the help card shows it: Move, View,
  * Panels, Theme. The one table, kept next to the handler below so the card
  * is always true for the route: paged rows only on paged routes, mode rows
- * only when the mode is offered, present only where a slide exists, and
- * neither P nor F on a narrow viewport, where the toolbar hides Present and
- * Fullscreen. Wording follows the copy rules: sentence case, no trailing
- * periods.
+ * only when the mode is offered, present only where a slide exists. Wording follows the copy
+ * rules: sentence case, no trailing periods.
  */
 export function shellKeyRows(
-  route: Pick<ShellState, 'keys' | 'modes' | 'noun'> &
-    Partial<Pick<ShellState, 'narrow' | 'panel' | 'search'>>,
+  route: Pick<ShellState, 'keys' | 'modes' | 'noun'> & Partial<Pick<ShellState, 'panel'>>,
 ): readonly ShellKeyRow[] {
   const paged = route.keys === 'paged';
   const grid = route.modes.includes('grid');
   const book = route.modes.includes('book');
-  const slide = route.modes.includes('slide') && !route.narrow;
+  const slide = route.modes.includes('slide');
   const noun = route.noun;
   const rows: ShellKeyRow[] = [];
   if (paged) {
@@ -109,13 +104,7 @@ export function shellKeyRows(
   if (grid) rows.push({ group: 'View', keys: 'G', action: 'Grid view' });
   if (book) rows.push({ group: 'View', keys: 'B', action: 'Book view, read top to bottom' });
   if (slide) rows.push({ group: 'View', keys: 'P', action: 'Presentation mode, chrome hidden' });
-  if (!route.narrow) rows.push({ group: 'View', keys: 'F', action: 'Fullscreen' });
-  if (route.search)
-    rows.push({
-      group: 'Panels',
-      keys: 'Cmd K or Ctrl K',
-      action: 'Search every slide and action',
-    });
+  rows.push({ group: 'View', keys: 'F', action: 'Fullscreen' });
   if (route.panel)
     rows.push({ group: 'Panels', keys: 'R', action: 'Index panel, with the filter focused' });
   rows.push({ group: 'Panels', keys: '[ or S', action: 'Show or hide the list' });
@@ -150,8 +139,7 @@ function isEditable(target: EventTarget | null): target is HTMLElement {
  * once on mount and reads the latest state through a ref, so no key ever
  * acts on a stale closure.
  *
- * Meta, Ctrl and Alt combinations pass through, except Cmd K and Ctrl K,
- * which open the search palette when the route offers one. Inside an input
+ * Meta, Ctrl and Alt combinations pass through. Inside an input
  * or textarea only Escape acts and it closes the index, unless the field has
  * already answered the key itself. Digits accumulate for 1500ms behind the
  * toast `Slide 12, press Enter`; Enter jumps, and that jump is read before
@@ -196,12 +184,6 @@ export function useShellKeys(state: ShellState, options: ShellKeyOptions): void 
 
       if (e.isComposing) return;
 
-      if ((e.metaKey || e.ctrlKey) && !e.altKey && low === 'k') {
-        if (!s.search || !o.openSearch) return;
-        e.preventDefault();
-        o.openSearch();
-        return;
-      }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
       if (ownsKeys(e.target)) return;

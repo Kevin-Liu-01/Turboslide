@@ -1,15 +1,18 @@
 /* The toast: an ink pill over the middle of the window with its one action inside it. */
 .ts-snackbar {
   position: fixed;
-  left: 50%;
+  right: 0;
   bottom: 28px;
+  left: 0;
   z-index: var(--ts-layer-toast);
   box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 4px;
   min-height: 52px;
+  width: max-content;
   max-width: min(560px, calc(100vw - 24px));
+  margin-inline: auto;
   padding: 6px 6px 6px 22px;
   border-radius: calc(26px * var(--ts-round));
   background: var(--pt-ink);
@@ -18,7 +21,6 @@
   font: var(--pt-weight) var(--pt-fs) / 1.4 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
   opacity: 0;
-  translate: -50% 0;
   transform: translateY(24px) scale(0.94);
   transition:
     opacity var(--pt-dur-out) var(--pt-ease),
@@ -94,7 +96,6 @@
 @media (max-width: 720px) {
   .ts-snackbar {
     bottom: 84px;
-    width: max-content;
   }
 }
 

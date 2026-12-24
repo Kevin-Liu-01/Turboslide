@@ -1,84 +1,46 @@
+/* The show's controls: one paper pill floating at the foot of the dark room (docs/redesign/WASH.md
+   6). 52 px tall and 12 px up from the edge; show-stage.ts keeps that row clear of the slide. */
 .ts-present-bar {
   position: absolute;
-  left: 12px;
+  right: 0;
   bottom: 12px;
+  left: 0;
   z-index: 1;
   display: flex;
   align-items: center;
   gap: 2px;
-  height: 40px;
-  padding: 0 4px;
-  background: var(--pt-panel-ink, #101010);
-  color: var(--pt-panel-text, rgba(255, 255, 255, 0.87));
-  border: 0;
-  border-radius: var(--pt-radius);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
-  font-variant-numeric: var(--pt-numerals);
-  --pt-hover-plate: color-mix(in srgb, var(--pt-panel-text, #fff) 14%, transparent);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  height: 52px;
+  margin-inline: auto;
+  padding: 0 6px;
+  border-radius: var(--pt-radius-pill);
   opacity: 0;
+  transform: translateY(16px) scale(0.96);
   pointer-events: none;
-  transition: opacity var(--pt-dur-in) var(--pt-ease);
+  transition:
+    opacity var(--pt-dur-out) var(--pt-ease),
+    transform var(--pt-dur-out) var(--pt-ease);
 }
 
-.ts-present-bar.is-shown {
-  opacity: 0.72;
-  pointer-events: auto;
-}
-
-.ts-present-bar.is-shown:hover,
-.ts-present-bar.is-shown:focus-within,
+.ts-present-bar.is-shown,
 .ts-present-bar:focus-within {
   opacity: 1;
+  transform: none;
   pointer-events: auto;
+  transition:
+    opacity var(--pt-dur-in) var(--pt-ease),
+    transform var(--pt-dur-spring) var(--pt-spring);
 }
 
-.ts-present-btn,
-.ts-present-count {
-  appearance: none;
-  background: none;
-  border: 0;
-  border-radius: var(--pt-radius-sm);
-  color: inherit;
-  font: var(--pt-weight) inherit;
-  height: var(--pt-ctl-h);
-  min-width: 32px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.ts-present-count {
+.ts-present-bar .ts-present-count {
   padding: 0 10px;
   font-variant-numeric: var(--pt-numerals);
 }
 
-.ts-present-btn:focus-visible,
-.ts-present-count:focus-visible {
-  outline: 2px solid var(--pt-panel-text, #fff);
-  outline-offset: 2px;
-}
-
-.ts-present-btn.is-disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.ts-present-btn svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-  flex: 0 0 auto;
-}
-
-.ts-present-sep {
-  width: 1px;
-  height: 18px;
-  margin: 0 4px;
-  background: color-mix(in srgb, var(--pt-panel-text, #fff) 28%, transparent);
+/* moving through the show, then what to do with it */
+.ts-present-gap {
+  width: 10px;
 }
 
 /* the text glyphs drawn when no icon is handed in */
@@ -91,23 +53,17 @@
   line-height: 16px;
 }
 
-.ts-present-glyph[data-glyph='captions'] {
-  font-size: var(--pt-fs-sm);
-}
-
 .ts-present-glyph[data-glyph='laser'] {
   width: 12px;
   height: 12px;
   min-width: 0;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 0 2px var(--pt-panel-ink, #101010) inset;
-  color: inherit;
   font-size: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ts-present-bar {
-    transition: none;
+    transform: none;
   }
 }

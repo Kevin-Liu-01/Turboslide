@@ -2,7 +2,7 @@ import type { CSSProperties, DragEvent, KeyboardEvent, MouseEvent, RefObject } f
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { LiveClone } from './LiveClone';
-import { pad2, trimTitle } from './model';
+import { trimTitle } from './model';
 import type { ViewerDeck, ViewerSlide } from './model';
 import type { Theme } from './theme';
 
@@ -392,7 +392,7 @@ export function GridView({
                   onDrop={edit ? onDrop : undefined}
                   onDragEnd={edit ? onDragEnd : undefined}
                 >
-                  <div className="n">{pad2(slide.n)}</div>
+                  <div className="n">{slide.n}</div>
                   <div className="pt-thumb-body">
                     <div className="pt-thumb-frame">
                       {near ? <LiveClone html={slide.html} theme={theme} /> : null}

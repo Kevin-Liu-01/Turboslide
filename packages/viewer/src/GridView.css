@@ -1,77 +1,102 @@
+/* Every slide at once, standing on the room (docs/redesign/WASH.md 6): the reader's picker and the
+   editor's sorter. A slide's plate is the strip's: a tone under the pointer, the room's colour
+   behind the one on the stage. */
 .pt-grid {
   position: absolute;
   inset: 0;
-  background: var(--pt-paper);
   z-index: 2;
 }
 
 .pt-grid .pt-thumbs {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 26px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   align-content: start;
-  padding: 22px 34px 56px;
-  overflow: visible;
+  gap: 14px 10px;
+  padding: 4px var(--pt-gap) 48px;
 }
 
-/* section labels span every column over a rule; the grid's own 26px gap is
-   the whole break, so the label carries no margin or padding of its own */
+.pt-grid.is-edit .pt-thumbs {
+  grid-template-columns: repeat(auto-fill, minmax(var(--pt-grid-tile, 300px), 1fr));
+}
+
 .pt-grid .pt-thumbs > .pt-sec-label {
   grid-column: 1 / -1;
   margin: 0;
-  padding: 8px 0 0;
-  line-height: 1;
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs);
+  padding: 24px 8px 0;
   color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-xl) / 1.3 var(--pt-display);
 }
 
 .pt-grid .pt-thumbs > .pt-sec-label:first-child {
-  border-top: 0;
   padding-top: 0;
 }
+
 .pt-thumb {
+  position: relative;
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr);
-  gap: 8px;
-  align-items: start;
-  padding: 3px 3px 3px 0;
-  margin: -3px -3px -3px 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 6px;
+  padding: 8px 8px 0;
+  border-radius: calc(var(--pt-radius-slide) + 8px * var(--ts-round));
   cursor: pointer;
-}
-
-.pt-thumb:focus-visible {
-  outline: none;
-}
-
-.pt-thumb .n {
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-sm);
-  color: var(--pt-dim);
-  font-variant-numeric: var(--pt-numerals);
-  text-align: right;
-  padding-top: 3px;
-}
-
-.pt-thumb.is-active .n {
-  color: var(--pt-ink);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .pt-thumb-body {
-  min-width: 0;
+  display: contents;
+}
+
+.pt-thumb:hover {
+  background: var(--pt-tone);
+}
+
+.pt-thumb.is-selected {
+  background: var(--pt-tone-3);
+}
+
+.pt-thumb.is-active {
+  background: var(--pt-accent-fill);
+}
+
+.pt-thumb:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 2px;
 }
 
 .pt-thumb-frame {
   position: relative;
-  width: 100%;
+  grid-row: 1;
+  grid-column: 1 / -1;
   aspect-ratio: 16 / 9;
-  border: 0;
-  overflow: hidden;
+  border-radius: var(--pt-radius-slide);
   background: var(--pt-tone);
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
+  overflow: hidden;
 }
 
-/* the static capture (M3 item 5): hidden until decoded, then over the clone in one cut */
+.pt-thumb .n,
+.pt-thumb-title {
+  grid-row: 2;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--pt-fs);
+  line-height: 36px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pt-thumb .n {
+  padding-left: 6px;
+  color: var(--pt-dim);
+  font-variant-numeric: var(--pt-numerals);
+}
+
+.pt-thumb.is-active .n,
+.pt-thumb.is-active .pt-thumb-title {
+  color: var(--pt-accent-text);
+}
+
+/* the static capture: hidden until decoded, then over the clone in one cut */
 .pt-thumb-shot {
   position: absolute;
   inset: 0;
@@ -88,111 +113,56 @@
   visibility: visible;
 }
 
-.pt-thumb.is-active .pt-thumb-frame {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
-  background: var(--pt-tone-3);
-}
-
-.pt-thumb-title {
-  font-size: var(--pt-fs-sm);
-  line-height: 1.35;
-  color: var(--pt-ink-2);
-  margin-top: 7px;
-}
-
-.pt-thumb.is-active .pt-thumb-title {
-  color: var(--pt-ink);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pt-thumb-frame {
-    transition: none;
-  }
-}
-
-/* the tile width is the page's setting: 200, 300 or 400 px (GRID_TILE_SIZES) */
-.pt-grid.is-edit .pt-thumbs {
-  grid-template-columns: repeat(auto-fill, minmax(var(--pt-grid-tile, 300px), 1fr));
-}
-.pt-grid.is-edit .pt-thumb.is-selected .pt-thumb-frame {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
-  background: var(--pt-tone-3);
-}
-
-.pt-grid.is-edit .pt-thumb:not(.is-selected).is-active .pt-thumb-frame {
-  outline: none;
-}
 .pt-thumb.is-skipped .pt-thumb-frame > .ts-sheet,
 .pt-thumb.is-skipped .pt-thumb-frame > .pt-thumb-shot {
-  opacity: 0.4;
+  opacity: 0.35;
 }
 
 .pt-thumb-skip {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 20px;
-  height: 20px;
+  inset: 0;
   display: grid;
   place-items: center;
-  background: var(--pt-paper);
-  color: var(--pt-ink-2);
-  border: 0;
+  color: var(--pt-ink);
 }
 
 .pt-thumb-skip svg {
-  width: 14px;
-  height: 14px;
+  width: 28px;
+  height: 28px;
 }
+
+/* moving slides: a bar in the room's colour shows where they land */
 .pt-thumb.is-dragging {
-  opacity: 0.4;
+  opacity: 0.35;
 }
 
 .pt-thumb[data-drop]::after {
   content: '';
   position: absolute;
-  top: 3px;
-  bottom: 3px;
-  width: 2px;
-  background: var(--pt-ink);
+  top: 8px;
+  bottom: 36px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--pt-accent-fill);
   pointer-events: none;
 }
 
-.pt-grid.is-edit .pt-thumb {
-  position: relative;
-}
-
 .pt-thumb[data-drop='before']::after {
-  left: -14px;
+  left: -7px;
 }
 
 .pt-thumb[data-drop='after']::after {
-  right: -14px;
+  right: -7px;
 }
+
 .pt-grid-size {
   position: sticky;
   bottom: 12px;
-  left: 12px;
-  display: inline-flex;
-  align-items: center;
-  width: max-content;
-  margin: 0 0 12px 12px;
-  background: var(--pt-paper);
-  border: 0;
-  border-radius: var(--pt-radius);
   z-index: 1;
-}
-
-.pt-grid-size .pt-ib {
-  width: 30px;
-  height: var(--pt-ctl-h);
-  border-radius: calc(var(--pt-radius) - 1px);
-}
-
-.pt-grid-size .pt-ib:disabled {
-  color: var(--pt-dim);
-  cursor: default;
-  opacity: 0.5;
+  display: flex;
+  width: max-content;
+  margin: 0 auto;
+  border-radius: var(--pt-radius-pill);
+  background: var(--pt-paper);
+  box-shadow: var(--pt-lift);
 }

@@ -24,7 +24,6 @@ import type { ShellItem, ShellSection } from './shell-data';
 import { Thumb } from './Thumb';
 import { ToolButton } from './ToolButton';
 import { tipProps } from './Tooltip';
-import { TurboslideMark } from './TurboslideMark';
 import type { FilmstripHandle, SidebarEdit, SidebarProps } from './Sidebar';
 
 import './Filmstrip.css';
@@ -557,8 +556,6 @@ function firstNear(
 export function Filmstrip({
   title,
   sections,
-  homeHref,
-  aside,
   edit,
 }: Omit<SidebarProps, 'edit'> & { edit: SidebarEdit }) {
   const shell = usePtShell();
@@ -1301,21 +1298,6 @@ export function Filmstrip({
     >
       {overlay ? (
         <div className="pt-sb-head">
-          {homeHref ? (
-            <a
-              className="pt-sb-mark"
-              href={homeHref}
-              aria-label="Every presentation"
-              {...tipProps({ name: 'Turboslide', doc: 'Every presentation on this Turboslide.' })}
-            >
-              <TurboslideMark size={16} aria-hidden="true" />
-            </a>
-          ) : (
-            <span className="pt-sb-mark">
-              <TurboslideMark size={16} aria-hidden="true" />
-            </span>
-          )}
-          {aside}
           <ToolButton
             icon="close"
             title="Close the list (Esc)"

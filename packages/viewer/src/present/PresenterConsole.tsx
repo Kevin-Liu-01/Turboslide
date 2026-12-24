@@ -25,14 +25,13 @@ import type { PresentIcons, PresentTip } from './ui';
 import './PresenterConsole.css';
 
 /**
- * The presenter console (gslides-parity SPEC 9.3; R04 A4; docs/spec/SPEC.md 6.10), the body of
- * `/present/:deckId`: a timer top left with Pause and Reset, the clock, the current slide with a
- * slide list dropdown and Previous and Next buttons, the previous and next slides at 0.3 scale,
- * the speaker notes with plus and minus text size buttons (14 to 28 px) and "No speaker notes for
- * this slide" when empty, and an Audience tools tab present and disabled. The console draws
- * stored frames through live clones; live shaders do not run here. Arrow keys, Space, the page
- * keys, Home, End and a number then Enter move the show; the route around the console publishes
- * every move to the slideshow window and feeds the audience's moves back in through `index`.
+ * The presenter console (gslides-parity SPEC 9.3; R04 A4; docs/redesign/WASH.md 6), the body of
+ * `/present/:deckId`: the timer with Pause and Reset, the deck's name, the show's connection and the
+ * clock across the top; the current slide with its pager under it and the previous and next slides
+ * below; and the speaker notes on a slab of their own, 14 to 28 px. The console draws stored frames
+ * through live clones; live shaders do not run here. Arrow keys, Space, the page keys, Home, End and
+ * a number then Enter move the show; the route around the console publishes every move to the
+ * slideshow window and feeds the audience's moves back in through `index`.
  * A slide with click steps (HTML-SLIDES-DESIGN 2.6) reads "Step 2 of 4"; Next plays its next step
  * before it leaves the slide, and the previews draw the slide clock's state (`hiddenAt`): the
  * current step, then the next step or the next slide's start, never a live effect.
@@ -133,13 +132,17 @@ function PresenterTimer({ tip }: { tip: PresentTip }) {
   const timer = useElapsed();
   return (
     <div className="ts-presenter-timer" data-control="presenter.timer">
-      <span className="ts-presenter-label">{PRESENT_TEXT.timer}</span>
-      <output className="ts-presenter-elapsed" data-control="presenter.elapsed" aria-live="off">
+      <output
+        className="ts-presenter-elapsed"
+        data-control="presenter.elapsed"
+        aria-label={PRESENT_TEXT.timer}
+        aria-live="off"
+      >
         {formatElapsed(timer.elapsedMs)}
       </output>
       <button
         type="button"
-        className="ts-presenter-text-btn"
+        className="pt-ib is-soft"
         data-control="presenter.pause"
         aria-pressed={!timer.running}
         onClick={timer.toggle}
@@ -152,7 +155,7 @@ function PresenterTimer({ tip }: { tip: PresentTip }) {
       </button>
       <button
         type="button"
-        className="ts-presenter-text-btn"
+        className="pt-ib is-soft"
         data-control="presenter.reset"
         onClick={timer.reset}
         {...tip({ name: PRESENT_TEXT.reset, doc: 'Starts the timer again from zero' })}
@@ -181,9 +184,9 @@ function useClock(): string {
 function PresenterClock() {
   const clock = useClock();
   return (
-    <span className="ts-presenter-clock" data-control="presenter.clock">
-      <span className="ts-presenter-label">{PRESENT_TEXT.clock}</span> {clock}
-    </span>
+    <time className="ts-presenter-clock" data-control="presenter.clock">
+      {clock}
+    </time>
   );
 }
 
@@ -203,7 +206,6 @@ function Preview({
 }) {
   return (
     <figure className="ts-presenter-preview">
-      <figcaption>{label}</figcaption>
       <div className="ts-presenter-frame is-small" data-slide-id={slide?.id}>
         {slide ? (
           <LiveClone html={slide.html} theme={theme} hidden={hidden} />
@@ -211,6 +213,7 @@ function Preview({
           <span className="ts-presenter-empty">{empty}</span>
         )}
       </div>
+      <figcaption>{label}</figcaption>
     </figure>
   );
 }
@@ -383,10 +386,21 @@ export function PresenterConsole({
 
       <div className="ts-presenter-body">
         <section className="ts-presenter-stage" aria-label={PRESENT_TEXT.currentSlide}>
-          <div className="ts-presenter-row">
+          <div className="ts-presenter-current">
+            <div className="ts-presenter-frame is-current" data-slide-id={current?.id}>
+              {current ? (
+                <LiveClone
+                  html={current.html}
+                  theme={theme}
+                  hidden={hiddenAt(current.motion, stepNow)}
+                />
+              ) : null}
+            </div>
+          </div>
+          <div className="ts-presenter-pager">
             <button
               type="button"
-              className="ts-presenter-step"
+              className="pt-ib pt-icon"
               data-control="presenter.previous"
               aria-label={PRESENT_TEXT.previous}
               disabled={at <= 0 && stepNow <= 0}
@@ -395,67 +409,39 @@ export function PresenterConsole({
             >
               <PresentIcon name="previous" icons={icons} />
             </button>
-            <div className="ts-presenter-current">
-              <div className="ts-presenter-frame is-current" data-slide-id={current?.id}>
-                {current ? (
-                  <LiveClone
-                    html={current.html}
-                    theme={theme}
-                    hidden={hiddenAt(current.motion, stepNow)}
-                  />
-                ) : null}
-              </div>
-              <div className="ts-presenter-pick">
-                <button
-                  ref={listButton}
-                  type="button"
-                  className={listOpen ? 'ts-presenter-counter is-on' : 'ts-presenter-counter'}
-                  data-control="presenter.counter"
-                  aria-haspopup="listbox"
-                  aria-expanded={listOpen}
-                  aria-controls="ts-presenter-list"
-                  onClick={() => setListOpen((open) => !open)}
-                  {...tip({
-                    name: PRESENT_TEXT.slideList,
-                    doc: 'The slide number and title; opens the list of slides to jump to one',
-                  })}
-                >
-                  <b>{counterText(at, total)}</b>
-                  <span className="ts-presenter-counter-title">{current?.title ?? ''}</span>
-                  <span className="ts-presenter-caret" aria-hidden="true">
-                    ▾
-                  </span>
-                </button>
-                {listOpen ? (
-                  <SlideList
-                    id="ts-presenter-list"
-                    slides={slides}
-                    index={at}
-                    theme={theme}
-                    placement="down"
-                    onSelect={(to) => {
-                      closeList();
-                      onGoto(to);
-                    }}
-                    onClose={closeList}
-                  />
-                ) : null}
-              </div>
-              {steps > 0 ? (
-                <span
-                  className="ts-presenter-steps"
-                  data-control="presenter.step"
-                  data-step={stepNow}
-                  data-steps={steps}
-                  role="status"
-                >
-                  {PRESENT_TEXT.stepOf(stepNow, steps)}
-                </span>
-              ) : null}
-            </div>
+            <button
+              ref={listButton}
+              type="button"
+              className={
+                listOpen ? 'pt-ib ts-presenter-counter is-on' : 'pt-ib ts-presenter-counter'
+              }
+              data-control="presenter.counter"
+              aria-haspopup="listbox"
+              aria-expanded={listOpen}
+              aria-controls="ts-presenter-list"
+              onClick={() => setListOpen((open) => !open)}
+              {...tip({
+                name: PRESENT_TEXT.slideList,
+                doc: 'The slide number and title; opens the list of slides to jump to one',
+              })}
+            >
+              <span>{counterText(at, total)}</span>
+              <span className="ts-presenter-counter-title">{current?.title ?? ''}</span>
+            </button>
+            {steps > 0 ? (
+              <span
+                className="ts-presenter-steps"
+                data-control="presenter.step"
+                data-step={stepNow}
+                data-steps={steps}
+                role="status"
+              >
+                {PRESENT_TEXT.stepOf(stepNow, steps)}
+              </span>
+            ) : null}
             <button
               type="button"
-              className="ts-presenter-step"
+              className="pt-ib pt-icon"
               data-control="presenter.next"
               aria-label={PRESENT_TEXT.next}
               disabled={at >= total - 1 && stepNow >= steps}
@@ -464,6 +450,20 @@ export function PresenterConsole({
             >
               <PresentIcon name="next" icons={icons} />
             </button>
+            {listOpen ? (
+              <SlideList
+                id="ts-presenter-list"
+                slides={slides}
+                index={at}
+                theme={theme}
+                placement="down"
+                onSelect={(to) => {
+                  closeList();
+                  onGoto(to);
+                }}
+                onClose={closeList}
+              />
+            ) : null}
           </div>
           <div className="ts-presenter-previews">
             <Preview
@@ -485,54 +485,41 @@ export function PresenterConsole({
           </div>
         </section>
 
-        <aside className="ts-presenter-side">
-          <div className="ts-presenter-tabs" role="tablist" aria-label={PRESENT_TEXT.notes}>
+        <section
+          className="ts-presenter-side pt-surface"
+          aria-labelledby="ts-presenter-notes-title"
+        >
+          <header className="ts-presenter-notes-head">
+            <h2 id="ts-presenter-notes-title" data-control="presenter.tab.notes">
+              {PRESENT_TEXT.notes}
+            </h2>
             <button
               type="button"
-              role="tab"
-              id="ts-presenter-tab-notes"
-              className="ts-presenter-tab is-on"
-              aria-selected="true"
-              aria-controls="ts-presenter-notes"
-              data-control="presenter.tab.notes"
-              {...tip({ name: PRESENT_TEXT.notes, doc: 'The notes typed under the slide' })}
+              className="pt-ib pt-icon"
+              data-control="presenter.notesSmaller"
+              aria-label={PRESENT_TEXT.notesSmaller}
+              disabled={notesSize <= NOTES_FONT.min}
+              onClick={() => stepNotes(-1)}
+              {...tip({ name: PRESENT_TEXT.notesSmaller })}
             >
-              {PRESENT_TEXT.notes}
+              <PresentIcon name="minus" icons={icons} />
             </button>
-          </div>
-          <div
-            id="ts-presenter-notes"
-            role="tabpanel"
-            aria-labelledby="ts-presenter-tab-notes"
-            className="ts-presenter-notes pt-scroll"
-          >
-            <div className="ts-presenter-notes-tools">
-              <button
-                type="button"
-                className="ts-presenter-size"
-                data-control="presenter.notesSmaller"
-                aria-label={PRESENT_TEXT.notesSmaller}
-                disabled={notesSize <= NOTES_FONT.min}
-                onClick={() => stepNotes(-1)}
-                {...tip({ name: PRESENT_TEXT.notesSmaller })}
-              >
-                <PresentIcon name="minus" icons={icons} />
-              </button>
-              <output className="ts-presenter-size-readout" data-control="presenter.notesSize">
-                {notesSize} px
-              </output>
-              <button
-                type="button"
-                className="ts-presenter-size"
-                data-control="presenter.notesLarger"
-                aria-label={PRESENT_TEXT.notesLarger}
-                disabled={notesSize >= NOTES_FONT.max}
-                onClick={() => stepNotes(1)}
-                {...tip({ name: PRESENT_TEXT.notesLarger })}
-              >
-                <PresentIcon name="plus" icons={icons} />
-              </button>
-            </div>
+            <output className="ts-presenter-size-readout" data-control="presenter.notesSize">
+              {notesSize} px
+            </output>
+            <button
+              type="button"
+              className="pt-ib pt-icon"
+              data-control="presenter.notesLarger"
+              aria-label={PRESENT_TEXT.notesLarger}
+              disabled={notesSize >= NOTES_FONT.max}
+              onClick={() => stepNotes(1)}
+              {...tip({ name: PRESENT_TEXT.notesLarger })}
+            >
+              <PresentIcon name="plus" icons={icons} />
+            </button>
+          </header>
+          <div id="ts-presenter-notes" className="ts-presenter-notes pt-scroll">
             {notes === '' ? (
               <p
                 className="ts-presenter-notes-empty"
@@ -551,7 +538,7 @@ export function PresenterConsole({
               </div>
             )}
           </div>
-        </aside>
+        </section>
       </div>
     </div>
   );

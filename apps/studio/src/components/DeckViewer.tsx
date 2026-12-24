@@ -14,7 +14,7 @@ import { ViewerShell } from '@turboslide/chrome/ViewerShell';
 import type { ActionId } from '@turboslide/schema/actions';
 import { BookView } from '@turboslide/viewer/BookView';
 import { GridView } from '@turboslide/viewer/GridView';
-import { pad2, trimTitle } from '@turboslide/viewer/model';
+import { trimTitle } from '@turboslide/viewer/model';
 import type { ViewerDeck } from '@turboslide/viewer/model';
 import { currentPlayIndex, playList, stepPlayIndex } from '@turboslide/viewer/present/presentModel';
 import { slidesAhead } from '@turboslide/viewer/slide-ahead';
@@ -93,7 +93,7 @@ function toSections(deck: ViewerDeck): readonly ShellSection[] {
       return [
         {
           id: slide.id,
-          n: pad2(slide.n),
+          n: String(slide.n),
           title: trimTitle(slide.title),
           kind: slide.kind,
           html: slide.html,
@@ -198,7 +198,6 @@ export function DeckViewer({
       <ViewerShell
         id={`deck:${deck.id}`}
         title={deck.title}
-        count={`${deck.slides.length} slides`}
         sections={sections}
         modes={MODES}
         initialMode={mode}
@@ -414,7 +413,6 @@ function StageBridge({
             shell.setMode('slide');
             shell.select(id);
           }}
-          lead={`${deck.slides.length} ${deck.slides.length === 1 ? 'slide' : 'slides'} in ${deck.sections.length} ${deck.sections.length === 1 ? 'section' : 'sections'}. Read it top to bottom, or click a page to open it as a slide.`}
           meta={[
             { key: 'Sections', value: String(deck.sections.length) },
             { key: 'Slides', value: String(deck.slides.length) },

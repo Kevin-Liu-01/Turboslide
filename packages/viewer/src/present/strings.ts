@@ -35,8 +35,6 @@ export const PRESENT_TEXT = {
   downloadStub: 'Downloads open from the Download dialog after the show',
   print: 'Print',
   keyboardShortcuts: 'Keyboard shortcuts',
-  /** the shortcuts card */
-  presenting: 'Presenting',
   close: 'Close',
   /** the digit jump and the blank slides */
   slideNumber: (digits: string) => `Slide ${digits}, press Enter`,

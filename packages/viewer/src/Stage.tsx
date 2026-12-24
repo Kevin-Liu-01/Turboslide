@@ -94,7 +94,7 @@ export function Stage({
   if (present) classes.push('is-present');
   return (
     <div className={classes.join(' ')} data-theme={theme} data-present={present ? '' : undefined}>
-      <SlideBackdrop change={change} />
+      {present ? <SlideBackdrop change={change} /> : null}
       <Sheet
         stageSize={stageSize}
         present={present}
@@ -103,6 +103,8 @@ export function Stage({
         onStep={onStep}
         hidden={mode !== 'slide'}
       >
+        {/* a full picture fills its slide; in a show it fills the window */}
+        {present ? null : <SlideBackdrop change={change} />}
         {/* the counter follows Insert > Slide numbers through the slide's `counter` (the viewer
             deck builder reads render/deck.ts slideCounter), as the editor stage does */}
         <Frame

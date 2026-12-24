@@ -118,7 +118,6 @@ function harness(
     <ShellContext value={shellState(active, select)}>
       <Sidebar
         title="Fixture"
-        count="5 slides"
         sections={options.sections ?? SECTIONS}
         thumb="shot"
         hrefFor={(item) => `#s/${item.id}`}
@@ -137,7 +136,6 @@ function harness(
         <ShellContext value={shellState(active, select)}>
           <Sidebar
             title="Fixture"
-            count="5 slides"
             sections={options.sections ?? SECTIONS}
             thumb="shot"
             hrefFor={(item) => `#s/${item.id}`}

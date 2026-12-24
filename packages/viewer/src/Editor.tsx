@@ -3159,7 +3159,7 @@ export function Editor({
   /* the zoom centre: the stage scrolls the named sheet point under its centre (SPEC-2 0.81) */
   const pad = present ? SHEET_PAD.present : narrow ? SHEET_PAD.narrow : SHEET_PAD.wide;
   const fitted = fitSheetAt({ aw: stageSize.width, ah: stageSize.height, pad, zoom });
-  /* the same placement Sheet makes: under the toolbar on a narrow viewport */
+  /* the same placement Sheet makes for `high` */
   const fit = narrow && !present && zoom === 'fit' ? { ...fitted, top: pad } : fitted;
   const k = fit.scale;
   useLayoutEffect(() => {
@@ -8099,20 +8099,22 @@ export function Editor({
         onContextMenu={onContextMenuEvent}
         onPointerLeave={() => setPointer(null)}
       >
-        <div className="backdrop" aria-hidden="true">
-          {backdrop ? <img src={backdrop} alt="" /> : null}
-        </div>
         <Sheet
           stageSize={stageSize}
           zoom={zoom}
           present={present}
           narrow={narrow}
+          high
           dir="next"
           edges={false}
           scrollerRef={scroller}
           onScroll={takeScroll}
           transitionName={deckTransitionName(deckIdRef.current)}
         >
+          {/* a full picture fills its slide and nothing round it */}
+          <div className="backdrop" aria-hidden="true">
+            {backdrop ? <img src={backdrop} alt="" /> : null}
+          </div>
           {/* the counter follows the deck's Slide numbers (Insert > Slide numbers: on, off, skip
               title slides) the way the show, the PDF and the PowerPoint do through the render's
               slideCounter; the Frame drew it on every slide before (docs/archive/rounds/RETURN.md section 5

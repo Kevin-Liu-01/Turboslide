@@ -82,13 +82,7 @@ function shellState(active: string, present = false): ShellState {
 function list(active: string, present = false) {
   return (
     <ShellContext value={shellState(active, present)}>
-      <Sidebar
-        title="Memo"
-        count="24 slides"
-        sections={SECTIONS}
-        thumb="shot"
-        hrefFor={(item) => `#s/${item.id}`}
-      />
+      <Sidebar title="Memo" sections={SECTIONS} thumb="shot" hrefFor={(item) => `#s/${item.id}`} />
     </ShellContext>
   );
 }

@@ -9,6 +9,11 @@
   pointer-events: auto;
 }
 
+/* the hidden bar takes no pointer, so a click there still moves the show */
+.ts-slideshow > .ts-present-bar:not(.is-shown, :focus-within) {
+  pointer-events: none;
+}
+
 .ts-slideshow > .ts-menu-root {
   pointer-events: none;
 }
@@ -21,52 +26,44 @@
 .ts-slideshow.is-laser .ts-present-blank {
   cursor: none;
 }
+
+/* the show's notice is the paper of its bar and stands over it: the shell's own, beside the
+   viewer, is the one a show from the editor or the viewer speaks through */
+.pt-viewer.is-present ~ .ts-snackbar,
 .ts-slideshow .ts-snackbar {
-  bottom: 64px;
-  left: 12px;
-  background: var(--pt-panel-ink, #101010);
-  color: var(--pt-panel-text, rgba(255, 255, 255, 0.87));
-  outline-color: color-mix(in srgb, var(--pt-panel-text, #fff) 28%, transparent);
+  bottom: 76px;
+  background: var(--pt-paper);
+  color: var(--pt-ink);
 }
 
 .ts-slideshow .ts-snackbar:not(.is-on) {
   visibility: hidden;
 }
-.ts-slideshow [data-control='present.captions'] {
-  display: none;
-}
-.ts-slideshow .ts-present-laser {
-  pointer-events: none;
-  left: -7px;
-  top: -7px;
-  width: 14px;
-  height: 14px;
-  background: var(--pt-panel-ink, #101010);
-  box-shadow:
-    0 0 0 2px var(--pt-panel-text, rgba(255, 255, 255, 0.92)),
-    0 0 0 3px var(--pt-panel-ink, #101010);
-}
+
+/* after the last slide: the room, and the way out */
 .ts-present-end {
   position: absolute;
   inset: 0;
   z-index: 2;
   display: grid;
-  place-items: center;
-  background: var(--pt-panel-ink, #101010);
-  color: var(--pt-panel-text, rgba(255, 255, 255, 0.87));
-  font: var(--pt-weight) var(--pt-fs-xl)/1.4 var(--pt-display);
-  cursor: pointer;
-}
-
-.ts-present-end small {
-  display: block;
-  margin-top: 8px;
-  font: var(--pt-weight) var(--pt-fs)/1.4 var(--pt-text);
-  color: var(--pt-panel-text-2);
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+  background: var(--pt-ground-show);
+  color: var(--pt-panel-text);
+  font: var(--pt-weight) clamp(28px, 4vw, 56px) / 1.1 var(--pt-display);
   text-align: center;
+  cursor: pointer;
+  animation: pt-fade-in var(--pt-dur-view) var(--pt-ease) both;
 }
 
-.ts-slideshow .ts-snackbar-action,
-.ts-slideshow .ts-snackbar-x {
-  color: inherit;
+.ts-present-end .pt-ib {
+  background: var(--pt-panel-text);
+  color: var(--pt-panel-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-present-end {
+    animation: none;
+  }
 }

@@ -1,10 +1,8 @@
 /**
  * The presenter view's pending component (gslides-parity SPEC-3 9.2 E1, P1; research-3 05 3.5 P1):
- * /present renders with `ssr: false`, so `pendingComponent: PresenterSkeleton` with `pendingMs: 0`
- * gives first paint the console's grid (PresenterConsole.css: the 52 px head over the body, the
- * body's 3fr and 2fr columns, the current slide's 16:9 frame and the side column with its two
- * small frames), so the console replaces it in place. Static, no state, no measurement; the head
- * groups are empty boxes of the head's own height and nothing here carries the console's marks.
+ * the first paint gives the console's own grid (PresenterConsole.css), so the console replaces it
+ * in place: the band, the current slide's frame, the pager's row, the two small frames and the
+ * notes' slab. Static, no state, no measurement; nothing here carries the console's marks.
  */
 export function PresenterSkeleton() {
   return (
@@ -15,32 +13,30 @@ export function PresenterSkeleton() {
       aria-label="Loading the presenter view"
     >
       <header className="ts-presenter-head" aria-hidden="true">
-        <div className="ts-presenter-timer" />
-        <span className="ts-skeleton-title" />
-        <div className="ts-presenter-facts" />
+        <div className="ts-presenter-timer">
+          <span className="ts-presenter-elapsed">0:00</span>
+        </div>
       </header>
       <div className="ts-presenter-body" aria-hidden="true">
         <section className="ts-presenter-stage">
-          <div className="ts-presenter-row">
-            <span />
-            <div className="ts-presenter-current">
-              <div className="ts-presenter-frame is-current ts-skeleton-frame" />
-              <div className="ts-presenter-pick" />
-            </div>
-            <span />
+          <div className="ts-presenter-current">
+            <div className="ts-presenter-frame is-current" />
           </div>
-        </section>
-        <aside className="ts-presenter-side">
-          <div className="ts-presenter-tabs" />
+          <div className="ts-presenter-pager">
+            <span className="pt-ib pt-icon" />
+          </div>
           <div className="ts-presenter-previews">
             <figure className="ts-presenter-preview">
-              <div className="ts-presenter-frame is-small ts-skeleton-frame" />
+              <div className="ts-presenter-frame is-small" />
+              <figcaption>&nbsp;</figcaption>
             </figure>
             <figure className="ts-presenter-preview">
-              <div className="ts-presenter-frame is-small ts-skeleton-frame" />
+              <div className="ts-presenter-frame is-small" />
+              <figcaption>&nbsp;</figcaption>
             </figure>
           </div>
-        </aside>
+        </section>
+        <div className="ts-presenter-side pt-surface" />
       </div>
     </div>
   );

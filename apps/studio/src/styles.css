@@ -229,7 +229,3 @@ body {
     width: min(100cqw - 16px, (100cqh - 16px) * 16 / 9);
   }
 }
-
-.ts-skeleton .ts-presenter-frame.ts-skeleton-frame {
-  background: var(--pt-panel-tone);
-}

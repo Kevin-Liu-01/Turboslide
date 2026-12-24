@@ -1,8 +1,8 @@
-import type { MouseEvent, ReactNode } from 'react';
+import type { MouseEvent } from 'react';
 import { Fragment, useLayoutEffect, useMemo, useRef } from 'react';
 
 import { LiveClone } from './LiveClone';
-import { pad2, trimTitle } from './model';
+import { trimTitle } from './model';
 import type { ViewerDeck, ViewerSection } from './model';
 import type { Theme } from './theme';
 
@@ -13,8 +13,7 @@ export type BookMetaEntry = { key: string; value: string };
 
 export type BookHeadProps = {
   title: string;
-  lead?: ReactNode;
-  /** the rows of the ruled table at the right of the title, top to bottom */
+  /** the deck's facts, a number over what it counts */
   meta?: readonly BookMetaEntry[];
 };
 
@@ -25,33 +24,23 @@ const IO_THRESHOLDS = [0, 0.25, 0.5, 1];
 /** 1-based positions in the deck */
 type PageRange = { first: number; last: number };
 
-type Block = { section: ViewerSection; range: PageRange; ordinal: number };
+type Block = { section: ViewerSection; range: PageRange };
 
 function rangeText(range: PageRange): string {
-  return range.last > range.first
-    ? `${pad2(range.first)} to ${pad2(range.last)}`
-    : pad2(range.first);
+  return range.last > range.first ? `${range.first} to ${range.last}` : String(range.first);
 }
 
 function dividerText(range: PageRange): string {
   return range.last > range.first
-    ? `Slides ${pad2(range.first)} to ${pad2(range.last)}`
-    : `Slide ${pad2(range.first)}`;
+    ? `Slides ${range.first} to ${range.last}`
+    : `Slide ${range.first}`;
 }
 
-/**
- * The masthead of a book: the title and its lead at the left, the meta as
- * a ruled mini table at the right, top-aligned with the title, and one
- * structural rule (--pt-hair, never ink) under both. Ported from
- * Prototemplate BookView.tsx BookHead.
- */
-export function BookHead({ title, lead, meta }: BookHeadProps) {
+/** The head of a book: the title, and the deck's facts beside it. */
+export function BookHead({ title, meta }: BookHeadProps) {
   return (
     <header className="pt-book-head">
-      <div className="pt-book-title">
-        <h1>{title}</h1>
-        {lead ? <p>{lead}</p> : null}
-      </div>
+      <h1>{title}</h1>
       {meta && meta.length > 0 ? (
         <dl className="pt-book-meta">
           {meta.map((row, i) => (
@@ -76,7 +65,6 @@ export type BookViewProps = {
   onSelect: (slideId: string) => void;
   /** a click on a page opens it live in slide mode (tail.html buildBook) */
   onOpen: (slideId: string) => void;
-  lead?: ReactNode;
   meta?: readonly BookMetaEntry[];
   label?: string;
 };
@@ -99,7 +87,6 @@ export function BookView({
   isMode,
   onSelect,
   onOpen,
-  lead,
   meta,
   label = 'Book',
 }: BookViewProps) {
@@ -123,7 +110,7 @@ export function BookView({
       const first = byId.get(section.slideIds[0] ?? '');
       const last = byId.get(section.slideIds[section.slideIds.length - 1] ?? '');
       if (!first || !last) continue;
-      out.push({ section, range: { first: first.n, last: last.n }, ordinal: out.length + 1 });
+      out.push({ section, range: { first: first.n, last: last.n } });
     }
     return out;
   }, [deck, byId]);
@@ -210,7 +197,7 @@ export function BookView({
   return (
     <div ref={root} className="pt-book pt-scroll" role="region" aria-label={label}>
       <div className="pt-book-in">
-        <BookHead title={deck.title} lead={lead} meta={meta} />
+        <BookHead title={deck.title} meta={meta} />
 
         <nav className="pt-book-toc" aria-label="Contents">
           {blocks.map(({ section, range }) => {
@@ -224,13 +211,10 @@ export function BookView({
           })}
         </nav>
 
-        {blocks.map(({ section, range, ordinal }) => (
+        {blocks.map(({ section, range }) => (
           <Fragment key={section.id}>
             <div className="pt-book-sec">
-              <small>
-                <span>Section {ordinal}</span>
-                <span>{dividerText(range)}</span>
-              </small>
+              <small>{dividerText(range)}</small>
               <h2>{section.name}</h2>
             </div>
             {section.slideIds.map((id) => {
@@ -244,7 +228,7 @@ export function BookView({
                   data-id={slide.id}
                 >
                   <div className="pt-pn" data-preview={slide.id}>
-                    <b>{pad2(slide.n)}</b>
+                    <b>{slide.n}</b>
                     <span>{trimTitle(slide.title)}</span>
                   </div>
                   <div className="pt-page-frame" onClick={(e) => onPage(e, slide.id)}>

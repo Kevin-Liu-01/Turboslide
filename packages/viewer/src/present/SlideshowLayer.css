@@ -13,18 +13,19 @@
   background: #fff;
 }
 
+/* a dark dot with a light ring, so it reads on any slide */
 .ts-present-laser {
   position: fixed;
-  left: -7px;
-  top: -7px;
+  top: -8px;
+  left: -8px;
   z-index: 4;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: var(--pt-panel-ink, #101010);
+  background: #101010;
   box-shadow:
-    0 0 0 2px var(--pt-panel-text, rgba(255, 255, 255, 0.87)),
-    0 0 0 3px var(--pt-panel-ink, #101010);
+    0 0 0 3px #fff,
+    0 2px 12px 3px rgba(0, 0, 0, 0.35);
   pointer-events: none;
   will-change: transform;
 }

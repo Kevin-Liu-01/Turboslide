@@ -1,6 +1,6 @@
+/* The slide list at the side (Sidebar.tsx, Filmstrip.tsx): the slab, its head, and the reader's
+   tree of sections. The strip's own cards are Filmstrip.css. */
 .pt-sb {
-  grid-column: 1;
-  grid-row: 1;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -9,200 +9,100 @@
   overflow: hidden;
   background: var(--pt-paper);
   color: var(--pt-ink);
-  /* opening: visible at once, the content fades in as the column widens */
-  transition: opacity var(--pt-dur-spring) var(--pt-ease);
+  border-radius: var(--pt-radius-lg);
 }
 
-/* the list toggled off, or presenting: the content fades while the column
-   closes, then visibility drops at the end of the shell's width transition */
+/* off: the slab fades at once and stops taking the pointer, then leaves the page */
 .pt-sb.is-hidden {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition:
     opacity var(--pt-dur-out) var(--pt-ease),
-    visibility 0s var(--pt-dur-spring);
+    visibility 0s var(--pt-dur-out);
 }
 
 /* at or below 900px an open list floats over the stage, above its scrim */
 .pt-sb.is-overlay {
   position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: min(84vw, 300px);
+  top: var(--pt-gap);
+  bottom: var(--pt-gap);
+  left: var(--pt-gap);
   z-index: var(--ts-layer-docked);
-  animation: pt-sb-in var(--pt-dur-spring) var(--pt-ease) both;
+  width: min(76vw, 300px);
+  box-shadow: var(--pt-lift);
+  animation: pt-sb-in var(--pt-dur-spring) var(--pt-spring) both;
 }
 
-@keyframes pt-sb-in {
-  from {
-    opacity: 0;
-    transform: translateX(-12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 .pt-sb-head {
-  height: var(--pt-bar-h);
-  flex: 0 0 var(--pt-bar-h);
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
-  padding: 0 6px 0 10px;
+  padding: 10px 10px 4px;
 }
 
-.pt-sb-mark {
-  display: flex;
-  flex: 0 0 auto;
-  color: var(--pt-ink);
-}
-
-/* the mark is a link back to the deck list */
-a.pt-sb-mark {
-  padding: 4px;
-  margin: 0 -4px;
-  outline: 1px solid transparent;
-  transition: outline-color var(--pt-dur-tint) var(--pt-ease);
-}
-
-a.pt-sb-mark:hover {
-  outline-color: var(--pt-tone-3);
-}
-
-a.pt-sb-mark:focus-visible {
-  outline-color: var(--pt-ink);
-}
-
-/* the title takes what the mark and the toggle leave and is never cut */
-.pt-sb-head > b {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs);
-  white-space: nowrap;
-}
-
-.pt-sb-head .pt-seg {
-  flex: 0 0 auto;
-  margin-left: auto;
-}
-
-/* ---- the filter row: the field, then the count at the right end ---- */
-.pt-sb-tools {
-  height: 40px;
-  flex: 0 0 40px;
-  padding: 0 6px 0 10px;
-}
-
-/* the sidebar's size of the shared field: 30px in the 40px row, 13px text */
-.pt-sb .pt-filter {
-  --pt-filter-h: 30px;
-  --pt-filter-fs: 13px;
-}
-
-/* ---- the list: no padding (the header comment says why); the edge fades
-   below leave 8px above the tree and 32px of run-out after the last row ---- */
 .pt-sb .pt-tree {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
+  padding: 0 10px 24px;
 }
 
-/* the edge fades: 28px of paper to transparent at each end of the scroll
-   region, sticky so they hold the scrollport's edges while the rows scroll
-   under them. Painting order inside the list: rows at auto, the top fade at
-   1, a stuck header at 2 so it stays crisp over the fade, the bottom fade at
-   3 so a header entering from below fades with its rows. */
-.pt-sb .pt-tree::before,
-.pt-sb .pt-tree::after {
-  content: '';
-  position: sticky;
-  flex: 0 0 28px;
-  height: var(--pt-row-h);
-  pointer-events: none;
-}
-
-.pt-sb .pt-tree::before {
-  top: 0;
-  z-index: 1;
-  margin-bottom: -20px;
-  background: linear-gradient(var(--pt-paper), transparent);
-}
-
-.pt-sb .pt-tree::after {
-  bottom: 0;
-  z-index: 3;
-  margin-top: 4px;
-  background: linear-gradient(transparent, var(--pt-paper));
-}
-
-.pt-sb-empty {
+.pt-sb-empty,
+.pt-grp-empty {
   margin: 0;
   padding: 12px 10px;
+  color: var(--pt-dim);
   font-size: var(--pt-fs-sm);
   line-height: 1.5;
-  color: var(--pt-dim);
 }
 
-/* ---- a group: the header, then its rows as its own children; 16px above
-   every group but the first. The group is the sticky header's containing
-   block. The rows a header opens fade in over the fast duration. ---- */
+/* ---- a section: its header stays while its slides scroll under it ---- */
 .pt-grp {
   position: relative;
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .pt-grp + .pt-grp {
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .pt-grp:not(.is-closed) > .pt-orow {
   animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
-/* the header: 24px, the chevron in a 16px slot at the head of a 24px
-   gutter, the name, the count at the right end painted from data-count;
-   paper ground so the rows scroll under it, no rule. */
 .pt-grp-head {
+  appearance: none;
   position: sticky;
   top: 0;
   z-index: 2;
-  appearance: none;
-  box-sizing: border-box;
-  width: 100%;
-  height: 24px;
-  margin: 0;
-  padding: 0 10px;
-  border: 0;
-  background: var(--pt-paper);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0 10px 0 4px;
+  border: 0;
+  border-radius: var(--pt-radius-sm);
+  background: var(--pt-paper);
   color: var(--pt-dim);
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-sm);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-display);
   text-align: left;
   cursor: pointer;
   transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
-/* the chevron: 12px in a 16px slot, turned while closed */
 .pt-grp-head > svg {
-  display: block;
-  width: 16px;
-  height: 16px;
-  padding: 2px;
-  box-sizing: border-box;
   flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
   fill: currentColor;
-  transition: transform var(--pt-dur-in) var(--pt-ease);
+  transition: transform var(--pt-dur-spring) var(--pt-spring);
 }
 
 .pt-grp.is-closed > .pt-grp-head > svg:first-child {
@@ -212,16 +112,15 @@ a.pt-sb-mark:focus-visible {
 .pt-grp-name {
   flex: 1 1 auto;
   min-width: 0;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* the count, from the attribute: 12px tabular at the right end */
+/* the count of what the header holds, from the attribute */
 .pt-grp-head::after {
   content: attr(data-count);
   flex: 0 0 auto;
-  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
 }
 
@@ -230,173 +129,144 @@ a.pt-sb-mark:focus-visible {
   color: var(--pt-ink);
 }
 
-.pt-grp-head:focus-visible {
+.pt-grp-head:focus-visible,
+.pt-orow:focus-visible {
   outline: 2px solid var(--pt-ink);
   outline-offset: -2px;
 }
 
-/* ---- a row: a grid of the number, the kind glyph, the name and the
-   badges; 28px for one line. The row skips painting off screen at its own
-   height. ---- */
+/* ---- a slide as a line: its number, its kind, its name and its marks ---- */
 .pt-orow {
   position: relative;
   display: grid;
-  grid-template-columns: 22px 16px minmax(0, 1fr) auto;
-  column-gap: 8px;
+  grid-template-columns: 3ch 18px minmax(0, 1fr) auto;
   align-items: center;
-  height: var(--pt-row-h);
-  padding: 0 10px 0 12px;
+  column-gap: 8px;
+  height: 36px;
+  padding: 0 10px 0 6px;
+  border-radius: var(--pt-radius-sm);
   color: var(--pt-ink-2);
   text-decoration: none;
   cursor: pointer;
   content-visibility: auto;
-  contain-intrinsic-size: auto 28px;
+  contain-intrinsic-size: auto 36px;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
+
+.pt-orow:hover {
+  background: var(--pt-tone);
+}
+
+.pt-orow.is-active {
+  background: var(--pt-accent-fill);
+  color: var(--pt-accent-text);
+}
+
 .pt-orow-n {
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-sm);
-  line-height: 17px;
   color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
   text-align: right;
 }
 
-/* the kind glyph from the sprite, the row's own child */
 .pt-orow > svg {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   fill: currentColor;
   color: var(--pt-dim);
-  transition: color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.pt-orow.is-active > .pt-orow-n,
+.pt-orow.is-active > svg {
+  color: inherit;
 }
 
 .pt-orow-name {
   min-width: 0;
-  font-size: var(--pt-fs);
-  line-height: 17px;
-  white-space: nowrap;
   overflow: hidden;
+  font-size: var(--pt-fs);
+  line-height: 1.4;
   text-overflow: ellipsis;
-  transition: color var(--pt-dur-tint) var(--pt-ease);
+  white-space: nowrap;
 }
-.pt-orow-marks {
+
+.pt-orow-marks,
+.pt-orow-people {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .pt-orow-badge {
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-sm);
-  line-height: 16px;
-  padding: 0 5px;
   color: var(--pt-dim);
-  border: 0;
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-display);
   font-variant-numeric: var(--pt-numerals);
 }
 
-.pt-orow-badge[data-severity='3'] {
-  color: var(--pt-ink);
+.pt-orow-badge[data-severity='3'],
+.pt-orow.is-active .pt-orow-badge {
+  color: inherit;
 }
 
 .pt-orow-lease {
   width: 6px;
   height: 6px;
+  border-radius: 50%;
   background: var(--pt-dim);
 }
 
-.pt-orow:hover .pt-orow-name,
-.pt-orow:focus-visible .pt-orow-name,
-.pt-orow.is-active .pt-orow-name,
-.pt-orow.is-active .pt-orow-n {
-  color: var(--pt-ink);
+.pt-orow-people-more {
+  color: inherit;
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-display);
+  font-variant-numeric: var(--pt-numerals);
 }
 
-.pt-orow:hover > svg,
-.pt-orow:focus-visible > svg,
-.pt-orow.is-active > svg {
-  color: var(--pt-ink);
+/* ---- a slide as a picture, with its number and name under it ---- */
+.pt-tree.is-shots .pt-orow {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto 26px;
+  column-gap: 6px;
+  height: auto;
+  padding: 5px 5px 2px;
+  border-radius: calc(var(--pt-radius-slide) + 5px * var(--ts-round));
+  content-visibility: visible;
+  contain-intrinsic-size: none;
 }
 
-/* the current row: the 2px ink bar at the column's edge */
-.pt-orow.is-active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 4px;
-  bottom: 4px;
-  width: 2px;
-  background: var(--pt-ink);
-}
-
-.pt-orow:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
-}
 .pt-thumb-frame.is-card {
   position: relative;
   display: block;
   box-sizing: border-box;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border: 0;
+  border-radius: var(--pt-radius-slide);
   background: var(--pt-tone);
   overflow: hidden;
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
-}
-
-.pt-tree.is-shots .pt-orow {
-  grid-template-columns: 22px minmax(0, 1fr) auto;
-  grid-template-rows: auto 16px;
-  row-gap: 6px;
-  align-items: center;
-  height: auto;
-  padding: 6px 10px 8px 12px;
-  content-visibility: visible;
-  contain-intrinsic-size: none;
-}
-
-.pt-tree.is-shots .pt-orow .pt-orow-n {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: start;
-  line-height: 16px;
 }
 
 .pt-tree.is-shots .pt-orow .pt-thumb-frame.is-card {
-  grid-column: 2 / -1;
+  grid-column: 1 / -1;
   grid-row: 1;
 }
 
-.pt-tree.is-shots .pt-orow > svg {
-  grid-column: 1;
+.pt-tree.is-shots .pt-orow > :is(.pt-orow-n, .pt-orow-name, .pt-orow-marks) {
   grid-row: 2;
-  justify-self: end;
+}
+
+.pt-tree.is-shots .pt-orow .pt-orow-n {
+  padding-left: 5px;
 }
 
 .pt-tree.is-shots .pt-orow .pt-orow-name {
-  grid-column: 2;
-  grid-row: 2;
-  line-height: 16px;
+  font-size: var(--pt-fs-sm);
 }
 
-.pt-tree.is-shots .pt-orow .pt-orow-marks {
-  grid-column: 3;
-  grid-row: 2;
-}
-.pt-tree.is-shots .pt-orow.is-active::before {
-  top: 6px;
-  bottom: 30px;
+.pt-tree.is-shots .pt-orow > svg {
+  display: none;
 }
 
-.pt-orow.is-active .pt-thumb-frame.is-card {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
-  background: var(--pt-tone-3);
-}
-
-/* ThumbShot (M3): light and dark twins; the theme attribute picks one */
+/* a capture's light and dark twins; the appearance picks one */
 .pt-shot {
   position: absolute;
   inset: 0;
@@ -407,10 +277,7 @@ a.pt-sb-mark:focus-visible {
   object-position: top;
 }
 
-.pt-shot.is-dark {
-  display: none;
-}
-
+.pt-shot.is-dark,
 :root[data-theme='dark'] .pt-shot.is-light.has-dark {
   display: none;
 }
@@ -432,96 +299,61 @@ a.pt-sb-mark:focus-visible {
 
 :root[data-theme='dark'] .pt-shot-mat .pt-shot {
   position: relative;
-  border: 0;
 }
+
 .pt-plate {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  background: var(--pt-tone);
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-lg);
-  font-variant-numeric: var(--pt-numerals);
   color: var(--pt-dim);
+  font: var(--pt-weight) var(--pt-fs-lg) / 1 var(--pt-display);
+  font-variant-numeric: var(--pt-numerals);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pt-sb,
-  .pt-sb.is-hidden {
-    transition: none;
-  }
-
-  .pt-sb.is-overlay,
-  .pt-grp:not(.is-closed) > .pt-orow {
-    animation: none;
-  }
-
-  a.pt-sb-mark,
-  .pt-grp-head,
-  .pt-grp-head > svg,
-  .pt-orow > svg,
-  .pt-orow-name,
-  .pt-thumb-frame.is-card {
-    transition: none;
-  }
-}
+/* ---- moving a slide in the editor's tree ---- */
 .pt-orow.is-dragging {
-  opacity: 0.4;
+  opacity: 0.35;
 }
 
 .pt-orow[data-drop]::after,
-.pt-grp.is-drop > .pt-grp-head::after {
+.pt-grp.is-drop > .pt-grp-head::before {
   content: '';
   position: absolute;
-  left: 12px;
-  right: 10px;
-  height: 2px;
-  background: var(--pt-ink);
+  left: 8px;
+  right: 8px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--pt-accent-fill);
   pointer-events: none;
 }
 
 .pt-orow[data-drop='before']::after {
-  top: -1px;
+  top: -3px;
 }
 
-.pt-orow[data-drop='after']::after {
-  bottom: -1px;
+.pt-orow[data-drop='after']::after,
+.pt-grp.is-drop > .pt-grp-head::before {
+  bottom: -3px;
 }
 
-/* the header keeps its count text; the drop line overrides the ::after that paints it */
-.pt-grp.is-drop > .pt-grp-head::after {
-  content: '';
-  left: 10px;
-  bottom: 0;
-}
-
-.pt-grp-empty {
-  margin: 0;
-  padding: 6px 10px 6px 34px;
-  font-size: var(--pt-fs-sm);
-  line-height: 16px;
-  color: var(--pt-dim);
-}
+/* ---- the row's menu ---- */
 .pt-orow-more {
   appearance: none;
-  width: 20px;
-  height: 20px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--pt-radius);
+  border-radius: var(--pt-radius-pill);
   background: none;
-  color: var(--pt-dim);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-display);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  color: inherit;
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-display);
   cursor: pointer;
   opacity: 0;
-  transition:
-    opacity var(--pt-dur-in) var(--pt-ease),
-    color var(--pt-dur-tint) var(--pt-ease);
+  transition: opacity var(--pt-dur-tint) var(--pt-ease);
 }
 
 .pt-orow:hover .pt-orow-more,
@@ -532,51 +364,50 @@ a.pt-sb-mark:focus-visible {
 
 .pt-orow-more:hover,
 .pt-orow-more.is-on {
-  color: var(--pt-ink);
+  background: var(--pt-tone-2);
 }
 
 .pt-orow-more:focus-visible {
   opacity: 1;
-  outline: 2px solid var(--pt-ink);
+  outline: 2px solid currentColor;
   outline-offset: -2px;
 }
+
 .pt-orow-menu {
   position: fixed;
   z-index: var(--ts-layer-popover);
-  width: 220px;
   display: flex;
   flex-direction: column;
-  padding: 4px 0;
+  box-sizing: border-box;
+  width: 232px;
   max-height: calc(100vh - var(--ts-plate-top, 0px) - 8px);
+  padding: 8px;
   overflow-y: auto;
   font-family: var(--pt-text);
-  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .pt-orow-menu-head {
-  padding: 6px 12px 2px;
-  font-size: var(--pt-fs-sm);
+  padding: 8px 12px 4px;
   color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
 }
 
 .pt-orow-menu-rule {
-  display: block;
-  height: 1px;
-  margin: 4px 0;
-  background: none;
+  flex: 0 0 10px;
 }
 
 .pt-orow-menu-item {
   appearance: none;
-  display: block;
+  flex: 0 0 auto;
   width: 100%;
-  height: var(--pt-row-h);
+  height: 36px;
   margin: 0;
   padding: 0 12px;
   border: 0;
+  border-radius: var(--pt-radius);
   background: none;
-  color: var(--pt-ink-2);
-  font: var(--pt-weight) var(--pt-fs-sm) var(--pt-text);
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
   text-align: left;
   cursor: pointer;
 }
@@ -584,33 +415,11 @@ a.pt-sb-mark:focus-visible {
 .pt-orow-menu-item:hover,
 .pt-orow-menu-item:focus-visible {
   background: var(--pt-tone-2);
-  color: var(--pt-ink);
   outline: none;
 }
 
 .pt-orow-menu-item:disabled {
-  color: var(--pt-dim);
+  background: none;
+  color: var(--pt-disabled);
   cursor: default;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pt-orow-more {
-    transition: none;
-  }
-
-  .pt-orow-menu {
-    animation: none;
-  }
-}
-
-.pt-orow-people {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.pt-orow-people-more {
-  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-display);
-  font-variant-numeric: var(--pt-numerals);
-  color: var(--pt-ink-2);
 }

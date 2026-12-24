@@ -75,14 +75,10 @@ export type ShellState = {
   dir?: ShellDir;
   /** paged.length */
   total: number;
-  /** a word before the count, when the count needs one */
-  countLabel?: string;
   /** false until the shell's mount effect has applied the saved state and the hash */
   ready?: boolean;
   /** the route offers the index panel (R); absent means no */
   panel?: boolean;
-  /** the route offers the search palette (Cmd K); absent means no (SPEC 6.3, M3) */
-  search?: boolean;
   setMode: (mode: ShellMode) => void;
   setDensity: (density: ShellDensity) => void;
   setSidebar: (open: boolean) => void;

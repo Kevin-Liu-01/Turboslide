@@ -1,39 +1,51 @@
+/* The slides a show can jump to: a floating list of pictures with their numbers and names. */
 .ts-slide-list {
   position: absolute;
   z-index: var(--ts-layer-popover);
   box-sizing: border-box;
-  width: 320px;
-  max-height: min(60vh, 520px);
-  padding: 4px 0;
-  font: var(--pt-weight) var(--pt-fs)/1.3 var(--pt-text);
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  max-height: min(60vh, 560px);
+  padding: 8px;
   outline: none;
-  animation: ts-present-fade-in var(--pt-dur-in) var(--pt-ease) both;
+  font: var(--pt-weight) var(--pt-fs) / 1.35 var(--pt-text);
+  animation: ts-slide-list-in var(--pt-dur-spring) var(--pt-spring) both;
 }
 
 .ts-slide-list.is-up {
-  left: 12px;
-  bottom: 60px;
+  bottom: 76px;
+  left: max(12px, calc(50% - 180px));
+  transform-origin: 50% 100%;
 }
 
 .ts-slide-list.is-down {
-  left: 0;
-  top: calc(100% + 4px);
+  bottom: calc(100% + 8px);
+  left: 50%;
+  max-height: min(48vh, 440px);
+  margin-left: max(-180px, calc(12px - 50vw));
+  transform-origin: 50% 100%;
 }
 
 .ts-slide-list-item {
   display: grid;
-  grid-template-columns: 28px 96px minmax(0, 1fr);
+  grid-template-columns: 24px 112px minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
-  height: 56px;
-  padding: 0 10px 0 8px;
-  cursor: pointer;
+  gap: 12px;
+  height: 75px;
+  padding: 0 12px 0 6px;
+  border-radius: var(--pt-radius);
   outline: none;
+  cursor: pointer;
 }
 
 .ts-slide-list-item:hover,
 .ts-slide-list-item:focus {
-  background: var(--pt-tone-2);
+  background: var(--pt-tone);
+}
+
+.ts-slide-list-item.is-current {
+  background: var(--pt-accent-fill);
+  color: var(--pt-accent-text);
 }
 
 .ts-slide-list-item:focus-visible {
@@ -42,38 +54,36 @@
 }
 
 .ts-slide-list-n {
-  color: var(--pt-dim);
-  font-variant-numeric: var(--pt-numerals);
+  opacity: 0.75;
   text-align: right;
 }
 
 .ts-slide-list-frame {
   position: relative;
   display: block;
-  width: 96px;
-  height: 54px;
-  border: 0;
-  background: var(--pt-paper);
+  width: 112px;
+  height: 63px;
+  border-radius: calc(var(--pt-radius) - 6px);
+  background: var(--pt-tone);
   overflow: hidden;
-}
-
-.ts-slide-list-item.is-current .ts-slide-list-frame {
-  background: var(--pt-tone-3);
 }
 
 .ts-slide-list-title {
   min-width: 0;
   overflow: hidden;
-  white-space: nowrap;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-@keyframes ts-present-fade-in {
+@keyframes ts-slide-list-in {
   from {
     opacity: 0;
+    transform: translateY(8px) scale(0.96);
   }
+}
 
-  to {
-    opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  .ts-slide-list {
+    animation: none;
   }
 }

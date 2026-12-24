@@ -1,0 +1,63 @@
+/* The deck as one line (DeckStrip.tsx): the row is tall enough to press, the line inside it thin. */
+.ts-deck-strip {
+  display: flex;
+  min-width: 0;
+  padding: 0 var(--pt-gap);
+}
+
+.ts-deck-line {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  border-radius: var(--pt-radius-sm);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.ts-deck-line:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
+}
+
+.ts-deck-bit {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* 12 px tall and drawn at a third of it, so a piece grows on the compositor */
+.ts-deck-bit::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 6px);
+  left: 0;
+  right: min(3px, 30%);
+  height: 12px;
+  border-radius: calc(2px * var(--ts-round)) / calc(6px * var(--ts-round));
+  background: var(--pt-ink);
+  opacity: 0.18;
+  transform: scaleY(0.34);
+  transition:
+    transform var(--pt-dur-spring) var(--pt-spring),
+    opacity var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-deck-bit.is-start::before {
+  left: min(5px, 40%);
+}
+
+.ts-deck-bit.is-past::before {
+  opacity: 0.5;
+}
+
+.ts-deck-bit.is-on::before {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .ts-deck-bit:hover::before {
+    opacity: 1;
+    transform: none;
+  }
+}

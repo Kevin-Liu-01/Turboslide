@@ -87,7 +87,6 @@ function strip(active: string, present: boolean) {
     <ShellContext value={shellState(active, present)}>
       <Sidebar
         title="Hidden"
-        count="4 slides"
         sections={SECTIONS}
         thumb="shot"
         hrefFor={(item) => `#s/${item.id}`}

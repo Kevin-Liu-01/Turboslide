@@ -68,7 +68,6 @@ describe('presenting', () => {
       <ViewerShell
         id="deck:present"
         title="Present"
-        count="2 slides"
         sections={SECTIONS}
         modes={['slide', 'grid']}
         thumb="row"

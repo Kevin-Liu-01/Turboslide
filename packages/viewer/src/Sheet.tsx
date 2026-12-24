@@ -82,8 +82,13 @@ export type SheetProps = {
   /** the editor's zoom (gslides-parity SPEC 7.2.16); the fit when absent */
   zoom?: SheetZoom;
   present: boolean;
-  /** window.innerWidth at or below 900: a 12px pad, the sheet under the toolbar */
+  /** window.innerWidth at or below 900: the narrow pad */
   narrow: boolean;
+  /**
+   * the fitted sheet stands at the top of a narrow stage instead of its middle: the editor's, where
+   * a phone's panels rise from the bottom and would cover it (Sheet.css places the first paint)
+   */
+  high?: boolean;
   /** which way the last move went; the slide change animation reads it */
   dir: 'next' | 'prev';
   /** a click on a half of the sheet, or a swipe: pages by one (tail.html wrap click) */
@@ -120,6 +125,7 @@ export function Sheet({
   zoom = 'fit',
   present,
   narrow,
+  high = false,
   dir,
   onStep,
   edges = true,
@@ -133,8 +139,8 @@ export function Sheet({
   const touchX = useRef<number | null>(null);
   const pad = present ? SHEET_PAD.present : narrow ? SHEET_PAD.narrow : SHEET_PAD.wide;
   const fitted = fitSheetAt({ aw: stageSize.width, ah: stageSize.height, pad, zoom });
-  /* on a narrow viewport the sheet sits under the toolbar instead of centered, so the plate below it can hold the title */
-  const fit: SheetFit = narrow && !present && zoom === 'fit' ? { ...fitted, top: pad } : fitted;
+  const fit: SheetFit =
+    high && narrow && !present && zoom === 'fit' ? { ...fitted, top: pad } : fitted;
   /* a zoomed sheet larger than the stage: the stage scrolls to the rest (Editor.css [data-zoom]) */
   const zoomed = zoom !== 'fit';
   /* before the shell has measured the stage (the server render and the first client commit) the

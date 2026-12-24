@@ -665,11 +665,11 @@ test(title('svg.render.picture-gestures'), async () => {
   /* a PNG dropped on it replaces the asset in the same box */
   await selectBlock(page, blockId);
   const beforeDrop = (await blockOf(slideId, blockId))!;
-  const cc2 = await centre();
+  /* the closed panel gave its column back, so the point is the box's own on the sheet */
   await dropFileAt(
     page,
-    (cc2.x - sheet.x) / k,
-    (cc2.y - sheet.y) / k,
+    beforeDrop.pos.x + beforeDrop.pos.w / 2,
+    beforeDrop.pos.y + beforeDrop.pos.h / 2,
     await pngBytes(page, 120, 80),
     'over.png',
     'image/png',

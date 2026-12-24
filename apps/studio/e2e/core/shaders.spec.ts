@@ -1478,7 +1478,7 @@ test(title('shaders.gallery.words-and-head'), async () => {
           /^Height$/.test((l.textContent ?? '').trim()),
         ).length;
         return {
-          gap: nr && cr ? Math.round(cr.left - nr.right) : null,
+          gap: nr && cr ? Math.round(cr.top - nr.bottom) : null,
           name: (name?.textContent ?? '').trim(),
           change: (changeBtn?.textContent ?? '').trim(),
           sections,

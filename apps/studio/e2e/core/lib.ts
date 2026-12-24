@@ -1600,10 +1600,10 @@ export async function sliderFacts(
         ? el
         : el.querySelector<HTMLInputElement>('input[type="range"]'));
     const number =
-      el instanceof HTMLInputElement && el.type === 'number'
+      el instanceof HTMLInputElement && el.type !== 'range'
         ? el
-        : (el.querySelector<HTMLInputElement>('input[type="number"]') ??
-          el.parentElement?.querySelector<HTMLInputElement>('input[type="number"]') ??
+        : (el.querySelector<HTMLInputElement>('input:not([type="range"])') ??
+          el.parentElement?.querySelector<HTMLInputElement>('input:not([type="range"])') ??
           null);
     return {
       range: range !== null,
@@ -1627,10 +1627,12 @@ export async function setSliderNumber(
   value: number,
 ): Promise<number | null> {
   const root = ctl(page, control);
-  const own = (await root.getAttribute('type').catch(() => null)) === 'number';
-  let field = own ? root : root.locator('input[type="number"]').first();
+  const own = await root
+    .evaluate((el) => el instanceof HTMLInputElement && el.type !== 'range')
+    .catch(() => false);
+  let field = own ? root : root.locator('input:not([type="range"])').first();
   if (!own && (await field.count()) === 0)
-    field = root.locator('xpath=..').locator('input[type="number"]').first();
+    field = root.locator('xpath=..').locator('input:not([type="range"])').first();
   if ((await field.count()) > 0) {
     await field.click();
     await page.keyboard.press('Meta+a');

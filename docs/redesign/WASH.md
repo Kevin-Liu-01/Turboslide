@@ -160,6 +160,7 @@ View > Customize, and the same panel from the deck list. The look is kept in thi
 | Tools      | top, bottom; which ones show, and their order |
 | Slides     | left, right, bottom                           |
 | Inspector  | right, left; always open, or when asked       |
+| Last edit  | the clock, or the clock and the time          |
 | Notes      | in the inspector, under the slide             |
 | Motion     | full, reduced                                 |
 | Tooltips   | on, off                                       |

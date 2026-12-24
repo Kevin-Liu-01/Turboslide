@@ -364,10 +364,10 @@ export async function run(t) {
           ? el
           : el.querySelector('input[type="range"]'));
       const number =
-        el instanceof HTMLInputElement && el.type === 'number'
+        el instanceof HTMLInputElement && el.type !== 'range'
           ? el
-          : (el.querySelector('input[type="number"]') ??
-            el.parentElement?.querySelector('input[type="number"]') ??
+          : (el.querySelector('input:not([type="range"])') ??
+            el.parentElement?.querySelector('input:not([type="range"])') ??
             null);
       if (!range) return { control: c, range: false, number: number !== null };
       /* a range below the panel's fold reads a rect outside the viewport and a drag there meets

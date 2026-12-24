@@ -200,8 +200,28 @@
   color: var(--pt-dim);
 }
 
+/* the clock alone, until Customize asks for the time beside it and the window has the room */
 .ts-title-clock-words {
   display: none;
+}
+
+@media (min-width: 1280px) {
+  :root[data-ui-edited='words'] .ts-title-clock-words:not(:empty) {
+    display: block;
+    max-width: 200px;
+    padding-right: 8px;
+    overflow: hidden;
+    color: var(--pt-dim);
+    font: var(--pt-weight) var(--pt-fs-sm) / 1.4 var(--pt-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  :root[data-ui-edited='words'] .ts-title-clock-slot > .ts-title-dot {
+    right: auto;
+    left: 25px;
+  }
 }
 
 .ts-title-clock-slot,

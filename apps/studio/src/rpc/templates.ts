@@ -3,6 +3,7 @@ import type { CreateDeckResult, TemplateWriteResult } from '@turboslide/store/te
 import type * as S from '../server/templates';
 import type { CreateFromTemplateInput, TemplateGallery } from '../server/templates';
 import { rpcFn } from './call';
+import { DRAFT_BASE_ADDRESS } from './write';
 
 /**
  * The browser side of server/templates.ts (docs/REBUILD.md 4.3 item 1): the gallery's and the
@@ -50,7 +51,18 @@ export async function renameStoredTemplate(input: {
 export async function deleteStoredTemplate(input: {
   id: string;
 }): Promise<{ id: string; removed: true }> {
-  return deleteTemplateFn({ data: input });
+  const done = await deleteTemplateFn({ data: input });
+  await refreshDraftBase();
+  return done;
+}
+
+/** This browser keeps what /new opens for ten seconds; a new default replaces its copy at once. */
+async function refreshDraftBase(): Promise<void> {
+  await fetch(DRAFT_BASE_ADDRESS, {
+    cache: 'reload',
+    headers: { accept: 'application/json' },
+    credentials: 'same-origin',
+  }).catch(() => undefined);
 }
 
 /**
@@ -61,5 +73,7 @@ export async function deleteStoredTemplate(input: {
 export async function useTemplateForNew(input: {
   id: string;
 }): Promise<{ default: string; name: string }> {
-  return setDefaultTemplateFn({ data: input });
+  const done = await setDefaultTemplateFn({ data: input });
+  await refreshDraftBase();
+  return done;
 }

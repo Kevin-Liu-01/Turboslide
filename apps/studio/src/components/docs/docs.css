@@ -281,6 +281,13 @@
   white-space: nowrap;
 }
 
+/* the smallest phone is narrower than a flag with its value */
+@media (max-width: 359px) {
+  .ts-docs .ts-docs-body-text :not(pre) > code > .ts-docs-keep {
+    white-space: normal;
+  }
+}
+
 .ts-docs .ts-docs-body-text kbd.pt-kbd {
   display: inline-block;
   min-width: 26px;

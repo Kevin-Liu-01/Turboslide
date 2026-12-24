@@ -26,6 +26,8 @@ export type Look = {
   inspector: 'right' | 'left';
   /** whether the inspector opens with the editor on a wide window */
   inspectorOpen: 'always' | 'asked';
+  /** the last edit in the title row: its clock, or the clock and when it was */
+  lastEdit: 'icon' | 'words';
 };
 
 export const LOOK_STORAGE = 'ts-look';
@@ -44,6 +46,7 @@ export const DEFAULT_LOOK: Look = {
   slides: 'left',
   inspector: 'right',
   inspectorOpen: 'always',
+  lastEdit: 'icon',
 };
 
 /** The corner ladder's multiplier for each choice, and the type scale's. */
@@ -69,6 +72,7 @@ const CHOICES = {
   slides: ['left', 'right', 'bottom'],
   inspector: ['right', 'left'],
   inspectorOpen: ['always', 'asked'],
+  lastEdit: ['icon', 'words'],
 } as const satisfies Partial<Record<keyof Look, readonly string[]>>;
 
 const clamp = (value: unknown, low: number, high: number, fallback: number): number =>
@@ -108,6 +112,7 @@ export function readLook(saved: string | null): Look {
     slides: choice('slides'),
     inspector: choice('inspector'),
     inspectorOpen: choice('inspectorOpen'),
+    lastEdit: choice('lastEdit'),
   };
 }
 
@@ -129,6 +134,7 @@ export function lookStamp(look: Look): {
       'data-ui-slides': look.slides === 'left' ? null : look.slides,
       'data-ui-inspector': look.inspector === 'left' ? 'left' : null,
       'data-ui-colour': look.colour === 'slide' ? null : look.colour,
+      'data-ui-edited': look.lastEdit === 'words' ? 'words' : null,
     },
     properties: {
       '--ts-round': look.corners === 'round' ? null : String(CORNER_SCALE[look.corners]),
@@ -158,4 +164,4 @@ export const INSPECTOR_FROM_PX = 1200;
  * person's own layout; customize.test.ts runs it beside the module over every choice and holds the
  * two equal. `data-boot-panel` keeps the inspector's column for an editor that will open it.
  */
-export const LOOK_BOOT_STATEMENT = `try{var tsLook=function(){var p=null;try{p=JSON.parse(localStorage.getItem('${LOOK_STORAGE}')||'null')}catch(e){}p=p&&typeof p==='object'?p:{};var r=document.documentElement,a=function(n,v){v===null?r.removeAttribute(n):r.setAttribute(n,v)},c=function(n,v){v===null?r.style.removeProperty(n):r.style.setProperty(n,v)},n=function(v,l,h,d){return typeof v==='number'&&isFinite(v)?Math.min(h,Math.max(l,v)):d},k=n(p.strength,0.4,1.6,1);a('data-ui-size',p.size==='compact'?'compact':null);a('data-ui-menus',p.menus==='row'?'row':null);a('data-ui-tools',p.tools==='bottom'?'bottom':null);a('data-ui-slides',p.slides==='right'||p.slides==='bottom'?p.slides:null);a('data-ui-inspector',p.inspector==='left'?'left':null);a('data-ui-colour',p.colour==='hue'||p.colour==='grey'?p.colour:null);c('--ts-round',p.corners==='soft'?'${CORNER_SCALE.soft}':p.corners==='square'?'${CORNER_SCALE.square}':null);c('--ts-text',p.text==='small'?'${TEXT_SCALE.small}':p.text==='large'?'${TEXT_SCALE.large}':null);c('--ts-room-k',k===1?null:String(k));c('--ts-room-own-h',p.colour==='hue'?String(n(p.hue,0,359,${DEFAULT_LOOK.hue})):null);a('data-boot-panel',p.inspectorOpen!=='asked'&&innerWidth>=${INSPECTOR_FROM_PX}?'1':null)};tsLook()}catch(e){}`;
+export const LOOK_BOOT_STATEMENT = `try{var tsLook=function(){var p=null;try{p=JSON.parse(localStorage.getItem('${LOOK_STORAGE}')||'null')}catch(e){}p=p&&typeof p==='object'?p:{};var r=document.documentElement,a=function(n,v){v===null?r.removeAttribute(n):r.setAttribute(n,v)},c=function(n,v){v===null?r.style.removeProperty(n):r.style.setProperty(n,v)},n=function(v,l,h,d){return typeof v==='number'&&isFinite(v)?Math.min(h,Math.max(l,v)):d},k=n(p.strength,0.4,1.6,1);a('data-ui-size',p.size==='compact'?'compact':null);a('data-ui-menus',p.menus==='row'?'row':null);a('data-ui-tools',p.tools==='bottom'?'bottom':null);a('data-ui-slides',p.slides==='right'||p.slides==='bottom'?p.slides:null);a('data-ui-inspector',p.inspector==='left'?'left':null);a('data-ui-colour',p.colour==='hue'||p.colour==='grey'?p.colour:null);a('data-ui-edited',p.lastEdit==='words'?'words':null);c('--ts-round',p.corners==='soft'?'${CORNER_SCALE.soft}':p.corners==='square'?'${CORNER_SCALE.square}':null);c('--ts-text',p.text==='small'?'${TEXT_SCALE.small}':p.text==='large'?'${TEXT_SCALE.large}':null);c('--ts-room-k',k===1?null:String(k));c('--ts-room-own-h',p.colour==='hue'?String(n(p.hue,0,359,${DEFAULT_LOOK.hue})):null);a('data-boot-panel',p.inspectorOpen!=='asked'&&innerWidth>=${INSPECTOR_FROM_PX}?'1':null)};tsLook()}catch(e){}`;

@@ -1177,7 +1177,7 @@
 
   /* "and agents" and its row of marks share the title's last line */
   .ts-site .t-display {
-    font-size: clamp(1.75rem, 10.2vw, 4.5rem);
+    font-size: clamp(1.75rem, 9.6vw, 4.5rem);
   }
 
   .ts-site .site-hero-copy {

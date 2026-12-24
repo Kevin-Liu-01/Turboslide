@@ -613,6 +613,13 @@ export function CustomizeWindow({
             options={TOOLS}
             onChange={(tools) => setLook({ tools })}
           />
+          <Toggle
+            label="Time of last edit"
+            doc="When the presentation last changed, beside its title"
+            control="customize.lastEdit"
+            on={look.lastEdit === 'words'}
+            onChange={(on) => setLook({ lastEdit: on ? 'words' : 'icon' })}
+          />
           {parts === undefined ? null : (
             <Toggle
               label="Speaker notes"

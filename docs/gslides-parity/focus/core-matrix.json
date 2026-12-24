@@ -6963,7 +6963,7 @@
     {
       "id": "fonts.preload.italic-on-edit-only",
       "feature": "fonts",
-      "interaction": "/decks carries two font preload links (the Katagami Text core and Inter's Latin upright); /edit carries three: those two preloads and the italic prefetch (a prefetch since the console hotfix of 2026-09-29, so the browser draws no unused preload warning)",
+      "interaction": "/decks carries two font preload links (the Katagami Round core and Inter's Latin upright); /edit carries three: those two preloads and the italic prefetch (a prefetch since the console hotfix of 2026-09-29, so the browser draws no unused preload warning)",
       "driver": "core/brand.spec.ts",
       "today": "not driven",
       "evidence": "audit-fonts 12 (__root.tsx 124 to 137)",
@@ -11382,7 +11382,7 @@
     {
       "id": "chrome.select.look",
       "feature": "chrome",
-      "interaction": "At 1440 and 390 in both appearances, the Share dialog's General access dropdown: the trigger is 32 px with no border and takes a tone when open, `--pt-ink` text in Katagami Round with tabular figures and the sprite's chevron; the open list computes the one lift and no border; rows have the holder's corner less its inset and tabular figures; the lit row draws `--pt-plate`; row text on paper and the lit row's ink on `--pt-plate` hold 4.5:1. In the light appearance at 1440 the compact trigger of the table's Format options is 32 px, the Publish size field is 40 px, radius 16 px and a tone with no border, and in the Publish size list the figures \"480\" of Small and \"960\" of Medium measure the same width. In forced colours (emulated) the General access list's active option computes the system's Highlight ground and HighlightText ink (4.5:1), the chosen row draws its check at 3:1 on the list's ground, and the focused trigger, open and closed, draws a 2 px solid outline 1 px outside its border",
+      "interaction": "At 1440 and 390 in both appearances, the Share dialog's General access dropdown: the trigger is 32 px with no border and takes a tone when open, `--pt-ink` text in Katagami Round with tabular figures and the sprite's chevron; the open list computes the one lift and no border; rows have the holder's corner less its inset and tabular figures; the lit row draws `--pt-plate`; row text on paper and the lit row's ink on `--pt-plate` hold 4.5:1. In the light appearance at 1440 the table's Format options triggers and the Publish size field are 40 px, radius 16 px and a tone with no border, and in the Publish size list the figures \"480\" of Small and \"960\" of Medium measure the same width. In forced colours (emulated) the General access list's active option computes the system's Highlight ground and HighlightText ink (4.5:1), the chosen row draws its check at 3:1 on the list's ground, and the focused trigger, open and closed, draws a 2 px solid outline 1 px outside its border",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 1,

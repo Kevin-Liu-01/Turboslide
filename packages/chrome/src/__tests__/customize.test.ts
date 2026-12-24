@@ -39,6 +39,7 @@ const LOOKS: Partial<Look>[] = [
   { slides: 'right' },
   { slides: 'bottom' },
   { inspector: 'left' },
+  { lastEdit: 'words' },
   { hiddenTools: ['toolbar.print'], toolOrder: ['toolbar.undo'] },
 ];
 

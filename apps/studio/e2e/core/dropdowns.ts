@@ -1177,18 +1177,17 @@ export function chromeDropdowns(): string[] {
       await mode.press('Escape');
       await closeDialogs(page);
     }
-    /* the compact trigger: Format options of the table, 32 px */
+    /* the inspector's trigger: a field like the others beside it, 40 px */
     const person = await personAt(browser, 'light');
     const page = await freshEditor(person);
     await pick(page, 'dd-table');
     await formatOptions(page);
-    const compact = page
-      .locator('[data-control^="formatOptions."][role="combobox"].is-compact:visible')
+    const inspector = page
+      .locator('[data-control^="formatOptions."][role="combobox"]:visible')
       .first();
-    await compact.waitFor({ timeout: 15_000 });
-    const height = await compact.evaluate((el) => el.getBoundingClientRect().height);
-    readings.push(`compact ${height}`);
-    expect(height, 'the compact trigger is 32 px').toBeCloseTo(32, 0);
+    const height = await inspector.evaluate((el) => el.getBoundingClientRect().height);
+    readings.push(`inspector ${height}`);
+    expect(height, "the inspector's trigger is 40 px").toBeCloseTo(40, 0);
     /* tabular figures: "480" and "960" of the Publish size list measure the same width */
     await openPublishEmbed(page);
     const size = triggerOf(page, 'dialog.publish.size');

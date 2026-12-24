@@ -200,6 +200,13 @@ body {
   background: var(--pt-tone-3);
 }
 
+/* a small window: the tools stand over the strip too */
+@media (max-width: 1023px) {
+  .ts-skeleton[data-skeleton='editor'] > .ts-skeleton-tools {
+    left: 50%;
+  }
+}
+
 /* a tablet: no strip and no inspector beside the stage */
 @media (max-width: 900px) {
   .ts-skeleton[data-skeleton='editor'],

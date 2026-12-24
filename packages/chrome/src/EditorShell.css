@@ -353,6 +353,13 @@
   }
 }
 
+/* the server draws the strip before the width is known: no column for it here */
+@media (min-width: 720px) and (max-width: 900px) {
+  .pt-viewer.is-editor:not(.is-present) > .pt-sb:not(.is-overlay) {
+    display: none;
+  }
+}
+
 @media (min-width: 901px) and (max-width: 1023px) {
   :root:root .pt-viewer.is-editor:not(.is-present) {
     grid-template-columns: var(--ts-strip) minmax(0, 1fr);

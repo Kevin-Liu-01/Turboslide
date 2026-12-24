@@ -203,7 +203,11 @@ async function contractOf(trigger: Locator): Promise<{ control: string; misses: 
 async function everyDropdown(page: Page, surface: string, readings: string[], failures: string[]) {
   const selects = await page.locator('select').count();
   if (selects > 0) failures.push(`${surface}: ${selects} select elements`);
-  const triggers = page.locator('[role="combobox"].ts-dropdown-trigger:visible');
+  /* what is behind an open window or link popover (the inspector stays drawn there) is not its own */
+  let within = '';
+  for (const root of ['.ts-dialog:not([data-exiting] *)', '[data-control="popover.link"]'])
+    if (within === '' && (await page.locator(root).count()) > 0) within = `${root} `;
+  const triggers = page.locator(`${within}[role="combobox"].ts-dropdown-trigger:visible`);
   const count = await triggers.count();
   if (count === 0) failures.push(`${surface}: no dropdown drawn`);
   const seen: string[] = [];

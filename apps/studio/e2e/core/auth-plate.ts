@@ -1008,7 +1008,7 @@ export function authPlateRows(): string[] {
     try {
       /* the pages: a link to /signin with the page to return to, answering 200 */
       const links: [string, string, string, string][] = [
-        ['/home', 'home.nav.signIn', '[data-control="home.nav.signIn"]', '/home'],
+        ['/home', 'site.nav.signIn', '[data-control="site.nav.signIn"]', '/home'],
         ['/decks', 'home.signIn', '.ts-home-page[data-hydrated]', '/decks'],
       ];
       const missing = `/edit/no-such-deck-plate-${Date.now()}`;

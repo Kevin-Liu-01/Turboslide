@@ -222,6 +222,16 @@ function isTight(handle: Handle, box: Box | null, k: number): boolean {
   return false;
 }
 
+/** An object side shorter than this many CSS pixels has no room for a finger's reach from both ends. */
+const REACH_SIDE_PX = 72;
+
+/** The short axes of the object a resize handle belongs to: `x`, `y` or both. */
+function shortAxes(handle: Handle, box: Box | null, k: number): string | undefined {
+  if (handle.kind !== 'free-resize' || box === null) return undefined;
+  const axes = [box[2] * k < REACH_SIDE_PX ? 'x' : '', box[3] * k < REACH_SIDE_PX ? 'y' : ''];
+  return axes.filter(Boolean).join(' ') || undefined;
+}
+
 /** The Cmd key on Apple platforms, Ctrl elsewhere, for the tooltips. */
 function modKey(): string {
   return typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.userAgent)
@@ -368,6 +378,8 @@ type HandleButtonProps = {
   angle?: number;
   /** the side this handle stands on is too short for a pill */
   tight?: boolean;
+  /** the axes on which the object is too small for the handles to reach inward under a finger */
+  short?: string;
   children?: ReactNode;
 };
 
@@ -379,6 +391,7 @@ function HandleButton({
   onKey,
   angle,
   tight,
+  short,
   children,
 }: HandleButtonProps) {
   const tip = handleTip(handle);
@@ -391,6 +404,7 @@ function HandleButton({
       data-shape={handle.shape}
       data-dir={handle.dir}
       data-tight={tight === true ? '' : undefined}
+      data-short={short}
       data-index={handle.index}
       data-axis={handle.axis}
       data-alt-only={handle.alt ? '' : undefined}
@@ -572,6 +586,7 @@ export function Overlay({ view }: OverlayProps) {
       onKey={onHandleKey}
       angle={angle}
       tight={isTight(handle, ringBox, k)}
+      short={shortAxes(handle, ringBox, k)}
     />
   );
   const readout =

@@ -1043,8 +1043,8 @@ export function designSignIn(): string[] {
     const links = [
       {
         path: '/home',
-        control: 'home.nav.signIn',
-        ready: '[data-control="home.nav.signIn"]',
+        control: 'site.nav.signIn',
+        ready: '[data-control="site.nav.signIn"]',
         next: '/home',
       },
       {

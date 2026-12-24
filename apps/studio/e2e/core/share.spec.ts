@@ -1791,27 +1791,10 @@ test(title('assist.viewer.disabled'), async ({ browser }) => {
     await visitor.waitForURL((u) => !u.pathname.startsWith('/s/'), { timeout: 30_000 });
     await visitor.waitForSelector('.pt-viewer', { timeout: 30_000 });
     await visitor.waitForTimeout(600);
-    const button = ctl(visitor, 'title.assist');
-    if ((await button.count()) > 0) await button.click().catch(() => undefined);
-    const sentence = await visitor
-      .locator('[data-control="panel.assist.viewer"], [data-control="panel.assist"]')
-      .first()
-      .textContent({ timeout: 8000 })
-      .catch(() => null);
-    const disabled = await visitor.evaluate(() => {
-      const el = document.querySelector(
-        '[data-control="panel.assist.prompt"], [data-control="panel.assist.send"]',
-      );
-      return el ? el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true' : null;
-    });
-    test.info().annotations.push({
-      type: 'viewer',
-      description: `sentence "${sentence ?? 'none'}"; prompt disabled ${disabled}`,
-    });
-    expect(sentence ?? '', 'the viewer sees the disabled panel with its sentence').toMatch(
-      /Commenters and editors can use the assistant/,
-    );
-    if (disabled !== null) expect(disabled, 'the prompt is disabled').toBe(true);
+    expect(await ctl(visitor, 'title.assist').count(), 'a reader has no Assist button').toBe(0);
+    await visitor.keyboard.press('ControlOrMeta+j');
+    await visitor.waitForTimeout(400);
+    expect(await ctl(visitor, 'panel.assist').count(), 'the key opens no panel').toBe(0);
   } finally {
     await closeSecond(other, visitor);
   }
@@ -2919,7 +2902,6 @@ test(title('realtime.departed-guest.name-stable'), async ({ browser }) => {
   test.setTimeout(300_000);
   await openEditor(page, deck);
   const first = (await slideOrder(page))[0]!;
-  const before = ((await state(page)).comments?.threads ?? []).length;
   /* the Cloudflare phase (R4-R5b): B joins through the second app instance when a run names one */
   const { context: other, page: second } = await secondEditor(browser, SHARE_B_BASE);
   let guestPrincipal = '';
@@ -2928,6 +2910,8 @@ test(title('realtime.departed-guest.name-stable'), async ({ browser }) => {
     const named = await nameSecond(second, 'Imani Okafor');
     expect(named, 'the second browser typed a name').toBe(true);
     guestPrincipal = (await peopleRows(second)).self?.principalId ?? '';
+    /* the threads load after the editor paints, so they are counted once the name is in */
+    const before = ((await state(second)).comments?.threads ?? []).length;
     await clickCard(second, first);
     await second.keyboard.press('Escape');
     await second.keyboard.press('Meta+Alt+m');

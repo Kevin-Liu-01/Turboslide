@@ -161,6 +161,23 @@
     position: absolute;
     inset: -14px;
   }
+
+  /* on a small object the reach goes outward alone, so the middle still takes a tap for the text */
+  .ts-handle[data-short~='y'][data-dir^='n']::after {
+    bottom: 0;
+  }
+
+  .ts-handle[data-short~='y'][data-dir^='s']::after {
+    top: 0;
+  }
+
+  .ts-handle[data-short~='x'][data-dir$='w']::after {
+    right: 0;
+  }
+
+  .ts-handle[data-short~='x'][data-dir$='e']::after {
+    left: 0;
+  }
 }
 
 /* a seam or an edge: a bar down the middle of the hit box, seen once the pointer finds it */

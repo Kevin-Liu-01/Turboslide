@@ -139,7 +139,7 @@
     {
       "id": "decks.list.read",
       "feature": "decks",
-      "interaction": "/decks lists Blank presentation, the GT brand deck and the store cards, this browser's decks first with the line Opened (docs/archive/rounds/POLISH.md 2.7 item 75: the Recent row is gone)",
+      "interaction": "/decks draws New Presentation, the GT brand deck and the store cards, this browser's decks first with the line Opened (docs/archive/rounds/POLISH.md 2.7 item 75: the Recent row is gone)",
       "driver": "core/decks.spec.ts",
       "today": "works",
       "evidence": "audit-decks row 26"
@@ -307,7 +307,7 @@
     {
       "id": "decks.trash.delete-forever-enter",
       "feature": "decks",
-      "interaction": "Delete forever, then Enter in the dialog: the focus starts on Cancel, so Enter keeps the deck, and the Delete Forever tooltip names no key",
+      "interaction": "Delete forever, then Enter in the dialog: the focus starts on Cancel, so Enter keeps the deck, and Delete Forever names no key and draws no tooltip that repeats it",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -4987,7 +4987,7 @@
     {
       "id": "decks.trash.button-heights",
       "feature": "decks",
-      "interaction": "Restore and Delete forever are 32 px; Delete forever is in ink with its glyph; no button on the page carries `is-solid` (Empty trash is a text button like the rest, docs/archive/rounds/POLISH.md 2.7 item 97)",
+      "interaction": "Restore and Delete forever are 40 px; Delete forever is in ink with its glyph; no button on the page carries `is-solid` (Empty trash is a text button like the rest, docs/archive/rounds/POLISH.md 2.7 item 97)",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "evidence": "audit-interface 21",
@@ -4997,7 +4997,7 @@
     {
       "id": "decks.trash.confirm-dialog-chrome",
       "feature": "decks",
-      "interaction": "Delete forever's confirm is the chrome Dialog with an 18 px title and a lead line; Escape and a click outside close it",
+      "interaction": "Delete forever's confirm is the chrome Dialog with a 20 px title and a lead line; Escape and a click outside close it",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "evidence": "audit-interface 29",
@@ -5024,7 +5024,7 @@
     {
       "id": "decks.notfound.sentence-case",
       "feature": "decks",
-      "interaction": "Not found's three buttons read in Title Case at 40 px",
+      "interaction": "Not found's three buttons read in Title Case at 52 px",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "evidence": "audit-interface 37",
@@ -5047,7 +5047,7 @@
     {
       "id": "templates.gallery.strip-and-link",
       "feature": "templates",
-      "interaction": "The /decks strip reads Blank, then the organisation's templates in the index's order, and the Template gallery link",
+      "interaction": "/decks starts a deck from New Presentation or the GT brand deck, and the Templates link opens the gallery",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "evidence": "audit-brand 3 (t-01)",
@@ -5439,7 +5439,7 @@
     {
       "id": "present.presenter.sentence-case",
       "feature": "present",
-      "interaction": "The presenter's labels read Timer, Time, Previous slide, Next slide in ink-2 at 12.5 px; the arrows are ink-2",
+      "interaction": "The presenter's timer is named Timer and counts, the clock reads the time, its labels are in sentence case, and the arrows are named Previous slide and Next slide at 40 px or more",
       "driver": "core/present.spec.ts",
       "today": "broken",
       "evidence": "audit-interface 26",
@@ -6036,7 +6036,7 @@
     {
       "id": "assist.viewer.disabled",
       "feature": "assist",
-      "interaction": "A view link visitor sees the panel disabled with \"Commenters and editors can use the assistant\"",
+      "interaction": "A view link visitor has no Assist button and Cmd J opens no panel",
       "driver": "core/share.spec.ts",
       "today": "not driven",
       "evidence": "audit-assist 5",
@@ -10401,7 +10401,7 @@
     {
       "id": "home.page.layout",
       "feature": "decks",
-      "interaction": "At 1440 and 390 in both appearances /home draws the 56 px bar with the vector mark, one h1, the four chapters' headings in order (Agents edit beside you; Charts and tables in every theme; Edit together; Present from the editor), five figures (the hero's editor and one editor in each chapter) and the footer's four columns with the vector mark; nothing is wider than the viewport; every corner on the ladder (0, 4, 6, 8 px, round) and no shadow with a blur or an offset outside the title's avatars",
+      "interaction": "At 1440 and 390 in both appearances /home draws the 68 px bar with the vector mark, one h1, the four chapters' headings in order (Agents edit beside you; Charts and tables in every theme; Edit together; Present from the editor), five figures (the hero's editor and one editor in each chapter) and the footer's four columns with the vector mark; nothing is wider than the viewport; no border is drawn and no shadow has a blur or an offset",
       "driver": "core/home.spec.ts",
       "today": "not driven",
       "evidence": "docs/SITE.md A; the brief's problems L1 to L13 of the landing before it",
@@ -10865,7 +10865,7 @@
     {
       "id": "accounts.signin.one-dialog",
       "feature": "share",
-      "interaction": "Sign In on /home, /decks and You need access is a link to /signin?next=<page>; in the editor it opens one window; both draw the one plate (data-auth-plate with the state id); in the window the lead and every control start at the 24 px inset, every label reads 4.5:1 or more on its own ground enabled, disabled and after typing, the focus ring is 1 px ink, inset, and the window ends at most 24 px under its last control; both appearances",
+      "interaction": "Sign In on /home, /decks and You need access is a link to /signin?next=<page>; in the editor it opens one window; both draw the one plate (data-auth-plate with the state id); in the window the lead and every control start at the 28 px inset, every label reads 4.5:1 or more on its own ground enabled, disabled and after typing, the focus ring is 2 px ink on the control's own edge, and the window ends at most 28 px under its last control; both appearances",
       "driver": "core/share.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -11051,7 +11051,7 @@
     {
       "id": "accounts.sign-in-fits",
       "feature": "share",
-      "interaction": "The editor's sign in window is as tall as its content at 1440 and 390: at most its 24 px padding under the last control, no action bar, and an error line only in the states that can answer; a deployment that offers no sign in draws no Sign In and the row reads the title row",
+      "interaction": "The editor's sign in window is as tall as its content at 1440 and 390: at most its 28 px padding under the last control, no action bar, and an error line only in the states that can answer; a deployment that offers no sign in draws no Sign In and the row reads the title row",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -11101,7 +11101,7 @@
     {
       "id": "accounts.plate.signin-page",
       "feature": "share",
-      "interaction": "/signin at 1440 and 390 in both appearances answers 200 and draws the plate: the mark (a link to /decks) 40 px over the 30 px heading \"Sign in to Turboslide\", the lede, every provider row and the email rows the deployment offers (Continue with Google first where it is a method), 44 px controls the column's width at the 6 px corner, the foot sentence, the theme button; the column min(464px, 100vw - 40px); from 1024 px the Blue Marble twin of the shown appearance with its credit, and none under 1024; a signed in visitor is redirected to next; on a hosted deployment /dev/auth answers 404",
+      "interaction": "/signin at 1440 and 390 in both appearances answers 200 and draws the plate: the mark (a link to /decks) 40 px over the 38 to 56 px heading \"Sign in to Turboslide\", the lede, every provider row and the email rows the deployment offers (Continue with Google first where it is a method), 52 px controls the column's width, pills and fields at the ladder's 16 px corner or rounder, the foot sentence, the theme button; the column min(464px, 100vw - 40px); from 1024 px the Blue Marble twin of the shown appearance with its credit, and none under 1024; a signed in visitor is redirected to next; on a hosted deployment /dev/auth answers 404",
       "driver": "core/share.spec.ts",
       "today": "broken",
       "severity": 2,
@@ -11121,7 +11121,7 @@
     {
       "id": "accounts.google-button-guideline",
       "feature": "share",
-      "interaction": "On /signin and in the editor's sign in window, in both appearances: Continue with Google draws #FFFFFF with a 1 px #747775 edge on light and #131314 with a 1 px #8E918F edge on dark, the standard four colour G at 18 px, and the label \"Continue with Google\" in Katagami Text 500 at 4.5:1 or more on that fill; not driven with the reason on a server without a Google client",
+      "interaction": "On /signin and in the editor's sign in window, in both appearances: Continue with Google draws Google's neutral #F2F2F2 with no edge in both appearances, the standard four colour G at 20 px, and the label \"Continue with Google\" in Katagami Round 500 at 4.5:1 or more on that fill; not driven with the reason on a server without a Google client",
       "driver": "core/share.spec.ts",
       "today": "broken",
       "severity": 2,
@@ -11140,7 +11140,7 @@
     {
       "id": "accounts.plate.states",
       "feature": "share",
-      "interaction": "Local: /dev/auth?state=<id>&host=page and host=window with chrome=0, for every state of docs/POLISH-2.md 4.4 at 1440 and 390 in both appearances: the lede and every control start at the column's inset (24 px in the window); every button label reads 4.5:1 or more on its own ground, enabled and disabled; no vertical gap over 32 px between two content boxes and, in the window, at most its 24 px padding under the last control; the focus ring is 1 px ink, inset; headings in sentence case, buttons in Title Case, a period after every sentence; the device code and the countdown in tabular figures; no word the competitor guard matches",
+      "interaction": "Local: /dev/auth?state=<id>&host=page and host=window with chrome=0, for every state of docs/POLISH-2.md 4.4 at 1440 and 390 in both appearances: the lede and every control start at the column's inset (28 px in the window, 20 px on a phone); every button label reads 4.5:1 or more on its own ground, enabled and disabled; no vertical gap over 32 px between two content boxes and, in the window, at most its own padding under the last control; the focus ring is 2 px ink on the control's own edge; headings in sentence case, buttons in Title Case, a period after every sentence; the device code and the countdown in tabular figures; no word the competitor guard matches",
       "driver": "e2e/accounts.spec.ts",
       "today": "not driven",
       "evidence": "research-auth 4.3, 4.4; Kevin's screenshot of 2026-10-07",
@@ -11168,7 +11168,7 @@
     {
       "id": "accounts.dialog-in-brand",
       "feature": "share",
-      "interaction": "The plate on /signin and in the editor's window, in both appearances: Katagami Text in its default glyphs, the chrome's tokens, 6 px controls, the 8 px window and no box around the page's column, provider rows with the mark and the words aligned left, one hairline \"or\" row, Title Case buttons, the mark at the page's head, no Cancel, no footer and no shadow",
+      "interaction": "The plate on /signin and in the editor's window, in both appearances: Katagami Round in its default glyphs, the chrome's tokens, pill controls, the 28 px window and no box around the page's column, provider rows with the mark before the words, one \"or\" row with no rule, Title Case buttons, the mark at the page's head, no Cancel, no footer, no border, and a shadow on the window alone (its lift)",
       "driver": "core/share.spec.ts",
       "today": "broken",
       "severity": 2,
@@ -11214,7 +11214,7 @@
     {
       "id": "help.docs.page",
       "feature": "help",
-      "interaction": "/docs and every docs page answer 200 at 1440 and 390 in both appearances and draw the site's 56 px bar (the T in a box and the word, Documentation, the search field, the theme button, New Presentation over 720 px), the navigation's three groups with the current page marked from 1024 px and the Contents disclosure in its place under 1024 px, the title in sentence case, the description, Copy Page in the page tools (beside the article from 1280 px, under it below), the article at most 720 px wide, the on this page column from 1280 px, previous and next and the compact footer; the search is a 288 px field from 1024 px and a 32 px button under it; corners on the ladder (buttons and the search 6 px, key chips and the code panel's Copy 4 px, code panels, callouts, index rows, figures, the pager and rows square); no box-shadow with a blur or an offset; the shared scrollbar; no page wider than the window at 320, 390, 768, 1024 and 1440; a miss under /docs answers 404 with `private, no-store` and draws the docs layout with the three closest pages to the address asked for, its scripts admitted by the policy on every load, a second load of the same address included, and the rows fill with a layout shift of at most 0.01 at 390",
+      "interaction": "/docs and every docs page answer 200 at 1440 and 390 in both appearances and draw the site's 56 px bar (the T in a box and the word, Documentation, the search field, the theme button, New Presentation over 720 px), the navigation's three groups with the current page marked from 1024 px and the Contents disclosure in its place under 1024 px, the title in sentence case, the description, Copy Page in the page tools (beside the article from 1280 px, under it below), the article at most 720 px wide, the on this page column from 1280 px, previous and next and the compact footer; the search is a 288 px field from 1024 px and a 32 px button under it; corners on the ladder of docs/redesign/WASH.md (pill controls, 16 px fields, 24 px panels); no border and no shadow; no scrollbar drawn; no page wider than the window at 320, 390, 768, 1024 and 1440; a miss under /docs answers 404 with `private, no-store` and draws the docs layout with the three closest pages to the address asked for, its scripts admitted by the policy on every load, a second load of the same address included, and the rows fill with a layout shift of at most 0.01 at 390",
       "driver": "core/docs.spec.ts",
       "today": "broken",
       "severity": 2,
@@ -11264,7 +11264,7 @@
     {
       "id": "help.docs.copy-page",
       "feature": "help",
-      "interaction": "Copy Page writes the page's twin to the clipboard (read back equal to the .md response); its menu, a 6 px plate on the popover layer, lists View as Markdown, llms.txt, Full documentation for agents, Open in Claude and Open in ChatGPT, and the OpenAPI document on reference pages, each a link with its address",
+      "interaction": "Copy Page writes the page's twin to the clipboard (read back equal to the .md response); its menu, a 24 px plate on the popover layer, lists View as Markdown, llms.txt, Full documentation for agents, Open in Claude and Open in ChatGPT, and the OpenAPI document on reference pages, each a link with its address",
       "driver": "core/docs.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -11294,7 +11294,7 @@
     {
       "id": "chrome.font.official-inter",
       "feature": "chrome",
-      "interaction": "Cold at 1440 on /home, /decks, /new, /signin and /docs the Katagami Text core is among the font responses; besides the Katagami files there is at most one font file, InterVariable-latin.woff2, and on /new exactly that one, its bytes and sha256 equal to its web record in packages/fonts/export/fonts.json; document.fonts holds one loaded Inter face on /new and at most one elsewhere; in spans of that face, where it is loaded, at 100 px, weight 400, font-optical-sizing none, font-kerning none, '6969' measures 4 x 1,191 / 2,048 x 100 px with 'ss01' and 4 x 1,270 / 2,048 x 100 px without, 'aaaa' 4 x 1,254 / 2,048 x 100 px with 'cv11' and 4 x 1,150 / 2,048 x 100 px without, each within 1 px, and with 'tnum' '1111' and '0000' measure the same width",
+      "interaction": "Cold at 1440 on /home, /decks, /new, /signin and /docs the Katagami Round core is among the font responses; besides the Katagami files there is at most one font file, InterVariable-latin.woff2, and on /new exactly that one, its bytes and sha256 equal to its web record in packages/fonts/export/fonts.json; document.fonts holds one loaded Inter face on /new and at most one elsewhere; in spans of that face, where it is loaded, at 100 px, weight 400, font-optical-sizing none, font-kerning none, '6969' measures 4 x 1,191 / 2,048 x 100 px with 'ss01' and 4 x 1,270 / 2,048 x 100 px without, 'aaaa' 4 x 1,254 / 2,048 x 100 px with 'cv11' and 4 x 1,150 / 2,048 x 100 px without, each within 1 px, and with 'tnum' '1111' and '0000' measure the same width",
       "driver": "core/chrome.spec.ts",
       "today": "works",
       "evidence": "research-header 4.1 (Version 4.001;git-9221beed3, opsz 14 to 32, wght 100 to 900, 42 features in the Latin subset); docs/DESIGN.md 4.2 (the advance widths)",
@@ -11342,7 +11342,7 @@
     {
       "id": "chrome.select.pointer",
       "feature": "chrome",
-      "interaction": "The Share dialog: a click on General access opens the list under the trigger, its left edge within 1 px of the trigger's and its width at least the trigger's; the chosen row draws the check and `aria-selected`; a hovered row draws `--pt-plate`; a click on Anyone with the link closes the list, sends one `share.setGeneralAccess` and draws the link role field; a click on the open trigger closes the list with no request; a press on the dialog's title closes the list with no request and leaves the dialog open (the open list covers the sentence under the field). The Download dialog's Appearance field, inside its `label`: a click on Dark closes the list, which stays closed 500 ms later, and the trigger reads Dark",
+      "interaction": "The Share dialog: a click on General access opens the list under the trigger, its left edge within 1 px of the trigger's and its width at least the trigger's; the chosen row draws the check and `aria-selected`; a hovered row draws `--pt-tone`; a click on Anyone with the link closes the list, sends one `share.setGeneralAccess` and draws the link role field; a click on the open trigger closes the list with no request; a press on the dialog's title closes the list with no request and leaves the dialog open (the open list covers the sentence under the field). The Download dialog's Appearance field, inside its `label`: a click on Dark closes the list, which stays closed 500 ms later, and the trigger reads Dark",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 1,

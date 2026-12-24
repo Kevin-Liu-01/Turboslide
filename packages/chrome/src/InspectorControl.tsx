@@ -7,7 +7,7 @@ import type { ControlSpec } from './inspector/generate';
 import { AssetControl } from './inspector/asset';
 import { CheckControl } from './inspector/check';
 import { IconControl } from './inspector/icon';
-import { JsonControl } from './inspector/json';
+import { JsonControl, pickOf } from './inspector/json';
 import { LintMark } from './inspector/lint-mark';
 import { PaletteControl } from './inspector/palette';
 import { PositionControl } from './inspector/position';
@@ -89,6 +89,7 @@ export function InspectorControl({
   unnamed = false,
 }: InspectorControlProps) {
   const [error, setError] = useState<string | null>(null);
+  const [custom, setCustom] = useState(false);
 
   const change = (value: unknown) => {
     if (value === undefined) {
@@ -146,7 +147,7 @@ export function InspectorControl({
       control = <PositionControl {...props} />;
       break;
     case 'json':
-      control = <JsonControl {...props} />;
+      control = <JsonControl {...props} custom={custom} onCustom={setCustom} />;
       break;
     case 'readonly':
       control = (
@@ -157,7 +158,13 @@ export function InspectorControl({
       break;
   }
 
-  const wide = WIDE_KINDS.has(spec.kind);
+  /* a structure on one of its common forms is a dropdown in the row, as an enum is */
+  const formed =
+    spec.kind === 'json' &&
+    spec.options !== undefined &&
+    !custom &&
+    pickOf(spec.value, spec.options) !== 'custom';
+  const wide = WIDE_KINDS.has(spec.kind) && !formed;
   const marks = findingsForPath(findings, spec.path);
   const label = rowLabel(spec);
   const doc = spec.inspector.help ?? `${label} of the ${spec.label.split(':')[0] ?? 'object'}.`;

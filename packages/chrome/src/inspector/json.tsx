@@ -6,7 +6,7 @@ import { detectPlatform } from '../menus/platform';
 import { Select } from '../Select';
 import { tipProps } from '../Tooltip';
 import type { ControlProps } from './props';
-import { optionValue } from './props';
+import { optionLabel, optionValue } from './props';
 
 import './json.css';
 
@@ -24,7 +24,10 @@ function show(value: unknown): string {
 }
 
 /** The snap value a field's current value is, or `custom` when it is not one of them. */
-function pickOf(value: unknown, options: ReadonlyArray<string | number> | undefined): string {
+export function pickOf(
+  value: unknown,
+  options: ReadonlyArray<string | number> | undefined,
+): string {
   if (value === undefined) return '';
   if (options?.some((option) => option === value)) return String(value);
   /* a body alignment { align: 'center' } or a head { cols: '5/7' } names its snap through its one
@@ -37,11 +40,16 @@ function pickOf(value: unknown, options: ReadonlyArray<string | number> | undefi
   return 'custom';
 }
 
-export function JsonControl({ spec, onChange, disabled }: ControlProps) {
+export type JsonControlProps = ControlProps & {
+  /** Custom was chosen, so the field shows; the row holds it, since the field takes its full width */
+  custom: boolean;
+  onCustom: (open: boolean) => void;
+};
+
+export function JsonControl({ spec, onChange, disabled, custom, onCustom }: JsonControlProps) {
   const options = spec.options;
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [custom, setCustom] = useState(false);
   const picked = pickOf(spec.value, options);
   const showField = options === undefined || custom || picked === 'custom';
   const shown = draft ?? show(spec.value);
@@ -89,13 +97,14 @@ export function JsonControl({ spec, onChange, disabled }: ControlProps) {
     <span className="ts-ctl-json">
       {options !== undefined ? (
         <Select
+          size={showField ? 'field' : 'compact'}
           className="ts-ctl-json-form"
           label={showField ? `${spec.label} form` : spec.label}
           control={showField ? `${spec.control}.form` : spec.control}
           value={picked}
           options={[
             ...(spec.optional || picked === '' ? [{ value: '', label: 'None' }] : []),
-            ...options.map((option) => ({ value: String(option), label: String(option) })),
+            ...options.map((option) => ({ value: String(option), label: optionLabel(option) })),
             { value: 'custom', label: 'Custom' },
           ]}
           disabled={disabled}
@@ -105,10 +114,10 @@ export function JsonControl({ spec, onChange, disabled }: ControlProps) {
           }}
           onChange={(raw) => {
             if (raw === 'custom') {
-              setCustom(true);
+              onCustom(true);
               return;
             }
-            setCustom(false);
+            onCustom(false);
             setDraft(null);
             setError(null);
             if (raw === '') onChange(undefined);

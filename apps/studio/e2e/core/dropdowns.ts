@@ -1183,7 +1183,7 @@ export function chromeDropdowns(): string[] {
     await pick(page, 'dd-table');
     await formatOptions(page);
     const compact = page
-      .locator('[data-control^="formatOptions."][role="combobox"].is-compact')
+      .locator('[data-control^="formatOptions."][role="combobox"].is-compact:visible')
       .first();
     await compact.waitFor({ timeout: 15_000 });
     const height = await compact.evaluate((el) => el.getBoundingClientRect().height);

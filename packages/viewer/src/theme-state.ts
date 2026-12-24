@@ -91,18 +91,17 @@ function broadcastTheme(theme: Theme): void {
 }
 
 /**
- * The `theme-color` meta follows the stored theme (gslides-parity SPEC-4 1.6; research-4 report 02
- * section 2.4): one value, the theme's `--pt-paper`, no `media` attribute, so the browser's own
- * chrome follows the page and not the operating system. The studio's root route carries the meta
- * and a boot script sets it before first paint; this keeps it right after a toggle or a message.
- * A document without the meta (a test, an embed host) is left alone.
+ * The browser's own bars take the ground the page stands on (docs/redesign/WASH.md 2): the computed
+ * background of the body, so they follow the appearance, the room of the deck and Customize alike.
+ * The meta's first value is the default room's, from the boot script. A document without the meta
+ * (a test, an embed host) is left alone, and one whose body draws no ground takes the default.
  */
-export function writeThemeColor(
-  theme: Theme,
-  doc: Pick<Document, 'querySelector'> = document,
-): void {
-  const meta = doc.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', THEME_COLORS[theme]);
+export function writeThemeColor(theme: Theme): void {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+  const ground = getComputedStyle(document.body).backgroundColor;
+  const drawn = ground !== '' && ground !== 'transparent' && ground !== 'rgba(0, 0, 0, 0)';
+  meta.setAttribute('content', drawn ? ground : THEME_COLORS[theme]);
 }
 
 /**

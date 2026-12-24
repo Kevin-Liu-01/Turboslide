@@ -16,6 +16,7 @@ import {
   CODE_SURFACES,
   CSS_RULES,
   FACES,
+  LINE_EXCEPTIONS,
   MOTION_CONTENT,
   NUMERALS_OWNERS,
   RADIUS_EXCEPTIONS,
@@ -167,7 +168,7 @@ const MESSAGES: Record<CssRuleId, string> = {
   'css/no-smooth-scroll':
     'The product does not smooth-scroll (P:deck/slides/39-avoid.html; audit-brand-source 14.4). Remove scroll-behavior: smooth.',
   'css/radius':
-    'A radius outside the radius rule (DECK-GRAMMAR.md:39; NEXT.md 4.1.2 "Corners"): 0, 50%, var(--pt-radius) or a named exception in packages/lint/src/brand/config.ts.',
+    'A corner Customize cannot turn (docs/redesign/WASH.md 3): 0, 50%, a rung of the ladder (var(--pt-radius), -sm, -md, -lg, -slide or -pill), or calc(<n>px * var(--ts-round)).',
   'css/mono-outside-code':
     'Monospace outside a code surface (DECK-GRAMMAR.md:31 "Nothing else uses monospace"; P:BRAND.md section 6): set it in var(--pt-text), or name the surface in CODE_SURFACES if it shows code, a token or a file path.',
   'css/no-eyebrow':
@@ -179,19 +180,43 @@ const MESSAGES: Record<CssRuleId, string> = {
   'css/z-index':
     'A z-index off the stacking scale (docs/DESIGN.md 2.6): a value under 5 is local order; a floating surface reads var(--ts-layer-<name>) or enters its layer through the Layer primitive.',
   'css/no-shadow':
-    'A shadow with a blur or an offset (docs/DESIGN.md 3.4): a floating plate draws the --pt-edge frame and --pt-ring (.pt-float, .pt-window); the brand deck uses no shadows.',
+    'A shadow with a blur or an offset (docs/DESIGN.md 3.4): a floating surface parts from the room by its tone (.pt-float, .pt-window); a ring is a spread alone.',
   'css/scrollbar':
     'A scrollbar style outside tokens.css (docs/DESIGN.md 6.5): every scroller draws the one scrollbar; a ::-webkit-scrollbar rule here may only set display: none, and scrollbar-width only none.',
   'css/numerals':
     'Tabular figures written by hand (docs/DESIGN.md 4.5): use the .pt-num class or font-variant-numeric: var(--pt-numerals).',
   'css/motion-token':
-    "A transition or an animation names a duration or a curve outside the motion tokens (docs/REBUILD.md 2.3): a duration is var(--pt-dur-in), --pt-dur-out, --pt-dur-tint, --pt-dur-spring, --pt-dur-view or --pt-dur-view-out (or 0), a curve is var(--pt-ease) or var(--pt-spring), and a deck's own timing is named in MOTION_CONTENT of packages/lint/src/brand/config.ts.",
+    "A transition or an animation names a duration or a curve outside the motion tokens (docs/redesign/WASH.md 5): a duration is var(--pt-dur-in), --pt-dur-out, --pt-dur-tint, --pt-dur-room, --pt-dur-spring, --pt-dur-view or --pt-dur-view-out (or 0), a curve is var(--pt-ease), var(--pt-spring) or var(--pt-bounce), and a deck's own timing is named in MOTION_CONTENT of packages/lint/src/brand/config.ts.",
+  'css/no-line':
+    'A line round or between parts of the interface (docs/redesign/WASH.md 1): part them by tone (var(--pt-tone), var(--pt-paper)) or by space. A line drawn on the slide is named in LINE_EXCEPTIONS of packages/lint/src/brand/config.ts.',
   'css/chrome-alternates':
     "A stylistic set, a character variant (ss01 to ss20, cv01 to cv99, salt, swsh, aalt), a font-variant-alternates or var(--display-features) outside a .ts-sheet rule: General Translation's alternates belong to its theme's slides (docs/DESIGN.md 4.2, docs/POLISH-2.md 2.3); the chrome, the pages, the landing, the marks and the card draw their faces' defaults.",
 };
 
-/** The ladder's three tokens, declared once in tokens.css. */
-const RADIUS_TOKEN_NAMES = new Set(['--pt-radius', '--pt-radius-sm', '--pt-radius-lg']);
+/** The ladder's tokens, declared once in tokens.css. */
+const RADIUS_TOKEN_NAMES = new Set([
+  '--pt-radius',
+  '--pt-radius-sm',
+  '--pt-radius-md',
+  '--pt-radius-lg',
+  '--pt-radius-slide',
+  '--pt-radius-pill',
+]);
+
+const LINE_PROPERTY =
+  /^border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-style)?$/;
+const LINE_STYLE = /\b(?:solid|dashed|dotted|double|groove|ridge|inset|outset)\b/;
+
+/** True when a border declaration draws a line a person sees on a screen in its own colours. */
+function drawsLine(decl: CssDeclaration): boolean {
+  return (
+    LINE_PROPERTY.test(decl.property) &&
+    LINE_STYLE.test(decl.value) &&
+    !/\btransparent\b/.test(decl.value) &&
+    !/^0(?:px)?\s/.test(decl.value) &&
+    !decl.atRules.some((rule) => /\bprint\b|forced-colors/.test(rule))
+  );
+}
 
 const RADIUS_PROPERTY =
   /^border(?:-(?:top|bottom)-(?:left|right)|-(?:start|end)-(?:start|end))?-radius$/;
@@ -283,7 +308,7 @@ function positiveSpacing(value: string): boolean {
 const MOTION_PROPERTY = /^(?:transition|animation)(?:-(?:duration|delay|timing-function))?$/;
 const MOTION_CURVE_KEYWORD = /^(?:ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end)$/;
 const MOTION_TOKEN_NAMES: ReadonlySet<string> = new Set(Object.keys(MOTION_TOKENS));
-const MOTION_CURVES: ReadonlySet<string> = new Set(['--pt-ease', '--pt-spring']);
+const MOTION_CURVES: ReadonlySet<string> = new Set(['--pt-ease', '--pt-spring', '--pt-bounce']);
 const MOTION_TIME = /^-?(\d*\.?\d+)(ms|s)$/;
 
 /** The words of one layer: each `name(...)` whole with its nested brackets, or a bare word. */
@@ -318,7 +343,7 @@ function readsVars(word: string): string[] {
 /**
  * Why one layer of a motion declaration breaks css/motion-token, or null: a literal time over 0,
  * a variable that is neither a motion token nor a deck's own timing, or a curve that is not one of
- * the two curve tokens. A scroll-driven animation (its block sets `animation-timeline`) has no
+ * the three curve tokens. A scroll-driven animation (its block sets `animation-timeline`) has no
  * duration and runs `linear` with the scroll; a deck's timing may take the curve MOTION_CONTENT
  * names for it.
  */
@@ -471,6 +496,18 @@ export function lintCss(
       )
         report('css/motion-token', decl);
     }
+    if (
+      on('css/no-line') &&
+      drawsLine(decl) &&
+      !LINE_EXCEPTIONS.some(
+        (e) =>
+          e.file === file &&
+          splitTopLevel(selector, /,/).every((one) =>
+            normalizeSelector(one).startsWith(e.selector),
+          ),
+      )
+    )
+      report('css/no-line', decl);
     if (on('css/no-shadow') && property === 'box-shadow' && shadowHasBlurOrOffset(value))
       report('css/no-shadow', decl);
     if (on('css/scrollbar') && !isOwnedBy(file, SCROLLBAR_OWNERS)) {

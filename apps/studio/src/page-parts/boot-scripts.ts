@@ -53,10 +53,10 @@ export const SHELL_BOOT_SCRIPT =
   "(function(){try{var d=document.documentElement,l=localStorage;var sb=l.getItem('gt-shell-sb');if(sb==='0'||sb==='1')d.setAttribute('data-boot-sb',sb);var de=l.getItem('gt-shell-density');if(de==='outline'||de==='thumbs')d.setAttribute('data-boot-density',de);var m=/^\\/(?:deck|embed|edit)\\/([^/?#]+)/.exec(location.pathname);if(m){var id=decodeURIComponent(m[1]);var mode=l.getItem('gt-shell-mode:deck:'+id);if(mode==='slide'||mode==='grid'||mode==='book')d.setAttribute('data-boot-mode',mode)}if(/[?&]present=1(?:&|$)/.test(location.search))d.setAttribute('data-boot-present','1')}catch(e){}})();";
 
 /**
- * The `theme-color` statement (SPEC-4 1.6; R02 2.4): the meta carries the dark paper in the
- * server's HTML and this script, written after it, sets it to the stamped theme's `--pt-paper`
- * before first paint, so the browser's own chrome follows the stored theme and not the operating
- * system's. `applyTheme` (@turboslide/viewer/theme) does the same on a toggle.
+ * The `theme-color` statement (SPEC-4 1.6; R02 2.4): the meta carries the dark ground in the
+ * server's HTML and this script, written after it, sets it to the stamped theme's ground before
+ * first paint, so the browser's own bars follow the stored theme and not the operating system's.
+ * `writeThemeColor` (@turboslide/viewer/theme-state) keeps it on the page's own ground after that.
  */
 export const THEME_COLOR_BOOT_SCRIPT = `(function(){try{var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',document.documentElement.getAttribute('data-theme')==='light'?'${SITE.themeColor.light}':'${SITE.themeColor.dark}')}catch(e){}})();`;
 

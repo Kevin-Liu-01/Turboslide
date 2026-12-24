@@ -217,10 +217,15 @@ export const TURBOSLIDE_CHROME: ChromeScope = {
   roots:
     '.pt-viewer, .pt-corner, .pt-corner-layer, .pt-help, .ts-snackbar, .pt-preview, .ts-studio, .ts-chrome, .ts-home-page, .ts-trash-page, .ts-menu, .ts-dialog, .ts-layout-plate, .ts-site, .ts-notfound',
   content: '.ts-stage, .ts-sheet, .stage, .sheet-flow .sheet > *, .pt-page-body, .pt-root, iframe',
-  /* .ts-title-slideshow is the one solid call to action of the title row: its wrapper owns the
-     ink outline of the two halves inside it (docs/archive/rounds/RETURN.md 4.1; return/build/b1.md R10) */
-  active: `${SHELL_CHROME.active}, .is-selected, [data-selected="true"], .ts-chip.is-self, .ts-title-slideshow`,
-  lint: '.ts-lint-box',
+  /* the redesign (docs/redesign/WASH.md 1): the interface draws no line, so no hairline, edge or
+     field role is a border's to take; a focus ring is ink and the canvas draws the two below */
+  tokens: {
+    ink: ['--pt-ink'],
+    paper: ['--pt-paper'],
+    select: ['--pt-select'],
+    guide: ['--pt-guide'],
+  },
+  active: `${SHELL_CHROME.active}, .is-selected, [data-selected="true"], .ts-chip.is-self`,
   /* the canvas selection surfaces of Overlay.css and Marquee.css (ruling 1), and the picture of
      that ring round /home's h1 with its eight squares (site.css; Kevin, 2026-11-12: "Build S") */
   select:
@@ -229,7 +234,7 @@ export const TURBOSLIDE_CHROME: ChromeScope = {
   /* the one rail check (NEXT.md 4.1.3 item 25): /home, /decks and its sub pages, Not found */
   rails: '.ts-site, .ts-home-page, .ts-notfound',
   collab:
-    '.ts-flag, .ts-remote-outline, .ts-remote-caret, .ts-remote-pointer, .ts-following-plate, .ts-chip-stripe, .is-following, .has-halo',
+    '.ts-flag, .ts-remote-outline, .ts-remote-caret, .ts-remote-pointer, .ts-following, .is-following, .has-halo',
   collabColors: COLLAB_COLORS,
 };
 
@@ -358,18 +363,6 @@ export const auditDocument = (cfg: AuditConfig): AuditResult => {
       .split(/\s+/)
       .slice(0, 2)
       .join('.');
-  const visible = (color: string): boolean => {
-    const m = /rgba?\(([^)]+)\)/.exec(color);
-    if (!m) return color !== 'transparent';
-    const parts = (m[1] ?? '').split(',').map(parseFloat);
-    return (parts[3] ?? 1) > 0.05;
-  };
-  const alphaOf = (color: string): number => {
-    const m = /rgba?\(([^)]+)\)/.exec(color);
-    if (!m) return color === 'transparent' ? 0 : 1;
-    return (m[1] ?? '').split(',').map(parseFloat)[3] ?? 1;
-  };
-
   const isChrome = (el: Element): boolean => {
     if (!chrome) return false;
     if (el.closest(chrome.content)) return false;
@@ -380,6 +373,7 @@ export const auditDocument = (cfg: AuditConfig): AuditResult => {
       new RegExp(`(^|\\s)${chrome.prefix}`).test(el.className),
     );
   };
+  const painter = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   const rgba = (str: string | null | undefined): number[] | null => {
     if (!str) return null;
     const s = str.trim().toLowerCase();
@@ -404,8 +398,17 @@ export const auditDocument = (cfg: AuditConfig): AuditResult => {
       const a = h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1;
       return [(n >> 16) & 255, (n >> 8) & 255, n & 255, a];
     }
-    return null;
+    /* oklch(), color-mix() and the rest: the browser's own reading, drawn on one pixel */
+    if (!painter) return null;
+    painter.clearRect(0, 0, 1, 1);
+    painter.fillStyle = '#000';
+    painter.fillStyle = s;
+    painter.fillRect(0, 0, 1, 1);
+    const [r = 0, g = 0, b = 0, alpha = 0] = painter.getImageData(0, 0, 1, 1).data;
+    return [r, g, b, alpha / 255];
   };
+  const alphaOf = (color: string): number => rgba(color)?.[3] ?? 1;
+  const visible = (color: string): boolean => alphaOf(color) > 0.05;
   const sameColor = (a: number[] | null, b: number[] | null): boolean =>
     Boolean(a && b) &&
     Math.abs((a?.[0] ?? 0) - (b?.[0] ?? 0)) <= 2 &&

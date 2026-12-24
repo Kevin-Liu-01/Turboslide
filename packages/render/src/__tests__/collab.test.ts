@@ -1,8 +1,6 @@
-// The collaborator layer's constants against the studio's CSS hooks (gslides-parity SPEC-3 4.4,
-// 9.3; research-3 11 sections 6 and 8): every class name has a rule in apps/studio/src/styles.css
-// (the page level sheet the chrome's overlay and title row live under; the theme's sheet.css and
-// stage.css are scoped to `.ts-sheet` and never carry chrome rules) with the fixed box the audit
-// measures, the tokens are declared, and the numbers agree.
+// The collaborator layer's constants against the chrome's sheets (docs/redesign/WASH.md 6 and 7;
+// gslides-parity SPEC-3 4.4, 9.3): every class name has a rule in presence.css or comments.css with
+// the fixed box the layout shift audit measures, the tokens are declared, and the numbers agree.
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -18,9 +16,8 @@ import { BLOCK_CSS } from '../block-css.ts';
 
 const REPO = resolve(import.meta.dirname, '../../../..');
 
-function studioCss(): string {
-  return readFileSync(join(REPO, 'apps/studio/src/styles.css'), 'utf8');
-}
+const sheet = (name: string): string =>
+  readFileSync(join(REPO, 'packages/chrome/src', name), 'utf8');
 
 /** The declarations of the first rule whose selector list contains the selector, as a map. */
 function declarations(css: string, selector: string): Record<string, string> {
@@ -37,7 +34,7 @@ function declarations(css: string, selector: string): Record<string, string> {
 }
 
 describe('the collaborator layer', () => {
-  const css = studioCss();
+  const css = `${sheet('presence/presence.css')}\n${sheet('comments/comments.css')}`;
 
   it('declares a rule for every class name', () => {
     for (const name of Object.values(COLLAB_CLASSES)) expect(css).toContain(`.${name} {`);
@@ -59,12 +56,13 @@ describe('the collaborator layer', () => {
     expect(root[COLLAB_TOKENS.pointerMotion]).toBe(`${COLLAB_GEOMETRY.pointer.motionMs}ms`);
   });
 
-  it('reserves the presence slot at 184 px, the sum of its tracks', () => {
+  it('reserves the presence slot at the sum of its tracks, the width tokens.css gives it', () => {
     const sum = COLLAB_GEOMETRY.presence.tracks.reduce((a, b) => a + b, 0);
     expect(sum).toBe(COLLAB_GEOMETRY.presence.width);
     const slot = declarations(css, `.${COLLAB_CLASSES.presence}`);
-    expect(slot.width).toBe(`var(--pt-presence-w, ${COLLAB_GEOMETRY.presence.width}px)`);
-    expect(slot.height).toBe(`${COLLAB_GEOMETRY.presence.height}px`);
+    expect(slot.width).toBe('var(--pt-presence-w)');
+    expect(slot.height).toBe('var(--pt-ctl-h)');
+    expect(sheet('tokens.css')).toContain(`--pt-presence-w: ${COLLAB_GEOMETRY.presence.width}px;`);
   });
 
   it('fixes the flag, the pointer, the plate and the marker boxes and keeps them out of flow', () => {
@@ -76,7 +74,9 @@ describe('the collaborator layer', () => {
     expect(pointer.position).toBe('absolute');
     expect(pointer.width).toBe(`${COLLAB_GEOMETRY.pointer.width}px`);
     expect(pointer.height).toBe(`${COLLAB_GEOMETRY.pointer.height}px`);
-    expect(pointer.transition).toBe(`transform var(${COLLAB_TOKENS.pointerMotion}) linear`);
+    /* the pointer is still inside its group, which travels between two samples of the room */
+    const group = declarations(css, '.ts-remote-pointer-group');
+    expect(group.transition).toBe(`transform var(${COLLAB_TOKENS.pointerMotion}) linear`);
     const following = declarations(css, `.${COLLAB_CLASSES.following}`);
     expect(following.position).toBe('absolute');
     expect(following.top).toBe(`${COLLAB_GEOMETRY.following.top}px`);
@@ -86,11 +86,12 @@ describe('the collaborator layer', () => {
     expect(count['min-width']).toBe(`var(${COLLAB_TOKENS.countMinWidth})`);
     expect(count['font-variant-numeric']).toBe('var(--pt-numerals)');
     expect(declarations(css, `.${COLLAB_CLASSES.remoteOutline}`).position).toBe('absolute');
+    /* reduced motion stops the pointer's glide, the system's and Tools > Preferences' alike */
+    const still = css.slice(css.indexOf('prefers-reduced-motion: reduce'));
+    expect(still).toMatch(/\.ts-remote-pointer-group,[^{]*\{\s*transition: none;/);
     expect(css).toMatch(
-      /prefers-reduced-motion: reduce\)\s*\{\s*\.ts-remote-pointer\s*\{\s*transition: none;/,
+      /:root\[data-reduce-motion\] \.ts-remote-pointer-group\s*\{\s*transition: none;/,
     );
-    /* Tools > Preferences > Reduce motion stops the pointer's glide too (the GF-fix of wave 1) */
-    expect(css).toMatch(/:root\[data-reduce-motion\] \.ts-remote-pointer\s*\{\s*transition: none;/);
   });
 
   it('draws the pointer polygon inside its box', () => {

@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect } from 'react';
 import { installFeel } from '@turboslide/chrome/feel';
 import { stampRoom } from '@turboslide/chrome/room';
 import { setDitherWorkerFactory } from '@turboslide/viewer/dither-factory';
+import { readTheme, writeThemeColor } from '@turboslide/viewer/theme-state';
 
 import { installErrorReporter } from '../report-errors';
 import { isMeasuredPath, stopAnalytics } from './analytics';
@@ -73,6 +74,24 @@ export function RootEffects() {
   useLayoutEffect(() => {
     if (!hasRoom(pathname)) stampRoom(null);
   }, [pathname]);
+  /* the browser's own bars stand in the page's room: a deck, its slide and Customize write the root */
+  useEffect(() => {
+    let frame = 0;
+    const write = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => writeThemeColor(readTheme()));
+    };
+    const seen = new MutationObserver(write);
+    seen.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['style', 'data-theme', 'data-ui-colour'],
+    });
+    write();
+    return () => {
+      seen.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
   useEffect(() => {
     if (!isMeasuredPath(pathname)) stopAnalytics();
   }, [pathname]);

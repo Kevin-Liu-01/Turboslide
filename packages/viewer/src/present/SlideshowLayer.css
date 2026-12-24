@@ -25,7 +25,7 @@
   background: #101010;
   box-shadow:
     0 0 0 3px #fff,
-    0 2px 12px 3px rgba(0, 0, 0, 0.35);
+    0 0 0 4px rgb(0 0 0 / 0.3);
   pointer-events: none;
   will-change: transform;
 }

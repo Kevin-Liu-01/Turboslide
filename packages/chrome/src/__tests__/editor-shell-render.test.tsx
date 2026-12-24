@@ -540,7 +540,7 @@ describe('the editor shell in its default state', () => {
     /* no bottom bar with the switch on either (rank 25); Grid view stays a View menu row */
     expect(container.querySelector('[data-control="bottombar"]')).toBeNull();
     /* SPEC-3 13.3: Email is present with Email collaborators as its Later row */
-    const file = openMenu(container, 'file');
+    openMenu(container, 'file');
     const menu = screen.getByRole('menu', { name: 'File menu' });
     expect(menu.querySelector('[data-menu-item="file.email"]')?.getAttribute('aria-disabled')).toBe(
       'true',

@@ -142,7 +142,7 @@
   top: 8px;
   bottom: 36px;
   width: 4px;
-  border-radius: 2px;
+  border-radius: calc(2px * var(--ts-round));
   background: var(--pt-accent-fill);
   pointer-events: none;
 }

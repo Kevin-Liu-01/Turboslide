@@ -158,7 +158,7 @@ describe('the thirteen gt-ui rules over the TypeScript syntax tree (P:.oxlintrc.
     );
     expect(rulesOf('const a = <div style={{ borderRadius: 0 }} />;')).toEqual([]);
     expect(isAllowedRadius('calc(var(--pt-radius) - 1px)')).toBe(true);
-    expect(isAllowedRadius('var(--pt-radius, 6px)')).toBe(true);
+    expect(isAllowedRadius('calc(6px * var(--ts-round))')).toBe(true);
     expect(isAllowedRadius('50%')).toBe(true);
     expect(isAllowedRadius('0 !important')).toBe(true);
     expect(isAllowedRadius('8px 0 0 8px')).toBe(false);

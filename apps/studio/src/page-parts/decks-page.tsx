@@ -1959,7 +1959,7 @@ function Sheets({ card, plate }: { card: DeckCard; plate: boolean }) {
   return Array.from({ length: under }, (_, i) => {
     const slide = card.nextSlides?.[i];
     return (
-      <span key={slide ?? i} className="ts-pile-sheet" style={{ zIndex: under - i }}>
+      <span key={slide ?? i} className="ts-pile-sheet">
         {slide === undefined || plate ? null : <Thumb card={{ ...card, slide }} />}
       </span>
     );

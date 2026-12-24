@@ -520,18 +520,3 @@ export function contrastRatio(a: string, b: string): number {
   const y = relativeLuminance(b);
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
-
-/**
- * The selection colour (the orchestrator's ruling 1 over SPEC-4 0.3; Kevin's directive d; docs/NEXT.md
- * 4.1.2 and question 3, B3b's day 0 request of docs/gslides-parity/round1/build/b3b.md): GT blue
- * `#2f5ce0` in both appearances for the canvas selection ring, the handles, the marquee, the hover
- * outline, the crop frame, the group box and the selection chip, with `#ffffff` chip text, and one
- * distinct colour per appearance for the snap guides. The blue holds at least 3:1 (WCAG 2.2 SC
- * 1.4.11) against both the paper and the ink of each appearance (5.63:1 on #ffffff, 3.58:1 on
- * #070707, 5.0:1 on #f2f2f0), so a box reads on a white slide and on a dark photograph alike; the
- * chip's white text on it holds 5.63:1 (SC 1.4.3). brand.test.ts computes the numbers.
- */
-export const SELECTION_COLORS = {
-  light: { select: '#2f5ce0', text: '#ffffff', guide: '#d6336c' },
-  dark: { select: '#2f5ce0', text: '#ffffff', guide: '#f0397a' },
-} as const;

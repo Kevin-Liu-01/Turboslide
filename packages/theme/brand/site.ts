@@ -23,8 +23,11 @@ export type ManifestIcon = {
   purpose?: 'maskable' | 'monochrome';
 };
 
-/** The theme colours the head carries: the stamped theme's `--pt-paper` (SPEC-4 1.6). */
-export const THEME_COLORS = { dark: '#070707', light: '#ffffff' } as const;
+/**
+ * The browser's own bars before a page has read its room: `--pt-ground` of the default room in each
+ * appearance (docs/redesign/WASH.md 2; brand.test.ts holds the two to colors.generated.ts).
+ */
+export const THEME_COLORS = { dark: '#151e2f', light: '#d0defc' } as const;
 
 /** The paths every icon, manifest and card request resolves to under apps/studio/public (SPEC-4 0.13). */
 export const ICON_PATHS = {
@@ -47,7 +50,7 @@ export const ICON_PATHS = {
 /**
  * The two tone twins under /brand (SPEC-4 0.7, 0.12, 1.9): the hero, the empty state figure, the
  * Not found figure and the card's screen, each as a dark and a light twin. The build writes them
- * on day 2 of MILESTONES-4 B1; EmptyFigure.css and the /home hero read these paths.
+ * on day 2 of MILESTONES-4 B1; the card and the site pages read these paths.
  */
 export const TWIN_PATHS = {
   hero: { dark: '/brand/hero-dark.png', light: '/brand/hero-light.png' },
@@ -176,7 +179,7 @@ export const SITE = {
     start_url: '/home',
     scope: '/',
     display: 'standalone' as const,
-    /* the paper (docs/NEXT.md 4.1.2, A's graft; question 3's sheet): an installed app opens on white */
+    /* the ground (docs/redesign/WASH.md 2): an installed app opens in the default room */
     background_color: THEME_COLORS.light,
     theme_color: THEME_COLORS.light,
     icons: MANIFEST_ICONS,

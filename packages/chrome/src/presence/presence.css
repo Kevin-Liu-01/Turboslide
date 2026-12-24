@@ -341,7 +341,7 @@
 }
 
 /* ---- following someone ---- */
-.ts-following-plate {
+.ts-following {
   position: absolute;
   top: 12px;
   left: 50%;
@@ -477,7 +477,7 @@
 .ts-remote-caret {
   position: absolute;
   width: 2px;
-  border-radius: 1px;
+  border-radius: calc(1px * var(--ts-round));
   background: var(--ts-hue, var(--pt-ink));
   pointer-events: none;
   transition: opacity var(--pt-dur-in) var(--pt-ease);
@@ -547,7 +547,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ts-following-plate {
+  .ts-following {
     animation: none;
   }
 

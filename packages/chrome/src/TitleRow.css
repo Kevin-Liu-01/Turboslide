@@ -366,7 +366,7 @@
   min-width: 24px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 10px;
+  border-radius: calc(10px * var(--ts-round));
   font: var(--pt-weight) var(--pt-fs-sm) / 20px var(--pt-display);
   font-variant-numeric: var(--pt-numerals);
   text-align: center;

@@ -80,7 +80,7 @@
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
-  border-radius: 11px;
+  border-radius: calc(11px * var(--ts-round));
   background: var(--pt-ink);
   color: var(--pt-on-ink);
   font: inherit;
@@ -168,7 +168,7 @@
   left: 8px;
   right: 8px;
   height: 4px;
-  border-radius: 2px;
+  border-radius: calc(2px * var(--ts-round));
   background: var(--pt-accent-fill);
   pointer-events: none;
 }

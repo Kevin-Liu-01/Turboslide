@@ -12,7 +12,7 @@
   color: var(--pt-ink);
   font: var(--pt-weight) var(--pt-fs) / 1.4 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
-  transition: background-color var(--pt-dur-room) linear;
+  transition: background-color var(--pt-dur-room) var(--pt-ease);
 }
 
 .ts-decks-page .ts-visually-hidden {
@@ -30,7 +30,7 @@
 .ts-decks-band {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: var(--ts-layer-bar);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 320px) minmax(0, 1fr);
   align-items: center;
@@ -39,7 +39,7 @@
   height: var(--pt-title-h);
   padding: 0 var(--pt-pad);
   background: var(--pt-ground-deep);
-  transition: background-color var(--pt-dur-room) linear;
+  transition: background-color var(--pt-dur-room) var(--pt-ease);
 }
 
 .ts-decks-band-start,
@@ -243,7 +243,7 @@ html[data-home-view='list'] .ts-frame[data-frame='list'] {
 
 .ts-hm-card-sharp {
   opacity: 0;
-  transition: opacity var(--pt-dur-in) linear;
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-hm-card-sharp[data-loaded] {
@@ -823,7 +823,7 @@ html[data-home-view='covers'] .ts-home-page:has(.ts-recent > .ts-frame) .ts-rece
 }
 
 .ts-piles .ts-hm-card-open > .ts-hm-card-thumb {
-  z-index: 5;
+  z-index: 4;
 }
 
 /* the ground shows between two sheets of one colour */
@@ -843,24 +843,28 @@ html[data-home-view='covers'] .ts-home-page:has(.ts-recent > .ts-frame) .ts-rece
 }
 
 .ts-pile-sheet:nth-child(1) {
+  z-index: 3;
   --x: 1.8%;
   --y: -3.9%;
   --turn: 1.6deg;
 }
 
 .ts-pile-sheet:nth-child(2) {
+  z-index: 2;
   --x: -1.6%;
   --y: -6%;
   --turn: -1.9deg;
 }
 
 .ts-pile-sheet:nth-child(3) {
+  z-index: 1;
   --x: 1.2%;
   --y: -8.9%;
   --turn: 1.1deg;
 }
 
 .ts-pile-sheet:nth-child(4) {
+  z-index: 0;
   --x: -0.6%;
   --y: -11%;
   --turn: -0.6deg;
@@ -1012,7 +1016,7 @@ html[data-home-view='covers'] .ts-home-page:has(.ts-recent > .ts-frame) .ts-rece
 
   .ts-cards:not(.ts-covers) .ts-hm-card-more {
     opacity: 0;
-    transition: opacity var(--pt-dur-tint) linear;
+    transition: opacity var(--pt-dur-tint) var(--pt-ease);
   }
 
   .ts-cards:not(.ts-covers) .ts-hm-card:is(:hover, :focus-within) .ts-hm-card-more,

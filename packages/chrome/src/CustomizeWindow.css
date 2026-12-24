@@ -129,7 +129,7 @@
   background: oklch(0.68 var(--ts-room-c) var(--ts-room-h));
   box-shadow:
     0 0 0 4px #fff,
-    0 4px 14px rgb(0 0 0 / 0.35);
+    0 0 0 5px rgb(0 0 0 / 0.3);
   pointer-events: none;
 }
 

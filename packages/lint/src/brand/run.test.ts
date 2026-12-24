@@ -201,17 +201,19 @@ describe('the brand lint run', () => {
 
   test('a run narrowed to named files weighs only the acceptances of those files', () => {
     // 2108dad4 is the tree B5b#20 read: Toolbar.tsx holds two sentence case labels, TitleRow.tsx
-    // none. "Exit fullscreen" is still accepted; "Copy link" left the list when the toolbar's label
-    // became "Copy Link" in the design round, so on that tree it is an open finding, not a stale one.
-    // (TitleRow.css of that tree fails since DR-D1#5: the round's rules and Slideshow's 8 px.)
+    // none. Both left the list when their labels were set in Title Case, so on that tree they are
+    // open findings, and no acceptance of another file is stale.
     const toolbar = runBrandLint({
       root: ROOT,
       mode: 'enforce',
       ref: '2108dad4',
       files: ['packages/chrome/src/Toolbar.tsx'],
     });
-    expect(toolbar.accepted.map((f) => f.rule)).toEqual(['gt-ui/cta-title-case']);
-    expect(toolbar.open.map((f) => f.text)).toEqual([expect.stringContaining('Copy link')]);
+    expect(toolbar.accepted).toEqual([]);
+    expect(toolbar.open.map((f) => f.text).sort()).toEqual([
+      expect.stringContaining('Copy link'),
+      expect.stringContaining('Exit fullscreen'),
+    ]);
     expect(toolbar.stale).toEqual([]);
     const clean = runBrandLint({
       root: ROOT,

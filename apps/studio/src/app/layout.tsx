@@ -84,7 +84,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <BootScript text={APPEARANCE_BOOT_SCRIPT} />
         {/* the saved shell geometry stamped before first paint (SPEC-3 9.2 D1, D4), beside the theme */}
         <BootScript text={SHELL_BOOT_SCRIPT} />
-        {/* one value, kept equal to --pt-paper by the next script and the toggle (SPEC-4 1.6) */}
+        {/* one value, the page's ground: the next script and RootEffects keep it (SPEC-4 1.6) */}
         <meta name="theme-color" content={SITE.themeColor.dark} />
         <BootScript text={THEME_COLOR_BOOT_SCRIPT} />
         {/* Google Analytics on the measured pages of production alone (page-parts/analytics.ts) */}

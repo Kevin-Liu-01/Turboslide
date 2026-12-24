@@ -46,7 +46,8 @@ describe('chrome audit configuration', () => {
        ink ground, read near an active state like ink (docs/archive/rounds/RETURN.md 4.1 rule 3) */
     expect(SHELL_CHROME.tokens.hair).toEqual(['--pt-hair', '--hair']);
     expect(SHELL_CHROME.tokens.hairOnInk).toEqual(['--pt-hair-on-ink']);
-    expect(TURBOSLIDE_CHROME.active).toContain('.ts-title-slideshow');
+    /* the interface draws no line, so its scope gives a border no hairline role to take */
+    expect(Object.keys(TURBOSLIDE_CHROME.tokens)).toEqual(['ink', 'paper', 'select', 'guide']);
     expect(TURBOSLIDE_CHROME.content).toContain('.ts-sheet');
     expect(TURBOSLIDE_CHROME.roots).toContain('.pt-viewer');
     expect(DECK_CHROME.prefix).toBeNull();

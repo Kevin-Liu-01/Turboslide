@@ -397,10 +397,11 @@
   display: none;
 }
 
-/* the name prompt: a plate under the band's right end, asked for on a first write */
+/* the name prompt: a plate at the stage's top right, asked for on a first write; the tools above it
+   stay in reach (on a phone they stand at the bottom) */
 .ts-title-name-plate {
   position: fixed;
-  top: var(--pt-title-h);
+  top: calc(var(--ts-top-h, var(--pt-title-h)) + var(--ts-tools, 0px));
   right: var(--pt-gap);
   z-index: var(--ts-layer-bar);
   display: inline-flex;
@@ -489,6 +490,12 @@
   .ts-title-name,
   .ts-title-field {
     max-width: 200px;
+  }
+}
+
+@media (max-width: 719px) {
+  .ts-title-name-plate {
+    top: var(--pt-title-h);
   }
 }
 

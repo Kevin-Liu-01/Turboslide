@@ -543,10 +543,16 @@ export function brandThemes(): string[] {
         ...document.querySelectorAll(
           '.ts-themes.ts-brand [role="combobox"], .ts-themes.ts-brand textarea, .ts-themes.ts-brand input:not([type="color"]):not([type="checkbox"]):not([type="file"]):not([type="hidden"])',
         ),
-      ].map((el) => ({
-        control: el.getAttribute('data-control') ?? el.tagName.toLowerCase(),
-        radius: getComputedStyle(el).borderTopLeftRadius,
-      })),
+      ].map((el) => {
+        /* the box that draws the field's ground: the control itself, or the field around it */
+        let box = el;
+        while (getComputedStyle(box).backgroundColor === 'rgba(0, 0, 0, 0)' && box.parentElement)
+          box = box.parentElement;
+        return {
+          control: el.getAttribute('data-control') ?? el.tagName.toLowerCase(),
+          radius: getComputedStyle(box).borderTopLeftRadius,
+        };
+      }),
     );
     await page.keyboard.press('Escape');
     test.info().annotations.push({

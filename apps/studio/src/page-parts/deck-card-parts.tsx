@@ -22,18 +22,25 @@ export function shortDate(iso: string, now: Date = new Date()): string {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+/** The size a thumbnail is drawn at: a card, a row's small frame, or a cover that fills the page. */
+export type ThumbSize = 'card' | 'row' | 'cover';
+
 /**
  * The thumbnail of a card: the render route's downsampled capture (server/thumbs.ts thumbUrl), at
- * 320 px for a card and 160 px for a row's 64 by 36 frame (the route's widths are 160, 320 and
- * 640; 160 covers the frame at twice its size).
+ * 160 px for a row's frame and 320 px for a card, which is the capture every save writes. A cover
+ * draws that one first and the 1280 px capture over it (`sharp`).
  */
-function cardThumbUrl(
-  card: Pick<DeckCard, 'id' | 'firstSlide' | 'appearance' | 'revision'>,
-  width: 160 | 320 = 320,
-) {
-  if (card.firstSlide === null) return null;
-  return `/api/render/${encodeURIComponent(card.firstSlide)}?deck=${encodeURIComponent(card.id)}&theme=${card.appearance}&w=${width}&r=${card.revision}`;
+function cardThumbUrl(card: ThumbCard, width: 160 | 320 | 1280) {
+  const slide = card.slide ?? card.firstSlide;
+  if (slide === null) return null;
+  return `/api/render/${encodeURIComponent(slide)}?deck=${encodeURIComponent(card.id)}&theme=${card.appearance}&w=${width}&r=${card.revision}`;
 }
+
+/** What a thumbnail reads of its deck. */
+type ThumbCard = Pick<DeckCard, 'id' | 'title' | 'firstSlide' | 'appearance' | 'revision'> & {
+  /** another slide of the deck than its first (a pile's sheets) */
+  slide?: string;
+};
 
 /** The facts the Recent record keeps of a card (./-recent.ts). */
 export function openFactsOf(card: DeckCard): DeckOpenFacts {
@@ -42,6 +49,8 @@ export function openFactsOf(card: DeckCard): DeckOpenFacts {
     appearance: card.appearance,
     firstSlide: card.firstSlide,
     revision: card.revision,
+    slides: card.slides,
+    room: card.room,
   };
 }
 
@@ -95,6 +104,9 @@ export function useStreamedList<T>(promise: Promise<T>): T {
  */
 const THUMB_ASKS_PER_VIEW_MAX = 3;
 
+/** How long a cover rests in the middle before its sharp picture is asked for. */
+const SHARP_REST_MS = 180;
+
 /**
  * A card's thumbnail (docs/archive/rounds/PRODUCT.md 3.6): the render route's capture of slide 1, and under it
  * from the first paint a plate in the deck's paper with the title in its ink (decks.css), so a
@@ -109,11 +121,13 @@ export function Thumb({
   eager = false,
   plate = false,
   size = 'card',
+  sharp = false,
 }: {
-  card: Pick<DeckCard, 'id' | 'title' | 'firstSlide' | 'appearance' | 'revision'>;
+  card: ThumbCard;
   eager?: boolean;
-  /** the card's 16:9 plate, or a ruled row's 64 by 36 frame (the 160 px capture) */
-  size?: 'card' | 'row';
+  size?: ThumbSize;
+  /** draws the 1280 px capture over the small one, for the cover in the middle */
+  sharp?: boolean;
   /** true draws the plate alone: a card this browser remembers before the listing or the store's own head confirms the deck still exists (main's cdbd0dd5; the round folds those cards into the grid) */
   plate?: boolean;
 }) {
@@ -150,10 +164,21 @@ export function Thumb({
     return () => observer.disconnect();
   }, [failed, attempt]);
   const capture = url !== null && !failed;
+  /* a cover that has been in the middle keeps its sharp picture; one passed over in a scroll
+     never asks for it */
+  const [wasSharp, setWasSharp] = useState(false);
+  const [sharpened, setSharpened] = useState(false);
+  useEffect(() => {
+    if (!sharp || wasSharp) return undefined;
+    const timer = setTimeout(() => setWasSharp(true), SHARP_REST_MS);
+    return () => clearTimeout(timer);
+  }, [sharp, wasSharp]);
+  const sharpUrl = capture && loaded && wasSharp ? cardThumbUrl(card, 1280) : null;
   return (
     <span
       ref={box}
       className={size === 'row' ? 'ts-hm-card-thumb ts-row-thumb' : 'ts-hm-card-thumb'}
+      data-size={size}
       data-theme={card.appearance}
       data-thumb={capture ? 'capture' : 'plate'}
       data-loaded={capture && loaded ? '' : undefined}
@@ -176,6 +201,20 @@ export function Thumb({
             setLoaded(false);
             setFailed(true);
           }}
+        />
+      ) : null}
+      {sharpUrl !== null ? (
+        <img
+          key={sharpUrl}
+          className="ts-hm-card-sharp"
+          src={sharpUrl}
+          width={1280}
+          height={720}
+          alt=""
+          decoding="async"
+          data-loaded={sharpened ? '' : undefined}
+          onLoad={() => setSharpened(true)}
+          onError={() => setSharpened(false)}
         />
       ) : null}
     </span>

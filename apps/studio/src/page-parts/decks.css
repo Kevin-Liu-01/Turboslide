@@ -1,781 +1,1246 @@
-/* ---- the root: faces, accent, width ---- */
+/* The deck list, its templates and its trash (docs/redesign/WASH.md 6). One ground in the colour of
+   the deck in the middle, no line and no shadow; what stands on it is a translucent step. The
+   lists' own shapes follow in this order: covers, grid, piles, rows. */
 
 .ts-decks-page {
-  --decks-slide: 'Inter', 'Inter Fallback', 'Helvetica Neue', Arial, sans-serif;
-  /* vermilion, 5.1 to 1 on the paper (site.css --site-accent) */
-  --decks-accent: oklch(0.56 0.2 33);
-  --decks-page: 1600px;
-  --decks-side: clamp(16px, 2.8vw, 40px);
-  font-synthesis: none;
-}
-
-/* the accent on ink: 6.5 to 1 */
-:root[data-theme='dark'] .ts-decks-page {
-  --decks-accent: oklch(0.68 0.18 36);
-}
-
-.ts-home-page.ts-decks-page {
-  position: relative;
+  /* the side of the page every shape keeps */
+  --side: 48px;
   box-sizing: border-box;
-  min-height: 100vh;
-  max-width: none;
-  margin: 0;
-  padding: 0 0 96px;
-}
-
-/* the links of the plain pages (the pending draft, Not found, the fallbacks) in ink, underlined */
-.ts-home a:not(.pt-ib) {
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--pt-ground-deep);
   color: var(--pt-ink);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
-.ts-decks-page .ts-decks-wrap {
-  box-sizing: border-box;
-  width: min(100% - 2 * var(--decks-side), var(--decks-page));
-  margin-inline: auto;
-  min-width: 0;
+  font: var(--pt-weight) var(--pt-fs) / 1.4 var(--pt-text);
+  font-variant-numeric: var(--pt-numerals);
+  transition: background-color var(--pt-dur-room) linear;
 }
 
 .ts-decks-page .ts-visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
-  margin: -1px;
+  margin: 0;
   padding: 0;
-  border: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
 }
 
-/* ---- the bar: the lockup, the search field, then Trash and Sign In (or the way back) ---- */
-
-/* full width and 44 px, the editor's title row (TitleRow.css): the mark sits where the title row
-   draws it, 14 px in and 10 px down (10 px in under 480 px), so it stays still from /decks to
-   /edit (feel row G4) */
-.ts-decks-page .ts-appbar-row {
+/* ---- the band ---- */
+.ts-decks-band {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px) minmax(0, 1fr);
   align-items: center;
-  gap: 24px;
-  --bar-start: 14px;
-  --bar-end: 12px;
-  width: auto;
-  min-height: 44px;
-  margin-inline: 0;
-  padding: 0 var(--bar-end) 0 var(--bar-start);
+  gap: 16px;
+  box-sizing: border-box;
+  height: var(--pt-title-h);
+  padding: 0 var(--pt-pad);
+  background: var(--pt-ground-deep);
+  transition: background-color var(--pt-dur-room) linear;
 }
 
-/* the gallery and the trash have no search: the way back takes the bar's end */
-.ts-decks-page .ts-appbar-row > .ts-appbar-nav {
+.ts-decks-band-start,
+.ts-decks-places,
+.ts-decks-band-end,
+.ts-decks-band .ts-appbar-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ts-decks-band-start {
+  gap: 16px;
+}
+
+.ts-decks-band-end {
   grid-column: 3;
-}
-
-/* the lockup at the site's size, in the face's own spacing (site.css .site-lockup) */
-.ts-decks-page .ts-brand-lockup {
+  justify-content: flex-end;
   gap: 8px;
 }
 
-.ts-decks-page .ts-brand-lockup-word {
-  font-size: var(--pt-fs-lg);
-  line-height: 24px;
-}
-
-.ts-decks-page .ts-appbar-search {
-  position: relative;
+.ts-appbar-search {
+  grid-column: 2;
   display: flex;
   align-items: center;
-  justify-self: center;
-  width: 100%;
-  max-width: 560px;
+  gap: 10px;
+  border-radius: var(--pt-radius-pill);
+  cursor: text;
 }
 
-.ts-decks-page .ts-appbar-search svg {
-  position: absolute;
-  left: 12px;
-  width: 16px;
-  height: 16px;
-  fill: var(--pt-ink-2);
-  pointer-events: none;
+.ts-appbar-search svg {
+  flex: 0 0 auto;
+  color: var(--pt-dim);
 }
 
-.ts-decks-page .ts-appbar-search input {
-  box-sizing: border-box;
-  width: 100%;
-  height: 40px;
-  padding: 0 12px 0 38px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-tone);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs) var(--pt-text);
-  outline: none;
-  appearance: none;
-}
-
-.ts-decks-page .ts-appbar-search input::placeholder {
-  color: var(--pt-ink-2);
-}
-
-.ts-decks-page .ts-appbar-nav {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  min-width: 0;
-  /* the last button's ink ends on the bar's end inset: its 10 px padding is given back, but no
-     more than the inset, so its box stays inside the window where the inset is 8 px */
-  margin-right: max(-10px, -1 * var(--bar-end));
-}
-
-.ts-decks-page .ts-appbar-end {
-  display: inline-flex;
-  justify-content: flex-end;
-  min-width: 0;
-}
-.ts-decks-page .ts-appbar-slot {
-  visibility: hidden;
-}
-.ts-decks-page .ts-home-empty-figure[data-empty] {
-  min-block-size: 1px;
-}
-.ts-decks-page .ts-appbar-link,
-.ts-decks-page .ts-appbar-signin {
-  height: 36px;
-  font-size: var(--pt-fs);
-  color: var(--pt-ink);
-  text-decoration: none;
-}
-
-/* ---- the start band: full bleed over its field (-decks-field.tsx), the three tiles in the wrap ---- */
-
-.ts-decks-page .ts-strip {
-  position: relative;
-  overflow: hidden;
-  padding: 40px 0 64px;
-}
-
-/* the field: whole cells from the band's top left, under the tiles; it fades in once drawn */
-.ts-decks-page .ts-decks-field {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: block;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--pt-dur-in) var(--pt-ease);
-}
-
-.ts-decks-page .ts-decks-field[data-ready] {
+.ts-appbar-search input::placeholder {
+  color: var(--pt-dim);
   opacity: 1;
 }
 
-.ts-decks-page .ts-strip > .ts-decks-wrap {
-  position: relative;
-  z-index: 1;
+/* the place Sign In takes once the request's facts say it is offered */
+.ts-decks-page .ts-appbar-slot {
+  visibility: hidden;
 }
 
-.ts-decks-page .ts-strip-cards {
+/* ---- the head of a list ---- */
+.ts-recent-head,
+.ts-trash-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  min-height: var(--pt-ctl-h);
+  padding: 20px var(--side) 24px;
+}
+
+.ts-recent-head h2,
+.ts-trash-head h1,
+.ts-gallery h1 {
+  margin: 0;
+  font-size: var(--pt-fs-2xl);
+  font-weight: var(--pt-weight);
+  line-height: 1.15;
+}
+
+.ts-recent-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ts-sort {
+  display: inline-flex;
+}
+
+.ts-sort .ts-dropdown-trigger {
+  border-radius: var(--pt-radius-pill);
+}
+
+/* the four shapes in columns of one width, so the thumb moves by whole columns */
+.ts-views {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  box-sizing: border-box;
+  height: var(--pt-ctl-h);
+  padding: 3px;
+  border-radius: var(--pt-radius-pill);
+  background: var(--pt-tone);
+}
+
+.ts-views-thumb {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / 4);
+  border-radius: calc(var(--pt-radius-pill) - 3px * var(--ts-round));
+  background: var(--pt-ink);
+  transition: transform var(--pt-dur-spring) var(--pt-spring);
+}
+
+.ts-views .pt-ib {
+  position: relative;
+  justify-content: center;
+  height: auto;
+  padding: 0 14px;
+  border-radius: calc(var(--pt-radius-pill) - 3px * var(--ts-round));
+}
+
+.ts-views .pt-ib.is-on {
+  background: none;
+  color: var(--pt-on-ink);
+}
+
+/* the covers and the piles show the decks themselves: their heading is for a screen reader and
+   the tools stand in the middle */
+.ts-recent:has([data-shape='covers'], [data-shape='stack']) .ts-recent-head,
+html[data-home-view='covers'] .ts-recent:has(> .ts-frame) .ts-recent-head {
+  justify-content: center;
+  padding: 4px var(--side);
+}
+
+.ts-recent:has([data-shape='covers'], [data-shape='stack']) .ts-recent-head h2,
+html[data-home-view='covers'] .ts-recent:has(> .ts-frame) .ts-recent-head h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* a search still running keeps the last answer, held back */
+.ts-recent-body[data-pending] .ts-cards,
+.ts-recent-body[data-pending] .ts-rows {
+  opacity: 0.6;
+}
+
+/* the static shell holds one frame per view; the root names the one to draw */
+.ts-frame {
+  display: none;
+}
+
+html:not([data-home-view='grid'], [data-home-view='list']) .ts-frame[data-frame='covers'],
+html[data-home-view='grid'] .ts-frame[data-frame='grid'],
+html[data-home-view='list'] .ts-frame[data-frame='list'] {
+  display: contents;
+}
+
+/* ---- a deck's picture, its name and its actions, in every shape ---- */
+.ts-cards {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ts-decks-page .ts-strip-cards > li {
-  width: 240px;
+.ts-hm-card {
+  position: relative;
+  min-width: 0;
 }
-.ts-decks-page .ts-template {
-  appearance: none;
+
+.ts-hm-card-open {
+  position: relative;
+  display: block;
+  border-radius: var(--pt-radius-slide);
+  color: inherit;
+  text-decoration: none;
+}
+
+.ts-hm-card-open:focus-visible {
+  outline: 3px solid var(--pt-ink);
+  outline-offset: 4px;
+}
+
+.ts-hm-card-thumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--pt-radius-slide);
+  background: var(--pt-tone);
+}
+
+.ts-hm-card-thumb[data-theme='light'] {
+  background: #fff;
+}
+
+.ts-hm-card-thumb[data-theme='dark'] {
+  background: #0c0c0c;
+}
+
+.ts-hm-card-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ts-hm-card-sharp {
+  opacity: 0;
+  transition: opacity var(--pt-dur-in) linear;
+}
+
+.ts-hm-card-sharp[data-loaded] {
+  opacity: 1;
+}
+
+/* the title in place of a picture that is not drawn yet, or never will be */
+.ts-hm-card-plate {
   display: grid;
-  gap: 10px;
+  place-items: center;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 12%;
+  overflow: hidden;
+  color: #111;
+  font-size: var(--pt-fs-lg);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.ts-hm-card-thumb[data-theme='dark'] .ts-hm-card-plate {
+  color: #f4f4f4;
+}
+
+/* the picture is the whole of it: no paper shows at its round corners */
+.ts-hm-card-thumb[data-loaded] {
+  background: none;
+}
+
+.ts-hm-card-thumb[data-loaded] .ts-hm-card-plate {
+  visibility: hidden;
+}
+
+.ts-hm-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  padding-top: 12px;
+}
+
+.ts-hm-card-title {
+  min-width: 0;
+  border-radius: var(--pt-radius-sm);
+  color: var(--pt-ink);
+  font-size: var(--pt-fs-lg);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.ts-hm-card-title:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 2px;
+}
+
+.ts-hm-card-title-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-hm-card-when {
+  grid-column: 1;
+  overflow: hidden;
+  color: var(--pt-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-hm-card-more {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.ts-hm-card-rename {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.ts-hm-card-rename input {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--pt-ctl-h);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--pt-radius);
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
+  background: var(--pt-paper);
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-lg) / 1 var(--pt-text);
+}
+
+/* a card the list still waits for */
+.ts-hm-card-frame .ts-hm-card-body {
+  row-gap: 8px;
+  min-height: 46px;
+  align-content: start;
+}
+
+.ts-frame-line {
+  display: block;
+  width: 60%;
+  height: 14px;
+  border-radius: calc(7px * var(--ts-round));
+  background: var(--pt-tone);
+}
+
+.ts-frame-line.is-short {
+  width: 34%;
+}
+
+/* ---- the ways to start ---- */
+.ts-start {
+  appearance: none;
+  display: block;
   width: 100%;
   margin: 0;
   padding: 0;
   border: 0;
   background: none;
   color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-lg) / 1.3 var(--pt-text);
   text-align: left;
   text-decoration: none;
-  font: var(--pt-weight) inherit;
   cursor: pointer;
 }
 
-.ts-decks-page .ts-template:disabled {
-  cursor: default;
-  color: var(--pt-ink-2);
+.ts-start-cell {
+  min-width: 0;
 }
 
-.ts-decks-page .ts-template:focus-visible {
-  outline: none;
-}
-
-.ts-decks-page .ts-template-plate {
+.ts-start-pic {
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 16 / 9;
   overflow: hidden;
-  box-sizing: border-box;
-  border: 0;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--pt-radius-slide);
   background: var(--pt-tone);
-  color: var(--pt-ink);
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
+  transition:
+    transform var(--pt-dur-in) var(--pt-bounce),
+    background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-.ts-decks-page .ts-template-plate svg {
+.ts-start-pic > svg,
+.ts-covers-new svg {
+  width: 40px;
+  height: 40px;
   fill: currentColor;
 }
 
-/* the page's one emphasis: the plus of the act it leads with */
-.ts-decks-page .ts-template-blank .ts-template-plate {
-  color: var(--decks-accent);
-}
-
-.ts-decks-page .ts-template-gt {
-  background: var(--pt-ink);
-  color: var(--pt-on-ink);
-}
-
-.ts-decks-page .ts-template:focus-visible .ts-template-plate {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
-}
-.ts-decks-page .ts-template-cover {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-.ts-decks-page .ts-template-cover img {
-  position: absolute;
-  inset: 0;
+.ts-start-name {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  padding-top: 12px;
 }
 
-.ts-decks-page .ts-template-label {
-  font-size: var(--pt-fs);
-  line-height: 20px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* ---- Recent presentations: the head with its tools, then the rows or the cards ---- */
-
-.ts-decks-page .ts-recent {
-  padding-top: 8px;
-}
-.ts-decks-page .ts-recent-body[data-pending] .ts-cards,
-.ts-decks-page .ts-recent-body[data-pending] .ts-rows {
-  visibility: hidden;
-}
-
-.ts-decks-page .ts-recent-head,
-.ts-decks-page .ts-trash-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  min-height: 40px;
-}
-
-.ts-decks-page .ts-recent h2,
-.ts-decks-page .ts-trash-head h1,
-.ts-decks-page .ts-gallery h1 {
-  margin: 0;
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-xl);
-  line-height: 28px;
-  color: var(--pt-ink);
-}
-
-/* the tools wrap inside the wrap: at 390 px the admin's filter, the view switch and the sort
-   dropdown ran 87 px past the page's right edge */
-.ts-decks-page .ts-recent-tools {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  max-width: 100%;
-}
-
-.ts-decks-page .ts-seg {
-  display: inline-flex;
-  gap: 2px;
-  border-radius: var(--pt-radius);
-}
-
-.ts-decks-page .ts-seg .pt-ib {
-  width: 32px;
-  height: var(--pt-ctl-h);
-  padding: 0;
-  justify-content: center;
-}
-.ts-decks-page .ts-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 32px 24px;
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ts-decks-page .ts-hm-card {
-  display: grid;
-  gap: 4px;
-}
-
-.ts-decks-page .ts-hm-card-open {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-
-.ts-decks-page .ts-hm-card-thumb {
-  position: relative;
-  display: block;
-  box-sizing: border-box;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border: 0;
-  background: var(--pt-tone);
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
-}
-.ts-decks-page .ts-hm-card-thumb img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.ts-decks-page .ts-hm-card-plate {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  padding: 16px;
-  box-sizing: border-box;
-  text-align: center;
-  font-family: var(--decks-slide);
-  font-size: var(--pt-fs);
-  background: #ffffff;
-  color: #070707;
-}
-
-.ts-decks-page .ts-hm-card-thumb[data-theme='dark'] .ts-hm-card-plate {
-  background: #070707;
-  color: #f2f2f0;
-}
-
-.ts-decks-page .ts-hm-card-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 32px;
-  grid-template-rows: auto auto;
-  column-gap: 8px;
-  padding: 6px 0 0;
-}
-
-.ts-decks-page .ts-hm-card-title {
-  grid-column: 1;
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-  min-height: var(--pt-row-h);
-  box-sizing: border-box;
-  color: var(--pt-ink);
-  text-decoration: none;
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ts-decks-page .ts-hm-card-title-text {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ts-decks-page .ts-hm-card-title:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-.ts-decks-page .ts-hm-card-open:focus-visible,
-.ts-decks-page .ts-hm-card-title:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.ts-decks-page .ts-hm-card-when {
-  grid-column: 1;
-  font-size: var(--pt-fs);
-  line-height: 20px;
-  font-variant-numeric: var(--pt-numerals);
-  color: var(--pt-ink-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ts-decks-page .ts-hm-card-more {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: start;
-  width: 32px;
-  padding: 0;
-  justify-content: center;
-}
-.ts-decks-page .ts-hm-card-rename {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  align-self: center;
-  margin: 0;
-  min-width: 0;
-}
-
-.ts-decks-page .ts-hm-card-rename input {
-  box-sizing: border-box;
-  width: 100%;
-  height: var(--pt-row-h);
-  padding: 0 6px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs) var(--pt-display);
-  outline: none;
-}
-.ts-decks-page .ts-hm-card-frame .ts-hm-card-body {
-  display: grid;
-  gap: 8px;
-  padding: 10px 0 0;
-}
-
-.ts-decks-page .ts-frame-line {
-  display: block;
-  height: 10px;
-  width: 60%;
-  background: var(--pt-tone);
-}
-
-.ts-decks-page .ts-frame-line.is-short {
-  width: 36%;
-}
-
-.ts-decks-page .ts-rows {
-  width: 100%;
-  margin: 16px 0 0;
-  border-collapse: collapse;
-  font-size: var(--pt-fs);
-}
-
-.ts-decks-page .ts-rows th {
-  height: var(--pt-ctl-h);
-  padding: 0 16px 0 0;
-  text-align: left;
-  font-size: var(--pt-fs);
-  color: var(--pt-ink-2);
-  border: 0;
-}
-
-.ts-decks-page .ts-rows th:first-child {
-  padding-left: 80px;
-}
-
-.ts-decks-page .ts-rows td {
-  height: 56px;
-  box-sizing: border-box;
-  padding: 0 16px 0 0;
-  color: var(--pt-ink-2);
-  font-variant-numeric: var(--pt-numerals);
-  white-space: nowrap;
-}
-
-.ts-decks-page .ts-rows tbody tr:not(.ts-row-frame):hover td {
+.ts-start:hover .ts-start-pic {
   background: var(--pt-tone-2);
 }
 
-.ts-decks-page .ts-rows td:last-child,
-.ts-decks-page .ts-rows th:last-child {
-  padding-right: 0;
+.ts-start:focus-visible,
+.ts-dock-start:focus-visible {
+  outline: none;
 }
 
-.ts-decks-page .ts-rows-pending .ts-row-frame td {
-  height: 56px;
+.ts-start:focus-visible .ts-start-pic {
+  outline: 3px solid var(--pt-ink);
+  outline-offset: 4px;
 }
 
-.ts-decks-page .ts-row-title {
+/* the GT brand deck's cover over its mark, which shows until the picture paints */
+.ts-template-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0c0c0c;
+  color: #fff;
+}
+
+.ts-template-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ts-starts {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0 calc(var(--side) - 12px) 12px;
+  list-style: none;
+}
+
+/* over the rows: two short keys */
+.ts-start-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 64px;
+  padding: 0 24px 0 12px;
+  border-radius: var(--pt-radius-md);
+  background: var(--pt-tone);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-start-row:hover {
+  background: var(--pt-tone-2);
+}
+
+.ts-start-row .ts-start-pic {
+  width: 72px;
+  border-radius: calc(10px * var(--ts-round));
+}
+
+.ts-start-row .ts-start-name {
+  padding: 0;
+  white-space: nowrap;
+}
+
+/* nothing made yet: the two ways to start are the page */
+.ts-home-empty-figure {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 20px;
+  min-height: calc(100dvh - var(--pt-title-h) - 160px);
+  padding: 24px var(--side);
+}
+
+.ts-starts.is-empty {
+  gap: 32px;
+  width: min(100%, 1040px);
+  padding: 0;
+}
+
+.ts-starts.is-empty .ts-start-cell {
+  flex: 1 1 0;
+}
+
+.ts-starts.is-empty .ts-start-pic {
+  border-radius: var(--pt-radius-lg);
+}
+
+.ts-starts.is-empty .ts-start {
+  font-size: var(--pt-fs-xl);
+}
+
+.ts-decks-empty {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+
+.ts-decks-empty .ts-empty-title {
+  margin: 0;
+  font-size: var(--pt-fs-2xl);
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ---- covers: one deck in the middle, the window's height ---- */
+.ts-home-page:has(.ts-recent-body[data-shape='covers'] .ts-covers),
+html[data-home-view='covers'] .ts-home-page:has(.ts-recent > .ts-frame) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 560px;
+}
+
+.ts-home-page:has(.ts-recent-body[data-shape='covers'] .ts-covers) :is(.ts-recent, .ts-recent-body),
+html[data-home-view='covers'] .ts-home-page:has(.ts-recent > .ts-frame) .ts-recent {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ts-covers {
+  /* the middle cover's width: what the height leaves for a 16 by 9 picture, its name and the dock */
+  --cover: min(62vw, max(340px, (100dvh - 400px) * 16 / 9));
+  --new: clamp(96px, 9vw, 132px);
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 8px calc((100% - var(--cover)) / 2);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.ts-covers::-webkit-scrollbar,
+.ts-dock-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.ts-covers > .ts-hm-card {
+  flex: 0 0 var(--cover);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.ts-covers .ts-hm-card-open {
+  border-radius: var(--pt-radius-lg);
+}
+
+.ts-covers .ts-hm-card-thumb {
+  border-radius: var(--pt-radius-lg);
+}
+
+.ts-covers .ts-hm-card-plate {
+  font-size: clamp(20px, 2.6vw, 44px);
+}
+
+.ts-covers .ts-hm-card-body {
+  /* the line stands in the middle whatever the key beside it takes */
+  grid-template-columns: minmax(var(--pt-ctl-h), 1fr) auto minmax(var(--pt-ctl-h), 1fr);
+  padding-top: 20px;
+  text-align: center;
+}
+
+.ts-covers .ts-hm-card-title {
+  grid-column: 1 / -1;
+  justify-self: center;
+  max-width: 100%;
+  font-size: clamp(28px, 4.2vw, 60px);
+  line-height: 1.12;
+}
+
+.ts-covers .ts-hm-card-title-text {
+  /* the letters below the line are inside the box the ellipsis cuts */
+  padding-bottom: 0.08em;
+}
+
+/* the line under the name, with the actions at its end */
+.ts-covers .ts-hm-card-when {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: var(--pt-fs-lg);
+  line-height: var(--pt-ctl-h);
+}
+
+.ts-covers .ts-hm-card-more {
+  grid-column: 3;
+  grid-row: 2;
+  justify-self: start;
+}
+
+.ts-covers .ts-hm-card-frame .ts-hm-card-body {
+  min-height: calc(clamp(28px, 4.2vw, 60px) * 1.2 + var(--pt-ctl-h));
+}
+
+.ts-covers .ts-hm-card-frame .ts-frame-line {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 40%;
+  height: clamp(20px, 3vw, 40px);
+}
+
+.ts-covers .ts-hm-card-frame .ts-frame-line.is-short {
+  width: 16%;
+  height: 14px;
+}
+
+/* a cover stands smaller the further it is from the middle, and its name leaves with it */
+.ts-covers .ts-hm-card-open {
+  transform: translateX(-7%) scale(0.8);
+  transition: transform var(--pt-dur-spring) var(--pt-spring);
+}
+
+.ts-covers .ts-hm-card-body {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
+}
+
+.ts-covers .ts-hm-card:has(~ .is-centre) .ts-hm-card-open {
+  transform: translateX(7%) scale(0.8);
+}
+
+.ts-covers .is-centre .ts-hm-card-open {
+  transform: none;
+}
+
+.ts-covers .is-centre .ts-hm-card-body {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-reduce-motion]) .ts-covers > .ts-hm-card {
+      view-timeline: --cover inline;
+    }
+
+    html:not([data-reduce-motion]) .ts-covers .ts-hm-card-open {
+      animation: ts-cover linear both;
+      animation-timeline: --cover;
+      transition: none;
+    }
+
+    html:not([data-reduce-motion]) .ts-covers .ts-hm-card-body {
+      animation: ts-cover-name linear both;
+      animation-timeline: --cover;
+      transition: none;
+    }
+  }
+}
+
+@keyframes ts-cover {
+  0%,
+  12% {
+    transform: translateX(-7%) scale(0.8);
+  }
+
+  50% {
+    transform: none;
+  }
+
+  88%,
+  100% {
+    transform: translateX(7%) scale(0.8);
+  }
+}
+
+@keyframes ts-cover-name {
+  0%,
+  32% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  68%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* a new one stands before the first, in the space the first leaves at its side */
+.ts-covers-new {
+  flex: 0 0 var(--new);
+  align-self: center;
+  height: var(--new);
+  /* level with the pictures, whose names hang under them */
+  margin: 0 0 calc(clamp(28px, 4.2vw, 60px) * 1.2 + var(--pt-ctl-h) + 20px)
+    calc((var(--new) + 24px) * -1);
+}
+
+.ts-covers-new a {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: var(--pt-radius-lg);
+  background: var(--pt-tone);
+  color: var(--pt-ink);
+  transition:
+    background-color var(--pt-dur-tint) var(--pt-ease),
+    transform var(--pt-dur-in) var(--pt-bounce);
+}
+
+.ts-covers-new a:hover {
+  background: var(--pt-tone-2);
+}
+
+.ts-covers-new a:active {
+  transform: scale(var(--pt-press));
+}
+
+.ts-covers-new a:focus-visible {
+  outline: 3px solid var(--pt-ink);
+  outline-offset: -3px;
+}
+
+/* every deck, small */
+.ts-dock {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  padding: 16px 16px 24px;
+}
+
+.ts-dock-bar {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 100px;
+  max-width: 100%;
+  min-height: 63px;
+  padding: 8px;
+  overflow: auto hidden;
+  border-radius: calc(24px * var(--ts-round));
+  background: var(--pt-tone);
+  scrollbar-width: none;
+}
+
+.ts-dock-item {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 84px;
+  height: 47px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: calc(16px * var(--ts-round));
+  background: none;
+  cursor: pointer;
+  transition: transform var(--pt-dur-in) var(--pt-bounce);
+}
+
+.ts-dock-item :is(.ts-hm-card-thumb, .ts-start-pic) {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: inherit;
+}
+
+.ts-dock-item .ts-hm-card-plate {
+  padding: 4px;
+  font-size: 9px;
+  line-height: 1.15;
+}
+
+.ts-dock-item:active {
+  transform: scale(var(--pt-press));
+}
+
+.ts-dock-item[aria-current='true'],
+.ts-dock-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--pt-ink);
+}
+
+.ts-dock-start .ts-start-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---- the grid ---- */
+.ts-cards:not(.ts-covers) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+  gap: 36px 28px;
+  padding: 0 var(--side) 72px;
+}
+
+.ts-cards:not(.ts-covers) .ts-hm-card-open > .ts-hm-card-thumb {
+  transition: transform var(--pt-dur-in) var(--pt-bounce);
+}
+
+/* ---- the piles ---- */
+.ts-cards.ts-piles {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 72px 88px;
+  padding: 48px calc(var(--side) + 56px) 96px var(--side);
+}
+
+.ts-piles .ts-hm-card:is(:hover, :focus-within) {
+  z-index: 1;
+}
+
+.ts-piles .ts-hm-card-open > .ts-hm-card-thumb {
+  z-index: 5;
+}
+
+/* the ground shows between two sheets of one colour */
+.ts-pile-sheet,
+.ts-piles .ts-hm-card-open > .ts-hm-card-thumb {
+  box-shadow: 0 0 0 2px var(--pt-ground-deep);
+}
+
+.ts-pile-sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--pt-radius-slide);
+  background: color-mix(in oklab, var(--pt-ground-deep), var(--pt-ink) 14%);
+  transform: translate(var(--x), var(--y)) rotate(var(--turn));
+  transition: transform var(--pt-dur-spring) var(--pt-spring);
+}
+
+.ts-pile-sheet:nth-child(1) {
+  --x: 1.8%;
+  --y: -3.9%;
+  --turn: 1.6deg;
+}
+
+.ts-pile-sheet:nth-child(2) {
+  --x: -1.6%;
+  --y: -6%;
+  --turn: -1.9deg;
+}
+
+.ts-pile-sheet:nth-child(3) {
+  --x: 1.2%;
+  --y: -8.9%;
+  --turn: 1.1deg;
+}
+
+.ts-pile-sheet:nth-child(4) {
+  --x: -0.6%;
+  --y: -11%;
+  --turn: -0.6deg;
+}
+
+.ts-piles .ts-hm-card:is(:hover, :focus-within) .ts-pile-sheet {
+  /* the sheets that rest above the first slide fan out to its right */
+  &:nth-child(1) {
+    --x: 6%;
+    --y: -6%;
+    --turn: 3deg;
+  }
+
+  &:nth-child(2) {
+    --x: 12%;
+    --y: -11%;
+    --turn: 6deg;
+  }
+
+  &:nth-child(3) {
+    --x: 17%;
+    --y: -15%;
+    --turn: 9.5deg;
+  }
+
+  &:nth-child(4) {
+    --x: 21%;
+    --y: -17%;
+    --turn: 13deg;
+  }
+}
+
+.ts-piles .ts-hm-card:is(:hover, :focus-within) .ts-hm-card-open > .ts-hm-card-thumb {
+  transform: translate(-3%, 2%) rotate(-3deg);
+}
+
+/* ---- the rows ---- */
+.ts-rows {
+  width: calc(100% - (var(--side) - 12px) * 2);
+  margin: 0 calc(var(--side) - 12px) 72px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.ts-rows th {
+  padding: 8px 12px;
+  color: var(--pt-dim);
+  font-weight: var(--pt-weight);
+  text-align: left;
+}
+
+.ts-rows td {
+  height: 68px;
+  padding: 0 12px;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-rows td:first-child {
+  border-radius: var(--pt-radius-md) 0 0 var(--pt-radius-md);
+}
+
+.ts-rows td:last-child {
+  border-radius: 0 var(--pt-radius-md) var(--pt-radius-md) 0;
+}
+
+.ts-rows :is(th, td):last-child {
+  width: 1px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ts-rows tbody tr:not(.ts-row-frame):is(:hover, :focus-within) td {
+  background: var(--pt-tone);
+}
+
+.ts-row-title {
   width: 60%;
   max-width: 0;
-  color: var(--pt-ink);
 }
 
-.ts-decks-page .ts-row-name {
+.ts-row-name {
   display: flex;
   align-items: center;
   gap: 16px;
   min-width: 0;
 }
 
-.ts-decks-page .ts-row-open {
+.ts-row-open {
   flex: 0 0 auto;
-  display: block;
-  line-height: 0;
+  border-radius: calc(10px * var(--ts-round));
 }
 
-.ts-decks-page .ts-hm-card-thumb.ts-row-thumb {
+.ts-row-open .ts-hm-card-thumb,
+.ts-row-name > .ts-hm-card-thumb {
   flex: 0 0 auto;
-  width: 64px;
-  height: 36px;
-  aspect-ratio: auto;
-}
-.ts-decks-page .ts-row-thumb .ts-hm-card-plate {
-  padding: 3px;
-  font-size: var(--pt-fs-sm);
-  line-height: 1.1;
-  overflow: hidden;
+  width: 80px;
+  border-radius: calc(10px * var(--ts-round));
 }
 
-.ts-decks-page .ts-row-label {
+.ts-row-thumb .ts-hm-card-plate {
+  padding: 4px;
+  font-size: 9px;
+  line-height: 1.15;
+}
+
+.ts-row-label {
   display: grid;
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.ts-decks-page .ts-row-when-under {
+.ts-row-label .ts-hm-card-title {
+  justify-self: start;
+  max-width: 100%;
+}
+
+.ts-row-when-under {
   display: none;
-  font-size: var(--pt-fs);
-  color: var(--pt-ink-2);
-  font-variant-numeric: var(--pt-numerals);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--pt-dim);
 }
 
-.ts-decks-page .ts-row-when {
-  width: 240px;
-}
-
-.ts-decks-page .ts-rows .ts-hm-card-when {
-  margin: 0;
-  font-size: var(--pt-fs);
-}
-
-.ts-decks-page .ts-row-count {
-  width: 96px;
-}
-
-.ts-decks-page .ts-row-more {
-  width: 40px;
-  text-align: right;
-}
-
-/* the row's more button inside the row: 32 px, the 16 px glyph centred as on the card (the
-   selector outranks `.pt-ib.pt-icon`'s size whatever order the sheets load in) */
-.ts-decks-page .ts-rows .pt-ib.ts-hm-card-more {
-  width: 32px;
-  height: var(--pt-ctl-h);
-}
-
-.ts-decks-page .ts-decks-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 40px 0 0;
-}
-
-.ts-decks-page .ts-decks-empty .ts-empty-title {
-  margin: 0;
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-lg);
-  line-height: 24px;
-  color: var(--pt-ink-2);
-}
-
-.ts-decks-page .ts-decks-empty .pt-ib {
-  height: 40px;
-  padding: 0 16px;
-  font-size: var(--pt-fs);
-  text-decoration: none;
-}
-
-.ts-decks-page .ts-trash {
-  padding-top: 24px;
-}
-
-.ts-decks-page .ts-trash-actions {
-  display: inline-flex;
-  gap: 4px;
-  margin-right: -10px;
-}
-.ts-decks-page .ts-trash-actions .pt-ib,
-.ts-decks-page .ts-trash-card-actions .pt-ib {
-  text-decoration: none;
-}
-
-.ts-decks-page .ts-trash-actions .pt-ib:not(:disabled),
-.ts-decks-page .ts-trash-card-actions .pt-ib:not(:disabled) {
-  color: var(--pt-ink-2);
-}
-
-.ts-decks-page .ts-trash-actions .pt-ib:not(:disabled):hover,
-.ts-decks-page .ts-trash-card-actions .pt-ib:not(:disabled):hover {
-  color: var(--pt-ink);
-}
-
-.ts-decks-page .ts-trash-row-actions {
-  width: 1%;
+.ts-row-when,
+.ts-row-count {
+  color: var(--pt-dim);
   white-space: nowrap;
 }
 
-.ts-decks-page .ts-trash-card-actions {
+.ts-rows-pending .ts-frame-line {
+  width: 40%;
+}
+
+/* ---- the trash ---- */
+.ts-trash-card-actions {
   display: inline-flex;
-  justify-content: flex-end;
-  gap: 4px;
-  margin-right: -10px;
+  gap: 8px;
 }
 
-.ts-decks-page .ts-trash-card-actions .pt-ib {
-  height: var(--pt-ctl-h);
-}
+/* ---- pointers that hover: the picture answers, and the actions wait for the pointer ---- */
+@media (hover: hover) {
+  .ts-cards:not(.ts-covers, .ts-piles) .ts-hm-card:hover .ts-hm-card-open > .ts-hm-card-thumb,
+  .ts-cards .ts-start:hover .ts-start-pic,
+  .ts-starts.is-empty .ts-start:hover .ts-start-pic {
+    transform: scale(1.025);
+  }
 
-/* the one irreversible act on a row reads in ink with its glyph */
-.ts-decks-page .ts-trash-card-actions .ts-trash-delete:not(:disabled) {
-  color: var(--pt-ink);
+  .ts-dock-item:hover {
+    transform: translateY(-4px);
+  }
+
+  .ts-cards:not(.ts-covers) .ts-hm-card-more {
+    opacity: 0;
+    transition: opacity var(--pt-dur-tint) linear;
+  }
+
+  .ts-cards:not(.ts-covers) .ts-hm-card:is(:hover, :focus-within) .ts-hm-card-more,
+  .ts-hm-card-more.is-on {
+    opacity: 1;
+  }
 }
 
 /* ---- narrower windows ---- */
-
-/* the bar's search moves under the lockup and the bar's end */
-@media (max-width: 1023px) {
-  .ts-decks-page .ts-appbar-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: 0;
-    padding-bottom: 12px;
+@media (max-width: 1100px) {
+  .ts-decks-page {
+    --side: 28px;
   }
 
-  .ts-decks-page .ts-appbar-row > .ts-brand-lockup {
-    grid-column: 1;
-    min-height: 44px;
+  .ts-cards.ts-piles {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 64px 72px;
   }
 
-  .ts-decks-page .ts-appbar-row > .ts-appbar-nav {
-    grid-column: 2;
-    grid-row: 1;
+  .ts-decks-band {
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
-  /* the search on its own row lines up with the page's wrap, not the bar's insets */
-  .ts-decks-page .ts-appbar-search {
-    grid-column: 1 / -1;
-    max-width: none;
-    width: auto;
-    justify-self: stretch;
-    margin-inline: calc(var(--decks-side) - var(--bar-start))
-      calc(var(--decks-side) - var(--bar-end));
-  }
-}
-
-@media (max-width: 479px) {
-  .ts-decks-page .ts-appbar-row {
-    --bar-start: 10px;
-    --bar-end: 8px;
-  }
-}
-
-@media (max-width: 720px) {
-  .ts-decks-page .ts-strip {
-    padding: 24px 0 48px;
-  }
-
-  .ts-decks-page .ts-strip-cards {
-    gap: 20px 12px;
-  }
-
-  .ts-decks-page .ts-strip-cards > li {
-    width: calc((100% - 12px) / 2);
-  }
-
-  .ts-decks-page .ts-cards {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 24px 12px;
-  }
-
-  /* the name takes the row: the when line sits under it, the count and the column head leave */
-  .ts-decks-page .ts-row-title {
-    width: 100%;
-  }
-
-  .ts-decks-page .ts-rows thead,
-  .ts-decks-page .ts-rows td:nth-child(2),
-  .ts-decks-page .ts-rows td:nth-child(3) {
+  /* the lockup leads to the list, so the list's own key leaves first */
+  .ts-decks-places [data-control='home.decks'] {
     display: none;
   }
 
-  .ts-decks-page .ts-row-when-under {
-    display: block;
-  }
-
-  /* a trash row takes two lines: the thumbnail, the title and its date line, then Restore and
-     Delete forever under the title, so both keep their words at 390 px */
-  .ts-decks-page .ts-trash .ts-rows,
-  .ts-decks-page .ts-trash .ts-rows tbody {
-    display: block;
-  }
-
-  .ts-decks-page .ts-trash .ts-rows tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 2px;
-    padding: 10px 0 4px;
-  }
-
-  .ts-decks-page .ts-trash .ts-rows td {
-    display: block;
-    height: auto;
+  .ts-decks-new {
+    width: var(--pt-ctl-h);
     padding: 0;
-    border-bottom: 0;
   }
 
-  /* the date and the count read on the title's second line */
-  .ts-decks-page .ts-trash .ts-rows td:nth-child(2),
-  .ts-decks-page .ts-trash .ts-rows td:nth-child(3) {
+  .ts-decks-new .pt-lb {
     display: none;
   }
 
-  .ts-decks-page .ts-trash .ts-row-title {
-    max-width: none;
-  }
-
-  .ts-decks-page .ts-trash .ts-rows td.ts-trash-row-actions {
-    width: auto;
-    padding-left: 80px;
-  }
-
-  .ts-decks-page .ts-trash .ts-trash-card-actions {
-    margin: 0 0 0 -10px;
+  .ts-covers {
+    --cover: min(74vw, max(300px, (100dvh - 400px) * 16 / 9));
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ts-decks-page .ts-decks-field,
-  .ts-decks-page .ts-template-plate,
-  .ts-decks-page .ts-hm-card-thumb {
-    transition: none;
+@media (max-width: 640px) {
+  .ts-decks-page {
+    --side: 16px;
+  }
+
+  /* the lockup and the page's end, then the search and the places */
+  .ts-decks-band {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 52px 48px;
+    gap: 0 8px;
+    height: auto;
+    padding: 4px 16px 8px;
+  }
+
+  .ts-decks-band-start {
+    display: contents;
+  }
+
+  .ts-decks-band .ts-brand-lockup {
+    grid-area: 1 / 1;
+  }
+
+  .ts-decks-band-end {
+    grid-area: 1 / 2;
+  }
+
+  .ts-appbar-search {
+    grid-area: 2 / 1;
+  }
+
+  .ts-decks-places {
+    grid-area: 2 / 2;
+    gap: 0;
+  }
+
+  /* a page without the search gives its row to the places */
+  .ts-decks-band:not(:has(.ts-appbar-search)) .ts-decks-places {
+    grid-column: 1 / -1;
+    margin-left: -12px;
+  }
+
+  .ts-decks-places .pt-ib {
+    padding: 0 12px;
+  }
+
+  .ts-recent-head,
+  .ts-trash-head {
+    padding: 12px var(--side) 16px;
+  }
+
+  /* the sort keeps its key and its name for a screen reader, and gives its words to the views */
+  .ts-sort .ts-dropdown-trigger {
+    width: var(--pt-ctl-h);
+    padding: 0;
+  }
+
+  .ts-sort .ts-dropdown-value {
+    display: none;
+  }
+
+  .ts-sort .ts-dropdown-chevron {
+    position: static;
+    margin: auto;
+    transform: none;
+    color: inherit;
+  }
+
+  .ts-covers .ts-hm-card-when {
+    font-size: var(--pt-fs);
+  }
+
+  .ts-covers .ts-hm-card-title-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    text-wrap: balance;
+    white-space: normal;
+  }
+
+  .ts-views .pt-ib {
+    padding: 0 11px;
+  }
+
+  .ts-covers {
+    --cover: 80vw;
+    gap: 8px;
+  }
+
+  .ts-covers-new {
+    display: none;
+  }
+
+  .ts-dock {
+    padding: 12px 12px 16px;
+  }
+
+  .ts-dock-item {
+    width: 66px;
+    height: 40px;
+    border-radius: calc(13px * var(--ts-round));
+  }
+
+  .ts-dock-bar {
+    min-height: 56px;
+  }
+
+  .ts-cards:not(.ts-covers) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 16px;
+  }
+
+  .ts-cards.ts-piles {
+    gap: 56px 28px;
+    padding: 40px 56px 72px 28px;
+  }
+
+  /* the ways to start share a row, and every deck takes the width */
+  .ts-cards:not(.ts-covers) > .ts-hm-card {
+    grid-column: 1 / -1;
+  }
+
+  .ts-start-cell .ts-start:not(.ts-start-row) {
+    font-size: var(--pt-fs);
+  }
+
+  .ts-starts.is-empty {
+    flex-direction: column;
+    max-width: 360px;
+  }
+
+  .ts-starts.is-row > .ts-start-cell {
+    flex: 1 1 0;
+  }
+
+  .ts-start-row {
+    gap: 10px;
+    height: 56px;
+    font-size: var(--pt-fs);
+  }
+
+  .ts-start-row .ts-start-pic {
+    display: none;
+  }
+
+  .ts-start-row .ts-start-name {
+    flex: 1;
+    text-align: center;
+  }
+
+  /* the date goes under the title and the columns go */
+  .ts-rows thead,
+  .ts-rows .ts-row-when,
+  .ts-rows .ts-row-count {
+    display: none;
+  }
+
+  .ts-row-when-under {
+    display: block;
+  }
+
+  .ts-row-title {
+    width: auto;
+  }
+
+  .ts-rows:not(.ts-rows-pending) .ts-trash-row {
+    display: grid;
+    padding: 8px 0;
+  }
+
+  .ts-trash-row .ts-row-title {
+    max-width: none;
+  }
+
+  .ts-trash-row td.ts-trash-row-actions {
+    width: auto;
+    height: auto;
+    padding: 0 12px 8px 108px;
+    text-align: left;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .ts-views,
+  .ts-dock-bar,
+  .ts-start-pic {
+    outline: 1px solid var(--pt-ink);
+    outline-offset: -1px;
   }
 }

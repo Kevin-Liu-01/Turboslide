@@ -1,8 +1,10 @@
 import { PREFERENCES_BOOT_STATEMENT } from '@turboslide/chrome/chrome-preferences';
 import { LOOK_BOOT_STATEMENT } from '@turboslide/chrome/look';
+import { ROOM_BOOT_STATEMENT } from '@turboslide/chrome/room';
 import { SITE } from '@turboslide/theme/brand/site';
 
 import { ANALYTICS_BOOT_SCRIPT } from './analytics';
+import { HOME_VIEW_BOOT_STATEMENT } from './decks-home-cookie';
 
 // The inline scripts of the document's head (SPEC 3.4), in the order the root layout writes them
 // (app/layout.tsx). They carry no nonce: the root layout is part of every prerendered shell, and a
@@ -30,9 +32,11 @@ export const ZOD_JITLESS_BOOT_SCRIPT =
  * Tools > Preferences > Reduce motion and Show tooltips from the editor's stored settings
  * (`ts-editor-settings`; the Glyphfield port, PLAN.md wave 1 item 7, chrome-preferences.ts), so
  * tokens.css zeroes the chrome's durations and the tooltip manager shows no plate before first
- * paint on every route. Its third stamps Customize's look (`ts-look`; docs/redesign/WASH.md 8).
+ * paint on every route. Its third stamps Customize's look (`ts-look`; docs/redesign/WASH.md 8), and
+ * its fourth the room of the deck in the address (room.ts), so no page changes colour as it loads,
+ * and its last the view the deck list was left in (decks-home-cookie.ts).
  */
-export const APPEARANCE_BOOT_SCRIPT = `try{var t=localStorage.getItem('gt-theme');if(t!=='light'&&t!=='dark')t=localStorage.getItem('gt-deck-theme');if(t!=='light'&&t!=='dark')t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}${PREFERENCES_BOOT_STATEMENT}${LOOK_BOOT_STATEMENT}`;
+export const APPEARANCE_BOOT_SCRIPT = `try{var t=localStorage.getItem('gt-theme');if(t!=='light'&&t!=='dark')t=localStorage.getItem('gt-deck-theme');if(t!=='light'&&t!=='dark')t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}${PREFERENCES_BOOT_STATEMENT}${LOOK_BOOT_STATEMENT}${ROOM_BOOT_STATEMENT}${HOME_VIEW_BOOT_STATEMENT}`;
 
 /**
  * The shell geometry boot script (gslides-parity SPEC-3 9.2 D1, D4, D6; research-3 05 3.3): runs

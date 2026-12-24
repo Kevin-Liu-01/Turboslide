@@ -2755,16 +2755,27 @@ export async function pushDeckDir(
  * do not parse to a manifest.
  */
 /**
- * The two facts a home page card needs beyond its head (gslides-parity SPEC 6.2; the studio's
+ * The facts a home page card needs beyond its head (gslides-parity SPEC 6.2; the studio's
  * `deckCardFacts`): the appearance the card's plate and thumbnail are drawn in, by the rule of
  * `deckAppearance` (SPEC 7.2.3: `defaults.appearance`, else the kit's `brand.appearance`, else
- * dark), and the first slide's id. Read from the manifest bytes the listing proved at the store's
- * head, so an instance that never opened the deck draws the same card as one that did: before
+ * dark), the first slides' ids and what gives the card its room. Read from the manifest bytes the
+ * listing proved at the store's head, so an instance that never opened the deck draws the same card as one that did: before
  * the sync and costs round's ship the studio read them from the mirror on disk alone, and an
  * instance without the mirror drew every card as a dark plate with no thumbnail (VERIFICATION.md
  * "Sync and costs round, pass 2" F3; production read 53 of 55 cards that way on 2026-09-22).
  */
-export type DeckCardFacts = { appearance: Appearance; firstSlide: string | null };
+export type DeckCardFacts = {
+  appearance: Appearance;
+  firstSlide: string | null;
+  /** the first slides after it, for the pile /decks/stack fans out */
+  nextSlides?: string[];
+  /** the stored theme id and the deck's own background, which give the card its room */
+  theme?: string;
+  background?: string;
+};
+
+/** How many slides a pile fans out beside its first. */
+const PILE_SLIDES = 4;
 
 export function deckCardFactsOf(bytes: Uint8Array): DeckCardFacts | null {
   let raw: unknown;
@@ -2775,7 +2786,8 @@ export function deckCardFactsOf(bytes: Uint8Array): DeckCardFacts | null {
   }
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
   const manifest = raw as {
-    defaults?: { appearance?: unknown };
+    theme?: unknown;
+    defaults?: { appearance?: unknown; background?: { color?: unknown } };
     brand?: { appearance?: unknown };
     sections?: unknown;
   };
@@ -2783,21 +2795,21 @@ export function deckCardFactsOf(bytes: Uint8Array): DeckCardFacts | null {
     value === 'light' || value === 'dark' ? value : null;
   const appearance =
     named(manifest.defaults?.appearance) ?? named(manifest.brand?.appearance) ?? 'dark';
-  let firstSlide: string | null = null;
+  const slides: string[] = [];
   for (const section of Array.isArray(manifest.sections) ? manifest.sections : []) {
-    const ids =
-      typeof section === 'object' &&
-      section !== null &&
-      Array.isArray((section as { slideIds?: unknown }).slideIds)
-        ? (section as { slideIds: unknown[] }).slideIds
-        : [];
-    const first = ids.find((id) => typeof id === 'string');
-    if (typeof first === 'string') {
-      firstSlide = first;
-      break;
-    }
+    const ids = (section as { slideIds?: unknown } | null)?.slideIds;
+    for (const id of Array.isArray(ids) ? ids : []) if (typeof id === 'string') slides.push(id);
+    if (slides.length > PILE_SLIDES) break;
   }
-  return { appearance, firstSlide };
+  const nextSlides = slides.slice(1, 1 + PILE_SLIDES);
+  const background = manifest.defaults?.background?.color;
+  return {
+    appearance,
+    firstSlide: slides[0] ?? null,
+    ...(nextSlides.length > 0 ? { nextSlides } : {}),
+    ...(typeof manifest.theme === 'string' ? { theme: manifest.theme } : {}),
+    ...(typeof background === 'string' ? { background } : {}),
+  };
 }
 
 export function deckHeadOf(deckId: string, bytes: Uint8Array): DeckHead | null {

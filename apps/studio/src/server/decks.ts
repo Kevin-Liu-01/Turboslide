@@ -1,5 +1,6 @@
 import type { DeckTemplateId } from '@turboslide/schema/actions';
 import { DECK_TEMPLATES } from '@turboslide/schema/actions';
+import type { Color } from '@turboslide/schema/color';
 import { shaderPaletteOfDeck } from '@turboslide/materials/presets';
 import { deckAppearance, isTrashed, slidePlay, slideTitle } from '@turboslide/schema/deck';
 import type { Appearance, DeckDocument } from '@turboslide/schema/deck';
@@ -14,6 +15,10 @@ import type {
   TrashState,
 } from '@turboslide/store/templates';
 import { StaleRevisionError } from '@turboslide/store/templates';
+import { roomOfDeck } from '@turboslide/chrome/deck-room';
+import { sameRoom } from '@turboslide/chrome/room';
+import type { Room } from '@turboslide/chrome/room';
+import { coverRoom, roomOfSlide } from '../page-parts/slide-room';
 import { LEAD_CARDS } from '@turboslide/chrome/shell-data';
 import { spriteMarkup } from '@turboslide/theme/sprite';
 import type { ViewerDeck, ViewerSlide } from '@turboslide/viewer/model';
@@ -66,12 +71,16 @@ const HOME_AUTHOR: Author = { kind: 'human', name: 'studio' };
 
 /**
  * One card of the home page and the trash (gslides-parity SPEC 6.2): `deck.list`'s head plus the
- * two facts the thumbnail needs, the deck's appearance (SPEC 7.2.3) and its first slide.
+ * facts the picture needs: the deck's appearance (SPEC 7.2.3), its first slides and its room.
  */
 export type DeckCard = DeckHead & {
   appearance: Appearance;
   /** the first slide's id, for the 320 by 180 thumbnail; null for a deck without slides */
   firstSlide: string | null;
+  /** the slides after it, up to four, for the pile on /decks/stack */
+  nextSlides?: string[];
+  /** the hue and the chroma the interface takes from this deck (docs/redesign/WASH.md 2) */
+  room: Room;
   /** the deployment's example deck, listed for Import slides alone (deck-scope.ts exampleHead) */
   example?: true;
 };
@@ -181,6 +190,7 @@ function buildViewerDeck(
   assetBase: string,
 ): { deck: ViewerDeck; skipped: string[] } {
   const { deck, slides } = loaded.document;
+  const cover = coverRoom(deck, slides);
   const out: ViewerSlide[] = [];
   const skipped: string[] = [];
   let n = 0;
@@ -242,10 +252,12 @@ function buildViewerDeck(
             ? { light: assetBase + asset.twins.neutral, dark: assetBase + asset.twins.neutral }
             : { light: assetBase + asset.twins.light, dark: assetBase + asset.twins.dark }
           : undefined;
+      const room = roomOfSlide(deck, slide);
       out.push({
         id: slideId,
         n,
         title: slideTitle(slide, n),
+        ...(sameRoom(room, cover) ? {} : { room }),
         kind: slide.kind,
         sectionId: section.id,
         html: rendered.html,
@@ -285,6 +297,7 @@ function buildViewerDeck(
       ),
       /* the deck's shader palette, so a shader the viewer plays draws the colours of its still */
       palette: shaderPaletteOfDeck(deck),
+      room: cover,
     },
     skipped,
   };
@@ -294,12 +307,24 @@ function buildViewerDeck(
 // The home page and the trash (gslides-parity SPEC 6.2, 6.4)
 
 /**
- * One card from a head: the two thumbnail facts come from the deck's manifest without validating
- * the whole deck (server/root.ts deckCardFacts; a home page of a dozen decks would otherwise
+ * One card from a head: the thumbnail facts and the room come from the deck's manifest without
+ * validating the whole deck (server/root.ts deckCardFacts; a home page of a dozen decks would otherwise
  * validate a thousand slides on every load). `HostedDecks.list` has synced the folder before.
  */
 function cardOf(head: DeckHead): DeckCard {
-  return { ...head, ...deckCardFacts(head.id) };
+  const { appearance, firstSlide, nextSlides, theme, background } = deckCardFacts(head.id);
+  return {
+    ...head,
+    appearance,
+    firstSlide,
+    ...(nextSlides === undefined ? {} : { nextSlides }),
+    room: roomOfDeck({
+      id: head.id,
+      theme,
+      appearance,
+      background: background as Color | undefined,
+    }),
+  };
 }
 
 /**
@@ -771,6 +796,13 @@ export const readDeckCardFn = createServerFn({ name: 'decks.readDeckCard', metho
       updatedAt: deck.updatedAt,
       appearance: deckAppearance(deck),
       firstSlide: slideIds[0] ?? null,
+      nextSlides: slideIds.slice(1, 5),
+      room: roomOfDeck({
+        id: deck.id,
+        theme: deck.theme,
+        appearance: deckAppearance(deck),
+        background: deck.defaults?.background?.color,
+      }),
     };
   });
 

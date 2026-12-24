@@ -5,13 +5,17 @@
  */
 
 export type HomeSort = 'opened' | 'modified' | 'title';
-export type HomeView = 'grid' | 'list';
+/** `covers` puts one deck in the middle; `grid` and `list` lay all of them out */
+export type HomeView = 'covers' | 'grid' | 'list';
+
+export function isHomeView(value: unknown): value is HomeView {
+  return value === 'covers' || value === 'grid' || value === 'list';
+}
 
 export type HomeSettings = { sort: HomeSort; view: HomeView };
 
-/* the ruled rows are the default view since Round 1 (docs/NEXT.md 4.1.3 item 10; DECK-GRAMMAR 39:
-   lists are ruled rows); the cards stay one click away under Grid view */
-export const DEFAULT_SETTINGS: HomeSettings = { sort: 'opened', view: 'list' };
+/* covers is the default (docs/redesign/WASH.md 6); a view a person chose before stays theirs */
+export const DEFAULT_SETTINGS: HomeSettings = { sort: 'opened', view: 'covers' };
 
 /**
  * The saved view and sort as a cookie the server part reads: `ts-home=view:list;sort:title`, same
@@ -26,6 +30,22 @@ export const DEFAULT_SETTINGS: HomeSettings = { sort: 'opened', view: 'list' };
 const HOME_COOKIE = 'ts-home';
 const HOME_COOKIE_MAX_AGE_S = 365 * 24 * 60 * 60;
 
+/** the same choice in localStorage, and the root's attribute the list's frame reads */
+export const HOME_SETTINGS_KEY = 'turboslide:home';
+const HOME_VIEW_ATTRIBUTE = 'data-home-view';
+
+/** Tells the frame of the next listing which view it stands in for. */
+export function stampHomeView(view: HomeView): void {
+  document.documentElement.setAttribute(HOME_VIEW_ATTRIBUTE, view);
+}
+
+/**
+ * The saved view on the root before the first paint, as a statement of the document's head: the
+ * list's frame is part of the static shell, which no request shapes, so it holds a frame per view
+ * and decks.css shows the one this attribute names.
+ */
+export const HOME_VIEW_BOOT_STATEMENT = `try{var hv=(JSON.parse(localStorage.getItem('${HOME_SETTINGS_KEY}')||'{}')||{}).view;document.documentElement.setAttribute('${HOME_VIEW_ATTRIBUTE}',hv==='grid'||hv==='list'?hv:'covers')}catch(e){}`;
+
 export function parseHomeCookie(header: string | null | undefined): HomeSettings | null {
   if (!header) return null;
   for (const part of header.split(';')) {
@@ -35,7 +55,7 @@ export function parseHomeCookie(header: string | null | undefined): HomeSettings
     const out: HomeSettings = { ...DEFAULT_SETTINGS };
     for (const field of value.split(';')) {
       const [key, raw] = field.split(':');
-      if (key === 'view' && (raw === 'grid' || raw === 'list')) out.view = raw;
+      if (key === 'view' && isHomeView(raw)) out.view = raw;
       if (key === 'sort' && (raw === 'opened' || raw === 'modified' || raw === 'title'))
         out.sort = raw;
     }

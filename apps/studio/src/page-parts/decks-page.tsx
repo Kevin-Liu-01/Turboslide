@@ -24,7 +24,6 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import { AppBarBrand } from '@turboslide/chrome/AppBarBrand';
 import { Dialog, DialogCheck } from '@turboslide/chrome/Dialog';
 import { GtMark } from '@turboslide/chrome/GtMark';
 /* the base glyphs alone, without the editor's set (hardening HR-PC#2) */
@@ -37,6 +36,8 @@ import type { MenuItem } from '@turboslide/chrome/menus/model';
 import { DIALOGS, SNACKBARS } from '@turboslide/chrome/menus/strings';
 /* the page title reads the home words without the rest of the strings file (hardening HR-PC#2) */
 import { HOME } from '@turboslide/chrome/menus/page-words';
+import { roomOfId, stampRoom } from '@turboslide/chrome/room';
+import type { Room } from '@turboslide/chrome/room';
 import { Snackbar, useSnackbar } from '@turboslide/chrome/Snackbar';
 import { tipProps } from '@turboslide/chrome/Tooltip';
 import { DOWNLOAD_WORDS, downloadFromPage, fileNameOf } from '@turboslide/chrome/download';
@@ -63,8 +64,10 @@ import {
 } from '../rpc/decks';
 import type { DeckCard } from '../server/decks';
 import { DECKS_PAGE, Thumb, openFactsOf, shortDate, useStreamedList } from './deck-card-parts';
-import { DecksField } from './decks-field';
-import { RouterLinkSlot } from './link-slot';
+import type { ThumbSize } from './deck-card-parts';
+import { DecksBand } from './decks-band';
+import { Covers, Dock } from './decks-covers';
+import type { CoversHandle } from './decks-covers';
 import {
   TRASH_REFUSED_EVENT,
   forgetDeckOpened,
@@ -77,17 +80,21 @@ import {
   updateDeckFacts,
 } from './recent';
 import type { RecentEntry, TrashRefusedDetail } from './recent';
-import { DEFAULT_SETTINGS, homeCookieValue } from './decks-home-cookie';
+import {
+  DEFAULT_SETTINGS,
+  HOME_SETTINGS_KEY,
+  homeCookieValue,
+  isHomeView,
+  stampHomeView,
+} from './decks-home-cookie';
 import type { HomeSettings, HomeSort, HomeView } from './decks-home-cookie';
+import { DECK_MORPH_CLASS, deckStageTransitionName } from './view-transition-names';
 
 import './decks.css';
 
 // ---------------------------------------------------------------------------------------------
 // This browser's history and settings (SPEC 6.2 "Recent"), in localStorage; private to the browser.
 // The Recent record lives in ./recent.ts.
-
-/** the view and sort the rep last chose */
-const HOME_SETTINGS_KEY = 'turboslide:home';
 
 function readSettings(): HomeSettings {
   try {
@@ -98,7 +105,7 @@ function readSettings(): HomeSettings {
         parsed.sort === 'modified' || parsed.sort === 'title' || parsed.sort === 'opened'
           ? parsed.sort
           : DEFAULT_SETTINGS.sort,
-      view: parsed.view === 'grid' ? 'grid' : 'list',
+      view: isHomeView(parsed.view) ? parsed.view : DEFAULT_SETTINGS.view,
     };
   } catch {
     return DEFAULT_SETTINGS;
@@ -106,6 +113,7 @@ function readSettings(): HomeSettings {
 }
 
 function writeSettings(settings: HomeSettings): void {
+  stampHomeView(settings.view);
   try {
     window.localStorage.setItem(HOME_SETTINGS_KEY, JSON.stringify(settings));
   } catch {
@@ -239,6 +247,7 @@ function cardOfRecent(entry: RecentEntry): DeckCard {
     createdAt: entry.at,
     appearance: entry.appearance,
     firstSlide: entry.firstSlide,
+    room: entry.room ?? roomOfId(entry.id),
   };
 }
 
@@ -255,12 +264,18 @@ function foldRecent(
 ): DeckCard[] {
   const listed = new Set(list.map((card) => card.id));
   const extra: DeckCard[] = [];
+  /* the room this browser saw the deck in is its cover's; the listing knows the deck's alone */
+  const rooms = new Map<string, Room>();
   for (const entry of recent) {
+    if (entry.room !== undefined) rooms.set(entry.id, entry.room);
     if (listed.has(entry.id)) continue;
     listed.add(entry.id);
     extra.push(heads[entry.id] ?? cardOfRecent(entry));
   }
-  return extra.length === 0 ? [...list] : [...extra, ...list];
+  return [...extra, ...list].map((card) => {
+    const room = rooms.get(card.id);
+    return room === undefined ? card : { ...card, room };
+  });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -329,40 +344,33 @@ export type HomeFacts = {
   show?: 'all';
 };
 
+/** How the list is drawn: one of the person's views, or the piles of /decks/stack. */
+type HomeShape = HomeView | 'stack';
+
 /**
- * The home page, /decks (gslides-parity SPEC 6.2; R03 a.1 and finding 13), on the paradigms of
- * 2026-10-30 (Kevin: "update /decks ... to use all my new paradigms and out with the old"): the
- * page uses the window's width with no rails, seams or hatch, its chrome is set in Katagami
- * through the `--pt-` face tokens (brand.css) while the thumbnails stay the slides' Inter, and
- * vermilion marks the one act the page leads with, the Blank presentation tile. Three parts:
- * the bar with the Turboslide lockup (the mark to this page, the word to /home; SPEC-4 0.16,
- * 1.10), a search field that filters the list by title, Trash and Sign In; the start band, full
- * bleed, its tiles Blank presentation (opens /new), the GT brand deck (a copy of the GT template,
- * opened at once) and Template gallery over a field set in the calls the tiles make
- * (./decks-field.tsx); then "Recent presentations" as ruled rows by default or a grid of cards
- * (a thumbnail of slide 1 in the deck's appearance, the title, "Opened 2 hours ago" from this
- * browser's history or "Edited <date>"), with a view toggle, a sort control and a per card menu
- * (Open, Open in new tab, Present, Rename, Make a copy, Download, Move to trash). The band's
- * heading stays for screen readers alone: the tiles name what they start. The list is the
- * viewer's (docs/NEXT.md 3.2 H2; server/deck-scope.ts): an anonymous visitor's cards are this
- * browser's Recent record alone and the store is not asked, a signed in person's are the decks
- * they own and the ones shared with them, and the deployment's admin may show every deck with
- * the filter `?show=all` (server/decks.ts listHomeDecks), so decks in the trash, unsaved drafts
- * and other people's decks never appear. Recent is this browser's own history first, then the
- * store's updatedAt.
+ * The deck list, /decks and /decks/stack (gslides-parity SPEC 6.2; docs/redesign/WASH.md 6). The
+ * band carries the lockup, the places, the search, Sign In and New Presentation; under it the list
+ * stands in one of four shapes: covers (./decks-covers.tsx, the default), a grid, a list and, at
+ * its own address, piles that fan out their slides. The room is the deck in the middle's. The list
+ * is the viewer's (docs/NEXT.md 3.2 H2; server/deck-scope.ts): an anonymous visitor's cards are
+ * this browser's Recent record alone and the store is not asked, a signed in person's are the
+ * decks they own and the ones shared with them, and the deployment's admin may show every deck
+ * with the filter `?show=all` (server/decks.ts listHomeDecks), so decks in the trash, unsaved
+ * drafts and other people's decks never appear. Recent is this browser's own history first, then
+ * the store's updatedAt.
  *
- * The rebuild's lane 5 (docs/REBUILD.md 2.4 D1 to D5, docs/rebuild/lane-5.md):
+ * What holds in every shape (docs/REBUILD.md 2.4 D1 to D5, docs/rebuild/lane-5.md):
  *
- * - D1. The bar, the search field, the start band and the list's frame read no request, so they
- *   are the route's static shell, prerendered and prefetched by every link to /decks. The server
- *   part hands the request's facts over as one unawaited promise (`facts`); the Sign In slot and
- *   the list read it under their own boundaries, the list's frame standing in at the size of a
- *   row of entries, and the store listing streams behind the facts (SPEC-4 0.29).
- * - D2. The start band is the one way to start. An empty list draws nothing under the band: no
- *   line, no second New Presentation, and no view switch or sort until there is something to
- *   show. A search with no match still offers Clear Search.
- * - D3. A card makes sure the editor's shell is prefetched when the pointer reaches it, and
- *   its thumbnail carries the deck's view transition name, which the editor's stage shares.
+ * - D1. The band and the list's frame read no request, so they are the route's static shell,
+ *   prerendered and prefetched by every link to /decks. The server part hands the request's facts
+ *   over as one unawaited promise (`facts`); the Sign In slot and the list read it under their own
+ *   boundaries, a frame of the saved view standing in at its size, and the store listing streams
+ *   behind the facts (SPEC-4 0.29).
+ * - D2. An empty list draws the two ways to start, large, and nothing else. A search with no match
+ *   offers Clear Search.
+ * - D3. A card makes sure the editor's shell is prefetched when the pointer reaches it, and its
+ *   thumbnail carries the deck's view transition name, which the editor's stage shares, so the
+ *   cover grows into the slide.
  * - D4. The arrow keys, Home and End walk the entries (one tab stop for the list, roving), Enter
  *   opens, Delete or Backspace moves the entry to the trash with Undo and the focus goes to its
  *   neighbour, and `/` focuses the search, whose filter runs in the keystroke's own render.
@@ -372,20 +380,17 @@ export type HomeFacts = {
  *   (`useStreamedList`), so a return never falls back to the frame.
  *
  * The page announces hydration (`data-hydrated`) once the store's list (or its empty state) has
- * rendered with its handlers: a click on the server's HTML before the handlers attach is lost
- * (measured on the dev server), and a reader before the listing lands reads the frame, so the
- * specs and the feel probe wait for it.
- *
- * The product round (docs/archive/rounds/PRODUCT.md section 2 ranks 4, 15, 16 and 26, section
- * 3.6): the row drops a deck the editor moved to the trash (its marker, page-parts/recent.ts) and
- * any deck the listing no longer holds, and the page shows Moved to trash with Undo when it lands
- * from the editor's File > Move to trash; a card reads "Edited yesterday at 2:02 PM" in the
- * browser's locale and the list rows are 32 px; the card's more button is the icon set's glyph;
- * the card's plate is the deck's own paper with the title in its ink until the capture lands, and
- * a failed capture is asked for again within the first seconds; the Make a copy dialog is the
- * chrome's one Dialog.
+ * rendered with its handlers: a click on the server's HTML before the handlers attach is lost, and
+ * a reader before the listing lands reads the frame, so the specs and the feel probe wait for it.
  */
-export function HomePage({ facts }: { facts: Promise<HomeFacts> }) {
+export function HomePage({
+  facts,
+  stack = false,
+}: {
+  facts: Promise<HomeFacts>;
+  /** the piles of /decks/stack in place of the saved view */
+  stack?: boolean;
+}) {
   const router = useRouter();
   /* the old Template gallery anchor on a full load (docs/archive/rounds/PRODUCT.md 4.3): the hash
      never reaches the server, so the page sends the reader on itself, on a full load and on a
@@ -425,41 +430,30 @@ export function HomePage({ facts }: { facts: Promise<HomeFacts> }) {
 
   return (
     <main ref={page} className="ts-home ts-home-page ts-decks-page">
-      <header className="ts-appbar">
-        <div className="ts-decks-wrap ts-appbar-row">
-          <AppBarBrand linkComponent={RouterLinkSlot} homeTo="/decks" aboutTo="/home" />
-          <SearchField search={search} field={searchField} />
-          {/* the page's two other places: Trash, and Sign In as text for an anonymous visitor
-            (docs/NEXT.md 4.1.2, B's graft), drawn only where the deployment offers a method; a
-            link to /signin with this page to return to (docs/POLISH-2.md 4.3). Sign In reads the
-            request, so the shell holds its place at its width and the facts fill it. */}
-          <nav className="ts-appbar-nav" aria-label="Presentations">
-            <Link
-              href="/decks/trash"
-              className="pt-ib is-text ts-appbar-link"
-              data-control="home.trash"
-              {...tipProps({
-                name: HOME.trash,
-                doc: 'Opens the presentations moved to the trash.',
-              })}
-            >
-              <span className="pt-lb">{HOME.trash}</span>
-            </Link>
-            <Suspense fallback={<SignInSlot />}>
-              <AppBarSignIn facts={facts} />
-            </Suspense>
-          </nav>
-        </div>
-      </header>
-
-      <StartBand />
+      <DecksBand
+        place="decks"
+        end={
+          /* Sign In, drawn only where the deployment offers a method; a link to /signin with this
+             page to return to (docs/POLISH-2.md 4.3). It reads the request, so the shell holds its
+             place at its width and the facts fill it. */
+          <Suspense fallback={<SignInSlot />}>
+            <AppBarSignIn facts={facts} />
+          </Suspense>
+        }
+      >
+        <SearchField search={search} field={searchField} />
+      </DecksBand>
 
       <section className="ts-recent" aria-labelledby="ts-recent-heading">
-        <div className="ts-decks-wrap">
-          <Suspense fallback={<RecentFrame />}>
-            <Recent facts={facts} search={search} page={page} onClearSearch={clearSearch} />
-          </Suspense>
-        </div>
+        <Suspense fallback={<RecentFrame stack={stack} />}>
+          <Recent
+            facts={facts}
+            stack={stack}
+            search={search}
+            page={page}
+            onClearSearch={clearSearch}
+          />
+        </Suspense>
       </section>
 
       <Snackbar />
@@ -512,7 +506,7 @@ function SearchField({
   const query = useQuery(search);
   const searchTip = tipProps({ name: HOME.search, key: '/', doc: 'Filters the list by title.' });
   return (
-    <label className="ts-appbar-search">
+    <label className="pt-field ts-appbar-search">
       <Icon name="search" />
       <input
         ref={field}
@@ -577,17 +571,12 @@ function AppBarSignIn({ facts }: { facts: Promise<HomeFacts> }) {
   );
 }
 
-/**
- * The start band, full bleed over its field (./decks-field.tsx): each plate stands in the text of
- * the call it makes (`data-field-call`, an index of FIELD_CALLS) and each name keeps its cells
- * clear. The heading names the band for screen readers; the tiles name themselves. It reads no
- * request and no prop, so a keystroke in the search never renders it again.
- */
-const StartBand = memo(function StartBandTiles() {
+/** Makes a copy of the GT brand template and opens it; `creating` until the editor takes over. */
+function useGtBrandDeck(): { creating: boolean; create: () => Promise<void> } {
   const router = useRouter();
   const snackbar = useSnackbar();
   const [creating, setCreating] = useState(false);
-  const createGtBrandDeck = async () => {
+  const create = async () => {
     if (creating) return;
     setCreating(true);
     try {
@@ -602,76 +591,70 @@ const StartBand = memo(function StartBandTiles() {
   };
   /* a page Next shows again after the editor starts from its tile once more */
   useLayoutEffect(() => () => setCreating(false), []);
-  return (
-    <section className="ts-strip" id="templates" aria-labelledby="ts-strip-heading">
-      <DecksField />
-      <div className="ts-decks-wrap">
-        <h2 id="ts-strip-heading" className="ts-visually-hidden">
-          {HOME.startNew}
-        </h2>
-        <ul className="ts-strip-cards">
-          <li>
-            <Link
-              href="/new"
-              className="ts-template ts-template-blank"
-              data-control="home.blank"
-              {...tipProps({ name: HOME.blank, doc: 'Starts an untitled presentation.' })}
-            >
-              <span className="ts-template-plate" data-field-call="0">
-                <Icon name="plus" size={32} />
-              </span>
-              <span className="ts-template-label" data-field-clear="">
-                {HOME.blank}
-              </span>
-            </Link>
-          </li>
-          <li>
-            <button
-              type="button"
-              className="ts-template"
-              data-control="home.template.gt-brand"
-              disabled={creating}
-              onClick={() => void createGtBrandDeck()}
-              {...tipProps({
-                name: HOME.gtBrand,
-                doc: 'Makes a copy of the GT brand template and opens it.',
-              })}
-            >
-              <span className="ts-template-plate ts-template-gt" data-field-call="1">
-                <GtBrandCover />
-              </span>
-              <span className="ts-template-label" data-field-clear="">
-                {creating ? 'Opening' : HOME.gtBrand}
-              </span>
-            </button>
-          </li>
-          {/* the gallery page (docs/archive/rounds/PRODUCT.md 4.3), the band's third tile: Your
-            organisation's templates and Turboslide's */}
-          <li>
-            <Link
-              href="/decks/templates"
-              className="ts-template ts-template-more"
-              data-control="home.gallery"
-              {...tipProps({
-                name: HOME.gallery,
-                doc: 'Every template you can start from, including the ones saved here.',
-              })}
-            >
-              <span className="ts-template-plate" data-field-call="2">
-                <Icon name="grid" size={28} />
-              </span>
-              <span className="ts-template-label" data-field-clear="">
-                {HOME.gallery}
-              </span>
-            </Link>
-          </li>
-        </ul>
-      </div>
-    </section>
-  );
-});
+  return { creating, create };
+}
 
-/** The head of Recent presentations: the heading, and the tools once there is a list to show. */
+/** The GT brand deck as a thing to press: its cover, and its name where the shape draws names. */
+function GtBrandTile({ className }: { className: string }) {
+  const { creating, create } = useGtBrandDeck();
+  return (
+    <button
+      type="button"
+      className={className}
+      data-control="home.template.gt-brand"
+      aria-label={HOME.gtBrand}
+      disabled={creating}
+      onClick={() => void create()}
+      {...tipProps({
+        name: HOME.gtBrand,
+        doc: 'Makes a copy of the GT brand template and opens it.',
+      })}
+    >
+      <span className="ts-start-pic ts-template-gt">
+        <GtBrandCover />
+      </span>
+      <span className="ts-start-name">{creating ? 'Opening' : HOME.gtBrand}</span>
+    </button>
+  );
+}
+
+function BlankTile({ className }: { className: string }) {
+  return (
+    <Link
+      href="/new"
+      className={className}
+      data-control="home.new"
+      aria-label={HOME.blank}
+      {...tipProps({ name: HOME.blank, doc: 'Starts an untitled presentation.' })}
+    >
+      <span className="ts-start-pic">
+        <Icon name="plus" size={28} />
+      </span>
+      <span className="ts-start-name">{HOME.blank}</span>
+    </Link>
+  );
+}
+
+/** The two ways to start, as the first cells of the grid and the piles or a row over the list. */
+function StartTiles({ as }: { as: 'cells' | 'row' | 'empty' }) {
+  const tile = as === 'row' ? 'ts-start ts-start-row' : 'ts-start';
+  const cells = (
+    <>
+      <li className="ts-start-cell">
+        <BlankTile className={tile} />
+      </li>
+      <li className="ts-start-cell">
+        <GtBrandTile className={tile} />
+      </li>
+    </>
+  );
+  return as === 'cells' ? cells : <ul className={`ts-starts is-${as}`}>{cells}</ul>;
+}
+
+/**
+ * The head of the list: its heading, and the tools once there is a list to show. The covers and
+ * the piles show the decks themselves, so the heading is for a screen reader there.
+ */
 function RecentHead({ tools }: { tools: ReactNode }) {
   return (
     <div className="ts-recent-head">
@@ -685,19 +668,95 @@ function RecentHead({ tools }: { tools: ReactNode }) {
 const FRAME_COLUMNS = 4;
 
 /**
- * The list's frame in the static shell (D1): the head and one row of empty entries in the
- * default view's ruled rows, `aria-busy` naming the wait, until the request's facts land.
+ * The list's frame in the static shell (D1), until the request's facts land. The shell is one
+ * document for everyone, so it holds a frame per view and decks.css shows the one the boot script
+ * named on the root (decks-home-cookie.ts); nothing in a frame can be pressed.
  */
-function RecentFrame() {
+function RecentFrame({ stack }: { stack: boolean }) {
   return (
     <>
       <RecentHead tools={null} />
-      <FrameRows recent={[]} />
+      {stack ? (
+        <div data-shape="stack">
+          <FrameCards piles />
+        </div>
+      ) : (
+        <>
+          <div className="ts-frame" data-frame="covers">
+            <FrameCovers />
+          </div>
+          <div className="ts-frame" data-frame="grid">
+            <FrameCards />
+          </div>
+          <div className="ts-frame" data-frame="list">
+            <FrameRows recent={[]} />
+          </div>
+        </>
+      )}
     </>
   );
 }
 
-/** Empty ruled rows at the rows' size, after any entries this browser already knows. */
+/** The middle cover and its neighbour as still tones, and the dock's bar. */
+function FrameCovers() {
+  return (
+    <>
+      <ul
+        className="ts-cards ts-covers"
+        data-control="home.pending"
+        aria-busy="true"
+        aria-label={`${HOME.recent}, loading`}
+      >
+        <li className="ts-covers-new" />
+        {[0, 1].map((i) => (
+          <li
+            key={i}
+            className={
+              i === 0 ? 'ts-hm-card ts-hm-card-frame is-centre' : 'ts-hm-card ts-hm-card-frame'
+            }
+            aria-hidden="true"
+          >
+            <span className="ts-hm-card-open">
+              <span className="ts-hm-card-thumb" />
+            </span>
+            <div className="ts-hm-card-body">
+              <span className="ts-frame-line" />
+              <span className="ts-frame-line is-short" />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="ts-dock" aria-hidden="true">
+        <div className="ts-dock-bar" />
+      </div>
+    </>
+  );
+}
+
+/** One row of empty cards at the cards' size, after any entries this browser already knows. */
+function FrameCards({ children, piles = false }: { children?: ReactNode; piles?: boolean }) {
+  return (
+    <ul
+      className={piles ? 'ts-cards ts-piles ts-cards-pending' : 'ts-cards ts-cards-pending'}
+      data-control="home.pending"
+      aria-busy="true"
+      aria-label={`${HOME.recent}, loading`}
+    >
+      {children}
+      {Array.from({ length: FRAME_COLUMNS }, (_, i) => (
+        <li key={`frame-${i}`} className="ts-hm-card ts-hm-card-frame" aria-hidden="true">
+          <span className="ts-hm-card-thumb" />
+          <div className="ts-hm-card-body">
+            <span className="ts-frame-line" />
+            <span className="ts-frame-line is-short" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Empty rows at the rows' size, after any entries this browser already knows. */
 function FrameRows({ recent }: { recent: ReactNode[] }) {
   return (
     <table
@@ -736,11 +795,13 @@ function FrameRows({ recent }: { recent: ReactNode[] }) {
  */
 function Recent({
   facts: factsPromise,
+  stack,
   search,
   page,
   onClearSearch,
 }: {
   facts: Promise<HomeFacts>;
+  stack: boolean;
   search: QueryStore;
   page: RefObject<HTMLElement | null>;
   onClearSearch: () => void;
@@ -874,6 +935,10 @@ function Recent({
       if (timer !== null) clearTimeout(timer);
     };
   }, [router]);
+
+  const shape: HomeShape = stack ? 'stack' : settings.view;
+  /* the frame of the next load, and of a link to this page, is the view the person left */
+  useEffect(() => stampHomeView(settings.view), [settings.view]);
 
   const choose = (patch: Partial<HomeSettings>) => {
     setSettings((current) => {
@@ -1021,9 +1086,9 @@ function Recent({
     }
   }, []);
   const visibleRecent = recentRow.filter((entry) => !hidden.has(entry.id));
-  /* the view switch and the sort (D2: drawn only beside a list); the plate slides between them */
+  /* the view switch and the sort (D2: drawn only beside a list) */
   const tools = (
-    <div className="ts-recent-tools" data-plate-group="">
+    <div className="ts-recent-tools">
       {/* the deployment admin's filter (docs/NEXT.md 3.2 H2): drawn once the listing says the
         viewer may show every deck */}
       <Suspense fallback={null}>
@@ -1033,34 +1098,13 @@ function Recent({
           onShow={(next) => router.push(next === 'all' ? '/decks?show=all' : '/decks')}
         />
       </Suspense>
-      <span className="ts-seg" role="group" aria-label="View">
-        <button
-          type="button"
-          className={settings.view === 'grid' ? 'pt-ib pt-icon is-on' : 'pt-ib pt-icon'}
-          aria-pressed={settings.view === 'grid'}
-          data-control="home.view.grid"
-          onClick={() => choose({ view: 'grid' })}
-          {...tipProps({
-            name: 'Grid view',
-            doc: 'Cards with a thumbnail of the first slide.',
-          })}
-        >
-          <Icon name="grid" />
-        </button>
-        <button
-          type="button"
-          className={settings.view === 'list' ? 'pt-ib pt-icon is-on' : 'pt-ib pt-icon'}
-          aria-pressed={settings.view === 'list'}
-          data-control="home.view.list"
-          onClick={() => choose({ view: 'list' })}
-          {...tipProps({
-            name: 'List view',
-            doc: 'Rows with the title, the last edit and the slide count.',
-          })}
-        >
-          <Icon name="queue-list" />
-        </button>
-      </span>
+      <ViewSwitch
+        shape={shape}
+        onView={(view) => {
+          choose({ view });
+          if (stack) router.push('/decks');
+        }}
+      />
       <span className="ts-sort">
         <Select<HomeSort>
           value={settings.sort}
@@ -1084,6 +1128,7 @@ function Recent({
 
   const listProps: ListProps = {
     search,
+    shape,
     settings,
     opened,
     mounted,
@@ -1109,6 +1154,7 @@ function Recent({
   return (
     <div
       className="ts-recent-body"
+      data-shape={shape}
       // the opened order is this browser's alone: without the Recent cookie the list is hidden
       // until mounted, then shown in its final order (L1); with the cookie the server rendered
       // that order already, and a sort the server knows paints once and stays
@@ -1118,10 +1164,78 @@ function Recent({
         drawn as the first cards and the frames stand in for the rest until the listing arrives;
         a refetch keeps the cards on the page; Back from the editor paints the listing it left
         (item 89) */}
-      <Suspense fallback={<GridFrame view={settings.view} {...listProps} />}>
+      <Suspense fallback={<GridFrame {...listProps} />}>
         <StoreList promise={decks} {...listProps} />
       </Suspense>
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// The view switcher
+
+const VIEWS: ReadonlyArray<{ shape: HomeShape; label: string; name: string; doc: string }> = [
+  { shape: 'covers', label: 'Covers', name: 'Covers', doc: 'One presentation at a time, large.' },
+  {
+    shape: 'grid',
+    label: 'Grid',
+    name: 'Grid view',
+    doc: 'Cards with a thumbnail of the first slide.',
+  },
+  {
+    shape: 'list',
+    label: 'List',
+    name: 'List view',
+    doc: 'Rows with the title, the last edit and the slide count.',
+  },
+  { shape: 'stack', label: 'Stack', name: 'Stack', doc: 'Piles that fan out their slides.' },
+];
+
+/**
+ * The four shapes in one track, the thumb behind the one on screen. Stack is a page of its own, so
+ * it is a link that opens in a tab as any link does; the others are the list's setting.
+ */
+function ViewSwitch({ shape, onView }: { shape: HomeShape; onView: (view: HomeView) => void }) {
+  const at = VIEWS.findIndex((each) => each.shape === shape);
+  return (
+    <span className="ts-views" role="group" aria-label="View">
+      <span
+        className="ts-views-thumb"
+        aria-hidden="true"
+        style={{ transform: `translateX(${at * 100}%)` }}
+      />
+      {VIEWS.map((each) => {
+        const on = each.shape === shape;
+        const shared = {
+          className: on ? 'pt-ib is-on' : 'pt-ib',
+          'data-control': `home.view.${each.shape}`,
+          ...tipProps({ name: each.name, doc: each.doc }),
+        };
+        if (each.shape === 'stack')
+          return (
+            <Link
+              key={each.shape}
+              href="/decks/stack"
+              aria-current={on ? 'page' : undefined}
+              {...shared}
+            >
+              {each.label}
+            </Link>
+          );
+        const view = each.shape;
+        return (
+          <button
+            key={each.shape}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onView(view)}
+            {...shared}
+          >
+            {each.label}
+          </button>
+        );
+      })}
+    </span>
   );
 }
 
@@ -1175,7 +1289,7 @@ function AdminShowFilter({
  * their ids and their order in the listed view, so the swap is in place. The head carries the
  * tools only beside entries (D2).
  */
-function GridFrame({ view, ...props }: ListProps & { view: HomeView }) {
+function GridFrame(props: ListProps) {
   const query = useQuery(props.search);
   const recentCards = foldRecent([], props.recent, props.heads).filter(
     (card) => query.trim() === '' || card.title.toLowerCase().includes(query.trim().toLowerCase()),
@@ -1183,6 +1297,8 @@ function GridFrame({ view, ...props }: ListProps & { view: HomeView }) {
   const head = <RecentHead tools={recentCards.length > 0 ? props.tools : null} />;
   const viewProps = (card: DeckCard, index: number): CardViewProps => ({
     card,
+    shape: props.shape,
+    centre: index === 0,
     mounted: props.mounted,
     now: props.now,
     openedAt: props.opened[card.id],
@@ -1195,7 +1311,7 @@ function GridFrame({ view, ...props }: ListProps & { view: HomeView }) {
     onRename: () => undefined,
     onCancelRename: () => undefined,
   });
-  if (view === 'list') {
+  if (props.shape === 'list') {
     return (
       <>
         {head}
@@ -1207,28 +1323,42 @@ function GridFrame({ view, ...props }: ListProps & { view: HomeView }) {
       </>
     );
   }
+  if (props.shape === 'covers') {
+    if (recentCards.length === 0)
+      return (
+        <>
+          {head}
+          <FrameCovers />
+        </>
+      );
+    return (
+      <>
+        {head}
+        <ul
+          className="ts-cards ts-covers"
+          data-control="home.pending"
+          aria-busy="true"
+          aria-label={`${HOME.recent}, loading`}
+        >
+          <li className="ts-covers-new" />
+          {recentCards.map((card, i) => (
+            <DeckCardView key={card.id} {...viewProps(card, i)} />
+          ))}
+        </ul>
+        <div className="ts-dock" aria-hidden="true">
+          <div className="ts-dock-bar" />
+        </div>
+      </>
+    );
+  }
   return (
     <>
       {head}
-      <ul
-        className="ts-cards ts-cards-pending"
-        data-control="home.pending"
-        aria-busy="true"
-        aria-label={`${HOME.recent}, loading`}
-      >
+      <FrameCards piles={props.shape === 'stack'}>
         {recentCards.map((card, i) => (
           <DeckCardView key={card.id} {...viewProps(card, i)} />
         ))}
-        {Array.from({ length: FRAME_COLUMNS }, (_, i) => (
-          <li key={`frame-${i}`} className="ts-hm-card ts-hm-card-frame" aria-hidden="true">
-            <span className="ts-hm-card-thumb" />
-            <div className="ts-hm-card-body">
-              <span className="ts-frame-line" />
-              <span className="ts-frame-line is-short" />
-            </div>
-          </li>
-        ))}
-      </ul>
+      </FrameCards>
     </>
   );
 }
@@ -1305,6 +1435,8 @@ function applyRenames(
 type ListProps = {
   /** the search's query, read by the list alone (D4) */
   search: QueryStore;
+  /** how the list is drawn */
+  shape: HomeShape;
   settings: HomeSettings;
   opened: Record<string, string>;
   mounted: boolean;
@@ -1346,18 +1478,15 @@ function walkTarget(root: HTMLElement, kind: string, deckId: string): HTMLElemen
   );
 }
 
-/** How many entries one row of the grid holds: the cards that share the first card's top. */
+/** How many cells one row of the grid holds. */
 function gridColumns(root: HTMLElement): number {
-  const cards = [...root.querySelectorAll<HTMLElement>(':scope > .ts-hm-card[data-deck]')];
-  if (cards.length === 0) return 1;
-  const top = cards[0]!.offsetTop;
-  const first = cards.findIndex((card) => card.offsetTop !== top);
-  return first === -1 ? cards.length : first;
+  return Math.max(1, getComputedStyle(root).gridTemplateColumns.split(' ').length);
 }
 
 function DeckList({
   list: listed,
   search,
+  shape,
   settings,
   opened,
   mounted,
@@ -1428,8 +1557,47 @@ function DeckList({
 
   /* the walk (D4): one entry of the list is the tab stop, the last one focused, else the first */
   const [active, setActive] = useState<string | null>(null);
-  const tabStop = visible.some((card) => card.id === active) ? active : (visible[0]?.id ?? null);
+  const walked = visible.some((card) => card.id === active) ? active : (visible[0]?.id ?? null);
   const listRoot = useRef<HTMLElement | null>(null);
+
+  /* the deck in the middle of the covers. When it leaves the list its place takes the next one, so
+     a deck moved to the trash never throws the reader back to the start */
+  const covers = useRef<CoversHandle>(null);
+  const [middle, setMiddle] = useState<string | null>(null);
+  const middlePlace = useRef(0);
+  const found = visible.findIndex((card) => card.id === middle);
+  const place = Math.min(found === -1 ? middlePlace.current : found, visible.length - 1);
+  const centre = visible[Math.max(0, place)];
+  useEffect(() => {
+    middlePlace.current = Math.max(0, place);
+  }, [place]);
+
+  /* the page's room is the middle deck's; the other shapes take the first deck's */
+  const lead = shape === 'covers' ? centre : visible[0];
+  const roomH = lead?.room.h;
+  const roomC = lead?.room.c;
+  useLayoutEffect(() => {
+    stampRoom(roomH === undefined || roomC === undefined ? null : { h: roomH, c: roomC });
+  }, [roomH, roomC]);
+
+  /* with nothing focused the arrows turn the covers and Enter opens the one in the middle */
+  const coverKeys = useRef<(event: KeyboardEvent) => void>(() => undefined);
+  coverKeys.current = (event) => {
+    if (shape !== 'covers' || centre === undefined || event.defaultPrevented) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target !== document.body) return;
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (step !== 0) {
+      event.preventDefault();
+      const next = visible[place + step];
+      if (next !== undefined) covers.current?.goTo(next.id);
+    } else if (event.key === 'Enter') onOpen(centre);
+  };
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => coverKeys.current(event);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   /* D3: the pointer on an entry makes sure the editor's shell is cached, once per entry and page
      (the link's viewport prefetch usually has it already). The shell only: a full prefetch
@@ -1440,6 +1608,16 @@ function DeckList({
     if (prefetched.current.has(deckId)) return;
     prefetched.current.add(deckId);
     router.prefetch(editPath(deckId), { kind: 'shell' });
+  };
+
+  const tabStop = shape === 'covers' ? (centre?.id ?? null) : walked;
+
+  /* moves the walk to an entry: the focus lands at once and the covers follow it */
+  const walkTo = (root: HTMLElement, kind: string, deckId: string) => {
+    setActive(deckId);
+    if (shape === 'covers') setMiddle(deckId);
+    walkTarget(root, kind, deckId)?.focus({ preventScroll: shape === 'covers' });
+    if (shape === 'covers') covers.current?.goTo(deckId);
   };
 
   const cardById = (deckId: string): DeckCard | undefined =>
@@ -1457,7 +1635,7 @@ function DeckList({
     if (index < 0) return;
     const control = target.getAttribute('data-control') ?? '';
     const kind = WALK_KINDS.find((each) => control.startsWith(each)) ?? 'home.open.';
-    const step = settings.view === 'grid' ? gridColumns(root) : 1;
+    const step = shape === 'grid' || shape === 'stack' ? gridColumns(root) : 1;
     let next: number | null = null;
     switch (event.key) {
       case 'ArrowRight':
@@ -1485,10 +1663,7 @@ function DeckList({
         const card = visible[index]!;
         /* the focus goes to the neighbour before the entry leaves, in the same task */
         const neighbour = visible[index + 1] ?? visible[index - 1];
-        if (neighbour !== undefined) {
-          setActive(neighbour.id);
-          walkTarget(root, kind, neighbour.id)?.focus();
-        }
+        if (neighbour !== undefined) walkTo(root, kind, neighbour.id);
         onTrash(card);
         return;
       }
@@ -1499,14 +1674,17 @@ function DeckList({
     const clamped = Math.max(0, Math.min(visible.length - 1, next));
     const card = visible[clamped];
     if (card === undefined || clamped === index) return;
-    setActive(card.id);
-    walkTarget(root, kind, card.id)?.focus();
+    walkTo(root, kind, card.id);
   };
 
   const onWalkFocus = (event: ReactFocusEvent<HTMLElement>) => {
     const entry = event.target.closest<HTMLElement>('[data-deck]');
     const deckId = entry?.dataset['deck'];
-    if (deckId !== undefined && deckId !== active) setActive(deckId);
+    if (deckId === undefined) return;
+    if (deckId !== active) setActive(deckId);
+    /* the keyboard's focus brings its cover to the middle; a press does that itself, on release */
+    if (shape === 'covers' && deckId !== centre?.id && event.target.matches(':focus-visible'))
+      covers.current?.goTo(deckId);
   };
 
   const onMenuSelect = (item: MenuItem) => {
@@ -1553,11 +1731,19 @@ function DeckList({
 
   /* the entries' callbacks reach this render's handlers through a ref, so an entry whose facts did
      not change skips its render on a keystroke in search (D4, input to paint) */
-  const handlers = useRef({ onOpen, prefetchEdit, toggleMenu, rename });
-  handlers.current = { onOpen, prefetchEdit, toggleMenu, rename };
+  /* a press on a cover beside the middle one brings it there; the one in the middle opens. A key or
+     an assistive press (`detail` 0) opens at once, and so does every card of the other shapes */
+  const press = (card: DeckCard, detail: number) => {
+    if (shape === 'covers' && detail !== 0 && card.id !== centre?.id) covers.current?.goTo(card.id);
+    else onOpen(card);
+  };
+  const handlers = useRef({ press, prefetchEdit, toggleMenu, rename });
+  handlers.current = { press, prefetchEdit, toggleMenu, rename };
 
   const viewProps = (card: DeckCard): CardViewProps => ({
     card,
+    shape,
+    centre: card.id === centre?.id,
     mounted,
     now,
     openedAt: opened[card.id],
@@ -1566,7 +1752,7 @@ function DeckList({
     busy: busyDownload === card.id,
     tabbable: card.id === tabStop,
     plate: !listedIds.has(card.id) && !(card.id in heads),
-    onOpen: () => handlers.current.onOpen(card),
+    onOpen: (detail) => handlers.current.press(card, detail),
     onHover: () => handlers.current.prefetchEdit(card.id),
     onMenu: (anchor) => handlers.current.toggleMenu(card.id, anchor),
     onRename: (name) => handlers.current.rename(card, name),
@@ -1576,8 +1762,13 @@ function DeckList({
   return (
     <>
       {shown.length === 0 ? (
-        /* an empty list draws nothing under the start band (D2): the marker stays for readers */
-        <div className="ts-home-empty-figure" data-control="home.empty" data-empty="" />
+        /* an empty list is the two ways to start, large (D2); the marker stays for readers */
+        <div className="ts-home-empty-figure" data-control="home.empty" data-empty="">
+          <h2 id="ts-recent-heading" className="ts-visually-hidden">
+            {HOME.startNew}
+          </h2>
+          <StartTiles as="empty" />
+        </div>
       ) : (
         <>
           <RecentHead tools={tools} />
@@ -1601,39 +1792,67 @@ function DeckList({
                 </button>
               </section>
             </div>
-          ) : settings.view === 'grid' ? (
+          ) : shape === 'covers' && centre !== undefined ? (
+            <>
+              <Covers
+                cards={visible}
+                centre={centre.id}
+                onCentre={setMiddle}
+                handle={covers}
+                root={(el) => {
+                  listRoot.current = el;
+                }}
+                onKeyDown={onWalkKey}
+                onFocus={onWalkFocus}
+              >
+                {visible.map((card) => (
+                  <HeldCardView key={card.id} {...viewProps(card)} />
+                ))}
+              </Covers>
+              <Dock
+                cards={visible}
+                centre={centre.id}
+                onPick={(deckId) => covers.current?.goTo(deckId)}
+                start={<GtBrandTile className="ts-dock-item ts-dock-start" />}
+              />
+            </>
+          ) : shape !== 'list' ? (
             <ul
               ref={(el) => {
                 listRoot.current = el;
               }}
-              className="ts-cards"
+              className={shape === 'stack' ? 'ts-cards ts-piles' : 'ts-cards'}
               data-control="home.cards"
               aria-label={HOME.recent}
               onKeyDown={onWalkKey}
               onFocus={onWalkFocus}
             >
+              <StartTiles as="cells" />
               {visible.map((card) => (
                 <HeldCardView key={card.id} {...viewProps(card)} />
               ))}
             </ul>
           ) : (
-            <table
-              ref={(el) => {
-                listRoot.current = el;
-              }}
-              className="ts-rows"
-              data-control="home.rows"
-              aria-label={HOME.recent}
-              onKeyDown={onWalkKey}
-              onFocus={onWalkFocus}
-            >
-              <RowsHead />
-              <tbody>
-                {visible.map((card) => (
-                  <HeldRowView key={card.id} {...viewProps(card)} />
-                ))}
-              </tbody>
-            </table>
+            <>
+              <StartTiles as="row" />
+              <table
+                ref={(el) => {
+                  listRoot.current = el;
+                }}
+                className="ts-rows"
+                data-control="home.rows"
+                aria-label={HOME.recent}
+                onKeyDown={onWalkKey}
+                onFocus={onWalkFocus}
+              >
+                <RowsHead />
+                <tbody>
+                  {visible.map((card) => (
+                    <HeldRowView key={card.id} {...viewProps(card)} />
+                  ))}
+                </tbody>
+              </table>
+            </>
           )}
         </>
       )}
@@ -1688,6 +1907,9 @@ function sameEntry(a: CardViewProps, b: CardViewProps): boolean {
 
 type CardViewProps = {
   card: DeckCard;
+  shape: HomeShape;
+  /** the deck in the middle of the covers */
+  centre: boolean;
   /** this browser's values (opened, the local date form) are drawn only after hydration */
   mounted: boolean;
   now: Date;
@@ -1700,7 +1922,8 @@ type CardViewProps = {
   tabbable: boolean;
   /** the thumbnail is not asked for yet: the deck is this browser's memory alone until the listing or a head confirms it */
   plate?: boolean;
-  onOpen: () => void;
+  /** `detail` is the click's: 0 for a key */
+  onOpen: (detail: number) => void;
   /** the pointer reached the entry (D3) */
   onHover?: () => void;
   onMenu: (anchor: HTMLElement) => void;
@@ -1708,22 +1931,39 @@ type CardViewProps = {
   onCancelRename: () => void;
 };
 
-/**
- * The deck's view transition name (D3): the entry's thumbnail and the editor's stage carry the
- * same name, so the picture becomes the stage on the click. Lane 3 owns the names and their CSS
- * (docs/rebuild/lane-5.md); the name is spelled here until its module lands.
- */
-function deckTransitionName(deckId: string): string {
-  return `ts-deck-${deckId.replace(/[^A-Za-z0-9_-]/g, '_')}`;
-}
-
-/** The entry's thumbnail under the deck's view transition name. */
-function NamedThumb({ card, plate, size }: { card: DeckCard; plate: boolean; size?: 'row' }) {
+/** The entry's thumbnail under the deck's view transition name, which the editor's stage shares (D3). */
+function NamedThumb({
+  card,
+  plate,
+  size = 'card',
+  sharp = false,
+}: {
+  card: DeckCard;
+  plate: boolean;
+  size?: ThumbSize;
+  sharp?: boolean;
+}) {
   return (
-    <ViewTransition name={deckTransitionName(card.id)} share="ts-deck-morph" default="none">
-      <Thumb card={card} plate={plate} {...(size === undefined ? {} : { size })} />
+    <ViewTransition name={deckStageTransitionName(card.id)} share={DECK_MORPH_CLASS} default="none">
+      <Thumb card={card} plate={plate} size={size} sharp={sharp} />
     </ViewTransition>
   );
+}
+
+/**
+ * The sheets under a pile's first slide: the deck's next slides, else blank sheets for the slides
+ * the listing did not name, so a pile is as thick as its deck up to five.
+ */
+function Sheets({ card, plate }: { card: DeckCard; plate: boolean }) {
+  const under = Math.min(4, Math.max(0, card.slides - 1));
+  return Array.from({ length: under }, (_, i) => {
+    const slide = card.nextSlides?.[i];
+    return (
+      <span key={slide ?? i} className="ts-pile-sheet" style={{ zIndex: under - i }}>
+        {slide === undefined || plate ? null : <Thumb card={{ ...card, slide }} />}
+      </span>
+    );
+  });
 }
 
 /** A card's author when the listing carries one (B7's `updatedBy`, the display name of rank 4). */
@@ -1839,6 +2079,8 @@ function GtBrandCover() {
 
 function DeckCardView({
   card,
+  shape,
+  centre,
   mounted,
   now,
   openedAt,
@@ -1855,7 +2097,13 @@ function DeckCardView({
 }: CardViewProps) {
   return (
     <li
-      className={renaming ? 'ts-hm-card is-renaming' : 'ts-hm-card'}
+      className={
+        centre && shape === 'covers'
+          ? 'ts-hm-card is-centre'
+          : renaming
+            ? 'ts-hm-card is-renaming'
+            : 'ts-hm-card'
+      }
       data-deck={card.id}
       data-control={`home.card.${card.id}`}
       data-busy={busy ? '' : undefined}
@@ -1869,10 +2117,16 @@ function DeckCardView({
         tabIndex={tabbable ? 0 : -1}
         onClick={(event) => {
           event.preventDefault();
-          onOpen();
+          onOpen(event.detail);
         }}
       >
-        <NamedThumb card={card} plate={plate} />
+        {shape === 'stack' ? <Sheets card={card} plate={plate} /> : null}
+        <NamedThumb
+          card={card}
+          plate={plate}
+          size={shape === 'covers' ? 'cover' : 'card'}
+          sharp={shape === 'covers' && centre}
+        />
       </Link>
       <div className="ts-hm-card-body">
         {renaming ? (
@@ -1886,7 +2140,7 @@ function DeckCardView({
             tabIndex={-1}
             onClick={(event) => {
               event.preventDefault();
-              onOpen();
+              onOpen(event.detail);
             }}
           >
             <span className="ts-hm-card-title-text">{card.title}</span>
@@ -1895,6 +2149,9 @@ function DeckCardView({
         {renaming ? null : (
           <span className="ts-hm-card-when" suppressHydrationWarning>
             {busy ? DOWNLOAD_WORDS.preparing('pptx') : whenLine(card, mounted, now, openedAt)}
+            {shape === 'grid' || busy
+              ? null
+              : `, ${card.slides} ${card.slides === 1 ? 'slide' : 'slides'}`}
           </span>
         )}
         {renaming ? null : (
@@ -1906,7 +2163,7 @@ function DeckCardView({
 }
 
 /**
- * The head of the ruled rows (docs/NEXT.md 4.1.3 item 10): the name with its thumbnail, when this
+ * The head of the rows (docs/NEXT.md 4.1.3 item 10): the name with its thumbnail, when this
  * browser last opened the deck or when it was last edited, the slide count and the actions.
  */
 function RowsHead() {
@@ -1925,11 +2182,10 @@ function RowsHead() {
 }
 
 /**
- * One ruled row (docs/NEXT.md 4.1.3 item 10; brand-c rule 5): the first slide's capture in a 64 by
- * 36 `--pt-edge` frame as the open link, the title, the when line, the slide count and the More
- * button, the row owning its `--pt-hair-soft` line. The inner classes are the card's
+ * One row (docs/NEXT.md 4.1.3 item 10): the first slide's capture as the open link, the title, the
+ * when line, the slide count and the More button. The inner classes are the card's
  * (`.ts-hm-card-thumb`, `-title`, `-when`, `-more`), so a reader of a deck's entry finds the same
- * parts in either view. Under 720 px the when line moves under the title. The open link is the
+ * parts in either view. Under 640 px the when line moves under the title. The open link is the
  * row's keyboard stop and carries the title as its name (D4).
  */
 function DeckRowView({
@@ -1973,7 +2229,7 @@ function DeckRowView({
             tabIndex={tabbable ? 0 : -1}
             onClick={(event) => {
               event.preventDefault();
-              onOpen();
+              onOpen(event.detail);
             }}
           >
             <NamedThumb card={card} plate={plate} size="row" />
@@ -1991,7 +2247,7 @@ function DeckRowView({
                 tabIndex={-1}
                 onClick={(event) => {
                   event.preventDefault();
-                  onOpen();
+                  onOpen(event.detail);
                 }}
               >
                 <span className="ts-hm-card-title-text">{card.title}</span>

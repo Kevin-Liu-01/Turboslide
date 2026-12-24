@@ -37,7 +37,7 @@ import {
  * Static thumbnails for the grid, the home cards and the viewer's sidebar (SPEC 5.5, 6.2;
  * MILESTONES M3 item 5). A thumbnail is the render worker's 1x screenshot of a slide
  * (`/api/render/:slideId`, the facade of M2), downsized by area averaging (`downsample` of
- * @turboslide/effects/resample) to one of three widths and named by a stamp: the slide's own
+ * @turboslide/effects/resample) to one of four widths and named by a stamp: the slide's own
  * content stamp (`slideStamp`, FNV-1a over its canonical JSON, the stamp the editor computes for
  * the same slide) or the name the URL carries as `r` (the deck revision on the home cards). The
  * editor's filmstrip asks for none of this since round four: its cards are live clones
@@ -69,7 +69,7 @@ import {
  * Vite configs externalize (AGENTS.md, M2 decision 13).
  */
 
-export const THUMB_WIDTHS = [160, 320, 640] as const;
+export const THUMB_WIDTHS = [160, 320, 640, 1280] as const;
 export type ThumbWidth = (typeof THUMB_WIDTHS)[number];
 /** 320 px is 0.2x: crisp for the 64 px sidebar mini at any pixel ratio and for a 272 px grid tile at 1x. */
 export const DEFAULT_THUMB_WIDTH: ThumbWidth = 320;

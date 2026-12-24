@@ -60,7 +60,11 @@ export type ViewerSlide = {
    * hold keeps its live blocks still in the show and the viewer; play when absent
    */
   play?: PlayMode;
+  /** the hue and the chroma the page takes while the slide is up; the deck's when absent */
+  room?: ViewerRoom;
 };
+
+export type ViewerRoom = { h: number; c: number };
 
 /** A slide's motion as the viewer carries it: the effects and the transition resolved. */
 export type SlideMotion = { effects: Effect[]; transition?: Transition };
@@ -95,6 +99,8 @@ export type ViewerDeck = {
   band?: FrameBand;
   /** the deck's shader palette (`shaderPaletteOfDeck`), so a playing shader draws the colours of its still; the legacy palette when absent */
   palette?: ShaderPalette;
+  /** the room of the deck's cover (docs/redesign/WASH.md 2) */
+  room?: ViewerRoom;
 };
 
 /** The deck's title trim for rows and captions (tail.html titleOf): 72 characters, cut at a word. */

@@ -109,6 +109,8 @@ import type { PresentHost } from '../components/presentActions';
 import { Slideshow } from '../components/Slideshow';
 import { showStageSize } from '../components/show-stage';
 import { useMountEffect } from '../components/useMountEffect';
+import { useRoom } from '../components/useRoom';
+import { coverRoom, roomOfSlide } from '../page-parts/slide-room';
 import { rememberLinkUrl } from '@turboslide/chrome/dialogs/share-links';
 import type { DeckCreatedDetail, EditorDeck, EditorIdentity } from '../server/write';
 import { reportRouteError } from '../report-errors';
@@ -505,6 +507,7 @@ function openFactsOf(document: EditorDeck['document']): DeckOpenFacts {
     firstSlide: slideIds[0] ?? null,
     revision: document.deck.revision,
     slides: slideIds.length,
+    room: coverRoom(document.deck, document.slides),
   };
 }
 
@@ -723,6 +726,15 @@ export function EditorRoot({
   const deckId = snap.deckId;
   const assetBase = backend.assetBase(deckId);
   const slide = snap.document.slides[snap.activeSlide];
+  /* the window stands in the room of the slide on the stage (docs/redesign/WASH.md 2) */
+  const cover = coverRoom(deck, snap.document.slides);
+  useRoom(deckId, roomOfSlide(deck, slide), cover);
+  /* the deck list draws the deck in its cover's room, so a new background moves the record too */
+  const { h: coverH, c: coverC } = cover;
+  useEffect(() => {
+    if (!draft && backend.recordsRecent)
+      updateDeckFacts(deckId, { room: { h: coverH, c: coverC } });
+  }, [backend, draft, deckId, coverH, coverC]);
   /* the revision every chrome write bases on: the one the controller reports and checks against
      (`reportedRevision`, SPEC-3 3.10), never the document's alone. On the blob tier an ops POST
      answer moves the confirmed revision at once while the document's moves with the checkpoint

@@ -6,6 +6,7 @@ import { createLiveAdapter } from '@turboslide/agent/window/adapter';
 import type { StudioAdapter } from '@turboslide/agent/window/adapter';
 import { registerStudioAutomation, viewerActionIds } from '@turboslide/agent/window/registry';
 import type { ShellItem, ShellMode, ShellSection } from '@turboslide/chrome/shell-data';
+import { DEFAULT_ROOM } from '@turboslide/chrome/room';
 import { tipProps } from '@turboslide/chrome/Tooltip';
 import type { ShellState } from '@turboslide/chrome/shell-context';
 import { usePtShell, usePtStage } from '@turboslide/chrome/shell-context';
@@ -29,6 +30,7 @@ import { deferredSlidesOf, mergeDeferredSlides } from './deferred-slides';
 import { Slideshow } from './Slideshow';
 import type { SlideshowState } from './Slideshow';
 import { useMountEffect } from './useMountEffect';
+import { useRoom } from './useRoom';
 import { useSlideClock } from './useSlideClock';
 import { useStudioSession } from './useStudioSession';
 
@@ -277,6 +279,8 @@ function StageBridge({
   const { stageSize } = usePtStage();
   const themeNow = slideTheme;
   const slide = deck.slides.find((entry) => entry.id === shell.active) ?? deck.slides[0];
+  const cover = deck.room ?? DEFAULT_ROOM;
+  useRoom(deck.id, slide?.room ?? cover, cover);
   /* the show runs over the unskipped slides (gslides-parity SPEC 9.2); the audience payload
      already leaves skipped slides out, and a flag the loader keeps is read as well */
   const play = useMemo(() => playList(deck.slides), [deck.slides]);

@@ -1,3 +1,4 @@
+import type { Room } from '@turboslide/chrome/room';
 import type { Appearance } from '@turboslide/schema/deck';
 
 /**
@@ -45,6 +46,8 @@ export type DeckOpenFacts = {
   revision: number;
   /** the slide count, when the writer knew it (the editor, the store's card); the list view's column */
   slides?: number;
+  /** the hue and the chroma the card gives the page (room.ts); its id gives one when absent */
+  room?: Room;
 };
 
 export type RecentEntry = DeckOpenFacts & {
@@ -60,6 +63,12 @@ function isAppearance(value: unknown): value is Appearance {
   return value === 'light' || value === 'dark';
 }
 
+function roomOf(h: unknown, c: unknown): Room | null {
+  return typeof h === 'number' && typeof c === 'number' && h >= 0 && h < 360 && c >= 0 && c <= 0.2
+    ? { h, c }
+    : null;
+}
+
 function storedEntryOf(value: unknown): StoredEntry | string | null {
   if (typeof value === 'string') return value;
   if (typeof value !== 'object' || value === null) return null;
@@ -68,6 +77,8 @@ function storedEntryOf(value: unknown): StoredEntry | string | null {
   if (!isAppearance(entry.appearance)) return null;
   if (entry.firstSlide !== null && typeof entry.firstSlide !== 'string') return null;
   if (typeof entry.revision !== 'number') return null;
+  const stored = entry.room as { h?: unknown; c?: unknown } | null | undefined;
+  const room = roomOf(stored?.h, stored?.c);
   return {
     at: entry.at,
     title: entry.title,
@@ -77,6 +88,7 @@ function storedEntryOf(value: unknown): StoredEntry | string | null {
     ...(typeof entry.slides === 'number' && Number.isInteger(entry.slides) && entry.slides >= 0
       ? { slides: entry.slides }
       : {}),
+    ...(room === null ? {} : { room }),
   };
 }
 
@@ -131,8 +143,8 @@ function recentOf(map: StoredMap): RecentEntry[] {
 
 /**
  * The cookie's compact form: one row per entry, `[id, at, title, appearance, firstSlide,
- * revision, slides]`, the appearance as one letter, the slide count null when unknown (the
- * polish round added it; a six column row from before still parses). Percent encoded because a
+ * revision, slides, hue, chroma]`, the appearance as one letter, the slide count null when unknown
+ * and the room left off when unknown (a row of six or seven columns from before still parses). Percent encoded because a
  * title may hold `;` or `,`.
  */
 export function encodeRecentCookie(entries: ReadonlyArray<RecentEntry>): string {
@@ -144,6 +156,7 @@ export function encodeRecentCookie(entries: ReadonlyArray<RecentEntry>): string 
     entry.firstSlide,
     entry.revision,
     entry.slides ?? null,
+    ...(entry.room === undefined ? [] : [entry.room.h, entry.room.c]),
   ]);
   return encodeURIComponent(JSON.stringify(rows));
 }
@@ -160,7 +173,8 @@ export function parseRecentCookie(header: string | null | undefined): RecentEntr
       const out: RecentEntry[] = [];
       for (const row of rows as unknown[]) {
         if (!Array.isArray(row) || row.length < 6) continue;
-        const [id, at, title, appearance, firstSlide, revision, slides] = row as unknown[];
+        const [id, at, title, appearance, firstSlide, revision, slides, h, c] = row as unknown[];
+        const room = roomOf(h, c);
         if (typeof id !== 'string' || typeof at !== 'string' || typeof title !== 'string') continue;
         if (appearance !== 'l' && appearance !== 'd') continue;
         if (firstSlide !== null && typeof firstSlide !== 'string') continue;
@@ -175,6 +189,7 @@ export function parseRecentCookie(header: string | null | undefined): RecentEntr
           ...(typeof slides === 'number' && Number.isInteger(slides) && slides >= 0
             ? { slides }
             : {}),
+          ...(room === null ? {} : { room }),
         });
       }
       return out.sort((a, b) => b.at.localeCompare(a.at)).slice(0, RECENT_MAX);

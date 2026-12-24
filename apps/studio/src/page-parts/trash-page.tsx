@@ -1,10 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { AppBarBrand } from '@turboslide/chrome/AppBarBrand';
 /* the base glyphs alone, without the editor's set (hardening HR-PC#2) */
 import { Icon } from '@turboslide/chrome/icons-base';
 /* the page words without the rest of the strings file (hardening HR-PC#2) */
@@ -13,7 +11,7 @@ import { Snackbar, useSnackbar } from '@turboslide/chrome/Snackbar';
 import { tipProps } from '@turboslide/chrome/Tooltip';
 
 import { useMountEffect } from '../components/useMountEffect';
-import { RouterLinkSlot } from './link-slot';
+import { DecksBand } from './decks-band';
 import {
   forgetDeckOpened,
   forgetDeckTrashed,
@@ -193,21 +191,7 @@ export function TrashPage({ decks }: { decks: Promise<TrashListing> }) {
 
   return (
     <main ref={page} className="ts-home ts-home-page ts-decks-page ts-trash-page">
-      <header className="ts-appbar">
-        <div className="ts-decks-wrap ts-appbar-row">
-          <AppBarBrand linkComponent={RouterLinkSlot} homeTo="/decks" aboutTo="/home" />
-          <nav className="ts-appbar-nav" aria-label="Presentations">
-            <Link
-              href="/decks"
-              className="pt-ib is-text ts-appbar-link"
-              data-control="trash.back"
-              {...tipProps({ name: HOME.back, doc: 'Back to your presentations.' })}
-            >
-              <span className="pt-lb">{HOME.back}</span>
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <DecksBand place="trash" />
 
       <section
         className="ts-trash"
@@ -215,7 +199,7 @@ export function TrashPage({ decks }: { decks: Promise<TrashListing> }) {
         onPointerOver={() => void loadDeleteForever()}
         onFocus={() => void loadDeleteForever()}
       >
-        <div className="ts-decks-wrap">
+        <div className="ts-trash-body">
           {/* the listing streams behind the shell (SPEC-4 0.29): the frames stand in until it lands,
           and a refetch keeps the cards on the page (decks.index.tsx useStreamedList) */}
           <Suspense
@@ -315,7 +299,7 @@ function TrashBody({
         <div className="ts-trash-actions">
           <button
             type="button"
-            className="pt-ib is-text"
+            className="pt-ib is-soft"
             data-control="trash.empty"
             disabled={shown === null || shown.length === 0 || busy.size > 0}
             onClick={() => (shown === null ? undefined : onEmpty(shown))}
@@ -405,9 +389,9 @@ function TrashRowsHead() {
 }
 
 /**
- * One ruled row of the trash: the first slide in the 64 by 36 frame and the title, the trashed
- * date (under the title below 720 px), the slide count, and Restore and Delete forever as 32 px
- * text buttons, Delete forever in ink with its glyph. The row is `trash.card.<id>`, the id the
+ * One row of the trash: the first slide and the title, the trashed
+ * date (under the title below 640 px), the slide count, and Restore and Delete forever as text
+ * buttons. The row is `trash.card.<id>`, the id the
  * card had.
  */
 function TrashRow({

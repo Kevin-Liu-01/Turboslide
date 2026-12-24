@@ -4,8 +4,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { WorkerPaths } from '@turboslide/render-worker/paths';
-import type { Appearance } from '@turboslide/schema/deck';
-import type { BlobClient } from '@turboslide/store/blob-store';
+import type { BlobClient, DeckCardFacts } from '@turboslide/store/blob-store';
+import { deckCardFactsOf } from '@turboslide/store/blob-store';
 import type { layoutBlobClient } from '@turboslide/store/blob-vercel';
 import type { BlobClientFactory, HostedDecks, HostingFacts } from '@turboslide/store/hosted';
 import { hostingProviders, openHostedDecks } from '@turboslide/store/hosted';
@@ -359,51 +359,27 @@ export async function createStoredDeck(input: CreateDeckInput): Promise<CreateDe
   });
 }
 
-type RawManifest = {
-  sections?: { slideIds?: unknown }[];
-  defaults?: { appearance?: unknown };
-  brand?: { appearance?: unknown };
-};
-
 /**
- * The two facts a home page card needs beyond its head (gslides-parity SPEC 6.2): the deck's
- * appearance (SPEC 7.2.3, the theme its thumbnail is drawn in) and its first slide, read from the
- * manifest on disk without validating the deck. Call after the collection has listed (and, on
- * Blob, synced) the deck. A folder that cannot be read draws as a dark card without a thumbnail.
+ * The facts a home page card needs beyond its head (gslides-parity SPEC 6.2; `deckCardFactsOf` in
+ * @turboslide/store/blob-store): the deck's appearance (SPEC 7.2.3, the theme its thumbnail is
+ * drawn in), its first slides and what gives the card its room, read from the manifest on disk
+ * without validating the deck. Call after the collection has listed (and, on Blob, synced) the
+ * deck. A folder that cannot be read draws as a dark card without a thumbnail.
  */
-export function deckCardFacts(deckId: string): {
-  appearance: Appearance;
-  firstSlide: string | null;
-} {
+export function deckCardFacts(deckId: string): DeckCardFacts {
   // the facts the collection's listing proved at the store's head come first (the blob
   // collection keeps them per listed deck; the listing writes no mirror, so on an instance that
   // never opened the deck the manifest below is not on disk and every card read as a dark plate
   // with no thumbnail: the sync and costs round's ship, VERIFICATION.md pass 2 F3)
   const listed = hostedDecks().cardFacts?.(deckId) ?? null;
   if (listed !== null) return listed;
-  let appearance: Appearance = 'dark';
-  let firstSlide: string | null = null;
-  const manifestPath = join(decksDir(), deckId, 'deck.json');
-  if (existsSync(manifestPath)) {
-    try {
-      const raw = JSON.parse(readFileSync(manifestPath, 'utf8')) as RawManifest;
-      // the rule of deckAppearance (SPEC 7.2.3): the Themes tiles' choice, else the kit's, else dark
-      const named = (value: unknown): Appearance | null =>
-        value === 'light' || value === 'dark' ? value : null;
-      appearance = named(raw.defaults?.appearance) ?? named(raw.brand?.appearance) ?? 'dark';
-      for (const section of raw.sections ?? []) {
-        const ids = Array.isArray(section.slideIds) ? section.slideIds : [];
-        const first = ids.find((id) => typeof id === 'string');
-        if (typeof first === 'string') {
-          firstSlide = first;
-          break;
-        }
-      }
-    } catch {
-      // a half written manifest: the card draws without a thumbnail
-    }
+  try {
+    const facts = deckCardFactsOf(readFileSync(join(decksDir(), deckId, 'deck.json')));
+    if (facts !== null) return facts;
+  } catch {
+    // no manifest here, or a half written one: the card draws without a thumbnail
   }
-  return { appearance, firstSlide };
+  return { appearance: 'dark', firstSlide: null };
 }
 
 /** The folder of a deck template (decks/templates/<id>), materialized when hosted. */

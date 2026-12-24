@@ -451,6 +451,7 @@ body[data-shell] {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;

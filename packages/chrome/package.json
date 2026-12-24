@@ -34,6 +34,8 @@
     "./feel": "./src/feel.ts",
     "./hover-plate": "./src/hover-plate.ts",
     "./look": "./src/look.ts",
+    "./room": "./src/room.ts",
+    "./deck-room": "./src/deck-room.ts",
     "./customize": "./src/customize.ts",
     "./chrome-preferences": "./src/chrome-preferences.ts",
     "./Seg": "./src/Seg.tsx",

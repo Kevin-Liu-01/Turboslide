@@ -1,7 +1,7 @@
 // The chrome (docs/archive/rounds/RETURN.md section 4, section 5 `chrome.*` with the driver `probe --core`):
 // the Slideshow split button read from pixels (one box, the divider, no notch), its hover, its
 // click, the chevron's menu and its alignment, Enter, Space, ArrowDown and Tab, its ARIA, its
-// collapse at 900 px; the nine seams read from a 1x screenshot in both appearances at 1440 and
+// collapse at 900 px; the seams read from a 1x screenshot in both appearances at 1440 and
 // at 900; the toolbar dividers; the right cluster's gaps and heights; the comments glyph as a
 // toggle. The pixel reads are the toolkit's port of audit-chrome.mjs (RETURN.md 4.4): a computed
 // style can ask for a token the pixels never show (audit-chrome row 9), so these rows read the

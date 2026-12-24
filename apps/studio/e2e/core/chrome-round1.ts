@@ -674,8 +674,8 @@ export function chromeRound1(): string[] {
     await page.waitForTimeout(800);
     const facts = await page.evaluate(() => {
       const tools = document.querySelector('.ts-versions-tools');
-      /* the panel's scroll body: the box inside its padding is the width every row runs */
-      const panel = tools?.closest('.ts-panel-body') ?? tools?.parentElement ?? null;
+      /* the history's own column: the box inside its padding is the width every row runs */
+      const panel = tools?.closest('.ts-versions') ?? tools?.parentElement ?? null;
       const pad = panel ? getComputedStyle(panel) : null;
       const left = parseFloat(pad?.paddingLeft ?? '0');
       const right = parseFloat(pad?.paddingRight ?? '0');

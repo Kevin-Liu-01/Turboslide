@@ -1307,8 +1307,8 @@ export function ShareDialog() {
               disabled={!canShare || busy}
               label="Link role"
               control="dialog.share.linkRole"
-              onChange={(role) =>
-                write('share.setGeneralAccess', { mode: 'link', role }, (result) =>
+              onChange={(picked) =>
+                write('share.setGeneralAccess', { mode: 'link', role: picked }, (result) =>
                   setLinkUrl(rememberGeneral(result) ?? linkUrl),
                 )
               }

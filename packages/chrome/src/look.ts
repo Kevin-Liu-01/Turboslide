@@ -90,9 +90,9 @@ export function readLook(saved: string | null): Look {
   }
   if (parsed === null || typeof parsed !== 'object') return DEFAULT_LOOK;
   const record = parsed as Record<string, unknown>;
-  const choice = <K extends keyof typeof CHOICES>(key: K): Look[K] =>
+  const choice = <TKey extends keyof typeof CHOICES>(key: TKey): Look[TKey] =>
     (CHOICES[key] as readonly unknown[]).includes(record[key])
-      ? (record[key] as Look[K])
+      ? (record[key] as Look[TKey])
       : DEFAULT_LOOK[key];
   return {
     colour: choice('colour'),

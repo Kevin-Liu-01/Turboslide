@@ -407,6 +407,13 @@
   border-radius: calc(var(--pt-radius-pill) + 8px * var(--ts-round));
 }
 
+/* beside an inspector docked on the right, so its head stays free */
+@media (min-width: 1024px) {
+  :root:not([data-ui-inspector='left']) .ts-title-name-plate {
+    right: calc(var(--pt-gap) + var(--ts-inspector, 0px));
+  }
+}
+
 .ts-title-name-plate-field {
   box-sizing: border-box;
   width: 200px;

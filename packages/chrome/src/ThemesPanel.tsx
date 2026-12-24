@@ -6,7 +6,6 @@ import type {
   CounterFormat,
   KitColor,
   LogoKind,
-  SlotPosition,
   StoredThemeId,
   ThemeId,
 } from '@turboslide/schema/brand';
@@ -664,10 +663,7 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
             : 'One of the four corners of the slide, or hidden'
         }
         onChange={(picked) => {
-          void writeKit(
-            pointer,
-            picked === MARK_POSITION_FLOW ? undefined : (picked as SlotPosition),
-          );
+          void writeKit(pointer, picked === MARK_POSITION_FLOW ? undefined : picked);
         }}
       />
     );

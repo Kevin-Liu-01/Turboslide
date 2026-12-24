@@ -11,7 +11,7 @@
 // at the end (the context menu, the snackbar, the sheet points, the insert tools, the object
 // selection, the window API setup writes) are shared by the area modules under ./areas/. The
 // return round (docs/archive/rounds/RETURN.md 4.4, section 5) added the pixel reader of audit-chrome.mjs (the PNG
-// decoder, the runs along a column or a row, the nine seams and the split button's seam), the
+// decoder, the runs along a column or a row, the seams and the split button's seam), the
 // Advanced tools switch helpers (a parked row is reached with the switch on and the switch is put
 // back), the appearance reads and the screenshot as bytes. The product round (docs/archive/rounds/PRODUCT.md
 // section 8) added the not built reading (a row of a control a lane has not landed is not driven
@@ -1863,7 +1863,7 @@ export function createToolkit({ page, context, browser, BASE, headers, lib, repo
       await sleep(250);
     }
   };
-  /** The boundary points of the nine seams (audit-chrome.mjs `boundaryPoints`). */
+  /** The boundary points of the seams (audit-chrome.mjs `boundaryPoints`). */
   t.boundaryPoints = () => boundaryPoints(page);
   t.seamsFromShot = seamsFromShot;
   t.splitSeamFromShot = splitSeamFromShot;
@@ -2831,7 +2831,6 @@ export const boundaryPoints = (page) =>
     const sbHead = rect('.pt-viewer.is-editor > .pt-sb .pt-sb-head');
     const notesSlot = rect('.pt-viewer.is-editor > .pt-main > .ts-notes-slot');
     const notes = rect('.pt-viewer.is-editor > .pt-main > .ts-notes-slot > .ts-notes');
-    const bottom = rect('.ts-bottombar');
     const rpanel = rect('.pt-viewer.is-editor > .ts-rpanel');
     const main = rect('.pt-viewer.is-editor > .pt-main');
     /* an x where the point above and below the seam is the row itself (no control) */
@@ -2844,7 +2843,7 @@ export const boundaryPoints = (page) =>
       return candidates[0];
     };
     const isRowish = (el) =>
-      /ts-title-row|ts-title-l|ts-title-r|ts-menubar|ts-toolbar|ts-tb-tail|ts-tb-spring|ts-tb-head|pt-stagewrap|ts-stage|pt-stage|ts-notes|ts-bottombar|pt-sb|ts-film|pt-viewer|pt-main|ts-notes-slot/.test(
+      /ts-title-row|ts-title-l|ts-title-r|ts-menubar|ts-toolbar|ts-tb-tail|ts-tb-spring|ts-tb-head|pt-stagewrap|ts-stage|pt-stage|ts-notes|pt-sb|ts-film|pt-viewer|pt-main|ts-notes-slot/.test(
         typeof el.className === 'string' ? el.className : '',
       );
     const xs = [];
@@ -2859,7 +2858,6 @@ export const boundaryPoints = (page) =>
       sbHead: box(sbHead),
       notesSlot: box(notesSlot),
       notes: box(notes),
-      bottom: box(bottom),
       rpanel: box(rpanel),
       main: box(main),
       titleMenubar: title
@@ -2888,27 +2886,6 @@ export const boundaryPoints = (page) =>
       notesDivider: notesSlot
         ? { y: Math.round(notesSlot.top), x: Math.round(notesSlot.x + notesSlot.width * 0.25) }
         : null,
-      notesBottom: bottom
-        ? { y: Math.round(bottom.top), x: Math.round((main?.x ?? 300) + 80) }
-        : null,
-      /* an x inside the filmstrip's gutter first: at 900 px the cards fill the column and the
-         centre point crossed a card's number (the first chrome run read a jumble of six colours) */
-      filmstripBottom:
-        bottom && sb
-          ? {
-              y: Math.round(bottom.top),
-              x: clearX(
-                Math.round(bottom.top),
-                [
-                  Math.round(sb.x + 4),
-                  Math.round(sb.x + 10),
-                  Math.round(sb.x + sb.width / 2),
-                  Math.round(sb.right - 6),
-                ],
-                isRowish,
-              ),
-            }
-          : null,
       filmstripEdge: sb ? { x: Math.round(sb.right), y: Math.round(sb.y + sb.height / 2) } : null,
       filmstripEdgeUpper: sb ? { x: Math.round(sb.right), y: Math.round(sb.y + 30) } : null,
       rpanelEdge:
@@ -2917,22 +2894,6 @@ export const boundaryPoints = (page) =>
           : null,
     };
   });
-
-/**
- * The nine seams of docs/archive/rounds/RETURN.md 4.4 in the order the row reads them: the two seams along the
- * bottom bar left with the bar in the product round (docs/archive/rounds/PRODUCT.md section 2 rank 25; b1 R6).
- */
-export const SEAM_NAMES = Object.freeze([
-  'title -> menu bar',
-  'menu bar -> toolbar',
-  'toolbar -> sheet',
-  'toolbar -> filmstrip',
-  'filmstrip head -> cards',
-  'stage -> notes pane',
-  'filmstrip -> sheet (vertical)',
-  'filmstrip -> sheet, upper (vertical)',
-  'sheet -> right panel (vertical)',
-]);
 
 /** Reads the lines at every seam from the whole editor screenshot (1x). */
 export const seamsFromShot = (img, pts, scale = 1) => {

@@ -1,6 +1,5 @@
 import type { Block, Shadow } from '@turboslide/schema/blocks';
 import { SHADOW_DEFAULTS } from '@turboslide/schema/blocks';
-import type { Color } from '@turboslide/schema/color';
 import type { Mutation } from '@turboslide/schema/mutations';
 
 import { FORMAT } from '../menus/strings';
@@ -82,7 +81,7 @@ export function ShadowSection({ blocks, write }: ShadowSectionProps) {
         <>
           <ColorRow
             label={words.color}
-            current={shadow.color as Color}
+            current={shadow.color}
             control="formatOptions.shadow.color"
             onPick={(value) => patch({ color: value ?? SHADOW_DEFAULTS.color })}
             disabled={write.busy}

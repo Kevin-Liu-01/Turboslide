@@ -1,20 +1,20 @@
+/* The Animate panel: one card an effect, its role and step over its pills, then Add animation. */
 .ts-animate-body {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 12px;
+  padding: 0 var(--pt-pad) var(--pt-pad);
 }
 
 .ts-animate-none {
   margin: 0;
   color: var(--pt-dim);
-  font-size: var(--pt-fs-sm);
 }
 
 .ts-animate-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -28,68 +28,23 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px;
-  border: 0;
-  border-radius: var(--pt-radius-lg);
 }
 
 .ts-animate-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 24px;
-  font-size: var(--pt-fs-sm);
+  height: var(--pt-ctl-h);
 }
 
 .ts-animate-role {
-  color: var(--pt-ink);
+  font-size: var(--pt-fs-lg);
 }
 
 .ts-animate-step {
   flex: 1;
   min-width: 0;
   color: var(--pt-dim);
-}
-
-.ts-animate-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  font-size: var(--pt-fs-sm);
-  color: var(--pt-dim);
-}
-
-.ts-animate-field .ts-dropdown-trigger {
-  width: 100%;
-}
-
-.ts-animate-kind {
-  color: var(--pt-ink);
-  font-size: var(--pt-fs);
-}
-
-.ts-animate-times {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.ts-animate-field input[type='number'] {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: var(--pt-ctl-h);
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-tone);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1.4 var(--pt-text);
-}
-
-.ts-animate-field input[type='number']:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
 }
 
 .ts-animate-body > .ts-dropdown-trigger {

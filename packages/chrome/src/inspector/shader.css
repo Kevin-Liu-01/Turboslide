@@ -1,88 +1,65 @@
-.ts-shader {
+.ts-shader[data-control='formatOptions.shader'] {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 20px;
 }
 
 .ts-shader-head {
   display: grid;
-  grid-template-columns: 96px 1fr;
-  gap: 10px;
+  grid-template-columns: 72px minmax(0, 1fr);
   align-items: center;
-  margin: 4px 0 8px;
+  gap: 10px 12px;
+}
+
+.ts-shader-head > .ts-fo-button {
+  grid-column: 1 / -1;
 }
 
 .ts-shader-thumb {
   display: block;
-  width: 96px;
-  height: 60px;
   box-sizing: border-box;
-  border: 0;
+  width: 72px;
+  height: 54px;
+  border-radius: var(--pt-radius-slide);
   background: var(--pt-tone);
   object-fit: cover;
 }
 
-.ts-shader-thumb.is-missing {
-  background:
-    linear-gradient(
-      to top right,
-      transparent calc(50% - 1px),
-      var(--pt-tone-2) 50%,
-      transparent calc(50% + 1px)
-    ),
-    var(--pt-tone);
-}
-
-/* the head's name column; its own class, since `.ts-shader-name` is the gallery's one line name */
 .ts-shader-head-name {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
-  white-space: normal;
-}
-.ts-shader-name-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-}
-
-.ts-shader-name-row > .ts-fo-button {
-  flex: 0 0 auto;
 }
 
 .ts-shader-title {
-  flex: 1 1 auto;
   min-width: 0;
-  font-size: var(--pt-fs);
-  line-height: 1.3;
-  color: var(--pt-ink);
   overflow: hidden;
+  color: var(--pt-ink);
+  font-size: var(--pt-fs-lg);
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* the still's state under the name, one line in the note's size */
 .ts-shader-still-line {
-  display: block;
+  color: var(--pt-dim);
   font-size: var(--pt-fs-sm);
   line-height: 1.4;
-  color: var(--pt-dim);
-  white-space: normal;
   overflow-wrap: anywhere;
 }
 
-.ts-shader-group {
-  padding: 6px 0 4px;
+.ts-shader-group,
+.ts-shader-uniforms {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .ts-shader-group-title {
-  margin: 0 0 2px;
-  font-size: var(--pt-fs-sm);
-  text-transform: none;
-  color: var(--pt-dim);
+  margin: 0;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1.3 var(--pt-text);
 }
 
 .ts-shader-group-toggle {
@@ -90,66 +67,41 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 4px 0;
+  min-height: var(--pt-ctl-h);
+  padding: 0;
   border: 0;
+  border-radius: var(--pt-radius-sm);
   background: none;
-  color: var(--pt-dim);
-  font: var(--pt-weight) inherit;
-  cursor: pointer;
+  color: var(--pt-ink);
+  font: inherit;
   text-align: left;
-}
-
-.ts-shader-group-toggle > .ts-shader-group-title {
-  margin: 0;
-}
-
-.ts-shader-chev {
-  display: inline-flex;
-  transform: rotate(-90deg);
-  transition: transform var(--pt-dur-in) var(--pt-ease);
-}
-
-.ts-shader-chev.is-open {
-  transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-shader-chev {
-    transition: none;
-  }
+  cursor: pointer;
 }
 
 .ts-shader-group-toggle:focus-visible {
   outline: 2px solid var(--pt-ink);
-  outline-offset: 2px;
+}
+
+.ts-shader-group-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  rotate: -90deg;
+  transition: rotate var(--pt-dur-in) var(--pt-spring);
+}
+
+.ts-shader-group-toggle.is-open svg {
+  rotate: 0deg;
 }
 
 .ts-shader-tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin: 4px 0 6px;
+  gap: 12px 10px;
 }
 
 .ts-shader-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  cursor: pointer;
-  text-align: left;
-}
-
-.ts-shader-tile.is-on {
-  background: var(--pt-tone);
-}
-
-.ts-shader-tile:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 2px;
+  gap: 6px;
 }
 
 .ts-shader-tile-still {
@@ -157,136 +109,63 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
-  background: var(--pt-tone);
-}
-
-.ts-shader-tile-still.is-missing {
-  background:
-    linear-gradient(
-      to top right,
-      transparent calc(50% - 1px),
-      var(--pt-tone-2) 50%,
-      transparent calc(50% + 1px)
-    ),
-    var(--pt-tone);
 }
 
 .ts-shader-tile-word {
-  padding: 0 6px 5px;
-  font-size: var(--pt-fs-sm);
-  line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* the kit has six colours */
+.ts-shader .ts-fo-colors {
+  padding: 0;
 }
 
 .ts-shader .ts-fo-swatches {
-  grid-template-columns: repeat(6, 24px);
+  grid-template-columns: repeat(6, 32px);
 }
 
-.ts-shader-custom {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 4px;
-}
-.ts-shader-slider.is-off {
-  opacity: 0.55;
+.ts-shader .ts-fo-swatch {
+  width: 32px;
+  height: 32px;
 }
 
-.ts-shader-slider.is-off input {
+/* a control the shader does not use */
+.ts-shader-slider.is-off > .ts-fo-field-label {
+  color: var(--pt-disabled);
+}
+
+.ts-shader-slider.is-off > input[type='range'] {
   cursor: default;
 }
 
-.ts-shader-slider.is-off input[type='range']:focus-visible {
-  outline: none;
-}
-.ts-shader-ground-note {
-  margin: 0 0 6px;
-}
-
+/* ---- the raw values; Reset stands beside one that differs from the preset ---- */
 .ts-shader-uniform {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 3px 0;
+  gap: 4px;
 }
 
-.ts-shader-uniform > .ts-fo-field-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.ts-shader-uniform > .ts-fo-field {
+  flex: 1 1 auto;
 }
 
-.ts-shader-uniform.is-overridden > .ts-fo-field-label {
+.ts-shader-uniform.is-overridden .ts-fo-field-label {
   color: var(--pt-ink);
 }
 
-.ts-shader-number,
-.ts-shader-text {
-  box-sizing: border-box;
-  height: 24px;
-  padding: 0 6px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-tone);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs-sm) var(--pt-text);
-  font-variant-numeric: var(--pt-numerals);
-}
-
-.ts-shader-number {
-  width: 84px;
-  text-align: right;
-}
-
-.ts-shader-text {
-  width: 132px;
-  font-family: var(--pt-mono);
-}
-
-/* the shared dropdown (Select.css draws it) at the 24 px of the number and text fields beside it
-   (docs/DROPDOWNS.md C6); three classes, so the rule outranks the compact trigger's height
-   whatever order the two stylesheets load in */
-.ts-shader .ts-shader-uniform .ts-shader-select {
-  height: 24px;
-  min-height: 24px;
-}
-
-.ts-shader-number:focus-visible,
-.ts-shader-text:focus-visible {
-  outline: none;
-}
-
-.ts-shader-swatch {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  box-sizing: border-box;
-  border: 0;
-  vertical-align: middle;
-  margin-right: 4px;
-  background: var(--pt-tone);
-}
-
-/* the Still group (the shader design 2.2): Play or Pause, the time scrubber, the time in seconds;
-   the range and the field take the slider rows' sizes (fields.css .ts-fo-slider) */
-.ts-shader-still {
-  display: grid;
-  grid-template-columns: auto 1fr 72px;
-  align-items: center;
+/* ---- the still's moment ---- */
+.ts-shader-moment {
+  display: flex;
   gap: 8px;
-  margin: 6px 0;
 }
 
-.ts-shader-still-range {
-  width: 100%;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--pt-ink);
+.ts-shader-moment > .ts-fo-button {
+  flex: 0 0 auto;
 }
 
-.ts-shader-still-time {
-  margin: 0;
+.ts-shader-moment > .ts-fo-slider {
+  flex: 1 1 auto;
+  min-width: 0;
 }

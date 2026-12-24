@@ -40,6 +40,7 @@ import {
 import { chooseOption } from './choose-option';
 import { coreTitle, isCoreId } from './core/matrix';
 import { contextAt, guardWords, plateFaults, readPlate, ringFault } from './core/auth-plate';
+import { openMenu } from './open-menu';
 
 // MILESTONES-3 B3 acceptance, accounts.spec.ts (gslides-parity SPEC-3 16.3): the identity
 // surfaces of round three against the builder's dev server on 4332, started from apps/studio
@@ -491,7 +492,7 @@ test.describe('the chrome surfaces of section 7 (B6 days 3 to 6, B2 day 4)', () 
           (window.turboslide!.studio.describe().state as { settings?: Record<string, unknown> })
             .settings?.['advancedTools'] === true,
       );
-    await page.locator('[data-control="menubar.tools"]').click();
+    await openMenu(page, 'tools');
     await page.locator('[data-control="menu.tools.advancedTools"]').click();
     await expect.poll(advancedTools, { timeout: 5000 }).toBe(true);
     if ((await page.locator('#ts-menu-tools').count()) > 0) await page.keyboard.press('Escape');
@@ -589,7 +590,7 @@ async function advancedToolsOn(p: Page): Promise<boolean> {
 async function setAdvancedTools(p: Page, on: boolean): Promise<void> {
   if ((await advancedToolsOn(p)) === on) return;
   await p.keyboard.press('Escape');
-  await p.locator('[data-control="menubar.tools"]').click();
+  await openMenu(p, 'tools');
   const item = p.locator('[data-control="menu.tools.advancedTools"]');
   await item.waitFor({ timeout: 5000 }).catch(() => undefined);
   if ((await item.count()) === 0) {

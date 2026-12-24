@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { openMenu } from './open-menu';
 
 // The text styles spec (gslides-parity SPEC-2 11.6, MILESTONES-2 B4 item 12): on a scratch copy of
 // the GT deck the marks Cmd+I, Cmd+U, Cmd+Shift+X, Cmd+. and Cmd+, on a range and the word at the
@@ -322,7 +323,7 @@ test('the special characters insert lands at the caret as one text.insert, and p
   expect(inserted.replace(/\[|\]\{[^}]*\}/g, '')).toContain('→');
   expect(inserted).not.toBe(before);
   /* the picker's insert at the caret through the editor: the Insert menu row opens the dialog */
-  await page.locator('[data-control="menubar.insert"]').click();
+  await openMenu(page, 'insert');
   const row = page.locator('[data-menu-item="insert.specialCharacters"]');
   if ((await row.count()) > 0 && (await row.getAttribute('aria-disabled')) !== 'true') {
     await page.keyboard.press('Escape');

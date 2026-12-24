@@ -37,8 +37,8 @@
 }
 
 /* Before the shell measures the stage (the server render, the first client commit), the fit is
-   fitSheet() in CSS: the stage box is a size container, the sheet takes round(1600 s) by
-   round(900 s) for s = min((aw - 2 pad) / 1600, (ah - 2 pad) / 900), sits centred one pixel out,
+   fitSheet() in CSS: the stage box is a size container, the sheet takes w = round(1600 s) by
+   floor(w * 9 / 16) for s = min((aw - 2 pad) / 1600, (ah - 2 pad) / 900), sits centred one pixel out,
    and the 1600 by 900 stage scales by width / 1600 (tan(atan2(a, b)) is a / b as a number). The
    pad is 16 px, 8 px at or below 900 px wide (ViewerShell's NARROW_PX), where the editor's
    sheet stands at the top, and 0 while presenting, as SHEET_PAD says. The measured fit then writes the same
@@ -60,11 +60,7 @@
     min(100cqw - var(--pt-fit-pad) * 2, (var(--pt-fit-ah) - var(--pt-fit-pad) * 2) * 16 / 9),
     1px
   );
-  --pt-fit-h: round(
-    nearest,
-    min((100cqw - var(--pt-fit-pad) * 2) * 9 / 16, var(--pt-fit-ah) - var(--pt-fit-pad) * 2),
-    1px
-  );
+  --pt-fit-h: round(down, var(--pt-fit-w) * 9 / 16, 1px);
 
   width: var(--pt-fit-w);
   height: var(--pt-fit-h);

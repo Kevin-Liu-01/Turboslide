@@ -1,74 +1,37 @@
-.ts-diagram-panel .ts-panel-body {
+/* The Diagram panel: the diagram as it will land, what it is, how many parts it has, how it is
+   drawn, and Insert. */
+.ts-diagram-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-}
-
-.ts-diagram-count {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 36px;
-  padding: 0 4px;
-}
-
-.ts-diagram-count-label {
-  color: var(--pt-ink-2);
-  font: var(--pt-weight) var(--pt-fs)/1.2 var(--pt-text);
-  font-variant-numeric: var(--pt-numerals);
-}
-
-.ts-diagram-stepper {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.ts-diagram-count-field {
-  width: 48px;
-  height: var(--pt-row-h);
-  padding: 0 6px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1.2 var(--pt-text);
-  font-variant-numeric: var(--pt-numerals);
-  text-align: center;
-  -moz-appearance: textfield;
-}
-
-.ts-diagram-count-field::-webkit-outer-spin-button,
-.ts-diagram-count-field::-webkit-inner-spin-button {
-  margin: 0;
-  -webkit-appearance: none;
-}
-
-.ts-diagram-count-field:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 1px;
+  gap: 16px;
+  padding: 0 var(--pt-pad) var(--pt-pad);
 }
 
 .ts-diagram-live {
-  padding: 4px;
+  padding: 8px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
 }
 
 .ts-diagram-preview.is-live {
   width: 100%;
+  background: none;
+}
+
+/* the arrows of the number field are the keys beside it */
+.ts-diagram-count .ts-ctl-stepper {
+  margin-left: auto;
+}
+
+.ts-diagram-count.ts-fo-field {
+  padding-right: 4px;
+}
+
+.ts-diagram-count.ts-fo-field .ts-ctl-number {
+  text-align: center;
 }
 
 .ts-diagram-insert {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px;
-}
-
-.ts-diagram-box {
-  color: var(--pt-dim);
-  font: var(--pt-weight) var(--pt-fs-sm)/1.2 var(--pt-text);
-  font-variant-numeric: var(--pt-numerals);
+  width: 100%;
+  justify-content: center;
 }

@@ -29,6 +29,7 @@ import {
   extraHTTPHeaders,
   isLocalBase,
 } from './lib';
+import { menuIds, openMenu } from '../open-menu';
 
 // The switch, Tools > Advanced tools (docs/FOCUS.md section 3, 6.4 `surface.*` with the driver
 // core/surface.spec.ts): off by default with no parked row on any surface, on shows the parked
@@ -87,9 +88,8 @@ async function setAdvanced(p: Page, on: boolean): Promise<void> {
   await expect.poll(() => advancedOn(p), { timeout: 5000 }).toBe(on);
 }
 async function menuHas(p: Page, menuId: string, rowId: string): Promise<boolean> {
-  const bar = ctl(p, `menubar.${menuId}`);
-  if (!(await bar.isVisible().catch(() => false))) return false;
-  await bar.click();
+  if (!(await menuIds(p)).includes(menuId)) return false;
+  await openMenu(p, menuId);
   await p.locator(`#ts-menu-${menuId}`).waitFor({ timeout: 8000 });
   /* a row inside a submenu shows once its parent is hovered */
   const parts = rowId.split('.');
@@ -164,12 +164,7 @@ test(title('surface.advanced.off-by-default'), async () => {
   const ctx = await contextRows(page, 'plain-box');
   for (const row of PARKED_CONTEXT_ROWS) if (ctx.includes(row)) present.push(`right click ${row}`);
   if (await paletteHas(page, 'view.gridView')) present.push('palette view.gridView');
-  if (
-    await ctl(page, 'menubar.extensions')
-      .isVisible()
-      .catch(() => false)
-  )
-    present.push('the Extensions menu');
+  if ((await menuIds(page)).includes('extensions')) present.push('the Extensions menu');
   expect(present, 'parked rows present with the switch off').toEqual([]);
 });
 
@@ -191,15 +186,10 @@ test(title('surface.advanced.on-shows-parked'), async () => {
         .catch(() => false))
     )
       missing.push(`toolbar ${control}`);
-  if (
-    !(await ctl(page, 'menubar.extensions')
-      .isVisible()
-      .catch(() => false))
-  )
-    missing.push('the Extensions menu');
+  if (!(await menuIds(page)).includes('extensions')) missing.push('the Extensions menu');
   expect(missing, 'parked rows absent with the switch on').toEqual([]);
   /* Google's position: Insert > Table sits between Image and Chart */
-  await ctl(page, 'menubar.insert').click();
+  await openMenu(page, 'insert');
   const order = await page.evaluate(() =>
     [...document.querySelectorAll('#ts-menu-insert [data-control^="menu.insert."]')].map((e) =>
       e.getAttribute('data-control'),
@@ -554,7 +544,7 @@ test(title('surface.domain.build-commit'), async () => {
      item 20) */
   await openEditor(page, deck);
   const drawsPlayShaders = async (): Promise<boolean> => {
-    await ctl(page, 'menubar.tools').click();
+    await openMenu(page, 'tools');
     await page.locator('#ts-menu-tools').waitFor({ timeout: 8000 });
     await ctl(page, 'menu.tools.preferences')
       .hover()
@@ -608,7 +598,6 @@ test(title('surface.skeleton.matches-editor'), async ({ browser }) => {
           at: number;
           kind: 'skeleton' | 'editor';
           ground: string;
-          menus: string[];
           plate: { x: number; y: number; w: number; h: number } | null;
         } | null;
       };
@@ -649,9 +638,6 @@ test(title('surface.skeleton.matches-editor'), async ({ browser }) => {
             at: performance.now(),
             kind: 'skeleton',
             ground: getComputedStyle(sk).backgroundColor,
-            menus: [...sk.querySelectorAll('.ts-skeleton-menu')].map((el) =>
-              (el.textContent ?? '').trim(),
-            ),
             plate: box(sk.querySelector('.ts-skeleton-sheet')),
           };
           return;
@@ -663,9 +649,6 @@ test(title('surface.skeleton.matches-editor'), async ({ browser }) => {
           at: performance.now(),
           kind: 'editor',
           ground: groundOf(viewer),
-          menus: [...viewer.querySelectorAll('[data-control^="menubar."]')]
-            .filter((el) => el.tagName.toLowerCase() === 'button' && el.getClientRects().length > 0)
-            .map((el) => el.textContent.trim()),
           plate: box(sheet),
         };
       };
@@ -689,31 +672,23 @@ test(title('surface.skeleton.matches-editor'), async ({ browser }) => {
           at: number;
           kind: 'skeleton' | 'editor';
           ground: string;
-          menus: string[];
           plate: { x: number; y: number; w: number; h: number } | null;
         } | null;
       };
-      const menus = [...document.querySelectorAll('[data-control^="menubar."]')]
-        .filter((el) => el.tagName.toLowerCase() === 'button' && el.getClientRects().length > 0)
-        .map((el) => (el.textContent ?? '').trim());
       const sheet = document.querySelector('.ts-stagewrap.ts-editor .pt-slide:not(.is-leaving)');
       const r = sheet?.getBoundingClientRect() ?? null;
       const probe = document.createElement('div');
-      probe.style.background = 'var(--pt-paper, #fff)';
+      probe.style.background = 'var(--pt-ground)';
       document.body.append(probe);
-      const paper = getComputedStyle(probe).backgroundColor;
+      const ground = getComputedStyle(probe).backgroundColor;
       probe.remove();
       return {
         skeleton: w.__skel,
-        menus,
         sheet: r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null,
-        paper,
+        ground,
       };
     });
     const sk = facts.skeleton;
-    const white = sk
-      ? /^rgb\(255, 255, 255\)$/.test(sk.ground) || sk.ground === facts.paper
-      : false;
     const plateOff =
       sk?.plate && facts.sheet
         ? Math.max(
@@ -726,12 +701,11 @@ test(title('surface.skeleton.matches-editor'), async ({ browser }) => {
     test.info().annotations.push({
       type: 'skeleton',
       description: sk
-        ? `the ${sk.kind} at ${Math.round(sk.at)} ms: ground ${sk.ground} (paper ${facts.paper}), menus ${sk.menus.join(', ')} against the editor's ${facts.menus.join(', ')}; plate ${sk.plate ? `${Math.round(sk.plate.x)},${Math.round(sk.plate.y)} ${Math.round(sk.plate.w)}x${Math.round(sk.plate.h)}` : 'none'} against the sheet ${facts.sheet ? `${Math.round(facts.sheet.x)},${Math.round(facts.sheet.y)} ${Math.round(facts.sheet.w)}x${Math.round(facts.sheet.h)}` : 'none'} (off by ${plateOff === null ? '?' : Math.round(plateOff)} px)`
+        ? `the ${sk.kind} at ${Math.round(sk.at)} ms: ground ${sk.ground} (the editor's ${facts.ground}); plate ${sk.plate ? `${Math.round(sk.plate.x)},${Math.round(sk.plate.y)} ${Math.round(sk.plate.w)}x${Math.round(sk.plate.h)}` : 'none'} against the sheet ${facts.sheet ? `${Math.round(facts.sheet.x)},${Math.round(facts.sheet.y)} ${Math.round(facts.sheet.w)}x${Math.round(facts.sheet.h)}` : 'none'} (off by ${plateOff === null ? '?' : Math.round(plateOff)} px)`
         : 'no skeleton and no editor was drawn',
     });
     expect(sk, 'a skeleton or the editor was drawn').not.toBeNull();
-    expect(white, 'a white ground').toBe(true);
-    expect(sk!.menus, "the menu list equal to the editor's").toEqual(facts.menus);
+    expect(sk!.ground, "the editor's own ground").toBe(facts.ground);
     expect(plateOff, "the plate within 4 px of the sheet's final box").toBeLessThanOrEqual(4);
   } finally {
     await fresh.close();

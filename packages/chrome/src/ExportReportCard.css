@@ -111,8 +111,8 @@
   margin: 16px 0 0;
   padding: 0 0 0 16px;
   color: var(--pt-dim);
-  font-family: var(--pt-mono);
   font-size: var(--pt-fs-sm);
+  font-variant-numeric: var(--pt-numerals);
 }
 
 .ts-report-actions {

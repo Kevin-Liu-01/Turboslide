@@ -125,16 +125,6 @@
         "thumbnail density is the card layout (.pt-thumb-frame.is-card, the two-row grid) instead of the 44px row with the 64 by 36 mini"
       ]
     },
-    "src/ListRow.tsx": {
-      "source": "src/components/viewer/ListRow.tsx",
-      "commit": "fa0cdfeeef3aad36b6d6643447e769f4cb9e9497",
-      "changes": ["the row carries data-preview"]
-    },
-    "src/ListRow.css": {
-      "source": "src/components/viewer/ListRow.css",
-      "commit": "50b480184b8d0b5b86a8c74753085986d4a49f48",
-      "changes": []
-    },
     "src/SidebarFilter.tsx": {
       "source": "src/components/viewer/SidebarFilter.tsx",
       "commit": "3eba50eec1532b37c9c86d954c0bc8297b7e4413",
@@ -147,11 +137,6 @@
       "source": "src/components/viewer/SidebarFilter.css",
       "commit": "c51f46fac646ade0cb6d79c5c894cece6ff31b96",
       "changes": []
-    },
-    "src/ThumbShot.tsx": {
-      "source": "src/components/viewer/ThumbShot.tsx",
-      "commit": "bfb1e175e7357230347c0a782f1218b754bc0d2d",
-      "changes": ["the Sidebar.css side-effect import moved to Sidebar.tsx"]
     },
     "src/PreviewLayer.tsx": {
       "source": "src/components/viewer/PreviewLayer.tsx",
@@ -364,22 +349,8 @@
       "source": "new (M3, SPEC 6.5; the fields, seg, select and button grammar from tokens.css and the ported components)",
       "commit": ""
     },
-    "src/StatusChip.tsx": {
-      "source": "new (M3, SPEC 6.5; the fields, seg, select and button grammar from tokens.css and the ported components)",
-      "commit": "",
-      "changes": ["the chrome round of 2026-09-11: the chip carries its tooltip"]
-    },
     "src/slide-templates.ts": {
       "source": "new (M4, Kevin's GT template directive; the archetype slides of decks/templates/gt-brand/template.json with placeholder copy)",
-      "commit": ""
-    },
-    "src/DeckName.tsx": {
-      "source": "new (M4, SPEC 6.1; the toolbar's brand title as an editable field, the count field's grammar from Toolbar.tsx)",
-      "commit": "",
-      "changes": ["the chrome round of 2026-09-11: the button and the field carry tooltips"]
-    },
-    "src/DeckName.css": {
-      "source": "new (M4, SPEC 6.1; the count field's rules from Toolbar.css)",
       "commit": ""
     },
     "src/ExportReportCard.tsx": {
@@ -388,10 +359,6 @@
     },
     "src/ExportReportCard.css": {
       "source": "new (M4, SPEC 8.5; the .ts-card rules of apps/studio/src/routes/edit.$deckId.css)",
-      "commit": ""
-    },
-    "src/StatusChip.css": {
-      "source": "new (M3, SPEC 6.5; the fields, seg, select and button grammar from tokens.css and the ported components)",
       "commit": ""
     },
     "src/LintPanel.tsx": {
@@ -487,14 +454,6 @@
     },
     "src/IconPicker.css": {
       "source": "new (the chrome round of 2026-09-11; the rules of inspector/icon.css of M3)",
-      "commit": ""
-    },
-    "src/InsertMenu.tsx": {
-      "source": "new (the chrome round of 2026-09-11; the card grammar of ExportMenu.tsx and the row menu of Sidebar.tsx)",
-      "commit": ""
-    },
-    "src/InsertMenu.css": {
-      "source": "new (the chrome round of 2026-09-11)",
       "commit": ""
     },
     "src/inspector/sections.ts": {

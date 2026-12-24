@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
+import { openMenu } from './open-menu';
 
 // The roles a link grants and the editor honours (docs/FOCUS.md 2.7 and section 5 rank 1; the
 // orchestrator's ruling 2), the focus round's B6 lane. One scratch deck from /new, created by
@@ -197,7 +198,7 @@ async function teardown(page: Page, deckId: string): Promise<void> {
     await page.goto(`/edit/${deckId}`);
     await editorReady(page);
     await settled(page);
-    await page.locator('[data-control="menubar.file"]').click();
+    await openMenu(page, 'file');
     await page.locator('[data-control="menu.file.moveToTrash"]').click();
     await page.waitForURL(/\/decks$/, { timeout: 20_000 });
     await page.goto('/decks/trash');
@@ -471,7 +472,7 @@ test('share.stranger-cannot-edit: a browser with no link cannot edit the deck', 
 });
 
 test('share.file-menu-share-with-others: File > Share > Share with others opens the Share dialog', async () => {
-  await ownerPage.locator('[data-control="menubar.file"]').click();
+  await openMenu(ownerPage, 'file');
   await ownerPage.locator('[data-menu-item="file.share"]').hover();
   await ownerPage.locator('[data-menu-item="file.share.withOthers"]').click();
   const dialog = ownerPage.locator('[data-control="dialog.share"]');

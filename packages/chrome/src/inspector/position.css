@@ -1,23 +1,27 @@
+/* The position box as pills: X beside Y, W beside H, then the stacking order. */
 .ts-ctl-pos {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
   min-width: 0;
 }
 
 .ts-ctl-pos-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, auto));
-  column-gap: 16px;
-  row-gap: 4px;
-  justify-content: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .ts-ctl-pos-field {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--pt-ctl-h);
+  padding: 0 4px 0 12px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
 }
 
 .ts-ctl-pos-field[data-field='z'] {
@@ -25,33 +29,24 @@
 }
 
 .ts-ctl-pos-key {
-  display: inline-block;
-  width: 14px;
-  font-family: var(--pt-display);
+  margin-right: auto;
+  color: var(--pt-ink-2);
   font-size: var(--pt-fs-sm);
-  color: var(--pt-dim);
-  text-align: center;
 }
 
 .ts-ctl-pos .pt-ib.ts-ctl-step {
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  justify-content: center;
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-lg);
-  line-height: 1;
+  width: 24px;
 }
 
 .ts-ctl-pos-number {
-  width: 56px;
+  width: 42px;
 }
 
 .ts-ctl-pos-note {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--pt-fs-sm);
   color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
 }

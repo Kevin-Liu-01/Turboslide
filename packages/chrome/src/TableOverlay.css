@@ -1,4 +1,6 @@
+/* The table's own handles over the slide (the frames are Overlay.css's). */
 .ts-table-tools .ts-table-head:focus-visible {
-  outline: none;
-  background: var(--pt-tone-2);
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
+  background: var(--pt-tone-3);
 }

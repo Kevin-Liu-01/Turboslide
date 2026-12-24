@@ -46,7 +46,7 @@ export type ChromeScope = {
   /** Selectors of content roots: nothing inside them is chrome. */
   content: string;
   /** The custom properties to read per role, prefixed names first. */
-  tokens: Record<ChromeRoles, string[]>;
+  tokens: Partial<Record<ChromeRoles, string[]>>;
   /** Elements whose ink border is a state, not a seam. */
   active: string;
   /**

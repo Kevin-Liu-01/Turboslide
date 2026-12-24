@@ -1,4 +1,4 @@
-// What every generated control receives (SPEC 6.5). A control draws one field for one ControlSpec,
+// What every generated control receives. A control draws one field for one ControlSpec,
 // names it with the spec's accessible label and data-control id, and reports the new value
 // through onChange; InspectorControl validates the value against the field's schema and the
 // Inspector turns it into the one block.set or slide.set write. Controls never touch a document.
@@ -14,6 +14,8 @@ export type ControlContext = {
   assetUrl?: (path: string) => string;
   /** the live copy lint for a Text field: the messages for a draft value */
   lintText?: (text: string, spec: ControlSpec) => ReadonlyArray<string>;
+  /** the typography fields the section draws as rows of its own */
+  typographyDrawn?: ReadonlyArray<string>;
 };
 
 export type ControlProps = {
@@ -28,10 +30,12 @@ export type ControlProps = {
    * it names itself by them through aria-labelledby (the typography rows)
    */
   labelledBy?: string;
+  /** the words of an option, where a tag of the schema is an id (a font) */
+  wordOf?: (option: string | number) => string;
 };
 
 /**
- * The word a person reads for an option value (SPEC 12, the default view words): the values are
+ * The word a person reads for an option value: the values are
  * the schema's tags and stay the control's values, and one of them, the `freeform` layout tag, is
  * an engineering word the chrome never shows (menus/strings.ts FORBIDDEN_DEFAULT_VIEW_WORDS), so
  * the option reads "Blank", the layout's name everywhere else in the chrome (the Layout grid, the

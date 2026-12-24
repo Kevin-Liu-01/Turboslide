@@ -383,10 +383,10 @@ export async function run(t) {
   });
   await t.step(
     'export.print.file-menu-after-close',
-    'the first click on File after Close preview',
+    'the first click on Menus after Close preview',
     'the menu opens',
     async () => {
-      const bar = await t.rectOf('[data-control="menubar.file"]');
+      const bar = await t.rectOf('[data-control="toolbar.menus"]');
       await t.clickAt(bar.x + bar.w / 2, bar.y + bar.h / 2);
       await t.sleep(600);
       const open = await t.has('#ts-menu-file');

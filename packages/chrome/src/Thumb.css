@@ -1,3 +1,5 @@
+/* A slide as a small picture: its capture, its live clone, or a tone with its number. It fills the
+   frame that holds it. */
 .ts-thumb {
   position: absolute;
   inset: 0;
@@ -21,6 +23,7 @@
 .ts-thumb.is-static .ts-thumb-img {
   visibility: visible;
 }
+
 .ts-thumb-plate {
   position: absolute;
   inset: 0;
@@ -28,7 +31,6 @@
   place-items: center;
   background: var(--pt-tone);
   color: var(--pt-dim);
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-sm);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
 }

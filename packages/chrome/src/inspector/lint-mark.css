@@ -1,17 +1,19 @@
 .ts-lint-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
   flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: calc(7px * var(--ts-round));
   color: var(--pt-status-open);
   cursor: help;
 }
 
 .ts-lint-mark svg {
-  fill: currentColor;
   display: block;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 
 .ts-lint-mark[data-severity='3'] {
@@ -20,5 +22,4 @@
 
 .ts-lint-mark:focus-visible {
   outline: 2px solid var(--pt-ink);
-  outline-offset: 1px;
 }

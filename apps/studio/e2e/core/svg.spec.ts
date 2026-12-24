@@ -34,6 +34,7 @@ import {
   teardownAll,
   title,
 } from './lib';
+import { openMenu } from '../open-menu';
 
 // The SVG pictures, the spec rows (docs/archive/rounds/VECTOR.md section 4, 6.1 `svg.*` with the driver
 // core/svg.spec.ts): the ways in the walk probe cannot drive in one tab (the file chooser, a
@@ -128,7 +129,7 @@ async function switchOff(): Promise<void> {
 }
 /** Whether a menubar row is drawn (its parents hovered); the menu closed after. */
 async function rowPresent(menuId: string, ...rowIds: string[]): Promise<boolean> {
-  await ctl(page, `menubar.${menuId}`).click();
+  await openMenu(page, menuId);
   await page.locator(`#ts-menu-${menuId}`).waitFor({ timeout: 8000 });
   for (let i = 0; i < rowIds.length - 1; i += 1) {
     if ((await ctl(page, `menu.${rowIds[i]}`).count()) === 0) break;
@@ -507,7 +508,7 @@ test(title('svg.render.picture-gestures'), async () => {
   await selectBlock(page, blockId);
   if (await rowPresent('format', 'format.image', 'format.image.maskImage')) {
     await selectBlock(page, blockId);
-    await ctl(page, 'menubar.format').click();
+    await openMenu(page, 'format');
     await page.locator('#ts-menu-format').waitFor({ timeout: 8000 });
     await ctl(page, 'menu.format.image').hover();
     await ctl(page, 'menu.format.image.maskImage').waitFor({ timeout: 6000 });
@@ -686,7 +687,7 @@ test(title('svg.render.picture-gestures'), async () => {
   results['png drop undo'] = await undoTo(slideId, blockId, json0);
   /* Crop image is disabled with the sentence */
   await selectBlock(page, blockId);
-  await ctl(page, 'menubar.format').click();
+  await openMenu(page, 'format');
   await page.locator('#ts-menu-format').waitFor({ timeout: 8000 });
   await ctl(page, 'menu.format.image').hover();
   const crop = ctl(page, 'menu.format.image.cropImage');

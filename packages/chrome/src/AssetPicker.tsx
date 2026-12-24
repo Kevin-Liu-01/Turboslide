@@ -13,13 +13,10 @@ import type { SegOption } from './Seg';
 import './AssetPicker.css';
 
 /**
- * The asset picker (SPEC 6.5: "AssetId becomes the asset picker showing both twins, credit and
- * license"; MILESTONES M5 item 1): the deck's assets as a filtered list of rows, each with its
- * two twins (or the one neutral twin) in --pt-edge frames, its id, its role and its size. A
- * filter field narrows by id, alt, credit and role; a role Seg narrows to the roles present.
- * Enter or a click picks; Escape closes. The list is a listbox whose options carry data-control
- * ids (`<control>.<assetId>`) so the window API can pick by id, and the filter field carries
- * `<control>.filter`. Rows draw --pt-hair-soft under themselves, the last none (the line law).
+ * The deck's assets as a filtered list: each row its twins, its id, its role and its size. The
+ * field narrows by id, alt text, credit and role; the switcher and the dropdown narrow to one
+ * role. The arrows move, Enter or a click picks, Escape closes. The options carry
+ * `<control>.<assetId>` so the window API can pick by id.
  */
 export type AssetPickerProps = {
   assets: Readonly<Record<string, Asset>>;
@@ -155,7 +152,7 @@ export function AssetPicker({
     >
       <div className="ts-asset-picker-head">
         <input
-          className="ts-asset-picker-filter"
+          className="pt-field ts-asset-picker-filter"
           type="search"
           placeholder="Filter assets"
           aria-label={`${label} filter`}
@@ -180,13 +177,11 @@ export function AssetPicker({
               setCursor(0);
             }}
             label={`${label} role`}
-            className="is-small"
             control={`${control}.role`}
           />
         ) : null}
         {present.length > 4 ? (
           <Select<AssetRole | 'all'>
-            size="compact"
             className="ts-asset-picker-roles"
             label={`${label} role list`}
             control={`${control}.role.list`}

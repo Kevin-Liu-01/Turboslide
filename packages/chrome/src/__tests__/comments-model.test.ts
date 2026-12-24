@@ -20,6 +20,7 @@ import {
   slideHasBlock,
   sortThreads,
   stepThread,
+  cardInRoom,
 } from '../comments/comments-model';
 import { markerGroups } from '../comments/CommentMarkers';
 import type { CommentThreadView, IdentityView } from '../editor-shell';
@@ -274,5 +275,27 @@ describe('the inbox sentences (5.5)', () => {
       { ...base, id: 'new', kind: 'reply', updatedAt: '2026-09-13T11:00:00Z' },
     ]);
     expect(sorted.map((item) => item.id)).toEqual(['new', 'old']);
+  });
+});
+
+describe('the card in the stage', () => {
+  const room = { left: -16, top: -90, right: 872, bottom: 570 };
+
+  it('leaves a card that fits where it was asked', () => {
+    expect(cardInRoom({ left: 200, top: 60 }, { width: 336, height: 150 }, room)).toEqual({
+      left: 200,
+      top: 60,
+    });
+  });
+
+  it('moves a card beside the slide back over it, and up from the bottom edge', () => {
+    expect(cardInRoom({ left: 900, top: 500 }, { width: 336, height: 150 }, room)).toEqual({
+      left: 528,
+      top: 412,
+    });
+  });
+
+  it('holds the left edge when the card is wider than the stage', () => {
+    expect(cardInRoom({ left: 40, top: 0 }, { width: 1000, height: 100 }, room).left).toBe(-8);
   });
 });

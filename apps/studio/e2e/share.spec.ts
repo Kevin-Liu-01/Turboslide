@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { Browser, BrowserContext, BrowserContextOptions, Page } from '@playwright/test';
 
 import { chooseOption } from './choose-option';
+import { menuIds, openMenu } from './open-menu';
 
 // Sharing (gslides-parity SPEC-3 0.15, 0.16, 6.3 to 6.5, 6.8, 16.3 `share.spec.ts`; research 09
 // 12.1): the stranger receives the You need access page on four routes and 403 on the write
@@ -141,7 +142,7 @@ test('the Share dialog opens on Restricted with the people field behind More and
   expect(emailsBox!.y).toBeGreaterThan(modeBox!.y);
   await dialog.locator('[data-control="dialog.share.done"]').click();
   /* File > Share > Copy link copies the address without a token */
-  await page.locator('[data-control="menubar.file"]').click();
+  await openMenu(page, 'file');
   await page.locator('[data-menu-item="file.share"]').hover();
   await page.locator('[data-menu-item="file.share.copyLink"]').click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
@@ -191,7 +192,7 @@ test('a stranger receives the You need access page on four routes and 403 on the
   await pageS.goto(`/edit/${COPY}`);
   await expect(pageS.locator('.pt-viewer:not(.ts-skeleton)')).toHaveAttribute('data-settled', '');
   await expect(pageS.locator('[data-control="toolbar.viewOnly"]')).toHaveText('View only');
-  await expect(pageS.locator('[data-control="menubar.edit"]')).toHaveCount(0);
+  expect(await menuIds(pageS)).not.toContain('edit');
   await expect(pageS.locator('[data-menu-item="view.mode"]')).toHaveCount(0);
   await expect(pageS.locator('.pt-viewer:not(.ts-skeleton)')).toHaveAttribute(
     'data-edit-mode',
@@ -220,7 +221,7 @@ test('a stranger receives the You need access page on four routes and 403 on the
     'data-edit-mode',
     'commenting',
   );
-  await pageC.locator('[data-control="menubar.insert"]').click();
+  await openMenu(pageC, 'insert');
   await expect(pageC.locator('[data-menu-item="insert.comment"]')).toBeVisible();
   await expect(pageC.locator('[data-menu-item="insert.textBox"]')).toHaveCount(0);
   await pageC.keyboard.press('Escape');

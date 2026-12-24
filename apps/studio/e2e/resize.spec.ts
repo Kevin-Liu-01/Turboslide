@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { expect, test as base } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
+import { openMenu } from './open-menu';
 
 /**
  * One browser context for the serial chain (the focus round, b6's FR-1; VERIFICATION.md C2-F23,
@@ -480,7 +481,7 @@ async function openFormatOptions(page: Page): Promise<void> {
   const toolbarButton = page.locator('[data-control="toolbar.formatOptions"]');
   if ((await toolbarButton.count()) > 0) await toolbarButton.click();
   else {
-    await page.locator('[data-control="menubar.format"]').click();
+    await openMenu(page, 'format');
     await page.locator('[data-menu-item="format.formatOptions"]').click();
   }
   await expect(page.locator('[data-control="panel.formatOptions"]')).toBeVisible();

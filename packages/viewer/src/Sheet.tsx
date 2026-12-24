@@ -39,13 +39,14 @@ export type SheetZoom = number | 'fit';
  * Sheet.tsx fitSheet). The 1600 by 900 stage scales to the space left after
  * the pad and the sheet is centered in it; `left` and `top` place the
  * sheet's border box one pixel out so the border sits around, not over, the
- * scaled content. Pure, so the sheet can compute it in render from the stage
+ * scaled content. The height is the scaled stage's, cut to a whole pixel, so the row a slide covers
+ * in part is never drawn (it showed the paper under the slide as a light line). Pure, so the sheet can compute it in render from the stage
  * size the shell publishes, and the CLI's sheet command can reuse it.
  */
 export function fitSheet({ aw, ah, w = SHEET_W, h = SHEET_H, pad }: SheetFitInput): SheetFit {
   const s = Math.max(0.05, Math.min((aw - pad * 2) / w, (ah - pad * 2) / h));
   const width = Math.round(w * s);
-  const height = Math.round(h * s);
+  const height = Math.floor((width * h) / w);
   return {
     scale: width / w,
     width,
@@ -66,7 +67,7 @@ export function fitSheetAt(input: SheetFitInput & { zoom: SheetZoom }): SheetFit
   const { aw, ah, w = SHEET_W, h = SHEET_H, pad } = input;
   const scale = Math.max(0.05, input.zoom);
   const width = Math.round(w * scale);
-  const height = Math.round(h * scale);
+  const height = Math.floor((width * h) / w);
   return {
     scale: width / w,
     width,

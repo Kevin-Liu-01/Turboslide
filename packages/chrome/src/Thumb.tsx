@@ -10,29 +10,17 @@ import type { ShellShot } from './shell-data';
 import './Thumb.css';
 
 /**
- * A slide thumbnail for the grid tiles and the sidebar's thumbnail density
- * (SPEC 5.5, 6.2; MILESTONES M3 item 5): the static capture from the render
- * worker when the studio has one (`shot`, the light and dark twins served by
- * /api/render/:slideId at thumbnail size and cached by revision), with the
- * live clone of the slide's HTML as the fallback while the capture is
- * pending or when it fails, and the blank plate when neither exists. The
- * capture for the current theme is requested; until it has decoded the clone
- * stays up, so a theme switch shows the retinted clone and never the other
- * theme's capture. Fills whatever frame holds it, as LiveClone and ThumbShot
- * do; the frame draws the one line. The clone mounts on the client only: the
- * server renders the plate, because a clone's slide HTML can carry an `<a>`
- * inside the sidebar row's own `<a>`, which the HTML parser closes early, so
- * the hydrated tree never matched and React regenerated the whole sidebar
- * (measured 2026-09-11 on /deck/gt-brand once thumbnails became the default
- * density; the 85 clones also made the SSR page 573 KB), and at most
- * THUMB_FETCH_LIMIT captures fetch at once. New in Turboslide
- * (no Prototemplate source); ThumbShot.tsx is the ported capture-only
- * component it succeeds.
+ * A slide's thumbnail: the static capture of the render worker when the studio has one for the
+ * current theme, the live clone of the slide's HTML while the capture is pending or after it
+ * fails, and a plate with the number when neither exists. Until the capture has decoded the clone
+ * stays, so a theme switch never shows the other theme's capture. The clone mounts on the client
+ * only, except for the lead cards (`lead`): a clone's HTML can carry an `<a>` inside the row's own
+ * `<a>`, which the HTML parser closes early. At most THUMB_FETCH_LIMIT captures load at once.
  */
 export type ThumbProps = {
   /** the static captures, when the studio has them */
   shot?: ShellShot;
-  /** renderSlide output (SPEC 5.2) for the live clone */
+  /** renderSlide output for the live clone */
   html?: string;
   theme: Theme;
   /** the clone's edge grid; off for the 64 by 36 sidebar mini */
@@ -40,22 +28,22 @@ export type ThumbProps = {
   /** the blank plate's text when neither a capture nor html exists (the slide number) */
   fallbackText?: string;
   /**
-   * Whether this frame may request a capture from the render route (gslides-parity SPEC-4 0.30,
-   * 3.2; MILESTONES-4 "The seams"): `when-available` (the default) fetches the static capture once
+   * Whether this frame may request a capture from the render route: `when-available` (the default)
+   * fetches the static capture once
    * the row is near the viewport; `never` keeps the live clone and asks the render route for
    * nothing, which is the editor's filmstrip since round four (the clone is the renderer's HTML
    * at the local commit, so a typed heading shows on its card before any network answer).
    */
   capture?: 'never' | 'when-available';
   /**
-   * The parent's window decision (SPEC-4 0.41: one IntersectionObserver over the list, both
-   * ways): true mounts the clone, false unmounts it and leaves the plate or the decoded capture.
+   * The parent's window decision: true mounts the clone, false unmounts it and leaves the plate or
+   * the decoded capture.
    * Absent, the frame watches its own position once and stays near from the first sighting.
    */
   near?: boolean;
   /**
-   * Draw the clone in the server's HTML and the hydrating render (docs/REBUILD.md P1,
-   * docs/rebuild/lane-6.md): the sidebar's lead cards (`LEAD_CARDS`), so the first screen of
+   * Draw the clone in the server's HTML and the hydrating render: the sidebar's lead cards
+   * (`LEAD_CARDS`), so the first screen of
    * cards paints with the document instead of a plate the client swaps out after hydration. The
    * markup goes through `serverCloneMarkup`, which keeps the HTML parser from closing the row's
    * anchor early.
@@ -64,7 +52,7 @@ export type ThumbProps = {
 };
 
 /**
- * A slide's markup for a clone drawn in the server's HTML (docs/rebuild/lane-6.md P1). Two things
+ * A slide's markup for a clone drawn in the server's HTML. Two things
  * differ from the client clone. A link inside the slide becomes a span: the clone sits inside the
  * sidebar row's own anchor, and the HTML parser closes an anchor at a nested `<a>`, so the
  * hydrated tree would not match (the reason the clones mounted on the client alone since
@@ -91,7 +79,8 @@ export function serverCloneMarkup(html: string): string {
 
 /**
  * How many captures fetch at once across every Thumb on the page (the frames with `capture`
- * `when-available`; the filmstrip's clone first cards never take a slot). A capture is a render request
+ * `when-available`; the filmstrip's clone first cards never take a slot). A capture is a render
+ * request
  * (/api/render/:slideId?w=) that a cold instance answers in seconds; with the sidebar's 85 cards
  * asking at once, the browser's six connections to a dev server were all held by renders and an
  * editor write waited 10 to 16 s behind them, and on the host the renders compete with the write
@@ -175,7 +164,8 @@ export function Thumb({
     observer.observe(el);
     return () => observer.disconnect();
   }, [nearProp]);
-  /* the src holding a fetch slot: the img mounts once the slot is granted and frees it on load or error */
+  /* the src holding a fetch slot: the img mounts once the slot is granted and frees it on load or
+     error */
   const [granted, setGranted] = useState<string | null>(null);
   const slot = useRef<string | null>(null);
   useEffect(() => {
@@ -207,7 +197,7 @@ export function Thumb({
   const broken = src !== undefined && failed === src;
   /* a clone needs markup: an item whose HTML has not arrived (the viewer's deferred slides carry
      an empty string until `getDeckSlides` answers) draws the plate, never an empty sheet in the
-     deck's paper, which read as a black card on a dark deck (docs/rebuild/lane-6.md P1) */
+     deck's paper, which read as a black card on a dark deck */
   const markup = useMemo(() => {
     if (html === undefined || html === '') return undefined;
     return serverClone ? serverCloneMarkup(html) : html;

@@ -1,68 +1,39 @@
 .ts-ctl-icon {
-  position: relative;
   display: inline-flex;
   align-items: center;
+  min-width: 0;
 }
 
-.ts-ctl-icon-btn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 22px;
-  min-width: 120px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs-sm) var(--pt-text);
-  cursor: pointer;
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
+.pt-ib.ts-ctl-icon-btn {
+  max-width: 100%;
+  height: calc(var(--pt-ctl-h) - 8px);
+  padding: 0 10px;
+  border-radius: calc(var(--pt-radius) - 4px);
 }
 
-.ts-ctl-icon-btn:focus-visible,
-.ts-ctl-icon-btn[aria-expanded='true'] {
-  outline: none;
+.pt-ib.ts-ctl-icon-btn:is(:hover, [aria-expanded='true']):not(:disabled) {
   background: var(--pt-tone-3);
 }
 
-.ts-ctl-icon-btn:disabled {
-  color: var(--pt-dim);
-  cursor: default;
-}
-
-.ts-ctl-icon-none {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  box-sizing: border-box;
-  border: 0;
-  background: var(--pt-tone);
+.ts-ctl-icon-btn svg {
+  fill: currentColor;
 }
 
 .ts-ctl-icon-name {
-  font-family: var(--pt-mono);
-  font-size: var(--pt-fs-sm);
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ts-ctl-icon-tone {
-  margin-left: auto;
-  font-size: var(--pt-fs-sm);
   color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
 }
-.ts-ctl-icon .ts-ctl-icon-card {
+
+.ts-ctl-icon-card {
   position: fixed;
   z-index: var(--ts-layer-popover);
   overflow: hidden;
-}
-
-.ts-ctl-icon-card > .ts-iconpicker {
-  border: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-ctl-icon-btn {
-    transition: none;
-  }
 }

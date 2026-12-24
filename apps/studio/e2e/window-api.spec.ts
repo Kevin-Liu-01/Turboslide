@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 import { setAdvancedTools } from './advanced-tools';
+import { openMenu } from './open-menu';
 
 // MILESTONES M3 acceptance, window-api.spec.ts: seeds a deck only through applySource, calls
 // set('list: Size', 22) and set('block.list.size', 22) and asserts each is one action call, reads
@@ -156,7 +157,7 @@ test('describe().actions equals the generated list and the owners hand over', as
   /* View > Mode is parked (docs/FOCUS.md 3.2): driven behind the switch (b1 R12) */
   await setAdvancedTools(page, true);
   const mode = async (item: 'viewing' | 'editing') => {
-    await page.locator('[data-control="menubar.view"]').click();
+    await openMenu(page, 'view');
     await page.locator('[data-menu-item="view.mode"]').click();
     await page.locator(`[data-menu-item="view.mode.${item}"]`).click();
   };
@@ -212,7 +213,7 @@ test('set by label and by data-control id are one action call each, and the rend
   // select the list block and open Format options (gslides-parity SPEC 3.9: the generated
   // controls live in the right panel, on demand) so the size control is in the document
   await page.locator('.ts-stagewrap.ts-editor .pt-slide [data-block="list"]').click();
-  await page.locator('[data-control="menubar.format"]').click();
+  await openMenu(page, 'format');
   await page.locator('[data-menu-item="format.formatOptions"]').click();
   await expect(page.locator('[data-control="block.list.size"]')).toBeVisible();
   /* the Text section's Size field carries the label "list: Size" too and comes first in the
@@ -306,7 +307,7 @@ async function fieldInSource(page: Page, blockId: string, path: readonly (string
 async function formatOptionsFor(page: Page, blockId: string, field: string): Promise<void> {
   await page.locator(`.ts-stagewrap.ts-editor .pt-slide [data-block="${blockId}"]`).first().click();
   if ((await page.locator(field).count()) === 0) {
-    await page.locator('[data-control="menubar.format"]').click();
+    await openMenu(page, 'format');
     await page.locator('[data-menu-item="format.formatOptions"]').click();
   }
   await expect(page.locator(field).first()).toBeAttached();
@@ -378,7 +379,7 @@ test('the source drawer is a delegating owner over the same validator', async ({
   /* Tools > Advanced is parked (docs/FOCUS.md 3.2): the row is driven behind Tools > Advanced tools (b1 R12) */
   await setAdvancedTools(page, true);
   /* Tools > Advanced > Show source (gslides-parity SPEC 10.2: Cmd+/ is Keyboard shortcuts now) */
-  await page.locator('[data-control="menubar.tools"]').click();
+  await openMenu(page, 'tools');
   await page.locator('[data-menu-item="tools.advanced"]').click();
   await page.locator('[data-menu-item="tools.advanced.showSource"]').click();
   await expect(page.locator('.ts-drawer')).toBeVisible();
@@ -425,7 +426,7 @@ test('the source drawer is a delegating owner over the same validator', async ({
   /* Tools > Advanced is parked (docs/FOCUS.md 3.2): the row is driven behind Tools > Advanced tools (b1 R12) */
   await setAdvancedTools(page, true);
   /* Tools > Advanced > Show source (gslides-parity SPEC 10.2: Cmd+/ is Keyboard shortcuts now) */
-  await page.locator('[data-control="menubar.tools"]').click();
+  await openMenu(page, 'tools');
   await page.locator('[data-menu-item="tools.advanced"]').click();
   await page.locator('[data-menu-item="tools.advanced.showSource"]').click();
   await expect(page.locator('.ts-drawer')).toBeHidden();

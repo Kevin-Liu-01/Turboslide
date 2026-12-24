@@ -154,7 +154,7 @@ export function PublishDialog({ tab: initialTab = 'link' }: { tab?: 'link' | 'em
             onClick={() => playerUrl !== null && copy(playerUrl)}
             {...tipProps({ name: 'Copy link', doc: 'The presentation as a slideshow' })}
           >
-            <span className="pt-lb">Copy link</span>
+            <span className="pt-lb">Copy Link</span>
           </button>
         </div>
       ) : (

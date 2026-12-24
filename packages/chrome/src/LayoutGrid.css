@@ -1,169 +1,94 @@
+/* The layout plate: every layout as a picture of its slide with the name under it, and one line
+   at the foot saying what the pointed layout holds. */
 .ts-layout-grid {
+  --layout-tile: 128px;
+  --layout-cols: 3;
   box-sizing: border-box;
-  width: 424px;
-  padding: 4px 0;
-  font: var(--pt-weight) var(--pt-fs-sm)/1.3 var(--pt-text);
+  width: calc(var(--layout-tile) * var(--layout-cols) + 16px * (var(--layout-cols) - 1));
+  max-width: 100%;
   color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.3 var(--pt-text);
   outline: none;
 }
 
 .ts-layout-tiles {
   display: grid;
-  grid-template-columns: repeat(3, 128px);
-  gap: 10px 8px;
+  grid-template-columns: repeat(var(--layout-cols), minmax(0, 1fr));
+  gap: 16px;
 }
 
 @media (min-width: 1280px) {
   .ts-layout-grid {
-    width: 560px;
-  }
-
-  .ts-layout-tiles {
-    grid-template-columns: repeat(4, 128px);
+    --layout-tile: 148px;
+    --layout-cols: 4;
   }
 }
 
-.ts-layout-tile {
-  appearance: none;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--pt-ink-2);
-  font: var(--pt-weight) inherit;
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 128px;
+@media (max-width: 519px) {
+  .ts-layout-grid {
+    --layout-tile: 160px;
+    --layout-cols: 2;
+  }
 }
 
 .ts-layout-frame {
-  position: relative;
-  display: block;
-  box-sizing: border-box;
-  width: 128px;
-  height: 72px;
-  border: 0;
-  background: var(--pt-tone);
-  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
 }
+
 .ts-layout-frame .ts-sheet.is-clone {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.ts-layout-tile.is-current .ts-layout-frame {
-  border: 0;
-  background: var(--pt-tone-3);
-}
 
-.ts-layout-tile:focus-visible {
-  outline: none;
-}
-
-.ts-layout-tile:focus-visible .ts-layout-frame {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
-}
-
+/* a layout that needs a picture first, or one with no picture of itself */
 .ts-layout-missing {
   display: grid;
   place-items: center;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: 8px;
-  box-sizing: border-box;
-  color: var(--pt-dim);
+  padding: 10px;
+  color: var(--pt-ink-2);
   text-align: center;
-  background: var(--pt-tone);
 }
 
 .ts-layout-name {
   display: block;
-  width: 100%;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--pt-ink-2);
+  white-space: nowrap;
 }
 
-.ts-layout-tile.is-current .ts-layout-name,
-.ts-layout-tile:hover .ts-layout-name {
-  color: var(--pt-ink);
-}
-.ts-layout-rule {
-  position: relative;
-  display: flex;
-  align-items: center;
+.ts-layout-grid .ts-layout-rule {
   justify-content: space-between;
-  box-sizing: border-box;
   width: 100%;
-  height: var(--pt-row-h);
-  margin: 6px 0 4px;
-  padding: 0;
-  appearance: none;
-  background: none;
-  border: 0;
-  color: var(--pt-dim);
-  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-text);
-  text-align: left;
-  cursor: pointer;
+  margin: 12px 0;
+  padding: 0 14px;
 }
 
-.ts-layout-rule::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  background: none;
-}
-
-.ts-layout-rule span {
-  position: relative;
-  padding: 0 8px 0 0;
-  background: var(--pt-paper);
-}
-
-.ts-layout-rule svg {
-  position: relative;
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-  background: var(--pt-paper);
+.ts-layout-grid .ts-layout-rule svg {
   transition: transform var(--pt-dur-in) var(--pt-ease);
 }
 
-.ts-layout-rule[aria-expanded='true'] svg {
+.ts-layout-grid .ts-layout-rule[aria-expanded='true'] svg {
   transform: rotate(180deg);
 }
 
-.ts-layout-rule:hover {
-  color: var(--pt-ink);
-}
-
-.ts-layout-rule:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
-}
 .ts-layout-caption {
-  box-sizing: border-box;
-  min-height: 20px;
-  margin: 8px 0 0;
-  padding: 6px 0 0;
+  min-height: 1.4em;
+  margin: 12px 0 0;
+  overflow: hidden;
   color: var(--pt-ink-2);
-  font: var(--pt-weight) var(--pt-fs-sm)/1.4 var(--pt-text);
-}
-
-.ts-layout-caption:empty::before {
-  content: '\00a0';
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ts-layout-rule svg {
+  .ts-layout-grid .ts-layout-rule svg {
     transition: none;
   }
 }

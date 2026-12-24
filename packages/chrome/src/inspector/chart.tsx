@@ -1,4 +1,5 @@
 import type {
+  CSSProperties,
   ClipboardEvent,
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
@@ -45,26 +46,20 @@ import { Icon } from '../icons';
 import { cn } from '../lib/cn';
 import { PANELS } from '../menus/strings';
 import { Seg } from '../Seg';
-import { Select } from '../Select';
 import { ToolButton } from '../ToolButton';
 import { tipProps } from '../Tooltip';
 import { usePlate, usePointOrElement } from '../usePlate';
+import { CheckField, SelectField } from './fields';
 import { swatchPaint, useDeckTokens } from './palette';
 
 import './chart.css';
 
 /**
- * The Chart data section of Format options (gslides-parity SPEC-2 section 5 "Chart data", 4.2
- * the chart tail's Edit data, section 10 accessibility; R11 A10): Google edits a chart's numbers
- * in a linked Sheet, the most cited chart complaint (R07); Turboslide edits them here. Chart type
- * as a segmented control; a data grid whose first column holds the categories and whose other
- * columns hold one series each, the series name and a colour swatch in the column header; Add
- * series, Add category and a Remove per row and column; Title; Legend; Number format; Show values.
- * Every grid edit is one `chart.setData` (chart-tools.ts `chartDataPlan`), the kind one
- * `chart.setKind`, the options one `block.set` each. The grid is a `grid` with row and column
- * headers: Tab and the arrows move the active cell, Enter (or typing) edits it, Esc restores it,
- * and a paste of tab or comma separated rows from a spreadsheet replaces the data. Mounted by
- * FormatOptions through its slots (`chartFormatSlot`) when the selected block is a chart.
+ * The Chart data section of Format options: the kind, a data grid whose first column holds the
+ * categories and whose other columns hold one series each, Title, Legend, Number format and Show
+ * values. Every grid edit is one `chart.setData` (chart-tools.ts `chartDataPlan`), the kind one
+ * `chart.setKind`, the options one `block.set` each. Tab and the arrows move the active cell, Enter
+ * or typing edits it, Esc restores it, and rows pasted from a spreadsheet replace the data.
  */
 export type ChartSectionProps = {
   block: ChartBlock;
@@ -102,17 +97,18 @@ export function chartFormatSlot(props: FormatSlotLikeProps): ReactNode {
 
 type Active = { row: number; column: number };
 
-/** The grid's cells: row 0 is the header (series names), column 0 the categories, (0, 0) the corner. */
+/**
+ * The grid's cells: row 0 is the header (series names), column 0 the categories, (0, 0) the
+ * corner.
+ */
 function cellId(prefix: string, row: number, column: number): string {
   return `${prefix}-${row}-${column}`;
 }
 
 /**
- * The cell the stage asked for (docs/archive/rounds/FEATURES.md 2.2 rank 7; Editor.tsx CHART_CELL_EVENT): a
- * double click on the chart, Enter on it or a click on a bar, a point or a slice names a cell of
- * the grid. A mounted section takes it at once; a section that mounts later (Format options was
- * closed, the Overlay opens it on the same event) reads the last request for its chart on mount,
- * so the first value cell or the tapped mark's cell is active when the grid appears.
+ * The cell the stage asked for: a double click on the chart, Enter on it or a click on a bar, a
+ * point or a slice names a cell of the grid. A mounted section takes it at once; a section that
+ * mounts later reads the last request for its chart.
  */
 const pendingCells = new Map<string, Active>();
 const cellListeners = new Set<(detail: ChartCellDetail) => void>();
@@ -125,7 +121,9 @@ if (typeof window !== 'undefined') {
   });
 }
 
-/** The cell a request named, clamped into the grid; the first value cell when none was asked for. */
+/**
+ * The cell a request named, clamped into the grid; the first value cell when none was asked for.
+ */
 function requestedCell(blockId: string, rows: number, columns: number): Active {
   const asked = pendingCells.get(blockId);
   pendingCells.delete(blockId);
@@ -148,20 +146,16 @@ export function ChartSection({
   const deckColors = useDeckTokens();
   const rows = block.categories.length;
   const columns = block.series.length;
-  /* Add series and Add category refused with their reason (docs/archive/rounds/OBJECTS.md 4.2 item 1: a pie
-     draws one series; the caps of SPEC-2 2.8.1): the button and the header menu's row keep their
-     tooltip through aria-disabled and the click writes nothing */
+  /* a refused Add keeps its tooltip through aria-disabled, and the click writes nothing */
   const seriesRefusal = addSeriesRefusal(block);
   const categoryRefusal = addCategoryRefusal(block);
   const [active, setActive] = useState<Active>(() => requestedCell(block.id, rows, columns));
   const [editing, setEditing] = useState<(Active & { draft: string }) | null>(null);
   const [swatchesFor, setSwatchesFor] = useState<number | null>(null);
   const [titleDraft, setTitleDraft] = useState<string | null>(null);
-  /* the right click menu of a series or category header: Add series or Add category, then Remove
-     (docs/archive/rounds/FEATURES.md 2.2 rank 12; docs/archive/rounds/OBJECTS.md 4.2 item 1) */
+  /* the right click menu of a series or category header */
   const [menu, setMenu] = useState<(Active & { x: number; y: number }) | null>(null);
-  /* the header's right click menu in the popover layer at the pointer, flipped left and up at the
-     window's edges (docs/DESIGN.md 2.3, 2.4) */
+  /* placed at the pointer, flipped at the window's edges */
   const menuPlate = useRef<HTMLDivElement>(null);
   const menuAnchor = usePointOrElement(null, menu === null ? null : { x: menu.x, y: menu.y });
   const menuPlaced = usePlate(menuPlate, {
@@ -173,7 +167,7 @@ export function ChartSection({
   const grid = useRef<HTMLTableElement>(null);
   const focusAfter = useRef<Active | null>(null);
 
-  /* the cell the stage names while the section is mounted (rank 7): active and focused */
+  /* the cell the stage names while the section is mounted: active and focused */
   useEffect(() => {
     const listener = (detail: ChartCellDetail) => {
       if (detail.blockId !== block.id) return;
@@ -241,7 +235,10 @@ export function ChartSection({
     report(dispatch(plan.action, chartWriteInput(plan, slideId, revision)));
   };
 
-  /** What a cell holds as text: the header names, the category names, the values in the chart's format. */
+  /**
+   * What a cell holds as text: the header names, the category names, the values in the chart's
+   * format.
+   */
   const textOf = (row: number, column: number): string => {
     if (row === 0 && column === 0) return '';
     if (row === 0) return block.series[column - 1]?.name ?? '';
@@ -330,9 +327,8 @@ export function ChartSection({
         startEdit(row, column);
         break;
       case 'Escape':
-        /* the grid owns its keys (docs/archive/rounds/FEATURES.md 2.2 rank 1; audit-objects 1): Escape on the
-           active cell with no open field leaves the grid and keeps the chart selected and the
-           panel open; the stage's Escape never sees it, so the selection stands */
+        /* Escape on the active cell leaves the grid; the stage never sees it, so the chart stays
+           selected and the panel open */
         event.currentTarget.blur();
         break;
       case 'Backspace':
@@ -359,11 +355,7 @@ export function ChartSection({
     runEdit({ kind: 'replace', ...pasted });
   };
 
-  /**
-   * A right click on a series or a category header lists Remove (docs/archive/rounds/FEATURES.md 2.2 rank 12;
-   * audit-objects 21: no right click row named a series). One row, the product's own menu, the
-   * browser's never; Escape or a click elsewhere closes it.
-   */
+  /** A right click on a series or a category header lists Add and Remove. */
   const onHeaderContextMenu = (
     event: ReactMouseEvent<HTMLElement>,
     row: number,
@@ -424,7 +416,7 @@ export function ChartSection({
   ) => {
     const isActive = active.row === row && active.column === column;
     const isEditing = editing !== null && editing.row === row && editing.column === column;
-    /* the header of the active cell's row or column: its remove control is drawn (rank 12) */
+    /* the header of the active cell's row or column: its remove control is drawn */
     const isActiveLine =
       extra?.header !== undefined &&
       !(row === 0 && column === 0) &&
@@ -510,19 +502,14 @@ export function ChartSection({
 
   return (
     <div className="ts-chart-section" data-control={control}>
-      <div className="ts-chart-row">
-        <span className="ts-chart-label" id={`${gridId(block.id)}-type`}>
-          {words.type}
-        </span>
-        <Seg
-          options={kindOptions}
-          value={block.kind}
-          onChange={(kind) => setKind(kind)}
-          label={words.type}
-          className="is-small ts-chart-kind"
-          control={`${control}.type`}
-        />
-      </div>
+      <Seg
+        options={kindOptions}
+        value={block.kind}
+        onChange={(kind) => setKind(kind)}
+        label={words.type}
+        className="ts-chart-kind"
+        control={`${control}.type`}
+      />
 
       <div className="ts-chartgrid-wrap pt-scroll-x">
         <table
@@ -551,7 +538,11 @@ export function ChartSection({
                     <button
                       type="button"
                       className="ts-chartgrid-swatch"
-                      style={{ background: swatchPaint(seriesSwatch(series, index), deckColors) }}
+                      style={
+                        {
+                          '--swatch': swatchPaint(seriesSwatch(series, index), deckColors),
+                        } as CSSProperties
+                      }
                       aria-label={`${series.name} color`}
                       aria-expanded={swatchesFor === index}
                       data-control={`${control}.series.${index}.color`}
@@ -699,7 +690,7 @@ export function ChartSection({
 
       {swatchesFor !== null && block.series[swatchesFor] !== undefined ? (
         <div
-          className="ts-chart-swatches"
+          className="ts-fo-swatches ts-chart-swatches"
           role="radiogroup"
           aria-label={`${block.series[swatchesFor]?.name} color`}
           data-control={`${control}.swatches`}
@@ -716,8 +707,8 @@ export function ChartSection({
                 role="radio"
                 aria-checked={current === token}
                 aria-label={token}
-                className={cn('ts-chart-swatch', current === token && 'is-current')}
-                style={{ background: swatchPaint(token, deckColors) }}
+                className={cn('pt-swatch', current === token && 'is-on')}
+                style={{ '--swatch': swatchPaint(token, deckColors) } as CSSProperties}
                 data-control={`${control}.swatches.${token}`}
                 onClick={() => {
                   runEdit({ kind: 'seriesColor', index: swatchesFor, color: token as Color });
@@ -730,9 +721,10 @@ export function ChartSection({
         </div>
       ) : null}
 
-      <div className="ts-chart-actions">
+      <div className="ts-fo-buttons">
         <ToolButton
-          label={words.addSeries}
+          className="ts-fo-button ts-chart-add"
+          label={words.addSeriesButton}
           title={words.addSeries}
           doc={seriesRefusal ?? 'A new column of zeros'}
           icon="plus"
@@ -742,7 +734,8 @@ export function ChartSection({
           onClick={() => runEdit({ kind: 'addSeries' })}
         />
         <ToolButton
-          label={words.addCategory}
+          className="ts-fo-button ts-chart-add"
+          label={words.addCategoryButton}
           title={words.addCategory}
           doc={categoryRefusal ?? 'A new row of zeros'}
           icon="plus"
@@ -753,8 +746,8 @@ export function ChartSection({
         />
       </div>
 
-      <label className="ts-chart-field">
-        <span className="ts-chart-label">Title</span>
+      <label className="ts-fo-field">
+        <span className="ts-fo-field-label ts-chart-label">Title</span>
         <input
           type="text"
           value={titleDraft ?? block.title ?? ''}
@@ -789,58 +782,42 @@ export function ChartSection({
         />
       </label>
 
-      <label className="ts-chart-field">
-        <span className="ts-chart-label">{words.legend}</span>
-        <Select<ChartLegend>
-          size="compact"
-          label={words.legend}
-          control={`${control}.legend`}
-          value={block.legend ?? 'right'}
-          options={CHART_LEGENDS.map((legend) => ({
-            value: legend,
-            label: CHART_LEGEND_LABELS[legend],
-          }))}
-          disabled={busy}
-          tip={{ name: words.legend, doc: 'Where the legend sits; None hides it' }}
-          onChange={(legend) => setOption('legend', legend)}
-        />
-      </label>
+      <SelectField<ChartLegend>
+        label={words.legend}
+        nameClass="ts-chart-label"
+        control={`${control}.legend`}
+        value={block.legend ?? 'right'}
+        options={CHART_LEGENDS.map((legend) => ({
+          value: legend,
+          label: CHART_LEGEND_LABELS[legend],
+        }))}
+        disabled={busy}
+        doc="Where the legend sits; None hides it"
+        onChange={(legend) => setOption('legend', legend)}
+      />
 
-      <label className="ts-chart-field">
-        <span className="ts-chart-label">{words.numberFormat}</span>
-        <Select<ChartNumberFormat>
-          size="compact"
-          label={words.numberFormat}
-          control={`${control}.numberFormat`}
-          value={block.numberFormat ?? 'plain'}
-          options={CHART_NUMBER_FORMATS.map((format) => ({
-            value: format,
-            label: CHART_NUMBER_FORMAT_LABELS[format],
-          }))}
-          disabled={busy}
-          tip={{
-            name: words.numberFormat,
-            doc: 'How the axis and the values print their numbers',
-          }}
-          onChange={(format) => setOption('numberFormat', format)}
-        />
-      </label>
+      <SelectField<ChartNumberFormat>
+        label={words.numberFormat}
+        nameClass="ts-chart-label"
+        control={`${control}.numberFormat`}
+        value={block.numberFormat ?? 'plain'}
+        options={CHART_NUMBER_FORMATS.map((format) => ({
+          value: format,
+          label: CHART_NUMBER_FORMAT_LABELS[format],
+        }))}
+        disabled={busy}
+        doc="How the axis and the values print their numbers"
+        onChange={(format) => setOption('numberFormat', format)}
+      />
 
-      <label className="ts-chart-field is-check">
-        <input
-          type="checkbox"
-          checked={block.labels === true}
-          aria-label={words.showValues}
-          data-control={`${control}.showValues`}
-          disabled={busy}
-          onChange={(event) => setOption('labels', event.target.checked)}
-          {...tipProps({
-            name: words.showValues,
-            doc: 'Prints each value on its bar, point or slice',
-          })}
-        />
-        <span className="ts-chart-label">{words.showValues}</span>
-      </label>
+      <CheckField
+        label={words.showValues}
+        checked={block.labels === true}
+        control={`${control}.showValues`}
+        disabled={busy}
+        doc="Prints each value on its bar, point or slice"
+        onChange={(on) => setOption('labels', on)}
+      />
     </div>
   );
 }

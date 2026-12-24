@@ -1,53 +1,7 @@
+/* The switch at the end of a property's pill. */
 .ts-ctl-check {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 22px;
+  height: calc(var(--pt-ctl-h) - 8px);
   cursor: pointer;
-}
-
-.ts-ctl-check input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.ts-ctl-check-box {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  box-sizing: border-box;
-  border-radius: var(--pt-radius-sm);
-  border: 0;
-  background: var(--pt-paper);
-  transition:
-    border-color var(--pt-dur-tint) var(--pt-ease),
-    background-color var(--pt-dur-tint) var(--pt-ease);
-}
-
-.ts-ctl-check input:checked + .ts-ctl-check-box {
-  background: var(--pt-ink);
-}
-
-.ts-ctl-check input:focus-visible + .ts-ctl-check-box {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.ts-ctl-check-word {
-  font-size: var(--pt-fs-sm);
-  color: var(--pt-dim);
-  min-width: 18px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-ctl-check-box {
-    transition: none;
-  }
 }

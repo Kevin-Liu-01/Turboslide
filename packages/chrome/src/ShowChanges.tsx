@@ -10,15 +10,11 @@ import { diffBlocksOnSlide, diffRunsOnSlide, hatchAngle, identityOfAuthor } from
 import './ShowChanges.css';
 
 /**
- * Show changes (gslides-parity SPEC-3 0.44, 5.7; research 11 6.9, 8 P13): the overlay of
- * `version.diff` between the selected version and its predecessor. Each changed block gets a
- * hatched plate (1 px hair lines at 45 degrees on a 6 px pitch, a 1 px ink outline) with the
- * author's 16 px chip at the block's top right outside the box; a second author hatches at 135
- * degrees, a third at 0, a fourth at 90, a fifth with a 25 percent Bayer field; an inserted block
- * has the outline at 2 px; a removed block whose box is still measured is a ghost with a strike;
- * a text edit underlines the changed run for an insert (2 px ink at the run box's bottom) and
- * strikes it for a delete. No hue: a version's authors have no session in the room. Everything is
- * absolute inside the overlay.
+ * Show changes: the overlay of `version.diff` between the selected version and the one before it.
+ * Each changed block gets a hatched plate with its author's disc outside its top right corner; the
+ * hatch turns per author. An inserted block carries a ring, a removed block whose box is still
+ * measured a stroke, a changed run an underline for an insert and a strike for a delete. Everything
+ * is absolute inside the overlay.
  */
 export type ShowChangesProps = {
   view: EditorOverlayView;
@@ -66,9 +62,9 @@ export function ShowChanges({ view, diff, identities }: ShowChangesProps) {
             />
             <span
               className="ts-change-chip"
-              style={{ left: (box[0] + box[2]) * k + 2, top: box[1] * k - 18 }}
+              style={{ left: (box[0] + box[2]) * k + 4, top: box[1] * k - 12 }}
             >
-              <IdentityChip identity={identity} size={16} />
+              <IdentityChip identity={identity} size={24} />
             </span>
           </span>
         );

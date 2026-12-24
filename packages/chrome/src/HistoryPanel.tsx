@@ -9,11 +9,10 @@ import { formatWhen } from './VersionsPanel';
 import './HistoryPanel.css';
 
 /**
- * The mutation log (SPEC 6.5): every write entry newest first, each mutation in the prose of
- * `turboslide diff` (describeMutation), with author and time. Undo to here hands the entry to
- * the editor, which performs one forward write carrying the inverse mutations of every later
- * entry (SPEC 6.7: undo is a forward write, so the server log stays linear). The panel holds no
- * log of its own.
+ * The log of writes, newest first, each mutation in the prose of `turboslide diff`
+ * (describeMutation) under its author and time. Undo to here hands the entry to the editor, which
+ * performs one forward write carrying the inverse mutations of every later entry. The panel holds
+ * no log of its own.
  */
 export type HistoryPanelProps = {
   /** the log, oldest first, as the store returns it */
@@ -70,11 +69,11 @@ export function HistoryPanel({
                 </ul>
                 {onUndoTo && index > 0 && entry.mutations.length > 0 ? (
                   <ToolButton
-                    label="Undo to here"
+                    label="Undo to Here"
                     title="Undo to here"
                     doc={`Undoes every write after revision ${entry.revision} as one forward write carrying the inverse mutations.`}
                     ariaLabel={`Undo to revision ${entry.revision}`}
-                    className="ts-history-undo"
+                    className="is-soft ts-history-undo"
                     control={`history.undo.${entry.n}`}
                     onClick={() => onUndoTo(entry)}
                   />

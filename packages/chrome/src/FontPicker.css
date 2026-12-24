@@ -1,85 +1,77 @@
+/* The Font control and its plate: a search field and one list, every name in its own face. */
 .ts-font-slot {
   display: inline-flex;
   align-items: center;
 }
 
 .ts-font-control {
-  width: 128px;
+  width: 148px;
   justify-content: space-between;
 }
 
 .ts-font-control .ts-font-label {
   overflow: hidden;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-align: left;
 }
 
-.ts-font-slot.is-disabled .ts-font-control,
+.ts-font-slot.is-disabled .ts-font-control {
+  color: var(--pt-disabled);
+  cursor: default;
+}
+
 .ts-font-control.is-readonly {
+  background: none;
   color: var(--pt-ink-2);
   cursor: default;
 }
+
+.ts-font-plate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 16px));
+  max-height: min(520px, calc(100vh - 16px));
+  padding: 12px;
+}
+
+/* the plate steps aside while the More fonts window is open */
 .ts-font-plate.ts-plate-anchored.is-aside {
   display: none;
 }
-.ts-font-plate.ts-plate-anchored {
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  width: 280px;
-  max-height: 420px;
-  padding: 8px;
-  gap: 6px;
-}
 
 .ts-font-search {
-  box-sizing: border-box;
-  width: 100%;
-  height: var(--pt-ctl-h);
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
-}
-
-.ts-font-search:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
+  flex: 0 0 auto;
 }
 
 .ts-font-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 12px;
   min-height: 0;
-  overflow: auto;
+  margin-bottom: -12px;
+  padding-bottom: 12px;
+  overflow-y: auto;
   outline: none;
 }
 
-.ts-font-list:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
-}
-
-.ts-font-group {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-top: 6px;
+.ts-font-list .ts-picker-title {
+  padding: 4px 12px;
 }
 
 .ts-font-row {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   box-sizing: border-box;
-  min-height: var(--pt-ctl-h);
-  padding: 0 8px 0 4px;
+  height: var(--pt-ctl-h);
+  padding: 0 12px;
+  border-radius: var(--pt-radius);
   color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs-lg)/1.2 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-lg) / 1.3 var(--pt-text);
   cursor: pointer;
 }
 
@@ -87,138 +79,38 @@
   background: var(--pt-tone-2);
 }
 
-.ts-font-check {
-  display: inline-flex;
-  flex: 0 0 16px;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
+.ts-font-list:focus-visible .ts-font-row.is-active {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-font-name {
+  flex: 1 1 auto;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ts-font-more .ts-font-name {
-  font: var(--pt-weight) var(--pt-fs)/1.2 var(--pt-text);
+.ts-font-check {
+  display: inline-flex;
+  flex: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+  order: 1;
+  color: var(--pt-accent);
 }
+
+.ts-font-row.ts-font-more {
+  font-size: var(--pt-fs);
+}
+
 .ts-font-clear {
-  appearance: none;
-  align-self: flex-start;
-  margin: 0;
-  padding: 4px 8px 4px 26px;
-  border: 0;
-  background: none;
-  color: var(--pt-ink-2);
-  font: var(--pt-weight) var(--pt-fs-sm)/1.2 var(--pt-text);
-  cursor: pointer;
-}
-
-.ts-font-clear:hover {
-  color: var(--pt-ink);
-}
-
-.ts-font-clear:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
+  margin-top: 4px;
 }
 
 .ts-font-empty {
   margin: 0;
-  padding: 8px 4px;
+  padding: 12px;
   color: var(--pt-dim);
-  font: var(--pt-weight) var(--pt-fs)/1.3 var(--pt-text);
-}
-
-/* the More fonts dialog: the catalog on the left, the chosen families on the right */
-.ts-more-fonts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px;
-  gap: 16px;
-  min-height: 360px;
-}
-
-.ts-more-fonts-left {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.ts-more-fonts-filters {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 160px;
-  gap: 8px;
-}
-
-.ts-more-fonts-list {
-  display: flex;
-  flex-direction: column;
-  max-height: 320px;
-  overflow: auto;
-  border: 0;
-}
-
-.ts-more-fonts-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  min-height: 44px;
-  padding: 4px 8px 4px 6px;
-  color: var(--pt-ink);
-  cursor: pointer;
-}
-
-.ts-more-fonts-row.is-picked {
-  background: var(--pt-tone);
-}
-
-.ts-more-fonts-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.ts-more-fonts-name {
-  font-size: var(--pt-fs-lg);
-  line-height: 1.2;
-}
-
-.ts-more-fonts-meta {
-  color: var(--pt-dim);
-  font: var(--pt-weight) var(--pt-fs-sm)/1.3 var(--pt-text);
-}
-
-.ts-more-fonts-meta a {
-  color: var(--pt-ink-2);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-}
-
-.ts-more-fonts-meta a:hover {
-  color: var(--pt-ink);
-}
-
-.ts-more-fonts-right {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-left: 16px;
-}
-
-.ts-more-fonts-chosen {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ts-more-fonts-chosen li {
-  padding: 6px 0;
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs-lg)/1.2 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs) / 1.4 var(--pt-text);
 }

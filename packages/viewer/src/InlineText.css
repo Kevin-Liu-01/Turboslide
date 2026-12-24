@@ -1,123 +1,59 @@
+/* The link bar over the slide, and the chip under a linked word the caret sits in. */
+/* The overlay wears the slide's appearance, so a plate in it may be light while the interface is
+   dark: its tones come from its own ink. */
+:root[data-theme='dark'] .ts-overlay[data-theme='light'] :is(.ts-link-pop, .ts-link-chip),
+:root:not([data-theme='dark']) .ts-overlay[data-theme='dark'] :is(.ts-link-pop, .ts-link-chip) {
+  --pt-tone: color-mix(in oklab, var(--pt-ink) 8%, transparent);
+  --pt-tone-2: color-mix(in oklab, var(--pt-ink) 14%, transparent);
+  --pt-tone-3: color-mix(in oklab, var(--pt-ink) 22%, transparent);
+}
+
 .ts-link-pop {
   position: absolute;
   z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  height: var(--pt-ctl-h);
-  padding: 0;
-  color: var(--pt-ink-2);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
-  pointer-events: auto;
-  white-space: nowrap;
-}
-
-.ts-run-link {
-  appearance: none;
-  height: var(--pt-ctl-h);
-  width: 240px;
-  margin: 0;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--pt-radius-sm);
-  background: none;
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
-  outline: none;
-}
-
-.ts-run-link::placeholder {
-  color: var(--pt-dim);
-}
-
-.ts-run-link:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
-}
-.ts-link-pop {
+  box-sizing: border-box;
+  display: flex;
   flex-direction: column;
-  align-items: stretch;
-  height: auto;
-  min-width: 420px;
-  padding: 6px 8px 8px;
-  gap: 6px;
+  gap: 8px;
+  padding: 12px;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1.3 var(--pt-text);
+  white-space: nowrap;
+  pointer-events: auto;
 }
 
 .ts-link-pop-head {
   display: flex;
-  align-items: baseline;
   gap: 8px;
-  min-height: 16px;
-  color: var(--pt-ink-2);
-  font: var(--pt-weight) var(--pt-fs-sm)/1.2 var(--pt-text);
-}
-
-.ts-link-pop-label {
-  color: var(--pt-ink);
+  padding: 4px 14px;
 }
 
 .ts-link-pop-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   max-width: 320px;
-  color: var(--pt-ink-2);
+  overflow: hidden;
+  color: var(--pt-dim);
+  text-overflow: ellipsis;
 }
 
 .ts-link-pop-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .ts-link-pop .ts-run-link {
-  width: 200px;
-  height: var(--pt-ctl-h);
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-tone);
+  width: 240px;
 }
-.ts-link-pop .ts-run-link-btn {
-  border-radius: var(--pt-radius);
-}
-.ts-run-link-slide {
+
+.ts-link-pop .ts-run-link-slide {
   width: 208px;
 }
 
-.ts-run-link-btn:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
-}
-
-.ts-run-link-btn {
-  height: var(--pt-ctl-h);
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--pt-radius-sm);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
-  cursor: pointer;
-}
-
-.ts-run-link-btn:hover {
-  background: var(--pt-tone-2);
-}
-
-.ts-run-link-btn.is-primary {
-  background: var(--pt-ink);
-  color: var(--pt-on-ink);
-}
-
-/* a window narrower than the popover's one row (about 580 px with its 8 px margins): the popover
-   is the window's width less 8 px a side, the address field takes the first line, and the slide
-   field shares the second with Apply and Remove, so every control is inside the window and a slide
-   link can be applied on a phone (at 390 the popover was 581 px wide and Apply and Remove stood
-   past the window's right edge; InlineText.tsx places it inside the window with its drawn size) */
-@media (max-width: 599px) {
+/* too narrow for one row: the address takes the first line, and the slide field shares the second
+   with Apply and Remove */
+@media (max-width: 679px) {
   .ts-link-pop {
-    box-sizing: border-box;
-    width: calc(100vw - 16px);
-    min-width: 0;
+    width: calc(100vw - 16px - 2 * var(--pt-gap));
   }
 
   .ts-link-pop-text {
@@ -131,7 +67,6 @@
   .ts-link-pop .ts-run-link {
     flex: 1 1 100%;
     width: auto;
-    min-width: 0;
   }
 
   .ts-link-pop .ts-run-link-slide {
@@ -141,37 +76,66 @@
   }
 }
 
-/* The chip under a linked word the caret sits in: the address, Change and Remove. */
 .ts-link-chip {
   position: absolute;
   z-index: 4;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: var(--pt-ctl-h);
-  padding: 0 4px 0 10px;
-  max-width: 520px;
-  color: var(--pt-ink-2);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
-  pointer-events: auto;
+  max-width: min(560px, calc(100vw - 16px - 2 * var(--pt-gap)));
+  height: calc(var(--pt-ctl-h) + 8px);
+  padding: 0 4px 0 18px;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1.3 var(--pt-text);
   white-space: nowrap;
-}
-
-.ts-link-chip .ts-run-link-btn {
-  height: 24px;
-  padding: 0 8px;
-  font-size: var(--pt-fs-sm);
+  pointer-events: auto;
 }
 
 .ts-link-chip-href {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex: 0 1 auto;
+  min-width: 48px;
   max-width: 280px;
+  margin-right: 6px;
+  overflow: hidden;
+  color: var(--pt-accent);
+  text-overflow: ellipsis;
+}
+
+.ts-run-link-btn {
+  appearance: none;
+  flex: 0 0 auto;
+  height: var(--pt-ctl-h);
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--pt-radius-pill);
+  background: none;
   color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
+  cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-link-chip .ts-run-link-btn {
+  padding: 0 12px;
+}
+
+.ts-run-link-btn:hover:not(:disabled) {
+  background: var(--pt-tone-2);
+}
+
+.ts-run-link-btn.is-primary,
+.ts-run-link-btn.is-primary:hover:not(:disabled) {
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
+}
+
+.ts-run-link-btn:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 2px;
 }
 
 .ts-run-link-btn:disabled {
-  color: var(--pt-dim);
+  color: var(--pt-disabled);
   cursor: default;
-  background: var(--pt-paper);
 }

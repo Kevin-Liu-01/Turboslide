@@ -1,13 +1,13 @@
-// The inspector's control generation (SPEC 6.5): the controls for a slide or a block come from
+// The inspector's control generation: the controls for a slide or a block come from
 // the Zod schema's inspector annotations, never from a hand-written form per block. The rules of
-// SPEC 6.5 are applied to the annotation and the field's type together: a z.enum (or a literal
+// the panel are applied to the annotation and the field's type together: a z.enum (or a literal
 // set) with four or fewer options becomes a Seg, more a select (the shared dropdown), and an
-// optional set of four or fewer a select with its None row (docs/DROPDOWNS.md 4.1: a Seg has no
-// way to clear a field); a number with a snap becomes a stepper through the set, and so does a
+// optional set of four or fewer a select with its None row; a number with a snap becomes a stepper
+// through the set, and so does a
 // numeric snap set with more options than a Seg holds (the key widths); a boolean a check row; a
 // Text a textarea in the inline markup; an Icon the sprite picker; an AssetId the asset picker.
 // Every control carries the accessible label `<block id>: <property label>` and the
-// locale-independent data-control id `block.<id>.<path>` the window API matches (SPEC 6.5, 7.4).
+// locale-independent data-control id `block.<id>.<path>` the window API matches.
 // Pure: no React, so it is unit tested in Node.
 import { z } from 'zod';
 
@@ -54,9 +54,11 @@ export type ControlSpec = {
   options?: ReadonlyArray<ControlOption>;
   /** the current value at `path`, undefined when the field is absent */
   value: unknown;
-  /** the field may be deleted (an absent value removes it, SPEC 4.2 slide.set) */
+  /** the field may be deleted (an absent value removes it) */
   optional: boolean;
-  /** true for a field in the four-rule markup (the catalog's text paths), which gets the copy lint */
+  /**
+   * true for a field in the four-rule markup (the catalog's text paths), which gets the copy lint
+   */
   text: boolean;
   /** the field's schema without its optional wrapper, for validation before a write */
   schema: z.ZodType;
@@ -89,7 +91,7 @@ export type GenerateOptions = {
 
 export type Generated = { controls: ControlSpec[]; arrays: ArraySpec[] };
 
-/** Segs hold this many options at most; more become a select (SPEC 6.5). */
+/** Segs hold this many options at most; more become a select. */
 export const SEG_MAX = 4;
 
 type Def = { type: string };
@@ -224,9 +226,9 @@ function labelFor(target: ControlTarget, label: string, suffix: string): string 
 }
 
 /**
- * The kind SPEC 6.5 assigns to an annotated field, from the annotation, the type and whether the
+ * The kind of control an annotated field gets, from the annotation, the type and whether the
  * field may be removed: a Seg holds a required set of four or fewer options; an optional set of
- * that size is a select, whose None row removes the field (docs/DROPDOWNS.md 4.1).
+ * that size is a select, whose None row removes the field.
  */
 export function kindFor(
   inspector: Inspector,
@@ -260,8 +262,8 @@ export function kindFor(
     case 'select': {
       if (options === undefined) return 'select';
       if (options.length <= SEG_MAX) return segOrSelect(options.length);
-      /* a numeric snap set past a Seg's size steps through the set (SPEC 6.5: the key widths
-         90 to 300), whatever the annotation names */
+      /* a numeric snap set past a Seg's size steps through the set, whatever the annotation names
+       */
       const numeric =
         inspector.snap !== undefined && options.every((option) => typeof option === 'number');
       return numeric ? 'stepper' : 'select';
@@ -369,7 +371,7 @@ function walk(
         optional: false,
         text: false,
         /* the row validates the picked tag, not the whole branch; the Inspector turns a layout
-           tag into slide.setLayout (docs/freeform.md), which refiles the blocks */
+           tag into slide.setLayout, which refiles the blocks */
         schema: tagSchema(choices),
       });
       if (picked !== undefined) walk(picked, value, path, suffix, target, options, out);
@@ -447,11 +449,16 @@ const SLIDE_SKIP = new Set(['/id', '/ext', '/typography', '/html']);
 export const POSITION_PATH = '/pos';
 
 export type BlockControlOptions = {
-  /** the slide's layout is freeform: the position control is offered (validate.ts requires `pos` there and refuses it elsewhere) */
+  /**
+   * the slide's layout is freeform: the position control is offered (validate.ts requires `pos`
+   * there and refuses it elsewhere)
+   */
   freeform?: boolean;
 };
 
-/** The controls of a block, labelled `<block id>: <label>` with data-control `block.<id>.<path>`. */
+/**
+ * The controls of a block, labelled `<block id>: <label>` with data-control `block.<id>.<path>`.
+ */
 export function blockControls(block: Block, options: BlockControlOptions = {}): Generated {
   const schema = BLOCK_SCHEMAS[block.type];
   const generated = controlsFor(

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { expect, test } from '@playwright/test';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
+import { openMenu } from './open-menu';
 
 // Presence (gslides-parity SPEC-3 4.2 to 4.10, 16.3 `presence.spec.ts`; MILESTONES-3 B6): two
 // browser contexts on one scratch deck against the dev server on the memory channel. The title
@@ -191,7 +192,7 @@ async function setAdvancedTools(page: Page, on: boolean): Promise<void> {
           .settings?.['advancedTools'] === true,
     );
   if ((await read()) === on) return;
-  await page.locator('[data-control="menubar.tools"]').click();
+  await openMenu(page, 'tools');
   await page.locator('[data-control="menu.tools.advancedTools"]').click();
   await expect.poll(read, { timeout: 5000 }).toBe(on);
   if ((await page.locator('#ts-menu-tools').count()) > 0) await page.keyboard.press('Escape');
@@ -346,7 +347,7 @@ test('a second person appears as a chip without moving the row; the roster lists
 
   /* Shift+Tab from the File menu focuses the roster (0.42): the menu closes, focus lands on the
      roster's first row and never returns to the File title (VERIFICATION-3 finding 13) */
-  await pageA.locator('[data-control="menubar.file"]').click();
+  await openMenu(pageA, 'file');
   await expect(pageA.locator('#ts-menu-file')).toBeVisible();
   await pageA.keyboard.press('Shift+Tab');
   await expect(pageA.locator('#ts-menu-roster')).toBeVisible();
@@ -359,7 +360,7 @@ test('a second person appears as a chip without moving the row; the roster lists
   await expect(pageA.locator('[data-control="presence.more"]')).toBeFocused();
 
   /* the announcements region speaks on the next join once it is on */
-  await pageA.locator('[data-control="menubar.tools"]').click();
+  await openMenu(pageA, 'tools');
   /* under Tools > Preferences since Round 1 (docs/NEXT.md 4.1.3 item 20) */
   await pageA.locator('[data-menu-item="tools.preferences"]').hover();
   await pageA.locator('[data-menu-item="tools.preferences.collaboratorAnnouncements"]').click();

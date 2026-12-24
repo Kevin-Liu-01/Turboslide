@@ -40,6 +40,7 @@ import { contrastRatio } from '@turboslide/theme/contrast';
 
 import { chooseOption } from '../choose-option';
 import { brandThemes } from './brand-themes';
+import { openMenu } from '../open-menu';
 
 // The brand kit and the templates, the spec rows (docs/archive/rounds/PRODUCT.md 4.1 to 4.3, 8.1 `templates.*`,
 // `brand.logo.replace-every-slide` and `fonts.budget.no-load-before-ready` with the driver
@@ -317,7 +318,7 @@ async function drawn(p: Page, control: string): Promise<boolean> {
 /** Turns Tools > Advanced tools on when a menubar row is absent; answers whether the row is there. */
 async function reachRow(p: Page, menuId: string, ...rowIds: string[]): Promise<boolean> {
   const present = async () => {
-    await ctl(p, `menubar.${menuId}`).click();
+    await openMenu(p, menuId);
     await p.locator(`#ts-menu-${menuId}`).waitFor({ timeout: 8000 });
     for (let i = 0; i < rowIds.length - 1; i += 1) {
       const row = ctl(p, `menu.${rowIds[i]}`);

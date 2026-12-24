@@ -1,6 +1,7 @@
 import type { DeckDocument } from '@turboslide/schema/deck';
 
 import type { EditorInbox, InboxItemView } from '../editor-shell';
+import { Icon } from '../icons';
 import { cn } from '../lib/cn';
 import { INBOX } from '../menus/strings';
 import { Panel } from '../Panel';
@@ -12,11 +13,9 @@ import { inboxSentence, sortInbox } from './inbox-model';
 import './inbox.css';
 
 /**
- * The Notifications panel (gslides-parity SPEC-3 5.5; research 08 5.3): Turboslide's own inbox
- * with Google's levels. Rows of a fixed 40 px height: the actor's mark, one sentence, a tabular
- * time; a click runs the record's target (the thread's card on its slide) and marks it read;
- * "Mark all read" at the head; "Notification settings" at the foot, Google's position for the
- * per file dialog. Unread rows carry a 6 px ink dot inside their box.
+ * The Notifications panel: rows of a fixed height with the actor's mark, one sentence and the
+ * time. A click runs the record's target (the thread's card on its slide) and marks it read; Mark
+ * all read stands in the head, Notification settings at the foot.
  */
 export type InboxPanelProps = {
   inbox: EditorInbox;
@@ -38,13 +37,14 @@ export function InboxPanel({ inbox, document, onOpen, onSettings, onClose }: Inb
       aside={
         <button
           type="button"
-          className="pt-ib is-text ts-inbox-markall"
+          className="pt-ib pt-icon ts-inbox-markall"
+          aria-label={INBOX.markAllRead}
           disabled={inbox.unread === 0}
           data-control="panel.inbox.markAllRead"
           onClick={() => inbox.onMarkAllRead?.()}
           {...tipProps({ name: INBOX.markAllRead, doc: 'Every row reads as seen' })}
         >
-          <span className="pt-lb">{INBOX.markAllRead}</span>
+          <Icon name="check" />
         </button>
       }
     >
@@ -75,7 +75,7 @@ export function InboxPanel({ inbox, document, onOpen, onSettings, onClose }: Inb
                   {...tipProps({ name: sentence, doc: 'Opens the thread on its slide' })}
                 >
                   {actor ? (
-                    <IdentityChip identity={actor} size={24} />
+                    <IdentityChip identity={actor} size={32} />
                   ) : (
                     <span className="ts-chip is-blank" />
                   )}

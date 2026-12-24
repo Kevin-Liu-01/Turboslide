@@ -9,10 +9,9 @@ import { usePlate, useStart } from '../usePlate';
 import './Pickers.css';
 
 /**
- * The weight list (gslides-parity SPEC-2 0.27, 4.2): the border, line or outline weights a block
- * takes, anchored under a toolbar button or a menu row (Format > Borders & lines > Border weight).
- * A `listbox` of `option` rows the arrows walk; Enter picks, Esc closes and returns focus. The
- * caller says which weights apply (0 reads None, Google's Transparent) and writes the field.
+ * The border, line or outline weights a block takes, under a toolbar button or a menu row: a
+ * `listbox` the arrows walk; Enter picks, Esc closes and returns the focus. The caller says which
+ * weights apply (0 reads None) and writes the field.
  */
 export type WeightListProps = {
   anchor: HTMLElement;
@@ -35,10 +34,9 @@ export function WeightList({
 }: WeightListProps) {
   const root = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(() => Math.max(0, weights.indexOf(current ?? 1)));
-  /* in the popover layer under its anchor (docs/DESIGN.md 2.3, 2.4); the list takes the focus as
-     it mounts, so it stands under the anchor until placed */
+  /* the list takes the focus as it mounts, so it stands under the anchor until placed */
   const start = useStart(anchor);
-  usePlate(root, { layer: 'popover', anchor, side: 'below', gap: 2 });
+  usePlate(root, { layer: 'popover', anchor, side: 'below', gap: 6 });
   const words = PICKERS.weights;
 
   useEffect(() => {
@@ -112,9 +110,6 @@ export function WeightList({
             onPick(weight);
           }}
         >
-          <span className="ts-picker-check" aria-hidden="true">
-            ✓
-          </span>
           <svg viewBox="0 0 48 8" width={48} height={8} aria-hidden="true">
             {weight === 0 ? null : (
               <line x1={0} y1={4} x2={48} y2={4} stroke="currentColor" strokeWidth={weight} />

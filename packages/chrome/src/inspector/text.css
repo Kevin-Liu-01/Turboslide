@@ -1,59 +1,30 @@
+/* A text property: a field as tall as its words, and what the copy lint says under it. */
 .ts-ctl-text {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
+  gap: 6px;
   width: 100%;
   min-width: 0;
 }
 
-.ts-ctl-textarea {
-  display: block;
-  width: 100%;
-  min-height: var(--pt-row-h);
-  box-sizing: border-box;
-  margin: 0;
-  padding: 5px 9px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-tone);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs-sm)/1.4 var(--pt-text);
-  resize: none;
+textarea.pt-field.ts-ctl-textarea {
+  min-height: var(--pt-ctl-h);
+  padding: calc((var(--pt-ctl-h) - 1.4 * var(--pt-fs)) / 2) 14px;
   overflow: hidden;
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
-.ts-ctl-text.is-multiline .ts-ctl-textarea {
-  font-family: var(--pt-text);
-  font-size: var(--pt-fs-sm);
-  max-height: calc(12 * 1.4 * 12px + 10px);
+
+.ts-ctl-text.is-multiline textarea.pt-field.ts-ctl-textarea {
+  max-height: 260px;
   overflow: auto;
+  scrollbar-width: none;
   white-space: pre;
-}
-
-.ts-ctl-textarea::placeholder {
-  color: var(--pt-dim);
-}
-
-.ts-ctl-textarea:focus-visible {
-  outline: none;
-}
-
-.ts-ctl-textarea:disabled {
-  color: var(--pt-dim);
 }
 
 .ts-ctl-lint {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  color: var(--pt-ink-2);
   font-size: var(--pt-fs-sm);
   line-height: 1.4;
-  color: var(--pt-dim);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-ctl-textarea {
-    transition: none;
-  }
 }

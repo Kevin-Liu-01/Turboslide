@@ -10,6 +10,8 @@
 // icons of the Insert and Format rows read from the menu bar and the right click menus with the
 // switch on, and the one family rule over every menu and the toolbar dropdowns.
 
+import { menuIds } from '../../menus.mjs';
+
 export const NAME = 'chrome';
 export const IDS = [
   'chrome.split.one-box',
@@ -948,7 +950,7 @@ async function productRound(t) {
   await t.step(
     'chrome.menu.escape-focus-stage',
     'open the Help menu with a click, press Escape, read the focus',
-    'focus returns to the stage; the Help button carries no ring',
+    'focus returns to the stage; the Menus key carries no ring',
     async () => {
       await t.clearAll();
       await t.openMenu('help');
@@ -956,7 +958,7 @@ async function productRound(t) {
       await t.sleep(300);
       const facts = await page.evaluate(() => {
         const a = document.activeElement;
-        const btn = document.querySelector('[data-control="menubar.help"]');
+        const btn = document.querySelector('[data-control="toolbar.menus"]');
         const stage = document.querySelector('.ts-stagewrap, .pt-stagewrap, .pt-main');
         return {
           active: a
@@ -1200,10 +1202,10 @@ async function productRound(t) {
       const undoGround = hovered
         ? t.contrastOf(composite(hovered.own, hovered.bg), hovered.bg)
         : null;
-      const file = await t.rectOf('[data-control="menubar.file"]');
+      const file = await t.rectOf('[data-control="toolbar.menus"]');
       await t.moveHuman(t.center(undo), t.center(file), 8);
       await t.sleep(300);
-      const title = await hoverGround('[data-control="menubar.file"]');
+      const title = await hoverGround('[data-control="toolbar.menus"]');
       const titleGround = title ? t.contrastOf(composite(title.own, title.bg), title.bg) : null;
       await t.moveHuman(t.center(file), { x: 700, y: 500 }, 6);
       const clear = (c) => !c || c === 'transparent' || /rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\)/.test(c);
@@ -1215,7 +1217,7 @@ async function productRound(t) {
           undoGround >= 1.1 &&
           titleGround !== null &&
           titleGround >= 1.14,
-        observed: `${button === 'toolbar.print' ? 'Print (Undo disabled)' : 'Undo'} ground at rest ${rest?.own ?? 'n/a'}, hovered ${hovered?.own ?? 'n/a'} (${fmt(undoGround)} against ${hovered?.bg ?? 'n/a'}); File title hovered ${title?.own ?? 'n/a'} (${fmt(titleGround)})`,
+        observed: `${button === 'toolbar.print' ? 'Print (Undo disabled)' : 'Undo'} ground at rest ${rest?.own ?? 'n/a'}, hovered ${hovered?.own ?? 'n/a'} (${fmt(undoGround)} against ${hovered?.bg ?? 'n/a'}); Menus key hovered ${title?.own ?? 'n/a'} (${fmt(titleGround)})`,
       };
     },
   );
@@ -1273,8 +1275,8 @@ async function productRound(t) {
         probe.remove();
         return c;
       });
-      /* the toolbar: Tab from the menu bar's first title lands on the toolbar's first control */
-      await page.locator('[data-control="menubar.file"]').focus();
+      /* the toolbar: Tab from the Menus key lands on the toolbar's first control */
+      await page.locator('[data-control="toolbar.menus"]').focus();
       let tb = null;
       for (let i = 0; i < 40; i += 1) {
         await page.keyboard.press('Tab');
@@ -1378,11 +1380,7 @@ async function productRound(t) {
     "no label of the nine menus is cut; File's Print settings and preview is whole",
     async () => {
       await t.clearAll();
-      const menus = await page.evaluate(() =>
-        [...document.querySelectorAll('[data-control^="menubar."]')]
-          .filter((el) => el.tagName.toLowerCase() === 'button' && el.getClientRects().length > 0)
-          .map((el) => el.getAttribute('data-control').replace('menubar.', '')),
-      );
+      const menus = await menuIds(page);
       const cut = [];
       let print = null;
       for (const id of menus) {
@@ -1867,11 +1865,7 @@ async function productRound(t) {
     'open every menu of the bar (the submenus hovered) and the toolbar Image, Shape and Line dropdowns; read every icon under a row',
     'every icon is svg[viewBox="0 0 20 20"][width="16"][height="16"]; no use, no img, no other viewBox; the eight line kinds are distinct stroked paths',
     async () => {
-      const menus = await page.evaluate(() =>
-        [...document.querySelectorAll('[data-control^="menubar."]')]
-          .filter((el) => el.tagName.toLowerCase() === 'button' && el.getClientRects().length > 0)
-          .map((el) => el.getAttribute('data-control').replace('menubar.', '')),
-      );
+      const menus = await menuIds(page);
       const all = new Map();
       for (const id of menus)
         for (const [k, v] of await readMenu(id)) if (!all.has(k)) all.set(k, v);

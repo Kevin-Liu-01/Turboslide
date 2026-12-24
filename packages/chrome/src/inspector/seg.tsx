@@ -6,12 +6,11 @@ import { optionLabel, optionValue } from './props';
 import './seg.css';
 
 /**
- * A required z.enum or literal set with four or fewer options as the shell's segmented control
- * (SPEC 6.5). The Seg is the field: its group carries the field's accessible label and its options
- * the ids `<data-control>.<value>`, so the window API's set('<label>' | '<id>', value) clicks the
- * option (the group path of controls.ts) and a click and an agent's set() end in the same onChange
- * (docs/DROPDOWNS.md 4.1). A click on the active option changes nothing. An optional field of this
- * size is the dropdown with its None row (generate.ts kindFor), so the Seg never clears a field.
+ * A required enum or literal set with four or fewer options as the shell's segmented control. The
+ * Seg is the field: its group carries the field's accessible label and its options the ids
+ * `<data-control>.<value>`, so the window API's set() clicks the option and lands in the same
+ * onChange. An optional field of this size is the dropdown with its None row (generate.ts
+ * kindFor), so the Seg never clears a field.
  */
 export function SegControl({ spec, onChange, disabled }: ControlProps) {
   const options = spec.options ?? [];
@@ -32,7 +31,7 @@ export function SegControl({ spec, onChange, disabled }: ControlProps) {
           onChange(optionValue(raw, options));
         }}
         label={spec.label}
-        className="is-small ts-ctl-seg-group"
+        className="ts-ctl-seg-group"
         control={spec.control}
       />
     </span>

@@ -14,19 +14,15 @@ import { tipProps } from '../Tooltip';
 
 import './TableGrid.css';
 
-/** The rows the content box holds at the insert's 20 px text (docs/archive/rounds/POLISH.md 2.2 item 6; polish/build/b2.md R9): past it the caption says so. */
+/** The rows the content box holds at the insert's 20 px text; past it the caption says so. */
 const ROWS_THAT_FIT = tableRowsThatFit(CONTENT_BOX[3], 20);
 
 /**
- * Insert > Table (gslides-parity SPEC-2 0.26, 4.1, 6): Google's hover grid as a plate inside the
- * Insert menu, in place of the round one dialog. A 20 by 20 grid of 14 px cells; the highlight
- * follows the pointer and the caption reads "4 x 3"; the arrows move the highlight, Enter or a
- * click inserts, Esc closes the plate (the menu's own key). The grid is one focusable control
- * (`role="grid"` with `gridcell` rows carrying "4 columns by 3 rows" as their name) so a keyboard
- * user picks a size without the mouse; ArrowLeft on the first column is left to the menu, which
- * closes the plate back to its row. The cells carry `insert.table.pick.<columns>x<rows>` for the
- * window API and the parity audit. The caller makes the write (one `block.insert` of an empty
- * table with a header row into the slide's objects, or the freeform slot).
+ * Insert > Table: a 20 by 20 grid of cells whose highlight follows the pointer, with its size under
+ * it. The arrows move the highlight, Enter or a click inserts, Esc closes the plate (the menu's own
+ * key), and ArrowLeft on the first column is left to the menu. The grid is one focusable control
+ * whose `gridcell`s are named "4 columns by 3 rows" and carry `insert.table.pick.<columns>x<rows>`.
+ * The caller makes the write.
  */
 export type TableGridProps = {
   onPick: (columns: number, rows: number) => void;

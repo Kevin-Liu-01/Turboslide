@@ -34,6 +34,7 @@ import {
   pictureImg,
   waitEditor,
 } from './lib';
+import { openMenu } from '../open-menu';
 
 // The logo picker's spec rows (docs/archive/rounds/FEATURES.md 4.2, 4.7, 4.9, 4.11, 7.1 `logos.*` with the driver
 // core/logos.spec.ts): the rows the walk probe cannot drive in one tab. The recents across two
@@ -189,7 +190,7 @@ async function insertLogo(
 /** Reaches Insert > Image > Logo, the one Logo row since Round 1 (docs/NEXT.md 4.1.3 item 20; the switch on when the row is parked); answers whether the dialog is drawn. */
 async function openLogo(p: Page): Promise<{ open: boolean; switched: boolean }> {
   const present = async (): Promise<boolean> => {
-    await ctl(p, 'menubar.insert').click();
+    await openMenu(p, 'insert');
     await p.locator('#ts-menu-insert').waitFor({ timeout: 8000 });
     await ctl(p, 'menu.insert.image').hover();
     const there = await p

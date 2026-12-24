@@ -49,41 +49,21 @@ import { useEditorShell } from './editor-shell-context';
 import { FontDropdown } from './FontPicker';
 import type { SlideRenderer } from './LayoutGrid';
 import { kitColorsOf, readKitFile } from './kit-import';
+import { CheckField, SelectField } from './inspector/fields';
 import { cn } from './lib/cn';
 import { andList, PANELS, SNACKBARS } from './menus/strings';
 import { Panel } from './Panel';
 import { ColorPlate } from './pickers/ColorPlate';
-import { Select } from './Select';
 import { tipProps } from './Tooltip';
 
 import './ThemesPanel.css';
 
 /**
- * The Brand kit panel (docs/archive/rounds/PRODUCT.md 4.1, 4.4; formerly the Themes panel of gslides-parity SPEC
- * 5.7): the record on the deck edited in one place with live preview. Appearance (the two GT
- * tiles as before, `themes.gt.*`), Logo (the slot preview, Replace, Remove, Use the default logo,
- * a Position dropdown for the title slide's logo and one for the footer's), Colors (the six roles,
- * Text, Background, Captions, Hints, Primary, Accent, each a swatch and a hex field in the chosen
- * appearance; typing previews on the sheet through a transient stylesheet, Enter or blur
- * commits, Escape reverts; the swatch opens the colour plate's free field, which previews each
- * draft the same way and writes on Apply, where a native colour well stood), Fonts (Display and
- * Text, each the Font dropdown), Footer (the logo kind and the text), Slide numbers (Show,
- * Format, Skip title slides), Frame (Rails, Rules, Crosses with one sentence each), Words that
- * never translate, the kit check (BrandKitCheck: each colour pair or logo under its contrast,
- * with Fix where the fix is one write), and Import Kit (a Glyphfield kit's colours,
- * kit-import.ts) and Reset to the deployment's kit at the foot. Every control's write is one
- * commit through the editor's `commit(mutations, label)`, so the sheet, the filmstrip clones and
- * every collaborator re render at once, Cmd+Z takes one field back and Version history lists it
- * as its own row ("Brand kit: Primary"); the kit's slots draw from the record and take no drag
- * this round (question 8). The renderer arrives as a prop (the chrome package does not depend on
- * @turboslide/render for the tiles).
- *
- * Ids (PRODUCT.md 7.1): `panel.brand`, `panel.brand.logo.*`, `panel.brand.color.<role>.swatch`
- * and `.hex`, the colour field's `panel.brand.color.<role>.field.*`,
- * `panel.brand.color.appearance.*`, `panel.brand.font.*`, `panel.brand.footer.*`,
- * `panel.brand.counter.*`, `panel.brand.frame.*`, `panel.brand.lexicon`, `panel.brand.check.*`,
- * `panel.brand.import` with its file field `.file`, `panel.brand.reset`.
- * The Appearance section keeps `panel.themes` on its wrapper for the rows written against it.
+ * The Theme panel: the deck's appearance, its theme on its own slides, the theme library, and the
+ * brand kit, the record on the deck that puts its own logo, colours, fonts, footer, slide numbers
+ * and frame over the theme. A colour being typed or dragged previews on the sheet through a
+ * transient stylesheet; Enter or blur commits it and Escape puts it back. Every control is one
+ * write through `commit(mutations, label)`, so one undo takes one field back.
  */
 export type ThemesPanelProps = {
   document: DeckDocument;
@@ -214,7 +194,7 @@ function HexField({
 }
 
 /**
- * The two slides a theme tile draws (docs/DESIGN.md 7.6): the deck's first title slide and its
+ * The two slides a theme tile draws: the deck's first title slide and its
  * first body slide; a deck without one of them draws the layout's empty placeholders there.
  */
 export function tileSlides(document: DeckDocument): Slide[] {
@@ -255,7 +235,7 @@ function tileHtml(
   }
 }
 
-/** A pair of live clones at 140 by 79 each, the theme's two slides; a plate until it renders. */
+/** The theme's two slides side by side as live clones; a tone until they render. */
 function TilePair({
   html,
   appearance,
@@ -264,7 +244,7 @@ function TilePair({
   appearance: Appearance;
 }) {
   return (
-    <span className="ts-theme-pair" aria-hidden="true">
+    <span className="pt-tile-pic ts-theme-pair" aria-hidden="true">
       {[0, 1].map((index) => (
         <span key={index} className="ts-theme-clone" data-theme={appearance}>
           {html?.[index] ? <LiveClone html={html[index] ?? ''} theme={appearance} frame /> : null}
@@ -292,12 +272,10 @@ export function kitSummary(kit: BrandKit | undefined): string | null {
 }
 
 /**
- * The theme library (docs/DESIGN.md 7.6 item 3): one tile per theme in the schema's order, each two
- * live clones of the deck's own slides in that theme and the current appearance with the name
- * under them; the current theme's tile draws the 2 px ink border. The tiles are one radio group:
- * the arrow keys and Home and End move the focus, Enter and Space apply, and a click applies; each
- * tile carries the tooltip with the theme's name and one sentence. A tile renders when it comes
- * into the panel's view.
+ * The theme library: one tile per theme, each two live clones of the deck's own slides in that
+ * theme and the current appearance over its name. The tiles are one radio group: the arrow keys,
+ * Home and End move the focus, Enter, Space and a click apply. A tile renders when it comes into
+ * the panel's view.
  */
 function ThemeLibrary({
   document,
@@ -383,7 +361,7 @@ function ThemeLibrary({
             role="radio"
             aria-checked={on}
             tabIndex={theme.id === focusId ? 0 : -1}
-            className={cn('ts-theme-tile', on && 'is-current')}
+            className={cn('pt-tile ts-theme-tile', on && 'is-current')}
             data-control={`panel.theme.${theme.id}`}
             data-theme-id={theme.id}
             {...tip}
@@ -418,21 +396,19 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
   const kit = deck.brand;
   const words = PANELS.brand;
   const current = deckAppearance(deck);
-  /* the frame the sheet draws: the kit's toggles over the deck theme's parts (docs/DESIGN.md 7.5) */
+  /* the frame the sheet draws: the kit's toggles over the deck theme's parts */
   const drawnFrame = frameOf(deck.theme, kit);
-  /* the deck's theme, its id and its name (docs/DESIGN.md 7.2) */
+  /* the deck's theme, its id and its name */
   const themeId = themeIdOf(deck.theme);
   const themeTitle = themeName(themeId);
   const [colorAppearance, setColorAppearance] = useState<Appearance>(current);
-  /* the Colors tab follows the appearance the seller picks (docs/archive/rounds/POLISH.md item 49; audit-media
-     item 20: the Dark tile left the tab on Light): the tab resets when the deck's appearance
-     changes, and the seller can still switch it to edit the other appearance's colours */
+  /* the Colors tab follows the deck's appearance until it is switched to edit the other one */
   const [seenAppearance, setSeenAppearance] = useState<Appearance>(current);
   if (seenAppearance !== current) {
     setSeenAppearance(current);
     setColorAppearance(current);
   }
-  /* the hex being typed per role, so the swatch follows the field before Enter (item 49) */
+  /* the hex being typed per role, so the swatch follows the field before Enter */
   const [typedHex, setTypedHex] = useState<Partial<Record<KitColor, HexColor>>>({});
   /* the role whose swatch has the colour field open, and the swatch it hangs from */
   const [colorField, setColorField] = useState<{ role: KitColor; anchor: HTMLElement } | null>(
@@ -444,7 +420,7 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
   void render;
   /* the asset URL rule the tiles and the logo preview draw pictures with */
   const assetUrl = useMemo(() => input.assetUrl ?? ((path: string) => path), [input.assetUrl]);
-  /* the deck's own tile: its theme on its two slides (docs/DESIGN.md 7.6 item 2) */
+  /* the deck's own tile: its theme on its two slides */
   const ownSlides = useMemo(() => tileSlides(document), [document]);
   const ownHtml = useMemo(
     () => ownSlides.map((slide) => tileHtml(deck, slide, current, themeId, assetUrl, ownSlides)),
@@ -519,7 +495,7 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
   };
 
   /* one pick, one commit: `deck.set /theme` with the history label "Theme: <name>", so Cmd or
-     Ctrl+Z takes it back in one step and Version history lists it (docs/DESIGN.md 7.6 item 3) */
+     Ctrl+Z takes it back in one step and Version history lists it */
   const pickTheme = (theme: ThemeRecord) => {
     if (theme.id === themeId) return;
     if (commit === undefined) {
@@ -544,7 +520,7 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
       >
         <button
           type="button"
-          className={cn('pt-ib ts-fo-button is-small', on && 'is-on')}
+          className={cn('pt-ib ts-fo-toggle', on && 'is-on')}
           role="radio"
           aria-checked={on}
           data-control={`themes.gt.${appearance}`}
@@ -564,7 +540,7 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
   };
 
   /* the logo slot: the title slide's mark and the footer's logo together */
-  /* the theme's logo is General Translation's alone (docs/DESIGN.md 7.5): a slot that names the
+  /* the theme's logo is General Translation's alone: a slot that names the
      default logo, or a silent kit, draws nothing in any other theme */
   const themeHasLogo = themeFactsOf(deck.theme).logo;
   const storedMark: LogoKind = kit?.mark?.kind ?? 'default';
@@ -656,7 +632,7 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
       'Brand kit: Logo',
     ).then(() => shell.say(words.logoDefault(themeTitle), undoAction()));
 
-  /* the two Position dropdowns name what is drawn (item 49): the title slide's mark sits above
+  /* the two Position dropdowns name what is drawn: the title slide's mark sits above
      the heading while the record names no position, so its dropdown reads "Above the title" then
      and the pick of that row removes the position; the footer's logo sits bottom left by default */
   const positionSelect = (
@@ -676,27 +652,24 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
       })),
     ];
     return (
-      <label className="ts-brand-field">
-        <span className="ts-brand-label">{label}</span>
-        <Select
-          value={value}
-          options={options}
-          label={`${words.position}, ${label.toLowerCase()}`}
-          control={control}
-          tip={{
-            name: `${words.position}, ${label.toLowerCase()}`,
-            doc: isMark
-              ? 'Above the title, one of the four corners of the slide, or hidden'
-              : 'One of the four corners of the slide, or hidden',
-          }}
-          onChange={(picked) => {
-            void writeKit(
-              pointer,
-              picked === MARK_POSITION_FLOW ? undefined : (picked as SlotPosition),
-            );
-          }}
-        />
-      </label>
+      <SelectField
+        value={value}
+        options={options}
+        label={`${words.position}, ${label.toLowerCase()}`}
+        short={isMark ? 'Title slide' : 'Footer'}
+        control={control}
+        doc={
+          isMark
+            ? 'Above the title, one of the four corners of the slide, or hidden'
+            : 'One of the four corners of the slide, or hidden'
+        }
+        onChange={(picked) => {
+          void writeKit(
+            pointer,
+            picked === MARK_POSITION_FLOW ? undefined : (picked as SlotPosition),
+          );
+        }}
+      />
     );
   };
 
@@ -729,10 +702,10 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
       previewKit(kit, colorAppearance, role, typed, deck.theme);
     };
     return (
-      <div key={role} className="ts-brand-color" data-role={role}>
+      <div key={role} className={cn('ts-brand-color', own && 'is-own')} data-role={role}>
         <button
           type="button"
-          className={cn('ts-brand-swatch', own && 'is-own')}
+          className="pt-swatch ts-brand-swatch"
           style={{ background: shown }}
           aria-label={meaning.name}
           aria-haspopup="dialog"
@@ -785,23 +758,21 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
     onChange: (next: boolean) => void,
     doc: string,
   ) => (
-    <label className="ts-brand-check" {...tipProps({ name: label, doc })}>
-      <input
-        type="checkbox"
-        checked={checked}
-        data-control={control}
-        disabled={commit === undefined}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      <span>{label}</span>
-    </label>
+    <CheckField
+      label={label}
+      checked={checked}
+      control={control}
+      disabled={commit === undefined}
+      doc={doc}
+      onChange={onChange}
+    />
   );
 
-  /* the footer's default logo is the theme's: none in a theme without one (docs/DESIGN.md 7.5) */
+  /* the footer's default logo is the theme's: none in a theme without one */
   const storedFooter: LogoKind = kit?.footer?.logo ?? 'default';
   const footerLogo: LogoKind = storedFooter === 'default' && !themeHasLogo ? 'none' : storedFooter;
   const footerAsset = kit?.footer?.assetId ?? kit?.mark?.assetId;
-  /* the counter the sheet draws: the kit's, the Slide numbers dialog's, else the theme's (docs/DESIGN.md 7.5) */
+  /* the counter the sheet draws: the kit's, the Slide numbers dialog's, else the theme's */
   const format: CounterFormat = deckCounterFormat(deck);
   const counterMode = deckCounter(deck);
   const counterShow = counterMode !== 'off';
@@ -827,7 +798,7 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
     if (next.join('\n') === (kit?.lexicon ?? []).join('\n')) return;
     void writeKit('/lexicon', next.length === 0 ? undefined : next);
   };
-  /* Reset removes the kit and the deck shows its theme (docs/DESIGN.md 7.5) */
+  /* Reset removes the kit and the deck shows its theme */
   const reset = () => {
     if (commit === undefined) {
       onNotice?.(words.noKitYet);
@@ -857,14 +828,12 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
         aria-labelledby="ts-brand-appearance"
         data-control="panel.themes"
       >
-        <div className="ts-brand-head-row">
-          <h3 id="ts-brand-appearance" className="ts-brand-head">
-            {words.appearance}
-          </h3>
-          <div className="ts-brand-switch" role="radiogroup" aria-label={PANELS.themes.appearance}>
-            {tile('light')}
-            {tile('dark')}
-          </div>
+        <h3 id="ts-brand-appearance" className="ts-brand-head is-unseen">
+          {words.appearance}
+        </h3>
+        <div className="ts-fo-toggles" role="radiogroup" aria-label={PANELS.themes.appearance}>
+          {tile('light')}
+          {tile('dark')}
         </div>
       </section>
 
@@ -873,20 +842,22 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
         aria-labelledby="ts-theme-current"
         data-control="panel.theme.current"
       >
-        <h3 id="ts-theme-current" className="ts-brand-head">
+        <h3 id="ts-theme-current" className="ts-brand-head is-unseen">
           {words.inThisPresentation}
         </h3>
         <div className="ts-theme-own" data-theme-id={themeId}>
           <TilePair html={ownHtml} appearance={current} />
-          <p className="ts-theme-current-name">{themeTitle}</p>
         </div>
         <div className="ts-theme-kit-row">
-          <span data-control="panel.theme.kit">
-            {kitParts === null ? words.kitNone : words.kitOf(kitParts)}
-          </span>
+          <div className="ts-theme-now">
+            <p className="ts-theme-current-name">{themeTitle}</p>
+            <p className="ts-brand-line" data-control="panel.theme.kit">
+              {kitParts === null ? words.kitNone : words.kitOf(kitParts)}
+            </p>
+          </div>
           <button
             type="button"
-            className="pt-ib ts-fo-button"
+            className="pt-ib ts-fo-button is-small"
             data-control="panel.theme.editKit"
             onClick={() => {
               kitStart.current?.scrollIntoView({ block: 'start' });
@@ -942,12 +913,12 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
             {markKind === 'picture' && logoSrc !== undefined ? (
               <img src={logoSrc} alt="" />
             ) : markKind === 'none' ? null : (
-              <svg width="42" height="42" fill="currentColor" aria-hidden="true">
+              <svg width="48" height="48" fill="currentColor" aria-hidden="true">
                 <use href="#gt-mark" />
               </svg>
             )}
           </span>
-          <div className="ts-brand-logo-buttons">
+          <div className="ts-fo-buttons">
             <input
               ref={fileInput}
               type="file"
@@ -989,15 +960,12 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
             ) : null}
           </div>
         </div>
-        <div className="ts-brand-two">
-          {positionSelect('/positions/mark', 'panel.brand.logo.position', words.titlePosition)}
-          {positionSelect(
-            '/positions/footerLogo',
-            'panel.brand.footer.position',
-            words.footerPosition,
-          )}
-        </div>
-        <p className="ts-brand-line">{words.logoLine}</p>
+        {positionSelect('/positions/mark', 'panel.brand.logo.position', words.titlePosition)}
+        {positionSelect(
+          '/positions/footerLogo',
+          'panel.brand.footer.position',
+          words.footerPosition,
+        )}
       </section>
 
       <section className="ts-brand-section" aria-labelledby="ts-brand-colors">
@@ -1005,17 +973,18 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
           <h3 id="ts-brand-colors" className="ts-brand-head">
             {words.colors}
           </h3>
-          <div className="ts-brand-switch" role="radiogroup" aria-label="Appearance of the colours">
+          <div
+            className="ts-fo-toggles ts-brand-switch"
+            role="radiogroup"
+            aria-label="Appearance of the colours"
+          >
             {(['light', 'dark'] as const).map((appearance) => (
               <button
                 key={appearance}
                 type="button"
                 role="radio"
                 aria-checked={colorAppearance === appearance}
-                className={cn(
-                  'pt-ib ts-fo-button is-small',
-                  colorAppearance === appearance && 'is-on',
-                )}
+                className={cn('pt-ib ts-fo-toggle', colorAppearance === appearance && 'is-on')}
                 data-control={`panel.brand.color.appearance.${appearance}`}
                 onClick={() => setColorAppearance(appearance)}
                 {...tipProps({
@@ -1035,8 +1004,8 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
         <h3 id="ts-brand-fonts" className="ts-brand-head">
           {words.fonts}
         </h3>
-        <div className="ts-brand-field">
-          <span className="ts-brand-label">{words.display}</span>
+        <div className="ts-fo-field ts-brand-face">
+          <span className="ts-fo-field-label">{words.display}</span>
           <FontDropdown
             control="panel.brand.font.display"
             label={words.display}
@@ -1047,8 +1016,8 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
             className="ts-brand-font"
           />
         </div>
-        <div className="ts-brand-field">
-          <span className="ts-brand-label">{words.text}</span>
+        <div className="ts-fo-field ts-brand-face">
+          <span className="ts-fo-field-label">{words.text}</span>
           <FontDropdown
             control="panel.brand.font.text"
             label={words.text}
@@ -1065,47 +1034,41 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
         <h3 id="ts-brand-footer" className="ts-brand-head">
           {words.footer}
         </h3>
-        <label className="ts-brand-field">
-          <span className="ts-brand-label">{words.footerLogo}</span>
-          <Select<LogoKind>
-            value={footerLogo}
-            options={(themeHasLogo
-              ? (['default', 'none', 'picture'] as const)
-              : (['none', 'picture'] as const)
-            ).map((kind) => ({ value: kind, label: words.logoKinds[kind] }))}
-            label={`${words.footer} ${words.footerLogo.toLowerCase()}`}
-            control="panel.brand.footer.logo"
-            disabled={commit === undefined}
-            tip={{
-              name: `${words.footer} ${words.footerLogo.toLowerCase()}`,
-              doc: words.footerLogoDoc,
-            }}
-            onChange={(next) => {
-              /* Picture with no picture yet opens the file chooser inside the choice's own
-                 event, so the browser counts the person's activation (DROPDOWNS.md 3.5) */
-              if (next === 'picture') {
-                if (footerAsset === undefined) {
-                  fileInput.current?.click();
-                  return;
-                }
-                void writeKitAll(
-                  [
-                    ['/footer/logo', 'picture'],
-                    ['/footer/assetId', footerAsset],
-                  ],
-                  brandWriteLabel('/footer/logo'),
-                );
+        <SelectField<LogoKind>
+          value={footerLogo}
+          options={(themeHasLogo
+            ? (['default', 'none', 'picture'] as const)
+            : (['none', 'picture'] as const)
+          ).map((kind) => ({ value: kind, label: words.logoKinds[kind] }))}
+          label={`${words.footer} ${words.footerLogo.toLowerCase()}`}
+          short={words.footerLogo}
+          control="panel.brand.footer.logo"
+          disabled={commit === undefined}
+          doc={words.footerLogoDoc}
+          onChange={(next) => {
+            /* Picture with no picture yet opens the file chooser inside the choice's own
+                 event, so the browser counts the person's activation */
+            if (next === 'picture') {
+              if (footerAsset === undefined) {
+                fileInput.current?.click();
                 return;
               }
-              void writeKit('/footer/logo', next);
-            }}
-          />
-        </label>
-        <label className="ts-brand-field">
-          <span className="ts-brand-label">{words.footerText}</span>
+              void writeKitAll(
+                [
+                  ['/footer/logo', 'picture'],
+                  ['/footer/assetId', footerAsset],
+                ],
+                brandWriteLabel('/footer/logo'),
+              );
+              return;
+            }
+            void writeKit('/footer/logo', next);
+          }}
+        />
+        <label className="ts-fo-field">
+          <span className="ts-fo-field-label">{words.footerText}</span>
           <input
             type="text"
-            className="ts-brand-input"
             value={shownFooterText}
             placeholder={words.footerTextPlaceholder}
             aria-label={`${words.footer} ${words.footerText.toLowerCase()}`}
@@ -1134,21 +1097,16 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
           (next) => void writeKit('/counter/show', next),
           'The number in the frame of every slide',
         )}
-        <label className="ts-brand-field">
-          <span className="ts-brand-label">{words.counterFormat}</span>
-          <Select<CounterFormat>
-            value={format}
-            options={COUNTER_FORMATS.map((each) => ({ value: each, label: each }))}
-            label={`${words.counter} ${words.counterFormat.toLowerCase()}`}
-            control="panel.brand.counter.format"
-            disabled={commit === undefined}
-            tip={{
-              name: `${words.counter} ${words.counterFormat.toLowerCase()}`,
-              doc: 'n / N reads 03 / 12, n reads 03, Slide n reads Slide 3',
-            }}
-            onChange={(next) => void writeKit('/counter/format', next)}
-          />
-        </label>
+        <SelectField<CounterFormat>
+          value={format}
+          options={COUNTER_FORMATS.map((each) => ({ value: each, label: each }))}
+          label={`${words.counter} ${words.counterFormat.toLowerCase()}`}
+          short={words.counterFormat}
+          control="panel.brand.counter.format"
+          disabled={commit === undefined}
+          doc="n / N reads 03 / 12, n reads 03, Slide n reads Slide 3"
+          onChange={(next) => void writeKit('/counter/format', next)}
+        />
         {check(
           words.counterSkip,
           counterSkip,
@@ -1193,7 +1151,7 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
           {words.lexicon}
         </h3>
         <textarea
-          className="ts-brand-textarea"
+          className="pt-field"
           value={shownLexicon}
           rows={3}
           placeholder={words.lexiconPlaceholder}
@@ -1204,7 +1162,6 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
           onChange={(event) => setLexicon(event.target.value)}
           onBlur={commitLexicon}
         />
-        <p className="ts-brand-line">{words.lexiconLine}</p>
       </section>
 
       <BrandKitCheck
@@ -1215,7 +1172,7 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
         onFix={(pointer, value) => void writeKit(pointer, value)}
       />
 
-      <div className="ts-brand-foot">
+      <div className="ts-fo-buttons ts-brand-foot">
         <input
           ref={kitInput}
           type="file"
@@ -1236,7 +1193,7 @@ export function ThemesPanel({ document, render, commit, onNotice, onClose }: The
         </button>
         <button
           type="button"
-          className="pt-ib ts-fo-button ts-brand-reset"
+          className="pt-ib ts-fo-button"
           data-control="panel.brand.reset"
           disabled={commit === undefined}
           onClick={reset}

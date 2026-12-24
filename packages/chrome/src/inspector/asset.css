@@ -1,57 +1,73 @@
-.ts-ctl-asset {
+.ts-ctl-asset,
+.ts-asset-card,
+.ts-intake {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
   gap: 8px;
   width: 100%;
+  min-width: 0;
 }
 
-.ts-asset-card {
+.ts-ctl-asset-row {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-bottom: 4px;
+  align-items: center;
+  gap: 4px;
 }
 
+.ts-ctl-asset-row > .pt-ib {
+  flex: 0 0 auto;
+}
+
+.ts-ctl-asset-row .ts-ctl-asset-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ---- the chosen asset: its twins over what is known of it ---- */
 .ts-asset-twins {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
   gap: 8px;
 }
 
 .ts-asset-twin {
-  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  margin: 0;
 }
 
 .ts-asset-twin img {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   aspect-ratio: 16 / 9;
-  object-fit: cover;
-  box-sizing: border-box;
-  border: 0;
+  border-radius: var(--pt-radius-slide);
   background: var(--pt-tone);
+  object-fit: cover;
 }
 
-/* the neutral twin sits on paper in light and on ink in dark, as the sheet shows it */
+/* a see-through twin stands on its own theme's ground */
 .ts-asset-twin[data-theme='dark'] img {
   background: var(--pt-panel-ink);
 }
 
 .ts-asset-twin figcaption {
+  color: var(--pt-ink-2);
   font-size: var(--pt-fs-sm);
-  color: var(--pt-dim);
+}
+
+.ts-asset-twin figcaption::first-letter {
+  text-transform: uppercase;
 }
 
 .ts-asset-facts {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 2px 10px;
-  margin: 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 4px 0 0;
   font-size: var(--pt-fs-sm);
+  font-variant-numeric: var(--pt-numerals);
   line-height: 1.45;
 }
 
@@ -61,48 +77,33 @@
 
 .ts-asset-facts dd {
   margin: 0;
-  color: var(--pt-ink-2);
+  color: var(--pt-ink);
   overflow-wrap: anywhere;
 }
-.ts-ctl-asset-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.ts-ctl-asset .ts-ctl-asset-row .ts-ctl-asset-select {
-  flex: 1 1 auto;
-  max-width: none;
-}
 
-.ts-asset-mono {
-  font-family: var(--pt-mono);
-  font-size: var(--pt-fs-sm);
-}
-.ts-intake {
-  display: flex;
-  flex-direction: column;
-  padding: 6px 0 8px;
-}
-
+/* ---- adding one ---- */
 .ts-intake-drop {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 96px;
-  padding: 12px;
-  margin-bottom: 4px;
-  border: 0;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 140px;
+  padding: 16px;
+  border-radius: var(--pt-radius);
   background: var(--pt-tone);
   color: var(--pt-ink-2);
-  font-size: var(--pt-fs-sm);
-  line-height: 1.45;
+  font-size: var(--pt-fs);
+  line-height: 1.4;
   text-align: center;
   cursor: copy;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-intake-drop.is-over {
+  background: var(--pt-tone-3);
+  box-shadow: inset 0 0 0 3px var(--pt-accent-fill);
   color: var(--pt-ink);
 }
 
@@ -115,23 +116,23 @@
   display: block;
   max-width: 100%;
   max-height: 140px;
-  box-sizing: border-box;
-  border: 0;
-  background: var(--pt-tone);
+  border-radius: var(--pt-radius-slide);
 }
 
 .ts-intake-file {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--pt-radius);
+  max-width: 100%;
   background: var(--pt-paper);
-  color: var(--pt-ink);
-  font-size: var(--pt-fs-sm);
-  cursor: pointer;
+}
+
+.ts-intake-file:focus-within {
+  outline: 2px solid var(--pt-ink);
+}
+
+.ts-intake-file > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ts-intake-file input {
@@ -141,39 +142,19 @@
   cursor: pointer;
 }
 
-.ts-intake-field {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 260px;
-  height: 22px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-tone);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs-sm) var(--pt-text);
-}
-
-.ts-intake-field:focus-visible {
-  outline: none;
-}
-
 .ts-intake-actions {
-  display: flex;
   align-items: center;
-  gap: 10px;
-  padding-top: 8px;
+  padding-top: 4px;
 }
 
 .ts-intake-need,
 .ts-intake-error {
   margin: 0;
+  color: var(--pt-ink-2);
   font-size: var(--pt-fs-sm);
   line-height: 1.45;
-  color: var(--pt-dim);
 }
 
 .ts-intake-error {
-  color: var(--pt-ink);
-  padding-top: 6px;
+  color: var(--pt-status-refused);
 }

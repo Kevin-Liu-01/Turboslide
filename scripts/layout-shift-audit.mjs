@@ -42,6 +42,7 @@ import { fileURLToPath } from 'node:url';
 
 import { chooseOption } from '../apps/studio/e2e/choose-option.ts';
 import { launchBrowser } from '../packages/headless/src/launch.ts';
+import { openMenu } from './probes/menus.mjs';
 
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(`--${name}`);
@@ -127,7 +128,6 @@ const ROUTES = {
 function EDITOR_ANCHORS() {
   return [
     '.ts-title-row',
-    '.ts-menubar',
     '.ts-toolbar',
     '.pt-sb',
     '.pt-main',
@@ -189,11 +189,11 @@ const DRIVEN_STATES = {
   },
   menu: {
     routes: ['edit', 'new'],
-    enter: async (page) => page.click('[data-control="menubar.file"]'),
+    enter: async (page) => openMenu(page, 'file'),
     leave: async (page) => page.keyboard.press('Escape'),
     sources: [],
     frames: 0,
-    require: '[data-control="menubar.file"]',
+    require: '[data-control="toolbar.menus"]',
   },
   theme: {
     routes: ['deck', 'edit'],
@@ -214,16 +214,16 @@ const DRIVEN_STATES = {
   filmstrip: {
     routes: ['edit'],
     enter: async (page) => {
-      await page.click('[data-control="menubar.view"]');
+      await openMenu(page, 'view');
       await page.click('[data-menu-item="view.filmstrip"]');
     },
     leave: async (page) => {
-      await page.click('[data-control="menubar.view"]');
+      await openMenu(page, 'view');
       await page.click('[data-menu-item="view.filmstrip"]');
     },
     sources: ['.sheet', '.pt-main', '.pt-sb', '.pt-stagewrap'],
     frames: 14,
-    require: '[data-control="menubar.view"]',
+    require: '[data-control="toolbar.menus"]',
   },
   write: {
     routes: ['edit'],
@@ -300,19 +300,19 @@ const DRIVEN_STATES = {
   backgroundDialog: {
     routes: ['edit'],
     enter: async (page) => {
-      await page.click('[data-control="menubar.slide"]');
+      await openMenu(page, 'slide');
       await page.click('[data-menu-item="slide.changeBackground"]');
       await page.waitForSelector('[data-control="dialog.background"]', { timeout: 5000 });
     },
     leave: async (page) => page.keyboard.press('Escape'),
     sources: [],
     frames: 0,
-    require: '[data-control="menubar.slide"]',
+    require: '[data-control="toolbar.menus"]',
   },
   ditherToggle: {
     routes: ['edit'],
     enter: async (page) => {
-      await page.click('[data-control="menubar.slide"]');
+      await openMenu(page, 'slide');
       await page.click('[data-menu-item="slide.changeBackground"]');
       await page.waitForSelector('[data-control="dialog.background.dither"]', { timeout: 5000 });
       // the DialogCheck's styled box covers its input: the label around it takes the click
@@ -324,7 +324,7 @@ const DRIVEN_STATES = {
     leave: async (page) => page.keyboard.press('Escape'),
     sources: [],
     frames: 0,
-    require: '[data-control="menubar.slide"]',
+    require: '[data-control="toolbar.menus"]',
   },
   ditherDrag: {
     routes: ['edit'],

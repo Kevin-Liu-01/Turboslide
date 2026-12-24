@@ -1,353 +1,290 @@
+/* Version history: the days, and under each its versions as rows of a mark, a time or a name, and
+   who changed what. Restore and More stand over the end of a row while it is pointed or focused.
+   Without `is-history` it is the inspector's short list with a note field. */
 .ts-versions {
   display: flex;
   flex-direction: column;
-  font-family: var(--pt-text);
+  gap: 8px;
   color: var(--pt-ink);
+}
+
+.ts-versions.is-history {
+  padding: 0 calc(var(--pt-pad) - 12px) 12px;
 }
 
 .ts-versions-head {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
   height: var(--pt-ctl-h);
-}
-
-.ts-versions-head b {
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs);
+  font-size: var(--pt-fs-lg);
 }
 
 .ts-versions-head span {
-  margin-left: auto;
-  font-size: var(--pt-fs-sm);
   color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
+}
+
+.ts-versions-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px 4px;
+}
+
+.ts-versions-named {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: var(--pt-ctl-h);
+  padding: 0 8px 0 14px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-versions-named:hover {
+  background: var(--pt-tone-2);
+}
+
+.ts-versions-foot {
+  margin: 12px 12px 0;
 }
 
 .ts-versions-save {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 0;
-}
-
-.ts-versions-note {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: var(--pt-row-h);
-  padding: 0 9px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-tone);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs-sm) var(--pt-text);
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
-}
-
-.ts-versions-note::placeholder {
-  color: var(--pt-dim);
-}
-
-.ts-versions-note:focus-visible {
-  outline: none;
 }
 
 .ts-versions-notice,
 .ts-versions-empty {
   margin: 0;
-  padding: 8px 0;
-  font-size: var(--pt-fs-sm);
-  line-height: 1.5;
-  color: var(--pt-dim);
+  padding: 4px 12px;
+  color: var(--pt-ink-2);
 }
 
-.ts-versions-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.ts-version {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
+.ts-versions.is-embedded .ts-versions-notice,
+.ts-versions.is-embedded .ts-versions-empty {
   padding: 4px 0;
 }
 
-.ts-versions-list li:last-child {
-  border-bottom: 0;
+.ts-versions-day-head {
+  margin: 0;
+  padding: 12px 12px 6px;
+  color: var(--pt-dim);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.3 var(--pt-text);
+}
+
+.ts-versions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ts-version,
+.ts-version-window-row {
+  appearance: none;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--pt-radius);
+  background: none;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1.35 var(--pt-text);
+  text-align: left;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-version-window-row {
+  cursor: pointer;
+}
+
+.ts-versions.is-embedded .ts-version {
+  padding: 4px 0;
+}
+
+.ts-versions.is-history .ts-version:hover,
+.ts-version-window-row:hover {
+  background: var(--pt-tone);
+}
+
+.ts-version.is-picked,
+.ts-versions.is-history .ts-version.is-picked:hover {
+  background: var(--pt-tone-2);
 }
 
 .ts-version-n {
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-sm);
+  min-width: 2ch;
   color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
   text-align: right;
+}
+
+.ts-version-mark {
+  display: inline-flex;
+}
+
+.ts-chip.is-blank.ts-chip-24 {
+  width: 24px;
+  height: 24px;
 }
 
 .ts-version-body {
   display: flex;
   flex-direction: column;
-  gap: 1px;
   min-width: 0;
 }
+
 .ts-version-note {
-  font-size: var(--pt-fs-sm);
-  line-height: 1.35;
-  color: var(--pt-ink-2);
-  font-variant-numeric: var(--pt-numerals);
   overflow: hidden;
+  font-variant-numeric: var(--pt-numerals);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.ts-version.is-named .ts-version-note {
-  color: var(--pt-ink);
-}
-
-.ts-version-meta {
-  font-size: var(--pt-fs-sm);
-  color: var(--pt-ink-2);
-  font-variant-numeric: var(--pt-numerals);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-versions-note {
-    transition: none;
-  }
-}
-.ts-versions.is-history {
-  padding: 8px 0 12px;
-}
-
-.ts-versions-named {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: var(--pt-ctl-h);
-  padding: 0 16px;
-  color: var(--pt-ink-2);
-  cursor: pointer;
-}
-
-.ts-versions-named input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-
-.ts-versions-named-box {
-  flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
-  box-sizing: border-box;
-  border-radius: var(--pt-radius-sm);
-  border: 0;
-  background: var(--pt-tone);
-}
-
-.ts-versions-named input:checked + .ts-versions-named-box {
-  background: var(--pt-ink);
-}
-
-.ts-versions-named input:focus-visible + .ts-versions-named-box {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.ts-versions-day-head {
-  margin: 12px 16px 4px;
-  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-text);
-  color: var(--pt-dim);
-}
-
-.ts-versions.is-history .ts-version {
-  padding: 6px 8px 6px 16px;
-}
-
-.ts-versions.is-history .ts-version-more,
-.ts-versions.is-history .ts-version-restore {
-  width: 28px;
-  padding: 0;
-}
-
-.ts-versions-foot {
-  margin: 12px 16px 0;
-  font-size: var(--pt-fs-sm);
-  color: var(--pt-dim);
-}
-.ts-versions-tools {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 36px;
-}
-
-.ts-versions-tools > .ts-versions-named {
-  border-bottom: 0;
-}
-
-/* the row's columns: the 16 px mark, the body, the More button; Restore leaves the grid and
-   overlays the meta line's right end on hover and focus (docs/archive/rounds/PEOPLE.md 3.19), so the meta line
-   keeps the body column at 320 px and "<name> · guest · 3 changes · current" reads whole at rest.
-   The button is 20 px tall on the row's bottom line and never covers the note line above it: the
-   pick button stretches across the body column, and a centred 32 px overlay took its clicks (the
-   walk's versions.pick and versions.undo-restore read red on this lane's first run) */
-.ts-versions.is-history .ts-version {
-  position: relative;
-  grid-template-columns: 16px minmax(0, 1fr) auto;
-}
-
-.ts-versions.is-history .ts-version-restore {
-  position: absolute;
-  right: 36px;
-  bottom: 5px;
-  display: none;
-  height: 20px;
-  padding: 0 6px;
-  font-size: var(--pt-fs-sm);
-  line-height: 20px;
-  background: var(--pt-paper);
-}
-
-.ts-versions.is-history .ts-version:hover .ts-version-restore,
-.ts-versions.is-history .ts-version:focus-within .ts-version-restore {
-  display: inline-flex;
-}
-
-/* the badge after the author word sits on the meta line's baseline, outside the 140 px author
-   span so it never truncates (3.7) */
-.ts-version-meta .ts-trust-mark {
-  vertical-align: bottom;
-}
-
-.ts-version-mark {
-  display: inline-flex;
-  width: 16px;
-  height: 16px;
-  align-items: center;
-  justify-content: center;
-}
-
-.ts-chip-16 {
-  width: 16px;
-  height: 16px;
-}
-.ts-chip.is-blank.ts-chip-16 {
-  width: 16px;
-  height: 16px;
 }
 
 .ts-version-pick {
   appearance: none;
+  max-width: 100%;
   margin: 0;
   padding: 0;
   border: 0;
   background: none;
   color: inherit;
-  font: var(--pt-weight) inherit;
-  /* the shorthand resets the row time's tabular figures (.ts-version-note) */
+  font: inherit;
   font-variant-numeric: var(--pt-numerals);
   text-align: left;
   cursor: pointer;
-  max-width: 100%;
+}
+
+/* the whole row picks the version */
+.ts-version-pick::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
 }
 
 .ts-version-pick:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 1px;
+  outline: none;
 }
 
-.ts-version.is-picked {
-  background: var(--pt-tone);
+.ts-version:has(.ts-version-pick:focus-visible),
+.ts-version-window-row:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
+}
+
+.ts-version-meta {
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
+  font-variant-numeric: var(--pt-numerals);
+  overflow-wrap: anywhere;
 }
 
 .ts-version-author {
   display: inline-block;
   max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   vertical-align: bottom;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.ts-version-window-row {
-  appearance: none;
-  display: grid;
-  /* the marks strip sizes to its authors (docs/archive/rounds/PEOPLE.md 3.2): a one author window's text starts
-     at the standalone rows' text column, a four author window's moves right by its marks */
-  grid-template-columns: auto minmax(0, 1fr) 16px;
-  gap: 8px;
+.ts-version-meta .ts-trust-mark {
+  vertical-align: bottom;
+}
+
+.ts-version-tools {
+  position: absolute;
+  inset: 0 6px 0 auto;
+  z-index: 1;
+  display: flex;
   align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 40px;
-  margin: 0;
-  padding: 4px 8px 4px 16px;
-  border: 0;
-  background: none;
-  color: var(--pt-ink);
-  font: var(--pt-weight) inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.ts-versions.is-history .ts-version-window-row {
-  padding: 4px 8px 4px 16px;
+  opacity: 0;
+  transition: opacity var(--pt-dur-tint) var(--pt-ease);
 }
 
-.ts-version-window-row:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
-}
-.ts-versions.is-history .ts-version-meta {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.ts-versions.is-history .ts-version-window-row:hover {
-  background: var(--pt-tone-2);
+/* the two keys stand on the surface, so the words under them do not show through */
+.ts-version-tools .pt-ib {
+  background: linear-gradient(var(--pt-tone-2), var(--pt-tone-2)), var(--pt-paper);
 }
 
-/* the marks strip: as wide as its marks at 2 px gaps and the +N, never under one mark */
+.ts-version-tools .pt-ib:first-child:not(:last-child) {
+  margin-right: 2px;
+}
+
+.ts-version-tools .pt-ib:hover {
+  background: linear-gradient(var(--pt-tone-3), var(--pt-tone-3)), var(--pt-paper);
+}
+
+.ts-version:hover .ts-version-tools,
+.ts-version:focus-within .ts-version-tools {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .ts-version-tools {
+    position: static;
+    opacity: 1;
+  }
+}
+
+/* ---- a quarter of an hour of versions as one row that opens ---- */
 .ts-version-marks {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  width: auto;
-  min-width: 16px;
 }
 
-/* the +N count in the chrome's smallest size, 11 px tabular in ink-2 (authorship 15) */
+.ts-version-marks .ts-chip + .ts-chip {
+  margin-left: -8px;
+}
+
 .ts-version-marks-more {
-  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-display);
+  margin-left: 4px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
-  color: var(--pt-ink-2);
 }
 
 .ts-version-window-chevron {
-  color: var(--pt-ink-2);
-  font-size: var(--pt-fs-sm);
-}
-.ts-versions-list.is-window {
-  margin-left: 23px;
-  padding-left: 0;
-  margin-bottom: 4px;
+  display: inline-flex;
+  color: var(--pt-dim);
+  transition: transform var(--pt-dur-in) var(--pt-spring);
 }
 
-.ts-versions-foot {
-  margin-top: 12px;
-  padding-top: 8px;
+.ts-version-window-chevron svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.ts-version-window:not(.is-open) .ts-version-window-chevron {
+  transform: rotate(-90deg);
+}
+
+.ts-versions-list.is-window {
+  margin-left: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-version-window-chevron {
+    transition: none;
+  }
 }

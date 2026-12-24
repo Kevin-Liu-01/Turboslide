@@ -7,7 +7,7 @@ import type { ControlSpec } from './generate';
 import { isItemControl } from './sections';
 
 /**
- * Format options (gslides-parity SPEC 3.9; SPEC-2 section 5): the Inspector's generated controls
+ * Format options: the Inspector's generated controls
  * regrouped under Google's section names, in Google's order (R05 B7, F3): Size & rotation,
  * Position, Text fitting, Text, Colour, Picture, Adjustments, Drop shadow, Table, Chart data,
  * Line, Shape, List, Alt text, then the block's own Options. One table names the sections with an
@@ -26,9 +26,9 @@ export type FormatSectionId =
   | 'colour'
   | 'picture'
   | 'adjustments'
-  /** round three (gslides-parity SPEC-3 10.7): the deck's two tone screen over a picture */
+  /** the deck's two tone screen over a picture */
   | 'dither'
-  /** the features round, ship two (docs/archive/rounds/FEATURES.md 5.3): a shader block's one home */
+  /** a shader block's one home */
   | 'shader'
   | 'shadow'
   | 'table'
@@ -46,17 +46,12 @@ export type FormatSectionMeta = {
   icon: IconName;
   doc: string;
   /**
-   * A parked section (docs/FOCUS.md 3.2, 3.3): drawn only while Tools > Advanced tools is on. The
-   * Dither and Drop shadow sections belong to parked rows (`format.image.dither`,
-   * `format.dropShadow`; docs/archive/rounds/RETURN.md 2.15, 3.4 and question 7 of its section 9). The Table,
-   * Chart data and Shape sections returned with their features in the return round (RETURN.md 2.2,
-   * 2.4, 2.5) and Alt text in the product round (PRODUCT.md section 5). `presentFormatSections`
-   * applies the flag.
+   * A parked section: drawn only while Tools > Advanced tools is on (`presentFormatSections`).
    */
   advanced?: true;
 };
 
-/** The sections in the order the panel shows them (SPEC 3.9, 12 "Panels"; SPEC-2 section 5). */
+/** The sections in the order the panel shows them. */
 export const FORMAT_SECTIONS: ReadonlyArray<FormatSectionMeta> = [
   {
     id: 'size',
@@ -103,7 +98,7 @@ export const FORMAT_SECTIONS: ReadonlyArray<FormatSectionMeta> = [
     doc: 'The deck’s two tone screen over the picture, kept live',
     advanced: true,
   },
-  /* the features round, ship two (docs/archive/rounds/FEATURES.md 5.3, 5.10): the Shader section, a P0 section in
+  /* the Shader section, a P0 section in
      the default view; a parked control inside it is hidden through parked-controls.ts */
   {
     id: 'shader',
@@ -111,8 +106,6 @@ export const FORMAT_SECTIONS: ReadonlyArray<FormatSectionMeta> = [
     icon: 'cube',
     doc: 'The pattern’s preset, your brand kit’s colors and Glyphfield’s controls',
   },
-  /* Drop shadow draws in the default view since the polish round (docs/archive/rounds/POLISH.md 2.5 item 41;
-     polish/build/b4.md R5): the parked list of record parks no `format.dropShadow` */
   {
     id: 'shadow',
     title: 'Drop shadow',
@@ -144,8 +137,6 @@ export const FORMAT_SECTIONS: ReadonlyArray<FormatSectionMeta> = [
     doc: 'The shape and its adjustable sides',
   },
   { id: 'list', title: 'List', icon: 'list-bullet', doc: 'The items and how the list draws them' },
-  /* Alt text returned to the default view in the product round (docs/archive/rounds/PRODUCT.md section 5;
-     docs/archive/rounds/RETURN.md question 6, default return): an enterprise buyer's deck policy asks for it */
   {
     id: 'altText',
     title: 'Alt text',
@@ -156,7 +147,7 @@ export const FORMAT_SECTIONS: ReadonlyArray<FormatSectionMeta> = [
 ];
 
 /**
- * The sections a panel draws (docs/FOCUS.md 3.1): every section while Tools > Advanced tools is
+ * The sections a panel draws: every section while Tools > Advanced tools is
  * on, the sections without the `advanced` flag while it is off. Pure, so the panel calls it over
  * whatever block filter it already applies.
  */
@@ -168,20 +159,23 @@ export function presentFormatSections(
 }
 
 /**
- * The section that leads the panel for a block (docs/archive/rounds/FEATURES.md 2.2 rank 13; docs/archive/rounds/RETURN.md 2.5
- * for the chart): a chart's data is what a seller opens the panel for, and so is a table's Table
+ * The section that leads the panel for a block: a chart's data is what a seller opens the panel
+ * for, and so is a table's Table
  * section, which sat last of 64 controls and out of view at 900 px (audit-objects 22). Null for
  * every other block, whose sections keep Google's order.
  */
 export function leadingFormatSection(block: Block | undefined): FormatSectionId | null {
   if (block?.type === 'chart') return 'chart';
   if (block?.type === 'table') return 'table';
-  /* the features round, ship two (docs/archive/rounds/FEATURES.md 5.3): a shader's controls lead its panel */
+  /* a shader's controls lead its panel */
   if (block?.type === 'material') return 'shader';
   return null;
 }
 
-/** The sections with the block's leading section first; a stable sort, so the rest keep their order. */
+/**
+ * The sections with the block's leading section first; a stable sort, so the rest keep their
+ * order.
+ */
 export function sectionsInOrderFor(
   sections: ReadonlyArray<FormatSectionMeta>,
   block: Block | undefined,
@@ -224,9 +218,9 @@ const GEOMETRY =
   /^(radius|padding|height|length|orientation|arrowheads|width|weight|corner radius|shape)$/i;
 const PICTURE_FIELDS =
   /^(caption|caption size|crop|crop anchor|border|fit|aspect|width|asset|assets|picture|name|size|position)$/i;
-/** The round two fields the panel draws as its own sections, never as generated rows (SPEC-2 section 5). */
+/** The round two fields the panel draws as its own sections, never as generated rows. */
 const OWN_SECTION_PATHS: ReadonlySet<string> = new Set([
-  /* the features round, ship two (docs/archive/rounds/FEATURES.md 5.3): the Shader section draws the recipe */
+  /* the Shader section draws the recipe */
   '/materialId',
   '/uniforms',
   '/anchor',
@@ -268,7 +262,10 @@ const OWN_SECTION_PATHS: ReadonlySet<string> = new Set([
   '/cells',
 ]);
 
-/** Where a slide's own control goes: the layout fields to Layout, the picture to Picture, the rest leave the panel. */
+/**
+ * Where a slide's own control goes: the layout fields to Layout, the picture to Picture, the rest
+ * leave the panel.
+ */
 export function formatSectionOfSlideControl(spec: ControlSpec): FormatSectionId | null {
   if (spec.path === '/picture/asset' || spec.group === 'Asset') return 'picture';
   if (spec.path === '/background') return null;
@@ -279,7 +276,7 @@ export function formatSectionOfSlideControl(spec: ControlSpec): FormatSectionId 
 }
 
 /**
- * Where a block's control goes (SPEC 3.9; SPEC-2 section 5). The position composite is drawn by
+ * Where a block's control goes. The position composite is drawn by
  * the panel itself as Size & rotation and Position, so it routes to `size`; the round two fields
  * (`trim`, `mask`, `adjust`, `frame`, `shadow`, `autofit`, `valign`, `padding`, `alt`, the line
  * and chart fields) are drawn by their own sections and route there, so no generated row repeats
@@ -301,9 +298,7 @@ export function formatSectionOfBlockControl(
   if (spec.path === '/outline') return 'colour';
   if (block.type === 'chart') return 'chart';
   if (block.type === 'shape') {
-    /* a field the kind never draws leaves the panel (docs/archive/rounds/POLISH.md 2.6 item 52; audit-chrome
-       item 7, audit-objects item 13: a rectangle listed Corner radius, Arrowheads, Orientation
-       and Height, and two sections were titled Shape): the schema's own rule says which apply */
+    /* a field the kind never draws leaves the panel: the schema's own rule says which apply */
     if (!shapeFieldApplies(spec.path, block)) return null;
     if (isLineKind(block.shape)) {
       if (spec.kind === 'typography' || spec.path === '/text') return null;
@@ -331,10 +326,8 @@ export function formatSectionOfBlockControl(
     return 'table';
   }
   if (block.type === 'material') {
-    /* the features round, ship two (docs/archive/rounds/FEATURES.md 5.3): the recipe fields are the Shader
-       section's own; the caption, the caption size and the flow height leave the panel (the
-       polish round, docs/archive/rounds/POLISH.md 2.5 item 47; polish/build/b4.md R11: no Text section and no
-       second Height stepper for a shader, Size and rotation draws the box) */
+    /* the recipe fields are the Shader section's own; the caption, its size and the flow height
+       leave the panel, since Size and rotation draws the box */
     if (spec.path === '/caption' || spec.path === '/captionSize' || spec.path === '/height')
       return null;
     if (spec.path === '/asset') return null;
@@ -350,8 +343,8 @@ export function formatSectionOfBlockControl(
   if (spec.kind === 'color') return 'colour';
   if (spec.kind === 'typography') return 'text';
   if (PICTURE_TYPES.has(block.type)) {
-    /* a shot's and a picture's generated rows leave the panel (docs/archive/rounds/POLISH.md 2.5 item 40;
-       polish/build/b4.md R4): the hand built Image options section is the whole picture panel,
+    /* a shot's and a picture's generated rows leave the panel: the hand built Image options
+       section is the whole picture panel,
        so no "Asset", "Role", "resample", "Fit" or "Caption size" row names an internal thing;
        pair, tiles and details keep their generated rows */
     if (block.type === 'shot' || block.type === 'picture') return null;
@@ -384,12 +377,15 @@ export function isOwnSectionPath(path: string): boolean {
   return OWN_SECTION_PATHS.has(path);
 }
 
-/** True for a block that shows an asset whose description the Alt text section edits as `asset.alt` (SPEC-2 0.51). */
+/**
+ * True for a block that shows an asset whose description the Alt text section edits as
+ * `asset.alt`.
+ */
 export function hasAltText(block: Block): boolean {
   return PICTURE_TYPES.has(block.type) && block.type !== 'icon';
 }
 
-/** True for a block Text fitting applies to (SPEC-2 0.41, 2.1.5): heading, paragraph, text, box and shape. */
+/** True for a block Text fitting applies to: heading, paragraph, text, box and shape. */
 export function hasTextFitting(block: Block): boolean {
   return (
     block.type === 'text' ||
@@ -401,7 +397,7 @@ export function hasTextFitting(block: Block): boolean {
 }
 
 /**
- * True for a block Drop shadow applies to (SPEC-2 2.3.4): the types whose schema carries the
+ * True for a block Drop shadow applies to: the types whose schema carries the
  * `shadow` field (box, shape, text, shot, picture, icon, table and chart), read from the schema so
  * the section appears exactly where `block.shadow` is accepted and follows the schema when a type
  * gains the field. A heading or a paragraph carries none, so the text context menu's Drop shadow
@@ -413,7 +409,7 @@ export function hasShadow(block: Block): boolean {
 }
 
 /**
- * True for a block the Dither section serves (gslides-parity SPEC-3 10.7; research-3 06 4.7): a shot
+ * True for a block the Dither section serves: a shot
  * or a picture object, whose `dither` field is the deck's two tone screen over the picture; an icon
  * has no continuous source to screen.
  */
@@ -421,12 +417,12 @@ export function hasDither(block: Block): boolean {
   return block.type === 'shot' || block.type === 'picture';
 }
 
-/** True for a block Adjustments applies to (SPEC-2 2.5.3): shot, picture; icon takes transparency only. */
+/** True for a block Adjustments applies to: shot, picture; icon takes transparency only. */
 export function hasAdjustments(block: Block): boolean {
   return block.type === 'shot' || block.type === 'picture' || block.type === 'icon';
 }
 
-/** True for a block the Picture section serves (SPEC-2 section 5). */
+/** True for a block the Picture section serves. */
 export function hasPicture(block: Block): boolean {
   return (
     block.type === 'shot' ||

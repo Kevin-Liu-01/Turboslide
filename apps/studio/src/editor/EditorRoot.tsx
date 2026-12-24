@@ -54,7 +54,7 @@ import { usePtShell, usePtStage } from '@turboslide/chrome/shell-context';
 import type { ShellItem, ShellMode, ShellSection } from '@turboslide/chrome/shell-data';
 import { SourceDrawer } from '@turboslide/chrome/SourceDrawer';
 import type { SourceOwnerApi } from '@turboslide/chrome/SourceDrawer';
-import type { SaveState } from '@turboslide/chrome/StatusChip';
+import type { SaveState } from '@turboslide/chrome/editor-shell';
 import { TwinStage } from '@turboslide/chrome/TwinStage';
 import { ViewerShell } from '@turboslide/chrome/ViewerShell';
 import { labelFor } from '@turboslide/identity/labels';
@@ -2640,7 +2640,7 @@ function RejectCard({
                   void navigator.clipboard?.writeText(notice.text).catch(() => undefined);
                 }}
               >
-                <span className="pt-lb">Copy text</span>
+                <span className="pt-lb">Copy Text</span>
               </button>
             ) : null}
             <button

@@ -6,6 +6,7 @@ import type { Page } from '@playwright/test';
 
 import { setAdvancedTools } from './advanced-tools';
 import { chooseOption } from './choose-option';
+import { openMenu } from './open-menu';
 
 // B5's chart spec (gslides-parity SPEC-2 11.6 `charts.spec.ts`; MILESTONES-2 B5 item 5): Insert >
 // Chart > Bar; the data grid edits a value and adds a series; Chart type to Pie keeps the first
@@ -157,7 +158,7 @@ test('Insert > Chart > Bar lands a chart with the placeholder data, centred at 9
   await setAdvancedTools(page, true);
   const start = await invoke<Info>(page, 'deck.info');
   expect(start.counts.charts ?? 0).toBe(0);
-  await page.locator('[data-control="menubar.insert"]').click();
+  await openMenu(page, 'insert');
   const row = page.locator('[data-menu-item="insert.chart"]');
   await expect(row).toBeVisible();
   await row.hover();

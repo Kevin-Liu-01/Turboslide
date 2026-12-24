@@ -24,6 +24,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { openMenu } from '../probes/menus.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const require = createRequire(join(ROOT, 'package.json'));
@@ -349,7 +350,7 @@ const FIGURES = [
     name: 'file-download',
     page: 'edit',
     open: async (tab) => {
-      await tab.locator('[data-control="menubar.file"]').click();
+      await openMenu(tab, 'file');
       await tab.locator('[data-control="menu.file.download"]').hover();
       await tab.locator('[data-control="menu.file.download.pptx"]').waitFor({ timeout: 30_000 });
       await tab.waitForTimeout(600);

@@ -45,6 +45,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { launchBrowser } from '../packages/headless/src/launch.ts';
+import { menuIds, openMenu } from './probes/menus.mjs';
 
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(`--${name}`);
@@ -168,11 +169,10 @@ async function openSurfaces(page, options) {
     results.push({ surface: name, hits: missing, titleOnly, sentenceless });
   };
   await collect('page');
-  /* each menu bar menu, opened from its title (the menu rows carry plates like any control) */
-  for (const title of await page.$$('[data-control^="menubar."]')) {
-    const id = (await title.getAttribute('data-control'))?.slice('menubar.'.length);
+  /* each menu, opened from the Menus key (the menu rows carry plates like any control) */
+  for (const id of await menuIds(page)) {
     try {
-      await title.click({ timeout: 1000 });
+      await openMenu(page, id, { timeout: 2000 });
       await page.waitForSelector('[role="menu"]', { timeout: 2000 });
       await collect(`${id} menu`);
     } catch {

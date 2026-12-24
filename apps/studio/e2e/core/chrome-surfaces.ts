@@ -24,6 +24,7 @@ import {
 } from './lib';
 import { chooseOption } from '../choose-option';
 import { isCoreId } from './matrix';
+import { openMenu } from '../open-menu';
 
 // Lane D2's rows of the design round in core/chrome.spec.ts (docs/DESIGN.md 10.2, 11): the
 // editor's floating surfaces in their layers of the stacking scale (the browser's top layer
@@ -400,7 +401,6 @@ async function walkOf(browser: Browser, width: number, appearance: Appearance): 
     await take(walk.controls, 'a toolbar button', '[data-control="toolbar.undo"]');
     await take(walk.controls, 'the font size field', '.ts-tb-size-field');
     await take(walk.structure, 'the title row', '.ts-title-row');
-    if (!phone) await take(walk.structure, 'the menu bar', '.ts-menubar');
     await take(walk.structure, 'the filmstrip column', '.pt-sb');
     await take(walk.structure, 'a thumbnail', '.ts-thumb');
     await take(walk.structure, 'the sheet', '.ts-stagewrap.ts-editor .pt-slide:not(.is-leaving)');
@@ -422,7 +422,8 @@ async function walkOf(browser: Browser, width: number, appearance: Appearance): 
       await page.mouse.move(5, 300);
     }
     /* a menu and its submenu */
-    await ctl(page, phone ? 'toolbar.menus' : 'menubar.insert').click();
+    if (phone) await ctl(page, 'toolbar.menus').click();
+    else await openMenu(page, 'insert');
     await page.locator('.ts-menu').first().waitFor({ timeout: 8000 });
     await page.waitForTimeout(300);
     await take(walk.floating, 'a menu', '.ts-menu');
@@ -1103,7 +1104,7 @@ export function chromeSurfaces(): string[] {
     await check('the tooltip', '#pt-tip', 'tooltip');
     await page.mouse.move(700, 600);
     /* a menu and its submenu */
-    await ctl(page, 'menubar.insert').click();
+    await openMenu(page, 'insert');
     await page.locator('#ts-menu-insert').waitFor({ timeout: 8000 });
     await check('the Insert menu', '#ts-menu-insert', 'popover');
     const subRow = page.locator('#ts-menu-insert .ts-menu-item[aria-haspopup="menu"]').first();
@@ -1456,7 +1457,7 @@ export function chromeSurfaces(): string[] {
       /* a menu in a 360 px tall window */
       await page.setViewportSize({ width: 1440, height: 360 });
       await page.waitForTimeout(300);
-      await ctl(page, 'menubar.insert').click();
+      await openMenu(page, 'insert');
       await page.locator('#ts-menu-insert').waitFor({ timeout: 8000 });
       await page.waitForTimeout(300);
       judge(
@@ -1678,7 +1679,7 @@ export function chromeSurfaces(): string[] {
   row('chrome.type.default-glyphs', async ({ browser }) => {
     test.setTimeout(300_000);
     const page = await fresh(await personIn(browser, 'light'));
-    await ctl(page, 'menubar.insert').click();
+    await openMenu(page, 'insert');
     await page.locator('#ts-menu-insert').waitFor({ timeout: 8000 });
     const chrome = await page.evaluate(() => {
       const out: string[] = [];

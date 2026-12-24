@@ -1,59 +1,79 @@
+/* Notifications and Activity: one row a line of news, the person's mark, the sentence and the
+   time. An unread row stands on a tone with an accent dot. */
 .ts-inbox-list,
 .ts-activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin: 0;
-  padding: 0;
+  padding: 0 calc(var(--pt-pad) - 12px);
   list-style: none;
 }
 
 .ts-inbox-row,
 .ts-activity-row {
-  height: 40px;
+  height: 60px;
 }
 
 .ts-inbox-row-btn,
 .ts-activity-row-in {
-  position: relative;
   appearance: none;
+  position: relative;
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 4ch;
-  gap: 8px;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
+  gap: 12px;
   box-sizing: border-box;
   width: 100%;
-  height: 40px;
+  height: 100%;
   margin: 0;
-  padding: 0 14px 0 12px;
+  padding: 0 12px;
   border: 0;
+  border-radius: var(--pt-radius);
   background: none;
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1.3 var(--pt-text);
+  color: var(--pt-ink-2);
+  font: var(--pt-weight) var(--pt-fs) / 1.35 var(--pt-text);
   text-align: left;
   cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-.ts-activity-row-in {
+.ts-activity-row-in:not([role='button']) {
   cursor: default;
 }
 
-.ts-inbox-row-btn:hover {
+.ts-inbox-row.is-unread .ts-inbox-row-btn {
+  background: var(--pt-tone);
+  color: var(--pt-ink);
+}
+
+.ts-inbox-row-btn:hover,
+.ts-inbox-row.is-unread .ts-inbox-row-btn:hover,
+.ts-activity-row-in[role='button']:hover {
   background: var(--pt-tone-2);
 }
 
-.ts-inbox-row-btn:focus-visible {
+.ts-inbox-row-btn:focus-visible,
+.ts-activity-row-in:focus-visible {
   outline: 2px solid var(--pt-ink);
   outline-offset: -2px;
 }
 
+/* a sentence takes two lines, then it is cut; the tooltip has the whole of it */
 .ts-inbox-sentence,
 .ts-activity-sentence {
-  white-space: nowrap;
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .ts-inbox-time,
 .ts-activity-time {
-  color: var(--pt-ink-2);
+  align-self: start;
+  min-width: 3ch;
+  margin-top: 12px;
+  color: var(--pt-dim);
   font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
   text-align: right;
@@ -61,39 +81,26 @@
 
 .ts-inbox-dot {
   position: absolute;
-  right: 4px;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  background: var(--pt-ink);
-  opacity: 0;
+  right: 14px;
+  bottom: 14px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pt-accent);
+  scale: 0;
+  transition: scale var(--pt-dur-in) var(--pt-bounce);
 }
 
 .ts-inbox-row.is-unread .ts-inbox-dot {
-  opacity: 1;
+  scale: 1;
 }
 
-.ts-inbox-foot,
-.ts-activity-foot {
-  display: flex;
-  justify-content: flex-end;
-  padding: 8px 12px;
+.ts-inbox-foot {
+  padding: 12px calc(var(--pt-pad) - 12px);
 }
 
-.ts-inbox-markall {
-  height: var(--pt-row-h);
-}
-
-/* the Activity panel's tabs: the one built tab and the Viewers stub with its clause */
 .ts-activity-tabs {
   display: flex;
-  gap: 2px;
-  padding: 8px 12px;
-}
-
-.ts-activity-kind {
-  color: var(--pt-ink-2);
-  font-size: var(--pt-fs-sm);
-  text-transform: capitalize;
+  gap: 4px;
+  padding: 0 var(--pt-pad) 12px;
 }

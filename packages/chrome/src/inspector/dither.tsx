@@ -21,24 +21,26 @@ import { Seg } from '../Seg';
 import { ToolButton } from '../ToolButton';
 import { tipProps } from '../Tooltip';
 import { DITHER } from '../menus/strings';
-import { CheckField, NumberField, PanelButton, SelectField, ToggleRow } from './fields';
+import {
+  CheckField,
+  NumberField,
+  PanelButton,
+  SelectField,
+  SliderField,
+  ToggleRow,
+} from './fields';
 import type { SectionWrite } from './fields';
 import { controlsFor } from './generate';
 
 import './dither.css';
 
 /**
- * The dither tool (SPEC 6.5: "treatment parameters with the live two-tone preview from
- * dither.worker.ts and its metrics, Recapture"; MILESTONES M5 item 2). The treatment controls
- * are generated from the two-tone treatment schema (black and white points, gamma, blur, channel,
- * invert, minimum filter, polarity, crop), each labelled `<asset id>: <label>` with the id
- * `asset.<id>.treatment.<field>`. A change goes to the worker with the asset's source picture
- * (Asset.sourceFile, kept by `asset add --two-tone`) and the plate rectangle, and both twins come
- * back as 1600 by 900 bitmaps drawn on two canvases with the plate drawn over them, beside the
- * lit fraction and the lit cells under the plate and in its 30 px band (the metrics the rounds
- * counted by hand, OPENERS.md). Recapture writes the draft through `asset.dither`, the same
- * pipeline the CLI runs; Measure reads the committed twins back. Without a source on disk (the
- * imported deck) the section shows the committed twins and the recorded metrics.
+ * The dither tool of an asset. The treatment controls are generated from the two-tone treatment
+ * schema, each labelled `<asset id>: <label>` with the id `asset.<id>.treatment.<field>`. A change
+ * goes to the worker with the asset's source picture and the plate rectangle, and both twins come
+ * back as bitmaps drawn on two canvases with the plate over them. Recapture writes the draft
+ * through `asset.dither`; Measure reads the committed twins back. Without a source in the deck the
+ * section shows the committed twins and their recorded metrics.
  */
 export type DitherWorkerLike = {
   postMessage: (message: unknown, transfer?: Transferable[]) => void;
@@ -66,7 +68,10 @@ export type DitherSectionProps = {
   revision: number;
   dispatch: EditorDispatch;
   assetUrl?: (path: string) => string;
-  /** builds the worker (the studio: new Worker(new URL('../workers/dither.worker.ts', import.meta.url), { type: 'module' })) */
+  /**
+   * builds the worker (the studio: new Worker(new URL('../workers/dither.worker.ts',
+   * import.meta.url), { type: 'module' }))
+   */
   createWorker?: () => DitherWorkerLike;
   busy?: boolean;
   onNotice?: (line: string) => void;
@@ -359,9 +364,9 @@ export function DitherSection({
           ))}
         </ul>
       ) : null}
-      <div className="ts-insp-row">
+      <div className="ts-insp-row is-wide">
         <span className="ts-insp-label">Plate</span>
-        <div className="ts-insp-field">
+        <div className="ts-insp-field ts-ctl-seg">
           <Seg
             options={[
               { value: 'none', label: 'none', title: `${asset.id}: no plate` },
@@ -374,7 +379,6 @@ export function DitherSection({
             value={plate ?? 'none'}
             onChange={(next) => setPlate(next === 'none' ? undefined : next)}
             label={`${asset.id}: Plate`}
-            className="is-small"
             control={`asset.${asset.id}.plate`}
           />
         </div>
@@ -387,11 +391,12 @@ export function DitherSection({
           onChange={(value) => setDraft((current) => setAt(current, spec.path, value))}
         />
       ))}
-      <div className="ts-dither-actions">
+      <div className="ts-fo-buttons">
         <ToolButton
           title="Recapture"
           doc="Runs asset.dither: the two-tone pipeline from the source again, writing both twins."
           label="Recapture"
+          className="ts-fo-button"
           control={`asset.${asset.id}.recapture`}
           onClick={recapture}
           solid
@@ -400,6 +405,7 @@ export function DitherSection({
           title="Measure"
           doc="Runs asset.dither --from-recorded: reads the committed twins back and records their plate metrics."
           label="Measure"
+          className="ts-fo-button"
           control={`asset.${asset.id}.measure`}
           onClick={measure}
         />
@@ -409,18 +415,10 @@ export function DitherSection({
 }
 
 // ---------------------------------------------------------------------------------------------
-// Round three: the Format options Dither section (gslides-parity SPEC-3 0.36, 0.37, 10.7; research-3
-// 06 4.7). The block level field on a shot or a picture object, in Google's position (after
-// Adjustments, before Drop shadow, where Recolor sits) with the tools' shared words (DITHER in
-// menus/strings.ts): Dither (the toggle, the field's presence), Preset (Neutral and Photograph,
-// highlighted by equality and never stored, 0.36), Pattern, Tone with a Steps stepper for the
-// original colours, Cell, Strength, Ink point, Paper point, Midtones, Invert, Light theme, the
-// Metrics line (reserved as "Not measured" until a frame speaks), Advanced (Blur, Thicken, Channel,
-// Seed) and Reset. Every row carries `data-control="formatOptions.dither.<row>"` and the Tooltip
-// primitive. A slider previews on every input event through the live overlay
-// (`EditorHandle.ditherPreview`, else the viewer's `previewDither`) and commits once on pointer up,
-// so the store sees one write per drag. The write is the field as `block.set /dither` in the page,
-// which is what `picture.dither` runs on the window transport (SPEC-3 10.5).
+// The Dither section of Format options: the `dither` field on a shot or a picture object. A slider
+// previews on every input through the live overlay (`EditorHandle.ditherPreview`, else the
+// viewer's `previewDither`) and commits once on release, so the store sees one write per drag. The
+// two presets are read by equality and never stored.
 
 export type DitherFormatSectionProps = {
   block: Block;
@@ -435,7 +433,10 @@ export function ditherOf(block: Block): PictureDither | undefined {
   return block.dither;
 }
 
-/** The field with a patch applied; a value equal to its default is dropped so the stored field stays short. */
+/**
+ * The field with a patch applied; a value equal to its default is dropped so the stored field
+ * stays short.
+ */
 export function patchDither(dither: PictureDither, patch: Partial<PictureDither>): PictureDither {
   const next: Record<string, unknown> = { ...dither, ...patch };
   for (const [key, value] of Object.entries(next)) {
@@ -447,7 +448,7 @@ export function patchDither(dither: PictureDither, patch: Partial<PictureDither>
   return next as PictureDither;
 }
 
-/** The words of the metrics line (SPEC-3 10.7, 15): "Lit 8.9 percent", the plate clearance, the two warnings. */
+/** The words of the metrics line: "Lit 8.9 percent", the plate clearance, the two warnings. */
 export function metricsWords(
   metrics: {
     litFraction?: number;
@@ -466,80 +467,6 @@ export function metricsWords(
   return parts.join('; ');
 }
 
-/** A range input that previews on every input and commits once on release, with a value field. */
-function PreviewSlider({
-  label,
-  value,
-  min,
-  max,
-  step = 1,
-  control,
-  disabled,
-  doc,
-  unit,
-  onPreview,
-  onCommit,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step?: number;
-  control: string;
-  disabled?: boolean;
-  doc?: string;
-  unit?: string;
-  onPreview: (value: number) => void;
-  onCommit: (value: number) => void;
-}) {
-  const [live, setLive] = useState<number | null>(null);
-  const shown = live ?? value;
-  const tip = tipProps({ name: label, ...(doc === undefined ? {} : { doc }) });
-  const commit = () => {
-    if (live !== null && live !== value) onCommit(live);
-    setLive(null);
-  };
-  return (
-    <div className={`ts-fo-slider ts-dither-row${disabled ? ' is-disabled' : ''}`}>
-      <span className="ts-fo-field-label">{label}</span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={shown}
-        aria-label={label}
-        aria-valuetext={`${shown}${unit ?? ''}`}
-        data-control={`${control}.slider`}
-        disabled={disabled}
-        {...tip}
-        onChange={(event) => {
-          const next = Number(event.target.value);
-          setLive(next);
-          onPreview(next);
-        }}
-        onPointerUp={commit}
-        onKeyUp={commit}
-        onBlur={(event) => {
-          tip.onBlur(event);
-          commit();
-        }}
-      />
-      <NumberField
-        label={`${label} value`}
-        value={shown}
-        onCommit={onCommit}
-        control={control}
-        disabled={disabled}
-        step={step}
-        min={min}
-        max={max}
-        unit={unit}
-      />
-    </div>
-  );
-}
-
 /** An event whose target the handler compares with the element it sits on. */
 type TargetedEvent = { target: EventTarget; currentTarget: EventTarget };
 
@@ -553,20 +480,14 @@ function onSelf<TEvent extends TargetedEvent>(
 }
 
 /**
- * A row of the section whose group carries the Tooltip primitive (SPEC-3 10.7: "every row carries
- * `data-control` and the Tooltip primitive"; VERIFICATION-3 finding 14): the row's name and its
- * sentence show after a rest over the label or the gaps between the options, and `data-tip` sits
- * over the group's `data-control` for the audit's closest rule. The option buttons keep their own
- * plates: a focus, a press or a key on one bubbles here and must neither replace the option's
- * plate nor show one on a click, so those handlers act only on the row itself; the hover handlers
- * stay as they are, because React sends the mouse enter to the row before the option and the
- * option's schedule wins.
+ * A row whose label and gaps carry the row's own tooltip. An option inside keeps its own: a focus,
+ * a press or a key on one bubbles here, so those handlers act only on the row itself.
  */
 function TipRow({ name, doc, children }: { name: string; doc: string; children: ReactNode }) {
   const tip = tipProps({ name, doc });
   return (
     <div
-      className="ts-fo-row ts-dither-row"
+      className="ts-fo-row"
       {...tip}
       onFocus={onSelf(tip.onFocus)}
       onBlur={onSelf(tip.onBlur)}
@@ -589,7 +510,8 @@ export function DitherFormatSection({ block, write, assets }: DitherFormatSectio
   const [advanced, setAdvanced] = useState(false);
   const [measured, setMeasured] = useState<{ litFraction: number } | null>(null);
 
-  /* the metrics line: the newest live frame of this block, else the variant a materialization recorded */
+  /* the metrics line: the newest live frame of this block, else the variant a materialization
+     recorded */
   useEffect(() => {
     setMeasured(null);
     if (typeof document === 'undefined') return;
@@ -645,7 +567,7 @@ export function DitherFormatSection({ block, write, assets }: DitherFormatSectio
         disabled={write.busy}
         doc={words.help}
       />
-      <div className="ts-fo-row ts-dither-row">
+      <div className="ts-fo-row">
         <span className="ts-fo-field-label">{words.preset}</span>
         <div className="ts-fo-buttons">
           <PanelButton
@@ -719,19 +641,16 @@ export function DitherFormatSection({ block, write, assets }: DitherFormatSectio
         />
       </TipRow>
       {resolved.tone === 'original' ? (
-        <div className="ts-fo-row ts-dither-row">
-          <span className="ts-fo-field-label">Steps</span>
-          <NumberField
-            label="Steps"
-            value={resolved.steps}
-            min={2}
-            max={7}
-            step={1}
-            control="formatOptions.dither.steps"
-            onCommit={(value) => patch({ steps: Math.round(value) })}
-            disabled={disabled}
-          />
-        </div>
+        <NumberField
+          label="Steps"
+          value={resolved.steps}
+          min={2}
+          max={7}
+          step={1}
+          control="formatOptions.dither.steps"
+          onCommit={(value) => patch({ steps: Math.round(value) })}
+          disabled={disabled}
+        />
       ) : null}
       <TipRow name={words.cell} doc="The size of one cell of the screen, in sheet px">
         <ToggleRow<'1' | '2' | '3' | '4'>
@@ -748,7 +667,7 @@ export function DitherFormatSection({ block, write, assets }: DitherFormatSectio
           disabled={disabled}
         />
       </TipRow>
-      <PreviewSlider
+      <SliderField
         label={words.strength}
         value={Math.round(resolved.strength * 100)}
         min={0}
@@ -760,7 +679,7 @@ export function DitherFormatSection({ block, write, assets }: DitherFormatSectio
         onCommit={(value) => patch({ strength: value / 100 })}
         disabled={disabled}
       />
-      <PreviewSlider
+      <SliderField
         label={words.inkPoint}
         value={resolved.black}
         min={0}
@@ -771,7 +690,7 @@ export function DitherFormatSection({ block, write, assets }: DitherFormatSectio
         onCommit={(value) => patch({ black: value })}
         disabled={disabled}
       />
-      <PreviewSlider
+      <SliderField
         label={words.paperPoint}
         value={resolved.white}
         min={0}
@@ -782,7 +701,7 @@ export function DitherFormatSection({ block, write, assets }: DitherFormatSectio
         onCommit={(value) => patch({ white: value })}
         disabled={disabled}
       />
-      <PreviewSlider
+      <SliderField
         label={words.midtones}
         value={resolved.gamma}
         min={0.5}
@@ -830,7 +749,7 @@ export function DitherFormatSection({ block, write, assets }: DitherFormatSectio
       >
         {on ? metricsWords(measured ?? recorded) : words.notMeasured}
       </p>
-      <div className="ts-fo-row ts-dither-row">
+      <div className="ts-fo-buttons">
         <PanelButton
           label={words.advanced}
           control="formatOptions.dither.advanced"
@@ -850,35 +769,29 @@ export function DitherFormatSection({ block, write, assets }: DitherFormatSectio
         />
       </div>
       {advanced ? (
-        <div className="ts-dither-advanced">
-          <div className="ts-fo-row ts-dither-row">
-            <span className="ts-fo-field-label">Blur</span>
-            <NumberField
-              label="Blur"
-              value={resolved.blur}
-              min={0}
-              max={8}
-              step={0.1}
-              control="formatOptions.dither.advanced.blur"
-              onCommit={(value) => patch({ blur: value })}
-              disabled={disabled}
-              unit="px"
-            />
-          </div>
-          <div className="ts-fo-row ts-dither-row">
-            <span className="ts-fo-field-label">{words.thicken}</span>
-            <NumberField
-              label={words.thicken}
-              value={resolved.minFilter}
-              min={0}
-              max={9}
-              step={1}
-              control="formatOptions.dither.advanced.minFilter"
-              onCommit={(value) => patch({ minFilter: Math.round(value) })}
-              disabled={disabled}
-              unit="px"
-            />
-          </div>
+        <div className="ts-fo-fields">
+          <NumberField
+            label="Blur"
+            value={resolved.blur}
+            min={0}
+            max={8}
+            step={0.1}
+            control="formatOptions.dither.advanced.blur"
+            onCommit={(value) => patch({ blur: value })}
+            disabled={disabled}
+            unit="px"
+          />
+          <NumberField
+            label={words.thicken}
+            value={resolved.minFilter}
+            min={0}
+            max={9}
+            step={1}
+            control="formatOptions.dither.advanced.minFilter"
+            onCommit={(value) => patch({ minFilter: Math.round(value) })}
+            disabled={disabled}
+            unit="px"
+          />
           <SelectField<NonNullable<PictureDither['channel']>>
             label="Channel"
             value={resolved.channel}
@@ -893,19 +806,16 @@ export function DitherFormatSection({ block, write, assets }: DitherFormatSectio
             disabled={disabled}
             doc="The channel read as the tone"
           />
-          <div className="ts-fo-row ts-dither-row">
-            <span className="ts-fo-field-label">Seed</span>
-            <NumberField
-              label="Seed"
-              value={resolved.seed}
-              min={-(2 ** 31)}
-              max={2 ** 31 - 1}
-              step={1}
-              control="formatOptions.dither.advanced.seed"
-              onCommit={(value) => patch({ seed: Math.round(value) })}
-              disabled={disabled}
-            />
-          </div>
+          <NumberField
+            label="Seed"
+            value={resolved.seed}
+            min={-(2 ** 31)}
+            max={2 ** 31 - 1}
+            step={1}
+            control="formatOptions.dither.advanced.seed"
+            onCommit={(value) => patch({ seed: Math.round(value) })}
+            disabled={disabled}
+          />
         </div>
       ) : null}
     </div>

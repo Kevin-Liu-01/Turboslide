@@ -1,5 +1,5 @@
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { EMOJI_PALETTE } from '@turboslide/schema/comments';
 
@@ -25,23 +25,25 @@ import {
   trustWordOf,
 } from '../presence/IdentityChip';
 import { tipProps } from '../Tooltip';
-import { bodySegments, shortTime } from './comments-model';
+import { bodySegments, cardInRoom, shortTime } from './comments-model';
 import { ReplyBox } from './ReplyBox';
 
 import './comments.css';
 
+/** The space between the slide and a card that stands beside it. */
+const CARD_GAP = 12;
+
 /**
- * The comment card (gslides-parity SPEC-3 5.3, 14; research 08 section 9, 11 6.8): a floating
- * layer beside the anchored object with the thread's comments (a 24 px chip, the name and trust
- * word, the tabular time, the body as text with the mentioned people's 14 px chips inline), the
+ * The comment card: a floating layer beside the anchored object with the thread's comments, the
  * Resolve tick at its top right ("Done" for the assignee), a More menu per comment (Edit for the
  * author, Delete for the author or the owner, Get link to this comment, Reassign), a reaction
- * button on hover with the 24 emoji palette, the reply box under the thread, and a tombstone with
- * Undo when the first comment is deleted. The card traps focus and answers the chords of section
- * 14 inside it: `j` and `k` move to the next and previous thread, `r` replies, `e` resolves, `u`
- * and Esc leave and return focus to the marker. A new thread renders the same card with the
- * comment box alone. No hue anywhere; every name is a text node.
+ * button with the 24 emoji palette, the reply box under the thread, and a tombstone with Undo when
+ * the first comment is deleted. The card traps focus and answers its own chords: `j` and `k` move
+ * to the next and previous thread, `r` replies, `e` resolves, `u` and Esc leave and return focus
+ * to the marker. A new thread renders the same card with the comment box alone. Every name is a
+ * text node.
  */
+
 /**
  * The one refusal a placed comment can meet on the server (server/comments.ts `placeAnchor`, the
  * CLI's records/comments.ts): the anchor names a block the current document does not hold. The
@@ -54,8 +56,8 @@ export function isUnplacedAnchorRefusal(error: unknown): boolean {
 
 /**
  * The slide anchor a block, text or cell anchor falls back to when the server refuses it as
- * naming nothing (docs/FOCUS.md section 5 rank 19: the title placeholder of a title slide is a
- * slide field, not a block, and the comment lands on the slide). A slide or deck anchor has no
+ * naming nothing (the title placeholder of a title slide is a slide field,
+ * not a block, so the comment lands on the slide). A slide or deck anchor has no
  * fallback and returns null.
  */
 export function slideFallbackOf(anchor: CommentAnchorView): CommentAnchorView | null {
@@ -173,10 +175,10 @@ function CommentRow({
       data-comment={comment.id}
     >
       <div className="ts-comment-head">
-        <IdentityChip identity={comment.author} size={24} />
+        <IdentityChip identity={comment.author} size={32} />
         <span className="ts-comment-who">
           <span className="ts-comment-name">{nameOf(comment.author)}</span>
-          {/* the badge for a verified author, the guest word for a typed name (docs/archive/rounds/PEOPLE.md 3.7) */}
+          {/* the badge for a verified author, the guest word for a typed name */}
           {trustMarkOf(comment.author) !== null ? (
             <TrustMark identity={comment.author} className="ts-comment-badge" />
           ) : trust !== null ? (
@@ -399,6 +401,32 @@ export function CommentCard({
 }: CommentCardProps) {
   const root = useRef<HTMLDivElement>(null);
   const [replying, setReplying] = useState(false);
+  /* the place asked for, moved into the stage once the card's size is known */
+  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
+  const beside = anchor.kind === 'slide';
+  const askLeft = style?.left ?? 0;
+  const askTop = style?.top ?? 0;
+  useLayoutEffect(() => {
+    const el = root.current;
+    const parent = el?.offsetParent?.getBoundingClientRect();
+    const room = el?.closest('.pt-stagewrap')?.getBoundingClientRect();
+    if (!el || !parent || !room || room.width === 0) return;
+    const next = cardInRoom(
+      beside ? { left: parent.width + CARD_GAP, top: 0 } : { left: askLeft, top: askTop },
+      { width: el.offsetWidth, height: el.offsetHeight },
+      {
+        left: room.left - parent.left,
+        top: room.top - parent.top,
+        right: room.right - parent.left,
+        bottom: room.bottom - parent.top,
+      },
+    );
+    setPlace((last) =>
+      last !== null && Math.abs(last.left - next.left) < 1 && Math.abs(last.top - next.top) < 1
+        ? last
+        : next,
+    );
+  });
   const mentionables = comments.mentionables ?? [];
   const assigned =
     thread?.assignee?.principalId !== undefined && me?.principalId === thread.assignee.principalId;
@@ -407,7 +435,7 @@ export function CommentCard({
     const el = root.current;
     if (!el) return;
     const first = focusableIn(el)[0];
-    (first ?? el).focus();
+    (first ?? el).focus({ preventScroll: true });
   });
 
   /* the open thread changed under the card: focus its root so the chords keep working */
@@ -419,8 +447,7 @@ export function CommentCard({
     promise?.catch((error: unknown) => say(error instanceof Error ? error.message : String(error)));
 
   /* a new comment on an anchor the server refuses as naming nothing is placed on the slide
-     instead (docs/FOCUS.md rank 19; the call site's anchorAtSelection does the same when it knows
-     the slide, and this is the belt for a call site that does not) */
+     instead */
   const addPlaced = (
     body: CommentBodyInput,
     assignee: string | null,
@@ -432,7 +459,7 @@ export function CommentCard({
       return comments.add({ anchor: fallback, body, assignee });
     });
 
-  /* the tick's settled state (docs/FOCUS.md rank 36, `comments.resolve`): once the resolve or
+  /* the tick's settled state: once the resolve or
      the reopen has been accepted by the server the card reads it at once, and the thread view
      confirms it when the sidecar's refresh lands; a thread whose view moves resets it */
   const [settled, setSettled] = useState<'resolved' | 'open' | null>(null);
@@ -445,8 +472,7 @@ export function CommentCard({
     if (!thread) return;
     if (resolved) run(comments.reopen?.(thread.id)?.then(() => setSettled('open')));
     else {
-      /* a resolve closes the card and says so with Undo (docs/archive/rounds/POLISH.md item 98; audit-pages
-         item 42: the tick turned into an arrow and the card stayed open with no word) */
+      /* a resolve closes the card and says so with Undo */
       const settle =
         assigned && comments.done ? comments.done(thread.id) : comments.resolve?.(thread.id);
       run(
@@ -464,7 +490,7 @@ export function CommentCard({
     }
   };
 
-  /* the chords inside a card (section 14): j, k, r, e, u and Esc, outside the editor's map */
+  /* the chords inside a card: j, k, r, e, u and Esc, outside the editor's map */
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const target = event.target;
     const inField = target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement;
@@ -543,10 +569,10 @@ export function CommentCard({
       data-control={control}
       data-thread={thread?.id}
       data-anchor={anchor.kind}
-      style={style}
+      style={place ?? style}
       onKeyDown={onKeyDown}
     >
-      {/* no header without content (item 98): a new comment's card starts at its composer, and
+      {/* no header without content: a new comment's card starts at its composer, and
           Escape or Cancel closes it */}
       {thread ? (
         <div className="ts-comment-card-head">
@@ -639,8 +665,8 @@ export function CommentCard({
             control={`${control}.replyBox`}
             onCancel={() => {
               setReplying(false);
-              /* the reply box leaves: the focus returns to the card, so the chords of section 14
-                 (`u` leaves, `e` resolves, `j` and `k` step) keep working after an Escape */
+              /* the reply box leaves: the focus returns to the card, so its chords keep
+                 working after an Escape */
               root.current?.focus();
             }}
             onSubmit={(body, assignee) => {
@@ -653,7 +679,7 @@ export function CommentCard({
         ) : (
           <button
             type="button"
-            className="ts-comment-reply-open"
+            className="pt-field ts-comment-reply-open"
             data-control={`${control}.reply`}
             onClick={() => setReplying(true)}
             {...tipProps({ name: COMMENTS.reply, doc: COMMENTS.replyPlaceholder, key: 'R' })}

@@ -26,6 +26,7 @@ import { chromeMenus } from './chrome-menus';
 import { chromePages } from './chrome-pages';
 import { chromeRound1 } from './chrome-round1';
 import { chromeSurfaces } from './chrome-surfaces';
+import { openMenu } from '../open-menu';
 
 // The chrome at two viewports, the spec rows (docs/archive/rounds/PRODUCT.md 3.3, 3.4, 8.1 `slides.layout.
 // plate-four-columns`, `share.dialog.more-row` and `chrome.toolbar.fold-any-width` with the driver
@@ -345,7 +346,7 @@ test(title('chrome.toolbar.fold-any-width'), async () => {
  */
 async function openLogoDialog(page: Page): Promise<{ open: boolean; switched: boolean }> {
   const present = async (): Promise<boolean> => {
-    await ctl(page, 'menubar.insert').click();
+    await openMenu(page, 'insert');
     await page.locator('#ts-menu-insert').waitFor({ timeout: 8000 });
     await ctl(page, 'menu.insert.image').hover();
     const there = await page

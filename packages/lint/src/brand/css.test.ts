@@ -78,15 +78,21 @@ describe('the CSS checks', () => {
     expect(rulesOf('.ts-x code, .ts-y { font-family: monospace }')).toEqual([
       'css/mono-outside-code',
     ]);
-    /* a named surface passes in its own file alone: the lint panel's rule ids (config.ts) */
+    /* a named surface passes in its own file alone: the raw JSON field (config.ts) */
     expect(
-      rulesOf('.ts-lint-rule { font-family: var(--pt-mono) }', 'packages/chrome/src/LintPanel.css'),
+      rulesOf(
+        'textarea.pt-field.ts-ctl-json-field { font-family: var(--pt-mono) }',
+        'packages/chrome/src/inspector/json.css',
+      ),
     ).toEqual([]);
-    expect(rulesOf('.ts-lint-rule { font-family: var(--pt-mono) }')).toEqual([
+    expect(rulesOf('textarea.pt-field.ts-ctl-json-field { font-family: var(--pt-mono) }')).toEqual([
       'css/mono-outside-code',
     ]);
     expect(
-      rulesOf('.ts-lint-head { font-family: var(--pt-mono) }', 'packages/chrome/src/LintPanel.css'),
+      rulesOf(
+        '.ts-ctl-json { font-family: var(--pt-mono) }',
+        'packages/chrome/src/inspector/json.css',
+      ),
     ).toEqual(['css/mono-outside-code']);
     expect(rulesOf(':root { --pt-mono: ui-monospace, Menlo, monospace }')).toEqual([]);
   });

@@ -48,20 +48,10 @@ import { VersionsPanel } from './VersionsPanel';
 import './Inspector.css';
 
 /**
- * The 460px inspector (SPEC 6.5), taking the index panel's slot and its left-edge line (SPEC
- * 2.2). Every control is generated from the Zod schema of the selected object by
- * inspector/generate.ts; there is no form per block. The sections (inspector/sections.ts), each
- * with an icon, a title and a tooltip, collapsible with the state remembered per browser: Slide,
- * Layout, Block (the selected block's type with its icon, a rename field and its own
- * properties), Text (its text and typography), Color (its palette fields), Position and size
- * (its box, on a freeform slide), Asset (the referenced assets' twins, credit and license, and
- * the intake form), Material, Dither, Lint (this slide's findings with Fix), Versions, History,
- * and the deck's tokens read only when the studio passes them (SPEC 6.8). Every write is one
- * block.set, one slide.update carrying one slide.set, one slide.setLayout for a layout change
- * (docs/freeform.md) or one slide.update carrying block.remove plus block.insert for a rename,
- * dispatched with the revision the inspector was given as baseRevision (SPEC 7.1); the component
- * never touches the document. Lines: the panel's left edge in --pt-hair, section headers in
- * --pt-hair under themselves, rows in --pt-hair-soft, the last row none.
+ * The generated inspector. Every control comes from the Zod schema of the selected object through
+ * inspector/generate.ts; there is no form per block. Its sections (inspector/sections.ts) collapse
+ * and the browser remembers which are closed. Every write is one action dispatched with the
+ * revision the inspector was given as baseRevision; the component never touches the document.
  */
 export type InspectorProps = {
   deck: Deck;
@@ -77,7 +67,7 @@ export type InspectorProps = {
   /** the mutation log, newest last */
   history?: ReadonlyArray<Version>;
   leases?: ReadonlyArray<Lease>;
-  /** the deck's nine tokens, read only (SPEC 6.8) */
+  /** the deck's nine tokens, read only */
   tokens?: ReadonlyArray<{ name: string; value: string }>;
   onSelectBlock?: (blockId: BlockId | undefined) => void;
   /** History's Undo to here: the editor performs the forward write with the inverse mutations */
@@ -93,11 +83,7 @@ export type InspectorProps = {
   className?: string;
 };
 
-/**
- * The material block fields the Format options Shader section edits (blocks/material.ts
- * MaterialRecipe; the features round, ship two, docs/archive/rounds/FEATURES.md 5.3): round one's Material
- * section left this panel with the round, so the Block section keeps the rest alone.
- */
+/** The material fields the Format options Shader section edits, which the Block section leaves out. */
 const MATERIAL_RECIPE_PATHS = new Set([
   '/materialId',
   '/preset',
@@ -275,8 +261,9 @@ function BlockHead({
         {slot}
       </span>
       <input
-        className={cn('ts-insp-rename', !valid && 'is-invalid')}
+        className="pt-field ts-insp-rename"
         type="text"
+        aria-invalid={valid ? undefined : true}
         value={shown}
         aria-label={`${block.id}: Id`}
         data-control={`block.${block.id}.id`}
@@ -354,7 +341,7 @@ export function Inspector({
   const freeform = slide.kind === 'content' && slide.layout.type === 'freeform';
 
   const writeSlide = (path: string, value: unknown) => {
-    /* a layout tag is slide.setLayout, which refiles the blocks (docs/freeform.md) */
+    /* a layout tag is slide.setLayout, which refiles the blocks */
     if (path === '/layout' && typeof value === 'string' && value in LAYOUT_CATALOG) {
       report(
         dispatch('slide.setLayout', {
@@ -527,7 +514,7 @@ export function Inspector({
               title={`Add ${itemWord.toLowerCase()}`}
               doc={`Appends a blank item to ${row.array.label}; fill its fields in the rows above the button.`}
               ariaLabel={`${row.array.label} add`}
-              label="Add item"
+              label="Add Item"
               icon="plus"
               control={`${row.array.control}.add`}
               onClick={() => write(row.array.path, [...items, row.array.blank()])}

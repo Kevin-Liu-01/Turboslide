@@ -1,136 +1,96 @@
-.ts-fo .ts-insp-row {
-  padding-left: 0;
-  padding-right: 0;
-}
-
+/* Format options: what stands over the sections. The sections' own controls are in
+   inspector/fields.css and InspectorControl.css. */
 .ts-fo-notice {
-  margin: 0;
-  padding: 8px 16px;
-  color: var(--pt-ink);
-}
-
-.ts-fo-fields {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.ts-fo-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.ts-fo-field-label {
-  font-size: var(--pt-fs-sm);
-  color: var(--pt-dim);
-}
-
-.ts-fo-field input,
-.ts-fo-alt textarea {
-  box-sizing: border-box;
-  width: 100%;
-  height: var(--pt-ctl-h);
-  padding: 0 8px;
-  border: 0;
+  margin: 0 var(--pt-pad) 12px;
+  padding: 10px 14px;
   border-radius: var(--pt-radius);
   background: var(--pt-tone);
   color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1.4 var(--pt-text);
+  font-size: var(--pt-fs-sm);
+  line-height: 1.4;
+}
+
+.ts-fo-count {
+  margin: 0;
+  padding: 0 var(--pt-pad) 8px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
 }
 
-.ts-fo-field.is-disabled input {
-  color: var(--pt-dim);
-}
-
-.ts-fo-field input:focus-visible,
-.ts-fo-alt textarea:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
-}
-
-.ts-fo-alt {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.ts-fo-alt textarea {
-  height: auto;
-  min-height: 64px;
-  padding: 6px 8px;
-  resize: vertical;
-}
-
+/* the layout in use and the button that changes it */
 .ts-fo-layout {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  box-sizing: border-box;
   min-height: var(--pt-ctl-h);
-}
-
-.ts-fo-layout-name {
-  color: var(--pt-ink);
-}
-.ts-fo-count {
-  margin: 0;
-  padding: 8px 16px;
-  color: var(--pt-dim);
-  font-size: var(--pt-fs-sm);
-  font-variant-numeric: var(--pt-numerals);
-}
-.ts-fo .ts-fo-field-label {
-  font-size: var(--pt-fs-sm);
-  color: var(--pt-ink-2);
-}
-
-.ts-fo .ts-fo-field-box {
-  gap: 0;
-  height: var(--pt-ctl-h);
-  padding-right: 8px;
-  border: 0;
+  padding: 4px 4px 4px 14px;
   border-radius: var(--pt-radius);
   background: var(--pt-tone);
 }
 
-.ts-fo .ts-fo-field-box input {
-  height: var(--pt-row-h);
-  border: 0;
+.ts-fo-layout-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-fo-layout .pt-ib {
+  flex: 0 0 auto;
+  height: calc(var(--pt-ctl-h) - 8px);
+  border-radius: calc(var(--pt-radius) - 4px);
+  background: var(--pt-paper);
+  font-size: var(--pt-fs-sm);
+}
+
+.ts-fo-layout .pt-ib:hover {
+  background: var(--pt-tone-3);
+}
+
+/* the rows of a list of things: each item's name and Remove over its fields */
+.ts-fo .ts-insp-array,
+.ts-fo .ts-insp-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ts-fo .ts-insp-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  color: var(--pt-ink-2);
+  font-size: var(--pt-fs-sm);
+}
+
+.ts-fo .ts-insp-item-head .pt-ib {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.ts-fo .ts-insp-item-head .pt-ib svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ts-fo .ts-insp-row.is-add {
+  display: block;
+  min-height: 0;
+  padding: 0;
   background: none;
 }
 
-.ts-fo .ts-fo-field-box input:focus-visible {
-  outline: none;
+.ts-fo .ts-insp-row.is-add .pt-ib {
+  width: 100%;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
 }
 
-.ts-fo .ts-fo-field-box:focus-within {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
-}
-
-.ts-fo .ts-fo-field-unit {
-  font-size: var(--pt-fs-sm);
-  color: var(--pt-ink-2);
-}
-
-/* Padding: one head over the two by two grid */
-.ts-fo-padding {
-  margin: 8px 0;
-}
-
-.ts-fo-padding .ts-fo-head {
-  display: block;
-  margin-bottom: 4px;
-}
-
-/* the caption field of a shot leads the Image options section */
-.ts-fo-caption {
-  margin-bottom: 8px;
-}
-
-.ts-fo-caption input::placeholder {
-  color: var(--pt-dim);
+.ts-fo .ts-insp-row.is-add .pt-ib:hover {
+  background: var(--pt-tone-2);
 }

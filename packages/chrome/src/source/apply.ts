@@ -1,8 +1,7 @@
-// The source drawer's Apply path (SPEC 6.6): parse the JSON, run the validator, commit one
+// The source drawer's Apply path: parse the JSON, run the validator, commit one
 // slide.replace with the current baseRevision through the dispatcher, and describe what changed
-// as a mutation log. Apply from a designer and applySource from an agent (the window API, SPEC
-// 7.4) call this one function, so the two produce identical logs for the same edit (MILESTONES
-// M3, editor.spec.ts). Pure apart from the dispatch call, so the path is unit tested in Node.
+// as a mutation log. Apply from a designer and applySource from an agent (the window API)
+// call this one function, so the two produce identical logs for the same edit. Pure apart from the dispatch call, so the path is unit tested in Node.
 import type { Deck, DeckDocument, Slide } from '@turboslide/schema/deck';
 import { diffDecks, describeMutation } from '@turboslide/schema/diff';
 import type { SlideId } from '@turboslide/schema/ids';
@@ -27,13 +26,13 @@ export type ApplySourceResult =
   | { ok: true; slide: Slide; revision: number; mutations: Mutation[]; log: string[] }
   | { ok: false; issues: Issue[] };
 
-/** The two-space form the drawer shows, with the trailing newline of canonical JSON (SPEC 4.1). */
+/** The two-space form the drawer shows, with the trailing newline of canonical JSON. */
 export function slideSource(slide: Slide): string {
   return `${JSON.stringify(slide, null, 2)}\n`;
 }
 
 /**
- * One pasteable shell command that applies the drawer's text through the CLI (SPEC 7.2): the
+ * One pasteable shell command that applies the drawer's text through the CLI: the
  * JSON travels in a quoted heredoc, so a click here and the same command in a terminal are the
  * one slide.replace write with the same baseRevision.
  */

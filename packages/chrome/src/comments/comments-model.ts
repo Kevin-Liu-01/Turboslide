@@ -13,7 +13,7 @@ import type {
 import { COMMENTS } from '../menus/strings';
 
 /**
- * The comment surfaces' pure rules (gslides-parity SPEC-3 5.3, 5.4; research 08 sections 4, 9):
+ * The comment surfaces' pure rules:
  * the anchor a new card takes from the selection (the block, the text range when a range is
  * selected, the cell, else the slide), the panel's order (open threads by last activity newest
  * first, resolved after them; Slide order for a review pass), its filters (All, Open, Resolved;
@@ -51,7 +51,7 @@ export function slideHasBlock(slide: Slide | undefined, blockId: string): boolea
  * slide. With the slide given, a selection whose block id names no block of it (a placeholder run
  * of a title or statement slide, `audit-present` row 35: "the anchor names nothing on the current
  * document (block removed)" three times of three on the title placeholder) anchors on the slide
- * instead (docs/FOCUS.md section 5 rank 19), so the comment lands where the seller wrote it.
+ * instead, so the comment lands where the seller wrote it.
  */
 export function anchorAtSelection(
   slideId: string,
@@ -118,7 +118,9 @@ const time = (iso: string): number => {
   return Number.isNaN(t) ? 0 : t;
 };
 
-/** The anchor's place for the canvas order: top to bottom, left to right, from the measured boxes. */
+/**
+ * The anchor's place for the canvas order: top to bottom, left to right, from the measured boxes.
+ */
 export function anchorPoint(
   anchor: CommentAnchorView,
   boxes: Readonly<Record<string, Box>> | undefined,
@@ -171,7 +173,10 @@ export function sortThreads(
   return [...open, ...resolved];
 }
 
-/** The order the `j` and `k` chords walk on the canvas: the open threads of the current slide in Slide order, then the rest. */
+/**
+ * The order the `j` and `k` chords walk on the canvas: the open threads of the current slide in
+ * Slide order, then the rest.
+ */
 export function canvasOrder(
   threads: readonly CommentThreadView[],
   document: DeckDocument,
@@ -207,7 +212,10 @@ function textOf(thread: CommentThreadView): string {
   return parts.join(' ').toLowerCase();
 }
 
-/** True when the thread is for the reader: it mentions them, is theirs or a reply of theirs, or is assigned to them (5.3). */
+/**
+ * True when the thread is for the reader: it mentions them, is theirs or a reply of theirs, or is
+ * assigned to them (5.3).
+ */
 export function isForMe(thread: CommentThreadView, me: string | undefined): boolean {
   if (thread.forMe === true) return true;
   if (me === undefined) return false;
@@ -253,7 +261,10 @@ export function bodySegments(comment: Pick<CommentView, 'text' | 'mentions'>): B
   return out;
 }
 
-/** The plain words of a body with every mention as its name, for the inbox and the panel's one line. */
+/**
+ * The plain words of a body with every mention as its name, for the inbox and the panel's one
+ * line.
+ */
 export function bodyPlain(comment: Pick<CommentView, 'text' | 'mentions'>): string {
   return bodySegments(comment)
     .map((segment) =>
@@ -299,7 +310,10 @@ export function mentionQuery(text: string, caret: number): { start: number; quer
   return { start: at, query };
 }
 
-/** The autocomplete's candidates: the mentionables whose name or label starts with the query, at most eight. */
+/**
+ * The autocomplete's candidates: the mentionables whose name or label starts with the query, at
+ * most eight.
+ */
 export function mentionCandidates(
   mentionables: readonly IdentityView[],
   query: string,
@@ -333,7 +347,10 @@ export function mentionToken(identity: IdentityView): string {
   return `@${identity.name ?? identity.label}`;
 }
 
-/** A raw address typed after `@` that no mentionable matches: an invitation an editor may create (5.4). */
+/**
+ * A raw address typed after `@` that no mentionable matches: an invitation an editor may create
+ * (5.4).
+ */
 export function isEmailToken(query: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(query);
 }
@@ -367,7 +384,9 @@ export function firstLine(thread: CommentThreadView): string {
   return words.replace(/\s+/g, ' ').trim();
 }
 
-/** The marker's box in sheet pixels: outside the anchored box's top right, or the slide's top left. */
+/**
+ * The marker's box in sheet pixels: outside the anchored box's top right, or the slide's top left.
+ */
 export function markerPlace(
   anchor: CommentAnchorView,
   boxes: Readonly<Record<string, Box>>,
@@ -377,4 +396,24 @@ export function markerPlace(
   const box = anchor.blockId === undefined ? undefined : boxes[anchor.blockId];
   if (box === undefined) return { left: 4, top: 4 };
   return { left: (box[0] + box[2]) * k + 2, top: Math.max(0, box[1] * k - size - 2) };
+}
+
+/** The space a card keeps from the edge of the stage. */
+const ROOM_EDGE = 8;
+
+/**
+ * A card's place moved into the stage: the right and the bottom edge push it back, the left and
+ * the top edge hold it. Every number is in the pixels of the card's offset parent.
+ */
+export function cardInRoom(
+  ask: { left: number; top: number },
+  size: { width: number; height: number },
+  room: { left: number; top: number; right: number; bottom: number },
+): { left: number; top: number } {
+  const fit = (at: number, length: number, from: number, to: number): number =>
+    Math.max(from + ROOM_EDGE, Math.min(at, to - ROOM_EDGE - length));
+  return {
+    left: fit(ask.left, size.width, room.left, room.right),
+    top: fit(ask.top, size.height, room.top, room.bottom),
+  };
 }

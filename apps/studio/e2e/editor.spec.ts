@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
 import { setAdvancedTools } from './advanced-tools';
+import { openMenu } from './open-menu';
 
 // MILESTONES M3 acceptance, editor.spec.ts: drags the key column edge of a rows block and asserts
 // block.set /key landed on a snap value, drags the column seam and asserts /layout/ratio, edits
@@ -364,7 +365,7 @@ test('Apply in the source drawer and applySource produce identical mutation logs
   /* Tools > Advanced is parked (docs/FOCUS.md 3.2): the row is driven behind Tools > Advanced tools (b1 R12) */
   await setAdvancedTools(page, true);
   /* Tools > Advanced > Show source (gslides-parity SPEC 10.2: Cmd+/ is Keyboard shortcuts now) */
-  await page.locator('[data-control="menubar.tools"]').click();
+  await openMenu(page, 'tools');
   await page.locator('[data-menu-item="tools.advanced"]').click();
   await page.locator('[data-menu-item="tools.advanced.showSource"]').click();
   const drawer = page.locator('.ts-drawer');
@@ -390,7 +391,7 @@ test('Apply in the source drawer and applySource produce identical mutation logs
   /* Tools > Advanced is parked (docs/FOCUS.md 3.2): the row is driven behind Tools > Advanced tools (b1 R12) */
   await setAdvancedTools(page, true);
   /* Tools > Advanced > Show source (gslides-parity SPEC 10.2: Cmd+/ is Keyboard shortcuts now) */
-  await page.locator('[data-control="menubar.tools"]').click();
+  await openMenu(page, 'tools');
   await page.locator('[data-menu-item="tools.advanced"]').click();
   await page.locator('[data-menu-item="tools.advanced.showSource"]').click();
   await expect(drawer).toBeHidden();
@@ -417,7 +418,7 @@ test("the lint panel's Fix applies the fix and clears the finding", async ({ pag
      per finding with Fix; the rule id is on the row's data attribute, never in its text */
   /* Tools > Check slides is parked (docs/FOCUS.md 3.2): driven behind the switch (b1 R12) */
   await setAdvancedTools(page, true);
-  await page.locator('[data-control="menubar.tools"]').click();
+  await openMenu(page, 'tools');
   await page.locator('[data-menu-item="tools.checkSlides"]').click();
   const row = page.locator('[data-control="panel.checkSlides"] li[data-rule="copy/no-em-dash"]');
   await expect(row).toHaveCount(1);

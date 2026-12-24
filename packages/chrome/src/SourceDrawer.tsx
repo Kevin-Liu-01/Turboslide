@@ -13,20 +13,14 @@ import { ToolButton } from './ToolButton';
 import './SourceDrawer.css';
 
 /**
- * The source drawer (SPEC 6.6): the selected slide's JSON in CodeMirror 6 with JSON Schema
- * completion, sliding up over the stage beside the live sheet, with Apply, Reset, Copy, Copy as
- * turboslide command and Close. Apply runs the validator, marks issues at their pointers in the
- * text and commits one slide.replace with the current baseRevision through the dispatcher; the
- * mutation log of what changed shows beside the text. Apply and an agent's applySource are one
- * code path (source/apply.ts): the drawer offers `registerOwner` the same function, so the
- * window API can register it as a delegating owner (SPEC 7.4). Through the owner api a refused
- * source rejects (TypeError carrying the issues, or the write's own error) and a call while an
- * earlier apply is still writing rejects too, so an agent never sees a resolved promise with
- * nothing written; the button renders the same outcome instead. An external write to the slide
- * while the draft is dirty shows the external revision banner with the author and a Reload
- * action; the designer's unsaved text is never replaced silently. Lines: the drawer's top edge
- * in --pt-hair (the stage draws no bottom edge), the head's rule under itself in --pt-hair-soft,
- * the side column's left edge in --pt-hair-soft; the drawer covers the progress track while open.
+ * The source drawer: the selected slide's JSON in CodeMirror with JSON Schema completion, over the
+ * foot of the stage. Apply runs the validator, marks issues at their pointers in the text and
+ * commits one slide.replace with the current baseRevision; what changed is listed beside the text.
+ * Apply and an agent's applySource are one code path (source/apply.ts): the drawer offers
+ * `registerOwner` the same function, and through it a refused source rejects, and so does a call
+ * while an earlier apply is still writing, so an agent never sees a resolved promise with nothing
+ * written. A write from outside while the draft is dirty shows a banner with the author and
+ * Reload; unsaved text is never replaced silently.
  */
 export type SourceOwnerApi = {
   /** the slide the drawer replaces; a source naming another slide is refused */
@@ -61,11 +55,9 @@ type EditorModule = {
 let editorModule: Promise<EditorModule> | null = null;
 
 /**
- * CodeMirror arrives when the drawer first opens (gslides-parity SPEC-4 0.44, 3.12; PP 7 row 5):
- * `source/editor.ts` is the one place the chrome touches CodeMirror (six packages, on the order
- * of 300 KB decoded), and every route carried it while the drawer sat closed. One `import()` per
- * page, one of the four sites AGENTS.md allows in the browser graph; a load that fails leaves the
- * drawer's chrome without a text field and reports the reason through `onNotice`.
+ * CodeMirror arrives when the drawer first opens, one `import()` per page, so no route carries it
+ * while the drawer is closed. A load that fails leaves the drawer without a text field and reports
+ * the reason through `onNotice`.
  */
 export function loadSourceEditor(): Promise<EditorModule> {
   editorModule ??= import('./source/editor').catch((error: unknown) => {
@@ -183,9 +175,8 @@ export function SourceDrawer({
     void applyRef.current(source).catch(() => undefined);
   };
 
-  /* the editor mounts with the drawer and leaves with it; the DOM needs it, so an effect. The
-     CodeMirror module arrives on the first open (SPEC-4 0.44); a drawer closed before it lands
-     mounts nothing */
+  /* the editor mounts with the drawer and leaves with it; the DOM needs it, so an effect. A
+     drawer closed before the module lands mounts nothing */
   useEffect(() => {
     const el = host.current;
     if (!open || !el) return;
@@ -248,7 +239,7 @@ export function SourceDrawer({
   return (
     <aside
       ref={root}
-      className={cn('ts-drawer ts-chrome', dirty && 'is-dirty', className)}
+      className={cn('ts-drawer ts-chrome pt-float', dirty && 'is-dirty', className)}
       aria-label={`Source of slide ${slide.id}`}
       data-control="source.drawer"
       data-slide={slide.id}
@@ -287,7 +278,7 @@ export function SourceDrawer({
             }}
           />
           <ToolButton
-            label="Copy as command"
+            label="Copy as Command"
             title="Copy a turboslide slide put command that applies this JSON"
             ariaLabel="Copy as turboslide command"
             control="source.copyCommand"
@@ -317,6 +308,7 @@ export function SourceDrawer({
           <ToolButton
             label="Reload"
             title="Replace the draft with the document as it is now"
+            className="is-soft"
             ariaLabel="Reload the source"
             control="source.reload"
             onClick={() => reset(incoming, revision)}
@@ -325,36 +317,27 @@ export function SourceDrawer({
       ) : null}
       <div className="ts-drawer-body">
         <div ref={host} className="ts-drawer-editor" data-control="source.text" />
-        <div className="ts-drawer-side pt-scroll">
-          {issues.length > 0 ? (
-            <>
-              <h4>Issues</h4>
-              <ul className="ts-drawer-issues">
-                {issues.map((issue, index) => (
-                  <li key={`${issue.pointer}-${index}`}>
-                    <code>{issue.pointer === '' ? '/' : issue.pointer}</code> {issue.message}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : null}
-          {log.length > 0 && issues.length === 0 ? (
-            <>
-              <h4>Applied</h4>
-              <ol className="ts-drawer-log" data-control="source.log">
-                {log.map((line, index) => (
-                  <li key={`${line}-${index}`}>{line}</li>
-                ))}
-              </ol>
-            </>
-          ) : null}
-          {issues.length === 0 && log.length === 0 ? (
-            <p className="ts-drawer-note">
-              Edit the JSON and press Apply. The validator marks issues in the text; the mutations
-              of an applied change are listed here.
-            </p>
-          ) : null}
-        </div>
+        {issues.length > 0 ? (
+          <div className="ts-drawer-side pt-scroll">
+            <h4>Issues</h4>
+            <ul className="ts-drawer-issues">
+              {issues.map((issue, index) => (
+                <li key={`${issue.pointer}-${index}`}>
+                  <code>{issue.pointer === '' ? '/' : issue.pointer}</code> {issue.message}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : log.length > 0 ? (
+          <div className="ts-drawer-side pt-scroll">
+            <h4>Applied</h4>
+            <ol className="ts-drawer-log" data-control="source.log">
+              {log.map((line, index) => (
+                <li key={`${line}-${index}`}>{line}</li>
+              ))}
+            </ol>
+          </div>
+        ) : null}
       </div>
     </aside>
   );

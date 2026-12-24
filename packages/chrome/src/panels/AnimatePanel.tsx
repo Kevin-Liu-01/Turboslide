@@ -15,6 +15,7 @@ import type { Effect, EffectPreset, EffectRole, EffectStart } from '@turboslide/
 
 import type { EditorDispatch } from '../dispatch';
 import { Icon } from '../icons';
+import { SelectField, ValueField } from '../inspector/fields';
 import { MOTION, PANELS } from '../menus/strings';
 import { Panel } from '../Panel';
 import { Select } from '../Select';
@@ -24,13 +25,12 @@ import { tipProps } from '../Tooltip';
 import './AnimatePanel.css';
 
 /**
- * The Animate panel (HTML-SLIDES-DESIGN 2.5, its first part): the selected object's effects, each
- * with its preset, its start (on click, with previous, after previous), its delay and its
- * duration, and Add animation for another. Every change is one motion action through the
- * editor's dispatch (`motion.add`, `motion.set`, `motion.remove`), so a person's edit and an
- * agent's call take the same path, write the slide's whole effect list once and make one history
- * entry. Insert > Animation and the object menus' Animation row open it. The slide's full list
- * by step, reordering, the scrubber, keyframes and paths are the Motion panel's, a later part.
+ * The Animate panel: the selected object's effects, each with its preset, its start (on click,
+ * with previous, after previous), its delay and its duration, and Add animation for another.
+ * Every change is one motion action through the editor's dispatch (`motion.add`, `motion.set`,
+ * `motion.remove`), so a person's edit and an agent's call take the same path, write the slide's
+ * whole effect list once and make one history entry. Insert > Animation and the object menus'
+ * Animation row open it.
  */
 export type AnimatePanelProps = {
   slideId: string;
@@ -102,7 +102,7 @@ export function AnimatePanel({
                   <span className="ts-animate-step">{MOTION.step(steps.get(effect.id) ?? 0)}</span>
                   <button
                     type="button"
-                    className="pt-ib ts-animate-remove"
+                    className="pt-ib pt-icon ts-animate-remove"
                     aria-label={`${words.remove} ${MOTION.roles[effect.role]}`}
                     data-control="panel.animate.remove"
                     onClick={() => run('motion.remove', { effectId: effect.id })}
@@ -111,58 +111,53 @@ export function AnimatePanel({
                     <Icon name="trash" />
                   </button>
                 </div>
-                <label className="ts-animate-field">
-                  <span>{words.effect}</span>
-                  {'preset' in effect.motion ? (
-                    <Select<EffectPreset>
-                      value={effect.motion.preset}
-                      options={presetGroups(effect.role, textual)}
-                      label={words.effect}
-                      control="panel.animate.preset"
-                      onChange={(preset) => set(effect, '/motion/preset', preset)}
-                      tip={{ name: words.effect, doc: 'How the object moves' }}
-                    />
-                  ) : (
-                    <span className="ts-animate-kind">
-                      {'path' in effect.motion ? MOTION.path : MOTION.keyframes}
-                    </span>
-                  )}
-                </label>
-                <label className="ts-animate-field">
-                  <span>{words.start}</span>
-                  <Select<EffectStart>
-                    value={effect.start}
-                    options={EFFECT_STARTS.map((start) => ({
-                      value: start,
-                      label: MOTION.starts[start].label,
-                      description: MOTION.starts[start].doc,
-                    }))}
-                    label={words.start}
-                    control="panel.animate.start"
-                    onChange={(start) => set(effect, '/start', start)}
-                    tip={{ name: words.start, doc: 'When the effect plays in the show' }}
+                {'preset' in effect.motion ? (
+                  <SelectField<EffectPreset>
+                    label={words.effect}
+                    value={effect.motion.preset}
+                    options={presetGroups(effect.role, textual)}
+                    control="panel.animate.preset"
+                    onChange={(preset) => set(effect, '/motion/preset', preset)}
+                    doc="How the object moves"
                   />
-                </label>
-                <div className="ts-animate-times">
-                  <SecondsField
-                    label={words.delay}
-                    ms={effect.delayMs ?? 0}
-                    min={0}
-                    control="panel.animate.delay"
-                    doc="The wait before the effect starts"
-                    onCommit={(ms) => set(effect, '/delayMs', ms)}
-                    onRefused={() => onNotice(words.timeRange)}
+                ) : (
+                  <ValueField
+                    label={words.effect}
+                    value={'path' in effect.motion ? MOTION.path : MOTION.keyframes}
                   />
-                  <SecondsField
-                    label={words.duration}
-                    ms={effect.durationMs}
-                    min={1}
-                    control="panel.animate.duration"
-                    doc="How long one run of the effect takes"
-                    onCommit={(ms) => set(effect, '/durationMs', ms)}
-                    onRefused={() => onNotice(words.timeRange)}
-                  />
-                </div>
+                )}
+                <SelectField<EffectStart>
+                  label={words.start}
+                  value={effect.start}
+                  options={EFFECT_STARTS.map((start) => ({
+                    value: start,
+                    label: MOTION.starts[start].label,
+                    description: MOTION.starts[start].doc,
+                  }))}
+                  control="panel.animate.start"
+                  onChange={(start) => set(effect, '/start', start)}
+                  doc="When the effect plays in the show"
+                />
+                <SecondsField
+                  label={words.delay}
+                  short="Delay"
+                  ms={effect.delayMs ?? 0}
+                  min={0}
+                  control="panel.animate.delay"
+                  doc="The wait before the effect starts"
+                  onCommit={(ms) => set(effect, '/delayMs', ms)}
+                  onRefused={() => onNotice(words.timeRange)}
+                />
+                <SecondsField
+                  label={words.duration}
+                  short="Duration"
+                  ms={effect.durationMs}
+                  min={1}
+                  control="panel.animate.duration"
+                  doc="How long one run of the effect takes"
+                  onCommit={(ms) => set(effect, '/durationMs', ms)}
+                  onRefused={() => onNotice(words.timeRange)}
+                />
               </li>
             ))}
           </ol>
@@ -193,6 +188,7 @@ export function AnimatePanel({
  */
 function SecondsField({
   label,
+  short,
   ms,
   min,
   control,
@@ -201,6 +197,8 @@ function SecondsField({
   onRefused,
 }: {
   label: string;
+  /** the name drawn; the whole one is the field's accessible name */
+  short: string;
   ms: number;
   /** the least value in ms */
   min: number;
@@ -226,8 +224,8 @@ function SecondsField({
     if (value !== ms) onCommit(value);
   };
   return (
-    <label className="ts-animate-field" {...tipProps({ name: label, doc })}>
-      <span>{label}</span>
+    <label className="ts-fo-field" {...tipProps({ name: label, doc })}>
+      <span className="ts-fo-field-label">{short}</span>
       <input
         type="number"
         inputMode="decimal"
@@ -246,6 +244,7 @@ function SecondsField({
           }
         }}
       />
+      <span className="ts-fo-field-unit">s</span>
     </label>
   );
 }

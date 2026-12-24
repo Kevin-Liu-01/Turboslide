@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useState } from 'react';
 
 import type { Block } from '@turboslide/schema/blocks';
@@ -24,26 +24,19 @@ import {
   tableWriteInput,
 } from '../table-tools';
 import type { TableCommandId, TablePlan, TableSelection } from '../table-tools';
-import { Select } from '../Select';
 import { ToolButton } from '../ToolButton';
 import { tipProps } from '../Tooltip';
+import { CheckField, Note, SelectField } from './fields';
 import { swatchPaint, useDeckTokens } from './palette';
 
 import './table.css';
 
 /**
- * The Table section of Format options (gslides-parity SPEC-2 section 5 "Table", 2.7; R11 A5, A6;
- * R05 A6; docs/archive/rounds/OBJECTS.md 3.3 item 6): the words a seller reads, each property once, in this
- * order: Header row (a check), Border (the table's rules: weight with Google's Transparent as
- * None, dash, colour), Rows (one Height field for the selected row or range, Distribute rows),
- * Columns (Distribute columns), Cell (the caret's cell or the range: Fill, Border), Merge (Merge
- * cells, Unmerge cells; the sentence under a disabled button says why). The inserts and deletes
- * left the panel with the objects round: the "+" on the table's edges, the row and column heads
- * and the right click menus carry them (Overlay.tsx, TableOverlay.tsx). Every control is one plan
- * of table-tools.ts dispatched as the action of SPEC-2 section 3, through the editor's
- * `tableCommand` when the shell passes one (so the stage keeps the caret), else straight to the
- * dispatcher. Mounted by FormatOptions through its slots (`tableFormatSlot`) when the selected
- * block is a table; the generated table fields stay behind Tools > Advanced tools (rank 11).
+ * The Table section of Format options, each property once: Header row, Border (weight, dash,
+ * colour of the table's rules), Rows (one Height for the selected rows, Distribute rows), Columns,
+ * Cell (the caret's cell or the range: fill and border) and Merge, with a sentence under a button
+ * that is off. Every control is one plan of table-tools.ts, run through the editor's
+ * `tableCommand` when the shell passes one (so the stage keeps the caret), else dispatched here.
  */
 export type TableSectionProps = {
   block: TableBlock;
@@ -55,7 +48,7 @@ export type TableSectionProps = {
   editor?: Pick<EditorHandle, 'tableCommand'>;
   busy?: boolean;
   onNotice?: (message: string) => void;
-  /** the table's measured height in sheet px: Distribute rows then shares the box as it stands (objects/build/b2.md 2d) */
+  /** the table's measured height in sheet px, which Distribute rows shares out */
   boxHeight?: number;
 };
 
@@ -90,7 +83,7 @@ export function tableFormatSlot(props: TableSlotLikeProps): ReactNode {
   );
 }
 
-/** The sentences under the disabled merge buttons (docs/archive/rounds/OBJECTS.md 3.3 item 6). */
+/** The sentences under the disabled merge buttons. */
 export const MERGE_NEEDS_CELLS = 'Select two cells or more to merge';
 export const UNMERGE_NEEDS_MERGED = 'Select a merged cell to unmerge';
 
@@ -111,14 +104,17 @@ export function tableSelectionOf(selection: TableSectionProps['selection']): Tab
   };
 }
 
+/** A name over the palette with None first. */
 function Swatches({
   label,
+  name,
   current,
   control,
   disabled,
   onPick,
 }: {
   label: string;
+  name: string;
   current: Color | undefined;
   control: string;
   disabled: boolean;
@@ -126,33 +122,36 @@ function Swatches({
 }) {
   const deckColors = useDeckTokens();
   return (
-    <div className="ts-table-swatches" role="radiogroup" aria-label={label} data-control={control}>
-      <button
-        type="button"
-        role="radio"
-        aria-checked={current === undefined}
-        aria-label={`${label} none`}
-        className={cn('ts-table-swatch is-none', current === undefined && 'is-current')}
-        data-control={`${control}.none`}
-        disabled={disabled}
-        onClick={() => onPick(null)}
-        {...tipProps({ name: 'None', doc: `Removes the ${label.toLowerCase()}` })}
-      />
-      {COLOR_TOKENS.map((token) => (
+    <div className="ts-fo-colors">
+      <span className="ts-fo-field-label">{name}</span>
+      <div className="ts-fo-swatches" role="radiogroup" aria-label={label} data-control={control}>
         <button
-          key={token}
           type="button"
           role="radio"
-          aria-checked={current === token}
-          aria-label={`${label} ${token}`}
-          className={cn('ts-table-swatch', current === token && 'is-current')}
-          style={{ background: swatchPaint(token, deckColors) }}
-          data-control={`${control}.${token}`}
+          aria-checked={current === undefined}
+          aria-label={`${label} none`}
+          className={cn('pt-swatch ts-fo-swatch is-none', current === undefined && 'is-on')}
+          data-control={`${control}.none`}
           disabled={disabled}
-          onClick={() => onPick(token)}
-          {...tipProps({ name: token, doc: `Sets the ${label.toLowerCase()}` })}
+          onClick={() => onPick(null)}
+          {...tipProps({ name: 'None', doc: `Removes the ${label.toLowerCase()}` })}
         />
-      ))}
+        {COLOR_TOKENS.map((token) => (
+          <button
+            key={token}
+            type="button"
+            role="radio"
+            aria-checked={current === token}
+            aria-label={`${label} ${token}`}
+            className={cn('pt-swatch ts-fo-swatch', current === token && 'is-on')}
+            style={{ '--swatch': swatchPaint(token, deckColors) } as CSSProperties}
+            data-control={`${control}.${token}`}
+            disabled={disabled}
+            onClick={() => onPick(token)}
+            {...tipProps({ name: token, doc: `Sets the ${label.toLowerCase()}` })}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -177,7 +176,7 @@ export function TableSection({
   const multi = range !== null && isMultiCell(block, range);
   const merged = isMergedAnchor(block, cell);
   const cellStyle = cell === undefined ? {} : cellStyleAt(block, cell);
-  /* the Height field's draft while it is typed (docs/archive/rounds/FEATURES.md 2.2 rank 13) */
+  /* the Height field's draft while it is typed */
   const [heightDraft, setHeightDraft] = useState<string | null>(null);
   /* the rows the Height field reads and writes: the range's rows, else the caret's row, else
      every row of a table selected by one click */
@@ -230,11 +229,7 @@ export function TableSection({
     );
   };
 
-  /**
-   * The Height field's commit (rank 13; audit-objects 22: one field per row, twenty fields on a
-   * twenty row table): the height in px written on every selected row in one /rows write, one
-   * Cmd+Z; empty clears them so they take their content height.
-   */
+  /** One /rows write for every selected row; an empty field gives them their content height. */
   const commitHeight = () => {
     if (heightDraft === null) return;
     const trimmed = heightDraft.trim();
@@ -282,85 +277,69 @@ export function TableSection({
 
   return (
     <div className="ts-table-section" data-control={control}>
-      <label className="ts-table-row is-check">
-        <input
-          type="checkbox"
-          checked={isHeaderRow(block)}
-          aria-label="Header row"
-          data-control={`${control}.headerRow`}
-          disabled={busy}
-          onChange={() => command('toggleHeader')}
-          {...tipProps({
-            name: 'Header row',
-            doc: 'The first row at display weight with a rule under it',
-          })}
-        />
-        <span className="ts-table-label">Header row</span>
-      </label>
+      <CheckField
+        label="Header row"
+        checked={isHeaderRow(block)}
+        control={`${control}.headerRow`}
+        disabled={busy}
+        doc="The first row at display weight with a rule under it"
+        onChange={() => command('toggleHeader')}
+      />
 
       <div className="ts-table-group" role="group" aria-label="Border" data-group="border">
         <span className="ts-table-heading">Border</span>
-        <div className="ts-table-row">
-          <span className="ts-table-label">Weight</span>
-          <Select
-            size="compact"
-            label="Border weight"
-            control={`${control}.border.weight`}
-            value={String(border?.weight ?? 1)}
-            options={TABLE_BORDER_WEIGHTS.map((weight) => ({
-              value: String(weight),
-              label: WEIGHT_LABELS[weight],
-            }))}
-            disabled={busy}
-            tip={{ name: 'Weight', doc: 'The rules between the cells; None removes them' }}
-            onChange={(raw) =>
-              command('tableBorder', { border: { weight: Number(raw) as TableBorderWeight } })
-            }
-          />
-        </div>
-        <div className="ts-table-row">
-          <span className="ts-table-label">Dash</span>
-          <Select<Dash>
-            size="compact"
-            label="Border dash"
-            control={`${control}.border.dash`}
-            value={border?.dash ?? 'solid'}
-            options={DASHES.map((dash) => ({ value: dash, label: DASH_LABELS[dash] }))}
-            disabled={busy}
-            tip={{ name: 'Dash', doc: 'Solid or one of the five dashes' }}
-            onChange={(dash) => command('tableBorder', { border: { dash } })}
-          />
-        </div>
-        <div className="ts-table-row is-wide">
-          <span className="ts-table-label">Color</span>
-          <Swatches
-            label="Border color"
-            current={border?.color}
-            control={`${control}.border.color`}
-            disabled={busy}
-            onPick={(color) => {
-              const next: CellBorder = {
-                weight: border?.weight ?? 1,
-                ...(border?.dash === undefined ? {} : { dash: border.dash }),
-              };
-              if (color !== null) next.color = color;
-              run({
-                action: 'block.set',
-                input: { blockId: block.id, path: '/border', value: next },
-              });
-            }}
-          />
-        </div>
+        <SelectField
+          label="Border weight"
+          short="Weight"
+          control={`${control}.border.weight`}
+          value={String(border?.weight ?? 1)}
+          options={TABLE_BORDER_WEIGHTS.map((weight) => ({
+            value: String(weight),
+            label: WEIGHT_LABELS[weight],
+          }))}
+          disabled={busy}
+          doc="The rules between the cells; None removes them"
+          onChange={(raw) =>
+            command('tableBorder', { border: { weight: Number(raw) as TableBorderWeight } })
+          }
+        />
+        <SelectField<Dash>
+          label="Border dash"
+          short="Dash"
+          control={`${control}.border.dash`}
+          value={border?.dash ?? 'solid'}
+          options={DASHES.map((dash) => ({ value: dash, label: DASH_LABELS[dash] }))}
+          disabled={busy}
+          doc="Solid or one of the five dashes"
+          onChange={(dash) => command('tableBorder', { border: { dash } })}
+        />
+        <Swatches
+          name="Color"
+          label="Border color"
+          current={border?.color}
+          control={`${control}.border.color`}
+          disabled={busy}
+          onPick={(color) => {
+            const next: CellBorder = {
+              weight: border?.weight ?? 1,
+              ...(border?.dash === undefined ? {} : { dash: border.dash }),
+            };
+            if (color !== null) next.color = color;
+            run({
+              action: 'block.set',
+              input: { blockId: block.id, path: '/border', value: next },
+            });
+          }}
+        />
       </div>
 
       <div className="ts-table-group" role="group" aria-label="Rows" data-group="rows">
         <span className="ts-table-heading">Rows</span>
-        <div className="ts-table-row">
-          <span className="ts-table-label">{heightLabel}</span>
+        <label className="ts-fo-field">
+          <span className="ts-fo-field-label">{heightLabel}</span>
           <input
             type="text"
             inputMode="numeric"
-            className="ts-table-height"
             value={heightDraft ?? (sharedHeight === undefined ? '' : String(sharedHeight))}
             placeholder={heightValues.some((value) => value !== undefined) ? 'mixed' : 'auto'}
             aria-label={heightLabel}
@@ -386,10 +365,11 @@ export function TableSection({
               }
             }}
           />
-        </div>
-        <div className="ts-table-actions">
+        </label>
+        <div className="ts-fo-buttons">
           <ToolButton
-            label="Distribute rows"
+            className="ts-fo-button"
+            label="Distribute Rows"
             title="Distribute rows"
             doc="Gives every row the same height"
             control={`${control}.distributeRows`}
@@ -401,8 +381,8 @@ export function TableSection({
                   block,
                   hasCell ? tableSelection : { cell: [0, 0] },
                   'distributeRows',
-                  /* the rows share the box as it stands: the drawn height less the rule above
-                     the first row (objects/build/b2.md 2d); without a measure the sizes clear */
+                  /* the drawn height less the rule above the first row; without a measure the
+                     sizes clear */
                   boxHeight === undefined
                     ? {}
                     : { total: Math.max(1, Math.round(boxHeight - tableRuleWeight(block))) },
@@ -415,9 +395,10 @@ export function TableSection({
 
       <div className="ts-table-group" role="group" aria-label="Columns" data-group="columns">
         <span className="ts-table-heading">Columns</span>
-        <div className="ts-table-actions">
+        <div className="ts-fo-buttons">
           <ToolButton
-            label="Distribute columns"
+            className="ts-fo-button"
+            label="Distribute Columns"
             title="Distribute columns"
             doc="Gives every column the same width"
             control={`${control}.distributeColumns`}
@@ -432,12 +413,8 @@ export function TableSection({
         </div>
       </div>
 
-      {/* the Cell group's fields act on the cell whose text the caret is in, so a press or the
-          focus on one parks that cell's text session instead of ending it, as the toolbar's size
-          field does: ended, the cell was no longer chosen, and the field took the disabled
-          attribute under the press that should have opened it (the dropdown round's last
-          keyboard pass, F4; the same on the native select before the round). The session takes
-          the focus back when the field lets it go, and a press on the stage ends it */}
+      {/* these fields act on the cell the caret is in, so focus on one parks that cell's text
+          session instead of ending it; the session takes the focus back when the field lets go */}
       <div
         className="ts-table-group"
         role="group"
@@ -449,92 +426,80 @@ export function TableSection({
           Cell
           {cellWords !== null ? <span className="ts-table-heading-detail">{cellWords}</span> : null}
         </span>
-        {!hasCell ? <p className="ts-table-note">{SELECT_CELL}</p> : null}
-        <div className="ts-table-row is-wide">
-          <span className="ts-table-label">Fill color</span>
-          <Swatches
-            label="Cell fill"
-            current={cellStyle.fill}
-            control={`${control}.cell.fill`}
-            disabled={busy || !hasCell}
-            onPick={(fill) => command('cellFill', { fill })}
-          />
-        </div>
-        <div className="ts-table-row">
-          <span className="ts-table-label">Border weight</span>
-          <Select
-            size="compact"
-            label="Cell border weight"
-            control={`${control}.cell.border.weight`}
-            value={cellBorder?.weight === undefined ? '' : String(cellBorder.weight)}
-            options={[
-              { value: '', label: 'Table’s' },
-              ...TABLE_BORDER_WEIGHTS.map((weight) => ({
-                value: String(weight),
-                label: WEIGHT_LABELS[weight],
-              })),
-            ]}
-            disabled={busy || !hasCell}
-            tip={{
-              name: 'Border weight',
-              doc: cellDoc ?? 'The cell’s own rule; None draws no border',
-            }}
-            onChange={(raw) => {
-              if (raw === '') {
-                const rest: CellBorder = { ...cellBorder };
-                delete rest.weight;
-                command('cellBorder', { border: Object.keys(rest).length === 0 ? null : rest });
-                return;
-              }
-              command('cellBorder', {
-                border: { ...cellBorder, weight: Number(raw) as TableBorderWeight },
-              });
-            }}
-          />
-        </div>
-        <div className="ts-table-row">
-          <span className="ts-table-label">Border dash</span>
-          <Select<Dash | ''>
-            size="compact"
-            label="Cell border dash"
-            control={`${control}.cell.border.dash`}
-            value={cellBorder?.dash ?? ''}
-            options={[
-              { value: '', label: 'Table’s' },
-              ...DASHES.map((dash) => ({ value: dash, label: DASH_LABELS[dash] })),
-            ]}
-            disabled={busy || !hasCell}
-            tip={{ name: 'Border dash', doc: cellDoc ?? 'The cell’s own dash' }}
-            onChange={(raw) => {
-              const next: CellBorder = { ...cellBorder };
-              if (raw === '') delete next.dash;
-              else next.dash = raw;
-              command('cellBorder', { border: Object.keys(next).length === 0 ? null : next });
-            }}
-          />
-        </div>
-        <div className="ts-table-row is-wide">
-          <span className="ts-table-label">Border color</span>
-          <Swatches
-            label="Cell border color"
-            current={cellBorder?.color}
-            control={`${control}.cell.border.color`}
-            disabled={busy || !hasCell}
-            onPick={(color) => {
-              const next: CellBorder = { ...cellBorder };
-              if (color === null) delete next.color;
-              else next.color = color;
-              command('cellBorder', { border: Object.keys(next).length === 0 ? null : next });
-            }}
-          />
-        </div>
+        {!hasCell ? <Note>{SELECT_CELL}</Note> : null}
+        <Swatches
+          name="Fill color"
+          label="Cell fill"
+          current={cellStyle.fill}
+          control={`${control}.cell.fill`}
+          disabled={busy || !hasCell}
+          onPick={(fill) => command('cellFill', { fill })}
+        />
+        <SelectField
+          label="Cell border weight"
+          short="Border weight"
+          control={`${control}.cell.border.weight`}
+          value={cellBorder?.weight === undefined ? '' : String(cellBorder.weight)}
+          options={[
+            { value: '', label: 'Table’s' },
+            ...TABLE_BORDER_WEIGHTS.map((weight) => ({
+              value: String(weight),
+              label: WEIGHT_LABELS[weight],
+            })),
+          ]}
+          disabled={busy || !hasCell}
+          doc={cellDoc ?? 'The cell’s own rule; None draws no border'}
+          onChange={(raw) => {
+            if (raw === '') {
+              const rest: CellBorder = { ...cellBorder };
+              delete rest.weight;
+              command('cellBorder', { border: Object.keys(rest).length === 0 ? null : rest });
+              return;
+            }
+            command('cellBorder', {
+              border: { ...cellBorder, weight: Number(raw) as TableBorderWeight },
+            });
+          }}
+        />
+        <SelectField<Dash | ''>
+          label="Cell border dash"
+          short="Border dash"
+          control={`${control}.cell.border.dash`}
+          value={cellBorder?.dash ?? ''}
+          options={[
+            { value: '', label: 'Table’s' },
+            ...DASHES.map((dash) => ({ value: dash, label: DASH_LABELS[dash] })),
+          ]}
+          disabled={busy || !hasCell}
+          doc={cellDoc ?? 'The cell’s own dash'}
+          onChange={(raw) => {
+            const next: CellBorder = { ...cellBorder };
+            if (raw === '') delete next.dash;
+            else next.dash = raw;
+            command('cellBorder', { border: Object.keys(next).length === 0 ? null : next });
+          }}
+        />
+        <Swatches
+          name="Border color"
+          label="Cell border color"
+          current={cellBorder?.color}
+          control={`${control}.cell.border.color`}
+          disabled={busy || !hasCell}
+          onPick={(color) => {
+            const next: CellBorder = { ...cellBorder };
+            if (color === null) delete next.color;
+            else next.color = color;
+            command('cellBorder', { border: Object.keys(next).length === 0 ? null : next });
+          }}
+        />
       </div>
 
       <div className="ts-table-group" role="group" aria-label="Merge" data-group="merge">
         <span className="ts-table-heading">Merge</span>
-        <div className="ts-table-actions">
+        <div className="ts-fo-buttons">
           <ToolButton
-            label="Merge cells"
+            className="ts-fo-button"
+            label="Merge Cells"
             title="Merge cells"
             doc={multi ? 'Joins the selected cells into one' : MERGE_NEEDS_CELLS}
             control={`${control}.merge`}
@@ -543,7 +508,8 @@ export function TableSection({
             onClick={() => command('merge')}
           />
           <ToolButton
-            label="Unmerge cells"
+            className="ts-fo-button"
+            label="Unmerge Cells"
             title="Unmerge cells"
             doc={merged ? 'Splits the merged cells again' : UNMERGE_NEEDS_MERGED}
             control={`${control}.unmerge`}
@@ -553,12 +519,12 @@ export function TableSection({
           />
         </div>
         {!multi ? (
-          <p className="ts-table-note" data-for={`${control}.merge`}>
+          <p className="ts-fo-note" data-for={`${control}.merge`}>
             {MERGE_NEEDS_CELLS}
           </p>
         ) : null}
         {!merged ? (
-          <p className="ts-table-note" data-for={`${control}.unmerge`}>
+          <p className="ts-fo-note" data-for={`${control}.unmerge`}>
             {UNMERGE_NEEDS_MERGED}
           </p>
         ) : null}

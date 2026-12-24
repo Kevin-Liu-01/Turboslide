@@ -39,6 +39,7 @@ import {
   waitEditor,
 } from './lib';
 import { pagesR1f } from './pages-r1f';
+import { openMenu } from '../open-menu';
 
 // Decks and the home surfaces, the spec rows (docs/FOCUS.md 2.1, 6.4 `decks.*` with the driver
 // core/decks.spec.ts): /home and its calls to action, the root redirect, the /decks list, its
@@ -508,7 +509,7 @@ test(title('decks.file.make-a-copy'), async () => {
 /** Turns Tools > Advanced tools on when a menubar row is absent; answers whether it switched. */
 async function reachMenuRow(p: Page, menuId: string, ...rowIds: string[]): Promise<boolean> {
   const present = async () => {
-    await ctl(p, `menubar.${menuId}`).click();
+    await openMenu(p, menuId);
     await p.locator(`#ts-menu-${menuId}`).waitFor({ timeout: 8000 });
     for (let i = 0; i < rowIds.length - 1; i += 1) {
       const row = ctl(p, `menu.${rowIds[i]}`);

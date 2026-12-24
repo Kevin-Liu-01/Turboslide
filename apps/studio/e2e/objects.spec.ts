@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
 import { setAdvancedTools } from './advanced-tools';
+import { openMenu } from './open-menu';
 
 // The objects spec (gslides-parity SPEC-2 11.6, MILESTONES-2 B4 item 12): on a scratch copy of the
 // GT deck (deck.copy through the window API) a text box is drawn on the Title slide (the draw
@@ -182,7 +183,7 @@ test('a text box drawn on the Title slide converts it; move, rotate, flip, group
 
   /* the draw: Insert > Text box, a drag on the sheet; the slide converts and the box lands */
   let log = await logLength(page);
-  await page.locator('[data-control="menubar.insert"]').click();
+  await openMenu(page, 'insert');
   await page.locator('[data-menu-item="insert.textBox"]').click();
   await drag(page, at(1000, 200), 400 * k, 80 * k);
   const drawn = await expectOneWrite(page, log);
@@ -269,7 +270,7 @@ test('a text box drawn on the Title slide converts it; move, rotate, flip, group
   /* the flip through Arrange > Rotate > Flip horizontally */
   await select(textId);
   log = await logLength(page);
-  await page.locator('[data-control="menubar.arrange"]').click();
+  await openMenu(page, 'arrange');
   await page.locator('[data-menu-item="arrange.rotate"]').click();
   await page.locator('[data-menu-item="arrange.rotate.flipHorizontally"]').click();
   await expectOneWrite(page, log);
@@ -278,7 +279,7 @@ test('a text box drawn on the Title slide converts it; move, rotate, flip, group
   /* a shape drawn beside it, then Cmd Option G groups the two, Cmd Option Shift G ungroups, Regroup */
   await page.keyboard.press('Escape');
   log = await logLength(page);
-  await page.locator('[data-control="menubar.insert"]').click();
+  await openMenu(page, 'insert');
   await page.locator('[data-menu-item="insert.shape"]').click();
   /* the rectangle: the named row directly under Insert > Shape since the vector round
      (docs/archive/rounds/VECTOR.md 2.6: the Shapes container left), or the gallery plate's tile where the switch
@@ -327,7 +328,7 @@ test('a text box drawn on the Title slide converts it; move, rotate, flip, group
   /* Regroup from the Arrange menu */
   await select(shape!.id);
   log = await logLength(page);
-  await page.locator('[data-control="menubar.arrange"]').click();
+  await openMenu(page, 'arrange');
   await page.locator('[data-menu-item="arrange.regroup"]').click();
   await expectOneWrite(page, log);
   slide = await slideGet(page, SLIDE);

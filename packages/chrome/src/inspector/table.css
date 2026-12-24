@@ -1,131 +1,23 @@
-.ts-table-section {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 0 4px;
-}
-
+.ts-table-section,
 .ts-table-group {
   display: flex;
   flex-direction: column;
-  padding: 4px 0;
+  gap: 8px;
 }
 
-/* the group heading in sentence case at 12 px, no tracked capitals (the deck's avoid list names
-   the eyebrow; docs/NEXT.md 4.1.3 item 14, B5's css/no-eyebrow finding) */
+.ts-table-group {
+  padding-top: 12px;
+}
+
 .ts-table-heading {
-  padding: 6px 4px 2px;
-  color: var(--pt-ink-2);
-  font: var(--pt-weight) var(--pt-fs-sm)/1.2 var(--pt-text);
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1.3 var(--pt-text);
 }
 
-/* the cell's address beside the Cell heading, in the heading's tone without its case */
+/* the cell's address beside the Cell heading */
 .ts-table-heading-detail {
   margin-left: 8px;
   color: var(--pt-dim);
-  font: var(--pt-weight) var(--pt-fs-sm)/1.2 var(--pt-text);
-  text-transform: none;
-}
-
-.ts-table-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: var(--pt-ctl-h);
-  padding: 0 4px;
-  list-style: none;
-}
-
-.ts-table-row.is-wide {
-  flex-wrap: wrap;
-  padding-bottom: 6px;
-}
-
-.ts-table-row.is-check {
-  justify-content: flex-start;
-}
-
-.ts-table-label {
-  flex: 0 0 auto;
-  color: var(--pt-ink-2);
-  font: var(--pt-weight) var(--pt-fs)/1.2 var(--pt-text);
-}
-
-.ts-table-note {
-  margin: 0;
-  padding: 4px;
-  color: var(--pt-ink-2);
-  font: var(--pt-weight) var(--pt-fs-sm)/1.4 var(--pt-text);
-}
-
-.ts-table-height {
-  width: 72px;
-  height: var(--pt-row-h);
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-tone);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1.2 var(--pt-text);
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
-  text-align: right;
-}
-
-.ts-table-height:focus-visible,
-.ts-table-section input[type='checkbox']:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 1px;
-}
-
-.ts-table-height::placeholder {
-  color: var(--pt-dim);
-}
-
-.ts-table-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  width: 100%;
-}
-
-.ts-table-swatch {
-  width: 16px;
-  height: 16px;
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-}
-
-.ts-table-swatch.is-none {
-  background:
-    linear-gradient(
-      to top right,
-      transparent calc(50% - 1px),
-      var(--pt-tone-2) calc(50% - 0.5px),
-      var(--pt-tone-3) calc(50% + 0.5px),
-      transparent calc(50% + 1px)
-    ),
-    var(--pt-paper);
-}
-
-.ts-table-swatch.is-current {
-  background: var(--pt-tone-3);
-}
-
-.ts-table-swatch:disabled {
-  cursor: default;
-  opacity: 0.4;
-}
-
-.ts-table-swatch:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.ts-table-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 4px 4px;
 }

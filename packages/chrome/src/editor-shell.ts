@@ -71,7 +71,6 @@ import { SNACKBARS } from './menus/strings';
 import type { TailKind } from './menus/toolbar-tails';
 import { freeBlockId } from './palette-data';
 import type { PaletteEntry } from './palette-data';
-import type { SaveState } from './StatusChip';
 import {
   cellsInRange,
   cellsWithAlign,
@@ -92,6 +91,9 @@ import {
  * steps and the shell still renders every row with the fields it has. Pure apart from the
  * types: no React, no DOM, so `editor-shell.test.ts` runs in Node.
  */
+
+/** What the deck's save is doing, as the title row and `describe().state` read it. */
+export type SaveState = 'saved' | 'unsaved' | 'saving' | 'conflict' | 'offline';
 
 /** The marks of the caret's run (SPEC-2 2.2.1 to 2.2.6): the schema's own type. */
 export type { RunMarks };

@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { openMenu } from './open-menu';
 
 /**
  * Tools > Advanced tools, the switch of the focus round (docs/FOCUS.md 3.1; AGENTS.md "The switch
@@ -21,7 +22,7 @@ export async function advancedToolsOn(page: Page): Promise<boolean> {
 export async function setAdvancedTools(page: Page, on: boolean): Promise<void> {
   if ((await advancedToolsOn(page)) === on) return;
   await page.keyboard.press('Escape');
-  await page.locator('[data-control="menubar.tools"]').click();
+  await openMenu(page, 'tools');
   const row = page.locator('[data-menu-item="tools.advancedTools"]');
   await expect(row, 'Tools > Advanced tools is in the Tools menu').toBeVisible({ timeout: 8000 });
   await row.click();

@@ -39,6 +39,7 @@ import { shareRound1 } from './share-round1';
 import { shareChromeRows } from './b3b-dialogs';
 import { designSignIn } from './design-pages';
 import { authPlateRows } from './auth-plate';
+import { menuIds, openMenu } from '../open-menu';
 
 // Share and collaboration, the spec rows (docs/FOCUS.md 2.7, section 5 rank 1, 6.4 `share.*`,
 // `collab.*`, `comments.reaches-second-browser` and `versions.restore` with the driver
@@ -433,7 +434,7 @@ test(title('share.edit-link-lands-editor'), async ({ browser }) => {
     await editor.goto(links.edit);
     await editor.waitForURL(new RegExp(`/edit/${deck}`), { timeout: 20_000 });
     await waitEditor(editor);
-    await expect(ctl(editor, 'menubar')).toBeVisible();
+    expect(await menuIds(editor)).toContain('edit');
     await expect(editor.locator('.pt-viewer:not(.ts-skeleton)').first()).toHaveAttribute(
       'data-edit-mode',
       'editing',
@@ -495,7 +496,7 @@ async function cannotEdit(p: Page, id: string): Promise<{ ok: boolean; why: stri
     .locator('.pt-viewer:not(.ts-skeleton)')
     .first()
     .getAttribute('data-edit-mode');
-  const editMenu = await ctl(p, 'menubar.edit').count();
+  const editMenu = (await menuIds(p)).filter((menu) => menu === 'edit').length;
   const write = await p.request.post(`/api/actions/deck.rename?deck=${id}`, {
     data: { name: 'x', baseRevision: 1 },
   });
@@ -1028,7 +1029,7 @@ test(title('versions.restore'), async ({ browser }) => {
 /** Turns Tools > Advanced tools on in a page when a menubar row is absent; answers whether it did. */
 async function reachMenuRow(p: Page, menuId: string, ...rowIds: string[]): Promise<boolean> {
   const present = async () => {
-    await ctl(p, `menubar.${menuId}`).click();
+    await openMenu(p, menuId);
     await p.locator(`#ts-menu-${menuId}`).waitFor({ timeout: 8000 });
     for (let i = 0; i < rowIds.length - 1; i += 1) {
       const row = ctl(p, `menu.${rowIds[i]}`);
@@ -1172,7 +1173,7 @@ test(title('collab.roster.go-to-slide'), async ({ browser }) => {
 
 /** The id of the second Live pointers row on this build: `others` (docs/REALTIME.md 5.2) or today's `collaborators`. */
 async function othersPointerRow(p: Page): Promise<string> {
-  await ctl(p, 'menubar.view').click();
+  await openMenu(p, 'view');
   await p.locator('#ts-menu-view').waitFor({ timeout: 8000 });
   const parent = ctl(p, 'menu.view.livePointers');
   let id = 'view.livePointers.collaborators';
@@ -2518,7 +2519,7 @@ async function nameSelf(p: Page, name: string): Promise<{ named: boolean; route:
   let route = 'title.account';
   let switched = false;
   if ((await ctl(p, 'title.account').count()) === 0) {
-    await p.locator('[data-control="menubar.tools"]').click();
+    await openMenu(p, 'tools');
     await p.locator('[data-control="menu.tools.advancedTools"]').click();
     await expect.poll(() => advancedToolsOn(p), { timeout: 5000 }).toBe(true);
     if ((await p.locator('#ts-menu-tools').count()) > 0) await p.keyboard.press('Escape');
@@ -3018,7 +3019,7 @@ test(title('accounts.no-dead-method'), async () => {
   await page.keyboard.press('Escape');
   let switched = false;
   if ((await ctl(page, 'title.account').count()) === 0) {
-    await page.locator('[data-control="menubar.tools"]').click();
+    await openMenu(page, 'tools');
     await page.locator('[data-control="menu.tools.advancedTools"]').click();
     await expect.poll(() => advancedToolsOn(page), { timeout: 5000 }).toBe(true);
     if ((await page.locator('#ts-menu-tools').count()) > 0) await page.keyboard.press('Escape');

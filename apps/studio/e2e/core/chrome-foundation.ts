@@ -18,6 +18,7 @@ import {
   waitEditor,
 } from './lib';
 import { isCoreId } from './matrix';
+import { openMenu } from '../open-menu';
 
 // Lane D1's rows of the design round in core/chrome.spec.ts (docs/DESIGN.md 10.1, 11): the
 // chrome's colour pairs at their WCAG 2.2 floors, one font request of the Latin subset, and the
@@ -77,7 +78,7 @@ async function computedTokens(
 
 /** The menu key text of a hovered row of File, composited over the row's ground and the plate's. */
 async function hoveredMenuKey(page: Page) {
-  await page.locator('[data-control="menubar.file"]').first().click();
+  await openMenu(page, 'file');
   await page.locator('#ts-menu-file').waitFor({ timeout: 8000 });
   const row = page
     .locator('#ts-menu-file .ts-menu-item:not(.is-disabled):has(.ts-menu-key)')

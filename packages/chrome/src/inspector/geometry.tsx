@@ -6,19 +6,17 @@ import type { Mutation } from '@turboslide/schema/mutations';
 import type { Position } from '@turboslide/schema/position';
 import { unionBox } from '@turboslide/schema/freeform';
 
+import { cn } from '../lib/cn';
 import { FORMAT } from '../menus/strings';
 import { tipProps } from '../Tooltip';
-import { NumberField, Note, ToggleRow } from './fields';
+import { NumberField, Note, ToggleRow, sliderFill } from './fields';
 import type { SectionWrite } from './fields';
 
 /**
- * Size & rotation and Position (gslides-parity SPEC-2 section 5, 6.1 row 24; R05 B7): Width,
- * Height, Lock aspect ratio, Rotate as a field and a dial, Flip horizontally and Flip vertically as
- * toggles; From (Top-left or Center), X and Y in sheet px. On any object of any slide kind: a
- * grammar slide's block shows the box the stage measured when the route passes it, and the first
- * edit converts the slide through the store action (1.6). A group shows its union box; a Width or
- * Height edit scales every member about the union (0.102), the flip toggles every member about the
- * union centre, and the rotation is one write about the selection.
+ * Size & rotation and Position, in sheet px. A grammar slide's block shows the box the stage
+ * measured, and the first edit converts the slide through the store action. A group shows its
+ * union box: a Width or Height edit scales every member about the union, a flip toggles every
+ * member about the union's centre, and a rotation is one write about the selection.
  */
 export type GeometryBox = { x: number; y: number; w: number; h: number };
 
@@ -101,7 +99,7 @@ export function SizeRotationSection({ blocks, measured, group, write }: Geometry
   const setSize = (key: 'w' | 'h', value: number) => {
     if (box === undefined) return;
     const size = Math.max(1, Math.round(value));
-    /* the one resize model (schema/canvas.ts resizeBox, SPEC-5-amendments A4) from the south
+    /* the one resize model (schema/canvas.ts resizeBox) from the south
        east handle with the top left held: the field writes the number typed, the lock scales
        the other side; the rotation is left at zero so X and Y keep the box the fields show */
     const next = resizeBox(
@@ -161,9 +159,7 @@ export function SizeRotationSection({ blocks, measured, group, write }: Geometry
   };
 
   /* the dial's angle while it is dragged or keyed: drawn on the canvas through the editor's
-     preview and written once on the release, as SliderField does (fields.tsx), so a drag is one
-     write and one undo entry. The ref beside the state is what the release reads, for a press
-     that moves and releases inside one event turn (SliderField's note) */
+     preview and written once on the release, as SliderField does (fields.tsx) */
   const [dial, setDial] = useState<number | null>(null);
   const dialRef = useRef<number | null>(null);
   const moveDial = (value: number) => {
@@ -201,6 +197,7 @@ export function SizeRotationSection({ blocks, measured, group, write }: Geometry
   const flips = new Set<'h' | 'v'>();
   if (flip === 'h' || flip === 'hv') flips.add('h');
   if (flip === 'v' || flip === 'hv') flips.add('v');
+  const rotateOff = write.busy || blocks.length === 0;
   const dialTip = tipProps({
     name: words.rotate,
     doc: 'Drag the dial or type the degrees; Shift snaps to 15 on the canvas',
@@ -211,6 +208,7 @@ export function SizeRotationSection({ blocks, measured, group, write }: Geometry
       <div className="ts-fo-fields is-two">
         <NumberField
           label={words.width}
+          short="W"
           value={box?.w}
           control="formatOptions.size.width"
           onCommit={(value) => setSize('w', value)}
@@ -220,6 +218,7 @@ export function SizeRotationSection({ blocks, measured, group, write }: Geometry
         />
         <NumberField
           label={words.height}
+          short="H"
           value={box?.h}
           control="formatOptions.size.height"
           onCommit={(value) => setSize('h', value)}
@@ -228,7 +227,7 @@ export function SizeRotationSection({ blocks, measured, group, write }: Geometry
           unit="px"
         />
       </div>
-      <div className="ts-fo-buttons">
+      <div className="ts-fo-keys">
         <ToggleRow
           label={words.lockAspect}
           options={[
@@ -268,43 +267,44 @@ export function SizeRotationSection({ blocks, measured, group, write }: Geometry
           disabled={write.busy}
         />
       </div>
-      <div className="ts-fo-fields is-two">
+      <div className={cn('ts-fo-slider', rotateOff && 'is-disabled')}>
+        <span className="ts-fo-field-label" aria-hidden="true">
+          {words.rotate}
+        </span>
+        <input
+          type="range"
+          min={0}
+          max={359}
+          step={1}
+          value={Math.round(dial ?? rotate)}
+          aria-label={`${words.rotate} dial`}
+          aria-valuetext={`${Math.round(dial ?? rotate)}°`}
+          data-control="formatOptions.size.rotate.dial"
+          disabled={rotateOff}
+          style={sliderFill(dial ?? rotate, 0, 359)}
+          {...dialTip}
+          onChange={(event) => moveDial(Number(event.target.value))}
+          onPointerDown={() => {
+            /* a drag that ends past the track still writes: the document sees its release */
+            document.addEventListener('pointerup', releaseDial, { once: true });
+            document.addEventListener('pointercancel', releaseDial, { once: true });
+          }}
+          onPointerUp={releaseDial}
+          onKeyUp={releaseDial}
+          onBlur={(event) => {
+            dialTip.onBlur(event);
+            releaseDial();
+          }}
+        />
         <NumberField
           label={words.rotate}
           value={dial ?? (one !== undefined ? rotate : blocks.length > 0 ? 0 : undefined)}
           control="formatOptions.size.rotate"
           onCommit={setRotate}
-          disabled={write.busy || blocks.length === 0}
+          disabled={rotateOff}
           unit="°"
           doc="Degrees clockwise; 0 up to 360"
         />
-        <label className="ts-fo-field ts-fo-dial">
-          <input
-            type="range"
-            min={0}
-            max={359}
-            step={1}
-            value={Math.round(dial ?? rotate)}
-            aria-label={`${words.rotate} dial`}
-            aria-valuetext={`${Math.round(dial ?? rotate)}°`}
-            data-control="formatOptions.size.rotate.dial"
-            disabled={write.busy || blocks.length === 0}
-            {...dialTip}
-            onChange={(event) => moveDial(Number(event.target.value))}
-            onPointerDown={() => {
-              /* a release outside the input (a drag that ends past the track) still writes: the
-                 document sees the pointer up the input does not */
-              document.addEventListener('pointerup', releaseDial, { once: true });
-              document.addEventListener('pointercancel', releaseDial, { once: true });
-            }}
-            onPointerUp={releaseDial}
-            onKeyUp={releaseDial}
-            onBlur={(event) => {
-              dialTip.onBlur(event);
-              releaseDial();
-            }}
-          />
-        </label>
       </div>
       {box === undefined && blocks.length > 0 ? <Note>{words.unplaced}</Note> : null}
     </>

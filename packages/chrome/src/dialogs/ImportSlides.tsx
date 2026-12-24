@@ -301,7 +301,7 @@ export function ImportSlidesDialog() {
                 })}
               >
                 <span className="pt-lb">
-                  {busy ? 'Uploading' : 'Select a file from your device'}
+                  {busy ? 'Uploading' : 'Select a File From Your Device'}
                 </span>
               </HoldButton>
             </div>

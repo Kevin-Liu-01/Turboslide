@@ -1,4 +1,4 @@
-// JSON Schema completion for the source drawer (SPEC 6.6): the slide schema from
+// JSON Schema completion for the source drawer: the slide schema from
 // @turboslide/schema, turned into JSON Schema by Zod the way the contracts generator does it, is
 // walked against the JSON path under the cursor to offer property names and values. The schema
 // side is pure and unit tested in Node (schemasAt, propertyCompletions, valueCompletions); the
@@ -15,7 +15,9 @@ import { getAt, parsePointer } from '@turboslide/schema/pointer';
 export type JsonSchema = Record<string, unknown>;
 export type PathSegment = string | number;
 
-/** A node of the syntax tree, named through @codemirror/language so @lezer/common stays indirect. */
+/**
+ * A node of the syntax tree, named through @codemirror/language so @lezer/common stays indirect.
+ */
 type SyntaxNode = ReturnType<typeof syntaxTree>['topNode'];
 
 let slideRoot: JsonSchema | undefined;
@@ -237,7 +239,9 @@ function textOf(state: EditorState, node: SyntaxNode): string {
   return state.sliceDoc(node.from, node.to);
 }
 
-/** The bare key of a property name token: `"key"` becomes `key`; an unfinished `"ke` becomes `ke`. */
+/**
+ * The bare key of a property name token: `"key"` becomes `key`; an unfinished `"ke` becomes `ke`.
+ */
 function unquote(raw: string): string {
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -425,7 +429,10 @@ function tryParse(text: string): unknown {
   }
 }
 
-/** A CodeMirror completion source over a JSON Schema: property names in name slots, values in value slots. */
+/**
+ * A CodeMirror completion source over a JSON Schema: property names in name slots, values in value
+ * slots.
+ */
 export function schemaCompletionSource(root: JsonSchema = slideJsonSchema()) {
   return (context: CompletionContext): CompletionResult | null => {
     const at = jsonPathAt(context.state, context.pos);

@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 
 import { setAdvancedTools } from './advanced-tools';
+import { openMenu } from './open-menu';
 
 // Version history by author (gslides-parity SPEC-3 0.44, 0.45, 5.7, 16.3
 // `versions-by-author.spec.ts`; research 08 section 6): two browser contexts with two labels edit
@@ -171,7 +172,7 @@ test('two labels editing two slides make one window with two marks; Show changes
   await setAdvancedTools(pageA, true);
 
   /* the panel: one window with two marks */
-  await pageA.locator('[data-control="menubar.file"]').click();
+  await openMenu(pageA, 'file');
   await pageA.locator('[data-menu-item="file.versionHistory"]').hover();
   await pageA.locator('[data-menu-item="file.versionHistory.see"]').click();
   const panel = pageA.locator('[data-control="panel.versionHistory"]');

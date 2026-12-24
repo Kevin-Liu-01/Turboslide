@@ -1,62 +1,91 @@
+/* The pickers: tiles in a grid, rows in a list, and the colour plate. They stand in a menu's plate,
+   in a plate of their own under a button, or inside a panel, and draw no ground themselves. */
 .ts-picker {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 12px;
   color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1.3 var(--pt-text);
-}
-.ts-picker-title {
-  margin: 0;
-  padding: 0 2px;
-  color: var(--pt-dim);
-  font-size: var(--pt-fs-sm);
+  font: var(--pt-weight) var(--pt-fs) / 1.3 var(--pt-text);
 }
 
-.ts-picker-grid {
-  display: grid;
-  gap: 2px;
-  padding: 4px;
-  border: 0;
-  background: var(--pt-paper);
+.ts-picker:focus,
+.ts-picker-grid:focus {
   outline: none;
 }
 
-.ts-picker-grid:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 2px;
+.ts-picker-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ts-picker-title {
+  margin: 0;
+  padding: 0 4px;
+  color: var(--pt-ink-2);
+  font-size: var(--pt-fs-sm);
+}
+
+/* ---- tiles; --cols is how many stand in a row ---- */
+.ts-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 8), minmax(44px, 1fr));
+  gap: 4px;
 }
 
 .ts-picker-tile {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  background: transparent;
+  min-width: 0;
+  height: 44px;
+  border-radius: calc(12px * var(--ts-round));
   color: var(--pt-ink);
   cursor: pointer;
 }
 
-.ts-picker-tile.is-wide {
-  width: 96px;
+.ts-picker-tile.is-active {
+  background: var(--pt-tone);
 }
 
-.ts-picker-tile.is-active {
-  background: var(--pt-tone-2);
+.ts-picker:focus-visible .ts-picker-tile.is-active,
+.ts-picker-grid:focus-visible .ts-picker-tile.is-active {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-picker-tile.is-picked {
-  background: var(--pt-tone-3);
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
 }
 
 .ts-picker-tile svg {
   display: block;
   overflow: visible;
 }
+
 .ts-menu.is-dynamic:has(.ts-shapes) {
   max-width: none;
+}
+
+/* the list styles: three forms side by side, one a level */
+.ts-presets .ts-picker-grid {
+  grid-template-columns: repeat(var(--cols, 3), minmax(76px, 1fr));
+  gap: 8px;
+}
+
+.ts-presets .ts-picker-tile {
+  height: 56px;
+  background: var(--pt-tone);
+}
+
+.ts-presets .ts-picker-tile.is-active {
+  background: var(--pt-tone-2);
+}
+
+.ts-presets .ts-picker-tile.is-picked {
+  background: var(--pt-ink);
 }
 
 .ts-picker-glyphs {
@@ -66,81 +95,125 @@
   font-variant-numeric: var(--pt-numerals);
 }
 
-.ts-picker-glyphs span:nth-child(2) {
-  color: var(--pt-ink-2);
+/* the line ends: five to a row */
+.ts-line-ends .ts-picker-grid {
+  grid-template-columns: repeat(var(--cols, 5), minmax(48px, 1fr));
 }
 
-.ts-picker-glyphs span:nth-child(3) {
-  color: var(--pt-dim);
+/* inside a panel the tiles stand on their own tone */
+.ts-panel .ts-shapes .ts-picker-grid {
+  grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
 }
 
-/* the dash list: one row per dash with a 64 px sample */
+.ts-panel .ts-presets .ts-picker-grid {
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+}
+
+/* ---- rows: the dashes and the weights ---- */
 .ts-picker-list {
   display: flex;
   flex-direction: column;
-  padding: 4px;
+  gap: 2px;
+  min-width: 200px;
   outline: none;
-}
-.ts-picker-list:not(.pt-float) {
-  border: 0;
-  background: var(--pt-paper);
-}
-
-.ts-picker-list:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 2px;
 }
 
 .ts-picker-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: var(--pt-row-h);
-  padding: 0 8px;
+  gap: 14px;
+  height: var(--pt-ctl-h);
+  padding: 0 14px;
+  border-radius: calc(12px * var(--ts-round));
   color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
+  font-variant-numeric: var(--pt-numerals);
   cursor: pointer;
 }
 
+.ts-picker-row > span:last-child {
+  margin-left: auto;
+}
+
 .ts-picker-row.is-active {
-  background: var(--pt-tone-2);
+  background: var(--pt-tone);
 }
 
-.ts-picker-row.is-picked .ts-picker-check {
-  visibility: visible;
+.ts-picker-row.is-picked {
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
 }
 
-.ts-picker-check {
-  width: 12px;
-  visibility: hidden;
+.ts-picker-list:focus-visible .ts-picker-row.is-active {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
+
+.ts-picker-list:focus-visible .ts-picker-row.is-active.is-picked {
+  outline-offset: 2px;
+}
+
+/* ---- a plate of its own under a button ---- */
 .ts-plate-anchored {
   position: fixed;
   z-index: var(--ts-layer-popover);
   box-sizing: border-box;
-  padding: 8px;
   max-height: calc(100vh - var(--ts-plate-top, 0px) - 16px);
-  overflow: hidden;
-}
-.ts-plate-anchored > .ts-picker {
-  box-sizing: border-box;
-  max-height: calc(100vh - var(--ts-plate-top, 0px) - 34px);
-  overflow-y: auto;
+  padding: 16px;
   overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.ts-plate-anchored::-webkit-scrollbar {
+  display: none;
+}
+
+.ts-plate-anchored.ts-picker-list {
+  padding: 8px;
+}
+
+/* ---- the colour plate: the kit's colours, the theme's, then a free colour ---- */
+.ts-color-plate {
+  width: 288px;
 }
 
 .ts-color-grid {
   display: grid;
-  grid-template-columns: repeat(4, 28px);
-  gap: 6px;
+  grid-template-columns: repeat(7, 28px);
+  justify-content: space-between;
+  gap: 10px 0;
+}
+
+.ts-color-kit {
+  margin-bottom: 14px;
 }
 
 .ts-color-swatch {
+  appearance: none;
   box-sizing: border-box;
   width: 28px;
-  height: var(--pt-row-h);
+  height: 28px;
+  margin: 0;
   padding: 0;
   border: 0;
+  border-radius: calc(10px * var(--ts-round));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pt-ink) 14%, transparent);
   cursor: pointer;
+  transition: scale var(--pt-dur-in) var(--pt-bounce);
+}
+
+.ts-color-swatch:hover:not(:disabled) {
+  scale: 1.12;
+}
+
+.ts-color-swatch.is-on {
+  box-shadow: var(--pt-chosen);
+}
+
+.ts-color-swatch:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 3px;
 }
 
 .ts-color-swatch.is-none {
@@ -148,80 +221,97 @@
     linear-gradient(
       to top right,
       transparent calc(50% - 1px),
-      var(--pt-ink) 50%,
+      var(--pt-status-refused) calc(50% - 1px),
+      var(--pt-status-refused) calc(50% + 1px),
       transparent calc(50% + 1px)
     ),
     var(--pt-paper);
 }
 
-.ts-color-swatch.is-on {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.ts-color-swatch:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
+/* a typed colour: a name, the colour in use and the digits in one field */
 .ts-color-hex {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  color: var(--pt-dim);
-  font-size: var(--pt-fs-sm);
-}
-
-.ts-color-hex input {
+  gap: 10px;
   box-sizing: border-box;
-  width: 96px;
-  height: var(--pt-row-h);
-  padding: 0 6px;
-  border: 0;
+  min-width: 0;
+  height: var(--pt-ctl-h);
+  margin-top: 14px;
+  padding: 0 14px;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-mono);
+  background: var(--pt-tone);
+  color: var(--pt-ink-2);
+  font-size: var(--pt-fs-sm);
+  cursor: text;
 }
 
-.ts-color-hex input:focus-visible {
+.ts-color-hex:focus-within {
   outline: 2px solid var(--pt-ink);
   outline-offset: -2px;
 }
+
+.ts-color-hex input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
+  font-variant-numeric: var(--pt-numerals);
+}
+
+.ts-color-hex > span + input {
+  text-align: right;
+}
+
 .ts-color-field {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
-  width: 152px;
-  margin-top: 8px;
-  padding-top: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-top: 16px;
 }
 
 .ts-color-plate > .ts-color-field:first-child {
   margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
+}
+
+.ts-color-field > :not(.ts-color-hex, .is-apply) {
+  grid-column: 1 / -1;
+}
+
+.ts-color-field > label.ts-color-hex {
+  grid-column: 1 / -1;
+}
+
+.ts-color-field .ts-color-hex {
+  margin-top: 0;
 }
 
 .ts-color-area,
 .ts-color-hue {
   position: relative;
   box-sizing: border-box;
-  border: 0;
   cursor: crosshair;
   touch-action: none;
 }
 
 .ts-color-area {
-  height: 96px;
+  height: 144px;
+  border-radius: var(--pt-radius);
   background-color: hsl(var(--ts-color-hue, 0) 100% 50%);
   background-image:
     linear-gradient(to top, black, transparent), linear-gradient(to right, white, transparent);
 }
 
 .ts-color-hue {
-  height: 12px;
+  height: 16px;
+  margin: 4px 0;
+  border-radius: calc(8px * var(--ts-round));
   background: linear-gradient(
     to right,
     hsl(0 100% 50%),
@@ -240,81 +330,50 @@
   outline-offset: 2px;
 }
 
+/* the thumbs read on any colour: white with a dark ring */
 .ts-color-area-thumb,
 .ts-color-hue-thumb {
   position: absolute;
   box-sizing: border-box;
-  border: 2px solid white;
-  outline: 1px solid rgb(0 0 0 / 0.55);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 3px white,
+    0 0 0 1px rgb(0 0 0 / 0.4);
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
 
-.ts-color-area-thumb {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
 .ts-color-hue-thumb {
   top: 50%;
-  width: 6px;
-  height: 14px;
-}
-
-.ts-color-field .ts-color-hex {
-  gap: 6px;
-  margin-top: 0;
-}
-
-/* the fields take the room the row leaves, never their own intrinsic width */
-.ts-color-field .ts-color-hex input {
-  flex: 1 1 0;
-  min-width: 0;
-  width: 0;
-  font-size: var(--pt-fs-sm);
 }
 
 .ts-color-draft {
-  flex: none;
-  box-sizing: border-box;
-  width: 26px;
-  height: var(--pt-row-h);
-  border: 0;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: calc(6px * var(--ts-round));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pt-ink) 14%, transparent);
 }
 
 .ts-color-action {
-  flex: none;
-  height: var(--pt-row-h);
-  padding: 0 8px;
-  border: 0;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-text);
-  cursor: pointer;
 }
 
-.ts-color-action:hover {
-  background: var(--pt-tone-2);
-}
+@media (forced-colors: active) {
+  .ts-picker-tile.is-picked,
+  .ts-picker-row.is-picked {
+    outline: 2px solid Highlight;
+  }
 
-.ts-color-action.is-on {
-  background: var(--pt-tone);
-}
+  .ts-color-swatch {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
+  }
 
-.ts-color-action:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-.ts-color-kit {
-  grid-template-columns: repeat(6, 22px);
-  gap: 4px;
-  padding-bottom: 8px;
-  margin-bottom: 8px;
-}
-
-.ts-color-kit .ts-color-swatch {
-  width: 22px;
-  height: 22px;
+  .ts-color-swatch.is-on {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
 }

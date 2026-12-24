@@ -16,7 +16,7 @@ import {
 import type { DraftMention } from './comments-model';
 
 /**
- * The comment and reply box (gslides-parity SPEC-3 5.3, 5.4): a plain text field with the
+ * The comment and reply box: a plain text field with the
  * placeholder Google shows, `@` or `+` opening the autocomplete over the people the caller may
  * mention (present people and past commenters for anyone who can comment; grantees and a raw
  * address for editors, because naming a grantee reveals the share list and an address creates an
@@ -148,7 +148,7 @@ export function ReplyBox({
     <div className="ts-reply" data-control={control}>
       <textarea
         ref={field}
-        className="ts-reply-field"
+        className="pt-field ts-reply-field"
         value={text}
         placeholder={placeholder}
         aria-label={placeholder}
@@ -182,7 +182,7 @@ export function ReplyBox({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => insert(identity)}
               >
-                <IdentityChip identity={identity} size={16} />
+                <IdentityChip identity={identity} size={24} />
                 <span className="ts-reply-mention-name">{nameOf(identity)}</span>
                 {trustMarkOf(identity) !== null ? (
                   <TrustMark identity={identity} />
@@ -213,7 +213,6 @@ export function ReplyBox({
             data-control={`${control}.assign`}
             onChange={(event) => setAssign(event.target.checked ? live[0]!.principalId : null)}
           />
-          <span className="ts-dialog-check-box" aria-hidden="true" />
           <span>{COMMENTS.assignTo(nameOf(live[0]!.identity))}</span>
         </label>
       ) : null}

@@ -9,7 +9,7 @@ describe('fitSheet', () => {
   it('fits a 1440 by 848 stage by width with the 28px pad', () => {
     const fit = fitSheet({ aw: 1440, ah: 848, pad: 28 });
     expect(fit.width).toBe(1384);
-    expect(fit.height).toBe(779);
+    expect(fit.height).toBe(778);
     expect(fit.scale).toBeCloseTo(1384 / 1600, 6);
     expect(fit.left).toBe(27);
     expect(fit.top).toBe(Math.round((848 - 779) / 2) - 1);

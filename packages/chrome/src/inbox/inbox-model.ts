@@ -6,7 +6,7 @@ import { nameOf } from '../presence/IdentityChip';
 import { slideNumberOf } from '../presence/presence-model';
 
 /**
- * The inbox's pure rules (gslides-parity SPEC-3 5.5; research 08 5.2, 5.3): one sentence per
+ * The inbox's pure rules: one sentence per
  * record from its kind, its actors and its slide ("Maya replied on slide 4"; two actors read
  * "Maya and Kai"; three or more "Maya and 2 others"), the unread count, and the order (newest
  * first). No React, no DOM.

@@ -1,5 +1,4 @@
-// The inspector's sections (SPEC 6.5; Kevin, 2026-09-11: "make the right sidebar much more
-// intuitive and clear and better with icons"): one table naming every section with its icon and
+// The inspector's sections: one table naming every section with its icon and
 // its one-sentence doc, the routing that sends a generated control to its section, and the icons
 // a control row and a block header draw. Pure: no React, no DOM, so the routing is unit tested
 // in Node and Inspector.tsx only draws what this module decides.
@@ -118,13 +117,18 @@ export const SECTION_BY_ID: Readonly<Record<SectionId, SectionMeta>> = Object.fr
   SECTIONS.map((section) => [section.id, section]),
 ) as Record<SectionId, SectionMeta>;
 
-/** The sections closed on a first visit; the reader's choice persists under ts-inspector-sections. */
+/**
+ * The sections closed on a first visit; the reader's choice persists under ts-inspector-sections.
+ */
 export const CLOSED_BY_DEFAULT: ReadonlySet<SectionId> = new Set(['history', 'tokens']);
 
 /** The storage key for the collapsed sections. */
 export const SECTIONS_STORAGE_KEY = 'ts-inspector-sections';
 
-/** Where a slide's own control goes: Slide (its fields and texts), Asset (its picture), else Layout. */
+/**
+ * Where a slide's own control goes: Slide (its fields and texts), Asset (its picture), else
+ * Layout.
+ */
 export function sectionOfSlideControl(spec: ControlSpec): SectionId {
   if (spec.group === 'Asset') return 'asset';
   if (spec.group === 'Slide' || spec.group === 'Text' || spec.group === 'Advanced') return 'slide';

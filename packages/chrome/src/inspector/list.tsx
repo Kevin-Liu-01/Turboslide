@@ -6,11 +6,11 @@ import type { ListMarker } from '@turboslide/schema/text';
 
 import { FORMAT } from '../menus/strings';
 import { PresetPicker } from '../pickers/PresetPicker';
-import { NumberField, PanelButton, ToggleRow } from './fields';
+import { NumberField, DisclosureField, ToggleRow } from './fields';
 import type { SectionWrite } from './fields';
 
 /**
- * The List section's round two rows (gslides-parity SPEC-2 0.4, 0.58, 2.2.12, section 5): Marker
+ * The List section's round two rows: Marker
  * (Ruled, Bulleted, Numbered), Preset (the grid of the marker's family), and per item Level 1 to
  * 9. Every control is one `text.list`; the generated item rows of round one stay above.
  */
@@ -55,17 +55,15 @@ export function ListSection({ block, write }: ListSectionProps) {
       />
       {marker !== 'rule' ? (
         <div className="ts-fo-row">
-          <span className="ts-fo-field-label">{words.preset}</span>
-          <div className="ts-fo-buttons">
-            <PanelButton
-              label={block.preset ?? (family === 'bullet' ? BULLET_PRESETS[0] : NUMBER_PRESETS[0])}
-              control="formatOptions.list.preset"
-              onClick={() => setPresetOpen((on) => !on)}
-              pressed={presetOpen}
-              disabled={write.busy}
-              doc={family === 'bullet' ? 'Nine bullet styles' : 'Six numbering styles'}
-            />
-          </div>
+          <DisclosureField
+            label={words.preset}
+            value={block.preset ?? (family === 'bullet' ? BULLET_PRESETS[0] : NUMBER_PRESETS[0])}
+            control="formatOptions.list.preset"
+            onToggle={() => setPresetOpen((on) => !on)}
+            open={presetOpen}
+            disabled={write.busy}
+            doc={family === 'bullet' ? 'Nine bullet styles' : 'Six numbering styles'}
+          />
           {presetOpen ? (
             <PresetPicker
               family={family}
@@ -82,27 +80,24 @@ export function ListSection({ block, write }: ListSectionProps) {
       ) : null}
       <div className="ts-fo-row">
         <span className="ts-fo-field-label">{words.level}</span>
-        <div className="ts-fo-levels">
-          {block.items.map((item, index) => (
-            <div key={index} className="ts-fo-level">
-              <span>{plainText(item.text).slice(0, 40) || `Item ${index + 1}`}</span>
-              <NumberField
-                label={`${words.level} of item ${index + 1}`}
-                value={item.level ?? 1}
-                control={`formatOptions.list.level.${index}`}
-                onCommit={(value) =>
-                  set({
-                    items: [index],
-                    level: Math.max(1, Math.min(LIST_LEVEL_MAX, Math.round(value))),
-                  })
-                }
-                disabled={write.busy}
-                min={1}
-                max={LIST_LEVEL_MAX}
-              />
-            </div>
-          ))}
-        </div>
+        {block.items.map((item, index) => (
+          <NumberField
+            key={index}
+            label={`${words.level} of item ${index + 1}`}
+            short={plainText(item.text).slice(0, 40) || `Item ${index + 1}`}
+            value={item.level ?? 1}
+            control={`formatOptions.list.level.${index}`}
+            onCommit={(value) =>
+              set({
+                items: [index],
+                level: Math.max(1, Math.min(LIST_LEVEL_MAX, Math.round(value))),
+              })
+            }
+            disabled={write.busy}
+            min={1}
+            max={LIST_LEVEL_MAX}
+          />
+        ))}
       </div>
     </>
   );

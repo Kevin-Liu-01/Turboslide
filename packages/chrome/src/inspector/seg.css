@@ -1,28 +1,24 @@
+/* A switcher as wide as the panel, its options in equal parts. */
 .ts-ctl-seg {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
+  min-width: 0;
 }
 
-.ts-ctl-seg .pt-seg.is-small {
-  height: 22px;
+.ts-ctl-seg .pt-seg {
+  --pt-radius-pill: var(--pt-radius);
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.ts-ctl-seg .pt-seg.is-small .pt-ib {
-  width: auto;
-  height: 20px;
+.ts-ctl-seg .pt-seg .pt-ib {
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 0 8px;
   font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
 }
-.ts-insp-row:has(> .ts-insp-field > .ts-ctl-seg) {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  row-gap: 4px;
-}
 
-.ts-insp-row:has(> .ts-insp-field > .ts-ctl-seg) > .ts-insp-field {
-  margin-left: auto;
-  max-width: 100%;
+/* the schema's tags read as words */
+.ts-ctl-seg .pt-lb::first-letter {
+  text-transform: uppercase;
 }

@@ -229,7 +229,7 @@ export function OpenDialog() {
               doc: 'A Turboslide bundle (.zip) from Download, or from the command line',
             })}
           >
-            <span className="pt-lb">Select a file from your device</span>
+            <span className="pt-lb">Select a File From Your Device</span>
           </button>
           {file !== null ? (
             <span className="ts-upload-file" data-control="dialog.open.upload.name">

@@ -53,6 +53,7 @@
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { hasMenus, openMenu as openMenuPanel } from './menus.mjs';
 
 const require = createRequire(new URL('../../package.json', import.meta.url));
 const { chromium } = require('playwright-core');
@@ -571,11 +572,13 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
 const ctl = (page, control) => page.locator(`[data-control="${control}"]`);
 /** The menubar mounts each menu with id `ts-menu-<menu id>` (MenuBar.tsx). */
 const menuRoot = (id) => `#ts-menu-${id}`;
-const openMenu = async (page, id) => {
-  const bar = ctl(page, `menubar.${id}`);
-  const r = await bar.boundingBox();
-  if (!r) throw new Error(`no menubar button ${id}`);
+const pressControl = async (page, control) => {
+  const r = await ctl(page, control).first().boundingBox();
+  if (!r) throw new Error(`no control ${control}`);
   await clickAt(page, r.x + r.width / 2, r.y + r.height / 2);
+};
+const openMenu = async (page, id) => {
+  await openMenuPanel(page, id, { click: pressControl, timeout: 8000 });
   await page.locator(menuRoot(id)).waitFor({ timeout: 8000 });
   /* the rows are read once one is drawn: a read right after the plate mounted has found no rows
      (the group row's first drive, return/build/integrator.md; the product round's plate measures
@@ -639,6 +642,8 @@ const clickRow = async (page, rowId) => {
   await clickAt(page, r.x + r.width / 2, r.y + r.height / 2);
 };
 const clickControl = async (page, control) => {
+  /* a menu's name is on the page only while the menus' panel is open */
+  if (control.startsWith('menubar.')) return openMenu(page, control.slice('menubar.'.length));
   const el = ctl(page, control).first();
   /* a control inside a scrolled box below the viewport (the last Restore of a Version history
      panel with 150 records sat at y 7,723 in a 900 px viewport) got a click on nothing and the
@@ -3096,7 +3101,7 @@ try {
         .catch(() => false));
       if (!gone) {
         // leave the plate the way a person would after Escape failed: a press outside it
-        const bar = await rectOf(page, '[data-control="menubar"]');
+        const bar = await rectOf(page, '.ts-title-row');
         if (bar) await clickAt(page, bar.x + bar.w - 20, bar.y + bar.h / 2);
         await press(page, 'Escape');
       }
@@ -3219,8 +3224,7 @@ try {
       'the menu shows, Escape removes it, no console error',
       async () => {
         const errorsBefore = consoleErrors.length;
-        if (!(await has(page, `[data-control="menubar.${id}"]`)))
-          return { ok: false, observed: 'no menubar button' };
+        if (!(await hasMenus(page))) return { ok: false, observed: 'no Menus key' };
         await openMenu(page, id);
         const rowsCount = await page.locator(`${menuRoot(id)} [data-control^="menu."]`).count();
         await press(page, 'Escape');

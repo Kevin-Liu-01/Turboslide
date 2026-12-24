@@ -173,11 +173,11 @@ export async function run(t) {
       if (!r.present) return { ok: false, observed: 'View > Full screen is not reachable' };
       await t.menuPath('view', 'view.fullScreen');
       const compact = await t.pollUntil(compactNow, (x) => x === true, 5000).catch(compactNow);
-      const menubar = await visible('.ts-menubar');
+      const menubar = await visible('[data-control="toolbar.menus"]');
       const toolbar = await visible('.ts-toolbar');
       await t.press('Escape');
       const back = await t.pollUntil(compactNow, (x) => x !== true, 5000).catch(compactNow);
-      const menubarBack = await visible('.ts-menubar');
+      const menubarBack = await visible('[data-control="toolbar.menus"]');
       return {
         ok: compact === true && !menubar && !toolbar && back !== true && menubarBack,
         observed: `compact ${compact}; menu bar ${menubar}, toolbar ${toolbar}; after Escape compact ${back}, menu bar ${menubarBack}`,
@@ -204,12 +204,12 @@ export async function run(t) {
         };
       await t.clickControl('toolbar.hideMenus');
       const compact = await t.pollUntil(compactNow, (x) => x === true, 5000).catch(compactNow);
-      const menubar = await visible('.ts-menubar');
+      const menubar = await visible('[data-control="toolbar.menus"]');
       const show = await t.visible('toolbar.showMenus');
       if (show) await t.clickControl('toolbar.showMenus');
       else await t.press('Escape');
       const back = await t.pollUntil(compactNow, (x) => x !== true, 5000).catch(compactNow);
-      const menubarBack = await visible('.ts-menubar');
+      const menubarBack = await visible('[data-control="toolbar.menus"]');
       return {
         ok: compact === true && !menubar && show && back !== true && menubarBack,
         observed: `${switched ? 'with the switch on; ' : ''}compact ${compact}, menu bar ${menubar}; Show the menus drawn ${show}; after it compact ${back}, menu bar ${menubarBack}`,

@@ -151,7 +151,7 @@
   --pt-status-h: 0px;
   --pt-menu-w: 240px;
   /* the slide strip and the inspector */
-  --pt-sb-w: 176px;
+  --pt-sb-w: 174px;
   --pt-panel-w: 296px;
   /* the band's fixed slots, there from the first paint so a join or a notice moves nothing */
   --pt-presence-w: 176px;
@@ -232,7 +232,7 @@
     --pt-bar-h: 52px;
     --pt-menu-h: 32px;
     --pt-tool-h: 40px;
-    --pt-sb-w: 152px;
+    --pt-sb-w: 158px;
     --pt-panel-w: 272px;
     --pt-presence-w: 152px;
     --pt-inbox-w: 64px;

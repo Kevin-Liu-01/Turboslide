@@ -2,124 +2,119 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px 0 4px;
-}
-
-.ts-chart-row,
-.ts-chart-field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: var(--pt-ctl-h);
-  padding: 0 4px;
-}
-
-.ts-chart-field.is-check {
-  justify-content: flex-start;
-}
-
-.ts-chart-field input[type='text'] {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: var(--pt-row-h);
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-tone);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1.2 var(--pt-text);
-}
-
-.ts-chart-field input[type='text']:focus-visible,
-.ts-chart-field input[type='checkbox']:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 1px;
-}
-
-.ts-chart-label {
-  flex: 0 0 auto;
-  color: var(--pt-ink-2);
-  font: var(--pt-weight) var(--pt-fs)/1.2 var(--pt-text);
 }
 
 .ts-chart-kind {
-  flex: 0 0 auto;
+  display: flex;
 }
-.ts-chart-kind.pt-seg.is-small .pt-ib {
-  width: auto;
-  padding: 0 8px;
-  font-size: var(--pt-fs-sm);
-  font-variant-numeric: var(--pt-numerals);
+
+.ts-chart-kind .pt-ib {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  padding: 0 4px;
 }
+
+/* ---- the data: every value a tone cell under its series, beside its category ---- */
 .ts-chartgrid-wrap {
-  padding: 0 4px 4px;
+  margin: 4px 0;
 }
 
 .ts-chartgrid {
-  border-collapse: collapse;
-  min-width: 100%;
-  border: 0;
-  background: var(--pt-paper);
-  font: var(--pt-weight) var(--pt-fs-sm)/1.2 var(--pt-text);
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.2 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
 }
 
 .ts-chartgrid-cell {
   position: relative;
-  min-width: 60px;
-  height: var(--pt-row-h);
-  padding: 0 6px;
-  border: 0;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 10px;
   color: var(--pt-ink);
   text-align: right;
   vertical-align: middle;
   cursor: cell;
 }
 
-/* the value columns: 84 px each, the width the series header needs for "Series 1" with its swatch */
+/* a value column holds "Series 1" beside its swatch */
 .ts-chartgrid th[role='columnheader']:not(.is-corner),
 .ts-chartgrid td.ts-chartgrid-cell {
-  width: 84px;
-  min-width: 84px;
-  max-width: 84px;
+  width: 88px;
+  min-width: 88px;
+  max-width: 88px;
 }
 
-/* the category column: 80 px holds "Category 1" at 12 px; a longer name ends in an ellipsis */
-.ts-chartgrid th[role='rowheader'] {
+/* the category column holds "Category 1"; a longer name ends in an ellipsis */
+.ts-chartgrid th[role='rowheader'],
+.ts-chartgrid th.is-corner {
   width: 80px;
   min-width: 80px;
   max-width: 80px;
+}
+
+.ts-chartgrid th.ts-chartgrid-cell {
+  padding: 0 6px;
+  border-radius: var(--pt-radius-sm);
+  font-weight: inherit;
+  text-align: left;
+}
+
+.ts-chartgrid th[role='rowheader'] {
+  padding-left: 0;
+  color: var(--pt-ink-2);
+}
+
+.ts-chartgrid th.is-corner {
+  cursor: default;
+}
+
+.ts-chartgrid td.ts-chartgrid-cell {
+  background: var(--pt-tone);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-chartgrid td.ts-chartgrid-cell:nth-child(2) {
+  border-radius: var(--pt-radius-sm) 0 0 var(--pt-radius-sm);
+}
+
+.ts-chartgrid td.ts-chartgrid-cell:last-child {
+  border-radius: 0 var(--pt-radius-sm) var(--pt-radius-sm) 0;
+}
+
+.ts-chartgrid td.ts-chartgrid-cell:nth-child(2):last-child {
+  border-radius: var(--pt-radius-sm);
+}
+
+.ts-chartgrid td.ts-chartgrid-cell:hover {
+  background: var(--pt-tone-2);
 }
 
 .ts-chartgrid-cell:focus {
   outline: none;
 }
 
-.ts-chartgrid-cell.is-active {
+.ts-chartgrid .ts-chartgrid-cell.is-active:not(.is-corner) {
+  border-radius: var(--pt-radius-sm);
   background: var(--pt-tone-3);
 }
 
-.ts-chartgrid-cell.is-editing {
+.ts-chartgrid .ts-chartgrid-cell:is(:focus, .is-editing) {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
+}
+
+.ts-chartgrid .ts-chartgrid-cell.is-editing {
   padding: 0;
-}
-
-.ts-chartgrid th.ts-chartgrid-cell {
-  text-align: left;
-  background: var(--pt-tone);
-}
-
-.ts-chartgrid th.is-corner {
-  min-width: 20px;
-  width: 20px;
-  max-width: 20px;
-  cursor: default;
+  background: var(--pt-paper);
 }
 
 .ts-chartgrid-head {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   max-width: 100%;
 }
 
@@ -130,130 +125,126 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ts-chartgrid-swatch,
-.ts-chart-swatch {
+
+.ts-chartgrid-swatch {
+  position: relative;
   flex: 0 0 auto;
   width: 16px;
   height: 16px;
   padding: 0;
   border: 0;
+  border-radius: calc(5px * var(--ts-round));
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pt-ink) 14%, transparent);
   cursor: pointer;
 }
 
-.ts-chartgrid-swatch:focus-visible,
-.ts-chart-swatch:focus-visible {
+/* the press area of a small swatch */
+.ts-chartgrid-swatch::after {
+  content: '';
+  position: absolute;
+  inset: -8px -6px;
+}
+
+.ts-chartgrid-swatch[aria-expanded='true'] {
+  box-shadow: var(--pt-chosen);
+}
+
+.ts-chartgrid-swatch:focus-visible {
   outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
+
 .ts-chartgrid-remove {
   position: absolute;
   top: 50%;
-  right: 3px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
-  border-radius: var(--pt-radius-sm);
-  background: var(--pt-tone);
-  color: var(--pt-ink-2);
+  border-radius: calc(8px * var(--ts-round));
+  background: var(--pt-tone-3);
+  color: var(--pt-ink);
   cursor: pointer;
   opacity: 0;
-  transform: translateY(-50%);
+  translate: 0 -50%;
+  transition: opacity var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-chartgrid-remove svg {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
 }
-.ts-chartgrid tbody tr:hover .ts-chartgrid-remove,
-.ts-chartgrid-cell:hover .ts-chartgrid-remove,
+
+.ts-chartgrid tbody tr:hover .ts-chartgrid-remove:not(:disabled),
+.ts-chartgrid-cell:is(:hover, .is-active) .ts-chartgrid-remove:not(:disabled),
 .ts-chartgrid-remove:focus-visible {
   opacity: 1;
 }
+
+.ts-chartgrid-remove:disabled {
+  cursor: default;
+}
+
+.ts-chartgrid-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--pt-ink);
+  font: inherit;
+  text-align: inherit;
+}
+
+/* ---- the right click menu of a header ---- */
 .ts-chartgrid-menu {
   position: fixed;
   z-index: var(--ts-layer-popover);
-  min-width: 160px;
-  padding: 4px;
+  min-width: 180px;
+  padding: 8px;
 }
 
 .ts-chartgrid-menu-row {
   display: block;
   width: 100%;
   height: var(--pt-row-h);
-  padding: 0 10px;
+  padding: 0 12px;
   border: 0;
-  background: transparent;
+  border-radius: var(--pt-radius);
+  background: none;
   color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1.2 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs) / 1.3 var(--pt-text);
   text-align: left;
   cursor: pointer;
 }
 
-.ts-chartgrid-menu-row:hover:not(:disabled),
+.ts-chartgrid-menu-row:is(:hover, :focus-visible):not(:disabled, [aria-disabled='true']) {
+  background: var(--pt-tone-2);
+}
+
 .ts-chartgrid-menu-row:focus-visible {
-  background: var(--pt-tone-2);
-  outline: none;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
-.ts-chartgrid-menu-row:disabled {
-  color: var(--pt-ink-2);
+.ts-chartgrid-menu-row:is(:disabled, [aria-disabled='true']) {
+  color: var(--pt-disabled);
   cursor: default;
-}
-
-.ts-chartgrid-remove:disabled {
-  cursor: default;
-  opacity: 0;
-}
-
-.ts-chartgrid-remove:hover:not(:disabled) {
-  background: var(--pt-tone-2);
-  color: var(--pt-ink);
-}
-
-.ts-chartgrid-input {
-  box-sizing: border-box;
-  width: 100%;
-  height: var(--pt-row-h);
-  padding: 0 8px;
-  border: 0;
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: var(--pt-weight) inherit;
-  text-align: inherit;
-}
-
-.ts-chartgrid-input:focus {
-  outline: none;
 }
 
 .ts-chart-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 4px;
+  padding: 4px 0;
 }
 
-.ts-chart-swatch.is-current {
-  background: var(--pt-tone-3);
-}
-
-.ts-chart-actions {
-  display: flex;
-  gap: 8px;
-  padding: 0 4px;
-}
-
-/* a menu row refused with its reason (docs/archive/rounds/OBJECTS.md 4.2 item 1: Add series on a pie): in the
-   tab order with its tooltip, drawn as a disabled row, no write on the click */
-.ts-chartgrid-menu-row[aria-disabled='true'] {
-  color: var(--pt-ink-2);
-  cursor: default;
-}
-
-.ts-chartgrid-menu-row[aria-disabled='true']:hover {
-  background: transparent;
+.ts-chart-add {
+  flex: 1 1 0;
+  padding: 0 8px;
+  font-size: var(--pt-fs-sm);
 }

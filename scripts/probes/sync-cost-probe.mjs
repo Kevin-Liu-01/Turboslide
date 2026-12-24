@@ -117,6 +117,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { COST_PROBE_DRIVER, coreRow, costRows } from './core-matrix.mjs';
+import { openMenu } from './menus.mjs';
 
 const require = createRequire(new URL('../../package.json', import.meta.url));
 const { chromium, request: playwrightRequest } = require('playwright-core');
@@ -1610,7 +1611,7 @@ async function teardown(page, deckId) {
     await editorReady(page);
     await settled(page);
     await page.keyboard.press('Escape');
-    await clickControl(page, 'menubar.file');
+    await openMenu(page, 'file');
     await page.locator('[data-control="menu.file.moveToTrash"]').waitFor({ timeout: 8000 });
     await clickControl(page, 'menu.file.moveToTrash');
     await page.waitForURL(/\/decks(\?.*)?$/, { timeout: 20_000 });

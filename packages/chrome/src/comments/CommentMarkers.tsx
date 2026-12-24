@@ -10,14 +10,11 @@ import { countName, markerPlace } from './comments-model';
 import type { CommentsDisplay } from '../menus/model';
 
 /**
- * The comment markers of the overlay (gslides-parity SPEC-3 5.3; research 11 6.8, 8 P3; the
- * polish round, docs/archive/rounds/POLISH.md item 95): one 20 px marker per anchor at the anchored object's
- * top right outside its box (the slide's top left for a slide thread), a paper plate with an edge
- * holding the author's 16 px mark and the thread count in tabular figures, so a second thread
- * moves nothing; the two ring halo over pictures. The three tiles of the earlier rounds (the
- * mark, an ink chat plate, a count chip) are one element now. A click or Enter expands the card;
- * hover shows the first line. Hidden in present mode, the embed and the Hide comments display
- * mode; Minimize draws the markers alone. Every marker is absolute inside the overlay.
+ * The comment markers of the overlay: one disc per anchor at the anchored object's top right
+ * outside its box (the slide's top left for a slide thread), the author's mark filling it, with
+ * the count of threads at its corner from two up. A click or Enter opens the card; hover shows
+ * the first line. No disc is drawn in present mode, the embed and the Hide comments display mode;
+ * Minimize draws the discs alone. Every disc is absolute inside the overlay.
  */
 export type CommentMarkersProps = {
   view: EditorOverlayView;
@@ -28,7 +25,9 @@ export type CommentMarkersProps = {
   onOpen: (thread: CommentThreadView, anchor: HTMLElement) => void;
 };
 
-/** The threads grouped by the box they hang on: one marker per block or per slide, with the count. */
+/**
+ * The threads grouped by the box they hang on: one marker per block or per slide, with the count.
+ */
 export function markerGroups(
   threads: readonly CommentThreadView[],
   slideId: string,
@@ -70,12 +69,7 @@ export function CommentMarkers({
           <button
             key={group.key}
             type="button"
-            className={cn(
-              COLLAB_CLASSES.commentMarker,
-              'ts-comment-marker-btn',
-              open && 'is-open',
-              halo && 'has-halo',
-            )}
+            className={cn(COLLAB_CLASSES.commentMarker, open && 'is-open', halo && 'has-halo')}
             style={{ left: place.left, top: place.top }}
             data-control="comment.marker"
             data-thread={first.id}
@@ -93,11 +87,8 @@ export function CommentMarkers({
               key: 'Ctrl+Enter',
             })}
           >
-            <IdentityChip identity={first.comment.author} size={16} halo={halo} />
-            <span
-              className={cn(COLLAB_CLASSES.commentCount, 'ts-comment-count-chip')}
-              aria-hidden="true"
-            >
+            <IdentityChip identity={first.comment.author} size={24} halo={halo} />
+            <span className={COLLAB_CLASSES.commentCount} aria-hidden="true">
               {count}
             </span>
           </button>

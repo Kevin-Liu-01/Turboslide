@@ -266,41 +266,6 @@
   display: none;
 }
 
-/* a capture's light and dark twins; the appearance picks one */
-.pt-shot {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-
-.pt-shot.is-dark,
-:root[data-theme='dark'] .pt-shot.is-light.has-dark {
-  display: none;
-}
-
-:root[data-theme='dark'] .pt-shot.is-dark {
-  display: block;
-}
-
-.pt-shot-mat {
-  position: absolute;
-  inset: 0;
-  display: block;
-}
-
-:root[data-theme='dark'] .pt-shot-mat {
-  padding: 6%;
-  background: var(--pt-tone);
-}
-
-:root[data-theme='dark'] .pt-shot-mat .pt-shot {
-  position: relative;
-}
-
 .pt-plate {
   position: absolute;
   inset: 0;

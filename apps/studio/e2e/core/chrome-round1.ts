@@ -490,7 +490,7 @@ export function chromeRound1(): string[] {
     await page.goto(`/deck/${deck}`);
     await page.locator('.pt-sb').first().waitFor({ timeout: 30_000 });
     await page.waitForTimeout(600);
-    marks.view = await markIn(page, '.pt-sb-head');
+    marks.view = await markIn(page, '.pt-bar-home');
     marks.viewGt = await gtMarks(page);
     /* the CLI banner of this checkout: the glyph lines the brand module's markBlocks returns */
     const banner = execFileSync(

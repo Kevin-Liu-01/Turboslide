@@ -18,13 +18,10 @@ import { tipProps } from '../Tooltip';
 import './DiagramPicker.css';
 
 /**
- * The tiles of the Diagram panel (gslides-parity SPEC-2 section 5 "Diagram panel", 2.8.3; R05 A8):
- * the six types as a radio grid of tiles, each drawn from `diagrams.ts` at its smallest count so
- * the picture is the template itself (never Google's artwork), and the three styles as a second
- * radio row drawn the same way. Both move with the arrows, Home and End, pick on Enter or Space,
- * and carry `menuitemradio` names for the window API and the audit (`insert.diagram.type.<kind>`,
- * `insert.diagram.style.<style>`). `DiagramPreview` draws any block list into a 16 by 9 tile,
- * which the panel also uses for its live preview.
+ * The tiles of the Diagram panel: the six types as a radio grid, each drawn from `diagrams.ts` at
+ * its smallest count so the picture is the template itself, and the three styles as a second radio
+ * row drawn the same way. Both move with the arrows, Home and End and pick on Enter or Space.
+ * `DiagramPreview` draws any block list into a 16 by 9 tile.
  */
 export type DiagramTypePickerProps = {
   value: DiagramKind;
@@ -50,11 +47,11 @@ const FILL_PAINT: Readonly<Record<string, string>> = {
   ink: 'var(--pt-ink)',
   paper: 'var(--pt-paper)',
   'ink-2': 'var(--pt-ink-2)',
-  titanium: 'var(--pt-titanium)',
-  hair: 'var(--pt-hair)',
-  'hair-soft': 'var(--pt-hair-soft)',
-  plate: 'var(--pt-plate)',
-  edge: 'var(--pt-edge)',
+  titanium: 'var(--pt-dim)',
+  hair: 'var(--pt-tone-3)',
+  'hair-soft': 'var(--pt-tone-2)',
+  plate: 'var(--pt-tone-2)',
+  edge: 'var(--pt-tone-3)',
 };
 
 function paint(color: string | undefined, fallback: string): string {
@@ -232,7 +229,7 @@ export function DiagramTypePicker({
             aria-checked={on}
             aria-label={template.label}
             tabIndex={on ? 0 : -1}
-            className={cn('ts-diagram-tile', on && 'is-current')}
+            className={cn('pt-tile ts-diagram-tile', on && 'is-current')}
             data-control={`${control}.${kind}`}
             data-value={kind}
             disabled={disabled}
@@ -243,6 +240,7 @@ export function DiagramTypePicker({
             })}
           >
             <DiagramPreview
+              className="pt-tile-pic"
               blocks={template.make(template.counts.min, 'outline', TILE_BOX, 'tile')}
               box={{ ...TILE_BOX, x: 0, y: 0, w: TILE_VIEW.w, h: TILE_VIEW.h }}
             />
@@ -284,7 +282,7 @@ export function DiagramStylePicker({
             aria-checked={on}
             aria-label={DIAGRAM_STYLE_LABELS[style]}
             tabIndex={on ? 0 : -1}
-            className={cn('ts-diagram-tile is-style', on && 'is-current')}
+            className={cn('pt-tile ts-diagram-tile', on && 'is-current')}
             data-control={`${control}.${style}`}
             data-value={style}
             disabled={disabled}
@@ -295,6 +293,7 @@ export function DiagramStylePicker({
             })}
           >
             <DiagramPreview
+              className="pt-tile-pic"
               blocks={template.make(count, style, TILE_BOX, 'tile')}
               box={{ x: 0, y: 0, w: TILE_VIEW.w, h: TILE_VIEW.h }}
             />

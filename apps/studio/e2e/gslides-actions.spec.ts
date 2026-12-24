@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 import { setAdvancedTools } from './advanced-tools';
+import { openMenu } from './open-menu';
 
 // The integrator's spec for the fourteen actions of the Google Slides parity round (gslides-parity
 // SPEC 7.5; MILESTONES Integrator item 2) and the thirty six of round two (SPEC-2 section 3;
@@ -801,7 +802,7 @@ test.describe('the menus over the stage selection (VERIFICATION-2 findings 5 and
     await expect(page.locator('.ts-overlay [data-control="handle.sq.move"]')).toBeVisible();
     await clickObject('sq2', ['Shift']);
     await expect(page.locator('.ts-overlay .ts-select-chip')).toHaveText('2 objects');
-    await page.locator('[data-control="menubar.arrange"]').click();
+    await openMenu(page, 'arrange');
     for (const id of ['arrange.group', 'arrange.align']) {
       await expect(arrangeRow(id), id).not.toHaveAttribute('aria-disabled', 'true');
     }
@@ -812,7 +813,7 @@ test.describe('the menus over the stage selection (VERIFICATION-2 findings 5 and
     /* a third object: Distribute reads the three */
     await clickObject('sq3', ['Shift']);
     await expect(page.locator('.ts-overlay .ts-select-chip')).toHaveText('3 objects');
-    await page.locator('[data-control="menubar.arrange"]').click();
+    await openMenu(page, 'arrange');
     await expect(arrangeRow('arrange.distribute')).not.toHaveAttribute('aria-disabled', 'true');
     await page.keyboard.press('Escape');
     /* one object again: a click on the workspace beside the sheet deselects first, since a click
@@ -826,7 +827,7 @@ test.describe('the menus over the stage selection (VERIFICATION-2 findings 5 and
     await expect(page.locator('.ts-overlay .ts-select-chip')).toHaveCount(0);
     await clickObject('sq');
     await expect(page.locator('.ts-overlay .ts-select-chip')).toHaveText('Shape');
-    await page.locator('[data-control="menubar.arrange"]').click();
+    await openMenu(page, 'arrange');
     await expect(arrangeRow('arrange.group')).toHaveAttribute('aria-disabled', 'true');
     await page.keyboard.press('Escape');
 

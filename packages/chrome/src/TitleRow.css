@@ -415,6 +415,11 @@
   outline-offset: -2px;
 }
 
+.ts-title-name-plate .ts-name-prompt-signin {
+  align-self: center;
+  padding: 0 6px;
+}
+
 .ts-title-name-plate-close {
   width: var(--pt-ctl-h);
   padding: 0;

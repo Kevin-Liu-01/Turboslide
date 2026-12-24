@@ -12,7 +12,7 @@ import { ColorRow, NumberField, SelectField, ToggleRow } from './fields';
 import type { SectionWrite } from './fields';
 
 /**
- * The Text section's round two rows (gslides-parity SPEC-2 0.20, 0.21, 2.2.1 to 2.2.10, section 5):
+ * The Text section's round two rows:
  * Line spacing (Single, 1.15, 1.5, Double, Custom), Space before and Space after in px, Columns
  * (1, 2, 3), and the marks of the caret's run as toggle buttons (Bold, Italic, Underline,
  * Strikethrough, Superscript, Subscript) with Text color and Highlight color swatches while a run
@@ -43,6 +43,17 @@ export function lineSpacingOption(
   if (leading === 1.5) return '1.5';
   if (leading === 2 || leading === 1.7) return 'double';
   return 'custom';
+}
+
+/** The typography fields this section draws as rows of its own. */
+export function textRowsOf(block: Block): ReadonlyArray<string> {
+  return hasColumns(block)
+    ? ['leading', 'spaceBefore', 'spaceAfter', 'columns']
+    : ['leading', 'spaceBefore', 'spaceAfter'];
+}
+
+function hasColumns(block: Block): boolean {
+  return block.type === 'text' || block.type === 'box' || block.type === 'paragraph';
 }
 
 export function TextMarksSection({ block, selection, write }: TextMarksSectionProps) {
@@ -111,7 +122,7 @@ export function TextMarksSection({ block, selection, write }: TextMarksSectionPr
     );
 
   const lineOption = lineSpacingOption(typography.leading);
-  const canColumn = block.type === 'text' || block.type === 'box' || block.type === 'paragraph';
+  const canColumn = hasColumns(block);
 
   return (
     <>
@@ -191,8 +202,8 @@ export function TextMarksSection({ block, selection, write }: TextMarksSectionPr
             { value: 'i', label: 'Italic', icon: 'italic', doc: 'Cmd I' },
             { value: 'u', label: 'Underline', icon: 'underline', doc: 'Cmd U' },
             { value: 's', label: 'Strikethrough', icon: 'strikethrough', doc: 'Cmd Shift X' },
-            { value: 'sup', label: 'Superscript', doc: 'Cmd .' },
-            { value: 'sub', label: 'Subscript', doc: 'Cmd ,' },
+            { value: 'sup', label: 'Superscript', glyph: 'x²', doc: 'Cmd .' },
+            { value: 'sub', label: 'Subscript', glyph: 'x₂', doc: 'Cmd ,' },
           ]}
           pressed={pressed}
           onToggle={toggle}

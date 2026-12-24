@@ -56,6 +56,7 @@ import { shapeAdjustDefaults, textInset } from '@turboslide/schema/shapes';
 import { chooseOption } from '../choose-option';
 import { canvasR1f } from './canvas-r1f';
 import { themeRecord } from '@turboslide/theme/themes';
+import { openMenu } from '../open-menu';
 
 // Download and print, the file rows (docs/FOCUS.md 2.8, 6.4 `export.*`, `images.export.*` and
 // `shapes.export.*` with the driver core/export.spec.ts): the PDF and the PowerPoint files
@@ -739,7 +740,7 @@ function downloadPath(rowId: string): string[] {
 
 /** Turns Tools > Advanced tools on when a File > Download row is still parked on this build. */
 async function reachDownloadRow(page: Page, rowId: string): Promise<boolean> {
-  await ctl(page, 'menubar.file').click();
+  await openMenu(page, 'file');
   await page.locator('#ts-menu-file').waitFor({ timeout: 8000 });
   await ctl(page, 'menu.file.download').hover();
   await page.locator('[data-control="menu.file.download.pdf"]').waitFor({ timeout: 6000 });
@@ -1092,7 +1093,7 @@ async function downloadWithWords(p: Page, start: () => Promise<void>, timeout = 
 }
 /** Whether File > Download > More formats has the Download options row on this build (Round 1, docs/NEXT.md 4.1.3 item 20). */
 async function hasOptionsRow(p: Page): Promise<boolean> {
-  await ctl(p, 'menubar.file').click();
+  await openMenu(p, 'file');
   await p.locator('#ts-menu-file').waitFor({ timeout: 8000 });
   await ctl(p, 'menu.file.download').hover();
   await p.waitForTimeout(400);

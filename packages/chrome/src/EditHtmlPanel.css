@@ -1,43 +1,26 @@
+/* The Edit HTML panel: the block's markup over its styles, and Apply. */
 .ts-edit-html-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-}
-
-.ts-edit-html-note {
-  margin: 0;
-  color: var(--pt-ink-2);
-  font-size: var(--pt-fs-sm);
+  gap: 16px;
+  padding: 0 var(--pt-pad) var(--pt-pad);
 }
 
 .ts-edit-html-field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: var(--pt-fs-sm);
+  gap: 8px;
   color: var(--pt-ink-2);
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-edit-html-field textarea {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 160px;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs-sm)/1.45 var(--pt-mono);
+  min-height: 220px;
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.6 var(--pt-mono);
   resize: vertical;
 }
 
-.ts-edit-html-field textarea:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
-}
-
-.ts-edit-html-actions {
-  display: flex;
-  justify-content: flex-end;
+.ts-edit-html-apply {
+  width: 100%;
+  justify-content: center;
 }

@@ -49,24 +49,14 @@ import { usePlate, useStart } from './usePlate';
 import './FontPicker.css';
 
 /**
- * The toolbar's Font dropdown (gslides-parity SPEC-5-amendments A5 item 4; docs/archive/rounds/PRODUCT.md 4.2;
- * ported from round five): in Google's position, left of the font size control, a text button
- * that reads the selected block's family and opens a plate with a search field, the brand kit's
- * two faces under Brand, the families this presentation uses, then the catalog by category,
- * every label in its own face, and More fonts at the end opening Google's dialog form. A pick
+ * The Font dropdown: a button that reads the selected block's family and opens a plate with a
+ * search field, the kit's two faces, the families this presentation uses, up to five recent ones,
+ * the catalog by category with every name in its own face, and More fonts at the end. A pick
  * writes the block's typography through `block.set /typography` (the theme's face removes the
- * key), one revision, one Undo. The rows come from the `font.list` action (the catalog's names,
- * categories, weights, italic and licence); a row's face loads only when the row scrolls into
- * view, as a stylesheet link per family (`/fonts/faces/current/<id>.css`, `font-display: swap`
- * inside it), so opening the picker costs nothing until a row shows. The Brand kit panel's two
- * Fonts controls are the same dropdown (`FontDropdown`) with their own control ids.
+ * key), one revision, one Undo. A row's face loads when the row scrolls into view, as one
+ * stylesheet link per family, so opening the plate costs nothing until a row shows.
  *
- * The features round (docs/archive/rounds/FEATURES.md 3.5, P1; audit-fonts 10, 11, 17): a Recent group of up to
- * five faces per browser after Used, written on every pick, with Clear recent at its foot; the
- * search matches the name, the category label and the id; a row's tooltip names the face and its
- * category, and the licence stays in More fonts.
- *
- * Ids (PRODUCT.md 7.1): `<control>.search`, `<control>.group.<brand|used|recent|sans|serif|display|mono>`,
+ * Ids: `<control>.search`, `<control>.group.<brand|used|recent|sans|serif|display|mono>`,
  * `<control>.row.<id>`, `<control>.clearRecent`, `<control>.more`.
  */
 
@@ -247,7 +237,7 @@ export function FontList({
     const at = walked;
     const isPicked = (picked ?? DEFAULT_FONT_ID) === row.id;
     const entry: Walked = { group, row };
-    /* the tooltip names the face and its category; the licence stays in More fonts (audit-fonts 17) */
+    /* the tooltip names the face and its category; the licence stays in More fonts */
     const { onMouseEnter: rowEnter, ...rowTip } = tipProps({
       name: row.name,
       doc: `${FONT_CATEGORY_LABELS[row.category]}; Enter picks it`,
@@ -259,8 +249,8 @@ export function FontList({
         role="option"
         aria-selected={isPicked}
         className={cn('ts-font-row', at === index && 'is-active', isPicked && 'is-picked')}
-        // the row itself draws in the face (the label span too): a reader of the row's computed
-        // family, the walk's `fonts.dropdown.opens` among them, sees the face and not the chrome's
+        // the row carries the face as well as its label, so a reader of the row's computed
+        // family sees the face and not the chrome's
         style={{ fontFamily: rowFamilyStack(row) }}
         data-control={`${control}.row.${row.id}`}
         data-font={row.id}
@@ -304,7 +294,7 @@ export function FontList({
           {group.id === 'recent' && onClearRecent !== undefined ? (
             <button
               type="button"
-              className="ts-font-clear"
+              className="pt-ib is-text ts-font-clear"
               data-control={`${control}.clearRecent`}
               onClick={onClearRecent}
               {...tipProps({ name: FONT_PICKER.clearRecent, doc: FONT_PICKER.clearRecentDoc })}
@@ -317,7 +307,6 @@ export function FontList({
       {flat.length === 0 ? <p className="ts-font-empty">{FONT_PICKER.noMatch}</p> : null}
       {moreShown ? (
         <>
-          <span className="ts-menu-divider" role="separator" />
           <div
             id={`${control}-more`}
             role="option"
@@ -371,13 +360,12 @@ export function FontPickerPlate({
   const root = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [more, setMore] = useState(false);
-  /* the Recent group (FEATURES.md 3.5, P1): read on open, written on every pick, per browser */
+  /* the Recent group: read on open, written on every pick, per browser */
   const [recent, setRecent] = useState<FontId[]>(() => readRecentFonts(storageOf()));
-  /* in the popover layer under its control, following it while the panel scrolls (docs/DESIGN.md
-     2.3, 2.4; chrome.layers.follows-anchor); the search field takes the focus as the plate
-     mounts, so it stands under the control until placed */
+  /* in the popover layer under its control, following it while the panel scrolls; the search field
+     takes the focus as the plate mounts, so it stands under the control until placed */
   const start = useStart(anchor);
-  usePlate(root, { layer: 'popover', anchor, side: 'below', gap: 2, open: !more });
+  usePlate(root, { layer: 'popover', anchor, side: 'below', gap: 6, open: !more });
   useEffect(() => {
     const onDown = (event: MouseEvent) => {
       if (!(event.target instanceof Node)) return;
@@ -391,7 +379,7 @@ export function FontPickerPlate({
   }, [anchor, more, onClose]);
   const pick = (id: FontId | null) => {
     /* written before the plate closes: a state updater would never run on the unmounted plate,
-       and the store write lives in the push (measured on 4411: no Recent group after a pick) */
+       and the store write lives in the push */
     setRecent(pushRecentFont(recent, id, storageOf()));
     onPick(id);
     onClose();
@@ -423,7 +411,7 @@ export function FontPickerPlate({
         }}
       >
         <input
-          className="ts-font-search"
+          className="pt-field ts-font-search"
           type="search"
           value={query}
           placeholder={FONT_PICKER.search}
@@ -558,22 +546,13 @@ export function FontDropdown({
 }
 
 /**
- * The toolbar control (toolbar-tails.ts `toolbar.font`, ToolbarTail.tsx renders it for
- * `op: 'font'`): the selected block's family name with a chevron; the plate on a click. With the
- * catalog parked by the ship's rule (`FONTS_PARKED`, docs/archive/rounds/PRODUCT.md 3.4) the control draws the
- * family as a read only value with the same tooltip and no chevron.
- *
- * A fixed kind's field (the cover's heading and lead, a statement's big line, a picture kind's
- * plate) reaches the text tail as a pseudo block (editor-shell.ts `tailKindOf`) and this control
- * as no block at all (ToolbarTail's `selectedBlock` walks the slide's blocks alone). Since the
- * field fonts hotfix (docs/gslides-parity/features/build/field-fonts.md 2; Kevin's call on
- * VERIFICATION.md F.10 item 5) the cover's heading and lead and a statement's big line take a
- * face of their own: the control opens on them, its label reads the field's own family when set
- * and the kit's face for the field's role otherwise, and a pick writes the field's record on the
- * slide (`slide.update` carrying one `slide.set /typography/<field>`, landed at the shallowest
- * missing ancestor by `fieldTypographyMutation`), one revision, one Undo. A picture kind's plate
- * and photograph carry no text of their own, so on them the control still reads the kit's face
- * and its tooltip says where it is set, disabled (F.5 F8; b1.md, the fix round).
+ * The toolbar's Font control (ToolbarTail.tsx renders it for `op: 'font'`): the selected block's
+ * family with a chevron, or the family as a read only value. A fixed field of a slide (the
+ * cover's heading and lead, a statement's big line) has no block of its own: it reads its own
+ * family when set and the kit's face for its role otherwise, and a pick writes the field's record
+ * on the slide (`slide.update` carrying one `slide.set /typography/<field>`). A picture's plate
+ * and photograph carry no text, so on them the control is disabled and its tooltip says where the
+ * kit's face is set.
  */
 export function FontField({
   control,

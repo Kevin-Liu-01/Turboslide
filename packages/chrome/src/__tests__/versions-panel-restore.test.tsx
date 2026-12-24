@@ -148,33 +148,18 @@ describe('the stylesheet', () => {
     return bodies.join('\n');
   };
 
-  it('sizes the marks strip to its authors, the +N at 11 px, and the window row hovers', () => {
-    expect(rule('.ts-version-marks')).toContain('width: auto');
-    expect(rule('.ts-version-marks')).toContain('min-width: 16px');
-    expect(rule('.ts-version-marks-more')).toContain('11px');
-    expect(rule('.ts-version-window-row')).toContain(
-      'grid-template-columns: auto minmax(0, 1fr) 16px',
+  it('sizes the marks strip to its authors, so a one author window starts at the rows’ text column', () => {
+    expect(rule('.ts-version,\n.ts-version-window-row')).toContain(
+      'grid-template-columns: auto minmax(0, 1fr) auto',
     );
-    expect(rule('.ts-versions.is-history .ts-version-window-row:hover')).toContain(
-      'var(--pt-plate)',
-    );
+    expect(css).toContain('.ts-version-window-row:hover');
   });
 
-  it('stands the nested rule under the parent mark and keeps the child rows their own inset', () => {
-    const nested = rule('.ts-versions-list.is-window');
-    expect(nested).toContain('margin-left: 23px');
-    expect(nested).toContain('padding-left: 0');
-    expect(nested).toContain('border-left: 1px solid var(--pt-hair-soft)');
-  });
-
-  it('takes Restore off the grid and draws it on the row hover and focus alone; the blank legacy chip is 16 px', () => {
-    expect(rule('.ts-versions.is-history .ts-version')).toContain(
-      'grid-template-columns: 16px minmax(0, 1fr) auto',
-    );
-    expect(rule('.ts-versions.is-history .ts-version-restore')).toContain('position: absolute');
-    expect(rule('.ts-versions.is-history .ts-version-restore')).toContain('display: none');
-    expect(css).toContain('.ts-versions.is-history .ts-version:hover .ts-version-restore');
-    expect(css).toContain('.ts-versions.is-history .ts-version:focus-within .ts-version-restore');
-    expect(rule('.ts-chip.is-blank.ts-chip-16')).toContain('width: 16px');
+  it('draws Restore and More on the row hover and focus alone, off the grid so the words keep their column', () => {
+    const tools = rule('.ts-version-tools');
+    expect(tools).toContain('position: absolute');
+    expect(tools).toContain('opacity: 0');
+    expect(css).toContain('.ts-version:hover .ts-version-tools');
+    expect(css).toContain('.ts-version:focus-within .ts-version-tools');
   });
 });

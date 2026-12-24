@@ -51,6 +51,7 @@ import {
   typeInto,
   snackbarText,
 } from './lib';
+import { openMenu } from '../open-menu';
 
 // The shader library's spec rows (docs/archive/rounds/FEATURES.md 5.5, 5.6, 5.8, 7.1 `shaders.*` with the driver
 // core/shaders.spec.ts): the frame's automatic capture and its record, the frame at the box's
@@ -1002,7 +1003,7 @@ test(title('shaders.library.glyph-engines-render'), async () => {
 async function playShaderRows(
   p: Page,
 ): Promise<{ id: string; label: string; checked: string | null }[] | null> {
-  await ctl(p, 'menubar.tools').click();
+  await openMenu(p, 'tools');
   await p.locator('#ts-menu-tools').waitFor({ timeout: 8000 });
   const group = ctl(p, 'menu.tools.preferences');
   if ((await group.count()) === 0) {
@@ -1076,7 +1077,7 @@ const SHOW_LANE =
   "not on this build: Slide > Playback (menu.slide.playback) and the show's ShaderLayer (packages/viewer/src/present/ShaderLayer.tsx; the shader design 3.6); the show draws the frame until they land";
 /** True when the Slide menu draws Playback, the item's own row. */
 async function showLayerBuilt(p: Page, _id: string): Promise<boolean> {
-  await ctl(p, 'menubar.slide').click();
+  await openMenu(p, 'slide');
   await p.locator('#ts-menu-slide').waitFor({ timeout: 8000 });
   const built = (await ctl(p, 'menu.slide.playback').count()) > 0;
   await p.keyboard.press('Escape');

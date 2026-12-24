@@ -5,6 +5,7 @@ import type { Browser, BrowserContext, Page, Request } from '@playwright/test';
 
 import { coverage, extraHTTPHeaders, title } from './lib';
 import { isCoreId } from './matrix';
+import { openMenu } from '../open-menu';
 
 // The docs at /docs (docs/POLISH-2.md 5, 6.5): the `help.docs.*` rows of lane D. A row's test is
 // declared once its id is in the matrix (each push of the lane enters its own rows), so the file
@@ -1110,7 +1111,7 @@ row('help.docs.links', async () => {
   /* Help > Help in the editor: Documentation opens /docs in a new tab */
   await page.goto('/new');
   await page.locator('[data-control="toolbar.menus"]').click({ timeout: 300_000 });
-  await page.locator('[data-control="menubar.help"]').click({ timeout: 30_000 });
+  await openMenu(page, 'help');
   await page.locator('[data-control="menu.help.help"]').click({ timeout: 30_000 });
   const link = page.locator('[data-control="dialog.help.docs"]');
   await expect(link).toBeVisible({ timeout: 30_000 });

@@ -1,13 +1,8 @@
-// @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { Slide } from '@turboslide/schema/deck';
 import { workedDocument } from '@turboslide/schema/fixtures';
 
-import type { EditorDispatch } from '../dispatch';
-import { InsertMenu } from '../InsertMenu';
-import { hideTooltip } from '../Tooltip';
 import type { PaletteContext } from '../palette-data';
 import {
   PRIMITIVE_ORDER,
@@ -18,8 +13,7 @@ import {
 
 // The primitives palette (Kevin, 2026-09-11: "reuse primitives and icons like boxes and
 // shapes"): the Insert group of palette-data.ts leads with Box, the five shapes, Rule, Text,
-// Icon, Image and Material, the Insert menu draws the same entries in three groups, and an entry
-// runs as one block.insert through the dispatcher.
+// Icon, Image and Material, and an entry runs as one block.insert through the dispatcher.
 const document = workedDocument();
 const noop = () => undefined;
 
@@ -49,11 +43,6 @@ function context(slideId: string, slides = document.slides): PaletteContext {
     apple: true,
   };
 }
-
-afterEach(() => {
-  hideTooltip();
-  cleanup();
-});
 
 describe('the primitives in the Insert group', () => {
   const entries = buildPaletteEntries(context('content-rule'));
@@ -189,97 +178,5 @@ describe('the primitives in the Insert group', () => {
     expect(input.block.pos?.x).toBe(137);
     /* 129 + 56 + 16 = 201, snapped to the 8 px grid */
     expect(input.block.pos?.y).toBe(200);
-  });
-});
-
-describe('InsertMenu', () => {
-  it('opens under its button with the three groups and runs an entry through the dispatcher', () => {
-    const dispatch = vi.fn<EditorDispatch>(async () => ({}));
-    const onNotice = vi.fn();
-    const entries = buildPaletteEntries(context('content-rule'));
-    render(<InsertMenu entries={entries} dispatch={dispatch} onNotice={onNotice} />);
-    const button = screen.getByRole('button', { name: 'Insert' });
-    expect(button.getAttribute('data-tip')).toBe('Insert');
-    fireEvent.click(button);
-    const menu = screen.getByRole('menu', { name: 'Insert' });
-    expect(menu.textContent).toContain('Primitives');
-    expect(menu.textContent).toContain('Blocks');
-    expect(menu.textContent).toContain('Slides');
-    /* the five shape variants as glyph buttons, each with its tooltip */
-    const variants = menu.querySelectorAll('.ts-insert-variant');
-    expect(variants).toHaveLength(5);
-    expect(variants[2]?.getAttribute('data-tip')).toBe('Ellipse shape');
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Box' }));
-    expect(dispatch).toHaveBeenCalledTimes(1);
-    const [action, input] = dispatch.mock.calls[0] as [string, { block: { type: string } }];
-    expect(action).toBe('block.insert');
-    expect(input.block.type).toBe('box');
-    expect(screen.queryByRole('menu')).toBeNull();
-  });
-
-  /* the module's `document` is the worked deck; the page is globalThis.document */
-  const dom = globalThis.document;
-
-  it('focuses the first row on a keyboard open, walks the rows with the arrows and returns focus on Escape', () => {
-    const dispatch = vi.fn<EditorDispatch>(async () => ({}));
-    const entries = buildPaletteEntries(context('content-rule'));
-    render(<InsertMenu entries={entries} dispatch={dispatch} />);
-    const button = screen.getByRole('button', { name: 'Insert' });
-    button.focus();
-    /* a keyboard press on the button, then the click the browser makes of it */
-    fireEvent.keyDown(button, { key: 'Enter' });
-    fireEvent.click(button);
-    const menu = screen.getByRole('menu', { name: 'Insert' });
-    const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
-    expect(items.length).toBeGreaterThan(6);
-    expect(dom.activeElement).toBe(items[0]);
-    expect(items[0]?.textContent).toBe('Box');
-    fireEvent.keyDown(menu, { key: 'ArrowDown' });
-    expect(dom.activeElement).toBe(items[1]);
-    /* the shape variants are rows too */
-    expect(items[1]?.getAttribute('data-control')).toBe('insert.block.shape.rectangle');
-    fireEvent.keyDown(menu, { key: 'End' });
-    expect(dom.activeElement).toBe(items[items.length - 1]);
-    fireEvent.keyDown(menu, { key: 'ArrowDown' });
-    expect(dom.activeElement).toBe(items[0]);
-    fireEvent.keyDown(menu, { key: 'ArrowUp' });
-    expect(dom.activeElement).toBe(items[items.length - 1]);
-    fireEvent.keyDown(menu, { key: 'Home' });
-    expect(dom.activeElement).toBe(items[0]);
-    fireEvent.keyDown(dom, { key: 'Escape' });
-    expect(screen.queryByRole('menu')).toBeNull();
-    expect(dom.activeElement).toBe(button);
-  });
-
-  it('takes focus itself on a pointer open, so no row shows its tooltip, and returns it after a run', () => {
-    const dispatch = vi.fn<EditorDispatch>(async () => ({}));
-    const entries = buildPaletteEntries(context('content-rule'));
-    render(<InsertMenu entries={entries} dispatch={dispatch} />);
-    const button = screen.getByRole('button', { name: 'Insert' });
-    fireEvent.pointerDown(button);
-    fireEvent.click(button);
-    const menu = screen.getByRole('menu', { name: 'Insert' });
-    expect(dom.activeElement).toBe(menu);
-    expect(dom.getElementById('pt-tip')?.hidden ?? true).toBe(true);
-    fireEvent.keyDown(menu, { key: 'ArrowDown' });
-    expect(dom.activeElement?.textContent).toBe('Box');
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Box' }));
-    expect(dispatch).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('menu')).toBeNull();
-    expect(dom.activeElement).toBe(button);
-  });
-
-  it('opens the sprite picker for the Icon primitive and inserts the picked symbol', () => {
-    const dispatch = vi.fn<EditorDispatch>(async () => ({}));
-    const entries = buildPaletteEntries(context('content-rule'));
-    render(<InsertMenu entries={entries} dispatch={dispatch} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Icon' }));
-    const cell = screen.getByRole('option', { name: 'Insert icon bolt' });
-    fireEvent.click(cell);
-    expect(dispatch).toHaveBeenCalledTimes(1);
-    const [, input] = dispatch.mock.calls[0] as [string, { block: { type: string; name: string } }];
-    expect(input.block.type).toBe('icon');
-    expect(input.block.name).toBe('bolt');
   });
 });

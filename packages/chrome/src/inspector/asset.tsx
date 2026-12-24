@@ -6,19 +6,19 @@ import { ASSET_ROLES, isShareAlike } from '@turboslide/schema/assets';
 
 import { AssetPicker } from '../AssetPicker';
 import type { EditorDispatch } from '../dispatch';
+import { cn } from '../lib/cn';
 import { Select } from '../Select';
 import { ToolButton } from '../ToolButton';
 import { tipProps } from '../Tooltip';
+import { CheckField, SelectField } from './fields';
 import type { ControlProps } from './props';
 
 import './asset.css';
 
 /**
- * An AssetId as the asset picker (SPEC 6.5): the shared dropdown over the deck's assets (the
- * control the window API writes), a Browse button that opens the AssetPicker with every twin
- * under it, and the chosen asset's card showing both twins (or the one neutral twin) in --pt-edge
- * frames, the alt, the credit and the license. The twins load through context.assetUrl, which
- * the studio points at /decks/<id>/.
+ * An AssetId as the shared dropdown over the deck's assets, a Browse button that opens the
+ * AssetPicker under it, and the chosen asset's card with its twins, its alt text, credit and
+ * license. The twins load through context.assetUrl.
  */
 function licenseOf(asset: Asset): string | undefined {
   if (asset.source.kind === 'photo') {
@@ -83,7 +83,7 @@ export function AssetCard({
         {asset.source.kind === 'material' ? (
           <>
             <dt>Recipe</dt>
-            <dd className="ts-asset-mono">
+            <dd>
               {asset.source.timeMs} ms, {asset.source.backend},{' '}
               {asset.source.recipeKey.slice(0, 19)}
             </dd>
@@ -102,7 +102,7 @@ export function AssetCard({
         {asset.sourceFile ? (
           <>
             <dt>Source</dt>
-            <dd className="ts-asset-mono">{asset.sourceFile}</dd>
+            <dd>{asset.sourceFile}</dd>
           </>
         ) : null}
       </dl>
@@ -120,7 +120,6 @@ export function AssetControl({ spec, onChange, context, disabled }: ControlProps
     <span className="ts-ctl-asset">
       <span className="ts-ctl-asset-row">
         <Select
-          size="compact"
           className="ts-ctl-asset-select"
           label={spec.label}
           control={spec.control}
@@ -173,7 +172,7 @@ export function AssetControl({ spec, onChange, context, disabled }: ControlProps
 }
 
 // ---------------------------------------------------------------------------------------------
-// Asset intake: drop, paste, a URL, the license fields, asset.add (MILESTONES M5 item 1)
+// Asset intake: drop, paste, a URL, the license fields, asset.add
 
 export type PlateSide = 'lower-left' | 'lower-right' | 'upper-left';
 
@@ -368,28 +367,25 @@ export function AssetIntake({
     set: (v: string) => void,
     placeholder?: string,
   ) => (
-    <div className="ts-insp-row" key={name}>
-      <span className="ts-insp-label">{label}</span>
-      <div className="ts-insp-field">
-        <input
-          className="ts-intake-field"
-          type="text"
-          aria-label={`asset intake: ${label}`}
-          data-control={`${control}.${name}`}
-          value={value}
-          placeholder={placeholder}
-          disabled={busy}
-          onChange={(event) => set(event.target.value)}
-          {...tipProps({ name: label, doc: INTAKE_DOC[name] ?? `${label} of the new asset.` })}
-        />
-      </div>
-    </div>
+    <label className={cn('ts-fo-field', busy && 'is-disabled')} key={name}>
+      <span className="ts-fo-field-label">{label}</span>
+      <input
+        type="text"
+        aria-label={`asset intake: ${label}`}
+        data-control={`${control}.${name}`}
+        value={value}
+        placeholder={placeholder}
+        disabled={busy}
+        onChange={(event) => set(event.target.value)}
+        {...tipProps({ name: label, doc: INTAKE_DOC[name] ?? `${label} of the new asset.` })}
+      />
+    </label>
   );
 
   return (
     <div className="ts-intake" data-control={control} onPaste={onPaste}>
       <div
-        className={over ? 'ts-intake-drop is-over' : 'ts-intake-drop'}
+        className={cn('ts-intake-drop', over && 'is-over')}
         role="button"
         tabIndex={0}
         aria-label="asset intake: drop zone"
@@ -408,11 +404,9 @@ export function AssetIntake({
         {file !== null ? (
           <img className="ts-intake-thumb" src={file.dataUrl} alt={file.name} />
         ) : (
-          <span className="ts-intake-hint">
-            Drop or paste a picture here, pick a file, or paste a URL below.
-          </span>
+          <span className="ts-intake-hint">Drop or paste a picture</span>
         )}
-        <label className="ts-intake-file">
+        <label className="pt-ib ts-intake-file">
           <input
             type="file"
             accept="image/*"
@@ -428,56 +422,32 @@ export function AssetIntake({
       {field('url', 'URL', url, setUrl, 'https://')}
       {field('id', 'Id', id, setId, 'from the file name')}
       {field('alt', 'Alt text', alt, setAlt, 'required')}
-      <div className="ts-insp-row">
-        <span className="ts-insp-label">Role</span>
-        <div className="ts-insp-field">
-          <Select<AssetRole>
-            size="compact"
-            label="asset intake: Role"
-            control={`${control}.role`}
-            value={role}
-            options={ASSET_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
-            disabled={busy}
-            tip={{
-              name: 'Role',
-              doc: 'What the picture is for; mood and opener pictures go through the two-tone screen.',
-            }}
-            onChange={(next) => {
-              setRole(next);
-              if (next === 'mood' && plateSide === '') setPlateSide('lower-right');
-              if (next === 'opener' && plateSide === '') setPlateSide('lower-left');
-            }}
-          />
-        </div>
-      </div>
+      <SelectField<AssetRole>
+        label="asset intake: Role"
+        short="Role"
+        control={`${control}.role`}
+        value={role}
+        options={ASSET_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
+        disabled={busy}
+        doc="What the picture is for; mood and opener pictures go through the two-tone screen."
+        onChange={(next) => {
+          setRole(next);
+          if (next === 'mood' && plateSide === '') setPlateSide('lower-right');
+          if (next === 'opener' && plateSide === '') setPlateSide('lower-left');
+        }}
+      />
       {field('title', 'Title', title, setTitle, 'the picture’s name')}
       {field('artist', 'Artist', artist, setArtist)}
       {field('license', 'License', license, setLicense, 'CC BY-SA 4.0, public domain')}
-      <div className="ts-insp-row">
-        <span className="ts-insp-label">Share-alike</span>
-        <div className="ts-insp-field">
-          <label
-            className="ts-ctl-check"
-            {...tipProps({
-              name: 'Share-alike',
-              doc: 'A share-alike license puts the credit on the plate (asset/credit-on-plate).',
-            })}
-          >
-            <input
-              type="checkbox"
-              aria-label="asset intake: Share-alike"
-              data-control={`${control}.shareAlike`}
-              checked={shareAlike || SHARE_ALIKE.test(license)}
-              disabled={busy}
-              onChange={(event) => setShareAlike(event.target.checked)}
-            />
-            <span className="ts-ctl-check-box" aria-hidden="true" />
-            <span className="ts-ctl-check-word" aria-hidden="true">
-              {shareAlike || SHARE_ALIKE.test(license) ? 'credit on the plate' : 'off'}
-            </span>
-          </label>
-        </div>
-      </div>
+      <CheckField
+        label="asset intake: Share-alike"
+        short="Share-alike"
+        checked={shareAlike || SHARE_ALIKE.test(license)}
+        control={`${control}.shareAlike`}
+        disabled={busy}
+        doc="A share-alike license puts the credit on the plate."
+        onChange={setShareAlike}
+      />
       {field(
         'sourceUrl',
         'Source URL',
@@ -485,61 +455,38 @@ export function AssetIntake({
         setSourceUrl,
         'https://commons.wikimedia.org/...',
       )}
-      <div className="ts-insp-row">
-        <span className="ts-insp-label">Two-tone</span>
-        <div className="ts-insp-field">
-          <label
-            className="ts-ctl-check"
-            {...tipProps({
-              name: 'Two-tone',
-              doc: 'Runs the picture through the Bayer screen into a light and a dark twin.',
-            })}
-          >
-            <input
-              type="checkbox"
-              aria-label="asset intake: Two-tone"
-              data-control={`${control}.twoTone`}
-              checked={twoTone}
-              disabled={busy}
-              onChange={(event) => setTwoTone(event.target.checked)}
-            />
-            <span className="ts-ctl-check-box" aria-hidden="true" />
-            <span className="ts-ctl-check-word" aria-hidden="true">
-              {twoTone ? 'through the screen' : 'off'}
-            </span>
-          </label>
-        </div>
-      </div>
+      <CheckField
+        label="asset intake: Two-tone"
+        short="Two-tone"
+        checked={twoTone}
+        control={`${control}.twoTone`}
+        disabled={busy}
+        doc="Runs the picture through the Bayer screen into a light and a dark twin."
+        onChange={setTwoTone}
+      />
       {twoTone ? (
-        <div className="ts-insp-row">
-          <span className="ts-insp-label">Plate</span>
-          <div className="ts-insp-field">
-            <Select<PlateSide | ''>
-              size="compact"
-              label="asset intake: Plate"
-              control={`${control}.plate`}
-              value={plateSide}
-              options={[
-                { value: '', label: 'None' },
-                { value: 'lower-left', label: 'Lower left' },
-                { value: 'lower-right', label: 'Lower right' },
-                { value: 'upper-left', label: 'Upper left' },
-              ]}
-              disabled={busy}
-              tip={{
-                name: 'Plate',
-                doc: 'The plate the two-tone metrics are screened against.',
-              }}
-              onChange={setPlateSide}
-            />
-          </div>
-        </div>
+        <SelectField<PlateSide | ''>
+          label="asset intake: Plate"
+          short="Plate"
+          control={`${control}.plate`}
+          value={plateSide}
+          options={[
+            { value: '', label: 'None' },
+            { value: 'lower-left', label: 'Lower left' },
+            { value: 'lower-right', label: 'Lower right' },
+            { value: 'upper-left', label: 'Upper left' },
+          ]}
+          disabled={busy}
+          doc="The plate the two-tone metrics are screened against."
+          onChange={setPlateSide}
+        />
       ) : null}
-      <div className="ts-intake-actions">
+      <div className="ts-fo-buttons ts-intake-actions">
         <ToolButton
           title="Add the picture to the deck"
           doc="Runs asset.add: writes the twins, the record and the credit into the deck."
-          label={adding ? 'Adding' : 'Add asset'}
+          label={adding ? 'Adding' : 'Add Asset'}
+          className="ts-fo-button"
           control={`${control}.add`}
           onClick={add}
           solid

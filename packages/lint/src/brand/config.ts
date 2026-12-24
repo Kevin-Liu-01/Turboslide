@@ -343,28 +343,8 @@ export const CODE_SURFACES: readonly CodeSurface[] = [
       'The code fields of the Agent access, Publish and Import slides dialogs (a token, an embed snippet, a selection list): code.',
   },
   {
-    file: 'packages/chrome/src/SourceDrawer.css',
-    selector: '.ts-drawer-title',
-    reason: "The source drawer's head names the slide's file, `slides/<id>.json`: a file path.",
-  },
-  {
     file: 'packages/chrome/src/EditorToolbar.css',
     selector: '.ts-tb-hex input',
-    reason: 'A hex colour field: a token.',
-  },
-  {
-    file: 'packages/chrome/src/ThemesPanel.css',
-    selector: '.ts-brand-hex',
-    reason: 'A hex colour field: a token.',
-  },
-  {
-    file: 'packages/chrome/src/inspector/palette.css',
-    selector: '.ts-ctl-hexfield',
-    reason: 'A hex colour field: a token.',
-  },
-  {
-    file: 'packages/chrome/src/inspector/fields.css',
-    selector: '.ts-fo-hex',
     reason: 'A hex colour field: a token.',
   },
   {
@@ -377,56 +357,6 @@ export const CODE_SURFACES: readonly CodeSurface[] = [
     selector: ".ts-site .site-h1-word[data-word='agents']",
     reason:
       'The landing title sets its word "agents" in the face agents\' own text is in, beside "people" in the interface\'s.',
-  },
-  {
-    file: 'packages/chrome/src/pickers/Pickers.css',
-    selector: '.ts-color-hex input',
-    reason: 'A hex colour field: a token.',
-  },
-  {
-    file: 'packages/chrome/src/inspector/shader.css',
-    selector: '.ts-shader-text',
-    reason: "A shader uniform's raw value (a number or a colour): a token.",
-  },
-  {
-    file: 'packages/chrome/src/InspectorControl.css',
-    selector: '.ts-insp-value',
-    reason: "The inspector's read-only value of a field (a slide kind, a token's value): a token.",
-  },
-  {
-    file: 'packages/chrome/src/Inspector.css',
-    selector: '.ts-insp-rename',
-    reason: "The block id field: an id, a token of the document's source.",
-  },
-  {
-    file: 'packages/chrome/src/Inspector.css',
-    selector: '.ts-insp-block-id',
-    reason: "A block's id: a token of the document's source.",
-  },
-  {
-    file: 'packages/chrome/src/AssetPicker.css',
-    selector: '.ts-asset-picker-id',
-    reason: "An asset's id: a token of the document's source.",
-  },
-  {
-    file: 'packages/chrome/src/inspector/asset.css',
-    selector: '.ts-asset-mono',
-    reason: "An asset's id and source file: a token and a file path.",
-  },
-  {
-    file: 'packages/chrome/src/inspector/icon.css',
-    selector: '.ts-ctl-icon-name',
-    reason: "An icon's sprite id: a token.",
-  },
-  {
-    file: 'packages/chrome/src/LintPanel.css',
-    selector: '.ts-lint-rule',
-    reason: "A finding's rule id (`copy/no-em-dash`): a token.",
-  },
-  {
-    file: 'packages/chrome/src/ExportReportCard.css',
-    selector: '.ts-report-file',
-    reason: "An exported file's name: a file path.",
   },
 ];
 
@@ -474,108 +404,10 @@ export type Acceptance = {
 };
 
 /**
- * The findings enforce mode accepts (B5b#20, 2026-10-02): the 22 the lint read on `next/round1`
- * after every Round 1 lane's last commit, each from before Round 1 and outside every item of
- * NEXT.md 4.1.3. No Round 1 commit added a finding (build/b5.md, the reading per commit). Each
- * entry leaves this list in the push that fixes it; one left behind fails enforce mode as stale.
+ * The findings enforce mode accepts. An entry leaves this list in the change that fixes it; one left
+ * behind fails enforce mode as stale.
  */
 export const ACCEPTED: readonly Acceptance[] = [
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/inspector/table.tsx',
-    match: 'Distribute rows',
-    reason:
-      'A sentence case button label in the table inspector, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 5.',
-    owner: 'B3b',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/inspector/table.tsx',
-    match: 'Distribute columns',
-    reason:
-      'A sentence case button label in the table inspector, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 5.',
-    owner: 'B3b',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/inspector/table.tsx',
-    match: 'Merge cells',
-    reason:
-      'A sentence case button label in the table inspector, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 5.',
-    owner: 'B3b',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/inspector/table.tsx',
-    match: 'Unmerge cells',
-    reason:
-      'A sentence case button label in the table inspector, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 5.',
-    owner: 'B3b',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/inspector/asset.tsx',
-    match: 'Add asset',
-    reason:
-      'A sentence case button label in the asset inspector, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 5.',
-    owner: 'B3b',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'apps/studio/src/editor/EditorRoot.tsx',
-    match: 'Copy text',
-    reason:
-      'A sentence case button label in the editor root, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/HistoryPanel.tsx',
-    match: 'Undo to here',
-    reason:
-      'A sentence case button label in the history panel, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/Inspector.tsx',
-    match: 'Add item',
-    reason:
-      'A sentence case button label in the inspector, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/SourceDrawer.tsx',
-    match: 'Copy as command',
-    reason:
-      'A sentence case button label in the source drawer, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/dialogs/Open.tsx',
-    match: 'Select a file from your device',
-    reason:
-      'A sentence case button label in the Open dialog, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/dialogs/Publish.tsx',
-    match: 'Copy link',
-    reason:
-      'A sentence case button label in the Publish dialog, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'css/mono-outside-code',
-    file: 'packages/chrome/src/ExportReportCard.css',
-    match: '.ts-report-residual',
-    reason:
-      'The residual list of the export report is set in monospace. From before Round 1, outside every item; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
   {
     rule: 'gt-ui/no-smooth-scroll',
     file: 'packages/viewer/standalone/runtime.ts',

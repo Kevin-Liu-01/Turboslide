@@ -1,114 +1,42 @@
+/* A colour property: the deck's colours seven to a row, then one field with the colour in use, its
+   hex digits and its contrast. */
 .ts-ctl-color {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
   width: 100%;
   min-width: 0;
 }
 
 .ts-ctl-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.ts-ctl-swatch {
-  appearance: none;
-  position: relative;
-  display: inline-block;
-  box-sizing: border-box;
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: var(--swatch, var(--pt-paper));
-  cursor: pointer;
-  transition:
-    border-color var(--pt-dur-tint) var(--pt-ease),
-    outline-color var(--pt-dur-tint) var(--pt-ease);
-}
-
-.ts-ctl-swatch.is-on {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 1px;
-  background: var(--pt-tone-3);
-}
-
-.ts-ctl-swatch:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.ts-ctl-swatch:disabled {
-  cursor: default;
-}
-.ts-ctl-swatch.is-none {
-  background:
-    linear-gradient(
-      to top right,
-      transparent calc(50% - 0.5px),
-      var(--pt-tone-2) calc(50% - 0.5px),
-      var(--pt-tone-3) calc(50% + 0.5px),
-      transparent calc(50% + 0.5px)
-    ),
-    var(--pt-paper);
-}
-
-.ts-ctl-swatch.is-custom {
-  cursor: default;
-}
-
-.ts-ctl-swatch.is-custom:not(.is-on) {
-  background: var(--pt-tone);
+  display: grid;
+  grid-template-columns: repeat(7, 28px);
+  justify-content: space-between;
+  gap: 10px 0;
 }
 
 .ts-ctl-hex {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
-.ts-ctl-hexfield {
-  width: 84px;
-  height: 22px;
-  box-sizing: border-box;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-tone);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs-sm) var(--pt-mono);
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
-}
-
-.ts-ctl-hexfield::placeholder {
-  color: var(--pt-dim);
-}
-
-.ts-ctl-hexfield:focus-visible {
-  outline: none;
-}
-.ts-ctl-hexfield.is-error {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 1px;
+.ts-ctl-hex-chip {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: calc(6px * var(--ts-round));
+  background: var(--swatch, var(--pt-tone-3));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pt-ink) 14%, transparent);
 }
 
 .ts-ctl-contrast {
-  font-size: var(--pt-fs-sm);
   color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
   white-space: nowrap;
 }
 
 .ts-ctl-contrast[data-low] {
-  color: var(--pt-ink);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-ctl-swatch,
-  .ts-ctl-hexfield {
-    transition: none;
-  }
+  color: var(--pt-status-refused);
 }

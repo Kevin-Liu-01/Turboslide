@@ -878,6 +878,8 @@ export const PANELS = {
     showValues: 'Show values',
     addSeries: 'Add series',
     addCategory: 'Add category',
+    addSeriesButton: 'Add Series',
+    addCategoryButton: 'Add Category',
     remove: 'Remove',
     series: (n: number) => `Series ${n}`,
     category: (n: number) => `Category ${n}`,

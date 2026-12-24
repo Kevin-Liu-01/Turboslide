@@ -11,10 +11,9 @@ import { gridKey } from './grid';
 import './Pickers.css';
 
 /**
- * The line decoration picker (gslides-parity SPEC-2 2.4.5, 4.2; R05 A10): Google's ten
- * decorations as tiles, 5 per row, each glyph a short line ending in `lineEndPath` from the
- * shape table (filled or stroked as the kind says). One focusable grid with `gridcell` tiles;
- * the arrows walk it, Enter picks. The caller writes `line.set` with `start` or `end`.
+ * The ends a line can take as tiles, each a short line ending in `lineEndPath` from the shape
+ * table. One focusable grid with `gridcell` tiles; the arrows walk it, Enter picks. The caller
+ * writes `line.set` with `start` or `end`.
  */
 export type LineEndPickerProps = {
   end: 'start' | 'end';
@@ -84,7 +83,7 @@ export function LineEndPicker({
         aria-label={words.grid}
         aria-activedescendant={active === undefined ? undefined : `ts-lineend-${end}-${active}`}
         tabIndex={0}
-        style={{ gridTemplateColumns: `repeat(${LINE_END_COLUMNS}, 40px)` }}
+        style={{ ['--cols' as string]: LINE_END_COLUMNS }}
         data-control={`${prefix}.grid`}
         {...tip}
         onKeyDown={(event) => {

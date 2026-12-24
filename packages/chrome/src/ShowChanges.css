@@ -1,30 +1,47 @@
+/* Show changes: what a version changed, over the slide it changed. A changed object carries a
+   hatched plate in the accent, a removed one in the refused colour under a stroke, and a changed
+   run of text is underlined or struck through. The hatch's angle tells the authors apart. */
 .ts-change-plate {
+  --ts-change: var(--pt-accent);
   position: absolute;
   box-sizing: border-box;
-  border: 0;
+  border-radius: calc(6px * var(--ts-round));
+  background-color: color-mix(in srgb, var(--ts-change) 14%, transparent);
   background-image: repeating-linear-gradient(
     var(--ts-hatch, 45deg),
-    var(--pt-tone-2) 0,
-    var(--pt-tone-3) 1px,
+    color-mix(in srgb, var(--ts-change) 32%, transparent) 0,
+    color-mix(in srgb, var(--ts-change) 32%, transparent) 1px,
     transparent 1px,
-    transparent 6px
+    transparent 9px
   );
   pointer-events: none;
 }
 
 .ts-change-plate.is-bayer {
-  background-image: radial-gradient(var(--pt-tone-2) 1px, transparent 1px);
-  background-size: 4px 4px;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ts-change) 50%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 5px 5px;
+}
+
+.ts-change-plate.is-inserted {
+  box-shadow: 0 0 0 2px var(--ts-change);
+}
+
+.ts-change-plate.is-removed {
+  --ts-change: var(--pt-status-refused);
+  overflow: hidden;
 }
 
 .ts-change-plate.is-removed::after {
   content: '';
   position: absolute;
-  left: 0;
   top: 50%;
+  left: 0;
   width: 100%;
-  height: 1px;
-  background: var(--pt-ink);
+  height: 2px;
+  background: var(--ts-change);
   transform: rotate(-12deg);
 }
 
@@ -39,12 +56,19 @@
   pointer-events: none;
 }
 
-.ts-change-run.is-delete::after {
+.ts-change-run::after {
   content: '';
   position: absolute;
-  left: 0;
   right: 0;
-  top: 50%;
-  height: 1px;
-  background: var(--pt-ink);
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: calc(1px * var(--ts-round));
+  background: var(--pt-accent);
+}
+
+.ts-change-run.is-delete::after {
+  top: calc(50% - 1px);
+  bottom: auto;
+  background: var(--pt-status-refused);
 }

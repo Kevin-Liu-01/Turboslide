@@ -2907,7 +2907,11 @@ export function InlineText({
       width: plateFrame?.width ?? width,
       height: plateFrame?.height ?? height,
       origin: plateFrame ?? { left: stage?.left ?? 0, top: stage?.top ?? 0 },
-      view: { width: window.innerWidth, height: window.innerHeight },
+      /* the stage cuts what stands past its edge, and a docked panel moves that edge in */
+      view: {
+        width: Math.min(window.innerWidth, stage?.right ?? window.innerWidth),
+        height: window.innerHeight,
+      },
     });
   };
 
@@ -2958,7 +2962,7 @@ export function InlineText({
         <div className="ts-link-pop-row">
           <input
             ref={linkField}
-            className="ts-run-link"
+            className="pt-field ts-run-link"
             type="url"
             value={linkValue}
             placeholder="https://"

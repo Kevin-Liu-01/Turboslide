@@ -1,7 +1,9 @@
+/* View > Show ruler (Rulers.tsx): the ticks stand on the room itself, the selected object's extent
+   and the pointer in the selection's hue. A drag out of a ruler makes a guide. */
 .ts-ruler {
   position: absolute;
   box-sizing: border-box;
-  background: var(--pt-paper);
+  background: var(--pt-ground);
   pointer-events: auto;
   overflow: hidden;
   user-select: none;
@@ -33,13 +35,13 @@
   position: absolute;
   left: -20px;
   top: -20px;
-  background: var(--pt-paper);
+  background: var(--pt-ground);
   pointer-events: none;
 }
 
 .ts-ruler-tick {
   position: absolute;
-  background: var(--pt-tone-2);
+  background: color-mix(in oklab, var(--pt-ink) 34%, transparent);
   pointer-events: none;
 }
 
@@ -54,7 +56,7 @@
 .ts-ruler-numeral {
   position: absolute;
   color: var(--pt-dim);
-  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-text);
+  font: var(--pt-weight) 10.5px / 1 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
   pointer-events: none;
   white-space: nowrap;
@@ -70,8 +72,8 @@
 
 .ts-ruler-extent {
   position: absolute;
-  background: var(--pt-tone-2);
-  opacity: 0.35;
+  border-radius: calc(6px * var(--ts-round));
+  background: color-mix(in oklab, var(--pt-select) 26%, transparent);
   pointer-events: none;
 }
 
@@ -87,7 +89,7 @@
 
 .ts-ruler-hair {
   position: absolute;
-  background: var(--pt-ink);
+  background: var(--pt-select);
   pointer-events: none;
 }
 

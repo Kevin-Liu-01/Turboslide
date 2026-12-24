@@ -1,57 +1,89 @@
+/* People (docs/redesign/WASH.md 6 and 7): the round mark of a person, the fixed slot that holds
+   the marks in the band, the roster and the account menu, the Following pill, and what another
+   person draws on the slide: a name, an outline, a caret and a pointer in their own hue. The
+   boxes are COLLAB_GEOMETRY of packages/render/src/collab.ts, pinned by collab.test.ts. */
+:root {
+  --ts-halo-in: #070707;
+  --ts-halo-out: #ffffff;
+  --ts-flag-w: 120px;
+  --ts-flag-h: 24px;
+  --ts-following-w: 280px;
+  --ts-following-h: 40px;
+  --ts-marker: 28px;
+  --ts-count-min-w: 20px;
+  --ts-presence-tracks: 28px 26px 26px 32px 32px 32px;
+  --ts-pointer-ms: 80ms;
+}
+
+/* ---- the mark ---- */
 .ts-chip {
+  /* white text holds 4.5:1 on every hue once it is a step darker */
+  --ts-chip-fill: color-mix(in oklab, var(--ts-hue, var(--pt-ink-2)) 78%, #000);
   position: relative;
   display: inline-flex;
   flex: 0 0 auto;
-  box-sizing: border-box;
   align-items: center;
   justify-content: center;
-  padding: 1px;
-  border: 0;
-  background: var(--pt-tone);
-  color: var(--pt-ink);
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--ts-chip-fill);
+  color: #fff;
   vertical-align: middle;
-  overflow: visible;
+  overflow: hidden;
 }
-.ts-chip.has-brand,
-.ts-flag .ts-chip.has-brand {
-  background: var(--pt-paper);
+
+:root[data-theme='dark'] .ts-chip:not([style*='--ts-hue']) {
+  --ts-chip-fill: var(--pt-tone-3);
+}
+
+.ts-chip.has-brand {
+  background: var(--pt-tone-3);
   color: var(--pt-ink);
 }
 
 .ts-chip.is-blank {
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
+  background: var(--pt-tone-2);
 }
 
 .ts-chip-plate {
   display: block;
-  fill: var(--pt-ink);
+  fill: currentColor;
 }
 
 .ts-chip-picture {
   display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
 .ts-chip-initials {
-  fill: var(--pt-ink);
+  fill: currentColor;
   font-family: var(--pt-display);
-  paint-order: stroke fill;
-  stroke: var(--pt-on-ink);
-  stroke-width: 2px;
-}
-.ts-chip-stripe {
-  position: absolute;
-  left: 1px;
-  right: 1px;
-  bottom: 1px;
-  height: 2px;
-  background: var(--ts-hue, var(--pt-ink));
-  pointer-events: none;
 }
 
-/* the verified badge after a name on the text surfaces (docs/archive/rounds/PEOPLE.md 3.7): the 14 px check
-   badge in --pt-ink-2, never in a hue; its accessible word is "signed in" */
+/* presenting now */
+.ts-chip-presenter {
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 40%;
+  height: 40%;
+  background: var(--pt-ink);
+  clip-path: polygon(22% 12%, 22% 88%, 90% 50%);
+}
+
+/* over a picture, a dark line inside a light one reads on any ground */
+.ts-chip.has-halo,
+.ts-flag.has-halo,
+.ts-remote-caret.has-halo {
+  box-shadow:
+    0 0 0 1px var(--ts-halo-in),
+    0 0 0 2px var(--ts-halo-out);
+}
+
+/* a verified account, after its name */
 .ts-trust-mark {
   display: inline-flex;
   flex: 0 0 auto;
@@ -59,65 +91,24 @@
   width: 14px;
   height: 14px;
   margin-left: 4px;
-  color: var(--pt-ink-2);
+  color: var(--pt-dim);
   vertical-align: middle;
 }
 
 .ts-trust-mark svg {
   display: block;
 }
-.ts-chip-presenter {
-  position: absolute;
-  right: 1px;
-  bottom: 1px;
-  width: 0;
-  height: 0;
-  outline: 1px solid var(--pt-paper);
-  pointer-events: none;
-}
-.ts-chip.has-halo,
-.ts-flag.has-halo,
-.ts-remote-outline.has-halo,
-.ts-remote-caret.has-halo {
-  box-shadow:
-    0 0 0 1px var(--ts-halo-in, #070707),
-    0 0 0 2px var(--ts-halo-out, #ffffff);
-}
 
-/* ---- the presence slot (11 6.2, 8 P1): 184 px of fixed tracks ---- */
+/* ---- the slot in the band: fixed tracks, so a person who joins moves nothing ---- */
 .ts-presence {
+  position: relative;
   display: grid;
-  grid-template-columns: var(
-    --ts-presence-tracks,
-    24px 4px 24px 4px 24px 4px 24px 4px 32px 8px 1px 7px 24px
-  );
+  grid-template-columns: var(--ts-presence-tracks);
   align-items: center;
   box-sizing: border-box;
-  width: var(--pt-presence-w, 184px);
+  flex: 0 0 var(--pt-presence-w);
+  width: var(--pt-presence-w);
   height: var(--pt-ctl-h);
-  flex: 0 0 var(--pt-presence-w, 184px);
-}
-
-.ts-presence-slot:nth-child(1) {
-  grid-column: 1;
-}
-.ts-presence-slot:nth-child(2) {
-  grid-column: 3;
-}
-.ts-presence-slot:nth-child(3) {
-  grid-column: 5;
-}
-.ts-presence-slot:nth-child(4) {
-  grid-column: 7;
-}
-.ts-presence-more {
-  grid-column: 9;
-}
-.ts-presence-rule {
-  grid-column: 11;
-}
-.ts-presence-me {
-  grid-column: 13;
 }
 
 .ts-presence-slot,
@@ -128,47 +119,99 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  width: 32px;
+  height: 32px;
   margin: 0;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
   color: var(--pt-ink);
-  height: 24px;
   cursor: pointer;
-  transition: opacity var(--pt-dur-in) var(--pt-ease);
+  transition:
+    opacity var(--pt-dur-in) var(--pt-ease),
+    transform var(--pt-dur-in) var(--pt-bounce);
 }
 
-.ts-presence-slot {
-  width: 24px;
+.ts-presence-slot:nth-child(1) {
+  grid-column: 1;
 }
 
-.ts-presence-slot.is-empty {
+.ts-presence-slot:nth-child(2) {
+  grid-column: 2;
+}
+
+.ts-presence-slot:nth-child(3) {
+  grid-column: 3;
+}
+
+.ts-presence-slot:nth-child(4) {
+  grid-column: 4;
+}
+
+.ts-presence-more {
+  grid-column: 5;
+  background: var(--pt-tone);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-display);
+  font-variant-numeric: var(--pt-numerals);
+}
+
+.ts-presence-me {
+  grid-column: 6;
+}
+
+/* each mark cuts into the one before it */
+.ts-presence-chip .ts-chip {
+  outline: 2px solid var(--pt-ground);
+}
+
+.ts-presence-chip:hover {
+  z-index: 1;
+  transform: translateY(-2px);
+}
+
+.ts-presence-chip.is-following .ts-chip {
+  outline: 3px solid var(--ts-hue, var(--pt-ink));
+}
+
+.ts-presence-slot.is-empty,
+.ts-presence-more.is-empty {
   opacity: 0;
+  transform: scale(0.6);
   pointer-events: none;
 }
-.ts-presence-chip.is-following .ts-chip {
-  outline: 1px solid var(--ts-hue, var(--pt-ink));
-  outline-offset: 1px;
+
+.ts-presence-more:hover {
+  background: var(--pt-tone-2);
+}
+
+.ts-presence-more[aria-expanded='true'] {
+  background: var(--pt-tone-3);
+}
+
+.ts-presence-more svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ts-presence-count {
+  width: 24px;
+  text-align: center;
 }
 
 .ts-presence-chip:focus-visible,
 .ts-presence-more:focus-visible,
 .ts-presence-me:focus-visible {
   outline: 2px solid var(--pt-ink);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
-/* the step flags of agents with a brand mark (docs/SITE.md D5; PresenceSlot.tsx): one row under
-   the slot from its left edge, centred in the menu bar's row over its empty right side, so while
-   one is drawn the title row clips sideways only and lets them show below its edge */
-.ts-title-row:has(.ts-presence-steps) {
-  overflow: clip visible;
-}
-
+/* what an agent is doing, under its mark */
 .ts-presence-steps {
   position: absolute;
-  left: 0;
-  top: 43px;
+  z-index: 3;
+  right: 0;
+  top: calc(100% + 6px);
   display: flex;
   gap: 4px;
   pointer-events: none;
@@ -178,63 +221,39 @@
   position: static;
   flex: 0 0 auto;
 }
-.ts-presence-more {
-  width: 32px;
-  border: 0;
-  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-display);
-  font-variant-numeric: var(--pt-numerals);
-  background: var(--pt-tone);
-}
-.ts-presence-more.is-empty {
-  opacity: 0;
-  pointer-events: none;
-}
-.ts-presence-count {
-  width: 23px;
-  text-align: left;
-}
-.ts-presence-rule {
-  width: 1px;
-  height: 24px;
-  background: none;
-}
 
-.ts-presence-me {
-  width: 24px;
-}
+/* ---- the roster and the account menu ---- */
 .ts-plate-menu {
   position: fixed;
   z-index: var(--ts-layer-popover);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 4px 0;
-  font: var(--pt-weight) var(--pt-fs)/1.3 var(--pt-text);
+  padding: 8px;
+  font: var(--pt-weight) var(--pt-fs) / 1.3 var(--pt-text);
   outline: none;
-  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
-/* ten 32 px rows, then the region scrolls with its gutter reserved */
 .ts-plate-menu-rows {
-  /* the scroll and its reserved gutter are .pt-scroll's (tokens.css) */
-  max-height: 320px;
+  max-height: 360px;
 }
 
 .ts-roster-row {
   appearance: none;
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   box-sizing: border-box;
   width: 100%;
-  height: var(--pt-ctl-h);
+  height: 52px;
   margin: 0;
-  padding: 0 10px;
+  padding: 0 12px 0 10px;
   border: 0;
+  border-radius: var(--pt-radius);
   background: none;
   color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs) / 1.2 var(--pt-text);
   text-align: left;
   cursor: pointer;
 }
@@ -242,82 +261,34 @@
 .ts-roster-row.is-plain {
   grid-template-columns: minmax(0, 1fr);
   height: var(--pt-row-h);
+  padding: 0 12px;
 }
 
 .ts-roster-row:hover,
 .ts-roster-row:focus-visible {
-  background: var(--pt-plate, var(--pt-paper-2, rgba(7, 7, 7, 0.06)));
+  background: var(--pt-tone-2);
   outline: none;
 }
 
-.ts-roster-row.is-stub {
-  color: var(--pt-dim);
-  cursor: default;
-}
-
-.ts-roster-row.is-stub:hover {
-  background: none;
-}
-
-/* the one line of a roster with nobody else in it */
+.ts-roster-row.is-stub,
 .ts-roster-row.is-alone {
-  color: var(--pt-ink-2);
   cursor: default;
 }
 
+.ts-roster-row.is-stub {
+  color: var(--pt-disabled);
+}
+
+.ts-roster-row.is-alone {
+  color: var(--pt-dim);
+}
+
+.ts-roster-row.is-stub:hover,
 .ts-roster-row.is-alone:hover {
   background: none;
 }
 
-.ts-roster-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.ts-roster-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ts-roster-trust,
-.ts-roster-meta {
-  color: var(--pt-ink-2);
-  font-size: var(--pt-fs-sm);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ts-roster-act {
-  color: var(--pt-ink-2);
-  font-size: var(--pt-fs-sm);
-  white-space: nowrap;
-}
-
-.ts-roster-row.is-following .ts-roster-act {
-  color: var(--pt-ink);
-}
-
-.ts-roster-foot .ts-menu-divider,
-.ts-account-row-wrap .ts-menu-divider {
-  display: block;
-  height: 1px;
-  margin: 4px 0;
-  background: none;
-}
-
-.ts-account-head {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  gap: 8px;
-  align-items: center;
-  padding: 6px 10px 8px;
-  margin-bottom: 4px;
-}
-
+.ts-roster-text,
 .ts-account-words {
   display: flex;
   flex-direction: column;
@@ -325,46 +296,73 @@
   min-width: 0;
 }
 
-.ts-account-name {
+.ts-roster-name,
+.ts-account-name,
+.ts-roster-trust,
+.ts-roster-meta,
+.ts-account-sentence {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.ts-account-sentence {
-  color: var(--pt-ink-2);
+.ts-roster-trust,
+.ts-roster-meta,
+.ts-account-sentence,
+.ts-roster-act {
+  color: var(--pt-dim);
   font-size: var(--pt-fs-sm);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
+
+.ts-roster-act {
+  white-space: nowrap;
+}
+
+.ts-roster-row.is-following .ts-roster-act {
+  color: var(--pt-accent);
+}
+
+.ts-roster-foot .ts-menu-divider,
+.ts-account-row-wrap .ts-menu-divider {
+  display: block;
+  height: 8px;
+}
+
+.ts-account-head {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px 12px 10px;
+}
+
+/* ---- following someone ---- */
 .ts-following-plate {
   position: absolute;
-  top: var(--ts-following-top, 8px);
+  top: 12px;
   left: 50%;
   z-index: 4;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   box-sizing: border-box;
-  width: var(--ts-following-w, 240px);
-  height: var(--ts-following-h, 24px);
-  margin-left: calc(var(--ts-following-w, 240px) / -2);
-  padding: 0 8px;
+  width: var(--ts-following-w);
+  height: var(--ts-following-h);
+  margin-left: calc(var(--ts-following-w) / -2);
+  padding: 0 4px 0 8px;
+  border-radius: var(--pt-radius-pill);
   background: var(--pt-ink);
   color: var(--pt-on-ink);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
-  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
+  animation: ts-following-in var(--pt-dur-in) var(--pt-bounce) both;
   pointer-events: auto;
 }
 
-.ts-following-plate .ts-chip {
-  background: var(--pt-ink);
-}
-
-.ts-following-plate .ts-chip-plate,
-.ts-following-plate .ts-chip-initials {
-  fill: var(--pt-on-ink);
+@keyframes ts-following-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.92);
+  }
 }
 
 .ts-following-name {
@@ -377,23 +375,27 @@
 
 .ts-following-stop {
   appearance: none;
+  height: 32px;
   margin: 0;
-  padding: 0 2px;
+  padding: 0 14px;
   border: 0;
-  background: none;
-  color: var(--pt-on-ink);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
+  border-radius: calc(var(--pt-radius-pill) - 4px * var(--ts-round));
+  background: color-mix(in oklab, var(--pt-on-ink) 18%, transparent);
+  color: inherit;
+  font: inherit;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+}
+
+.ts-following-stop:hover {
+  background: color-mix(in oklab, var(--pt-on-ink) 28%, transparent);
 }
 
 .ts-following-stop:focus-visible {
-  outline: 2px solid var(--pt-paper);
-  outline-offset: 1px;
+  outline: 2px solid var(--pt-on-ink);
+  outline-offset: -2px;
 }
 
-/* ---- the flags, outlines, carets and pointers of the overlay (11 6.5 to 6.7) ---- */
+/* ---- on the slide ---- */
 .ts-flag {
   position: absolute;
   z-index: 2;
@@ -401,26 +403,29 @@
   align-items: center;
   gap: 6px;
   box-sizing: border-box;
-  width: var(--ts-flag-w, 120px);
-  height: var(--ts-flag-h, 18px);
-  padding: 0 6px;
-  background: var(--pt-ink);
-  color: var(--pt-on-ink);
-  border: 0;
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
+  width: var(--ts-flag-w);
+  height: var(--ts-flag-h);
+  padding: 0 10px 0 4px;
+  border-radius: calc(var(--ts-flag-h) / 2 * var(--ts-round));
+  background: color-mix(in oklab, var(--ts-hue, var(--pt-ink)) 78%, #000);
+  color: #fff;
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
   white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
   pointer-events: none;
   transition: opacity var(--pt-dur-in) var(--pt-ease);
 }
 
-.ts-flag .ts-chip {
-  background: var(--pt-ink);
+/* beside a caret or a pointer the name takes only its own width */
+.ts-remote-caret-group > .ts-flag,
+.ts-remote-pointer-group > .ts-flag {
+  width: auto;
+  max-width: var(--ts-flag-w);
 }
 
-.ts-flag .ts-chip-plate,
-.ts-flag .ts-chip-initials {
-  fill: var(--pt-on-ink);
+.ts-flag .ts-chip:not(.has-brand) {
+  background: rgba(255, 255, 255, 0.24);
 }
 
 .ts-flag-text {
@@ -434,75 +439,84 @@
   opacity: 0;
 }
 
-/* a step flag (docs/SITE.md D5): as wide as the agent's name and step, "Codex: adding a chart" */
 .ts-flag.has-step {
   width: auto;
   max-width: 320px;
 }
+
 .ts-flag.has-brand {
   background: var(--pt-accent-fill);
   color: var(--pt-accent-text);
+}
+
+.ts-remote-outline {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--ts-hue, var(--pt-ink));
+  border-radius: calc(4px * var(--ts-round));
+  pointer-events: none;
+}
+
+.ts-remote-outline.is-agent {
+  border-style: dashed;
+}
+
+.ts-remote-outline.has-halo {
+  box-shadow: 0 0 0 1px var(--ts-halo-out);
+}
+
+/* a box another person is moving: where it is now, over where it was */
+.ts-remote-drag {
+  background: color-mix(in oklab, var(--ts-hue, var(--pt-ink)) 10%, transparent);
+}
+
+.ts-remote-caret {
+  position: absolute;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ts-hue, var(--pt-ink));
+  pointer-events: none;
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
 }
 
 .ts-remote-caret.has-brand {
   background: var(--pt-accent);
 }
 
-.ts-remote-pointer.has-brand .ts-remote-pointer-fill {
-  fill: var(--pt-accent);
-}
-
-.ts-remote-outline {
-  position: absolute;
-  box-sizing: border-box;
-  border: 0;
-  pointer-events: none;
-}
-.ts-remote-outline.ts-remote-drag,
-.ts-remote-drag {
-  position: absolute;
-  box-sizing: border-box;
-  border: 0;
-  pointer-events: none;
-  background: var(--pt-tone);
-}
-
-.ts-remote-caret {
-  position: absolute;
-  width: 2px;
-  background: var(--ts-hue, var(--pt-ink));
-  pointer-events: none;
-  transition: opacity var(--pt-dur-in) var(--pt-ease);
-}
-
 .ts-remote-caret.is-dim {
   opacity: 0.5;
 }
 
+/* the group travels between two samples of the room; the pointer inside it is still */
 .ts-remote-pointer-group {
   position: absolute;
   left: 0;
   top: 0;
   pointer-events: none;
-  transition: transform var(--ts-pointer-ms, 80ms) linear;
+  transition: transform var(--ts-pointer-ms) linear;
   will-change: transform;
 }
 
 .ts-remote-pointer {
+  position: absolute;
+  left: 0;
+  top: 0;
   display: block;
+  width: 12px;
+  height: 16px;
   overflow: visible;
 }
 
 .ts-remote-pointer-outer {
   fill: none;
-  stroke: var(--ts-halo-out, #ffffff);
+  stroke: var(--ts-halo-out);
   stroke-width: 3;
   stroke-linejoin: round;
 }
 
 .ts-remote-pointer-inner {
   fill: none;
-  stroke: var(--ts-halo-in, #070707);
+  stroke: var(--ts-hue, var(--pt-ink));
   stroke-width: 1.5;
   stroke-linejoin: round;
 }
@@ -511,7 +525,11 @@
   fill: var(--ts-hue, var(--pt-ink));
 }
 
-/* ---- the announcements region: present at zero size, spoken only while on ---- */
+.ts-remote-pointer.has-brand .ts-remote-pointer-fill {
+  fill: var(--pt-accent);
+}
+
+/* read out, never drawn */
 .ts-announce {
   position: absolute;
   width: 1px;
@@ -525,7 +543,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ts-plate-menu,
   .ts-following-plate {
     animation: none;
   }
@@ -533,7 +550,12 @@
   .ts-flag,
   .ts-remote-caret,
   .ts-remote-pointer-group,
-  .ts-presence-slot {
+  .ts-presence-slot,
+  .ts-presence-more {
     transition: none;
   }
+}
+
+:root[data-reduce-motion] .ts-remote-pointer-group {
+  transition: none;
 }

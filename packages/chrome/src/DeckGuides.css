@@ -1,3 +1,5 @@
+/* The deck's own guide lines (DeckGuides.tsx): a dashed line down the middle of a strip wide enough
+   to take hold of, whole while the pointer is on it. */
 .ts-deck-guide {
   position: absolute;
   pointer-events: auto;
@@ -24,14 +26,21 @@
   left: 3px;
   top: 0;
   bottom: 0;
-  background: var(--pt-tone);
+  width: 1px;
+  background: repeating-linear-gradient(var(--pt-guide) 0 6px, transparent 6px 10px);
 }
 
 .ts-deck-guide[data-axis='y']::before {
   top: 3px;
   left: 0;
   right: 0;
-  background: var(--pt-tone);
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--pt-guide) 0 6px, transparent 6px 10px);
+}
+
+.ts-deck-guide:hover::before,
+.ts-deck-guide:focus-visible::before {
+  background: var(--pt-guide);
 }
 
 .ts-deck-guide.is-new {
@@ -48,11 +57,13 @@
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  height: 18px;
-  padding: 0 6px;
-  background: var(--pt-ink);
-  color: var(--pt-on-ink);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
+  height: 24px;
+  padding: 0 10px;
+  border-radius: calc(12px * var(--ts-round));
+  background: var(--pt-guide);
+  color: #ffffff;
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
+  font-variant-numeric: var(--pt-numerals);
   white-space: nowrap;
   pointer-events: none;
 }

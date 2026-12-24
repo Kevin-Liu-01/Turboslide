@@ -1,0 +1,452 @@
+/* The parts every panel, dialog and page is built from (docs/redesign/WASH.md 7): the field, the
+   check, the radio, the slider, the swatch, the picture tile and the empty state. Loaded once
+   after tokens.css. A component's own sheet places these and never draws one again. */
+
+/* what marks the chosen one of a set of pictures or colours: a band of the room round it, with a
+   gap of the ground it stands on */
+:root {
+  --pt-chosen: 0 0 0 2px var(--pt-paper), 0 0 0 5px var(--pt-accent-fill);
+  --pt-near: 0 0 0 2px var(--pt-paper), 0 0 0 5px var(--pt-tone-3);
+}
+
+/* ---- a text field, one line or many ---- */
+.pt-field {
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--pt-ctl-h);
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1.4 var(--pt-text);
+  font-variant-numeric: var(--pt-numerals);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.pt-field:hover:not(:disabled) {
+  background: var(--pt-tone-2);
+}
+
+.pt-field::placeholder {
+  color: var(--pt-dim);
+  opacity: 1;
+}
+
+.pt-field:focus,
+.pt-field:focus-within {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
+}
+
+.pt-field[aria-invalid='true'] {
+  outline: 2px solid var(--pt-status-refused);
+  outline-offset: -2px;
+}
+
+.pt-field:disabled {
+  color: var(--pt-disabled);
+}
+
+textarea.pt-field {
+  height: auto;
+  min-height: 80px;
+  padding: 10px 14px;
+  resize: none;
+}
+
+/* a field that holds a glyph, a unit or a key beside its input: the wrapper is the field */
+.pt-field > input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+/* a number field draws no arrows; the stepper beside it does that work */
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ---- the check and the radio ---- */
+:where(input[type='checkbox'], input[type='radio']) {
+  appearance: none;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 0;
+  border-radius: calc(7px * var(--ts-round));
+  background: var(--pt-tone-3);
+  color: var(--pt-on-ink);
+  cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+:where(input[type='radio']) {
+  border-radius: 50%;
+}
+
+:where(input[type='checkbox'], input[type='radio'])::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(14% 47%, 4% 58%, 39% 93%, 97% 24%, 86% 14%, 38% 71%);
+  scale: 0;
+  transition: scale var(--pt-dur-in) var(--pt-bounce);
+}
+
+:where(input[type='radio'])::after {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  clip-path: none;
+}
+
+:where(input[type='checkbox'], input[type='radio']):checked {
+  background: var(--pt-ink);
+}
+
+:where(input[type='checkbox'], input[type='radio']):checked::after {
+  scale: 1;
+}
+
+:where(input[type='checkbox'], input[type='radio']):focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 2px;
+}
+
+:where(input[type='checkbox'], input[type='radio']):disabled {
+  background: var(--pt-tone);
+  color: var(--pt-disabled);
+  cursor: default;
+}
+
+/* a box a component draws beside its hidden input */
+.pt-check-box {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border-radius: calc(7px * var(--ts-round));
+  background: var(--pt-tone-3);
+  color: var(--pt-on-ink);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.pt-check-box::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(14% 47%, 4% 58%, 39% 93%, 97% 24%, 86% 14%, 38% 71%);
+  scale: 0;
+  transition: scale var(--pt-dur-in) var(--pt-bounce);
+}
+
+.pt-check-box.is-radio {
+  border-radius: 50%;
+}
+
+.pt-check-box.is-radio::after {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  clip-path: none;
+}
+
+input:checked + .pt-check-box {
+  background: var(--pt-ink);
+}
+
+input:checked + .pt-check-box::after {
+  scale: 1;
+}
+
+input:focus-visible + .pt-check-box {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 2px;
+}
+
+input:disabled + .pt-check-box {
+  background: var(--pt-tone);
+  color: var(--pt-disabled);
+}
+
+/* ---- the slider ---- */
+:where(input[type='range']) {
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: calc(3px * var(--ts-round));
+  background: var(--pt-tone-3);
+}
+
+input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: calc(3px * var(--ts-round));
+  background: var(--pt-tone-3);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border: 0;
+  border-radius: calc(11px * var(--ts-round));
+  background: var(--pt-ink);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: calc(11px * var(--ts-round));
+  background: var(--pt-ink);
+}
+
+input[type='range']:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 0;
+  border-radius: calc(14px * var(--ts-round));
+}
+
+input[type='range']:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---- the switch: a check that turns something on at once ---- */
+input[type='checkbox'].pt-switch {
+  width: 44px;
+  height: 26px;
+  justify-items: start;
+  padding: 0 4px;
+  border-radius: calc(13px * var(--ts-round));
+}
+
+input[type='checkbox'].pt-switch::after {
+  width: 18px;
+  height: 18px;
+  border-radius: calc(9px * var(--ts-round));
+  background: var(--pt-ink-2);
+  clip-path: none;
+  scale: 1;
+  transition: transform var(--pt-dur-in) var(--pt-spring);
+}
+
+input[type='checkbox'].pt-switch:checked::after {
+  background: var(--pt-on-ink);
+  transform: translateX(18px);
+}
+
+/* ---- a colour ---- */
+.pt-swatch {
+  appearance: none;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(10px * var(--ts-round));
+  background: var(--swatch, var(--pt-tone));
+  /* a colour equal to the surface still has an edge */
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pt-ink) 14%, transparent);
+  cursor: pointer;
+  transition: scale var(--pt-dur-in) var(--pt-bounce);
+}
+
+.pt-swatch:hover:not(:disabled) {
+  scale: 1.12;
+}
+
+.pt-swatch.is-on,
+.pt-swatch[aria-pressed='true'],
+.pt-swatch[aria-checked='true'] {
+  box-shadow: var(--pt-chosen);
+}
+
+.pt-swatch:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 3px;
+}
+
+/* no colour: a stroke across an empty box */
+.pt-swatch.is-none {
+  background:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--pt-status-refused) calc(50% - 1px),
+      var(--pt-status-refused) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ),
+    var(--pt-paper);
+}
+
+/* ---- a picture that is chosen by pressing it: a layout, a theme, a shape, a template ---- */
+.pt-tile {
+  appearance: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.3 var(--pt-text);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pt-tile-pic {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--pt-radius-slide);
+  background: var(--pt-tone);
+  transition: transform var(--pt-dur-in) var(--pt-bounce);
+}
+
+.pt-tile:hover .pt-tile-pic {
+  transform: scale(1.03);
+}
+
+.pt-tile.is-on .pt-tile-pic,
+.pt-tile.is-current .pt-tile-pic,
+.pt-tile[aria-pressed='true'] .pt-tile-pic,
+.pt-tile[aria-checked='true'] .pt-tile-pic,
+.pt-tile[aria-selected='true'] .pt-tile-pic {
+  box-shadow: var(--pt-chosen);
+}
+
+.pt-tile:focus-visible {
+  outline: none;
+}
+
+.pt-tile:focus-visible .pt-tile-pic {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 3px;
+}
+
+.pt-tile:disabled,
+.pt-tile[aria-disabled='true'] {
+  color: var(--pt-disabled);
+  cursor: default;
+}
+
+.pt-tile:disabled .pt-tile-pic,
+.pt-tile[aria-disabled='true'] .pt-tile-pic {
+  opacity: 0.45;
+  transform: none;
+}
+
+/* ---- a small label on a thing: a count, a state ---- */
+.pt-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: calc(11px * var(--ts-round));
+  background: var(--pt-tone-2);
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
+  font-variant-numeric: var(--pt-numerals);
+  white-space: nowrap;
+}
+
+.pt-chip.is-accent {
+  background: var(--pt-accent-fill);
+  color: var(--pt-accent-text);
+}
+
+/* ---- a link inside text ---- */
+.pt-link {
+  color: var(--pt-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}
+
+.pt-link:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (prefers-contrast: more) {
+  .pt-swatch,
+  .pt-tile-pic,
+  .pt-check-box,
+  input[type='checkbox'],
+  input[type='radio'] {
+    outline: 1px solid var(--pt-ink);
+  }
+}
+
+@media (forced-colors: active) {
+  .pt-field,
+  .pt-check-box,
+  input[type='checkbox'],
+  input[type='radio'],
+  .pt-swatch {
+    outline: 1px solid CanvasText;
+  }
+
+  .pt-swatch {
+    forced-color-adjust: none;
+  }
+
+  .pt-swatch.is-on,
+  .pt-tile.is-on .pt-tile-pic,
+  .pt-tile.is-current .pt-tile-pic {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  input:checked + .pt-check-box,
+  input[type='checkbox']:checked,
+  input[type='radio']:checked {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

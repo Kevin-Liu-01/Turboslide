@@ -1,63 +1,72 @@
-.ts-menubar {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  box-sizing: border-box;
-  height: var(--pt-menu-h, 28px);
-  display: flex;
-  align-items: center;
-  padding: 0 6px;
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
-  min-width: 0;
-  overflow: hidden;
-}
-
-.ts-menubar-titles {
-  display: flex;
-  align-items: stretch;
-  height: 100%;
-}
-
+/* The menu names (docs/redesign/WASH.md 6): a column in the panel behind the band's Menus key, or
+   a row under the band when Customize asks for it. */
 .ts-menubar-title {
   appearance: none;
-  background: none;
+  display: flex;
+  align-items: center;
+  height: var(--pt-row-h);
+  padding: 0 14px;
   border: 0;
-  height: 100%;
-  padding: 0 12px;
-  color: var(--pt-ink-2);
-  font: var(--pt-weight) inherit;
+  border-radius: var(--pt-radius);
+  background: none;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
   white-space: nowrap;
-  cursor: default;
+  cursor: pointer;
 }
 
 .ts-menubar-title:hover,
 .ts-menubar-title.is-open {
   background: var(--pt-tone-2);
-  color: var(--pt-ink);
 }
 
 .ts-menubar-title:focus-visible {
   outline: 2px solid var(--pt-ink);
   outline-offset: -2px;
 }
+
+/* in the row the hover plate is the ground */
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
   [data-plated] .ts-menubar-title:hover,
   [data-plated] .ts-menubar-title.is-open {
     background: none;
   }
 }
-@media (max-width: 600px) {
-  .ts-menubar {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
 
-  .ts-menubar::-webkit-scrollbar {
-    display: none;
-  }
+.ts-menubar.is-panel {
+  position: fixed;
+  z-index: var(--ts-layer-popover);
+  animation: none;
+}
 
-  .ts-menubar-title {
-    padding: 0 8px;
-  }
+.ts-menubar.is-panel > .ts-menubar-titles {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 148px;
+  padding: 8px;
+  transform-origin: 20px 0;
+  animation: pt-pop-in var(--pt-dur-in) var(--pt-bounce);
+}
+
+.ts-menubar.is-panel[data-exiting] {
+  animation: pt-fade-out var(--pt-dur-out) var(--pt-ease) both;
+}
+
+.ts-menubar:not(.is-panel) {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--pt-menu-h);
+  margin-top: calc(var(--pt-gap) * -1);
+  overflow-x: auto;
+  visibility: hidden;
+}
+
+:root[data-ui-menus='row'] .ts-menubar:not(.is-panel) {
+  visibility: visible;
+}
+
+.ts-menubar:not(.is-panel) .ts-menubar-titles {
+  display: flex;
 }

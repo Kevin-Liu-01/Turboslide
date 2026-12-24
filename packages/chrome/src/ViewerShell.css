@@ -1,45 +1,34 @@
+/* The frame of the viewer (docs/redesign/WASH.md 6): the slide list is a slab at the side, the bar
+   and the stage stand on the room beside it. The editor names its own places (EditorShell.css). */
 .pt-viewer {
   --pt-toolbar-h: var(--pt-bar-h);
+  --ts-strip: calc(var(--pt-sb-w) + 2 * var(--pt-gap));
   position: fixed;
   inset: 0;
   display: grid;
-  grid-template-columns: var(--pt-sb-w) minmax(0, 1fr);
+  grid-template-columns: var(--ts-strip) minmax(0, 1fr);
   grid-template-rows: 100%;
-  background: var(--pt-paper);
+  background: var(--pt-ground);
   color: var(--pt-ink);
   font-family: var(--pt-text);
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
-}
-.pt-viewer[data-settled] {
-  transition: grid-template-columns var(--pt-dur-spring) var(--pt-spring);
-}
-.pt-viewer.is-present,
-.pt-viewer[data-present-shift] {
-  transition: none;
+  transition: background-color var(--pt-dur-room) var(--pt-ease);
 }
 
-/* the list's own fade (Sidebar.css) waits for the settle as well */
-.pt-viewer:not([data-settled]) > .pt-sb,
-.pt-viewer:not([data-settled]) > .pt-sb.is-hidden {
-  transition: none;
-}
-.pt-viewer[data-density='thumbs'] {
-  --pt-sb-w: 256px;
+/* the viewer's list with its titles needs the words' width */
+.pt-viewer:not(.is-editor)[data-density='outline'],
+html[data-boot-density='outline'] .pt-viewer:not(.is-editor, [data-settled]) {
+  --pt-sb-w: 232px;
 }
 
-/* the list toggled off, presenting, or a narrow viewport: the track closes */
-.pt-viewer[data-sb='0'] {
-  grid-template-columns: 0 minmax(0, 1fr);
-}
-html[data-boot-density='outline'] .pt-viewer:not([data-settled]) {
-  --pt-sb-w: 208px;
-}
-
+/* the list is off, the window is narrow, or a show is on: its column closes at once and the slab
+   moves by itself, so the stage never resizes over many frames */
+.pt-viewer[data-sb='0'],
 html[data-boot-sb='0'] .pt-viewer:not([data-settled]),
 html[data-boot-mode='grid'] .pt-viewer:not([data-settled]),
 html[data-boot-present='1'] .pt-viewer:not([data-settled]) {
-  grid-template-columns: 0 minmax(0, 1fr);
+  --ts-strip: 0px;
 }
 
 html[data-boot-sb='0'] .pt-viewer:not([data-settled]) > .pt-sb,
@@ -48,19 +37,23 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
   visibility: hidden;
 }
 
-/* the list keeps the density's width whatever the track is doing, so its
-   content holds still while the main region slides over it */
-.pt-viewer > .pt-sb {
-  min-width: var(--pt-sb-w);
+/* before the saved frame settles, nothing in the list moves */
+.pt-viewer:not([data-settled]) > .pt-sb,
+.pt-viewer:not([data-settled]) > .pt-sb.is-hidden {
+  transition: none;
 }
 
-/* the content fade that rides the column's move */
+.pt-viewer:not(.is-editor) > .pt-sb:not(.is-overlay) {
+  width: var(--pt-sb-w);
+  margin: var(--pt-gap);
+}
+
 .pt-viewer[data-sb-moving] > .pt-sb {
-  will-change: opacity;
+  will-change: transform, opacity;
 }
 
 .pt-viewer[data-sb-moving='open'] > .pt-sb:not(.is-overlay) {
-  animation: pt-fade-in var(--pt-dur-spring) var(--pt-ease) both;
+  animation: pt-sb-in var(--pt-dur-spring) var(--pt-spring) both;
 }
 
 .pt-viewer[data-sb-moving='close'] > .pt-sb:not(.is-overlay) {
@@ -83,15 +76,17 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
   pointer-events: none;
 }
 
-@keyframes pt-sb-out {
+@keyframes pt-sb-in {
   from {
-    opacity: 1;
-    transform: none;
+    opacity: 0;
+    transform: translateX(-48px);
   }
+}
 
+@keyframes pt-sb-out {
   to {
     opacity: 0;
-    transform: translateX(-12px);
+    transform: translateX(-24px);
   }
 }
 
@@ -100,17 +95,15 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
   grid-row: 1;
   position: relative;
   display: grid;
-  grid-template-rows: var(--pt-toolbar-h) minmax(0, 1fr) 2px;
+  grid-template-rows: var(--pt-toolbar-h) minmax(0, 1fr) 3px;
   min-width: 0;
   min-height: 0;
-  background: var(--pt-paper);
 }
 .pt-stagewrap {
   grid-row: 2;
   position: relative;
   overflow: hidden;
   min-height: 0;
-  background: var(--pt-tone);
   view-transition-name: pt-stage;
 }
 .pt-main[data-panel] {
@@ -171,9 +164,11 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
   display: none;
 }
 
-.pt-viewer.is-present .pt-stagewrap {
-  background: var(--pt-paper);
+.pt-viewer.is-present {
+  --ts-strip: 0px;
+  background: var(--pt-ground-show);
 }
+
 @keyframes pt-view-in {
   from {
     opacity: 0;
@@ -252,7 +247,7 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
 }
 @media (max-width: 900px) {
   .pt-viewer {
-    grid-template-columns: 0 minmax(0, 1fr);
+    --ts-strip: 0px;
   }
 
   .pt-main[data-panel] {
@@ -282,11 +277,6 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pt-viewer,
-  .pt-viewer[data-settled] {
-    transition: none;
-  }
-
   .pt-viewer[data-sb-moving] > .pt-sb,
   .pt-viewer[data-sb-moving] > .pt-sb .pt-tree,
   .pt-viewer[data-sb-moving] > .pt-sb-scrim,

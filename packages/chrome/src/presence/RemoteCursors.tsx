@@ -151,7 +151,7 @@ type FlagProps = {
   compact?: boolean;
 };
 
-/** The 120 by 18 name flag (11 6.5): an ink plate, the 14 px chip, the first name, "guest" when it fits, or the state word. */
+/** The 120 by 24 name flag: a pill in the person's hue with their mark, the first name, "guest" when it fits, or the state word. */
 export function Flag({
   participant,
   name,
@@ -210,7 +210,7 @@ export function Flag({
       aria-label={label}
     >
       {more === undefined ? (
-        <IdentityChip identity={participant} size={14} hueSlot={participant.hue ?? null} live />
+        <IdentityChip identity={participant} size={16} hueSlot={participant.hue ?? null} live />
       ) : null}
       <span className="ts-flag-text">{text}</span>
     </span>

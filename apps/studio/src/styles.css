@@ -11,7 +11,7 @@ body {
 
 body {
   margin: 0;
-  background: var(--pt-paper);
+  background: var(--pt-ground);
   color: var(--pt-ink);
   font-family: var(--pt-text);
   font-size: var(--pt-fs);
@@ -25,316 +25,211 @@ body {
   height: 0;
   overflow: hidden;
 }
-.ts-word-chip {
-  flex: 0 0 auto;
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-sm);
-  line-height: 16px;
-  padding: 0 5px;
-  color: var(--pt-dim);
-  border: 0;
-  white-space: nowrap;
-}
 
-/* ---- the deck list (/) ---- */
-.ts-home {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 56px 24px 96px;
-}
-
-.ts-home-head {
-  color: var(--pt-ink);
-  padding-bottom: 24px;
-}
-
-.ts-home-head h1,
-.ts-home > h1 {
-  font-family: var(--pt-display);
-  font-size: 28px;
-  line-height: 1.1;
-  margin: 18px 0 0;
-}
-
-.ts-home-head p,
-.ts-home > p,
-.ts-home-empty {
-  font-size: var(--pt-fs);
-  line-height: 1.55;
-  color: var(--pt-ink-2);
-  max-width: 62ch;
-  margin: 12px 0 0;
-}
-
-.ts-home code {
-  font-family: var(--pt-mono);
-  font-size: var(--pt-fs-sm);
-}
-
-.ts-decks {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.ts-deck-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 24px;
-  padding: 14px 0;
-  color: var(--pt-ink);
-  text-decoration: none;
-}
-
-.ts-deck-row b {
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-lg);
-}
-
-.ts-deck-id {
-  grid-column: 2;
-  grid-row: 1;
-  font-family: var(--pt-mono);
-  font-size: var(--pt-fs-sm);
-  color: var(--pt-dim);
-  text-align: right;
-}
-
-.ts-deck-meta {
-  grid-column: 1 / -1;
-  font-size: var(--pt-fs-sm);
-  color: var(--pt-ink-2);
-  font-variant-numeric: var(--pt-numerals);
-}
-
-.ts-deck-row:hover b {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-.ts-deck-row:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.ts-home-foot {
-  margin-top: 32px;
-  font-size: var(--pt-fs-sm);
-  color: var(--pt-dim);
-  font-variant-numeric: var(--pt-numerals);
-}
-:root {
-  --ts-halo-in: #070707;
-  --ts-halo-out: #ffffff;
-  --ts-flag-w: 120px;
-  --ts-flag-h: 18px;
-  --ts-following-w: 240px;
-  --ts-following-h: 24px;
-  --ts-marker: 20px;
-  --ts-count-min-w: 20px;
-  --ts-presence-tracks: 24px 4px 24px 4px 24px 4px 24px 4px 32px 8px 1px 7px 24px;
-  --ts-pointer-ms: 80ms;
-}
-.ts-flag {
-  position: absolute;
-  box-sizing: border-box;
-  width: var(--ts-flag-w);
-  height: var(--ts-flag-h);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  pointer-events: none;
-}
-/* the "being edited by" outline (11 6.7): a box at the block's edge, no layout of its own */
-.ts-remote-outline {
-  position: absolute;
-  box-sizing: border-box;
-  pointer-events: none;
-}
-.ts-remote-pointer {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 12px;
-  height: 16px;
-  pointer-events: none;
-  will-change: transform;
-  transition: transform var(--ts-pointer-ms) linear;
-}
-.ts-following {
-  position: absolute;
-  left: 50%;
-  top: 8px;
-  width: var(--ts-following-w);
-  height: var(--ts-following-h);
-  margin-left: calc(var(--ts-following-w) / -2);
-  box-sizing: border-box;
-}
-.ts-comment-marker {
-  position: absolute;
-  box-sizing: border-box;
-  width: var(--ts-marker);
-  height: var(--ts-marker);
-}
-.ts-comment-count {
-  display: inline-block;
-  box-sizing: border-box;
-  min-width: var(--ts-count-min-w);
-  height: 16px;
-  font-variant-numeric: var(--pt-numerals);
-  text-align: center;
-}
-.ts-presence {
-  position: relative;
-  box-sizing: border-box;
-  flex: 0 0 var(--pt-presence-w, 184px);
-  width: var(--pt-presence-w, 184px);
-  height: var(--pt-ctl-h);
-}
-@media (prefers-reduced-motion: reduce) {
-  .ts-remote-pointer {
-    transition: none;
-  }
-}
-/* Tools > Preferences > Reduce motion (packages/viewer/src/reduce-motion.ts): the same jump */
-:root[data-reduce-motion] .ts-remote-pointer {
-  transition: none;
-}
-/* the grid in literal pixels, so a token stylesheet arriving late cannot move the rows */
+/* ---- the pages a route draws while its own parts load (EditorSkeleton, PresenterSkeleton) ----
+   Every box is placed from the same tokens as the real frame (EditorShell.css, PresenterConsole.css)
+   and drawn as a still tone. The editor's own sheets may not have landed yet, so nothing here
+   depends on them. */
 .pt-viewer.is-editor.ts-skeleton {
-  --pt-sb-w: 256px;
-  grid-template-columns: 256px minmax(0, 1fr) 0;
-  grid-template-rows: 44px 28px 40px minmax(0, 1fr);
+  position: fixed;
+  inset: 0;
+  display: block;
+  padding: 0;
+  background: var(--pt-ground);
 }
 
-.ts-presenter.ts-skeleton {
-  grid-template-rows: 52px minmax(0, 1fr);
-}
-
-.ts-skeleton .ts-presenter-head {
-  height: 52px;
+.ts-skeleton[data-skeleton='editor'] > * {
+  position: absolute;
   box-sizing: border-box;
+  margin: 0;
 }
 
-.ts-skeleton .ts-presenter-tabs {
-  height: 44px;
-  box-sizing: border-box;
+.ts-skeleton[data-skeleton='editor'] > .ts-title-row {
+  inset: 0 var(--pt-gap) auto;
+  height: var(--pt-title-h);
 }
 
-.ts-skeleton .ts-skeleton-row {
+.ts-skeleton .ts-title-l {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 12px;
-  box-sizing: border-box;
-}
-.ts-skeleton .ts-skeleton-titlerow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  height: 44px;
-  padding: 0 12px 0 10px;
-  overflow: hidden;
+  gap: 4px;
+  height: 100%;
 }
 
-.ts-skeleton .ts-skeleton-titlerow > .ts-title-l {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.ts-skeleton .ts-skeleton-home {
+.ts-skeleton .ts-title-home {
   display: inline-flex;
-  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  width: 32px;
+  width: var(--pt-ctl-h);
   height: var(--pt-ctl-h);
   color: var(--pt-ink);
-  border: 0;
 }
 
-.ts-skeleton .ts-skeleton-home > .ts-mark {
+.ts-skeleton .ts-title-home > .ts-mark {
   width: var(--ts-mark, 24px);
   height: var(--ts-mark, 24px);
 }
 
-@media (max-width: 479px) {
-  .ts-skeleton .ts-skeleton-titlerow {
-    padding: 0 8px 0 6px;
-  }
-}
-
 .ts-skeleton-title {
   display: block;
-  width: 180px;
+  width: 160px;
   height: 16px;
+  margin-left: 56px;
+  border-radius: calc(8px * var(--ts-round));
   background: var(--pt-tone);
+}
+
+.ts-skeleton[data-skeleton='editor'] {
+  --ts-sk-menus: 0px;
+  --ts-sk-panel: 0px;
+  --ts-sk-strip: calc(var(--pt-sb-w) + var(--pt-gap));
+  --ts-sk-top: calc(var(--pt-title-h) + var(--ts-sk-menus));
+}
+
+:root[data-ui-menus='row'] .ts-skeleton[data-skeleton='editor'] {
+  --ts-sk-menus: var(--pt-menu-h);
+}
+
+:root[data-boot-panel] .ts-skeleton[data-skeleton='editor'] {
+  --ts-sk-panel: calc(var(--pt-panel-w) + var(--pt-gap));
+}
+
+:root[data-boot-sb='0'] .ts-skeleton[data-skeleton='editor'] {
+  --ts-sk-strip: 0px;
+}
+
+.ts-skeleton[data-skeleton='editor'] > .ts-menubar {
+  inset: calc(var(--pt-title-h) - var(--pt-gap)) var(--pt-gap) auto;
+  height: var(--pt-menu-h);
+  visibility: hidden;
+}
+
+:root[data-ui-menus='row'] .ts-skeleton[data-skeleton='editor'] > .ts-menubar {
+  visibility: visible;
 }
 
 .ts-skeleton .ts-menubar-titles {
   display: flex;
-  gap: 2px;
-  padding: 0 4px;
+  height: 100%;
 }
 
-.ts-skeleton-menu {
-  display: inline-block;
-  padding: 0 8px;
-  font-size: var(--pt-fs);
-  line-height: 24px;
-  color: var(--pt-ink-2);
+.ts-skeleton .ts-menubar-title {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
   white-space: nowrap;
 }
 
-.ts-skeleton .pt-sb {
-  grid-column: 1;
-  grid-row: 4;
+/* the two pills of the tools, each where its middle will be */
+.ts-skeleton-head,
+.ts-skeleton-tools {
+  border-radius: calc(var(--pt-tool-h) / 2 * var(--ts-round));
+  background: var(--pt-tone);
+}
+
+.ts-skeleton[data-skeleton='editor'] > .ts-skeleton-head {
+  top: calc((var(--pt-title-h) - var(--pt-tool-h)) / 2);
+  left: 50%;
+  width: 288px;
+  height: var(--pt-tool-h);
+  translate: -50% 0;
+}
+
+.ts-skeleton[data-skeleton='editor'] > .ts-skeleton-tools {
+  top: var(--ts-sk-top);
+  left: calc((100% + var(--ts-sk-strip) - var(--ts-sk-panel)) / 2);
+  width: min(560px, 100% - 2 * var(--pt-gap));
+  height: var(--pt-tool-h);
+  translate: -50% 0;
+}
+
+.ts-skeleton[data-skeleton='editor'] > .pt-sb {
+  top: var(--ts-sk-top);
+  left: var(--pt-gap);
+  bottom: var(--pt-gap);
+  width: var(--pt-sb-w);
   overflow: hidden;
+}
+
+:root[data-boot-sb='0'] .ts-skeleton[data-skeleton='editor'] > .pt-sb {
+  display: none;
 }
 
 .ts-skeleton-film {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 16px;
+  padding: 15px;
 }
 
-.ts-skeleton-card {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  gap: 8px;
-  align-items: start;
-}
-
-.ts-skeleton-n {
-  font-size: var(--pt-fs-sm);
-  line-height: 16px;
-  color: var(--pt-ink-2);
-  font-variant-numeric: var(--pt-numerals);
-}
-
-.ts-skeleton .ts-skeleton-frame {
+.ts-skeleton-film > .ts-skeleton-frame {
   display: block;
-  width: 100%;
   aspect-ratio: 16 / 9;
+  border-radius: var(--pt-radius-slide);
   background: var(--pt-tone);
-  border: 0;
+}
+
+.ts-skeleton[data-skeleton='editor'] > .pt-main {
+  display: block;
+  top: calc(var(--ts-sk-top) + var(--pt-tool-h) + var(--pt-gap));
+  left: calc(var(--pt-gap) + var(--ts-sk-strip));
+  right: calc(var(--pt-gap) + var(--ts-sk-panel));
+  bottom: var(--pt-gap);
+}
+
+.ts-skeleton .pt-stagewrap {
+  position: absolute;
+  inset: 0 0 calc(64px + var(--pt-gap));
+}
+
+.ts-skeleton .ts-notes-slot {
+  position: absolute;
+  inset: auto 0 0;
+}
+
+.ts-skeleton-notes {
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
+}
+
+.ts-skeleton .ts-curtain-host {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+/* the sheet's own fit (packages/viewer/src/Sheet.tsx SHEET_PAD) */
+.ts-skeleton-sheet {
   box-sizing: border-box;
+  width: min(100cqw - 32px, (100cqh - 32px) * 16 / 9);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--pt-radius-slide);
+  background: var(--pt-tone-3);
 }
 
-.ts-skeleton .pt-main {
-  grid-column: 2;
-  grid-row: 4;
-}
+/* a tablet: no strip and no inspector beside the stage; a phone: the tools below it */
+@media (max-width: 900px) {
+  .ts-skeleton[data-skeleton='editor'],
+  :root[data-boot-panel] .ts-skeleton[data-skeleton='editor'] {
+    --ts-sk-strip: 0px;
+    --ts-sk-panel: 0px;
+  }
 
-.ts-skeleton-stagewrap {
-  background: var(--pt-paper);
+  .ts-skeleton[data-skeleton='editor'] > .pt-sb,
+  .ts-skeleton[data-skeleton='editor'] > .ts-skeleton-head {
+    display: none;
+  }
+
+  .ts-skeleton-sheet {
+    width: min(100cqw - 16px, (100cqh - 16px) * 16 / 9);
+  }
 }
 
 .ts-skeleton .ts-presenter-frame.ts-skeleton-frame {
-  border: 0;
+  background: var(--pt-panel-tone);
 }

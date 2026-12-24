@@ -502,7 +502,7 @@ const FilmCard = memo(function FilmCardBase({
       {...tip}
     >
       <span className="ts-card-n">
-        {n}
+        <span className="ts-card-no">{n}</span>
         <CommentCountChip slideId={item.id} />
       </span>
       <span className="ts-card-frame">
@@ -1291,7 +1291,11 @@ export function Filmstrip({
 
   return (
     <aside
-      className={cn('pt-sb ts-filmstrip is-edit', hidden && 'is-hidden', overlay && 'is-overlay')}
+      className={cn(
+        'pt-sb pt-surface ts-filmstrip is-edit',
+        hidden && 'is-hidden',
+        overlay && 'is-overlay',
+      )}
       aria-label={title}
       aria-hidden={hidden || undefined}
     >

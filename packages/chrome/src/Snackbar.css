@@ -1,21 +1,25 @@
+/* The toast: an ink pill over the middle of the window with its one action inside it. */
 .ts-snackbar {
   position: fixed;
-  left: 8px;
-  bottom: calc(var(--pt-status-h, 32px) + 8px);
+  left: 50%;
+  bottom: 28px;
   z-index: var(--ts-layer-toast);
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  max-width: min(560px, calc(100vw - 16px));
-  padding: 0 4px 0 14px;
+  gap: 4px;
+  min-height: 52px;
+  max-width: min(560px, calc(100vw - 24px));
+  padding: 6px 6px 6px 22px;
+  border-radius: calc(26px * var(--ts-round));
   background: var(--pt-ink);
   color: var(--pt-on-ink);
-  font: var(--pt-weight) var(--pt-fs)/1.4 var(--pt-text);
+  box-shadow: var(--pt-lift);
+  font: var(--pt-weight) var(--pt-fs) / 1.4 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
   opacity: 0;
-  transform: translateY(var(--pt-rise));
+  translate: -50% 0;
+  transform: translateY(24px) scale(0.94);
   transition:
     opacity var(--pt-dur-out) var(--pt-ease),
     transform var(--pt-dur-out) var(--pt-ease);
@@ -24,15 +28,16 @@
 
 .ts-snackbar.is-on {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
   transition:
     opacity var(--pt-dur-in) var(--pt-ease),
-    transform var(--pt-dur-in) var(--pt-ease);
+    transform var(--pt-dur-in) var(--pt-bounce);
   pointer-events: auto;
 }
 
 .ts-snackbar-text {
   min-width: 0;
+  padding-right: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -41,26 +46,36 @@
 .ts-snackbar-action,
 .ts-snackbar-x {
   appearance: none;
-  background: none;
-  border: 0;
-  border-radius: var(--pt-radius-sm);
-  color: var(--pt-on-ink);
-  cursor: pointer;
-  height: var(--pt-ctl-h);
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
+  height: 40px;
+  border: 0;
+  border-radius: calc(20px * var(--ts-round));
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-snackbar-action {
-  padding: 0 10px;
-  margin-left: 4px;
+  padding: 0 18px;
+  background: color-mix(in oklab, currentColor 18%, transparent);
 }
 
 .ts-snackbar-x {
-  width: 32px;
+  width: 40px;
   padding: 0;
+}
+
+.ts-snackbar-action:hover {
+  background: color-mix(in oklab, currentColor 28%, transparent);
+}
+
+.ts-snackbar-x:hover {
+  background: color-mix(in oklab, currentColor 14%, transparent);
 }
 
 .ts-snackbar-x svg {
@@ -71,8 +86,16 @@
 
 .ts-snackbar-action:focus-visible,
 .ts-snackbar-x:focus-visible {
-  outline: 2px solid var(--pt-paper);
+  outline: 2px solid var(--pt-on-ink);
   outline-offset: -2px;
+}
+
+/* over the phone's tools */
+@media (max-width: 720px) {
+  .ts-snackbar {
+    bottom: 84px;
+    width: max-content;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

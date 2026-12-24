@@ -23,16 +23,13 @@ export type FollowingPlateProps = {
 export function FollowingPlate({ followed, name, onStop }: FollowingPlateProps) {
   return (
     <div
-      className={`${COLLAB_CLASSES.following} ts-following-plate pt-float ts-chrome`}
+      className={`${COLLAB_CLASSES.following} ts-following-plate ts-chrome`}
       role="status"
       data-control="presence.following"
       data-client={followed.clientId}
     >
-      <IdentityChip identity={followed} size={14} hueSlot={followed.hue ?? null} live />
+      <IdentityChip identity={followed} size={24} hueSlot={followed.hue ?? null} live />
       <span className="ts-following-name">{PRESENCE.following(name)}</span>
-      <span className="ts-following-dot" aria-hidden="true">
-        ·
-      </span>
       <button
         type="button"
         className="ts-following-stop"

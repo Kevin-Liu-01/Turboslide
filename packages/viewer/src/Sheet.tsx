@@ -5,8 +5,8 @@ import { SHEET_H, SHEET_W } from './model';
 
 import './Sheet.css';
 
-/** The plate left around the sheet: 28px, 12px at or below 900px, 0 in present mode (SPEC 5.5; tail.html fit). */
-export const SHEET_PAD = { wide: 28, narrow: 12, present: 0 } as const;
+/** The plate left around the sheet: 16px, 8px at or below 900px, 0 in present mode (SPEC 5.5; tail.html fit). */
+export const SHEET_PAD = { wide: 16, narrow: 8, present: 0 } as const;
 
 /** A touch has to travel this far to count as a swipe (tail.html touchend). */
 const SWIPE_PX = 40;

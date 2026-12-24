@@ -194,7 +194,7 @@ export function PresenceSlot() {
           >
             <IdentityChip
               identity={participant}
-              size={24}
+              size={32}
               hueSlot={participant.hue ?? null}
               live
               presenter={participant.presenting === true}
@@ -238,7 +238,7 @@ export function PresenceSlot() {
         {more > 0 ? (
           <span className="ts-presence-count">{PRESENCE.more(more)}</span>
         ) : presence.others.length > 0 ? (
-          <Icon name="user-group" size={14} />
+          <Icon name="user-group" size={16} />
         ) : (
           <span className="ts-presence-count" />
         )}
@@ -248,7 +248,6 @@ export function PresenceSlot() {
           drawn (3.2: "the presence chips themselves stay drawn") */}
       {isPresent(itemById('title.account'), shell.menuContext) ? (
         <>
-          <span className="ts-presence-rule" aria-hidden="true" />
           <button
             ref={meRef}
             type="button"
@@ -274,7 +273,7 @@ export function PresenceSlot() {
             {self === null ? (
               <span className="ts-chip is-self is-blank" aria-hidden="true" />
             ) : (
-              <IdentityChip identity={self} size={24} self />
+              <IdentityChip identity={self} size={32} self />
             )}
           </button>
         </>

@@ -16,7 +16,7 @@ import {
  * its 1 px padding. This module computes nothing of its own: the Bayer field, the glyph grid, the
  * dither ramp and the agent field are the package's.
  */
-export type MarkSize = 24 | 16 | 14 | 12;
+export type MarkSize = 48 | 32 | 24 | 16 | 14 | 12;
 
 export type MarkCell = { x: number; y: number; w: number; h: number };
 

@@ -1,25 +1,29 @@
+/* The band across the top of the editor (docs/redesign/WASH.md 6): the mark, the menus and the
+   name on the left, people and the ways out on the right, on the room itself with no ground of its
+   own. The tools stand between them (EditorToolbar.css). Every slot on the right has its width from
+   the first paint, so a person who joins or a notice that lands moves nothing. */
 .ts-title-row {
-  grid-column: 1 / -1;
-  grid-row: 1;
   box-sizing: border-box;
-  height: var(--pt-title-h, 44px);
+  height: var(--pt-title-h);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 0 12px 0 10px;
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
+  gap: 12px;
   min-width: 0;
-  overflow: hidden;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
+}
+
+/* the room the right end takes, which the tools in the middle leave to it */
+.pt-viewer.is-editor {
+  --ts-band-r: 652px;
 }
 
 .ts-title-l,
 .ts-title-r {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -31,179 +35,225 @@
   flex: 0 0 auto;
 }
 
-/* the 32 px box never shrinks, so the mark stays on the pixels of EditorSkeleton and /decks */
+/* beside the tools the left end stops where they begin */
+@media (min-width: 1024px) {
+  .ts-title-l {
+    max-width: calc(min(50% - 144px, 100% - var(--ts-band-r) - 288px) - 16px);
+  }
+}
+
 .ts-title-home {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
+  width: var(--pt-ctl-h);
   height: var(--pt-ctl-h);
+  border-radius: var(--pt-radius-pill);
   color: var(--pt-ink);
-  border: 0;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-/* the Turboslide mark at --ts-mark: the 24 px placement of docs/brand.md section 3, the vector
-   at a 16 px cap with its horizontal edges on whole rows */
 .ts-title-home .ts-mark {
   width: var(--ts-mark, 24px);
   height: var(--ts-mark, 24px);
 }
 
 .ts-title-home:hover {
-  background: var(--pt-tone-2);
+  background: var(--pt-tone);
 }
 
-.ts-title-home:focus-visible {
+.ts-title-home:focus-visible,
+.ts-title-name:focus-visible,
+.ts-title-field:focus-visible,
+.ts-title-save:focus-visible,
+.ts-title-inbox:focus-visible {
   outline: 2px solid var(--pt-ink);
   outline-offset: -2px;
 }
 
-/* the title: a button in the display face, a field over the same box while renaming */
+:root[data-ui-menus='row'] .ts-menus-key {
+  display: none;
+}
+
+/* the name: text until it is pressed, then a field over the same box */
 .ts-title-name,
 .ts-title-field {
   box-sizing: border-box;
+  flex: 0 1 auto;
   height: var(--pt-ctl-h);
-  min-width: 96px;
+  min-width: 72px;
   max-width: 360px;
-  padding: 0 8px;
+  padding: 0 12px;
   border: 0;
-  border-radius: var(--pt-radius);
+  border-radius: var(--pt-radius-pill);
   background: none;
   color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-display);
+  font: var(--pt-weight) var(--pt-fs-lg) / var(--pt-ctl-h) var(--pt-display);
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-title-name {
   appearance: none;
   cursor: text;
-  flex: 0 1 auto;
-  min-width: 96px;
-}
-.ts-title-name.is-readonly {
-  display: inline-flex;
-  align-items: center;
-  cursor: default;
 }
 
-.ts-title-name:focus-visible,
-.ts-title-field:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
+.ts-title-name:hover {
+  background: var(--pt-tone);
 }
 
 .ts-title-field {
   width: 280px;
+  background: var(--pt-tone-3);
 }
+
+.ts-title-name.is-readonly {
+  cursor: default;
+}
+
+.ts-title-name.is-readonly:hover {
+  background: none;
+}
+
+/* the save state and the last edit: quiet, in cells of a fixed width */
 .ts-title-save {
   appearance: none;
-  background: none;
-  border: 0;
-  border-radius: var(--pt-radius);
-  height: var(--pt-ctl-h);
-  padding: 0 8px;
+  position: relative;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  min-width: var(--pt-ctl-h);
+  height: var(--pt-ctl-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--pt-radius-pill);
+  background: none;
   color: var(--pt-dim);
-  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
   white-space: nowrap;
   cursor: default;
 }
 
 .ts-title-save svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   fill: currentColor;
 }
 
-.ts-title-save.is-busy {
-  color: var(--pt-ink-2);
+.ts-title-save.is-busy,
+.ts-title-save.is-offline {
+  color: var(--pt-ink);
 }
 
-/* a fresh draft before its first edit: the cell holds its width and shows nothing (rank 30) */
 .ts-title-save.is-untouched {
   visibility: hidden;
 }
 
-.ts-title-save:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
+/* The words are read out as they change and are on the tooltip. They are drawn only while the
+   cloud alone would hide something a person must know: offline, or trying again. */
+.ts-title-save-words {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ts-title-save[data-state='offline'],
+.ts-title-save[data-state='conflict'],
+.ts-title-save[data-state='reconnecting'] {
+  padding: 0 12px;
+  background: var(--pt-tone);
+}
+
+.ts-title-save[data-state='offline'] .ts-title-save-words,
+.ts-title-save[data-state='conflict'] .ts-title-save-words,
+.ts-title-save[data-state='reconnecting'] .ts-title-save-words {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
 }
 
 .ts-title-clock {
   color: var(--pt-dim);
 }
-.ts-title-clock-words {
-  color: var(--pt-dim);
-  font-size: var(--pt-fs-sm);
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 240px;
-  padding-right: 6px;
-}
 
-.ts-title-clock-words:empty {
+.ts-title-clock-words {
   display: none;
 }
 
-@media (max-width: 1279px) {
-  .ts-title-clock-words {
-    display: none;
-  }
+.ts-title-clock-slot,
+.ts-title-share-slot {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
 }
 
-.ts-title-comments,
-.ts-title-panel {
-  color: var(--pt-dim);
+/* something changed since this tab opened */
+.ts-title-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pt-accent-fill);
+  opacity: 0;
+  scale: 0.4;
+  pointer-events: none;
+  transition:
+    opacity var(--pt-dur-in) var(--pt-ease),
+    scale var(--pt-dur-in) var(--pt-bounce);
 }
 
-.ts-title-comments[aria-pressed='true'],
-.ts-title-panel[aria-pressed='true'] {
-  color: var(--pt-ink);
+.ts-title-share-slot > .ts-title-dot {
+  top: 0;
+  right: 2px;
 }
+
+.has-dot > .ts-title-dot {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Slideshow: the one filled control of the screen, with its options at its end */
 .ts-title-slideshow {
-  box-sizing: border-box;
+  flex: 0 0 auto;
+  order: 2;
   display: inline-flex;
   align-items: stretch;
-  height: var(--pt-ctl-h, 32px);
-  border: 0;
-  border-radius: var(--pt-radius);
+  height: var(--pt-ctl-h);
+  border-radius: var(--pt-radius-pill);
   background: var(--pt-ink);
   color: var(--pt-on-ink);
-  overflow: hidden;
 }
 
 .ts-title-slideshow > .pt-ib.is-solid {
-  box-sizing: border-box;
-  height: var(--pt-ctl-h);
-  border: 0;
-  background: transparent;
-  color: inherit;
-  flex-direction: row-reverse;
-  gap: 6px;
-  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+  background: none;
 }
 
 .ts-title-slideshow > .pt-ib.is-solid.ts-title-present {
-  padding: 0 10px 0 12px;
+  gap: 6px;
+  padding: 0 6px 0 14px;
+}
+
+.ts-title-slideshow > .pt-ib.is-solid.ts-title-present svg {
+  width: 16px;
+  height: 16px;
 }
 
 .ts-title-slideshow > .pt-ib.is-solid.ts-title-present-arrow {
-  width: 28px;
-  padding: 0;
-  justify-content: center;
-}
-
-.ts-title-slideshow > .pt-ib.is-solid svg {
-  width: 12px;
-  height: 12px;
+  width: 32px;
+  padding: 0 6px 0 0;
 }
 
 .ts-title-slideshow > .pt-ib.is-solid.ts-title-present-arrow svg {
@@ -211,270 +261,168 @@
   height: 14px;
 }
 
-.ts-title-slideshow > .pt-ib.is-solid:hover {
+.ts-title-slideshow > .pt-ib.is-solid:hover,
+.ts-title-slideshow > .pt-ib.is-solid[aria-expanded='true'] {
   background: color-mix(in oklab, var(--pt-on-ink) 16%, transparent);
-  color: inherit;
-}
-
-.ts-title-slideshow > .pt-ib.is-solid.ts-title-present-arrow[aria-expanded='true'] {
-  background: color-mix(in oklab, var(--pt-on-ink) 28%, transparent);
 }
 
 .ts-title-slideshow > .pt-ib.is-solid:focus-visible {
-  outline: 2px solid var(--pt-paper);
-  outline-offset: -3px;
+  outline: 2px solid var(--pt-on-ink);
+  outline-offset: -4px;
 }
+
+.ts-title-share-slot {
+  order: 1;
+  margin: 0 4px;
+}
+
 .ts-title-share {
-  box-sizing: border-box;
-  height: var(--pt-ctl-h, 32px);
-  border-radius: var(--pt-radius);
   gap: 6px;
+  background: var(--pt-tone);
+}
+
+.ts-title-share:hover {
+  background: var(--pt-tone-2);
 }
 
 .ts-title-share svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
-@media (max-width: 900px) {
-  .ts-title-save span,
-  .ts-title-present .pt-lb,
-  .ts-title-share .pt-lb {
-    display: none;
-  }
-  .ts-title-slideshow > .pt-ib.is-solid.ts-title-present {
-    padding: 0 8px;
-  }
-
-  .ts-title-share {
-    width: 32px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .ts-title-name,
-  .ts-title-field {
-    max-width: 160px;
-  }
+.ts-title-signin,
+.ts-title-more,
+.ts-title-showmenus {
+  order: 3;
 }
+
+/* the slots */
 .ts-title-slot {
+  flex: 0 0 var(--pt-ctl-h);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: var(--pt-ctl-h, 32px);
+  width: var(--pt-ctl-h);
+  height: var(--pt-ctl-h);
 }
 
 .ts-title-inbox-slot {
-  flex-basis: var(--pt-inbox-w, 60px);
-  width: var(--pt-inbox-w, 60px);
+  flex-basis: var(--pt-inbox-w);
+  width: var(--pt-inbox-w);
 }
-.ts-title-inbox-slot.is-empty {
+
+.ts-title-inbox-slot.is-empty,
+.ts-title-assist-slot:empty {
   display: none;
 }
-.ts-title-inbox {
-  appearance: none;
-  display: inline-grid;
-  grid-template-columns: 32px 24px;
-  column-gap: 4px;
-  align-items: center;
-  box-sizing: border-box;
-  width: var(--pt-inbox-w, 60px);
-  height: var(--pt-ctl-h);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--pt-radius);
-  background: none;
-  color: var(--pt-dim);
-  cursor: pointer;
-}
 
-.ts-title-inbox:hover {
-  color: var(--pt-ink);
-}
-
-.ts-title-inbox.is-on {
-  color: var(--pt-ink);
-}
-
-.ts-title-inbox:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
-}
-
-.ts-title-inbox svg {
-  width: 16px;
-  height: 16px;
-  margin: 0 auto;
-  fill: currentColor;
-}
-
-.ts-title-inbox-count {
-  display: inline-block;
-  box-sizing: border-box;
-  min-width: 24px;
-  height: 16px;
-  padding: 0 3px;
-  font: var(--pt-weight) var(--pt-fs-sm)/16px var(--pt-display);
-  font-variant-numeric: var(--pt-numerals);
-  text-align: center;
-  color: var(--pt-ink);
-}
-
-.ts-title-inbox.has-unread .ts-title-inbox-count {
-  background: var(--pt-ink);
-  color: var(--pt-on-ink);
-}
-
-/* the dot slots: the clock and Share carry an absolute 6 px ink dot, drawn only in the has-dot state */
-.ts-title-clock-slot,
-.ts-title-share-slot {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.ts-title-dot {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 6px;
-  height: 6px;
-  background: var(--pt-ink);
-  outline: 1px solid var(--pt-paper);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--pt-dur-in) var(--pt-ease);
-}
-
-.has-dot > .ts-title-dot {
-  opacity: 1;
-}
-
-/* the save words: one cell for the five phrases; the longest sets the width */
-.ts-title-save-words {
-  display: inline-grid;
-  text-align: left;
-  white-space: nowrap;
-}
-
-/* the live phrase and the hidden longest phrase (a pseudo element, so the words stay the only
-   text) share one cell, so the cell is as wide as the longest and nothing to its right moves
-   when the phrase changes (05 rule 4; VERIFICATION-3 finding 26: the Last edit clock moved with
-   the words) */
-.ts-title-save-live,
-.ts-title-save-words::after {
-  grid-area: 1 / 1;
-}
-
-.ts-title-save-words::after {
-  content: attr(data-longest);
-  visibility: hidden;
-}
-
-.ts-title-save.is-offline {
-  color: var(--pt-ink-2);
-}
-
-.ts-title-name.is-readonly {
-  cursor: default;
-}
-
-@media (max-width: 900px) {
-  .ts-title-save-words {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-title-dot {
-    transition: none;
-  }
-}
 .ts-title-assist-slot {
   flex-basis: auto;
   width: auto;
 }
 
-.ts-title-assist-slot:empty {
+.ts-title-inbox {
+  appearance: none;
+  display: inline-grid;
+  grid-template-columns: var(--pt-ctl-h) 1fr;
+  align-items: center;
+  box-sizing: border-box;
+  width: var(--pt-inbox-w);
+  height: var(--pt-ctl-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--pt-radius-pill);
+  background: none;
+  color: var(--pt-ink);
+  cursor: pointer;
+}
+
+.ts-title-inbox:hover {
+  background: var(--pt-tone);
+}
+
+.ts-title-inbox.is-on {
+  background: var(--pt-tone-3);
+}
+
+.ts-title-inbox svg {
+  width: var(--pt-ic);
+  height: var(--pt-ic);
+  margin: 0 auto;
+  fill: currentColor;
+}
+
+.ts-title-inbox-count {
+  justify-self: start;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font: var(--pt-weight) var(--pt-fs-sm) / 20px var(--pt-display);
+  font-variant-numeric: var(--pt-numerals);
+  text-align: center;
+}
+
+.ts-title-inbox.has-unread .ts-title-inbox-count {
+  background: var(--pt-accent-fill);
+  color: var(--pt-accent-text);
+}
+
+.pt-ib.ts-title-more {
   display: none;
 }
 
-.ts-title-assist {
-  color: var(--pt-dim);
-}
-
-.ts-title-assist[aria-pressed='true'] {
-  color: var(--pt-ink);
-}
+/* the name prompt: a plate under the band's right end, asked for on a first write */
 .ts-title-name-plate {
   position: fixed;
-  top: calc(var(--pt-title-h, 44px) + 4px);
-  right: 12px;
+  top: var(--pt-title-h);
+  right: var(--pt-gap);
   z-index: var(--ts-layer-bar);
   display: inline-flex;
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
-  /* the desktop menu band's height, never the band itself: the phone layout sets --pt-menu-h to
-     0, which left the bar with no box and its field drawn over the title row at 390 */
-  height: var(--pt-row-h);
-  max-width: calc(100vw - 24px);
+  max-width: calc(100vw - 2 * var(--pt-gap));
   margin: 0;
-  padding: 0 2px 0 10px;
-}
-
-/* a phone has no menu band: the bar sits 4 px under the toolbar row, at the stage's top, so the
-   toolbar's controls stay in reach while it is open */
-@media (max-width: 719px) {
-  .ts-title-name-plate {
-    top: calc(var(--pt-title-h, 44px) + var(--pt-tool-h, 40px) + 4px);
-  }
+  padding: 8px 8px 8px var(--pt-pad);
+  border-radius: calc(var(--pt-radius-pill) + 8px * var(--ts-round));
 }
 
 .ts-title-name-plate-field {
   box-sizing: border-box;
   width: 200px;
   min-width: 0;
-  height: 22px;
-  padding: 0 4px;
+  height: var(--pt-ctl-h);
+  padding: 0 14px;
   border: 0;
-  background: none;
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
+  border-radius: var(--pt-radius-pill);
+  background: var(--pt-tone);
   color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
 }
 
 .ts-title-name-plate-field:focus-visible {
-  outline: none;
-}
-.ts-title-name-plate-continue {
-  height: 22px;
-  padding: 0 10px;
-  border-radius: var(--pt-radius-sm);
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-title-name-plate-close {
-  width: 22px;
-  height: 22px;
+  width: var(--pt-ctl-h);
   padding: 0;
-  font: var(--pt-weight) var(--pt-fs-lg)/1 var(--pt-text);
-  color: var(--pt-ink-2);
 }
+
 .ts-title-name-plate-error {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 8px);
   left: 0;
   z-index: 3;
   display: none;
-  padding: 4px 8px;
-  border: 0;
-  border-radius: var(--pt-radius-md);
+  padding: 10px 14px;
+  border-radius: var(--pt-radius);
   background: var(--pt-paper);
   box-shadow: var(--pt-lift);
-  font: var(--pt-weight) var(--pt-fs-sm)/1.2 var(--pt-text);
-  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.2 var(--pt-text);
   white-space: nowrap;
 }
 
@@ -482,62 +430,47 @@
   display: block;
 }
 
-@media (max-width: 1180px) {
-  .ts-title-name-plate-field {
-    width: 150px;
-  }
-}
-@media (min-width: 1280px) {
-  .ts-title-row:has(.ts-title-clock-words:not(:empty))
-    .ts-title-save[data-state='saved']
-    .ts-title-save-live {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+/* a small laptop: the two filled words become their glyphs */
+@media (max-width: 1279px) {
+  .pt-viewer.is-editor {
+    --ts-band-r: 520px;
   }
 
-  .ts-title-row:has(.ts-title-clock-words:not(:empty))
-    .ts-title-save[data-state='saved']
-    .ts-title-save-words::after {
+  .ts-title-share .pt-lb,
+  .ts-title-present .pt-lb {
     display: none;
   }
+
+  .pt-ib.ts-title-share {
+    width: var(--pt-ctl-h);
+    padding: 0;
+  }
+
+  .ts-title-name,
+  .ts-title-field {
+    max-width: 200px;
+  }
 }
 
-.ts-title-save {
-  position: relative;
-}
-.pt-ib.is-text.ts-title-signin {
-  height: var(--pt-ctl-h, 32px);
-  padding: 0 8px;
-  color: var(--pt-ink);
-  white-space: nowrap;
-}
-
-/* the More key, drawn under 480 px alone */
-.pt-ib.ts-title-more {
-  display: none;
-  color: var(--pt-ink-2);
-}
-/* The phone editor (NEXT.md 4.1.3 item 18; PhoneEditor.css): under 720 px Assist, the comments
-   and side panel glyphs, the presence slot and the inbox fold into More, so the row holds the
-   name, Slideshow, Share, Sign In and More */
 @media (max-width: 719px) {
   .ts-title-r > .ts-presence,
-  .ts-title-r > .ts-title-slot {
+  .ts-title-r > .ts-title-slot,
+  .ts-title-l > .ts-title-clock-slot {
     display: none;
   }
 
   .pt-ib.ts-title-more {
     display: inline-flex;
   }
+
+  .ts-title-name-plate-field {
+    width: 140px;
+  }
 }
 
 @media (max-width: 479px) {
   .ts-title-row {
-    padding: 0 8px 0 6px;
+    gap: 4px;
   }
 
   .ts-title-r > .pt-ib.ts-title-signin,
@@ -546,12 +479,7 @@
   }
 
   .ts-title-slideshow > .pt-ib.is-solid.ts-title-present {
-    width: 30px;
+    width: var(--pt-ctl-h);
     padding: 0;
-    justify-content: center;
-  }
-
-  .ts-title-name-plate-field {
-    width: 120px;
   }
 }

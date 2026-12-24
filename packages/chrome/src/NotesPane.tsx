@@ -67,7 +67,7 @@ export function clampNotesHeight(height: number, windowHeight: number): number {
 /**
  * The speaker notes pane under the canvas (gslides-parity SPEC 8, 1.1): a textarea bound to
  * `slide.notes` with the placeholder "Click to add speaker notes", one `slide.set /notes` per
- * 400 ms pause so undo removes a burst of typing, a three dot handle on the divider that drags the
+ * 400 ms pause so undo removes a burst of typing, a grip in the gap above it that drags the
  * height between 0 and 40 percent of the window (double click toggles the default height, a drag
  * to the bottom hides), Cmd Option Shift S to focus it, `spellcheck` on. The field and the
  * handle both carry the chrome's tooltip (Tooltip.tsx tipProps) with the name and the key, so
@@ -248,13 +248,7 @@ export function NotesPane({
           handleTip.onKeyDown(event);
           onHandleKey(event);
         }}
-      >
-        <span className="ts-notes-dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-      </button>
+      />
       {hidden ? null : (
         <textarea
           ref={field}

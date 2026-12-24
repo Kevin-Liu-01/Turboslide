@@ -79,8 +79,8 @@ export type MenuProps = {
   /** the accessible name of the menu */
   label: string;
   anchor: MenuAnchor;
-  /** below the anchor (the bar), at the point (a context menu); a submenu is always to the right */
-  placement?: 'below' | 'point';
+  /** below the anchor (a button), beside it (the menu names' panel), at the point (a context menu) */
+  placement?: MenuPlacement;
   /**
    * For `below`: the plate's left edge on the anchor's left (`start`, the bar's titles), or its
    * right edge on the anchor's right (`end`: the Slideshow split button's options menu hangs
@@ -114,8 +114,8 @@ const TRAIL_POINTS = 4;
 /** How long after a list opens an enter with no pointer movement is the browser's own (the list appeared under the pointer), not a person's. */
 const RESTING_POINTER_MS = 300;
 
-/** The gap under a bar title. */
-const BELOW_GAP = 2;
+/** The gap between a plate and the control or the panel it hangs from. */
+const ANCHOR_GAP = 8;
 
 /** How a plate below its anchor lines up with it: its left edge on the anchor's left, or its right edge on the anchor's right. */
 export type MenuAlign = 'start' | 'end';
@@ -240,7 +240,7 @@ function MenuList({
      as it closes through its exit copy (Layer.ts, Menu.css); a submenu closes at once, so a walk
      across the rows of a menu never stacks fading lists */
   const reference = useMenuAnchor(anchor);
-  const gap = placement === 'below' ? BELOW_GAP : 0;
+  const gap = placement === 'below' || (placement === 'right' && level === 0) ? ANCHOR_GAP : 0;
   usePlate(root, {
     layer: 'popover',
     anchor: reference,

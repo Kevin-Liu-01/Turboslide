@@ -1,4 +1,5 @@
 import { PREFERENCES_BOOT_STATEMENT } from '@turboslide/chrome/chrome-preferences';
+import { LOOK_BOOT_STATEMENT } from '@turboslide/chrome/look';
 import { SITE } from '@turboslide/theme/brand/site';
 
 import { ANALYTICS_BOOT_SCRIPT } from './analytics';
@@ -29,9 +30,9 @@ export const ZOD_JITLESS_BOOT_SCRIPT =
  * Tools > Preferences > Reduce motion and Show tooltips from the editor's stored settings
  * (`ts-editor-settings`; the Glyphfield port, PLAN.md wave 1 item 7, chrome-preferences.ts), so
  * tokens.css zeroes the chrome's durations and the tooltip manager shows no plate before first
- * paint on every route.
+ * paint on every route. Its third stamps Customize's look (`ts-look`; docs/redesign/WASH.md 8).
  */
-export const APPEARANCE_BOOT_SCRIPT = `try{var t=localStorage.getItem('gt-theme');if(t!=='light'&&t!=='dark')t=localStorage.getItem('gt-deck-theme');if(t!=='light'&&t!=='dark')t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}${PREFERENCES_BOOT_STATEMENT}`;
+export const APPEARANCE_BOOT_SCRIPT = `try{var t=localStorage.getItem('gt-theme');if(t!=='light'&&t!=='dark')t=localStorage.getItem('gt-deck-theme');if(t!=='light'&&t!=='dark')t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}${PREFERENCES_BOOT_STATEMENT}${LOOK_BOOT_STATEMENT}`;
 
 /**
  * The shell geometry boot script (gslides-parity SPEC-3 9.2 D1, D4, D6; research-3 05 3.3): runs

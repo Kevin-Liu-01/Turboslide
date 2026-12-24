@@ -21,7 +21,17 @@
   display: none;
 }
 
-/* fixed: the sheet is placed by fitSheet() through inline style */
+/* fixed: the sheet is placed by fitSheet() through inline style. The room shows round it, so it has
+   no ring; its corner is the interface's, off in a show and in every render. */
+.pt-sheet-stage > .sheet:not(.is-present),
+.ts-sheet.is-picture .pt-sheet-stage > .sheet:not(.is-present) {
+  position: absolute;
+  border-color: transparent;
+  border-radius: calc(var(--pt-radius-slide) + 1px);
+  background-clip: padding-box;
+  box-shadow: none;
+}
+
 .pt-sheet-stage > .sheet {
   position: absolute;
 }
@@ -30,13 +40,13 @@
    fitSheet() in CSS: the stage box is a size container, the sheet takes round(1600 s) by
    round(900 s) for s = min((aw - 2 pad) / 1600, (ah - 2 pad) / 900), sits centred one pixel out,
    and the 1600 by 900 stage scales by width / 1600 (tan(atan2(a, b)) is a / b as a number). The
-   pad is 28 px, 12 px at or below 900 px wide with the sheet under the toolbar (ViewerShell's
+   pad is 16 px, 8 px at or below 900 px wide with the sheet under the toolbar (ViewerShell's
    NARROW_PX), and 0 while presenting, as SHEET_PAD says. The measured fit then writes the same
    numbers inline, so the hand over moves nothing (sheet.test.ts pins the pair). --pt-fit-ah is
    the box height the sheet fits and centres in: the whole stage, less the show bar's row below. */
 .pt-sheet-stage[data-fit='css'] {
   container-type: size;
-  --pt-fit-pad: 28px;
+  --pt-fit-pad: 16px;
 }
 
 .pt-sheet-stage[data-fit='css'][data-present] {
@@ -85,11 +95,11 @@
 
 @media (max-width: 900px) {
   .pt-sheet-stage[data-fit='css']:not([data-present]) {
-    --pt-fit-pad: 12px;
+    --pt-fit-pad: 8px;
   }
 
   .pt-sheet-stage[data-fit='css']:not([data-present]) > .sheet {
-    top: 12px;
+    top: 8px;
   }
 }
 
@@ -105,18 +115,18 @@
   display: block;
 }
 
-/* the paging chevrons: 32px ink-2 on paper at the sheet's edges, hover only */
+/* the paging chevrons: 40px discs at the sheet's edges, hover only */
 .pt-sheet-edge {
   position: absolute;
   top: 50%;
-  width: 32px;
-  height: 32px;
-  margin-top: -16px;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
   display: grid;
   place-items: center;
-  background: var(--pt-paper);
-  border: 1px solid var(--pt-hair);
-  color: var(--pt-ink-2);
+  border-radius: 50%;
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--pt-dur-in) var(--pt-ease);
@@ -130,11 +140,11 @@
 }
 
 .pt-sheet-edge.is-prev {
-  left: 1px;
+  left: 16px;
 }
 
 .pt-sheet-edge.is-next {
-  right: 1px;
+  right: 16px;
 }
 
 .pt-sheet-stage > .sheet:hover .pt-sheet-edge {

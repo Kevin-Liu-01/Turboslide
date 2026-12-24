@@ -60,8 +60,8 @@ function place(box: Box, k: number): CSSProperties {
 }
 
 /** The chip's height plus its gap to the ring, in CSS pixels. */
-const CHIP_H = 18;
-const CHIP_GAP = 2;
+const CHIP_H = 24;
+const CHIP_GAP = 6;
 /**
  * The chip's clearance above the ring: the corner handle's half height plus a gap, so the chip
  * never covers the nw handle (docs/archive/rounds/POLISH.md 2.6 item 62; audit-media item 14 read "Image" over
@@ -116,8 +116,8 @@ function readoutStyle(box: Box, k: number): CSSProperties {
 }
 
 /** The height of a bar button under the ring and its gap (the Edit data button, docs/archive/rounds/FEATURES.md 2.2 rank 7). */
-const BAR_H = 22;
-const BAR_GAP = 6;
+const BAR_H = 32;
+const BAR_GAP = 10;
 
 /** A bar button sits under the ring's bottom left corner, or above its top left when the ring meets the sheet's bottom. */
 function barStyle(box: Box, k: number, sheetHeight: number): CSSProperties {
@@ -190,8 +190,8 @@ function handleStyle(handle: Handle, k: number): CSSProperties {
     return {
       left: (handle.box[0] + handle.box[2] / 2) * k,
       top: (handle.box[1] + handle.box[3] / 2) * k,
-      width: 11,
-      height: 11,
+      width: HANDLE_SQUARE,
+      height: HANDLE_SQUARE,
       transform: 'translate(-50%, -50%)',
       cursor: handle.cursor,
     };
@@ -209,6 +209,17 @@ function handleStyle(handle: Handle, k: number): CSSProperties {
     };
   }
   return { ...place(handle.box, k), cursor: handle.cursor };
+}
+
+/** The shortest side, in CSS pixels, that holds a side pill between its two corner knobs. */
+const PILL_SIDE_PX = 52;
+
+/** True for a side handle whose side is shorter than its pill and the two corner knobs. */
+function isTight(handle: Handle, box: Box | null, k: number): boolean {
+  if (handle.kind !== 'free-resize' || box === null) return false;
+  if (handle.dir === 'n' || handle.dir === 's') return box[2] * k < PILL_SIDE_PX;
+  if (handle.dir === 'e' || handle.dir === 'w') return box[3] * k < PILL_SIDE_PX;
+  return false;
 }
 
 /** The Cmd key on Apple platforms, Ctrl elsewhere, for the tooltips. */
@@ -355,6 +366,8 @@ type HandleButtonProps = {
   onKey: (e: ReactKeyboardEvent<HTMLButtonElement>, handle: Handle) => void;
   /** the rotation ring is a slider: the angle in degrees */
   angle?: number;
+  /** the side this handle stands on is too short for a pill */
+  tight?: boolean;
   children?: ReactNode;
 };
 
@@ -365,6 +378,7 @@ function HandleButton({
   onDown,
   onKey,
   angle,
+  tight,
   children,
 }: HandleButtonProps) {
   const tip = handleTip(handle);
@@ -376,6 +390,7 @@ function HandleButton({
       data-kind={handle.kind}
       data-shape={handle.shape}
       data-dir={handle.dir}
+      data-tight={tight === true ? '' : undefined}
       data-index={handle.index}
       data-axis={handle.axis}
       data-alt-only={handle.alt ? '' : undefined}
@@ -556,6 +571,7 @@ export function Overlay({ view }: OverlayProps) {
       onDown={view.onHandleDown}
       onKey={onHandleKey}
       angle={angle}
+      tight={isTight(handle, ringBox, k)}
     />
   );
   const readout =

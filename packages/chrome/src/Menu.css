@@ -1,3 +1,6 @@
+/* The menu and the option list (docs/redesign/WASH.md 7): one plate, 40 px rows with their own
+   corner, groups parted by space. The hover plate slides under the rows (hover-plate.ts) and the
+   plate grows from what opened it (tokens.css, [data-place]). */
 .ts-menu-root {
   display: contents;
 }
@@ -7,57 +10,57 @@
   position: fixed;
   box-sizing: border-box;
   width: max-content;
-  min-width: var(--pt-menu-w, 220px);
-  max-width: 320px;
-  padding: 4px 0;
+  min-width: var(--pt-menu-w);
+  max-width: 340px;
+  padding: 8px;
   overflow-y: auto;
   overflow-x: hidden;
-  font: var(--pt-weight) var(--pt-fs)/1.3 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs) / 1.3 var(--pt-text);
   outline: none;
-  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .ts-menu.is-dynamic {
   width: auto;
-  padding: 8px;
+  padding: 12px;
 }
 
 .ts-menu-group {
   display: contents;
 }
 
+/* a new group starts after a space, with no line */
 .ts-menu-divider {
   display: block;
-  height: 1px;
-  margin: 4px 0;
-  background: none;
+  height: 10px;
 }
 
 .ts-menu-item,
 .ts-dropdown-option {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 10px;
   height: var(--pt-row-h);
   padding: 0 12px;
-  color: var(--pt-ink-2);
+  border-radius: var(--pt-radius);
+  color: var(--pt-ink);
   cursor: pointer;
   user-select: none;
   outline: none;
 }
+
 .ts-menu-item:hover,
 .ts-menu-item:focus-visible,
 .ts-menu-item.is-open,
 .ts-dropdown-option.is-active {
   background: var(--pt-tone-2);
-  color: var(--pt-ink);
 }
 
 .ts-menu-item:focus-visible {
   outline: 2px solid var(--pt-ink);
   outline-offset: -2px;
 }
+
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
   [data-plated] .ts-menu-item:hover,
   [data-plated] .ts-menu-item:focus-visible,
@@ -80,34 +83,22 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
-  color: var(--pt-dim);
-}
-
-.ts-menu-item:hover .ts-menu-ic,
-.ts-menu-item:focus .ts-menu-ic,
-.ts-dropdown-option.is-active .ts-menu-ic {
-  color: var(--pt-ink);
-}
-
-.ts-menu-item.is-disabled .ts-menu-ic,
-.ts-menu-item.is-disabled .ts-menu-key,
-.ts-dropdown-option[aria-disabled='true'] .ts-menu-ic {
-  color: var(--pt-disabled);
+  width: 18px;
+  height: 18px;
 }
 
 .ts-menu-ic svg {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   fill: currentColor;
 }
+
 .ts-menu-check {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--pt-ink);
+  color: var(--pt-accent);
 }
 
 .ts-menu-label {
@@ -117,21 +108,23 @@
   text-overflow: ellipsis;
 }
 
+/* the access key's letter is underlined once Alt is down */
 .ts-menu-ak {
   text-decoration: none;
 }
+
 .ts-menu.is-alt .ts-menu-ak {
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
 }
 
 .ts-menu-key {
+  padding-left: 16px;
   color: var(--pt-dim);
   font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
   white-space: nowrap;
-  padding-left: 8px;
 }
 
 .ts-menu-sub {
@@ -145,6 +138,12 @@
   height: 14px;
   fill: currentColor;
 }
+
+.ts-menu-item.is-disabled .ts-menu-key,
+.ts-menu-item.is-disabled .ts-menu-sub {
+  color: var(--pt-disabled);
+}
+
 @media (forced-colors: active) {
   .ts-menu-item:hover,
   .ts-menu-item:focus-visible,
@@ -167,15 +166,5 @@
   .ts-dropdown-option[aria-disabled='true'],
   .ts-dropdown-option[aria-disabled='true'] * {
     color: GrayText;
-  }
-}
-.ts-menu[data-exiting] {
-  animation: pt-fade-out var(--pt-dur-out) var(--pt-ease) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-menu,
-  .ts-dropdown-list {
-    animation: none;
   }
 }

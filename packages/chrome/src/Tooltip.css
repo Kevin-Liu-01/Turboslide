@@ -1,3 +1,5 @@
+/* The tooltip: the name of a control, its shortcut and one sentence, on ink so it reads over any
+   ground. It fades; it never moves with the pointer. */
 .pt-tip {
   position: fixed;
   z-index: var(--ts-layer-tooltip);
@@ -6,8 +8,12 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 6px 8px 7px;
-  font: var(--pt-weight) var(--pt-fs-sm)/1.4 var(--pt-text);
+  padding: 9px 13px 10px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
+  box-shadow: none;
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.4 var(--pt-text);
   pointer-events: none;
 }
 
@@ -21,31 +27,22 @@
 
 .pt-tip-head {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: baseline;
+  gap: 12px;
   min-width: 0;
 }
 
 .pt-tip-name {
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-sm);
+  font-size: var(--pt-fs);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .pt-tip-key {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
   flex: 0 0 auto;
-  height: 18px;
-  padding: 0 5px;
-  background: var(--pt-tone-2);
-  font-family: var(--pt-text);
-  font-size: var(--pt-fs-sm);
-  line-height: 1;
-  color: var(--pt-ink-2);
+  margin-left: auto;
+  color: color-mix(in oklab, currentColor 74%, transparent);
   white-space: nowrap;
 }
 

@@ -1,6 +1,7 @@
 import '@turboslide/fonts/inter.css';
 import '../components/site/fonts/katagami.css';
 import '@turboslide/chrome/tokens.css';
+import '@turboslide/chrome/kit.css';
 /* the identity tokens after the chrome tokens they read (SPEC-4 0.8) */
 import '@turboslide/chrome/brand.css';
 import '../styles.css';

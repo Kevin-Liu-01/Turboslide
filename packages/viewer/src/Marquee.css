@@ -1,6 +1,15 @@
+/* the box a drag on empty slide draws round what it will select */
 .ts-marquee {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--pt-select);
+  border-radius: calc(4px * var(--ts-round));
+  background: color-mix(in oklab, var(--pt-select) 14%, transparent);
+  box-shadow: var(--ts-ring);
   pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .ts-marquee {
+    outline: 2px solid Highlight;
+  }
 }

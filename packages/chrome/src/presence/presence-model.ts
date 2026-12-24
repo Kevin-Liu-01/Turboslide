@@ -316,13 +316,13 @@ export function doingShort(doing: string): string {
 
 /**
  * The width a step flag of `text` reserves in CSS px, for its placement beside a pointer or a
- * block: the flag itself is as wide as its words (presence.css `.has-step`), and 13 px Katagami
- * Sans at weight 500 runs about 6 to 7 px a character, so 7 px a character with the 14 px chip, its
- * 6 px gap, 12 px of padding and the 2 px border is never short; a name's flag keeps its fixed 120
+ * block: the flag itself is as wide as its words (presence.css `.has-step`), and Katagami Round
+ * at 12.5 px runs about 6 to 7 px a character, so 7 px a character with the 16 px mark, its 6 px
+ * gap and 14 px of padding is never short; a name's flag keeps its fixed 120
  * px.
  */
 export function flagWidthOf(text: string): number {
-  return Math.max(120, Math.ceil(34 + text.length * 7));
+  return Math.max(120, Math.ceil(36 + text.length * 7));
 }
 
 /** The participants with a live entry on a slide, in roster order (4.3). */

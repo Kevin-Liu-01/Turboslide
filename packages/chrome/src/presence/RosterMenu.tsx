@@ -176,7 +176,7 @@ export function RosterMenu({
           >
             <IdentityChip
               identity={participant}
-              size={24}
+              size={32}
               hueSlot={participant.hue ?? null}
               live
               self={self}

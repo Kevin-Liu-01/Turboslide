@@ -1,3 +1,5 @@
+/* A panel at the side of the stage: a title, its sections and their fields, on one surface with
+   no lines between them. */
 .ts-panel {
   box-sizing: border-box;
   display: flex;
@@ -5,26 +7,24 @@
   min-width: 0;
   min-height: 0;
   height: 100%;
-  background: var(--pt-paper);
   color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1.45 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs) / 1.45 var(--pt-text);
 }
 
 .ts-panel-head {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 8px 0 16px;
+  gap: 4px;
+  height: 56px;
+  padding: 0 10px 0 var(--pt-pad);
 }
 
 .ts-panel-title {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  font: var(--pt-weight) var(--pt-fs)/1.2 var(--pt-display);
-  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-xl) / 1.2 var(--pt-display);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -32,37 +32,37 @@
 
 .ts-panel-count {
   margin-left: 8px;
-  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-text);
   color: var(--pt-dim);
   font-variant-numeric: var(--pt-numerals);
 }
 
 .ts-panel-x {
   appearance: none;
-  background: none;
-  border: 0;
-  border-radius: var(--pt-radius);
-  width: 32px;
-  height: var(--pt-ctl-h);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--pt-ink-2);
+  width: var(--pt-ctl-h);
+  height: var(--pt-ctl-h);
+  border: 0;
+  border-radius: var(--pt-radius-pill);
+  background: none;
+  color: var(--pt-ink);
   cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-panel-x svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   fill: currentColor;
 }
 
 .ts-panel-x:hover {
-  color: var(--pt-ink);
   background: var(--pt-tone-2);
 }
 
-.ts-panel-x:focus-visible {
+.ts-panel-x:focus-visible,
+.ts-panel-section-head:focus-visible {
   outline: 2px solid var(--pt-ink);
   outline-offset: -2px;
 }
@@ -72,48 +72,48 @@
   min-height: 0;
 }
 
-/* the sentence a panel shows with nothing to act on */
 .ts-panel-empty {
   margin: 0;
-  padding: 16px;
+  padding: 0 var(--pt-pad) var(--pt-pad);
   color: var(--pt-dim);
-}
-
-.ts-panel-section:last-child {
-  border-bottom: 0;
 }
 
 .ts-panel-section-head {
+  appearance: none;
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 36px;
-  padding: 0 16px;
-  appearance: none;
-  background: none;
+  gap: 10px;
+  box-sizing: border-box;
+  width: calc(100% - 2 * (var(--pt-pad) - 12px));
+  min-height: 44px;
+  margin: 0 calc(var(--pt-pad) - 12px);
+  padding: 0 12px;
   border: 0;
+  border-radius: var(--pt-radius);
+  background: none;
   color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
   text-align: left;
   cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-.ts-panel-section-head:focus-visible {
-  outline: 2px solid var(--pt-ink);
-  outline-offset: -2px;
+.ts-panel-section-head:hover:not(.is-disabled) {
+  background: var(--pt-tone);
 }
 
 .ts-panel-section-head svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   fill: currentColor;
-  color: var(--pt-dim);
 }
 
 .ts-panel-section-head .ts-panel-chev {
+  width: 16px;
+  height: 16px;
   margin-left: auto;
-  transition: transform var(--pt-dur-in) var(--pt-ease);
+  color: var(--pt-dim);
+  transition: transform var(--pt-dur-in) var(--pt-spring);
 }
 
 .ts-panel-section.is-closed .ts-panel-chev {
@@ -121,15 +121,15 @@
 }
 
 .ts-panel-section-head.is-disabled {
-  color: var(--pt-dim);
+  color: var(--pt-disabled);
   cursor: default;
 }
 
 .ts-panel-section-body {
-  padding: 4px 16px 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 4px var(--pt-pad) 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {

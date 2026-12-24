@@ -1,39 +1,43 @@
+/* The slide strip (docs/redesign/WASH.md 6): the slides themselves, on the slab. The one on the
+   stage stands on a plate of the room's colour; nothing else marks it. */
 .ts-filmstrip .ts-film {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px 12px 32px 8px;
+  gap: 6px;
+  padding: 10px 10px 24px;
   outline: none;
 }
 
 .ts-card {
   position: relative;
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  column-gap: 0;
-  align-items: start;
+  padding: 5px;
+  border-radius: calc(var(--pt-radius-slide) + 5px * var(--ts-round));
   cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-card:hover {
+  background: var(--pt-tone);
+}
+
+.ts-card.is-selected {
+  background: var(--pt-tone-3);
+}
+
+.ts-card.is-current {
+  background: var(--pt-accent-fill);
 }
 
 .ts-card:focus-visible {
   outline: none;
 }
 
-.ts-card-n {
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-sm);
-  line-height: 16px;
-  color: var(--pt-dim);
-  font-variant-numeric: var(--pt-numerals);
-  text-align: left;
-  padding: 2px 0 0 2px;
-}
-
-.ts-card.is-current .ts-card-n,
-.ts-card.is-selected .ts-card-n {
-  color: var(--pt-ink);
+.ts-film:focus-visible .ts-card.is-current,
+.ts-card.is-current:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 2px;
 }
 
 .ts-card-frame {
@@ -42,42 +46,89 @@
   box-sizing: border-box;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border: 0;
+  border-radius: var(--pt-radius-slide);
   background: var(--pt-tone);
   overflow: hidden;
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
-}
-.ts-card.is-selected .ts-card-frame {
-  background: var(--pt-tone-3);
 }
 
-.ts-card.is-current .ts-card-frame {
-  border: 0;
-  background: var(--pt-tone-3);
+/* the number: over the slide's corner while the pointer or the keyboard is on the card, and for
+   good once a card carries comments */
+.ts-card-n {
+  position: absolute;
+  left: 11px;
+  bottom: 11px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-display);
+  font-variant-numeric: var(--pt-numerals);
+  pointer-events: none;
 }
+
+.ts-card-n > * {
+  pointer-events: auto;
+}
+
+.ts-card-no,
+.ts-card-comments,
+.ts-card-marks-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
+  font: inherit;
+}
+
+.ts-card-no {
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity var(--pt-dur-tint) var(--pt-ease),
+    scale var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-card:hover .ts-card-no,
+.ts-card.is-current .ts-card-no,
+.ts-film:focus-visible .ts-card-no {
+  opacity: 1;
+  scale: 1;
+}
+
+.ts-card-comments {
+  background: var(--pt-accent-fill);
+  color: var(--pt-accent-text);
+}
+
 .ts-card.is-skipped .ts-card-frame > .ts-thumb {
-  opacity: 0.4;
+  opacity: 0.35;
 }
 
 .ts-card-skip {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 20px;
-  height: 20px;
+  inset: 0;
   display: grid;
   place-items: center;
-  background: var(--pt-paper);
-  color: var(--pt-ink-2);
-  border: 0;
+  color: var(--pt-ink);
 }
 
 .ts-card-skip svg {
-  width: 14px;
-  height: 14px;
+  width: 22px;
+  height: 22px;
 }
+
 .ts-card.is-empty {
   cursor: default;
+}
+
+.ts-card.is-empty:hover {
+  background: none;
 }
 
 .ts-card-empty {
@@ -88,132 +139,115 @@
   padding: 8px;
   text-align: center;
   color: var(--pt-dim);
-  font: var(--pt-weight) var(--pt-fs-sm)/1.4 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.4 var(--pt-text);
 }
+
 .ts-film-section {
-  height: 20px;
-  margin: 4px 0 -4px 30px;
+  position: relative;
+  padding: 10px 8px 2px;
   color: var(--pt-dim);
-  font-family: var(--pt-display);
-  font-size: var(--pt-fs-sm);
-  line-height: 20px;
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.4 var(--pt-display);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  position: relative;
 }
 
-.ts-film-section.is-drop::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 4px;
-  bottom: -7px;
-  height: 2px;
-  background: var(--pt-ink);
-}
+/* moving a slide: the cards part, and a bar in the room's colour shows where it lands */
 .ts-card.is-dragging {
-  opacity: 0.4;
+  opacity: 0.35;
 }
+
 .ts-film[data-reorder] > .ts-card {
   transition: transform var(--pt-dur-spring) var(--pt-spring);
 }
 
-.ts-card[data-drop]::after {
+.ts-card[data-drop]::after,
+.ts-film-section.is-drop::after {
   content: '';
   position: absolute;
-  left: 28px;
-  right: 0;
-  height: 2px;
-  background: var(--pt-ink);
+  left: 8px;
+  right: 8px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--pt-accent-fill);
   pointer-events: none;
 }
 
 .ts-card[data-drop='before']::after {
-  top: -7px;
+  top: -5px;
 }
 
-.ts-card[data-drop='after']::after {
-  bottom: -7px;
+.ts-card[data-drop='after']::after,
+.ts-film-section.is-drop::after {
+  bottom: -5px;
 }
+
 .ts-card.is-refused,
 .ts-film-section.is-refused {
   animation: ts-shake var(--pt-dur-in) var(--pt-ease) both;
 }
 
 @keyframes ts-shake {
-  0%,
-  100% {
-    transform: none;
-  }
-
   25% {
-    transform: translateX(-3px);
+    transform: translateX(-4px);
   }
 
   75% {
-    transform: translateX(3px);
+    transform: translateX(4px);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ts-card-frame {
-    transition: none;
-  }
-
-  .ts-card.is-refused,
-  .ts-film-section.is-refused {
-    animation: none;
-  }
-}
+/* the people on a slide */
 .ts-card-marks {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 10px;
+  right: 10px;
   z-index: 1;
-  box-sizing: border-box;
-  width: 70px;
-  height: 16px;
   display: inline-flex;
   flex-direction: row-reverse;
-  justify-content: flex-start;
   align-items: center;
   gap: 2px;
   pointer-events: none;
 }
 
-.ts-card-marks-more {
-  display: inline-flex;
+/* the strip as a row: Customize > Slides at the bottom, and every phone */
+:root[data-ui-slides='bottom'] .ts-filmstrip .ts-film {
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 16px;
-  height: 16px;
-  border: 0;
-  background: var(--pt-tone);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-display);
-  font-variant-numeric: var(--pt-numerals);
+  padding: 0 10px;
+  overflow: auto hidden;
 }
 
-.ts-card-n {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+:root[data-ui-slides='bottom'] .ts-filmstrip .ts-card {
+  flex: 0 0 auto;
+  width: 176px;
 }
 
-.ts-card-comments {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-width: 20px;
-  height: 16px;
-  padding: 0 3px;
-  border: 0;
-  background: var(--pt-tone);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-display);
-  font-variant-numeric: var(--pt-numerals);
+:root[data-ui-slides='bottom'] .ts-filmstrip .ts-film-section {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .ts-filmstrip .ts-film,
+  :root[data-ui-slides='bottom'] .ts-filmstrip .ts-film {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 8px;
+    overflow: auto hidden;
+  }
+
+  .ts-filmstrip .ts-card,
+  :root[data-ui-slides='bottom'] .ts-filmstrip .ts-card {
+    flex: 0 0 auto;
+    width: 136px;
+  }
+
+  .ts-filmstrip .ts-film-section {
+    display: none;
+  }
+}
+
+/* a slide with no comments keeps the count's place and draws nothing in it */
+.ts-card-comments.is-empty {
+  visibility: hidden;
 }

@@ -101,46 +101,6 @@
   outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
-.ts-skeleton .ts-skeleton-stagewrap {
-  /* the shell's own sheet positions the stage box; the skeleton paints before that sheet loads */
-  position: relative;
-}
-
-.ts-skeleton .ts-curtain-host {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  container-type: size;
-}
-
-.ts-skeleton .ts-curtain-host > .ts-curtain {
-  width: min(100cqw, calc(100cqh * 16 / 9));
-  aspect-ratio: 16 / 9;
-}
-
-.ts-skeleton .ts-curtain,
-.ts-skeleton .ts-skeleton-frame.ts-curtain {
-  background-color: var(--pt-paper);
-  background-image: url('/brand/figure-light.png');
-  background-repeat: no-repeat;
-  background-size: 1600px 900px;
-  background-position: 0 0;
-  image-rendering: pixelated;
-}
-
-:root[data-theme='dark'] .ts-skeleton .ts-curtain,
-:root[data-theme='dark'] .ts-skeleton .ts-skeleton-frame.ts-curtain {
-  background-image: url('/brand/figure-dark.png');
-}
-.ts-skeleton .ts-curtain-host > .ts-skeleton-sheet {
-  box-sizing: border-box;
-  width: min(100cqw - 56px, calc((100cqh - 58px) * 16 / 9));
-  aspect-ratio: 16 / 9;
-  background: var(--pt-paper);
-  border: 0;
-}
 .ts-notfound-actions {
   display: flex;
   flex-wrap: wrap;

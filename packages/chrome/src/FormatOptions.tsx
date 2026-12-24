@@ -45,6 +45,7 @@ import { LineSection } from './inspector/line';
 import { ListSection } from './inspector/list';
 import { DitherFormatSection } from './inspector/dither';
 import { AdjustmentsSection, PictureSection } from './inspector/picture';
+import { SlideOptions } from './inspector/slide-options';
 import type { ControlContext } from './inspector/props';
 import { ShadowSection } from './inspector/shadow';
 import { ShaderSection, isShaderGround } from './inspector/shader';
@@ -635,10 +636,6 @@ export function FormatOptions({
      (return/build/b5.md request 4) */
   const sectionsShown = sectionsInOrderFor(sectionsFiltered, selected);
 
-  const empty =
-    selected === undefined &&
-    sectionsShown.every((section) => section.id === 'layout' || section.id === 'picture');
-
   const renderGenerated = (id: FormatSectionId) => {
     const entry = byBlockSection.get(id);
     return selected !== undefined &&
@@ -667,12 +664,7 @@ export function FormatOptions({
             {notice}
           </p>
         ) : null}
-        {empty && sectionsShown.length === 0 ? (
-          <p className="ts-panel-empty">{PANELS.formatOptions.empty}</p>
-        ) : null}
-        {selected === undefined && sectionsShown.length > 0 ? (
-          <p className="ts-panel-empty ts-fo-lead">{PANELS.formatOptions.empty}</p>
-        ) : null}
+        {selected === undefined ? <SlideOptions /> : null}
         {many ? (
           <p className="ts-fo-lead ts-fo-count" data-control="formatOptions.count">
             {group !== undefined ? 'Group' : `${blocks.length} objects`}

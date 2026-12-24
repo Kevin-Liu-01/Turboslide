@@ -1,3 +1,4 @@
+/* The speaker notes under the stage: one tone field with the grip that resizes it in the gap above. */
 .ts-notes {
   position: relative;
   display: flex;
@@ -5,78 +6,86 @@
   flex: 0 0 auto;
   box-sizing: border-box;
   min-height: 0;
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-}
-
-/* hidden: the divider and its handle stay so the pane can be dragged open again */
-.ts-notes.is-hidden {
-  overflow: visible;
 }
 
 .ts-notes-handle {
+  appearance: none;
   position: absolute;
   left: 50%;
-  top: -7px;
-  transform: translateX(-50%);
-  width: 44px;
-  height: 13px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: var(--pt-paper);
-  color: var(--pt-dim);
-  cursor: row-resize;
+  top: calc(var(--pt-gap) * -1);
+  z-index: 1;
   display: grid;
   place-items: center;
-  appearance: none;
-  z-index: 1;
-}
-.pt-main:has(.pt-sheet-stage[data-zoom]) .ts-notes-handle {
-  top: 0;
+  width: 72px;
+  height: var(--pt-gap);
+  margin: 0 0 0 -36px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(6px * var(--ts-round));
+  background: none;
+  cursor: row-resize;
+  touch-action: none;
 }
 
-.ts-notes-handle:hover,
-.ts-notes-handle:focus-visible {
-  color: var(--pt-ink);
+.ts-notes-handle::before {
+  content: '';
+  width: 32px;
+  height: 4px;
+  border-radius: calc(2px * var(--ts-round));
+  background: var(--pt-ink);
+  opacity: 0.22;
+  transition:
+    opacity var(--pt-dur-tint) var(--pt-ease),
+    transform var(--pt-dur-in) var(--pt-spring);
+}
+
+.ts-notes-handle:hover::before,
+.ts-notes-handle:active::before,
+.ts-notes-handle:focus-visible::before {
+  opacity: 0.8;
+  transform: scaleX(1.4);
 }
 
 .ts-notes-handle:focus-visible {
   outline: 2px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.ts-notes-dots {
-  display: inline-flex;
-  gap: 3px;
-}
-
-.ts-notes-dots i {
-  display: block;
-  width: 3px;
-  height: 3px;
-  background: currentColor;
+  outline-offset: 0;
 }
 
 .ts-notes-field {
   flex: 1 1 auto;
-  min-height: 0;
   box-sizing: border-box;
   width: 100%;
+  min-height: 0;
   margin: 0;
-  padding: 10px 28px;
+  padding: 12px 18px;
   border: 0;
+  border-radius: var(--pt-radius);
   resize: none;
-  background: none;
+  background: var(--pt-tone);
   color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1.5 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs) / 1.5 var(--pt-text);
   outline: none;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-notes-field:hover:not(:read-only),
+.ts-notes-field:focus {
+  background: var(--pt-tone-2);
+}
+
+.ts-notes-field:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-notes-field::placeholder {
   color: var(--pt-dim);
+  opacity: 1;
 }
 
-.ts-notes-field:focus-visible {
-  outline-offset: -2px;
+@media (prefers-reduced-motion: reduce) {
+  .ts-notes-handle::before,
+  .ts-notes-field {
+    transition: none;
+  }
 }

@@ -151,7 +151,9 @@ function middlewareOf(options: PlaceOptions): Middleware[] {
   const gap = options.gap ?? (side === 'below' ? 2 : 0);
   const list: Middleware[] = [
     side === 'right'
-      ? offset({ mainAxis: -SUBMENU_OVERLAP, crossAxis: -SUBMENU_OVERLAP })
+      ? gap > 0
+        ? offset({ mainAxis: gap })
+        : offset({ mainAxis: -SUBMENU_OVERLAP, crossAxis: -SUBMENU_OVERLAP })
       : offset({ mainAxis: gap }),
     flip({ padding: margin, fallbackPlacements: fallbacksOf(side, align) }),
   ];

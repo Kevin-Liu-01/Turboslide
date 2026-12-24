@@ -177,8 +177,8 @@ export const PART_SELECTORS: Partial<Record<BlockType, string>> = {
 
 /** The hit thickness of an edge handle in sheet pixels; Overlay.css widens it to a minimum in CSS pixels. */
 export const HANDLE_HIT = 8;
-/** The side of a square handle, the deck's marker size (DECK-GRAMMAR.md:44). */
-export const HANDLE_SQUARE = 11;
+/** The diameter of a corner knob (Overlay.css). */
+export const HANDLE_SQUARE = 12;
 /** The rotation ring's hit box in sheet pixels; the overlay draws it 24 CSS px above the ring. */
 export const ROTATE_HANDLE_BOX = 24;
 /** A line's end handle snaps to a connection site within this many sheet pixels (SPEC-2 6.2). */

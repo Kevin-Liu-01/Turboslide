@@ -5,6 +5,7 @@ import {
   startTransition,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -92,7 +93,6 @@ import type { FormatSectionId } from './inspector/format-sections';
 import { LayoutGrid } from './LayoutGrid';
 import { LintPanel } from './LintPanel';
 import { MenuBar } from './MenuBar';
-import { MenusKey } from './MenusKey';
 import { detectPlatform } from './menus/keys';
 import type { KeyBinding } from './menus/keys';
 import { evaluate, findItem, isEnabled, itemById, resolveEffect } from './menus/model';
@@ -136,6 +136,7 @@ import { previousOf } from './versions-model';
 import { lazyDialog, preloadDialogs, preloadWhenIdle } from './lib/lazyDialog';
 import { useMountEffect } from './lib/useMountEffect';
 import { leaveLandingMotion, settingsChanged, stampPreferences } from './chrome-preferences';
+import { inspectorStays } from './customize';
 import { hideTooltip } from './Tooltip';
 import type { Version } from '@turboslide/schema/mutations';
 
@@ -721,6 +722,12 @@ export function EditorShell({
     [snackbar],
   );
 
+  /* Customize > Inspector > Always open: on a wide window the inspector is there with the editor.
+     Its column is kept from the first paint (`data-boot-panel`), so the stage is measured once */
+  useLayoutEffect(() => {
+    if (inspectorStays()) setPanel((open) => open ?? 'formatOptions');
+  }, []);
+
   const setSetting = useCallback((setting: MenuSetting, value: boolean | string) => {
     setSettings((prev) => {
       const next = { ...prev, [setting]: value };
@@ -739,13 +746,20 @@ export function EditorShell({
 
   const openPanel = useCallback((id: PanelId, options?: { section?: FormatSectionId }) => {
     lastPanel.current = id;
+    if (id === 'formatOptions') inspectorShut.current = false;
     switchPanel(id, () => {
       setPanel(id);
       setPanelSection(options?.section ?? null);
     });
   }, []);
+  /* the inspector comes back when another panel closes, unless the person put it away */
+  const inspectorShut = useRef(false);
   const closePanel = useCallback(() => {
-    setPanel(null);
+    setPanel((open) => {
+      if (open === 'formatOptions') inspectorShut.current = true;
+      else if (open !== null && inspectorStays() && !inspectorShut.current) return 'formatOptions';
+      return null;
+    });
     setPanelSection(null);
   }, []);
   const reopenPanel = useCallback(() => {
@@ -1894,7 +1908,7 @@ export function EditorShell({
       setCompact(false);
       return true;
     }
-    if (panel !== null) {
+    if (panel !== null && !(panel === 'formatOptions' && inspectorStays())) {
       closePanel();
       return true;
     }
@@ -2672,9 +2686,6 @@ export function EditorShell({
         ) : null
       ) : (
         <div className="ts-toolbar" role="toolbar" aria-label="Toolbar" data-control="toolbar">
-          {/* the phone editor's one Menus key, drawn under 720 px where the menu bar row leaves
-              (NEXT.md 4.1.3 item 18; PhoneEditor.css) */}
-          <MenusKey />
           <ToolbarHead />
           <ToolbarTail />
         </div>
@@ -2746,7 +2757,7 @@ export function EditorShell({
         ) : null}
         {input.drawer}
       </section>
-      <div className="ts-rpanel">
+      <div className="ts-rpanel pt-surface">
         {/* the Suspense sits outside the boundary the panel id keys: a switch to a lazy panel is a
             transition (switchPanel), and React keeps the shown panel only in a boundary that was
             already mounted; a boundary mounted with the new key drew its empty fallback at once */}

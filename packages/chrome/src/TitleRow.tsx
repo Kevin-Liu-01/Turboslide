@@ -11,6 +11,7 @@ import type {
 import { Icon } from './icons';
 import { cn } from './lib/cn';
 import { Menu } from './Menu';
+import { MenusKey } from './MenusKey';
 import { tooltipKey } from './menus/keys';
 import { findItem, isPresent, itemById } from './menus/model';
 import type { MenuItem } from './menus/model';
@@ -741,6 +742,7 @@ export function TitleRow({ compact, onShowMenus }: TitleRowProps) {
           doc={home.doc}
           menuItem={home.id}
         />
+        <MenusKey />
         <TitleField />
         {/* the clock right after the name, the save words after it, so no reserved cell stands
             between the name and the clock (Kevin, 2026-09-25: the clock sat 200 px from the words) */}

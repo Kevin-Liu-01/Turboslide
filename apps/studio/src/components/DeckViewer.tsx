@@ -212,7 +212,7 @@ export function DeckViewer({
           <>
             {deck.fallback ? (
               <span
-                className="ts-word-chip"
+                className="pt-chip"
                 {...tipProps({
                   name: 'Fixture',
                   doc: `decks/${deck.fallback} stands in for decks/${deck.id}`,

@@ -1,116 +1,272 @@
+/* The editor's frame (docs/redesign/WASH.md 6): one band across the top, and below it the slide
+   strip, the stage and the inspector standing on the room with a gap between them. The places are
+   named areas, so Customize moves a part by naming the areas again and nothing else. */
 .pt-viewer.is-editor {
-  --ts-top-h: calc(var(--pt-title-h, 44px) + var(--pt-menu-h, 28px) + var(--pt-tool-h, 40px));
-  grid-template-columns: var(--pt-sb-w) minmax(0, 1fr) 0;
-  grid-template-rows: var(--pt-title-h, 44px) var(--pt-menu-h, 28px) var(--pt-tool-h, 40px) minmax(
-      0,
-      1fr
-    );
+  --ts-strip: calc(var(--pt-sb-w) + var(--pt-gap));
+  --ts-inspector: 0px;
+  --ts-menus: 0px;
+  --ts-tools: calc(var(--pt-tool-h) + var(--pt-gap));
+  /* how far down the work begins: a surface that floats over it starts here */
+  --ts-top-h: calc(var(--pt-title-h) + var(--ts-menus));
+  box-sizing: border-box;
+  padding: 0 var(--pt-gap) var(--pt-gap);
+  grid-template-columns: var(--ts-strip) minmax(0, 1fr) var(--ts-inspector);
+  grid-template-rows: var(--pt-title-h) var(--ts-menus) var(--ts-tools) minmax(0, 1fr);
+  grid-template-areas:
+    'band band band'
+    'menus menus menus'
+    'strip tools inspector'
+    'strip stage inspector';
+}
+
+:root[data-ui-menus='row'] .pt-viewer.is-editor {
+  --ts-menus: var(--pt-menu-h);
 }
 
 .pt-viewer.is-editor[data-rpanel] {
-  grid-template-columns: var(--pt-sb-w) minmax(0, 1fr) var(--pt-panel-w, 320px);
+  --ts-inspector: calc(var(--pt-panel-w) + var(--pt-gap));
+}
+
+/* the column is kept from the first paint for an inspector that opens with the editor */
+@media (min-width: 1200px) {
+  :root[data-boot-panel] .pt-viewer.is-editor:not([data-settled]) {
+    --ts-inspector: calc(var(--pt-panel-w) + var(--pt-gap));
+  }
+}
+
+/* and it is simply there, with no arrival */
+.pt-viewer.is-editor:not([data-settled]) > .ts-rpanel {
+  animation: none;
 }
 
 .pt-viewer.is-editor[data-sb='0'] {
-  grid-template-columns: 0 minmax(0, 1fr) 0;
+  --ts-strip: 0px;
 }
 
-.pt-viewer.is-editor[data-sb='0'][data-rpanel] {
-  grid-template-columns: 0 minmax(0, 1fr) var(--pt-panel-w, 320px);
+/* compact mode and Viewing draw no tools; the band stays */
+.pt-viewer.is-editor.is-compact,
+.pt-viewer.is-editor[data-edit-mode='viewing']:not(:has(> .ts-toolbar)) {
+  --ts-menus: 0px;
+  --ts-tools: 0px;
 }
 
-/* compact mode: the menu bar and the toolbar leave, the title row keeps the Show the menus chevron */
-.pt-viewer.is-editor.is-compact {
-  --ts-top-h: var(--pt-title-h, 44px);
-  grid-template-rows: var(--pt-title-h, 44px) 0 0 minmax(0, 1fr);
-}
-
-.pt-viewer.is-editor.is-compact > .ts-menubar,
+.pt-viewer.is-editor.is-compact > .ts-menubar:not(.is-panel),
 .pt-viewer.is-editor.is-compact > .ts-toolbar {
   display: none;
 }
-.pt-viewer.is-editor[data-edit-mode='viewing'] {
-  --pt-tool-h: 0px;
+
+.pt-viewer.is-editor > .ts-title-row {
+  grid-area: band;
 }
 
-.pt-viewer.is-editor[data-edit-mode='viewing'] > .ts-toolbar {
-  display: none;
-}
-.pt-viewer.is-editor[data-edit-mode='viewing']:has(> .ts-toolbar.is-view-only) {
-  --pt-tool-h: 40px;
+.pt-viewer.is-editor > .ts-menubar {
+  grid-area: menus;
 }
 
-.pt-viewer.is-editor[data-edit-mode='viewing'] > .ts-toolbar.is-view-only {
-  display: flex;
-}
-
-/* the filmstrip: the viewer shell's sidebar in the body row of the editor grid */
+/* the strip: a slab at the side of the stage */
 .pt-viewer.is-editor > .pt-sb {
-  grid-column: 1;
-  grid-row: 4;
+  grid-area: strip;
+  min-width: 0;
+  width: var(--pt-sb-w);
+  border-radius: var(--pt-radius-lg);
 }
 
-/* the narrow overlay sits under the top rows and reaches the window's bottom edge */
+/* on a tablet the strip opens over the stage */
 .pt-viewer.is-editor > .pt-sb.is-overlay {
+  position: absolute;
   top: var(--ts-top-h);
-  bottom: 0;
+  left: var(--pt-gap);
+  bottom: var(--pt-gap);
+  width: min(70vw, 240px);
+  box-shadow: var(--pt-lift);
 }
 
-.pt-viewer.is-editor > .pt-sb-scrim {
-  top: var(--ts-top-h);
-  bottom: 0;
-}
-
-/* the canvas column: the stage over the notes pane, no rule of its own */
+/* the canvas column: the stage over the notes */
 .pt-viewer.is-editor > .pt-main {
-  grid-column: 2;
-  grid-row: 4;
+  grid-area: stage;
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
+  background: none;
 }
 
 .pt-viewer.is-editor > .pt-main > .pt-stagewrap {
   grid-row: 1;
   grid-column: 1;
+  background: none;
 }
+
 .pt-viewer.is-editor > .pt-main > .ts-notes-slot {
   grid-row: 2;
   grid-column: 1;
   min-height: 0;
-  background: var(--pt-paper);
+  margin-top: var(--pt-gap);
 }
 
 .pt-viewer.is-editor > .pt-main > .ts-notes-slot:empty {
   display: none;
 }
 
-/* the source drawer over the stage column */
 .pt-viewer.is-editor > .pt-main > .ts-drawer {
   right: 0;
 }
 
-/* the right panel column */
+/* the inspector: the slab at the other side */
 .pt-viewer.is-editor > .ts-rpanel {
-  grid-column: 3;
-  grid-row: 4;
+  grid-area: inspector;
+  justify-self: end;
+  width: var(--pt-panel-w);
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  border-radius: var(--pt-radius-lg);
+  animation: ts-slab-in var(--pt-dur-spring) var(--pt-spring) backwards;
 }
 
 .pt-viewer.is-editor:not([data-rpanel]) > .ts-rpanel {
   display: none;
 }
 
-/* present mode: the chrome leaves, the stage is the window */
-.pt-viewer.is-editor.is-present {
-  grid-template-columns: 0 minmax(0, 1fr) 0;
-  grid-template-rows: 0 0 0 minmax(0, 1fr);
+@keyframes ts-slab-in {
+  from {
+    transform: translateX(var(--ts-slab-from, 48px));
+    opacity: 0;
+  }
+}
+
+/* Customize > Slides, Inspector and Tools: the same parts in other places */
+:root[data-ui-slides='right'] .pt-viewer.is-editor {
+  grid-template-columns: var(--ts-inspector) minmax(0, 1fr) var(--ts-strip);
+  grid-template-areas:
+    'band band band'
+    'menus menus menus'
+    'inspector tools strip'
+    'inspector stage strip';
+}
+
+:root[data-ui-slides='right'] .pt-viewer.is-editor > .pt-sb {
+  justify-self: end;
+}
+
+:root[data-ui-slides='right'] .pt-viewer.is-editor > .ts-rpanel {
+  --ts-slab-from: -48px;
+  justify-self: start;
+}
+
+:root[data-ui-inspector='left']:not([data-ui-slides='right']) .pt-viewer.is-editor {
+  grid-template-columns: var(--ts-strip) var(--ts-inspector) minmax(0, 1fr);
+  grid-template-areas:
+    'band band band'
+    'menus menus menus'
+    'strip inspector tools'
+    'strip inspector stage';
+}
+
+:root[data-ui-inspector='left']:not([data-ui-slides='right']) .pt-viewer.is-editor > .ts-rpanel {
+  --ts-slab-from: -48px;
+  justify-self: start;
+}
+
+/* the slides along the bottom: a row of cards under the stage */
+@media (min-width: 721px) {
+  :root[data-ui-slides='bottom'] .pt-viewer.is-editor {
+    --ts-strip-h: 132px;
+    grid-template-columns: minmax(0, 1fr) var(--ts-inspector);
+    grid-template-rows:
+      var(--pt-title-h) var(--ts-menus) var(--ts-tools) minmax(0, 1fr)
+      calc(var(--ts-strip-h) + var(--pt-gap));
+    grid-template-areas:
+      'band band'
+      'menus menus'
+      'tools inspector'
+      'stage inspector'
+      'strip strip';
+  }
+
+  :root[data-ui-slides='bottom'][data-ui-inspector='left'] .pt-viewer.is-editor {
+    grid-template-columns: var(--ts-inspector) minmax(0, 1fr);
+    grid-template-areas:
+      'band band'
+      'menus menus'
+      'inspector tools'
+      'inspector stage'
+      'strip strip';
+  }
+
+  :root[data-ui-slides='bottom'] .pt-viewer.is-editor[data-sb='0'] {
+    --ts-strip-h: 0px;
+  }
+
+  :root[data-ui-slides='bottom'] .pt-viewer.is-editor > .pt-sb {
+    width: auto;
+    align-self: end;
+    height: var(--ts-strip-h);
+  }
+}
+
+/* the tools under the stage, all of them in one pill */
+:root[data-ui-tools='bottom'] .pt-viewer.is-editor {
+  grid-template-rows: var(--pt-title-h) var(--ts-menus) minmax(0, 1fr) var(--ts-tools);
+  grid-template-areas:
+    'band band band'
+    'menus menus menus'
+    'strip stage inspector'
+    'strip tools inspector';
+}
+
+:root[data-ui-tools='bottom'][data-ui-slides='right'] .pt-viewer.is-editor {
+  grid-template-areas:
+    'band band band'
+    'menus menus menus'
+    'inspector stage strip'
+    'inspector tools strip';
+}
+
+:root[data-ui-tools='bottom'][data-ui-inspector='left']:not([data-ui-slides='right'])
+  .pt-viewer.is-editor {
+  grid-template-areas:
+    'band band band'
+    'menus menus menus'
+    'strip inspector stage'
+    'strip inspector tools';
+}
+
+@media (min-width: 721px) {
+  :root[data-ui-tools='bottom'][data-ui-slides='bottom'] .pt-viewer.is-editor {
+    grid-template-rows:
+      var(--pt-title-h) var(--ts-menus) minmax(0, 1fr) var(--ts-tools)
+      calc(var(--ts-strip-h) + var(--pt-gap));
+    grid-template-areas:
+      'band band'
+      'menus menus'
+      'stage inspector'
+      'tools inspector'
+      'strip strip';
+  }
+
+  :root[data-ui-tools='bottom'][data-ui-slides='bottom'][data-ui-inspector='left']
+    .pt-viewer.is-editor {
+    grid-template-areas:
+      'band band'
+      'menus menus'
+      'inspector stage'
+      'inspector tools'
+      'strip strip';
+  }
+}
+
+/* the show: the frame leaves and the stage is the window */
+.pt-viewer.is-editor.is-present,
+:root:root .pt-viewer.is-editor.is-present {
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'stage';
 }
 
 .pt-viewer.is-editor.is-present > .ts-title-row,
 .pt-viewer.is-editor.is-present > .ts-menubar,
 .pt-viewer.is-editor.is-present > .ts-toolbar,
+.pt-viewer.is-editor.is-present > .pt-sb,
 .pt-viewer.is-editor.is-present > .ts-rpanel,
 .pt-viewer.is-editor.is-present > .pt-main > .ts-notes-slot {
   display: none;
@@ -119,71 +275,94 @@
 .pt-viewer.is-editor.is-present > .pt-main {
   grid-template-rows: minmax(0, 1fr) 0;
 }
+
+/* the layout plate: New slide with layout and Apply layout */
 .ts-layout-plate {
   position: fixed;
   z-index: var(--ts-layer-popover);
   box-sizing: border-box;
-  padding: 8px 8px 12px;
+  padding: var(--pt-pad);
   max-height: calc(100vh - 16px);
   overflow-y: auto;
-  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .ts-layout-plate-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 0 6px;
-  padding: 0 0 6px;
-  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-text);
-  color: var(--pt-dim);
+  margin: 0 0 var(--pt-gap);
+  font: var(--pt-weight) var(--pt-fs-lg) / 1.2 var(--pt-display);
 }
 
-@media (max-width: 900px) {
-  .pt-viewer.is-editor,
-  .pt-viewer.is-editor[data-rpanel],
-  .pt-viewer.is-editor[data-sb='0'],
-  .pt-viewer.is-editor[data-sb='0'][data-rpanel] {
-    grid-template-columns: 0 minmax(0, 1fr) 0;
-  }
-
-  /* the right panel floats over the canvas as a sheet */
-  .pt-viewer.is-editor > .ts-rpanel {
-    position: absolute;
-    top: var(--ts-top-h);
-    right: 0;
-    bottom: 0;
-    width: min(var(--pt-panel-w, 320px), 100vw);
-    grid-column: auto;
-    grid-row: auto;
-    z-index: var(--ts-layer-docked);
-  }
-
-  /* floating over the slide, the panel needs the edge its docked form leaves to the well */
-
-  .pt-viewer.is-editor > .pt-main > .ts-notes-slot {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-layout-plate {
-    animation: none;
-  }
-}
+/* unsent changes a tab found when it opened */
 .pt-viewer.is-editor > .pt-main > .pt-stagewrap > .ts-queue-plate {
   position: absolute;
-  top: 40px;
+  top: var(--pt-gap);
   left: 50%;
   z-index: 4;
   display: flex;
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
-  height: var(--pt-ctl-h);
-  padding: 0 4px 0 12px;
+  padding: 6px 6px 6px var(--pt-pad);
+  border-radius: calc(var(--pt-radius-pill) + 6px * var(--ts-round));
   transform: translateX(-50%);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs) / 1.2 var(--pt-text);
   white-space: nowrap;
+}
+
+/* a tablet: the strip and the inspector open over the stage */
+@media (max-width: 1023px) {
+  .pt-viewer.is-editor,
+  :root:root .pt-viewer.is-editor:not(.is-present) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--pt-title-h) var(--ts-menus) var(--ts-tools) minmax(0, 1fr);
+    grid-template-areas:
+      'band'
+      'menus'
+      'tools'
+      'stage';
+  }
+
+  :root:root[data-ui-tools='bottom'] .pt-viewer.is-editor:not(.is-present) {
+    grid-template-rows: var(--pt-title-h) var(--ts-menus) minmax(0, 1fr) var(--ts-tools);
+    grid-template-areas:
+      'band'
+      'menus'
+      'stage'
+      'tools';
+  }
+
+  .pt-viewer.is-editor > .ts-rpanel {
+    position: absolute;
+    top: var(--ts-top-h);
+    right: var(--pt-gap);
+    bottom: var(--pt-gap);
+    grid-area: auto;
+    width: min(var(--pt-panel-w), calc(100vw - 2 * var(--pt-gap)));
+    z-index: var(--ts-layer-docked);
+    box-shadow: var(--pt-lift);
+  }
+
+  :root[data-ui-inspector='left'] .pt-viewer.is-editor > .ts-rpanel {
+    right: auto;
+    left: var(--pt-gap);
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1023px) {
+  :root:root .pt-viewer.is-editor:not(.is-present) {
+    grid-template-columns: var(--ts-strip) minmax(0, 1fr);
+    grid-template-areas:
+      'band band'
+      'menus menus'
+      'tools tools'
+      'strip stage';
+  }
+
+  :root:root[data-ui-slides='right'] .pt-viewer.is-editor:not(.is-present) {
+    grid-template-columns: minmax(0, 1fr) var(--ts-strip);
+    grid-template-areas:
+      'band band'
+      'menus menus'
+      'tools tools'
+      'stage strip';
+  }
 }

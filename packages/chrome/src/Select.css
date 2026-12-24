@@ -1,3 +1,5 @@
+/* The dropdown (docs/redesign/WASH.md 7): a field on the control's tone whose list is the menu's
+   plate and rows (Menu.css). The system's own select is never drawn. */
 .ts-dropdown {
   display: contents;
 }
@@ -12,10 +14,11 @@
   height: var(--pt-ctl-h);
   min-height: var(--pt-ctl-h);
   margin: 0;
-  padding: 0 28px 0 10px;
+  padding: 0 34px 0 14px;
   border: 0;
   border-radius: var(--pt-radius);
   background: var(--pt-tone);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
   color: var(--pt-ink);
   font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
@@ -24,17 +27,21 @@
   cursor: pointer;
 }
 
-.ts-dropdown-trigger.is-compact {
-  height: 22px;
-  min-height: 22px;
-  min-width: 96px;
-  max-width: 220px;
-  padding: 0 24px 0 8px;
-  font-size: var(--pt-fs-sm);
+.ts-dropdown-trigger:hover:not(:disabled, [aria-disabled='true']),
+.ts-dropdown-trigger[aria-expanded='true'] {
+  background: var(--pt-tone-2);
 }
 
-.ts-dropdown-trigger:focus-visible,
-.ts-dropdown-trigger[aria-expanded='true'] {
+.ts-dropdown-trigger.is-compact {
+  height: 32px;
+  min-height: 32px;
+  min-width: 96px;
+  max-width: 220px;
+  padding: 0 28px 0 12px;
+  border-radius: calc(12px * var(--ts-round));
+}
+
+.ts-dropdown-trigger:focus-visible {
   outline: 2px solid var(--pt-ink);
   outline-offset: -2px;
 }
@@ -100,19 +107,19 @@
 .ts-dropdown-chevron {
   display: inline-flex;
   flex: 0 0 auto;
-  color: var(--pt-ink-2);
+  color: var(--pt-dim);
 }
 
 .ts-dropdown-chevron {
   position: absolute;
   top: 50%;
-  right: 8px;
+  right: 12px;
   transform: translateY(-50%);
   pointer-events: none;
 }
 
 .ts-dropdown-trigger.is-compact .ts-dropdown-chevron {
-  right: 5px;
+  right: 9px;
 }
 
 .ts-dropdown-trigger:disabled .ts-dropdown-chevron,
@@ -129,7 +136,7 @@
 }
 .ts-dropdown-list {
   min-width: 0;
-  max-height: 290px;
+  max-height: 340px;
 }
 
 .ts-dropdown-list[hidden] {
@@ -143,8 +150,8 @@
 .ts-dropdown-option.has-description {
   height: auto;
   min-height: var(--pt-row-h);
-  padding-top: 4px;
-  padding-bottom: 4px;
+  padding-top: 8px;
+  padding-bottom: 8px;
   row-gap: 2px;
 }
 
@@ -163,8 +170,8 @@
 .ts-dropdown-heading {
   display: flex;
   align-items: center;
-  height: 24px;
-  padding: 0 12px 0 38px;
+  height: 32px;
+  padding: 0 12px 0 40px;
   color: var(--pt-dim);
   font-size: var(--pt-fs-sm);
 }

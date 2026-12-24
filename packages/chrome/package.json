@@ -9,6 +9,7 @@
   },
   "exports": {
     "./tokens.css": "./src/tokens.css",
+    "./kit.css": "./src/kit.css",
     "./brand.css": "./src/brand.css",
     "./Layer": "./src/Layer.ts",
     "./place": "./src/place.ts",
@@ -32,6 +33,8 @@
     "./tip": "./src/tip.ts",
     "./feel": "./src/feel.ts",
     "./hover-plate": "./src/hover-plate.ts",
+    "./look": "./src/look.ts",
+    "./customize": "./src/customize.ts",
     "./chrome-preferences": "./src/chrome-preferences.ts",
     "./Seg": "./src/Seg.tsx",
     "./Select": "./src/Select.tsx",

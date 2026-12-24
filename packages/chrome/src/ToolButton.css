@@ -16,24 +16,6 @@
 .pt-ib.is-text {
   padding: 0 12px;
 }
-.pt-ib.is-solid {
-  flex-direction: row-reverse;
-  gap: 7px;
-  padding: 0 14px;
-}
-
-.pt-ib.is-solid svg {
-  width: 12px;
-  height: 12px;
-}
-
-.pt-ib.is-solid:hover {
-  background: transparent;
-  color: var(--pt-ink);
-}
-.pt-ib.is-solid:focus-visible {
-  outline-color: var(--pt-on-ink);
-}
 
 /* .hide-sm leaves at the narrow breakpoint, wherever the button sits */
 @media (max-width: 900px) {

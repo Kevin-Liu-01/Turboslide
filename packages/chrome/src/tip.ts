@@ -326,10 +326,25 @@ function cancelPending(): void {
  * the accessible names and the tooltip audit stay.
  */
 
+/**
+ * True when the plate would only say what the control already shows: its own whole word with no
+ * key beside it, or a name of the open menus panel, whose plate would cover the name under it.
+ */
+function repeatsItself(anchor: HTMLElement, content: TipContent): boolean {
+  if (anchor.closest('.ts-menubar.is-panel') !== null) return true;
+  if (content.key !== undefined && content.key !== '') return false;
+  const shownText = anchor.textContent.trim().toLowerCase();
+  return (
+    shownText !== '' &&
+    shownText === content.name.trim().toLowerCase() &&
+    anchor.scrollWidth <= anchor.clientWidth
+  );
+}
+
 /** Shows the tooltip for an anchor now, replacing whatever is up. */
 export function showTooltip(anchor: HTMLElement, content: TipContent): void {
   cancelPending();
-  if (tooltipsHidden() || !anchor.isConnected) return;
+  if (tooltipsHidden() || !anchor.isConnected || repeatsItself(anchor, content)) return;
   const el = ensureLayer();
   shown = { anchor, content };
   renderContent(el, content);

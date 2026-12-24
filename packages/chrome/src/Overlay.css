@@ -1,32 +1,64 @@
+/* What stands on the slide while a person works (docs/redesign/WASH.md 6): the ring, the handles,
+   the chip, the crop, the drop line and the table's own controls. Overlay.tsx places every box in
+   CSS pixels, so a line is the same weight at every zoom. The selection takes the room's hue and
+   carries a white halo, so it reads on a white slide, on a dark photograph and on a slide of its
+   own hue. Only the hover ring fades; everything else follows the pointer at once. */
+
+:root {
+  --ts-ring: 0 0 0 2px var(--pt-select), 0 0 0 3px var(--pt-select-halo);
+}
+
 .ts-hover {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--pt-select);
+  border-radius: calc(3px * var(--ts-round));
+  box-shadow: var(--ts-ring);
+  opacity: 0.55;
   pointer-events: none;
-  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
+  animation: ts-hover-in var(--pt-dur-tint) var(--pt-ease) both;
 }
+
+@keyframes ts-hover-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .ts-select {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--pt-select);
+  border-radius: calc(3px * var(--ts-round));
+  box-shadow: var(--ts-ring);
   pointer-events: none;
 }
+
+/* the others of a multi-selection stand back from the box round them all */
+.ts-select.is-extra {
+  opacity: 0.6;
+}
+
+/* ---- the chip: the object's name, and its drag surface ---- */
 .ts-select-chip {
   position: absolute;
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  height: 18px;
+  height: 24px;
   margin: 0;
-  padding: 0 6px;
+  padding: 0 10px;
   border: 0;
+  border-radius: calc(12px * var(--ts-round));
   background: var(--pt-select);
   color: var(--pt-select-text);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
   white-space: nowrap;
   pointer-events: auto;
   cursor: grab;
   appearance: none;
+}
+
+.ts-select-chip[data-kind='free-move'] {
+  cursor: move;
 }
 
 .ts-select-chip.is-static {
@@ -38,27 +70,39 @@
 }
 
 .ts-select-chip:focus-visible {
-  outline: 2px solid var(--pt-paper);
-  outline-offset: -2px;
+  outline: 2px solid var(--pt-select-halo);
+  outline-offset: -4px;
 }
+
+/* ---- a finding of Check slides on its object: dim for advice, ink for a fault ---- */
 .ts-lint-box {
   position: absolute;
   box-sizing: border-box;
-  border: 0;
+  border-radius: calc(3px * var(--ts-round));
+  box-shadow:
+    0 0 0 2px var(--pt-dim),
+    0 0 0 3px var(--pt-select-halo);
   pointer-events: none;
+}
+
+.ts-lint-box[data-severity='3'] {
+  box-shadow:
+    0 0 0 2px var(--pt-ink),
+    0 0 0 3px var(--pt-select-halo);
 }
 
 .ts-lint-box-chip {
   position: absolute;
-  left: -1px;
-  bottom: 100%;
+  left: -2px;
+  bottom: calc(100% + 6px);
   display: inline-flex;
   align-items: center;
-  height: 16px;
-  padding: 0 5px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: calc(11px * var(--ts-round));
   background: var(--pt-dim);
   color: var(--pt-on-ink);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
   white-space: nowrap;
 }
 
@@ -66,12 +110,31 @@
   background: var(--pt-ink);
 }
 
-/* the insertion line of a block drag */
+/* ---- where a dragged block lands ---- */
 .ts-drop {
   position: absolute;
   height: 0;
   pointer-events: none;
 }
+
+.ts-drop::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
+  border-radius: calc(2px * var(--ts-round));
+  background: var(--pt-select);
+  box-shadow: 0 0 0 1px var(--pt-select-halo);
+}
+
+.ts-drop-slot {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: calc(6px * var(--ts-round));
+  background: color-mix(in oklab, var(--pt-select) 14%, transparent);
+  pointer-events: none;
+}
+
+/* ---- handles: a clear hit box that draws one mark in its middle ---- */
 .ts-handle {
   position: absolute;
   box-sizing: border-box;
@@ -90,34 +153,74 @@
   box-sizing: border-box;
   pointer-events: none;
 }
+
+/* a finger's reach is wider than the mark */
+@media (pointer: coarse) {
+  .ts-handle::after {
+    content: '';
+    position: absolute;
+    inset: -14px;
+  }
+}
+
+/* a seam or an edge: a bar down the middle of the hit box, seen once the pointer finds it */
 .ts-handle[data-shape='v']::before {
   left: 50%;
   top: 0;
   bottom: 0;
-  width: 1px;
-  margin-left: -0.5px;
-  background: none;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: calc(2px * var(--ts-round));
+  background: var(--pt-select);
+  box-shadow: 0 0 0 1px var(--pt-select-halo);
 }
+
+.ts-handle[data-shape='h']::before,
+.ts-handle[data-shape='v'][data-axis='y']::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  bottom: auto;
+  width: auto;
+  height: 4px;
+  margin: -2px 0 0;
+  border-radius: calc(2px * var(--ts-round));
+  background: var(--pt-select);
+  box-shadow: 0 0 0 1px var(--pt-select-halo);
+}
+
+/* a selected block's own edges show at half strength until the pointer is on them */
+.ts-handle[data-shape='v']:not(.is-active):not(:hover):not(:focus-visible)::before,
+.ts-handle[data-shape='h']:not(.is-active):not(:hover):not(:focus-visible)::before {
+  opacity: 0;
+}
+
+/* a grip: a round knob */
 .ts-handle[data-shape='square'] {
   z-index: 2;
 }
 
 .ts-handle[data-shape='square']::before {
   inset: 0;
-  border: 0;
-  background: var(--pt-paper);
+  border-radius: calc(6px * var(--ts-round));
+  background: var(--pt-select-halo);
+  box-shadow: 0 0 0 2px var(--pt-select);
+}
+
+.ts-handle[data-shape='square']:hover::before,
+.ts-handle[data-shape='square'].is-active::before {
+  background: var(--pt-select);
+  box-shadow: 0 0 0 2px var(--pt-select-halo);
 }
 
 /* an area (a crop, a pair figure) has a cursor and no drawing */
 .ts-handle[data-shape='area']::before {
   display: none;
 }
+
+/* the slide's own handles (the seam, the plate) are silent until the pointer finds them */
 .ts-handle:not(.is-selected):not(.is-active):not(:hover):not(:focus-visible)::before {
   display: none;
-}
-
-.ts-handle.is-active[data-shape='v']::before {
-  background: var(--pt-select);
 }
 
 .ts-handle.is-active {
@@ -126,8 +229,94 @@
 
 .ts-handle:focus-visible {
   outline: 2px solid var(--pt-ink);
-  outline-offset: 1px;
+  outline-offset: 3px;
+  border-radius: calc(8px * var(--ts-round));
 }
+
+/* the eight of an object: knobs on the corners, pills along the sides */
+.ts-handle[data-kind='free-resize'][data-dir='n']::before,
+.ts-handle[data-kind='free-resize'][data-dir='s']::before,
+.ts-handle[data-kind='crop-edge'][data-dir='n']::before,
+.ts-handle[data-kind='crop-edge'][data-dir='s']::before {
+  inset: 50% auto auto 50%;
+  width: 22px;
+  height: 8px;
+  margin: -4px 0 0 -11px;
+  border-radius: calc(4px * var(--ts-round));
+}
+
+.ts-handle[data-kind='free-resize'][data-dir='e']::before,
+.ts-handle[data-kind='free-resize'][data-dir='w']::before,
+.ts-handle[data-kind='crop-edge'][data-dir='e']::before,
+.ts-handle[data-kind='crop-edge'][data-dir='w']::before {
+  inset: 50% auto auto 50%;
+  width: 8px;
+  height: 22px;
+  margin: -11px 0 0 -4px;
+  border-radius: calc(4px * var(--ts-round));
+}
+
+/* a side too short for its pill keeps a knob */
+.ts-handle[data-kind='free-resize'][data-tight]::before {
+  inset: 2px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 50%;
+}
+
+/* the ends of a line */
+.ts-handle[data-kind='line-end']::before {
+  inset: 0;
+  border-radius: 50%;
+  background: var(--pt-select-halo);
+  box-shadow: 0 0 0 2px var(--pt-select);
+}
+
+.ts-handle[data-kind='line-end'].is-active::before,
+.ts-handle[data-kind='line-end']:hover::before {
+  background: var(--pt-select);
+  box-shadow: 0 0 0 2px var(--pt-select-halo);
+}
+
+/* the turn: a larger knob that carries its arrow, standing free above the ring */
+.ts-handle[data-kind='free-rotate'] {
+  z-index: 1;
+}
+
+.ts-handle[data-kind='free-rotate']::before {
+  inset: 0;
+  border-radius: 50%;
+  background: var(--pt-select-halo);
+  box-shadow: 0 0 0 2px var(--pt-select);
+}
+
+.ts-handle[data-kind='free-rotate']::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: var(--pt-select);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 6a4 4 0 1 1-1.3-3'/%3E%3Cpath d='M9.4.9v2.4H7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  pointer-events: none;
+}
+
+.ts-handle[data-kind='free-rotate'].is-active::before,
+.ts-handle[data-kind='free-rotate']:hover::before {
+  background: var(--pt-select);
+  box-shadow: 0 0 0 2px var(--pt-select-halo);
+}
+
+.ts-handle[data-kind='free-rotate'].is-active::after,
+.ts-handle[data-kind='free-rotate']:hover::after {
+  background: var(--pt-select-text);
+}
+
+.ts-handle[data-kind='free-rotate'].is-active {
+  cursor: grabbing;
+}
+
+/* a diagram's labels and markers take the pointer while Alt is held */
 .ts-handle[data-alt-only] {
   pointer-events: none;
 }
@@ -139,7 +328,8 @@
 .ts-overlay[data-alt] .ts-handle[data-kind='dia-label']::before {
   display: block;
   inset: 0;
-  border: 0;
+  border-radius: calc(4px * var(--ts-round));
+  background: color-mix(in oklab, var(--pt-select) 18%, transparent);
 }
 
 .ts-overlay[data-alt] .ts-handle[data-kind='dia-marker']::before,
@@ -147,47 +337,30 @@
   display: block;
 }
 
+/* the room a label needs round it: it fills once something stands inside it */
 .ts-clearance {
   position: absolute;
   box-sizing: border-box;
-  border: 0;
+  border-radius: calc(4px * var(--ts-round));
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--pt-select) 45%, transparent);
   pointer-events: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ts-hover {
-    animation: none;
-  }
-}
-.ts-drop-slot {
-  position: absolute;
-  box-sizing: border-box;
-  border: 0;
-  pointer-events: none;
+.ts-clearance.is-short {
+  background: color-mix(in oklab, var(--pt-guide) 18%, transparent);
+  box-shadow: 0 0 0 2px var(--pt-guide);
 }
 
-/* the box around a multi-selection (ruling 1: the group box takes the selection colour) */
+/* ---- the box round several objects, and a group ---- */
 .ts-group {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--pt-select);
+  border-radius: calc(4px * var(--ts-round));
+  box-shadow: var(--ts-ring);
   pointer-events: none;
 }
 
-/* a positioned block's chip moves it anywhere: the move cursor names the gesture */
-.ts-select-chip[data-kind='free-move'] {
-  cursor: move;
-}
-.ts-handle[data-kind='free-resize']::before {
-  inset: 0;
-  border: 1px solid var(--pt-select);
-  background: var(--pt-paper);
-}
-
-.ts-handle[data-kind='free-resize'].is-active::before,
-.ts-handle[data-kind='free-resize']:hover::before {
-  background: var(--pt-select);
-}
+/* an object's edge is its drag surface */
 .ts-frame-edge {
   position: absolute;
   box-sizing: border-box;
@@ -195,6 +368,7 @@
   cursor: move;
   touch-action: none;
 }
+
 .ts-turn {
   position: absolute;
   pointer-events: none;
@@ -203,125 +377,93 @@
 .ts-turn > .ts-select {
   position: absolute;
 }
-.ts-handle[data-kind='free-rotate'] {
-  z-index: 1;
-}
 
-.ts-handle[data-kind='free-rotate']::before {
-  inset: 0;
-  border: 1px solid var(--pt-select);
-  border-radius: 50%;
-  background: var(--pt-paper);
-}
-
-.ts-handle[data-kind='free-rotate']::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 1px;
-  height: 13.5px;
-  margin-left: -0.5px;
-  background: var(--pt-select);
-  pointer-events: none;
-}
-
-.ts-handle[data-kind='free-rotate'].is-active::before,
-.ts-handle[data-kind='free-rotate']:hover::before {
-  background: var(--pt-select);
-}
-
-.ts-handle[data-kind='free-rotate'].is-active {
-  cursor: grabbing;
-}
-.ts-handle[data-kind='line-end']::before {
-  inset: 0;
-  border: 1px solid var(--pt-select);
-  background: var(--pt-paper);
-}
-
-.ts-handle[data-kind='line-end'].is-active::before,
-.ts-handle[data-kind='line-end']:hover::before {
-  background: var(--pt-select);
-}
+/* ---- the crop ---- */
 .ts-crop-full {
   position: absolute;
   box-sizing: border-box;
-  border: 0;
-  background: none;
   pointer-events: none;
 }
 
 .ts-crop-dim {
   position: absolute;
   box-sizing: border-box;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.5);
   pointer-events: none;
 }
 
 .ts-crop-frame {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--pt-select);
+  box-shadow: var(--ts-ring);
   pointer-events: none;
 }
 
 .ts-handle[data-kind='crop-edge']::before {
   inset: 0;
-  border: 0;
+  border-radius: calc(5px * var(--ts-round));
   background: var(--pt-select);
+  box-shadow: 0 0 0 1.5px var(--pt-select-halo);
 }
+
+/* ---- what a drag reads out, and a button under the ring ---- */
 .ts-readout {
   position: absolute;
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  height: 18px;
-  padding: 0 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: calc(12px * var(--ts-round));
   background: var(--pt-ink);
   color: var(--pt-on-ink);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
   white-space: nowrap;
   pointer-events: none;
 }
+
 .ts-bar-btn {
   position: absolute;
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  height: 22px;
+  height: 32px;
   margin: 0;
-  padding: 0 8px;
+  padding: 0 14px;
   border: 0;
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
+  border-radius: calc(16px * var(--ts-round));
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
   white-space: nowrap;
   pointer-events: auto;
   cursor: pointer;
   appearance: none;
 }
 
+.ts-bar-btn:hover {
+  background: var(--pt-ink-2);
+}
+
 .ts-bar-btn:focus-visible {
   outline: 2px solid var(--pt-ink);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
-.ts-group.is-group {
-  pointer-events: none;
-}
+
+/* ---- drawing: the sites a connector joins, and the path under the pen ---- */
 .ts-conn-site {
   position: absolute;
   box-sizing: border-box;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px 0 0 -3.5px;
-  border: 0;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
   border-radius: 50%;
-  background: var(--pt-paper);
+  background: var(--pt-select-halo);
+  box-shadow: 0 0 0 2px var(--pt-select);
   pointer-events: none;
 }
+
 .ts-draw-path {
   position: absolute;
   inset: 0;
@@ -332,43 +474,32 @@
 }
 
 .ts-draw-path polyline {
-  stroke: var(--pt-tone-3);
-  stroke-width: 1;
+  stroke: var(--pt-select);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
 .ts-draw-path circle {
-  fill: var(--pt-ink);
+  fill: var(--pt-select);
 }
 
-/* ---- the table's own controls (docs/archive/rounds/OBJECTS.md 3.3 items 1 and 4; TableOverlay.tsx) ---- */
+/* ---- a table's own controls (TableOverlay.tsx) ---- */
 .ts-table-tools {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
+
 .ts-cell-ring {
   position: absolute;
   box-sizing: border-box;
-  border: 0;
+  border-radius: calc(3px * var(--ts-round));
+  background: color-mix(in oklab, var(--pt-select) 10%, transparent);
+  box-shadow: inset 0 0 0 2px var(--pt-select);
   pointer-events: none;
 }
-.ts-handle[data-shape='h']::before,
-.ts-handle[data-shape='v'][data-axis='y']::before {
-  left: 0;
-  right: 0;
-  top: 50%;
-  bottom: auto;
-  width: auto;
-  height: 1px;
-  margin-left: 0;
-  margin-top: -0.5px;
-  background: none;
-}
 
-.ts-handle.is-active[data-shape='h']::before,
-.ts-handle.is-active[data-shape='v'][data-axis='y']::before {
-  background: var(--pt-select);
-}
 .ts-table-head {
   position: absolute;
   z-index: 1;
@@ -376,25 +507,35 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: none;
+  border-radius: calc(5px * var(--ts-round));
+  background: color-mix(in oklab, var(--pt-select) 30%, transparent);
+  /* a gap between two heads, inside the box the hit test reads */
+  background-clip: content-box;
   appearance: none;
   pointer-events: auto;
   cursor: pointer;
   touch-action: none;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-.ts-table-head:hover,
+.ts-table-head:hover {
+  background-color: color-mix(in oklab, var(--pt-select) 60%, transparent);
+}
+
 .ts-table-head:focus-visible,
 .ts-table-head.is-open {
-  background: var(--pt-tone-2);
+  background-color: var(--pt-select);
 }
+
 .ts-table-head:focus-visible {
-  outline: none;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 1px;
 }
 
 .ts-table-head:disabled {
   cursor: default;
 }
+
 .ts-table-add {
   position: absolute;
   z-index: 3;
@@ -402,32 +543,61 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--pt-paper);
-  color: var(--pt-ink);
+  background: var(--pt-select);
+  color: var(--pt-select-text);
+  box-shadow: 0 0 0 2px var(--pt-select-halo);
   transform: translate(-50%, -50%);
   pointer-events: auto;
   cursor: pointer;
   appearance: none;
   touch-action: none;
+  transition: scale var(--pt-dur-in) var(--pt-bounce);
 }
 
-.ts-table-add:hover,
-.ts-table-add:focus-visible {
-  background: var(--pt-ink);
-  color: var(--pt-on-ink);
+.ts-table-add:hover {
+  scale: 1.15;
 }
 
 .ts-table-add:focus-visible {
   outline: 2px solid var(--pt-ink);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .ts-table-add svg {
   display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-hover {
+    animation: none;
+  }
+
+  .ts-table-add {
+    transition: none;
+  }
+}
+
+/* shadows are not drawn in forced colours, so each ring is an outline there */
+@media (forced-colors: active) {
+  .ts-select,
+  .ts-group,
+  .ts-crop-frame,
+  .ts-hover,
+  .ts-lint-box,
+  .ts-cell-ring {
+    outline: 2px solid Highlight;
+  }
+
+  .ts-handle::before,
+  .ts-conn-site,
+  .ts-drop::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
 }

@@ -19,31 +19,23 @@ import type { MarkSize } from './mark-svg';
 import './presence.css';
 
 /**
- * The identity chip (gslides-parity SPEC-3 4.1, 4.2, 7.8; research 11 6.1; docs/archive/rounds/PEOPLE.md 3.4,
- * 3.7, 4.4): one monochrome mark per principal at 24, 16, 14 or 12 px, a 1 px `--pt-edge` ring
- * (`--pt-ink` for the own chip), a 1 px paper gap inside it, then the field: the package raster's
- * cells through `mark-svg.ts`, the initials in ink, or the uploaded picture when the variant is
- * `picture` (32 px at 1x and 64 px at 2x through `srcset`, the initials field under it when the
- * picture fails to load); a dashed ring for an agent, the 2 px live stripe in the participant's
- * hue over the field's bottom two rows while the roster holds a live entry, the presenter's 6 px
- * triangle, and the two ring halo over a picture. Every chip carries its accessible name (the
- * name and the trust word: "Maya, guest", "Ada Lovelace, signed in") so no fact is colour alone
- * (4.9). Names are text: the initials render through a text node. The verified badge beside a
- * name on the text surfaces is `TrustMark`, drawn by the roster row, the comment card and list,
- * the version row, the account head, the Share rows and the Profile head. An agent whose view
- * names a brand (`IdentityView.brand`; docs/SITE.md D5) draws its brand mark on paper in place of
- * the field, inside the agent's dashed ring, in its own colours.
+ * The mark of a person or an agent (docs/redesign/WASH.md 6): a disc in the hue the room granted,
+ * with their letters, their picture (32 px at 1x and 64 px at 2x through `srcset`, the letters
+ * under it when it fails to load), the agent's own brand mark, or the agent field of
+ * `mark-svg.ts`. With no granted hue the disc is quiet ink. Every mark carries its accessible name
+ * (the name and the trust word: "Maya, guest", "Ada Lovelace, signed in"), so no fact is colour
+ * alone. The verified badge beside a name on the text surfaces is `TrustMark`.
  */
 export type IdentityChipProps = {
   identity: IdentityView;
   size?: MarkSize;
-  /** the hue slot the room granted (1 to 6); the stripe and the flag colour read it */
+  /** the hue slot the room granted (1 to 6); the disc and the flag take it */
   hueSlot?: number | null;
-  /** the roster holds a live entry: the stripe is drawn */
+  /** the roster holds a live entry (`is-live`) */
   live?: boolean;
   self?: boolean;
   presenter?: boolean;
-  /** over a dithered picture: the two ring halo outside the border */
+  /** over a dithered picture: the two ring halo outside the disc */
   halo?: boolean;
   className?: string;
   /** the picture URL of a `picture` avatar, when the caller resolved one (the 64 px file, or the 128 px file for a head) */
@@ -197,7 +189,8 @@ export function IdentityChip({
           presenter: spec.presenter,
         })
       : spec;
-  const cells = markCells(drawn, size);
+  /* a person's mark is letters on their colour; an agent with no brand mark keeps its field */
+  const cells = drawn.variant === 'initials' && drawn.initials !== '' ? [] : markCells(drawn, size);
   const brand = identity.brand;
   return (
     <span
@@ -248,7 +241,7 @@ export function IdentityChip({
           width={plate}
           height={plate}
           aria-hidden="true"
-          shapeRendering="crispEdges"
+          shapeRendering={cells.length === 0 ? undefined : 'crispEdges'}
         >
           {cells.map((cell, i) => (
             <rect key={i} x={cell.x} y={cell.y} width={cell.w} height={cell.h} />
@@ -267,7 +260,6 @@ export function IdentityChip({
           ) : null}
         </svg>
       )}
-      {live && hue !== null ? <i className="ts-chip-stripe" aria-hidden="true" /> : null}
       {presenter ? <i className="ts-chip-presenter" aria-hidden="true" /> : null}
     </span>
   );

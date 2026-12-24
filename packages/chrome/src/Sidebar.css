@@ -1,33 +1,3 @@
-/* Sidebar: column one of the shell, the deck as a tree (SPEC 6.2; ported
-   from Prototemplate/src/components/viewer/Sidebar.css, directive 8.5,
-   without the site map). A 52px head (the mark, the product name, the
-   density toggle, the close button when the list is an overlay), a 40px
-   filter row (SidebarFilter.css draws the field; this sheet places the row
-   and sizes the field), then the list as a scroll region: collapsible
-   groups, one per section, each a 24px header that sticks to the top of the
-   region while its rows scroll under it, and 28px rows indented 24px behind
-   their kind glyphs. Thumbnail density, the default, widens the column
-   (ViewerShell.css sets --pt-sb-w to 256px) and every row becomes a card:
-   the number, a 16:9 frame the row's width, the title under it.
-
-   Lines (directive 8.9), 1px each, drawn once by one owner: the aside owns
-   its right edge (structural), the head and the filter row their bottom
-   edges, a row's 64x36 clone frame its own --pt-edge. Group headers and
-   rows draw no rule: the tree reads by indentation, and a group starts at
-   the 16px gap above its header (SPEC 2.2, the line law's junction table).
-   The current row draws the 2px ink bar at the column's edge and ink text;
-   a current clone frame an ink frame plus the 2px offset outline every
-   current frame in the shell uses (lint-lines allows thumb-frame for that
-   pair). Spacing (directive 8.8): 28px rows, 24px headers with 16px above,
-   8px above the tree and 32px of run-out below it. The list has no padding
-   of its own: Chromium insets a sticky box's constraint rectangle by its
-   scroll container's padding. Colors are tokens only, the row menu a .pt-float plate, no shadow;
-   motion is color over the fast duration plus the chevron's turn, off under
-   reduced motion. Outline rows skip painting off screen (content-visibility); the thumbnail
-   density rows do not, because their clones mount and unmount with the shared window
-   (gslides-parity SPEC-4 0.41) and a skipped row's cached layout result kept every clone
-   unmounted under it alive (the round four fixer round; Filmstrip.css says the same). */
-
 .pt-sb {
   grid-column: 1;
   grid-row: 1;
@@ -39,8 +9,6 @@
   overflow: hidden;
   background: var(--pt-paper);
   color: var(--pt-ink);
-  /* no rule at the right edge: the paper column beside the well separates by value
-     (docs/REBUILD.md section 9 decision 4) */
   /* opening: visible at once, the content fades in as the column widens */
   transition: opacity var(--pt-dur-spring) var(--pt-ease);
 }
@@ -78,11 +46,6 @@
     transform: none;
   }
 }
-
-/* ---- the head: the mark, the product name (never truncated), the density
-   toggle. At the 208px outline width the arithmetic is tight: 10px pad, the
-   25px mark, two 6px gaps, the 58px toggle, 6px pad, which leaves the name
-   100px, where Turboslide in Inter fits at 13.5px. ---- */
 .pt-sb-head {
   height: var(--pt-bar-h);
   flex: 0 0 var(--pt-bar-h);
@@ -90,7 +53,6 @@
   align-items: center;
   gap: 6px;
   padding: 0 6px 0 10px;
-  border-bottom: 1px solid var(--pt-hair);
 }
 
 .pt-sb-mark {
@@ -108,7 +70,7 @@ a.pt-sb-mark {
 }
 
 a.pt-sb-mark:hover {
-  outline-color: var(--pt-hair);
+  outline-color: var(--pt-tone-3);
 }
 
 a.pt-sb-mark:focus-visible {
@@ -120,8 +82,7 @@ a.pt-sb-mark:focus-visible {
   flex: 1 1 auto;
   min-width: 0;
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 13.5px;
+  font-size: var(--pt-fs);
   white-space: nowrap;
 }
 
@@ -135,7 +96,6 @@ a.pt-sb-mark:focus-visible {
   height: 40px;
   flex: 0 0 40px;
   padding: 0 6px 0 10px;
-  border-bottom: 1px solid var(--pt-hair-soft);
 }
 
 /* the sidebar's size of the shared field: 30px in the 40px row, 13px text */
@@ -164,7 +124,7 @@ a.pt-sb-mark:focus-visible {
   content: '';
   position: sticky;
   flex: 0 0 28px;
-  height: 28px;
+  height: var(--pt-row-h);
   pointer-events: none;
 }
 
@@ -185,9 +145,9 @@ a.pt-sb-mark:focus-visible {
 .pt-sb-empty {
   margin: 0;
   padding: 12px 10px;
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.5;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 /* ---- a group: the header, then its rows as its own children; 16px above
@@ -221,15 +181,13 @@ a.pt-sb-mark:focus-visible {
   margin: 0;
   padding: 0 10px;
   border: 0;
-  border-radius: 0;
   background: var(--pt-paper);
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
   text-align: left;
   cursor: pointer;
   transition: color var(--pt-dur-tint) var(--pt-ease);
@@ -263,7 +221,7 @@ a.pt-sb-mark:focus-visible {
 .pt-grp-head::after {
   content: attr(data-count);
   flex: 0 0 auto;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
 }
 
@@ -273,8 +231,8 @@ a.pt-sb-mark:focus-visible {
 }
 
 .pt-grp-head:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 /* ---- a row: a grid of the number, the kind glyph, the name and the
@@ -286,7 +244,7 @@ a.pt-sb-mark:focus-visible {
   grid-template-columns: 22px 16px minmax(0, 1fr) auto;
   column-gap: 8px;
   align-items: center;
-  height: 28px;
+  height: var(--pt-row-h);
   padding: 0 10px 0 12px;
   color: var(--pt-ink-2);
   text-decoration: none;
@@ -294,14 +252,11 @@ a.pt-sb-mark:focus-visible {
   content-visibility: auto;
   contain-intrinsic-size: auto 28px;
 }
-
-/* the derived number in tabular figures (SPEC 6.2) */
 .pt-orow-n {
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   line-height: 17px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   font-variant-numeric: var(--pt-numerals);
   text-align: right;
 }
@@ -312,22 +267,19 @@ a.pt-sb-mark:focus-visible {
   width: 16px;
   height: 16px;
   fill: currentColor;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .pt-orow-name {
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--pt-fs);
   line-height: 17px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   transition: color var(--pt-dur-tint) var(--pt-ease);
 }
-
-/* the marks at the right end: the lint badge at severity 2 or 3 and the
-   lease dot (SPEC 6.2); tokens only, never a semantic hue in chrome */
 .pt-orow-marks {
   display: inline-flex;
   align-items: center;
@@ -336,24 +288,22 @@ a.pt-sb-mark:focus-visible {
 
 .pt-orow-badge {
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 11px;
+  font-size: var(--pt-fs-sm);
   line-height: 16px;
   padding: 0 5px;
-  color: var(--pt-titanium);
-  border: 1px solid var(--pt-hair);
+  color: var(--pt-dim);
+  border: 0;
   font-variant-numeric: var(--pt-numerals);
 }
 
 .pt-orow-badge[data-severity='3'] {
   color: var(--pt-ink);
-  border-color: var(--pt-ink);
 }
 
 .pt-orow-lease {
   width: 6px;
   height: 6px;
-  background: var(--pt-titanium);
+  background: var(--pt-dim);
 }
 
 .pt-orow:hover .pt-orow-name,
@@ -361,10 +311,6 @@ a.pt-sb-mark:focus-visible {
 .pt-orow.is-active .pt-orow-name,
 .pt-orow.is-active .pt-orow-n {
   color: var(--pt-ink);
-}
-
-.pt-orow.is-active .pt-orow-name {
-  font-weight: 500;
 }
 
 .pt-orow:hover > svg,
@@ -385,22 +331,17 @@ a.pt-sb-mark:focus-visible {
 }
 
 .pt-orow:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
-
-/* ---- thumbnail density (Kevin, 2026-09-11, image 2): every row is a card, the number at
-   the top left, the 16:9 frame filling the rest of the row's width (a frame of its own, the
-   frame role), and under the frame the kind glyph and the title on one 16px line. At the 256px
-   column the frame is 204 by 114.75. ---- */
 .pt-thumb-frame.is-card {
   position: relative;
   display: block;
   box-sizing: border-box;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-paper);
+  border: 0;
+  background: var(--pt-tone);
   overflow: hidden;
   transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
@@ -444,22 +385,15 @@ a.pt-sb-mark:focus-visible {
   grid-column: 3;
   grid-row: 2;
 }
-
-/* the ink bar of the current card runs the frame's height */
 .pt-tree.is-shots .pt-orow.is-active::before {
   top: 6px;
   bottom: 30px;
 }
 
-.pt-orow:hover .pt-thumb-frame.is-card,
-.pt-orow:focus-visible .pt-thumb-frame.is-card {
-  border-color: var(--pt-ink);
-}
-
 .pt-orow.is-active .pt-thumb-frame.is-card {
-  border-color: var(--pt-ink);
   outline: 1px solid var(--pt-ink);
   outline-offset: 2px;
+  background: var(--pt-tone-3);
 }
 
 /* ThumbShot (M3): light and dark twins; the theme attribute picks one */
@@ -493,26 +427,23 @@ a.pt-sb-mark:focus-visible {
 
 :root[data-theme='dark'] .pt-shot-mat {
   padding: 6%;
-  background: var(--pt-plate);
+  background: var(--pt-tone);
 }
 
 :root[data-theme='dark'] .pt-shot-mat .pt-shot {
   position: relative;
-  border: 1px solid var(--pt-hair);
+  border: 0;
 }
-
-/* the blank plate when an item has no capture: its number in 15px titanium */
 .pt-plate {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  background: var(--pt-plate);
+  background: var(--pt-tone);
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 15px;
+  font-size: var(--pt-fs-lg);
   font-variant-numeric: var(--pt-numerals);
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -535,12 +466,6 @@ a.pt-sb-mark:focus-visible {
     transition: none;
   }
 }
-
-/* ---- edit mode (SPEC 6.2): drag to reorder, the row menu ---- */
-
-/* the row being dragged fades; the drop line is 2px ink at the top or bottom edge of the row
-   under the pointer (ink as a state, SPEC 2.2), and a section header taking a drop draws it
-   under itself */
 .pt-orow.is-dragging {
   opacity: 0.4;
 }
@@ -574,23 +499,21 @@ a.pt-sb-mark:focus-visible {
 .pt-grp-empty {
   margin: 0;
   padding: 6px 10px 6px 34px;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   line-height: 16px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
-
-/* the menu button: a 20px square at the row's right end, shown on hover, focus or while open */
 .pt-orow-more {
   appearance: none;
   width: 20px;
   height: 20px;
   margin: 0;
   padding: 0;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--pt-radius);
   background: none;
-  color: var(--pt-titanium);
-  font: 14px/1 var(--pt-display);
+  color: var(--pt-dim);
+  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-display);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -610,17 +533,13 @@ a.pt-sb-mark:focus-visible {
 .pt-orow-more:hover,
 .pt-orow-more.is-on {
   color: var(--pt-ink);
-  border-color: var(--pt-hair);
 }
 
 .pt-orow-more:focus-visible {
   opacity: 1;
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
-
-/* the menu: a 220px card on paper with the structural edge, over everything in the shell;
-   headings in titanium, items as 28px rows, rules between the groups in --pt-hair-soft */
 .pt-orow-menu {
   position: fixed;
   z-index: var(--ts-layer-popover);
@@ -628,8 +547,6 @@ a.pt-sb-mark:focus-visible {
   display: flex;
   flex-direction: column;
   padding: 4px 0;
-  /* the template group makes the menu tall: it scrolls inside, from its top (Sidebar.tsx writes
-     --ts-plate-top) to 8 px above the window's bottom */
   max-height: calc(100vh - var(--ts-plate-top, 0px) - 8px);
   overflow-y: auto;
   font-family: var(--pt-text);
@@ -638,42 +555,41 @@ a.pt-sb-mark:focus-visible {
 
 .pt-orow-menu-head {
   padding: 6px 12px 2px;
-  font-size: 11.5px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
 }
 
 .pt-orow-menu-rule {
   display: block;
   height: 1px;
   margin: 4px 0;
-  background: var(--pt-hair-soft);
+  background: none;
 }
 
 .pt-orow-menu-item {
   appearance: none;
   display: block;
   width: 100%;
-  height: 28px;
+  height: var(--pt-row-h);
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 0;
   background: none;
   color: var(--pt-ink-2);
-  font: 12.5px var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm) var(--pt-text);
   text-align: left;
   cursor: pointer;
 }
 
 .pt-orow-menu-item:hover,
 .pt-orow-menu-item:focus-visible {
-  background: var(--pt-plate);
+  background: var(--pt-tone-2);
   color: var(--pt-ink);
   outline: none;
 }
 
 .pt-orow-menu-item:disabled {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   cursor: default;
 }
 
@@ -694,7 +610,7 @@ a.pt-sb-mark:focus-visible {
 }
 
 .pt-orow-people-more {
-  font: 500 9px/1 var(--pt-display);
+  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-display);
   font-variant-numeric: var(--pt-numerals);
   color: var(--pt-ink-2);
 }

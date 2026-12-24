@@ -1,14 +1,3 @@
-/* Thumb (SPEC 5.5): the static capture over the live clone, both filling the
-   frame that holds them (.pt-thumb-frame, the sidebar mini frame, the preview
-   card); the frame draws the one line (SPEC 2.2 line law). The capture stays
-   invisible until it has decoded, then replaces the clone in one cut, so no
-   half-loaded image and no motion. Colors are the --pt- tokens only. */
-
-/* The thumbnail is its own stacking context (the realtime round, docs/REALTIME.md 2 row
-   realtime.card.chip-painted; audit-people.md defect 3): the live clone inside it carries
-   `z-index: 1` (viewer/LiveClone.tsx), and without the isolation that index competed with the
-   marks drawn after the thumbnail in a filmstrip card and painted over them. The clone's index
-   now orders the thumbnail's own children only. */
 .ts-thumb {
   position: absolute;
   inset: 0;
@@ -32,17 +21,14 @@
 .ts-thumb.is-static .ts-thumb-img {
   visibility: visible;
 }
-
-/* the blank plate when neither a capture nor html exists */
 .ts-thumb-plate {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  background: var(--pt-plate);
-  color: var(--pt-titanium);
+  background: var(--pt-tone);
+  color: var(--pt-dim);
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
 }

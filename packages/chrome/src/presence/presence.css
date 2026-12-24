@@ -1,16 +1,3 @@
-/* The presence surfaces (gslides-parity SPEC-3 4.2 to 4.5, 9.3; research 11 section 6): the
-   identity chip, the presence slot of the title row, the roster and account plates, the Following
-   plate, the flags, outlines, carets and pointers of the overlay, the announcements region. The
-   geometry hooks (.ts-flag, .ts-remote-outline, .ts-remote-pointer, .ts-following, .ts-presence)
-   are declared once in apps/studio/src/styles.css by B5 (position, fixed sizes, transform only
-   motion); this file adds the marks, the type and the one colour exception of the round: the six
-   hues on live surfaces through --ts-hue, and the two halo values over pictures. Every stored
-   surface stays monochrome. Motion is opacity and transform only; the reduced motion block at
-   the end goes still. */
-
-/* ---- the identity chip (11 6.1; docs/archive/rounds/PEOPLE.md 3.4): the 1 px ring, a 1 px paper gap inside it
-   (the padding), then the field drawn at size - 4 by IdentityChip, so no cell, picture edge or
-   stripe touches the ring ---- */
 .ts-chip {
   position: relative;
   display: inline-flex;
@@ -19,23 +6,12 @@
   align-items: center;
   justify-content: center;
   padding: 1px;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-paper);
+  border: 0;
+  background: var(--pt-tone);
   color: var(--pt-ink);
   vertical-align: middle;
   overflow: visible;
 }
-
-.ts-chip.is-self {
-  border-color: var(--pt-ink);
-}
-
-.ts-chip.is-agent {
-  border-style: dashed;
-}
-
-/* an agent's brand mark (docs/SITE.md D5): drawn on paper in its own colours, on every surface,
-   the flag's ink plate included, so a mark drawn in currentColor reads */
 .ts-chip.has-brand,
 .ts-flag .ts-chip.has-brand {
   background: var(--pt-paper);
@@ -60,14 +36,10 @@
 .ts-chip-initials {
   fill: var(--pt-ink);
   font-family: var(--pt-display);
-  font-weight: 500;
   paint-order: stroke fill;
-  stroke: var(--pt-paper);
+  stroke: var(--pt-on-ink);
   stroke-width: 2px;
 }
-
-/* the 2 px live stripe over the field's bottom two rows, in the person's hue, live surfaces only:
-   1 px inside the ring on its left, right and bottom (the paper gap), so it touches no ring */
 .ts-chip-stripe {
   position: absolute;
   left: 1px;
@@ -94,22 +66,15 @@
 .ts-trust-mark svg {
   display: block;
 }
-
-/* the presenter's 6 px right pointing triangle at the plate's bottom right, over a 1 px paper gap */
 .ts-chip-presenter {
   position: absolute;
   right: 1px;
   bottom: 1px;
   width: 0;
   height: 0;
-  border-top: 3px solid transparent;
-  border-bottom: 3px solid transparent;
-  border-left: 6px solid var(--pt-ink);
   outline: 1px solid var(--pt-paper);
   pointer-events: none;
 }
-
-/* over a dithered picture: 1 px ink inside 1 px paper, never themed (11 2.1) */
 .ts-chip.has-halo,
 .ts-flag.has-halo,
 .ts-remote-outline.has-halo,
@@ -129,7 +94,7 @@
   align-items: center;
   box-sizing: border-box;
   width: var(--pt-presence-w, 184px);
-  height: 32px;
+  height: var(--pt-ctl-h);
   flex: 0 0 var(--pt-presence-w, 184px);
 }
 
@@ -166,7 +131,6 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
   background: none;
   color: var(--pt-ink);
   height: 24px;
@@ -182,8 +146,6 @@
   opacity: 0;
   pointer-events: none;
 }
-
-/* the followed chip gains a 2 px ring in the hue: an outline outside the edge border, no layout */
 .ts-presence-chip.is-following .ts-chip {
   outline: 1px solid var(--ts-hue, var(--pt-ink));
   outline-offset: 1px;
@@ -192,7 +154,7 @@
 .ts-presence-chip:focus-visible,
 .ts-presence-more:focus-visible,
 .ts-presence-me:focus-visible {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: 1px;
 }
 
@@ -216,51 +178,30 @@
   position: static;
   flex: 0 0 auto;
 }
-
-/* the +N chip: 32 by 24, an edge border, twelve pixel tabular figures; empty until a fifth joins */
 .ts-presence-more {
   width: 32px;
-  border: 1px solid var(--pt-edge);
-  font: 500 12px/1 var(--pt-display);
+  border: 0;
+  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-display);
   font-variant-numeric: var(--pt-numerals);
+  background: var(--pt-tone);
 }
-
-/* with nobody else present the chip keeps its track and draws nothing, like the empty chip slots
-   (docs/archive/rounds/RETURN.md 4.3; return/audit-chrome.md row 25 read an empty 32 by 24 box); from the first
-   other person it draws a people glyph and opens the roster, and `+N` once a fifth joins
-   (PresenceSlot.tsx; return/build/b4.md request 6) */
 .ts-presence-more.is-empty {
   opacity: 0;
   pointer-events: none;
 }
-
-.ts-presence-more:hover {
-  border-color: var(--pt-ink);
-}
-
-/* the numeral in a box of one width whose text starts at the left edge whatever the count: "+9" to
-   "+10" moves no text node (centred in a box that grew with it, the numeral moved 1.67 px at its
-   second digit, a layout shift entry the twenty participants row of presence.spec.ts read;
-   VERIFICATION C3S-F10, build/t2.md T2-R2); 23 px is "+10" in the twelve pixel tabular figures */
 .ts-presence-count {
   width: 23px;
   text-align: left;
 }
-
-/* the rule between the +N chip and the own chip: a vertical divider inside a row (docs/archive/rounds/RETURN.md
-   4.2 item 2), --pt-hair, 1 px wide, 24 px tall beside the 24 px chips, in its own 1 px track with
-   the 8 px and 7 px tracks around it as its air */
 .ts-presence-rule {
   width: 1px;
   height: 24px;
-  background: var(--pt-hair);
+  background: none;
 }
 
 .ts-presence-me {
   width: 24px;
 }
-
-/* ---- the roster and the account plates (11 6.2, 8 P12) ---- */
 .ts-plate-menu {
   position: fixed;
   z-index: var(--ts-layer-popover);
@@ -268,7 +209,7 @@
   display: flex;
   flex-direction: column;
   padding: 4px 0;
-  font: 13px/1.3 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.3 var(--pt-text);
   outline: none;
   animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
@@ -287,21 +228,20 @@
   gap: 8px;
   box-sizing: border-box;
   width: 100%;
-  height: 32px;
+  height: var(--pt-ctl-h);
   margin: 0;
   padding: 0 10px;
   border: 0;
-  border-radius: 0;
   background: none;
   color: var(--pt-ink);
-  font: 13px/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
   text-align: left;
   cursor: pointer;
 }
 
 .ts-roster-row.is-plain {
   grid-template-columns: minmax(0, 1fr);
-  height: 28px;
+  height: var(--pt-row-h);
 }
 
 .ts-roster-row:hover,
@@ -311,7 +251,7 @@
 }
 
 .ts-roster-row.is-stub {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   cursor: default;
 }
 
@@ -345,7 +285,7 @@
 .ts-roster-trust,
 .ts-roster-meta {
   color: var(--pt-ink-2);
-  font-size: 11px;
+  font-size: var(--pt-fs-sm);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -353,7 +293,7 @@
 
 .ts-roster-act {
   color: var(--pt-ink-2);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   white-space: nowrap;
 }
 
@@ -366,7 +306,7 @@
   display: block;
   height: 1px;
   margin: 4px 0;
-  background: var(--pt-hair-soft);
+  background: none;
 }
 
 .ts-account-head {
@@ -375,7 +315,6 @@
   gap: 8px;
   align-items: center;
   padding: 6px 10px 8px;
-  border-bottom: 1px solid var(--pt-hair-soft);
   margin-bottom: 4px;
 }
 
@@ -387,7 +326,6 @@
 }
 
 .ts-account-name {
-  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -395,14 +333,11 @@
 
 .ts-account-sentence {
   color: var(--pt-ink-2);
-  font-size: 11.5px;
+  font-size: var(--pt-fs-sm);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-/* ---- the Following plate (11 6.3, 8 P4): 240 by 24, ink, over the stage; the .pt-float corner
-   and ring with the ink ground and paper text of a toast ---- */
 .ts-following-plate {
   position: absolute;
   top: var(--ts-following-top, 8px);
@@ -417,20 +352,19 @@
   margin-left: calc(var(--ts-following-w, 240px) / -2);
   padding: 0 8px;
   background: var(--pt-ink);
-  color: var(--pt-paper);
-  font: 500 13px/1 var(--pt-text);
+  color: var(--pt-on-ink);
+  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
   animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
   pointer-events: auto;
 }
 
 .ts-following-plate .ts-chip {
-  border-color: var(--pt-paper);
   background: var(--pt-ink);
 }
 
 .ts-following-plate .ts-chip-plate,
 .ts-following-plate .ts-chip-initials {
-  fill: var(--pt-paper);
+  fill: var(--pt-on-ink);
 }
 
 .ts-following-name {
@@ -447,15 +381,15 @@
   padding: 0 2px;
   border: 0;
   background: none;
-  color: var(--pt-paper);
-  font: 500 13px/1 var(--pt-text);
+  color: var(--pt-on-ink);
+  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .ts-following-stop:focus-visible {
-  outline: 1px solid var(--pt-paper);
+  outline: 2px solid var(--pt-paper);
   outline-offset: 1px;
 }
 
@@ -471,9 +405,9 @@
   height: var(--ts-flag-h, 18px);
   padding: 0 6px;
   background: var(--pt-ink);
-  color: var(--pt-paper);
-  border: 1px solid var(--pt-paper);
-  font: 500 13px/1 var(--pt-text);
+  color: var(--pt-on-ink);
+  border: 0;
+  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
   white-space: nowrap;
   overflow: hidden;
   pointer-events: none;
@@ -481,13 +415,12 @@
 }
 
 .ts-flag .ts-chip {
-  border-color: var(--pt-paper);
   background: var(--pt-ink);
 }
 
 .ts-flag .ts-chip-plate,
 .ts-flag .ts-chip-initials {
-  fill: var(--pt-paper);
+  fill: var(--pt-on-ink);
 }
 
 .ts-flag-text {
@@ -506,18 +439,9 @@
   width: auto;
   max-width: 320px;
 }
-
-/* an agent with a brand mark (docs/SITE.md D5): its flags, pointer and caret in the site accent
-   (Kevin, 2026-10-16: "an actual accent color to highlight stuff, like people, and agents"), the
-   flag a fill behind the accent's text; its outline and drag ghost keep the hue, since the accent
-   is never a border or a ring */
 .ts-flag.has-brand {
   background: var(--pt-accent-fill);
   color: var(--pt-accent-text);
-}
-
-.ts-flag.has-brand .ts-chip {
-  border-color: var(--pt-accent-text);
 }
 
 .ts-remote-caret.has-brand {
@@ -531,27 +455,16 @@
 .ts-remote-outline {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--ts-hue, var(--pt-ink));
+  border: 0;
   pointer-events: none;
 }
-
-.ts-remote-outline.is-agent {
-  border-style: dashed;
-  border-color: var(--ts-hue, var(--pt-ink));
-}
-
-/* The drag ghost (the realtime round, docs/REALTIME.md 3.5; row realtime.block.drag-live): the
-   box of a block another person is moving or resizing, drawn at the position their presence
-   frame carries in their hue, with their flag reading "moving" (menus/strings.ts PRESENCE.moving),
-   while the block's own element stays where the document has it until the op lands at the
-   release. A dashed hairline and nothing else, so it reads apart from the solid outline of a held
-   block (RemoteCursors.tsx draws it with both classes, realtime/build/r2.md R2-R6). */
 .ts-remote-outline.ts-remote-drag,
 .ts-remote-drag {
   position: absolute;
   box-sizing: border-box;
-  border: 1px dashed var(--ts-hue, var(--pt-ink));
+  border: 0;
   pointer-events: none;
+  background: var(--pt-tone);
 }
 
 .ts-remote-caret {

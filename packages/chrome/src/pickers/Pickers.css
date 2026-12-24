@@ -1,39 +1,28 @@
-/* The pickers of round two (gslides-parity SPEC-2 4.1, 6.2, section 10): the shape grids, the
-   bullet and numbering preset grids, the line decoration grid, the dash list, the colour plate and
-   the weight list. One grammar: a plate in paper with a --pt-hair frame, tiles 40 px square drawn
-   in the ink with a --pt-hair-soft edge, the pointed or focused tile in --pt-plate with an ink
-   edge, the picked one with an ink ring. An anchored plate is .pt-float (6 px, the ring); tiles
-   are square; colours are tokens only. The menu's dynamic plate (.ts-menu.is-dynamic) carries the
-   padding when a picker sits inside a submenu. */
 .ts-picker {
   display: inline-flex;
   flex-direction: column;
   gap: 6px;
   color: var(--pt-ink);
-  font: 13px/1.3 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.3 var(--pt-text);
 }
-
-/* the group labels in sentence case at 12 px, as Format options already drew them
-   (docs/archive/rounds/POLISH.md 2.5 item 42) and as the editor's dialogs draw their group
-   headings: capitals with tracking are an eyebrow the brand drops (docs/DESIGN.md 1.1) */
 .ts-picker-title {
   margin: 0;
   padding: 0 2px;
-  color: var(--pt-titanium);
-  font-size: 12px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-picker-grid {
   display: grid;
   gap: 2px;
   padding: 4px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   background: var(--pt-paper);
   outline: none;
 }
 
 .ts-picker-grid:focus-visible {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
 
@@ -44,7 +33,7 @@
   box-sizing: border-box;
   width: 40px;
   height: 40px;
-  border: 1px solid var(--pt-hair-soft);
+  border: 0;
   background: transparent;
   color: var(--pt-ink);
   cursor: pointer;
@@ -55,23 +44,17 @@
 }
 
 .ts-picker-tile.is-active {
-  border-color: var(--pt-ink);
-  background: var(--pt-plate);
+  background: var(--pt-tone-2);
 }
 
 .ts-picker-tile.is-picked {
-  box-shadow: inset 0 0 0 1px var(--pt-ink);
+  background: var(--pt-tone-3);
 }
 
 .ts-picker-tile svg {
   display: block;
   overflow: visible;
 }
-
-/* the vector round (docs/archive/rounds/VECTOR.md 2.6): the shape grids are 8 tiles of 40 px plus their gaps and
-   padding, 342 px, wider than the menu's 320 px, and the dynamic plate hides its overflow, so the
-   eighth column was clipped; a plate holding a shape grid takes the grid's own width and the
-   plate positions itself from that measurement (Menu.tsx DynamicPlate) */
 .ts-menu.is-dynamic:has(.ts-shapes) {
   max-width: none;
 }
@@ -79,7 +62,7 @@
 .ts-picker-glyphs {
   display: inline-flex;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--pt-fs);
   font-variant-numeric: var(--pt-numerals);
 }
 
@@ -88,7 +71,7 @@
 }
 
 .ts-picker-glyphs span:nth-child(3) {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 /* the dash list: one row per dash with a 64 px sample */
@@ -98,15 +81,13 @@
   padding: 4px;
   outline: none;
 }
-
-/* a list drawn inside a plate or a menu keeps its own hairline; the weight list is the plate */
 .ts-picker-list:not(.pt-float) {
-  border: 1px solid var(--pt-hair);
+  border: 0;
   background: var(--pt-paper);
 }
 
 .ts-picker-list:focus-visible {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
 
@@ -114,14 +95,14 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 28px;
+  height: var(--pt-row-h);
   padding: 0 8px;
   color: var(--pt-ink);
   cursor: pointer;
 }
 
 .ts-picker-row.is-active {
-  background: var(--pt-plate);
+  background: var(--pt-tone-2);
 }
 
 .ts-picker-row.is-picked .ts-picker-check {
@@ -132,11 +113,6 @@
   width: 12px;
   visibility: hidden;
 }
-
-/* the colour plate and the weight list anchored to a menu row or a toolbar button (SPEC-2 0.27) */
-/* an anchored plate never runs past the viewport (docs/archive/rounds/POLISH.md 2.6 item 53; audit-chrome item
-   5: Change shape and the Mask arrow opened 923 px tall plates in a 900 px viewport): it takes a
-   max height from its top to 16 px above the viewport's bottom and scrolls inside */
 .ts-plate-anchored {
   position: fixed;
   z-index: var(--ts-layer-popover);
@@ -145,10 +121,6 @@
   max-height: calc(100vh - var(--ts-plate-top, 0px) - 16px);
   overflow: hidden;
 }
-
-/* the picker inside the plate is the element that scrolls (docs/archive/rounds/POLISH.md 2.6 item 53): its box
-   ends inside the viewport, 8 px of the plate's padding and its hairline on each side of it, and
-   its last tile is reached by a scroll inside it; the walk reads the picker's own box */
 .ts-plate-anchored > .ts-picker {
   box-sizing: border-box;
   max-height: calc(100vh - var(--ts-plate-top, 0px) - 34px);
@@ -165,9 +137,9 @@
 .ts-color-swatch {
   box-sizing: border-box;
   width: 28px;
-  height: 28px;
+  height: var(--pt-row-h);
   padding: 0;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   cursor: pointer;
 }
 
@@ -188,7 +160,7 @@
 }
 
 .ts-color-swatch:focus-visible {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
 
@@ -197,30 +169,26 @@
   align-items: center;
   gap: 8px;
   margin-top: 8px;
-  color: var(--pt-titanium);
-  font-size: 12px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-color-hex input {
   box-sizing: border-box;
   width: 96px;
-  height: 26px;
+  height: var(--pt-row-h);
   padding: 0 6px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   border-radius: var(--pt-radius);
   background: var(--pt-paper);
   color: var(--pt-ink);
-  font: 12px/1 var(--pt-mono);
+  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-mono);
 }
 
 .ts-color-hex input:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
-
-/* the free colour field under the swatches (ColorField.tsx; the Glyphfield port, wave 2 item 6):
-   the area and the hue strip are structure at radius 0, the fields and buttons are controls at the
-   control radius, the thumbs are round; a white ring with a dark hairline reads on every colour */
 .ts-color-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -228,7 +196,6 @@
   width: 152px;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid var(--pt-hair-soft);
 }
 
 .ts-color-plate > .ts-color-field:first-child {
@@ -241,7 +208,7 @@
 .ts-color-hue {
   position: relative;
   box-sizing: border-box;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   cursor: crosshair;
   touch-action: none;
 }
@@ -269,7 +236,7 @@
 
 .ts-color-area:focus-visible,
 .ts-color-hue:focus-visible {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
 
@@ -305,50 +272,46 @@
   flex: 1 1 0;
   min-width: 0;
   width: 0;
-  font-size: 11px;
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-color-draft {
   flex: none;
   box-sizing: border-box;
   width: 26px;
-  height: 26px;
-  border: 1px solid var(--pt-hair);
+  height: var(--pt-row-h);
+  border: 0;
 }
 
 .ts-color-action {
   flex: none;
-  height: 26px;
+  height: var(--pt-row-h);
   padding: 0 8px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   border-radius: var(--pt-radius);
   background: var(--pt-paper);
   color: var(--pt-ink);
-  font: 12px/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-text);
   cursor: pointer;
 }
 
 .ts-color-action:hover {
-  background: var(--pt-plate);
+  background: var(--pt-tone-2);
 }
 
 .ts-color-action.is-on {
-  border-color: var(--pt-ink);
-  background: var(--pt-plate);
+  background: var(--pt-tone);
 }
 
 .ts-color-action:focus-visible {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
-
-/* the brand kit's row at the top of the colour plate (docs/archive/rounds/PRODUCT.md 4.1): six swatches over a hairline */
 .ts-color-kit {
   grid-template-columns: repeat(6, 22px);
   gap: 4px;
   padding-bottom: 8px;
   margin-bottom: 8px;
-  border-bottom: 1px solid var(--pt-hair-soft);
 }
 
 .ts-color-kit .ts-color-swatch {

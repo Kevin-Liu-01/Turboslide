@@ -1,11 +1,3 @@
-/* Insert > Logo (dialogs/Logo.tsx; docs/archive/rounds/FEATURES.md 4.3, 4.6): the search field over
-   three groups of 96 px tiles, each tile the mark drawn twice on a paper half and an ink half whose
-   grounds are the kit's two Background colours (set inline, so the dark appearance keeps both
-   halves), the title under it in 12 px, and the foot with the check, the licence row and the source
-   sentence. Katagami Text, hairline tile borders in --pt-hair, the pointed or selected tile in ink,
-   radius 0, no other decoration (docs/brand.md; the Icon dialog's grid is the precedent). Five
-   tiles fit the 640 px card's 592 px body at 1440 and at 1280 (5 by 96 plus 4 by 8 is 512). Tokens
-   only. */
 .ts-logo {
   display: flex;
   flex-direction: column;
@@ -17,11 +9,6 @@
   box-sizing: border-box;
   width: 100%;
 }
-
-/* the groups scroll together under the field in a box of one height, so the dialog keeps its size
-   from open whatever a search answers (docs/archive/rounds/POLISH.md item 39: it grew from 525 to 727 px when
-   results arrived); the foot stays in view; the room at the bottom keeps the last row's titles
-   whole when the box scrolls to its end */
 .ts-logo-groups {
   box-sizing: border-box;
   display: flex;
@@ -43,8 +30,7 @@
 /* the group labels in sentence case, the dialog's own words (item 46; the picker title's capitals
    are the shape picker's) */
 .ts-logo-group > .ts-picker-title {
-  font-size: 12px;
-  letter-spacing: 0;
+  font-size: var(--pt-fs-sm);
   text-transform: none;
 }
 
@@ -64,33 +50,24 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--pt-hair);
-  border-radius: 0;
+  border: 0;
   background: none;
   color: var(--pt-ink);
-  font: 12px/1.3 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm)/1.3 var(--pt-text);
   text-align: center;
   cursor: pointer;
 }
-
-.ts-logo-tile:hover {
-  border-color: var(--pt-edge);
-}
-
-/* the selected tile: an ink ring, the one the arrows move and Enter inserts */
 .ts-logo-tile.is-active,
 .ts-logo-tile:focus-visible {
-  border-color: var(--pt-ink);
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
+  background: var(--pt-tone-3);
 }
-
-/* the pair outside a tile (the Tailor dialog's Find button): the two halves in a hairline frame */
 .ts-logo-pair {
   display: flex;
   flex-direction: column;
   width: 96px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
 }
 
 /* a half: 96 by 60, its ground set inline from the kit; the mark centred at up to 56 px */
@@ -127,8 +104,6 @@
   height: 42px;
   fill: currentColor;
 }
-
-/* a half with no readable variant: the default drawn small on a hairline plate with the line */
 .ts-logo-plate {
   box-sizing: border-box;
   display: flex;
@@ -137,8 +112,8 @@
   gap: 2px;
   width: 84px;
   padding: 3px 4px;
-  border: 1px solid var(--pt-hair);
-  font: 10.5px/1.2 var(--pt-text);
+  border: 0;
+  font: var(--pt-weight) var(--pt-fs-sm)/1.2 var(--pt-text);
 }
 
 .ts-logo-mark.is-small {
@@ -157,7 +132,6 @@
   box-sizing: border-box;
   width: 100%;
   padding: 5px 6px 6px;
-  border-top: 1px solid var(--pt-hair-soft);
   color: var(--pt-ink);
   overflow: hidden;
   overflow-wrap: anywhere;
@@ -194,7 +168,6 @@
   flex-direction: column;
   gap: 8px;
   padding-top: 10px;
-  border-top: 1px solid var(--pt-hair-soft);
 }
 
 .ts-logo-foot .ts-dialog-check {
@@ -203,15 +176,15 @@
 
 .ts-logo-check-line {
   margin: -4px 0 0 26px;
-  color: var(--pt-titanium);
-  font-size: 12px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-logo-licence,
 .ts-logo-source {
   margin: 0;
   color: var(--pt-ink-2);
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.45;
 }
 

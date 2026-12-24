@@ -1,9 +1,3 @@
-/* The export report card (SPEC 8.5, 2.2): the conflict card's grammar (editor/edit-page.css
-   .ts-card): fixed under the bar, centered, 640px at most, paper with the one ink frame a dialog
-   state takes; a head with the title in the display face and the verdict in ink-2 over a --pt-hair
-   rule; the facts as a two-column list whose rows draw --pt-hair-soft under themselves (the
-   Perfect row states the claim of the flatten mode); the files as ruled rows with a Download
-   button each; the residual lines in titanium mono. */
 .ts-report {
   position: fixed;
   left: 50%;
@@ -12,23 +6,20 @@
   width: min(640px, calc(100vw - 48px));
   max-height: calc(100vh - var(--pt-bar-h) - 48px);
   overflow: auto;
-  /* the card is tokens.css's .pt-window: the --pt-edge frame, the 8 px corner, the ring */
   padding: 16px;
   z-index: var(--ts-layer-dialog);
-  font: 13px/1.5 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.5 var(--pt-text);
 }
 
 .ts-report-head {
   display: grid;
   gap: 4px;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--pt-hair);
 }
 
 .ts-report-head b {
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 15px;
+  font-size: var(--pt-fs-lg);
 }
 
 .ts-report-head span {
@@ -48,7 +39,6 @@
   grid-template-columns: 140px minmax(0, 1fr);
   gap: 12px;
   padding: 6px 0;
-  border-bottom: 1px solid var(--pt-hair-soft);
 }
 
 .ts-report-row dt {
@@ -72,7 +62,6 @@
   align-items: center;
   gap: 12px;
   min-height: 36px;
-  border-bottom: 1px solid var(--pt-hair-soft);
 }
 
 .ts-report-file {
@@ -82,28 +71,27 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--pt-mono);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-report-bytes {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   font-variant-numeric: var(--pt-numerals);
   white-space: nowrap;
 }
 
 .ts-report-files .pt-ib.is-text,
 .ts-report-actions .pt-ib.is-text {
-  border-color: var(--pt-hair);
-  height: 28px;
+  height: var(--pt-row-h);
 }
 
 .ts-report-residual {
   margin: 12px 0 0;
   padding: 0 0 0 16px;
   font-family: var(--pt-mono);
-  font-size: 11.5px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.5;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-report-actions {
@@ -111,8 +99,6 @@
   justify-content: flex-end;
   margin-top: 16px;
 }
-
-/* the gate's rows behind Advanced tools (docs/archive/rounds/POLISH.md item 80) */
 .ts-report-advanced {
   margin-top: 12px;
 }
@@ -120,7 +106,7 @@
 .ts-report-advanced summary {
   cursor: pointer;
   color: var(--pt-ink-2);
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-report-verdict {

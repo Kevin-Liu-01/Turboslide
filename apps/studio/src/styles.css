@@ -1,8 +1,3 @@
-/* App-level styles only. Chrome tokens come from @turboslide/chrome tokens.css
-   (SPEC 2.2) and the sheet from the theme's sheet.css and stage.css (SPEC 5.1);
-   routes/__root.tsx loads them once. Chrome type is Katagami Text at 13px (SPEC 2.2; brand.css
-   since 2026-11-01). Colors are the --pt- tokens only. */
-
 *,
 *::before,
 *::after {
@@ -19,7 +14,7 @@ body {
   background: var(--pt-paper);
   color: var(--pt-ink);
   font-family: var(--pt-text);
-  font-size: 13px;
+  font-size: var(--pt-fs);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -30,18 +25,14 @@ body {
   height: 0;
   overflow: hidden;
 }
-
-/* the fixture word chip beside the sidebar title: 11px titanium in a hair box (.ts-chip is the
-   identity chip of packages/chrome/src/presence/presence.css; docs/archive/rounds/PEOPLE.md 3.3 renamed this one) */
 .ts-word-chip {
   flex: 0 0 auto;
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 11px;
+  font-size: var(--pt-fs-sm);
   line-height: 16px;
   padding: 0 5px;
-  color: var(--pt-titanium);
-  border: 1px solid var(--pt-hair);
+  color: var(--pt-dim);
+  border: 0;
   white-space: nowrap;
 }
 
@@ -55,13 +46,11 @@ body {
 .ts-home-head {
   color: var(--pt-ink);
   padding-bottom: 24px;
-  border-bottom: 1px solid var(--pt-hair);
 }
 
 .ts-home-head h1,
 .ts-home > h1 {
   font-family: var(--pt-display);
-  font-weight: 500;
   font-size: 28px;
   line-height: 1.1;
   margin: 18px 0 0;
@@ -70,7 +59,7 @@ body {
 .ts-home-head p,
 .ts-home > p,
 .ts-home-empty {
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 1.55;
   color: var(--pt-ink-2);
   max-width: 62ch;
@@ -79,7 +68,7 @@ body {
 
 .ts-home code {
   font-family: var(--pt-mono);
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-decks {
@@ -87,36 +76,32 @@ body {
   margin: 0;
   padding: 0;
 }
-
-/* a ruled row per deck: the row role, one rule at the bottom (SPEC 2.2 line law) */
 .ts-deck-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 4px 24px;
   padding: 14px 0;
-  border-bottom: 1px solid var(--pt-hair-soft);
   color: var(--pt-ink);
   text-decoration: none;
 }
 
 .ts-deck-row b {
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 15px;
+  font-size: var(--pt-fs-lg);
 }
 
 .ts-deck-id {
   grid-column: 2;
   grid-row: 1;
   font-family: var(--pt-mono);
-  font-size: 12px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
   text-align: right;
 }
 
 .ts-deck-meta {
   grid-column: 1 / -1;
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
   color: var(--pt-ink-2);
   font-variant-numeric: var(--pt-numerals);
 }
@@ -128,25 +113,16 @@ body {
 }
 
 .ts-deck-row:focus-visible {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
 
 .ts-home-foot {
   margin-top: 32px;
-  font-size: 12px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
   font-variant-numeric: var(--pt-numerals);
 }
-
-/* ---- the collaborator layer (gslides-parity SPEC-3 4.4, 9.3; research-3 11 sections 6 and 8).
-   The geometry hooks of the classes the chrome draws remote carets, flags, outlines, pointers, the
-   Following plate, the comment markers and the presence slot with: absolute layers and fixed boxes
-   so a person joining, a name of any length or a thread growing moves nothing, and motion by
-   transform and opacity only. The hues, the identity marks and the type are the chrome's
-   (packages/chrome, packages/identity). The two halo values are the one exception to the token
-   rule above: they never swap with the theme (11 6.10), so they are absolute. The numbers are
-   mirrored by @turboslide/render/collab and pinned by its test. ---- */
 :root {
   --ts-halo-in: #070707;
   --ts-halo-out: #ffffff;
@@ -159,7 +135,6 @@ body {
   --ts-presence-tracks: 24px 4px 24px 4px 24px 4px 24px 4px 32px 8px 1px 7px 24px;
   --ts-pointer-ms: 80ms;
 }
-/* the name flag of a caret or a pointer (11 6.5): a fixed 120 by 18 box, the name ellipsized */
 .ts-flag {
   position: absolute;
   box-sizing: border-box;
@@ -176,7 +151,6 @@ body {
   box-sizing: border-box;
   pointer-events: none;
 }
-/* a remote pointer (11 6.6): a 12 by 16 box moved by transform over 80 ms, linear */
 .ts-remote-pointer {
   position: absolute;
   left: 0;
@@ -187,7 +161,6 @@ body {
   will-change: transform;
   transition: transform var(--ts-pointer-ms) linear;
 }
-/* the Following plate (11 6.3, 05 rule 4): absolute over the stage at the top centre, 240 by 24 */
 .ts-following {
   position: absolute;
   left: 50%;
@@ -197,8 +170,6 @@ body {
   margin-left: calc(var(--ts-following-w) / -2);
   box-sizing: border-box;
 }
-/* a comment marker and its count chip (11 6.8): a 20 px plate outside the anchored box; the chip
-   at least 20 px wide in tabular figures, drawn from count 1 */
 .ts-comment-marker {
   position: absolute;
   box-sizing: border-box;
@@ -213,15 +184,12 @@ body {
   font-variant-numeric: var(--pt-numerals);
   text-align: center;
 }
-/* the presence slot of the title row (11 6.2, 05 rule 4): 184 px reserved from first paint whether
-   nobody or twenty people are present; the tracks are the four other chips, the +N chip, the hair
-   rule and the own chip */
 .ts-presence {
   position: relative;
   box-sizing: border-box;
   flex: 0 0 var(--pt-presence-w, 184px);
   width: var(--pt-presence-w, 184px);
-  height: 32px;
+  height: var(--pt-ctl-h);
 }
 @media (prefers-reduced-motion: reduce) {
   .ts-remote-pointer {
@@ -232,16 +200,10 @@ body {
 :root[data-reduce-motion] .ts-remote-pointer {
   transition: none;
 }
-
-/* The pending skeletons of the ssr: false routes (gslides-parity SPEC-3 9.2 E1, P1): the same
-   grid as the shell they stand in for (EditorShell.css, PresenterConsole.css lay out the rows and
-   columns by class), the interior as plates of the final heights so first paint has the geometry
-   and the real chrome replaces it in place. Plates only, no motion, no measurement. */
 /* the grid in literal pixels, so a token stylesheet arriving late cannot move the rows */
 .pt-viewer.is-editor.ts-skeleton {
   --pt-sb-w: 256px;
   grid-template-columns: 256px minmax(0, 1fr) 0;
-  /* four rows: the bottom bar left in the product round (docs/archive/rounds/PRODUCT.md section 2 rank 25) */
   grid-template-rows: 44px 28px 40px minmax(0, 1fr);
 }
 
@@ -266,21 +228,6 @@ body {
   padding: 0 12px;
   box-sizing: border-box;
 }
-
-.ts-skeleton .ts-title-row {
-  border-bottom: 1px solid var(--pt-hair);
-}
-
-.ts-skeleton .ts-toolbar {
-  border-bottom: 1px solid var(--pt-hair);
-}
-
-/* The editor skeleton's title row (EditorSkeleton.tsx; docs/REBUILD.md 2.4 G4). The values are
-   TitleRow.css's: the 44 px row, the 10 px left inset (6 px under 480 px), the 32 px home box with
-   the 24 px mark centred, so the mark sits at x 14, y 10 (x 10 under 480 px) as the editor's does.
-   The skeleton holds them itself because it paints before the editor's chunk and its sheet
-   arrive, and they sit in this sheet, which the slides group's layout loads on /decks too, so a
-   navigation to /new or /edit waits for no new stylesheet. The box never shrinks. */
 .ts-skeleton .ts-skeleton-titlerow {
   display: flex;
   align-items: center;
@@ -305,9 +252,9 @@ body {
   justify-content: center;
   box-sizing: border-box;
   width: 32px;
-  height: 32px;
+  height: var(--pt-ctl-h);
   color: var(--pt-ink);
-  border: 1px solid transparent;
+  border: 0;
 }
 
 .ts-skeleton .ts-skeleton-home > .ts-mark {
@@ -325,7 +272,7 @@ body {
   display: block;
   width: 180px;
   height: 16px;
-  background: var(--pt-plate);
+  background: var(--pt-tone);
 }
 
 .ts-skeleton .ts-menubar-titles {
@@ -337,7 +284,7 @@ body {
 .ts-skeleton-menu {
   display: inline-block;
   padding: 0 8px;
-  font-size: 13px;
+  font-size: var(--pt-fs);
   line-height: 24px;
   color: var(--pt-ink-2);
   white-space: nowrap;
@@ -346,7 +293,6 @@ body {
 .ts-skeleton .pt-sb {
   grid-column: 1;
   grid-row: 4;
-  border-right: 1px solid var(--pt-hair);
   overflow: hidden;
 }
 
@@ -365,7 +311,7 @@ body {
 }
 
 .ts-skeleton-n {
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   line-height: 16px;
   color: var(--pt-ink-2);
   font-variant-numeric: var(--pt-numerals);
@@ -375,8 +321,8 @@ body {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: var(--pt-plate);
-  border: 1px solid var(--pt-hair);
+  background: var(--pt-tone);
+  border: 0;
   box-sizing: border-box;
 }
 
@@ -390,5 +336,5 @@ body {
 }
 
 .ts-skeleton .ts-presenter-frame.ts-skeleton-frame {
-  border: 1px solid var(--pt-hair);
+  border: 0;
 }

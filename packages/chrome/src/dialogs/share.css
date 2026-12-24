@@ -1,12 +1,3 @@
-/* The Share dialog (gslides-parity SPEC-3 6.5, 9.3; research 09 3.6, 8.5; docs/archive/rounds/PRODUCT.md section
-   2 rank 3): two stages at a fixed width of 520. The seller's stage first: the General access
-   dropdown with the role dropdown beside it, one sentence under them naming what the chosen access
-   does on this deployment, the address in a read only field with the one Copy link, the Open as
-   a slideshow checkbox, the people rows when any exist, Done. Behind the More row (Settings once
-   open): Add people, the requests band, the three link rows with their dates, the links list, the
-   gear. Rows of a fixed 40 px inside scroll regions of a fixed maximum height with the gutter
-   reserved, Pending and Expired in a fixed width chip. Every field is ruled in --pt-field, every
-   dropdown is the shared Select (DROPDOWNS.md 3). Monochrome; every box square. */
 .ts-share .ts-dialog-body {
   display: flex;
   flex-direction: column;
@@ -18,19 +9,14 @@
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  height: 32px;
+  height: var(--pt-ctl-h);
   padding: 0 10px;
   border: 0;
-  border-bottom: 1px solid var(--pt-hair-soft);
-  font-size: 12.5px;
-}
-
-.ts-share-review.has-requests {
-  border-color: var(--pt-ink);
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-share-quiet {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-share-requests {
@@ -40,7 +26,6 @@
   /* the scroll and its reserved gutter are .pt-scroll's (tokens.css) */
   max-height: 200px;
   border: 0;
-  border-top: 1px solid var(--pt-hair-soft);
 }
 
 .ts-share-request {
@@ -48,7 +33,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   padding: 8px 10px;
-  border-bottom: 1px solid var(--pt-hair-soft);
 }
 
 .ts-share-request-who {
@@ -62,7 +46,7 @@
   display: block;
   min-height: 18px;
   color: var(--pt-ink-2);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -81,7 +65,7 @@
   align-items: center;
   gap: 4px;
   margin-right: auto;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-share-claim {
@@ -90,8 +74,8 @@
   gap: 10px;
   align-items: center;
   padding: 8px 10px;
-  border: 1px solid var(--pt-ink);
-  font-size: 12.5px;
+  border: 0;
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-share-people {
@@ -110,19 +94,19 @@
 .ts-share-emails,
 .ts-share-message {
   box-sizing: border-box;
-  height: 32px;
+  height: var(--pt-ctl-h);
   padding: 0 9px;
-  border: 1px solid var(--pt-field);
+  border: 0;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  background: var(--pt-tone);
   color: var(--pt-ink);
-  font: 13px/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
 }
 
 .ts-share-emails:focus-visible,
 .ts-share-message:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-share-notify {
@@ -130,20 +114,19 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: 10px;
   align-items: center;
-  height: 32px;
+  height: var(--pt-ctl-h);
 }
 
 .ts-share-message.is-empty {
   display: block;
-  border-color: transparent;
 }
 
 /* the dropdowns are the shared Select (DROPDOWNS.md 3.7: 32 px, the field boundary, the sprite's
    chevron); a dropdown inside a 40 px people row keeps 28 px so the row holds its height */
 .ts-share-row .ts-share-role,
 .ts-share-row .ts-share-expiry {
-  height: 28px;
-  min-height: 28px;
+  height: var(--pt-row-h);
+  min-height: var(--pt-row-h);
 }
 
 /* while Add expiration is open its field takes the role field's cell over it, so the row keeps
@@ -154,10 +137,6 @@
   grid-row: 1;
   grid-column: 4;
 }
-
-/* the people and the links as ruled rows (DECK-GRAMMAR 39; docs/NEXT.md 4.1.3 item 17;
-   audit-brand-surfaces rank 21): no frame around the list; the list draws the rule above its
-   first row and every row owns the rule under it (DESIGN.md 59) */
 .ts-share-list,
 .ts-share-links {
   margin: 0;
@@ -165,12 +144,8 @@
   list-style: none;
   /* the scroll and its reserved gutter are .pt-scroll's (tokens.css) */
   max-height: 200px;
-  /* a scroll box in the body's flex column may shrink to nothing: with Anyone with the link and
-     Settings open the people list was 1 px tall and its role dropdowns could not be reached; the
-     body scrolls instead */
   flex-shrink: 0;
   border: 0;
-  border-top: 1px solid var(--pt-hair-soft);
 }
 
 .ts-share-list:empty {
@@ -185,12 +160,9 @@
   box-sizing: border-box;
   height: 40px;
   padding: 0 10px;
-  border-bottom: 1px solid var(--pt-hair-soft);
 }
 
 .ts-share-row.is-link {
-  /* the words in one column and the buttons in the other (docs/archive/rounds/POLISH.md item 96): the name on
-     the first line, the role and the dates on the second, nothing cut */
   grid-template-columns: minmax(0, 1fr) auto;
   height: auto;
   min-height: 44px;
@@ -221,7 +193,7 @@
 .ts-share-row-trust,
 .ts-share-row-email {
   color: var(--pt-ink-2);
-  font-size: 11px;
+  font-size: var(--pt-fs-sm);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -239,19 +211,19 @@
   height: 18px;
   text-align: center;
   color: var(--pt-ink-2);
-  font: 500 11px/18px var(--pt-display);
+  font: var(--pt-weight) var(--pt-fs-sm)/18px var(--pt-display);
 }
 
 .ts-share-row.is-pending .ts-share-row-chip,
 .ts-share-row.is-expired .ts-share-row-chip,
 .ts-share-row.is-pending-owner .ts-share-row-chip {
-  border: 1px solid var(--pt-hair);
+  border: 0;
 }
 
 .ts-share-row-role,
 .ts-share-row-meta {
   color: var(--pt-ink-2);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -273,7 +245,7 @@
   grid-template-columns: 16px auto minmax(0, 1fr);
   gap: 8px;
   align-items: center;
-  height: 32px;
+  height: var(--pt-ctl-h);
 }
 
 .ts-share-general-row svg {
@@ -305,7 +277,6 @@
   gap: 2px;
   width: 100%;
   padding: 6px 0;
-  border-top: 1px solid var(--pt-hair-soft);
 }
 
 .ts-share-foot {
@@ -318,7 +289,7 @@
 .ts-share-footer-sentence {
   margin: 0;
   color: var(--pt-ink-2);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
 }
 
 /* the sentence naming the deployment's mode (docs/FOCUS.md rank 1): the same quiet colour */
@@ -360,15 +331,8 @@
   font-variant-numeric: var(--pt-numerals);
   text-overflow: ellipsis;
 }
-
-/* the More row opens the second stage: a ruled row that reads Settings while open; the row
-   above it draws the line over it and it draws the line under it, no frame */
 .ts-share-more {
   border: 0;
-}
-
-.ts-share-more .ts-dialog-row.is-button {
-  border-bottom: 1px solid var(--pt-hair-soft);
 }
 
 /* the second stage: the same blocks as before, under the More row */
@@ -378,9 +342,6 @@
   gap: 10px;
   padding-top: 2px;
 }
-
-/* the three link rows of the focus round (docs/FOCUS.md 2.7), the plain addresses of a legacy
-   deck, the draft's sentence and the loading state: fixed heights, so the dialog does not move */
 .ts-share-rows {
   display: flex;
   flex-direction: column;
@@ -393,14 +354,14 @@
 
 .ts-share-legacy-sentence {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-share-draft {
   margin: 0;
   min-height: 40px;
   color: var(--pt-ink-2);
-  font-size: 13px;
+  font-size: var(--pt-fs);
 }
 
 .ts-share-loading {
@@ -410,9 +371,7 @@
   min-height: 160px;
   padding: 0 12px;
   border: 0;
-  border-top: 1px solid var(--pt-hair-soft);
-  border-bottom: 1px solid var(--pt-hair-soft);
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
 }
 
 /* ---- Publish to the web ---- */
@@ -421,6 +380,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 32px;
-  font-size: 12.5px;
+  min-height: var(--pt-ctl-h);
+  font-size: var(--pt-fs-sm);
 }

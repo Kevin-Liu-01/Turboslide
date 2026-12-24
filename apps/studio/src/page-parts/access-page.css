@@ -1,14 +1,6 @@
-/* The You need access page's sign in region (docs/archive/rounds/POLISH.md item 98; audit-pages item 35): the
-   route's own sentence carries the sign in path with its link in ink (-access-page.tsx), so the
-   chrome's question "Invited by email? …" (YouNeedAccess.tsx `ACCESS_PAGE.invited`) stays hidden
-   until it leaves the chrome (build/b5.md R8); two sentences that say one thing read as a page
-   assembled from parts. */
 .ts-access-signin > .ts-access-invited {
   display: none;
 }
-
-/* Round 1 (docs/NEXT.md 4.1.3 item 11): the page in the page frame (PageFrame.tsx), the chrome's
-   page left in the column at the frame's sizes instead of a centred 480 px box */
 .ts-access-frame .ts-access {
   max-width: 560px;
   margin: 0;

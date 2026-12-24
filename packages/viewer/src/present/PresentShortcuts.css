@@ -1,9 +1,3 @@
-/* The Keyboard shortcuts card of a show (PresentShortcuts.tsx). The help card's grammar: a scrim
-   over the viewport, the card a .pt-window (tokens.css: paper, the edge frame, the ring, the 8 px
-   window corner of docs/DESIGN.md 3.1), 26 px padding, the presenting table with the keys in the
-   first column. The scrim takes the dialog layer (DESIGN.md 2.2): through the handed in Layer hook
-   it enters the top layer; without it the z-index below orders it over the show. Fades over the
-   toast duration; still under reduced motion. */
 .ts-present-scrim {
   position: fixed;
   inset: 0;
@@ -20,7 +14,7 @@
   max-height: 92vh;
   overflow-y: auto;
   padding: 22px 26px 24px;
-  font: 13px/1.45 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.45 var(--pt-text);
 }
 
 .ts-present-card-head {
@@ -33,8 +27,7 @@
 .ts-present-card h2 {
   margin: 0;
   font-family: var(--pt-display);
-  font-size: 17px;
-  font-weight: 500;
+  font-size: var(--pt-fs-lg);
   line-height: 1.2;
 }
 
@@ -42,18 +35,18 @@
    (ShortcutsDialog.css .ts-shortcuts-group h3), where they were capitals with tracking */
 .ts-present-card h3 {
   margin: 18px 0 8px;
-  font: 500 12px/1 var(--pt-text);
-  color: var(--pt-titanium);
+  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-text);
+  color: var(--pt-dim);
 }
 
 .ts-present-card-x {
   appearance: none;
   background: none;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--pt-radius);
   color: var(--pt-ink-2);
   width: 32px;
-  height: 32px;
+  height: var(--pt-ctl-h);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -62,11 +55,10 @@
 
 .ts-present-card-x:hover {
   color: var(--pt-ink);
-  border-color: var(--pt-hair);
 }
 
 .ts-present-card-x:focus-visible {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
 
@@ -84,7 +76,6 @@
 .ts-present-keys th,
 .ts-present-keys td {
   padding: 7px 0;
-  border-top: 1px solid var(--pt-hair-soft);
   vertical-align: top;
   text-align: left;
 }
@@ -92,7 +83,6 @@
 .ts-present-keys th {
   width: 44%;
   padding-right: 16px;
-  font-weight: 500;
   color: var(--pt-ink);
 }
 
@@ -101,5 +91,5 @@
 }
 
 .ts-present-keys-note {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }

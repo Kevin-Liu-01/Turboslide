@@ -1,8 +1,3 @@
-/* The typography control: five 28px sub-rows under the Typography label, each the field's
-   14px glyph and word at the left in ink-2 and its stepper or Seg at the right, the unit in
-   11px titanium after the field and the lint mark after that. The sub-rows draw no rule of
-   their own: the control sits in one wide inspector row, which draws the one --pt-hair-soft
-   rule under itself (SPEC 2.2 line law). */
 .ts-ctl-typo {
   display: flex;
   flex-direction: column;
@@ -15,7 +10,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 28px;
+  min-height: var(--pt-row-h);
 }
 
 .ts-ctl-typo-label {
@@ -23,14 +18,14 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   color: var(--pt-ink-2);
   white-space: nowrap;
 }
 
 .ts-ctl-typo-label svg {
   fill: currentColor;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   flex: 0 0 auto;
 }
 
@@ -42,15 +37,10 @@
 }
 
 .ts-ctl-typo-unit {
-  font-size: 11px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
   min-width: 18px;
 }
-
-/* The Tabular figures row (docs/archive/rounds/FEATURES.md 3.1 item 4): the label stacks its sentence under the
-   word in 11px titanium, so the row reads as a seller's sentence and not a typographer's term;
-   the check row at the right is the check control's own (check.css). A disabled row (a face
-   without tnum) keeps the sentence, which then names the reason. */
 .ts-ctl-typo-numerals {
   align-items: flex-start;
   padding: 4px 0;
@@ -70,12 +60,12 @@
 }
 
 .ts-ctl-typo-sentence {
-  font-size: 11px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.35;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   max-width: 200px;
 }
 
 .ts-ctl-typo-numerals[data-available='no'] .ts-ctl-typo-label-line {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }

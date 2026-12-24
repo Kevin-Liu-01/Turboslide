@@ -1,6 +1,3 @@
-/* The check row's control: a 16px square in --pt-hair that fills ink when checked, with the
-   word on or off beside it in 12px titanium. The native input stays in the tree, clipped, so
-   the label, the keyboard and the window API reach it. */
 .ts-ctl-check {
   position: relative;
   display: inline-flex;
@@ -27,34 +24,25 @@
   height: 16px;
   box-sizing: border-box;
   border-radius: var(--pt-radius-sm);
-  border: 1px solid var(--pt-hair);
+  border: 0;
   background: var(--pt-paper);
   transition:
     border-color var(--pt-dur-tint) var(--pt-ease),
     background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-.ts-ctl-check:hover .ts-ctl-check-box {
-  border-color: var(--pt-ink-2);
-}
-
 .ts-ctl-check input:checked + .ts-ctl-check-box {
   background: var(--pt-ink);
-  border-color: var(--pt-ink);
 }
 
 .ts-ctl-check input:focus-visible + .ts-ctl-check-box {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
 
-.ts-ctl-check input:disabled ~ .ts-ctl-check-box {
-  border-color: var(--pt-hair-soft);
-}
-
 .ts-ctl-check-word {
-  font-size: 12px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
   min-width: 18px;
 }
 

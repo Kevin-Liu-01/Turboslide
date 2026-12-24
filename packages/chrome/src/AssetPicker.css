@@ -1,28 +1,18 @@
-/* The asset picker (SPEC 6.5, 2.2): a --pt-hair box under the asset control, the filter field
-   and the role Seg in a head row with --pt-hair under it, then a scrolling list of rows that
-   draw --pt-hair-soft under themselves (the last none). Each row: the twins side by side in
-   --pt-edge frames, the id in the mono stack, the role and size in titanium. Ink is a state:
-   the picked row's frame; the keyboard cursor takes the plate ground. Radius 0, no shadow. */
 .ts-asset-picker {
   display: flex;
   flex-direction: column;
   width: 100%;
   max-height: 320px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   background: var(--pt-paper);
   color: var(--pt-ink);
 }
-
-/* the head wraps, the filter on its own line, so the role controls keep their words: in one row
-   that did not wrap the role Seg shrank until All, Openers and Moods drew over each other (the
-   dropdown round's last visual pass, F4) */
 .ts-asset-picker-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
   padding: 6px 8px;
-  border-bottom: 1px solid var(--pt-hair);
 }
 
 .ts-asset-picker-filter {
@@ -30,24 +20,21 @@
   min-width: 0;
   height: 22px;
   padding: 0 8px;
-  border: 1px solid var(--pt-field);
+  border: 0;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  background: var(--pt-tone);
   color: var(--pt-ink);
-  font: 12px var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm) var(--pt-text);
 }
 
 .ts-asset-picker-filter:focus-visible {
   outline: none;
-  border-color: var(--pt-ink);
 }
 
 .ts-asset-picker-roles {
   flex: 0 0 auto;
   min-width: 0;
 }
-
-/* the role Seg draws words, where the small variant draws 28 px icon squares (Seg.css) */
 .ts-asset-picker-head .pt-seg {
   flex: 0 0 auto;
 }
@@ -68,8 +55,8 @@
 
 .ts-asset-picker-empty {
   padding: 10px 8px;
-  font-size: 12px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
 }
 
 .ts-asset-picker-row {
@@ -85,8 +72,6 @@
   margin: 0;
   padding: 6px 8px;
   border: 0;
-  border-bottom: 1px solid var(--pt-hair-soft);
-  border-radius: 0;
   background: var(--pt-paper);
   color: var(--pt-ink);
   font-family: var(--pt-text);
@@ -99,12 +84,12 @@
 }
 
 .ts-asset-picker-row.is-cursor {
-  background: var(--pt-plate);
+  background: var(--pt-tone);
 }
 
 .ts-asset-picker-row:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-asset-picker-twins {
@@ -120,8 +105,8 @@
   aspect-ratio: 16 / 9;
   object-fit: cover;
   box-sizing: border-box;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-plate);
+  border: 0;
+  background: var(--pt-tone);
 }
 
 .ts-asset-picker-twins img[data-theme='dark'] {
@@ -134,12 +119,12 @@
 }
 
 .ts-asset-picker-row.is-picked .ts-asset-picker-twins img {
-  border-color: var(--pt-ink);
+  background: var(--pt-tone-3);
 }
 
 .ts-asset-picker-id {
   font-family: var(--pt-mono);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   color: var(--pt-ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -147,8 +132,8 @@
 }
 
 .ts-asset-picker-meta {
-  font-size: 11.5px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

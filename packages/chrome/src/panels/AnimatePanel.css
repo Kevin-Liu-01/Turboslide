@@ -1,5 +1,3 @@
-/* The Animate panel (HTML-SLIDES-DESIGN 2.5, its first part): one card per effect of the selected
-   object, then Add animation. Katagami Text, the radius ladder, hairlines from the tokens. */
 .ts-animate-body {
   display: flex;
   flex-direction: column;
@@ -9,8 +7,8 @@
 
 .ts-animate-none {
   margin: 0;
-  color: var(--pt-titanium);
-  font-size: 12px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-animate-list {
@@ -31,7 +29,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   border-radius: var(--pt-radius-lg);
 }
 
@@ -40,18 +38,17 @@
   align-items: center;
   gap: 8px;
   min-height: 24px;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-animate-role {
   color: var(--pt-ink);
-  font-weight: 500;
 }
 
 .ts-animate-step {
   flex: 1;
   min-width: 0;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-animate-field {
@@ -59,8 +56,8 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  font-size: 12px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
 }
 
 .ts-animate-field .ts-dropdown-trigger {
@@ -69,7 +66,7 @@
 
 .ts-animate-kind {
   color: var(--pt-ink);
-  font-size: 13px;
+  font-size: var(--pt-fs);
 }
 
 .ts-animate-times {
@@ -81,18 +78,18 @@
 .ts-animate-field input[type='number'] {
   box-sizing: border-box;
   width: 100%;
-  min-height: 32px;
+  min-height: var(--pt-ctl-h);
   padding: 0 8px;
-  border: 1px solid var(--pt-field);
+  border: 0;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  background: var(--pt-tone);
   color: var(--pt-ink);
-  font: 13px/1.4 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.4 var(--pt-text);
 }
 
 .ts-animate-field input[type='number']:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-animate-body > .ts-dropdown-trigger {

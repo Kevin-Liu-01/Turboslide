@@ -1,10 +1,3 @@
-/* The Insert menu (InsertMenu.tsx): the toolbar's ToolButton plus a 344px card under it in the
-   row menu's grammar (Sidebar.css .pt-orow-menu, ExportMenu.css .ts-export): paper, one --pt-hair
-   frame, 11.5px titanium group heads, 28px rows with a 16px glyph in titanium and the word in
-   ink-2 (ink on hover), --pt-hair-soft rules between the groups. The Shape row carries its five
-   variants as 24px glyph squares, bordered on hover in --pt-hair and never at rest. The sprite
-   picker (IconPicker.css) takes the card while an icon is being picked. Colors are tokens only,
-   the card .pt-float (6 px, the ring), no shadow; the fade over the fast duration. */
 .ts-insert-anchor {
   display: inline-flex;
   align-items: center;
@@ -19,29 +12,29 @@
   display: flex;
   flex-direction: column;
   padding: 6px 0 8px;
-  font: 12.5px/1.4 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm)/1.4 var(--pt-text);
   animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .ts-insert-head {
   padding: 6px 14px 2px;
-  font-size: 11.5px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
 }
 
 .ts-insert-rule {
   display: block;
   height: 1px;
   margin: 6px 0;
-  background: var(--pt-hair-soft);
+  background: none;
 }
 
 .ts-insert-note {
   margin: 0;
   padding: 6px 14px;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.45;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-insert-row,
@@ -52,14 +45,13 @@
   align-items: center;
   column-gap: 10px;
   width: 100%;
-  min-height: 28px;
+  min-height: var(--pt-row-h);
   margin: 0;
   padding: 0 14px;
   border: 0;
-  border-radius: 0;
   background: none;
   color: var(--pt-ink-2);
-  font: 12.5px var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm) var(--pt-text);
   text-align: left;
   cursor: pointer;
 }
@@ -70,18 +62,18 @@
 
 .ts-insert-row:hover,
 .ts-insert-row:focus-visible {
-  background: var(--pt-plate);
+  background: var(--pt-tone-2);
   color: var(--pt-ink);
   outline: none;
 }
 
 .ts-insert-row.is-needs {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-insert-ic {
   display: inline-flex;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-insert-ic svg {
@@ -103,15 +95,13 @@
 }
 
 .ts-insert-needs {
-  font-size: 11px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 150px;
 }
-
-/* the shape variants: five 24px squares, the shape drawn in the current color */
 .ts-insert-variants {
   display: inline-flex;
   gap: 2px;
@@ -126,7 +116,7 @@
   height: 24px;
   margin: 0;
   padding: 0;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--pt-radius-sm);
   background: none;
   color: var(--pt-ink-2);
@@ -138,12 +128,11 @@
 
 .ts-insert-variant:hover {
   color: var(--pt-ink);
-  border-color: var(--pt-hair);
 }
 
 .ts-insert-variant:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-insert-iconpick {

@@ -1,7 +1,3 @@
-/* The stepper: two 22px squares either side of a 64px number field, 22px tall like every
-   field in a 32px row (5px from the row's rule). The field draws the one --pt-hair box (ink
-   while focused); the buttons are .pt-ib icon squares and draw their border only on hover, as
-   every shell button does, so the three read as one control with one line. */
 .ts-ctl-stepper {
   display: inline-flex;
   align-items: center;
@@ -14,9 +10,8 @@
   padding: 0;
   justify-content: center;
   font-family: var(--pt-display);
-  font-size: 15px;
+  font-size: var(--pt-fs-lg);
   line-height: 1;
-  font-weight: 400;
 }
 
 .ts-ctl-number {
@@ -25,11 +20,11 @@
   width: 64px;
   height: 22px;
   padding: 0 8px;
-  border: 1px solid var(--pt-field);
+  border: 0;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  background: var(--pt-tone);
   color: var(--pt-ink);
-  font: 12px var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm) var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
   text-align: right;
   transition: border-color var(--pt-dur-tint) var(--pt-ease);
@@ -42,22 +37,17 @@
 }
 
 .ts-ctl-number::placeholder {
-  color: var(--pt-titanium);
-}
-
-.ts-ctl-number:hover {
-  border-color: var(--pt-ink-2);
+  color: var(--pt-dim);
 }
 
 .ts-ctl-number:focus-visible {
   outline: none;
-  border-color: var(--pt-ink);
 }
 
 .ts-ctl-snap {
   margin-left: 4px;
-  font-size: 11px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
   white-space: nowrap;
 }
 

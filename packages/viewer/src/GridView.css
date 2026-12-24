@@ -1,12 +1,3 @@
-/* The grid (SPEC 5.5): every slide at once as live clones over the stage, a
-   paper scroll region with an auto-fill grid of 300px minimum tiles and
-   section labels spanning every column. The tile classes (.pt-thumb,
-   .pt-thumb-frame, .pt-sec-label) are Prototemplate's (Sidebar.css and
-   GridView.css, PORTED_FROM.json), kept so scripts/lint-lines.mjs's allow
-   list (thumb-frame) still names the active frame's two strokes. The frame
-   draws the frame role (--pt-edge); ink appears only on the hovered and the
-   active frame (SPEC 2.2 line law). */
-
 .pt-grid {
   position: absolute;
   inset: 0;
@@ -30,10 +21,8 @@
   margin: 0;
   padding: 8px 0 0;
   line-height: 1;
-  border-top: 1px solid var(--pt-hair);
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 13.5px;
+  font-size: var(--pt-fs);
   color: var(--pt-ink);
 }
 
@@ -41,16 +30,6 @@
   border-top: 0;
   padding-top: 0;
 }
-
-/* a frame item: the number column, then the frame and its title. The 3px
-   pad (and the matching negative margin) keeps the active frame's offset
-   outline inside the tile's box. A 300px column holds a 272px frame at 16:9
-   plus its title. The tiles carry no `content-visibility: auto` since the
-   round four fixer round: the clones are windowed by the observer
-   (gslides-parity SPEC-4 0.41; useNearWindow in GridView.tsx), so an off
-   screen tile holds its frame and number alone, and a skipped tile's cached
-   layout result kept the clone unmounted under it alive (Filmstrip.css
-   records the measurement). */
 .pt-thumb {
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr);
@@ -67,9 +46,8 @@
 
 .pt-thumb .n {
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 12.5px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
   font-variant-numeric: var(--pt-numerals);
   text-align: right;
   padding-top: 3px;
@@ -87,9 +65,9 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border: 1px solid var(--pt-edge);
+  border: 0;
   overflow: hidden;
-  background: var(--pt-paper);
+  background: var(--pt-tone);
   transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
@@ -110,19 +88,14 @@
   visibility: visible;
 }
 
-.pt-thumb:hover .pt-thumb-frame,
-.pt-thumb:focus-visible .pt-thumb-frame {
-  border-color: var(--pt-ink);
-}
-
 .pt-thumb.is-active .pt-thumb-frame {
-  border-color: var(--pt-ink);
   outline: 1px solid var(--pt-ink);
   outline-offset: 2px;
+  background: var(--pt-tone-3);
 }
 
 .pt-thumb-title {
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.35;
   color: var(--pt-ink-2);
   margin-top: 7px;
@@ -138,25 +111,19 @@
   }
 }
 
-/* ---- the editor's grid (gslides-parity SPEC 4.4) ---- */
-
 /* the tile width is the page's setting: 200, 300 or 400 px (GRID_TILE_SIZES) */
 .pt-grid.is-edit .pt-thumbs {
   grid-template-columns: repeat(auto-fill, minmax(var(--pt-grid-tile, 300px), 1fr));
 }
-
-/* the selected cards ring in ink; the current card is one of them */
 .pt-grid.is-edit .pt-thumb.is-selected .pt-thumb-frame {
-  border-color: var(--pt-ink);
   outline: 1px solid var(--pt-ink);
   outline-offset: 2px;
+  background: var(--pt-tone-3);
 }
 
 .pt-grid.is-edit .pt-thumb:not(.is-selected).is-active .pt-thumb-frame {
   outline: none;
 }
-
-/* a skipped slide: 40 percent with the eye-slash glyph at the top right (SPEC 4.1) */
 .pt-thumb.is-skipped .pt-thumb-frame > .ts-sheet,
 .pt-thumb.is-skipped .pt-thumb-frame > .pt-thumb-shot {
   opacity: 0.4;
@@ -172,16 +139,13 @@
   place-items: center;
   background: var(--pt-paper);
   color: var(--pt-ink-2);
-  border: 1px solid var(--pt-hair);
+  border: 0;
 }
 
 .pt-thumb-skip svg {
   width: 14px;
   height: 14px;
 }
-
-/* drag: the dragged tiles fade; the drop line is 2px ink at the left or right edge of the tile
-   under the pointer (ink as a state, SPEC 2.2) */
 .pt-thumb.is-dragging {
   opacity: 0.4;
 }
@@ -207,10 +171,6 @@
 .pt-thumb[data-drop='after']::after {
   right: -14px;
 }
-
-/* the minus and plus at the bottom left (R02 section 5): a 32px paper bar with the shell's icon
-   buttons, pinned over the region's corner; a small plate at the 6 px corner of docs/DESIGN.md
-   3.1, its buttons at that corner less the 1 px frame */
 .pt-grid-size {
   position: sticky;
   bottom: 12px;
@@ -220,19 +180,19 @@
   width: max-content;
   margin: 0 0 12px 12px;
   background: var(--pt-paper);
-  border: 1px solid var(--pt-hair);
+  border: 0;
   border-radius: var(--pt-radius);
   z-index: 1;
 }
 
 .pt-grid-size .pt-ib {
   width: 30px;
-  height: 30px;
+  height: var(--pt-ctl-h);
   border-radius: calc(var(--pt-radius) - 1px);
 }
 
 .pt-grid-size .pt-ib:disabled {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   cursor: default;
   opacity: 0.5;
 }

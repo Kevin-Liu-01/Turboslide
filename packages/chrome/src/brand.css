@@ -1,24 +1,8 @@
-/* The Turboslide identity sheet (gslides-parity SPEC-4 0.8, 0.9, 0.40, 1.8; docs/NEXT.md 4.1.2 and
-   4.1.3 items 1 and 2). Imported once by the studio's root route after tokens.css. It declares the
-   sixteen `--ts-` tokens the /home page, /decks, Not found, the empty states and the title row
-   mark read, mirrored as data by packages/theme/src/brand.ts BRAND_TOKENS and pinned by
-   brand.test.ts (the pattern of tokens.ts and tokens.test.ts). No colour, no radius, no duration:
-   every colour on an identity surface resolves inside the `--pt-` set of tokens.css. The sheet
-   also carries the two view transition rules of 0.40, the `.ts-mark` and `.ts-tile` classes
-   TurboslideMark.tsx draws with, the lockup (AppBarBrand.tsx) and the Not found page's frame
-   (__root.tsx NotFound). Round three's ten `--ts-` presence tokens live in
-   apps/studio/src/styles.css and are not identity tokens. Since 2026-10-31 it also points the
-   chrome's three face tokens at Katagami for every route (the block after the media block). */
-
 :root {
   /* one dither cell at 1x: a twin is 1600 by 900 at 2 px cells, shown at that size with
      image-rendering: pixelated and cropped, never scaled */
   --ts-cell: 2px;
-  /* the title row mark: the 24 px square, the mark at a 16 px cap on whole rows */
   --ts-mark: 24px;
-  /* the deck's type ladder (Prototemplate deck/slides/29-ladder.html; C's build table): the
-     display, the band head, the subhead, the row title, the lead, the body, the small size and
-     the label, weight 500 on the four heads */
   --ts-h1: 3.7rem;
   --ts-h2: 2.25rem;
   --ts-h3: 1.375rem;
@@ -35,7 +19,6 @@
   --ts-gutter: 40px;
   --ts-nav-h: 58px;
   --ts-cross: 9px;
-  /* the plate is the ground showing through and draws no rule */
   --ts-plate: var(--pt-paper);
 }
 
@@ -47,29 +30,16 @@
     --ts-figure: 32px;
   }
 }
-
-/* The interface faces (Kevin, 2026-10-30: "use katagami instead of inter and our mono";
-   2026-10-31: "also use more katagami everywhere"; 2026-11-01: "make the whole turboslide in
-   katagami text"): every route's chrome draws Katagami Text, and Katagami Mono where it shows
-   code, an id or a token. The faces and their metric matched
-   fallbacks are apps/studio/src/components/site/fonts/katagami.css, cut by
-   scripts/fonts/subset-katagami.py and linked on every route before tokens.css; this sheet is
-   linked after tokens.css (routes/__root.tsx), so these three values replace its Inter and system
-   stacks on :root while tokens.css keeps every --pt- name and value. Tabular figures stay
-   --pt-numerals: Katagami Text carries tnum and zero. No slide reads these tokens: a slide's root
-   is .ts-sheet, whose font-family is the theme's --text (packages/render/src/block-css.ts), Inter
-   in the nine themes of the library, and the brand lint's css/inter-only fails a .ts-sheet rule
-   that names a Katagami face or one of these tokens. */
+/* The interface's faces (docs/redesign/WASH.md 3): Katagami Round for everything a person reads or
+   presses, Katagami Mono for code, ids and tokens. The docs set their long reading in Katagami Text
+   (docs.css). The faces are apps/studio/src/components/site/fonts/katagami.css. No slide reads
+   these tokens: a slide's root is .ts-sheet, whose family is its theme's. */
 :root {
-  --pt-display: 'Katagami Text', 'Katagami Text Fallback', 'Helvetica Neue', Arial, sans-serif;
-  --pt-text: 'Katagami Text', 'Katagami Text Fallback', 'Helvetica Neue', Arial, sans-serif;
+  --pt-display: 'Katagami Round', 'Katagami Round Fallback', 'Helvetica Neue', Arial, sans-serif;
+  --pt-text: 'Katagami Round', 'Katagami Round Fallback', 'Helvetica Neue', Arial, sans-serif;
+  --pt-read: 'Katagami Text', 'Katagami Text Fallback', 'Helvetica Neue', Arial, sans-serif;
   --pt-mono: 'Katagami Mono', 'Katagami Mono Fallback', ui-monospace, Menlo, monospace;
 }
-
-/* View transitions (SPEC-4 0.40; docs/REBUILD.md 2.3): a route change's old root fades over the
-   view's out duration and the new one over its in duration, both on the house curve with no
-   delay. tokens.css sets both to 0 ms under reduced motion, so that reader gets the cut. Slide
-   changes keep SlideView.tsx's keyed fade. */
 ::view-transition-old(root) {
   animation-duration: var(--pt-dur-view-out);
   animation-timing-function: var(--pt-ease);
@@ -79,39 +49,15 @@
   animation-duration: var(--pt-dur-view);
   animation-timing-function: var(--pt-ease);
 }
-
-/* The mark (TurboslideMark.tsx): currentColor, sized by the component's width and height
-   attributes; the title row's sheet reads --ts-mark over them (TitleRow.css). The vector at every
-   size since 2026-10-30 (Kevin: "dont use the pixelated logo"): its slanted edges keep their anti
-   aliasing and its horizontal edges sit on whole rows. Never a gradient, a second colour, a
-   rounded corner or a rotation. */
 .ts-mark {
   display: inline-block;
   flex: 0 0 auto;
   fill: currentColor;
   vertical-align: middle;
 }
-
-/* The tile (SPEC-4 0.4): the favicon's placement of the mark, alone in the host's ink with no
-   plate and no frame since 2026-11-09, as icon.svg draws it. */
 .ts-tile .ts-tile-mark {
   fill: var(--pt-ink);
 }
-
-/* The lockup (docs/NEXT.md 4.1.2; brand-a 32 to 43): the mark at the word's cap, the baselines
-   met, half the cap between the mark's ink and the word's T. The product draws one size, the
-   22 px word beside the mark's 24 px placement (AppBarBrand.tsx, size 24), in Katagami Text 500
-   since 2026-11-01. Read from the release file's own tables (KatagamiText.woff2 2.0, 2048 units
-   to the em, the wght axis at 500): the cap is 1490 units, 16.01 px at 22 px, the mark's cap on
-   rows 4 to 20 of its 24 px square. Both links are 24 px tall with their content centred, so the
-   word's baseline lands on row 20 with the mark's: the typo ascender and descender (1984 and 494,
-   USE_TYPO_METRICS set) put it 0.8638 em under the top of a line height of 1, 20.00 px in the
-   box. The gap is half the cap (8.00 px) less the T's left bearing (77 units, 0.83 px; the face
-   has no optical size axis) less the 0.23 px of the square right of the mark's ink: 6.95 px,
-   drawn 7 px. The word keeps the face's own spacing. The mark keeps its own width and height
-   attributes, so a size that is not the 24 px step draws its own crisp step centred in the 24 px
-   box. The mark links to the files page and the word to the product page; focus is the shell's
-   1 px ink ring, offset so it clears the glyphs. */
 .ts-brand-lockup {
   display: inline-flex;
   align-items: center;
@@ -139,8 +85,7 @@
 
 .ts-brand-lockup-word {
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 22px;
+  font-size: var(--pt-fs-xl);
   line-height: 1;
   white-space: nowrap;
 }
@@ -153,19 +98,9 @@
 
 .ts-brand-lockup-mark:focus-visible,
 .ts-brand-lockup-word:focus-visible {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
-
-/* The loading curtain (SPEC-4 0.15; the studio's EditorSkeleton and PresenterSkeleton): the
-   empty state's figure twin at integer cells where the sheet will be, aligned to the box's top
-   left corner so no cell is split, the light twin on light chrome and the dark twin under the
-   theme attribute. In the editor's skeleton a host laid over the stage box (the stage is
-   positioned, ViewerShell.css) carries a 16:9 child that fits it the way the sheet will, through
-   container query units, so the stage box itself is untouched; in the presenter's skeleton the
-   current slide's frame is the box. The skeleton's boxes are unchanged, so nothing moves when the
-   sheet replaces the picture; the selectors outrank the skeleton sheet's one class and two class
-   rules on the same boxes. The ramp texture of 0.15 is the Progress component's. */
 .ts-skeleton .ts-skeleton-stagewrap {
   /* the shell's own sheet positions the stage box; the skeleton paints before that sheet loads */
   position: relative;
@@ -199,22 +134,13 @@
 :root[data-theme='dark'] .ts-skeleton .ts-skeleton-frame.ts-curtain {
   background-image: url('/brand/figure-dark.png');
 }
-
-/* The skeleton's sheet since the product round (docs/archive/rounds/PRODUCT.md 3.5; audit-interface 30): a
-   quiet paper plate in a hairline where the sheet will stand, at the 16:9 box the curtain took,
-   so the editor's sheet replaces it in place; the dither figure stays the empty states' and the
-   Not found page's picture. */
 .ts-skeleton .ts-curtain-host > .ts-skeleton-sheet {
   box-sizing: border-box;
   width: min(100cqw - 56px, calc((100cqh - 58px) * 16 / 9));
   aspect-ratio: 16 / 9;
   background: var(--pt-paper);
-  border: 1px solid var(--pt-hair);
+  border: 0;
 }
-
-/* The refused page's buttons (page-parts/refused-page.tsx), the row the old Not found page drew:
-   .pt-ib at the hero's 40 px (audit-interface 37). The Not found page is the site's since
-   2026-11-01 (apps/studio/src/components/site/NotFoundPage.tsx, site.css). */
 .ts-notfound-actions {
   display: flex;
   flex-wrap: wrap;
@@ -224,8 +150,4 @@
 .ts-notfound-actions .pt-ib {
   height: 40px;
   text-decoration: none;
-}
-
-.ts-notfound-actions .pt-ib:not(.is-solid) {
-  border-color: var(--pt-hair);
 }

@@ -1,12 +1,3 @@
-/* The twin view (SPEC 6.8): the stage split into two panes, light left and
-   dark right, each holding a .ts-sheet root of its own at half scale, both
-   fed the same document. The panes draw nothing themselves: the stage's plate
-   ground shows around the two sheets and each sheet draws its own --edge ring
-   (the theme's stage.css; `sheet` is on the line law allow list, SPEC 2.2).
-   The one caption per pane is 12.5px titanium text with no rule. The gap and
-   the caption row match TWIN_GAP and TWIN_LABEL_H in TwinStage.tsx, which
-   the fit reads. */
-
 .ts-twin {
   position: absolute;
   inset: 0;
@@ -43,9 +34,8 @@
   align-items: center;
   justify-content: center;
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
   line-height: 1;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   user-select: none;
 }

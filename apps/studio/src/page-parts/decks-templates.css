@@ -1,13 +1,3 @@
-/* The template gallery, /decks/templates (docs/archive/rounds/PRODUCT.md 4.3; B5b), on /decks' bar,
-   width and faces (decks.css; the paradigms of 2026-10-30): the heading, then Your organisation and
-   Turboslide as two groups of cards with space between them and no rule. A card is the cover slide
-   as a live clone in the template's appearance in a 1 px frame, the name, the theme and the slide
-   count, and one sentence, with the card menu button at the right; the template new presentations
-   start from carries the page's one vermilion mark on its cover. Like decks.css, every rule names
-   the page's root, since a route's module stylesheet reaches every page. The ladder (docs/DESIGN.md
-   3.1): the cards and covers square, the menu button and the rename field at the 6 px control
-   corner, the default mark a chip at 4 px; the meta line counts in tabular figures. */
-
 .ts-gallery-page .ts-gallery {
   padding: 24px 0 0;
 }
@@ -19,8 +9,7 @@
 .ts-gallery-page .ts-gallery-group h2 {
   margin: 0;
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 16px;
+  font-size: var(--pt-fs-lg);
   line-height: 24px;
   color: var(--pt-ink-2);
 }
@@ -28,7 +17,7 @@
 /* the group with nothing saved yet: one sentence in place of the cards */
 .ts-gallery-page .ts-gallery-empty {
   margin: 12px 0 0;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   color: var(--pt-ink-2);
 }
@@ -41,8 +30,6 @@
   padding: 0;
   list-style: none;
 }
-
-/* a card: the cover, then the body; the cover's frame turns ink on hover or focus within */
 .ts-gallery-page .ts-gallery-card {
   position: relative;
   display: grid;
@@ -54,33 +41,19 @@
   box-sizing: border-box;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-paper);
+  border: 0;
+  background: var(--pt-tone);
   transition: border-color var(--pt-dur-tint) var(--pt-ease);
-}
-
-.ts-gallery-page .ts-gallery-card:hover .ts-gallery-cover,
-.ts-gallery-page .ts-gallery-card:focus-within .ts-gallery-cover {
-  border-color: var(--pt-ink);
-}
-
-.ts-gallery-page .ts-gallery-card.is-busy .ts-gallery-cover {
-  border-color: var(--pt-hair);
 }
 
 .ts-gallery-page .ts-gallery-cover[data-theme='dark'] {
   background: #070707;
 }
-
-/* the live clone (LiveClone's `.ts-sheet.is-clone` root, its frame off) fills the cover */
 .ts-gallery-page .ts-gallery-cover > .ts-sheet,
 .ts-gallery-page .ts-gallery-cover > .ts-gallery-plate {
   position: absolute;
   inset: 0;
 }
-
-/* the plate while the cover cannot be drawn: the name in the template's appearance, in the
-   slides' face */
 .ts-gallery-page .ts-gallery-plate {
   display: grid;
   place-items: center;
@@ -89,18 +62,13 @@
   box-sizing: border-box;
   text-align: center;
   font-family: var(--decks-slide);
-  font-weight: 500;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   color: var(--pt-ink-2);
 }
 
 .ts-gallery-page .ts-gallery-cover[data-theme='dark'] .ts-gallery-plate {
   color: #f2f2f0;
 }
-
-/* the whole cover opens the template: one button over the cover alone (the same 16:9 box, drawn
-   from the card's top), so the clone's markup never sits inside a control and the name and the
-   menu button under the cover keep their own clicks */
 .ts-gallery-page .ts-gallery-open {
   position: absolute;
   top: 0;
@@ -112,22 +80,18 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
   background: transparent;
   cursor: pointer;
 }
 
 .ts-gallery-page .ts-gallery-open:focus-visible {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: -2px;
 }
 
 .ts-gallery-page .ts-gallery-open:disabled {
   cursor: default;
 }
-
-/* the mark of the template new presentations start from: the page's one vermilion, a chip in
-   the cover's corner */
 .ts-gallery-page .ts-gallery-default {
   position: absolute;
   top: 8px;
@@ -137,10 +101,9 @@
   border-radius: var(--pt-radius-sm);
   background: var(--decks-accent);
   /* the paper on the accent: 5.1 to 1 in light, 6.5 to 1 in dark */
-  color: var(--pt-paper);
-  font-size: 12px;
+  color: var(--pt-on-ink);
+  font-size: var(--pt-fs-sm);
   line-height: 20px;
-  font-weight: 500;
   pointer-events: none;
 }
 
@@ -157,20 +120,18 @@
   display: block;
   width: 100%;
   min-width: 0;
-  min-height: 28px;
+  min-height: var(--pt-row-h);
   line-height: 28px;
   box-sizing: border-box;
   appearance: none;
   padding: 0;
   border: 0;
-  border-radius: 0;
   background: none;
   color: var(--pt-ink);
   text-align: left;
   text-decoration: none;
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -184,13 +145,13 @@
 }
 
 .ts-gallery-page .ts-gallery-name:focus-visible {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
 
 .ts-gallery-page .ts-gallery-meta {
   grid-column: 1;
-  font-size: 13px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   font-variant-numeric: var(--pt-numerals);
   color: var(--pt-ink-2);
@@ -198,9 +159,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-/* the theme's name leads the meta line in the ink of the name above it, the slide count after it
-   in the second ink (docs/DESIGN.md 9) */
 .ts-gallery-page .ts-gallery-theme {
   color: var(--pt-ink);
 }
@@ -208,7 +166,7 @@
 .ts-gallery-page .ts-gallery-sentence {
   grid-column: 1 / -1;
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   color: var(--pt-ink-2);
   display: -webkit-box;
@@ -226,8 +184,6 @@
   padding: 0;
   justify-content: center;
 }
-
-/* the in place rename: the field takes the name's row at the same height (SPEC-3 9.2 L6) */
 .ts-gallery-page .ts-gallery-rename {
   grid-column: 1;
   margin: 0;
@@ -236,13 +192,13 @@
 .ts-gallery-page .ts-gallery-rename input {
   box-sizing: border-box;
   width: 100%;
-  height: 28px;
+  height: var(--pt-row-h);
   padding: 0 6px;
-  border: 1px solid var(--pt-ink);
+  border: 0;
   border-radius: var(--pt-radius);
   background: var(--pt-paper);
   color: var(--pt-ink);
-  font: 500 14px var(--pt-display);
+  font: var(--pt-weight) var(--pt-fs) var(--pt-display);
 }
 
 .ts-gallery-page .ts-gallery-rename input:focus-visible {

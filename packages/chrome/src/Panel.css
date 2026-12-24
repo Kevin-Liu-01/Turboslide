@@ -1,9 +1,3 @@
-/* Panel (Panel.tsx): the right panel's frame (gslides-parity SPEC 1.1, 1.2). 320 px wide
-   (--pt-panel-w), paper with no rule at its left edge (the paper beside the stage's well
-   separates by value, docs/REBUILD.md section 9 decision 4), a 40 px title row with
-   --pt-hair-soft under it, the body a scroll region. 13 px Inter; radius 0; colors are tokens
-   only. At or below 900 px the shell floats it over the canvas and gives it an edge
-   (EditorShell.css). */
 .ts-panel {
   box-sizing: border-box;
   display: flex;
@@ -13,7 +7,7 @@
   height: 100%;
   background: var(--pt-paper);
   color: var(--pt-ink);
-  font: 13px/1.45 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.45 var(--pt-text);
 }
 
 .ts-panel-head {
@@ -23,14 +17,13 @@
   gap: 8px;
   height: 40px;
   padding: 0 8px 0 16px;
-  border-bottom: 1px solid var(--pt-hair-soft);
 }
 
 .ts-panel-title {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  font: 500 14px/1.2 var(--pt-display);
+  font: var(--pt-weight) var(--pt-fs)/1.2 var(--pt-display);
   color: var(--pt-ink);
   white-space: nowrap;
   overflow: hidden;
@@ -39,18 +32,18 @@
 
 .ts-panel-count {
   margin-left: 8px;
-  font: 12px/1 var(--pt-text);
-  color: var(--pt-titanium);
+  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-text);
+  color: var(--pt-dim);
   font-variant-numeric: var(--pt-numerals);
 }
 
 .ts-panel-x {
   appearance: none;
   background: none;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--pt-radius);
   width: 32px;
-  height: 32px;
+  height: var(--pt-ctl-h);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -66,14 +59,12 @@
 
 .ts-panel-x:hover {
   color: var(--pt-ink);
-  border-color: var(--pt-hair);
-  /* the state law (docs/archive/rounds/PRODUCT.md 3.1): every shell button takes the plate ground on hover */
-  background: var(--pt-plate);
+  background: var(--pt-tone-2);
 }
 
 .ts-panel-x:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-panel-body {
@@ -85,12 +76,7 @@
 .ts-panel-empty {
   margin: 0;
   padding: 16px;
-  color: var(--pt-titanium);
-}
-
-/* a section inside a panel: a 32 px head in 12 px titanium caps and ruled rows */
-.ts-panel-section {
-  border-bottom: 1px solid var(--pt-hair-soft);
+  color: var(--pt-dim);
 }
 
 .ts-panel-section:last-child {
@@ -107,23 +93,22 @@
   appearance: none;
   background: none;
   border: 0;
-  border-radius: 0;
   color: var(--pt-ink);
-  font: 500 13px/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
   text-align: left;
   cursor: pointer;
 }
 
 .ts-panel-section-head:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-panel-section-head svg {
   width: 16px;
   height: 16px;
   fill: currentColor;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-panel-section-head .ts-panel-chev {
@@ -136,7 +121,7 @@
 }
 
 .ts-panel-section-head.is-disabled {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   cursor: default;
 }
 

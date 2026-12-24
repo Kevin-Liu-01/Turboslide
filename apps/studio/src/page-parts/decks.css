@@ -1,36 +1,11 @@
-/* The presentations pages: /decks, /decks/trash and /decks/templates (gslides-parity SPEC 6.2,
-   6.4; docs/archive/rounds/PRODUCT.md 4.3), on the paradigms of 2026-10-30 (Kevin: "update /decks
-   ... to use all my new paradigms and out with the old"). A route imports this sheet as a module,
-   so it reaches every page's stylesheet (components/site/site-css.test.ts): every rule names the pages'
-   root `.ts-decks-page`, except the two the plain pages share (the link ink of `.ts-home` and the
-   scrollbar gutter).
-
-   The faces: the chrome's face tokens are Katagami Text and Katagami Mono on every route
-   (packages/chrome/src/brand.css), so the pages, the card menu, the tooltips and the dialogs draw
-   in them with no rule here. The slides keep Inter: a thumbnail is a capture, and the title plate
-   that stands in for one reads --decks-slide. No rule tightens a face's letter spacing.
-
-   The width: the page uses the window. A wrap of at most 1600 px with a side gutter of 16 to
-   40 px holds the bar, the band's tiles and the list; the start band's field runs edge to edge.
-   No rails, crosses, seams, hatch or rules between parts: space separates them. The list keeps the
-   ruled rows of the deck grammar (DECK-GRAMMAR 39), each row owning its 1 px line.
-
-   The accent: vermilion (the site's --site-accent), once per page: the Blank presentation tile's
-   plus on /decks, the default template's mark on the gallery. The selection blue stays the
-   editor's. Corners follow the ladder (docs/DESIGN.md 3.1): plates, thumbnails, cards and rows
-   square, controls at --pt-radius, a chip at --pt-radius-sm. Every date and count draws tabular
-   figures through --pt-numerals. */
-
 /* ---- the root: faces, accent, width ---- */
 
 .ts-decks-page {
-  /* the slides' face, for the title plate a capture replaces (the sheet's --text) */
   --decks-slide: 'Inter', 'Inter Fallback', 'Helvetica Neue', Arial, sans-serif;
   /* vermilion, 5.1 to 1 on the paper (site.css --site-accent) */
   --decks-accent: oklch(0.56 0.2 33);
   --decks-page: 1600px;
   --decks-side: clamp(16px, 2.8vw, 40px);
-  /* a weight the face lacks is never faked: the pages draw 400 and 500 alone */
   font-synthesis: none;
 }
 
@@ -46,11 +21,6 @@
   max-width: none;
   margin: 0;
   padding: 0 0 96px;
-}
-
-/* the document scrolls: the gutter stays whether or not the list fills the viewport (SPEC-3 9.2 G2, L5) */
-html:has(.ts-home-page) {
-  scrollbar-gutter: stable;
 }
 
 /* the links of the plain pages (the pending draft, Not found, the fallbacks) in ink, underlined */
@@ -108,9 +78,8 @@ html:has(.ts-home-page) {
 }
 
 .ts-decks-page .ts-brand-lockup-word {
-  font-size: 16px;
+  font-size: var(--pt-fs-lg);
   line-height: 24px;
-  letter-spacing: normal;
 }
 
 .ts-decks-page .ts-appbar-search {
@@ -136,21 +105,17 @@ html:has(.ts-home-page) {
   width: 100%;
   height: 40px;
   padding: 0 12px 0 38px;
-  border: 1px solid var(--pt-field);
+  border: 0;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  background: var(--pt-tone);
   color: var(--pt-ink);
-  font: 14px var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs) var(--pt-text);
   outline: none;
   appearance: none;
 }
 
 .ts-decks-page .ts-appbar-search input::placeholder {
   color: var(--pt-ink-2);
-}
-
-.ts-decks-page .ts-appbar-search input:focus {
-  border-color: var(--pt-ink);
 }
 
 .ts-decks-page .ts-appbar-nav {
@@ -169,32 +134,18 @@ html:has(.ts-home-page) {
   justify-content: flex-end;
   min-width: 0;
 }
-
-/* the static shell's Sign In slot (docs/REBUILD.md D1): the button's box, unseen, so the bar does
-   not move when the request's facts fill it */
 .ts-decks-page .ts-appbar-slot {
   visibility: hidden;
 }
-
-/* an empty list draws nothing under the start band (D2); the marker keeps a one pixel box where
-   the list would start, so a reader of the page (the specs) finds it on screen */
 .ts-decks-page .ts-home-empty-figure[data-empty] {
   min-block-size: 1px;
 }
-
-/* Trash, Sign In and the way back as text: ink, no frame, the plate under the pointer */
 .ts-decks-page .ts-appbar-link,
 .ts-decks-page .ts-appbar-signin {
   height: 36px;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   color: var(--pt-ink);
-  border-color: transparent;
   text-decoration: none;
-}
-
-.ts-decks-page .ts-appbar-link:hover,
-.ts-decks-page .ts-appbar-signin:hover {
-  border-color: transparent;
 }
 
 /* ---- the start band: full bleed over its field (-decks-field.tsx), the three tiles in the wrap ---- */
@@ -237,8 +188,6 @@ html:has(.ts-home-page) {
 .ts-decks-page .ts-strip-cards > li {
   width: 240px;
 }
-
-/* a tile: a 16:9 plate over its name, the whole tile one control */
 .ts-decks-page .ts-template {
   appearance: none;
   display: grid;
@@ -247,12 +196,11 @@ html:has(.ts-home-page) {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
   background: none;
   color: var(--pt-ink);
   text-align: left;
   text-decoration: none;
-  font: inherit;
+  font: var(--pt-weight) inherit;
   cursor: pointer;
 }
 
@@ -272,8 +220,8 @@ html:has(.ts-home-page) {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   box-sizing: border-box;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-paper);
+  border: 0;
+  background: var(--pt-tone);
   color: var(--pt-ink);
   transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
@@ -289,21 +237,13 @@ html:has(.ts-home-page) {
 
 .ts-decks-page .ts-template-gt {
   background: var(--pt-ink);
-  color: var(--pt-paper);
-}
-
-.ts-decks-page .ts-template:hover .ts-template-plate,
-.ts-decks-page .ts-template:focus-visible .ts-template-plate {
-  border-color: var(--pt-ink);
+  color: var(--pt-on-ink);
 }
 
 .ts-decks-page .ts-template:focus-visible .ts-template-plate {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: -2px;
 }
-
-/* the GT template's cover (decks.index.tsx GtBrandCover): the example deck's first slide over the
-   template's mark, which shows until the picture paints */
 .ts-decks-page .ts-template-cover {
   position: relative;
   display: grid;
@@ -323,9 +263,8 @@ html:has(.ts-home-page) {
 }
 
 .ts-decks-page .ts-template-label {
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
-  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -336,8 +275,6 @@ html:has(.ts-home-page) {
 .ts-decks-page .ts-recent {
   padding-top: 8px;
 }
-
-/* the opened order is this browser's alone: the band paints once, in its final order (SPEC-3 9.2 L1) */
 .ts-decks-page .ts-recent-body[data-pending] .ts-cards,
 .ts-decks-page .ts-recent-body[data-pending] .ts-rows {
   visibility: hidden;
@@ -358,8 +295,7 @@ html:has(.ts-home-page) {
 .ts-decks-page .ts-gallery h1 {
   margin: 0;
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 20px;
+  font-size: var(--pt-fs-xl);
   line-height: 28px;
   color: var(--pt-ink);
 }
@@ -382,12 +318,10 @@ html:has(.ts-home-page) {
 
 .ts-decks-page .ts-seg .pt-ib {
   width: 32px;
-  height: 32px;
+  height: var(--pt-ctl-h);
   padding: 0;
   justify-content: center;
 }
-
-/* cards: as many as the width holds, each a framed thumbnail over its title row, no box */
 .ts-decks-page .ts-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -414,18 +348,10 @@ html:has(.ts-home-page) {
   box-sizing: border-box;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-plate);
+  border: 0;
+  background: var(--pt-tone);
   transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
-
-.ts-decks-page .ts-hm-card:hover .ts-hm-card-thumb,
-.ts-decks-page .ts-hm-card:focus-within .ts-hm-card-thumb {
-  border-color: var(--pt-ink);
-}
-
-/* the capture draws over the plate (docs/archive/rounds/POLISH.md item 90): the plate is the first
-   paint and the picture replaces it when it has loaded */
 .ts-decks-page .ts-hm-card-thumb img {
   position: absolute;
   inset: 0;
@@ -434,10 +360,6 @@ html:has(.ts-home-page) {
   height: 100%;
   object-fit: cover;
 }
-
-/* the plate while the capture has not arrived (or the render failed): the deck's own paper with
-   the title in its ink, in the slides' face (docs/archive/rounds/PRODUCT.md 3.6; audit-interface
-   2), the sheet's two pairs (the GT theme's paper and ink in each appearance) */
 .ts-decks-page .ts-hm-card-plate {
   display: grid;
   place-items: center;
@@ -446,8 +368,7 @@ html:has(.ts-home-page) {
   box-sizing: border-box;
   text-align: center;
   font-family: var(--decks-slide);
-  font-weight: 500;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   background: #ffffff;
   color: #070707;
 }
@@ -455,10 +376,6 @@ html:has(.ts-home-page) {
 .ts-decks-page .ts-hm-card-thumb[data-theme='dark'] .ts-hm-card-plate {
   background: #070707;
   color: #f2f2f0;
-}
-
-.ts-decks-page .ts-hm-card-frame .ts-hm-card-thumb {
-  border-color: transparent;
 }
 
 .ts-decks-page .ts-hm-card-body {
@@ -474,21 +391,16 @@ html:has(.ts-home-page) {
   display: inline-flex;
   align-items: center;
   min-width: 0;
-  /* the rename field's 28 px, so the swap is in place (SPEC-3 9.2 L6) */
-  min-height: 28px;
+  min-height: var(--pt-row-h);
   box-sizing: border-box;
   color: var(--pt-ink);
   text-decoration: none;
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-/* the title's text in its own box, so the ellipsis draws (docs/archive/rounds/POLISH.md item 84:
-   an inline flex link clips its text at the box's edge, mid letter) */
 .ts-decks-page .ts-hm-card-title-text {
   display: block;
   min-width: 0;
@@ -505,13 +417,13 @@ html:has(.ts-home-page) {
 
 .ts-decks-page .ts-hm-card-open:focus-visible,
 .ts-decks-page .ts-hm-card-title:focus-visible {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
 
 .ts-decks-page .ts-hm-card-when {
   grid-column: 1;
-  font-size: 13px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   font-variant-numeric: var(--pt-numerals);
   color: var(--pt-ink-2);
@@ -528,9 +440,6 @@ html:has(.ts-home-page) {
   padding: 0;
   justify-content: center;
 }
-
-/* the in place rename: the field spans the card body, the More button leaves for its duration
-   (docs/archive/rounds/POLISH.md item 97: the field was the title's column and scrolled the start away) */
 .ts-decks-page .ts-hm-card-rename {
   grid-column: 1 / -1;
   grid-row: 1;
@@ -542,19 +451,15 @@ html:has(.ts-home-page) {
 .ts-decks-page .ts-hm-card-rename input {
   box-sizing: border-box;
   width: 100%;
-  height: 28px;
+  height: var(--pt-row-h);
   padding: 0 6px;
-  border: 1px solid var(--pt-ink);
+  border: 0;
   border-radius: var(--pt-radius);
   background: var(--pt-paper);
   color: var(--pt-ink);
-  font: 500 14px var(--pt-display);
+  font: var(--pt-weight) var(--pt-fs) var(--pt-display);
   outline: none;
 }
-
-/* the frames while the store listing streams (SPEC-4 0.29): the Recent record's cards are real
-   cards; the frames after them are drawn empty at their size, so the list arrives into the same
-   height */
 .ts-decks-page .ts-hm-card-frame .ts-hm-card-body {
   display: grid;
   gap: 8px;
@@ -565,30 +470,25 @@ html:has(.ts-home-page) {
   display: block;
   height: 10px;
   width: 60%;
-  background: var(--pt-plate);
+  background: var(--pt-tone);
 }
 
 .ts-decks-page .ts-frame-line.is-short {
   width: 36%;
 }
 
-/* ---- the ruled rows: the list view of /decks and the trash. Each row 56 px owning its 1 px
-   --pt-hair-soft line, the first slide in a 64 by 36 --pt-edge frame before the title; the head
-   row names the columns in the second ink and draws no line of its own ---- */
-
 .ts-decks-page .ts-rows {
   width: 100%;
   margin: 16px 0 0;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--pt-fs);
 }
 
 .ts-decks-page .ts-rows th {
-  height: 32px;
+  height: var(--pt-ctl-h);
   padding: 0 16px 0 0;
   text-align: left;
-  font-weight: 400;
-  font-size: 13px;
+  font-size: var(--pt-fs);
   color: var(--pt-ink-2);
   border: 0;
 }
@@ -601,14 +501,13 @@ html:has(.ts-home-page) {
   height: 56px;
   box-sizing: border-box;
   padding: 0 16px 0 0;
-  border-bottom: 1px solid var(--pt-hair-soft);
   color: var(--pt-ink-2);
   font-variant-numeric: var(--pt-numerals);
   white-space: nowrap;
 }
 
 .ts-decks-page .ts-rows tbody tr:not(.ts-row-frame):hover td {
-  background: var(--pt-plate);
+  background: var(--pt-tone-2);
 }
 
 .ts-decks-page .ts-rows td:last-child,
@@ -645,13 +544,9 @@ html:has(.ts-home-page) {
   height: 36px;
   aspect-ratio: auto;
 }
-
-/* a 3 px inset: at 2 px a dark deck's plate on the dark page is a seam strip the same colour as
-   the page, which the chrome lint reads as an invisible seam (check step 18; main's chain stopped
-   at the deck page before it reached /decks, docs/rebuild/lane-1.md) */
 .ts-decks-page .ts-row-thumb .ts-hm-card-plate {
   padding: 3px;
-  font-size: 6px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.1;
   overflow: hidden;
 }
@@ -664,7 +559,7 @@ html:has(.ts-home-page) {
 
 .ts-decks-page .ts-row-when-under {
   display: none;
-  font-size: 13px;
+  font-size: var(--pt-fs);
   color: var(--pt-ink-2);
   font-variant-numeric: var(--pt-numerals);
   white-space: nowrap;
@@ -678,7 +573,7 @@ html:has(.ts-home-page) {
 
 .ts-decks-page .ts-rows .ts-hm-card-when {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--pt-fs);
 }
 
 .ts-decks-page .ts-row-count {
@@ -694,10 +589,8 @@ html:has(.ts-home-page) {
    selector outranks `.pt-ib.pt-icon`'s size whatever order the sheets load in) */
 .ts-decks-page .ts-rows .pt-ib.ts-hm-card-more {
   width: 32px;
-  height: 32px;
+  height: var(--pt-ctl-h);
 }
-
-/* ---- the empty states (SPEC-4 1.10): one line and at most one action ---- */
 
 .ts-decks-page .ts-decks-empty {
   display: flex;
@@ -710,23 +603,17 @@ html:has(.ts-home-page) {
 .ts-decks-page .ts-decks-empty .ts-empty-title {
   margin: 0;
   font-family: var(--pt-display);
-  font-weight: 400;
-  font-size: 16px;
+  font-size: var(--pt-fs-lg);
   line-height: 24px;
-  letter-spacing: normal;
   color: var(--pt-ink-2);
 }
 
 .ts-decks-page .ts-decks-empty .pt-ib {
   height: 40px;
   padding: 0 16px;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   text-decoration: none;
 }
-
-/* ---- the trash (SPEC 6.4; docs/archive/rounds/PRODUCT.md 3.6; the Round 1 follow-up, lane C
-   item 5): the heading with Empty Trash at its end, then /decks' ruled rows, each with Restore
-   and Delete forever as 32 px text buttons, Delete forever in ink with its glyph ---- */
 
 .ts-decks-page .ts-trash {
   padding-top: 24px;
@@ -737,11 +624,8 @@ html:has(.ts-home-page) {
   gap: 4px;
   margin-right: -10px;
 }
-
-/* text buttons: no frame at rest; a disabled one keeps the disabled token of tokens.css */
 .ts-decks-page .ts-trash-actions .pt-ib,
 .ts-decks-page .ts-trash-card-actions .pt-ib {
-  border-color: transparent;
   text-decoration: none;
 }
 
@@ -753,7 +637,6 @@ html:has(.ts-home-page) {
 .ts-decks-page .ts-trash-actions .pt-ib:not(:disabled):hover,
 .ts-decks-page .ts-trash-card-actions .pt-ib:not(:disabled):hover {
   color: var(--pt-ink);
-  border-color: transparent;
 }
 
 .ts-decks-page .ts-trash-row-actions {
@@ -769,7 +652,7 @@ html:has(.ts-home-page) {
 }
 
 .ts-decks-page .ts-trash-card-actions .pt-ib {
-  height: 32px;
+  height: var(--pt-ctl-h);
 }
 
 /* the one irreversible act on a row reads in ink with its glyph */
@@ -860,7 +743,6 @@ html:has(.ts-home-page) {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 2px;
     padding: 10px 0 4px;
-    border-bottom: 1px solid var(--pt-hair-soft);
   }
 
   .ts-decks-page .ts-trash .ts-rows td {

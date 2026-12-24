@@ -1,8 +1,3 @@
-/* The rulers of View > Show ruler (Rulers.tsx; gslides-parity SPEC-2 6.1 row 29), drawn inside the
-   overlay layer just outside the sheet's box in CSS pixels. Line law (SPEC 2.2): ticks are 1px
-   --pt-hair, the numerals 11px titanium, the pointer's hairline 1px ink as a state, the selection's
-   extent the hair token at low alpha. The rulers take the pointer (a drag out creates a guide) and
-   nothing about them animates. */
 .ts-ruler {
   position: absolute;
   box-sizing: border-box;
@@ -18,7 +13,6 @@
   top: -20px;
   width: 100%;
   height: 20px;
-  border-bottom: 1px solid var(--pt-hair);
   cursor: s-resize;
 }
 
@@ -27,13 +21,12 @@
   top: 0;
   width: 20px;
   height: 100%;
-  border-right: 1px solid var(--pt-hair);
   cursor: e-resize;
 }
 
 .ts-ruler:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-ruler-corner {
@@ -41,14 +34,12 @@
   left: -20px;
   top: -20px;
   background: var(--pt-paper);
-  border-right: 1px solid var(--pt-hair);
-  border-bottom: 1px solid var(--pt-hair);
   pointer-events: none;
 }
 
 .ts-ruler-tick {
   position: absolute;
-  background: var(--pt-hair);
+  background: var(--pt-tone-2);
   pointer-events: none;
 }
 
@@ -62,8 +53,8 @@
 
 .ts-ruler-numeral {
   position: absolute;
-  color: var(--pt-titanium);
-  font: 11px/1 var(--pt-text);
+  color: var(--pt-dim);
+  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
   pointer-events: none;
   white-space: nowrap;
@@ -79,7 +70,7 @@
 
 .ts-ruler-extent {
   position: absolute;
-  background: var(--pt-hair);
+  background: var(--pt-tone-2);
   opacity: 0.35;
   pointer-events: none;
 }

@@ -1,15 +1,8 @@
-/* The status chip: a shell button (.pt-ib) at the toolbar height, ruled at rest in --pt-hair
-   like the count, with a 6px dot that names the state (ink while saved, titanium while
-   unsaved or saving, an ink ring while in conflict) and the words in 12.5px tabular figures. The
-   state is the word and the dot's shade alone: nothing pulses while a write is in flight
-   (docs/REBUILD.md 2.3, a loop that never stops reads as fake telemetry).
-   Conflict turns the frame ink: a state, the one border ink is allowed on (SPEC 2.2). */
 .pt-ib.ts-status {
   gap: 6px;
   padding: 0 10px 0 9px;
-  border-color: var(--pt-hair);
   color: var(--pt-ink-2);
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
   white-space: nowrap;
 }
@@ -26,17 +19,16 @@
 .pt-ib.ts-status[data-state='unsaved'] .ts-status-dot,
 .pt-ib.ts-status[data-state='saving'] .ts-status-dot,
 .pt-ib.ts-status[data-state='offline'] .ts-status-dot {
-  background: var(--pt-titanium);
+  background: var(--pt-dim);
 }
 
 .pt-ib.ts-status[data-state='conflict'] {
-  border-color: var(--pt-ink);
   color: var(--pt-ink);
 }
 
 .pt-ib.ts-status[data-state='conflict'] .ts-status-dot {
   background: transparent;
-  border: 1px solid var(--pt-ink);
+  border: 0;
 }
 
 .ts-status-main {
@@ -44,7 +36,7 @@
 }
 
 .ts-status-part {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-status-sep {

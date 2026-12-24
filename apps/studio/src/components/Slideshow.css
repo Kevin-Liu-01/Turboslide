@@ -1,11 +1,3 @@
-/* The slideshow surface (Slideshow.tsx; gslides-parity SPEC 9.2): a layer over the whole stage
-   box that lets the pointer through to the sheet (a click on the slide advances) and holds the
-   toolbar, the slide list, the options menu, the blank slides, the laser and the snackbar. While
-   the laser is on the pointer itself is hidden over the stage and the blank slide. The snackbar
-   moves up above the toolbar's row here; the bottom bar it usually clears is not on screen. The
-   show takes the show layer of the scale (docs/DESIGN.md 2.2), over the editor's docked surfaces
-   and its name prompt bar and under every dialog, menu, toast and tooltip; inside it the order is
-   local (under 5): the toolbar 1, the end plate 2, the blank slide 3, the laser 4. */
 .ts-slideshow {
   position: absolute;
   inset: 0;
@@ -29,11 +21,6 @@
 .ts-slideshow.is-laser .ts-present-blank {
   cursor: none;
 }
-
-/* the snackbar inside the show takes the bar's tokens (PresentToolbar.css): the surround of a
-   show is the same near black in both appearances, and the chrome's ink plate is paper in dark
-   chrome, which painted a light block above the bar (docs/archive/rounds/PRODUCT.md section 2 rank 23;
-   audit-seller 25); an off snackbar paints nothing at all */
 .ts-slideshow .ts-snackbar {
   bottom: 64px;
   left: 12px;
@@ -45,18 +32,9 @@
 .ts-slideshow .ts-snackbar:not(.is-on) {
   visibility: hidden;
 }
-
-/* no dead control on the bar (docs/archive/rounds/POLISH.md item 93): the Captions button leaves until
-   captions exist; the toolbar's own file drops it on the integrator's request (build/b5.md R4) */
 .ts-slideshow [data-control='present.captions'] {
   display: none;
 }
-
-/* the laser reads (item 94): a 14 px ink dot with a paper ring, over the layer's 12 px rule. It
-   passes the pointer through here, where `.ts-slideshow > *` would win by bundle order alone: the
-   layer's own `pointer-events: none` has the same weight, and Turbopack orders the two files the
-   other way from Vite, so the dot under the pointer took the toolbar's clicks
-   (docs/rebuild/lane-1.md) */
 .ts-slideshow .ts-present-laser {
   pointer-events: none;
   left: -7px;
@@ -68,9 +46,6 @@
     0 0 0 2px var(--pt-panel-text, rgba(255, 255, 255, 0.92)),
     0 0 0 3px var(--pt-panel-ink, #101010);
 }
-
-/* the end plate (item 98; audit-pages item 34): past the last slide the show draws its end over
-   the sheet; a click or the next key leaves, the previous key returns to the last slide */
 .ts-present-end {
   position: absolute;
   inset: 0;
@@ -79,14 +54,14 @@
   place-items: center;
   background: var(--pt-panel-ink, #101010);
   color: var(--pt-panel-text, rgba(255, 255, 255, 0.87));
-  font: 500 18px/1.4 var(--pt-display);
+  font: var(--pt-weight) var(--pt-fs-xl)/1.4 var(--pt-display);
   cursor: pointer;
 }
 
 .ts-present-end small {
   display: block;
   margin-top: 8px;
-  font: 400 13px/1.4 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.4 var(--pt-text);
   color: var(--pt-panel-text-2);
   text-align: center;
 }
@@ -95,7 +70,3 @@
 .ts-slideshow .ts-snackbar-x {
   color: inherit;
 }
-
-/* the bar clears the sheet on a short viewport (docs/archive/rounds/POLISH.md item 98; audit-pages item 44):
-   show-stage.ts takes the bar's row off the stage box the sheet fits, since the shell measures
-   the box's clientHeight and a padding rule here would leave the fit as it was */

@@ -1,19 +1,10 @@
-/* The account dialogs (gslides-parity SPEC-3 7.2 to 7.6, 9.3; research 11 8 P6 to P9): fixed
-   boxes for every state (the name prompt 360 by 168, the profile and the avatar builder 560 by
-   640), a reserved 20 px error row (the sign in window is the auth plate's since polish two,
-   packages/chrome/src/auth/auth.css), the
-   preview strip's eight fixed boxes from first paint, the session list at 40 px rows with a three
-   row minimum. Monochrome, but for the sign in providers' own marks. The design round (docs/DESIGN.md
-   3.1, 4.5; DR-D5#2b): the dialogs are the chrome's 8 px windows, the fields and the method buttons
-   take the 6 px control corner on the field boundary, the session list's times are tabular. */
-
 /* the reserved error row: one line that speaks without moving anything */
 .ts-dialog-error-row {
   box-sizing: border-box;
   min-height: 20px;
   margin: 4px 0 0;
   color: var(--pt-ink-2);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   line-height: 20px;
   white-space: nowrap;
   overflow: hidden;
@@ -42,18 +33,18 @@
 
 .ts-name-prompt-field {
   box-sizing: border-box;
-  height: 32px;
+  height: var(--pt-ctl-h);
   padding: 0 9px;
-  border: 1px solid var(--pt-field);
+  border: 0;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  background: var(--pt-tone);
   color: var(--pt-ink);
-  font: 13px/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
 }
 
 .ts-name-prompt-field:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-name-prompt-signin {
@@ -63,7 +54,7 @@
   border: 0;
   background: none;
   color: var(--pt-ink);
-  font: 13px/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
@@ -94,12 +85,11 @@
   gap: 10px;
   align-items: center;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--pt-hair-soft);
 }
 
 .ts-profile-sentence {
   color: var(--pt-ink-2);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-profile-section {
@@ -114,8 +104,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 28px;
-  font-weight: 500;
+  height: var(--pt-row-h);
 }
 
 .ts-profile-rows {
@@ -124,7 +113,7 @@
   list-style: none;
   min-height: 120px;
   max-height: 200px;
-  border: 1px solid var(--pt-hair-soft);
+  border: 0;
 }
 
 .ts-profile-row {
@@ -134,7 +123,6 @@
   align-items: center;
   height: 40px;
   padding: 0 10px;
-  border-bottom: 1px solid var(--pt-hair-soft);
   contain-intrinsic-size: auto 40px;
 }
 
@@ -156,7 +144,7 @@
 
 .ts-profile-row-meta {
   color: var(--pt-ink-2);
-  font-size: 11px;
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
   white-space: nowrap;
   overflow: hidden;
@@ -166,7 +154,7 @@
 .ts-profile-empty {
   margin: 0;
   padding: 12px 10px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   height: 40px;
   box-sizing: border-box;
 }
@@ -174,7 +162,6 @@
 .ts-profile-danger {
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid var(--pt-hair-soft);
 }
 
 /* the avatar builder's preview strip: eight fixed boxes, 24, 32, 64 and 128 in light and dark,
@@ -190,7 +177,7 @@
   align-items: center;
   justify-items: center;
   padding: 8px;
-  border: 1px solid var(--pt-hair-soft);
+  border: 0;
 }
 
 .ts-avatar-cell {
@@ -236,17 +223,14 @@
   align-items: flex-start;
   min-width: 0;
 }
-
-/* the box is the crop: the decoded picture drawn on the canvas at its scale and offset, moved by a
-   pointer drag or the arrow keys; --pt-plate shows before a file is chosen */
 .ts-avatar-crop {
   display: block;
   box-sizing: content-box;
   width: 256px;
   height: 256px;
   margin: 8px 0 0;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-plate);
+  border: 0;
+  background: var(--pt-tone);
   touch-action: none;
   user-select: none;
 }
@@ -260,7 +244,7 @@
 }
 
 .ts-avatar-crop:focus-visible {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: 1px;
 }
 

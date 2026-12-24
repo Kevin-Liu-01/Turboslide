@@ -1,11 +1,3 @@
-/* The Shader gallery (dialogs/ShaderGallery.tsx; docs/archive/rounds/FEATURES.md 5.4): the sentence
-   under the title, the search field, the category chips, then a grid of cards, each a 320 by 200
-   still in a hairline frame with the name under it and the entry's presets as a row of 48 by 30
-   tiles. Two columns fill the 720 px card's 672 px body at 1440 and at 1280 (2 by 320 plus a 32 px
-   gap); the Background dialog embeds the same grid compact, two fluid columns in its 392 px body.
-   Katagami Text, hairlines in --pt-hair, the pointed or selected card in ink, radius 0, tokens
-   only, nothing decorative (docs/brand.md section 8: a dialog never draws a dither or a shader of
-   its own; the stills are content the seller is choosing). */
 .ts-shader {
   display: flex;
   flex-direction: column;
@@ -33,7 +25,6 @@
   grid-template-columns: repeat(2, 320px);
   gap: 16px 32px;
   max-height: min(560px, calc(100vh - 300px));
-  /* the polish round (docs/archive/rounds/POLISH.md 2.5 item 47): the dialog keeps its size when a search has no match */
   min-height: min(560px, calc(100vh - 300px));
   overflow-y: auto;
   padding: 2px 2px 4px;
@@ -46,43 +37,33 @@
   max-height: 336px;
   min-height: 336px;
 }
-
-/* one card is one option: the still, the name and the preset tiles in a hairline frame; the click
-   anywhere on it inserts the featured preset and a preset tile inserts its own; the ring is the
-   active state the arrows move and Enter inserts */
 .ts-shader-card {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 0;
   min-width: 0;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   background: none;
   color: var(--pt-ink);
-  font: 13px/1.3 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.3 var(--pt-text);
   text-align: left;
   cursor: pointer;
   outline: none;
 }
 
-.ts-shader-card:hover {
-  border-color: var(--pt-edge);
-}
-
 .ts-shader-card.is-active,
 .ts-shader-card:focus-visible {
-  border-color: var(--pt-ink);
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
+  background: var(--pt-tone-3);
 }
-
-/* the still's frame: 320 by 200 in the dialog (16:10), fluid at the same aspect when compact */
 .ts-shader-frame {
   position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 16 / 10;
-  background: var(--pt-plate);
+  background: var(--pt-tone);
   overflow: hidden;
 }
 
@@ -92,10 +73,8 @@
   height: 100%;
   object-fit: cover;
 }
-
-/* no still yet (B5's build has not written the file): the plate ground and no text (5.5) */
 .ts-shader-still.is-plate {
-  background: var(--pt-plate);
+  background: var(--pt-tone);
 }
 
 /* the P1 hover live mount lays its canvas over the still; hidden until a mount is live */
@@ -120,7 +99,6 @@
   box-sizing: border-box;
   width: 100%;
   padding: 6px 8px 7px;
-  border-top: 1px solid var(--pt-hair-soft);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -138,27 +116,18 @@
   appearance: none;
   box-sizing: border-box;
   width: 48px;
-  height: 30px;
+  height: var(--pt-ctl-h);
   margin: 0;
   padding: 0;
-  border: 1px solid var(--pt-hair);
-  border-radius: 0;
-  background: var(--pt-plate);
+  border: 0;
+  background: var(--pt-tone);
   cursor: pointer;
   overflow: hidden;
 }
 
-.ts-shader-preset:hover {
-  border-color: var(--pt-edge);
-}
-
-.ts-shader-preset.is-featured {
-  border-color: var(--pt-ink);
-}
-
 .ts-shader-preset:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-shader-preset img {

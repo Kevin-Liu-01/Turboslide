@@ -1,12 +1,3 @@
-/* HelpCard: a scrim over the whole viewport with the key table centered.
-   The scrim fades over the toast duration and the card rises 8px over the
-   enter duration (directive 7.4); on close (.is-closing, held by
-   HelpCard.tsx for the toast duration) both fade back out and the card
-   settles 8px down. Off under reduced motion. The card keeps its own view
-   transition group so a mode change's stage snapshot never covers it. The
-   card is the one card that keeps the frame weight (--pt-edge): it floats
-   over a scrim, where the hairline would vanish (SPEC 2.2 line law).
-   Ported from Prototemplate/src/components/viewer/HelpCard.css. */
 .pt-help {
   position: fixed;
   inset: 0;
@@ -17,8 +8,6 @@
   view-transition-name: pt-help;
   animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
-
-/* the card is tokens.css's .pt-window: paper, the --pt-edge frame, the 8 px corner, the ring */
 .pt-help-card {
   padding: 26px 30px 22px;
   min-width: 400px;
@@ -64,29 +53,22 @@
 
 .pt-help-card h3 {
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 18px;
+  font-size: var(--pt-fs-xl);
   line-height: 1.2;
   margin: 0 0 14px;
 }
 
 .pt-help-card table {
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: var(--pt-fs);
   width: 100%;
 }
-
-/* a group heading: Move, View, Panels, Theme. Its rule is a structural
-   line (--pt-hair, directive 8.9) and the heading owns it: the first row
-   under it draws no top rule. */
 .pt-help-card th {
   padding: 14px 0 6px;
   text-align: left;
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 12.5px;
-  color: var(--pt-titanium);
-  border-bottom: 1px solid var(--pt-hair);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
 }
 
 .pt-help-card tbody:first-child th {
@@ -95,7 +77,6 @@
 
 .pt-help-card td {
   padding: 6px 18px 6px 0;
-  border-top: 1px solid var(--pt-hair-soft);
   color: var(--pt-ink-2);
   line-height: 1.4;
   vertical-align: top;
@@ -109,14 +90,13 @@
 .pt-help-card td:first-child {
   color: var(--pt-ink);
   font-family: var(--pt-display);
-  font-weight: 500;
   white-space: nowrap;
 }
 
 .pt-help-card p {
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.5;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   margin: 14px 0 0;
 }
 

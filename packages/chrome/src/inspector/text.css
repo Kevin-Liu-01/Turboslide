@@ -1,7 +1,3 @@
-/* The text control: a textarea in the shell's field box (--pt-hair at rest, ink while focused,
-   the shell corner), Inter at 12.5px, growing with its text (text.tsx sets the height); a
-   multiline field caps at 12 lines and scrolls inside. The copy lint's messages sit under it
-   in 11.5px titanium, one per line. */
 .ts-ctl-text {
   display: flex;
   flex-direction: column;
@@ -14,54 +10,46 @@
 .ts-ctl-textarea {
   display: block;
   width: 100%;
-  min-height: 28px;
+  min-height: var(--pt-row-h);
   box-sizing: border-box;
   margin: 0;
   padding: 5px 9px;
-  border: 1px solid var(--pt-field);
+  border: 0;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  background: var(--pt-tone);
   color: var(--pt-ink);
-  font: 12.5px/1.4 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm)/1.4 var(--pt-text);
   resize: none;
   overflow: hidden;
   transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
-
-/* the multiline field holds slide text, set in the chrome's Inter; monospace is the code panel's
-   alone (DECK-GRAMMAR 31; B5's css/mono-outside-code finding) */
 .ts-ctl-text.is-multiline .ts-ctl-textarea {
   font-family: var(--pt-text);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   max-height: calc(12 * 1.4 * 12px + 10px);
   overflow: auto;
   white-space: pre;
 }
 
 .ts-ctl-textarea::placeholder {
-  color: var(--pt-titanium);
-}
-
-.ts-ctl-textarea:hover {
-  border-color: var(--pt-ink-2);
+  color: var(--pt-dim);
 }
 
 .ts-ctl-textarea:focus-visible {
   outline: none;
-  border-color: var(--pt-ink);
 }
 
 .ts-ctl-textarea:disabled {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-ctl-lint {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 11.5px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.4;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,3 @@
-/* The icon control: a field-shaped button (the current glyph, its name, its tone; 22px in the
-   32px row, 5px from its rule) and, while open, the shared picker card (IconPicker.css) placed
-   absolutely under it, over the rows below. Lines: the button's --pt-hair box (ink while open, a
-   state); the card draws its own edge. Radius: the shell corner on the button, square elsewhere. */
 .ts-ctl-icon {
   position: relative;
   display: inline-flex;
@@ -16,27 +12,23 @@
   height: 22px;
   min-width: 120px;
   padding: 0 8px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   border-radius: var(--pt-radius);
   background: var(--pt-paper);
   color: var(--pt-ink);
-  font: 12px var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm) var(--pt-text);
   cursor: pointer;
   transition: border-color var(--pt-dur-tint) var(--pt-ease);
-}
-
-.ts-ctl-icon-btn:hover {
-  border-color: var(--pt-ink-2);
 }
 
 .ts-ctl-icon-btn:focus-visible,
 .ts-ctl-icon-btn[aria-expanded='true'] {
   outline: none;
-  border-color: var(--pt-ink);
+  background: var(--pt-tone-3);
 }
 
 .ts-ctl-icon-btn:disabled {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   cursor: default;
 }
 
@@ -45,23 +37,20 @@
   width: 16px;
   height: 16px;
   box-sizing: border-box;
-  border: 1px dashed var(--pt-hair);
+  border: 0;
+  background: var(--pt-tone);
 }
 
 .ts-ctl-icon-name {
   font-family: var(--pt-mono);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-ctl-icon-tone {
   margin-left: auto;
-  font-size: 11px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
 }
-
-/* the picker card under the button, over the rows below and the panel's edge: a fixed plate in
-   the popover layer, placed under the button's right edge by place() (icon.tsx IconCard), the
-   .pt-float plate of tokens.css; the picker inside draws no second frame */
 .ts-ctl-icon .ts-ctl-icon-card {
   position: fixed;
   z-index: var(--ts-layer-popover);

@@ -1,20 +1,3 @@
-/* Palette: the card over a scrim, ported from Prototemplate/src/components/viewer/Search.css
-   (directive 8.3) and grown for the five groups (SPEC 6.3). The card is paper with a --pt-hair
-   border (a large surface takes the structural role), 640px at most, near the top of the
-   viewport. Three rows: the tools (the 34px filter with the search glyph, the count), the
-   results (a scroll region of groups, each a 12.5px titanium label over ruled rows), the foot
-   (the keys in words and the three prefixes). Every rule is 1px and drawn once: the tools row
-   draws the line under itself, a group label the line above its first row (--pt-hair,
-   structural), each row the line below itself (--pt-hair-soft), the last row of the list none
-   so the foot's own --pt-hair line is the only one at that seam (directive 8.9). The active row
-   is the 2px ink bar at its left edge and ink text, the sidebar's mark. Motion (directive 7.4):
-   the scrim fades over the toast duration and the card fades and rises 8px over the enter
-   duration, as the help card does; both are still under reduced motion. The card is a .pt-window
-   (8 px) and the key chips .pt-kbd (4 px), no shadow, Inter only, weight 500 at most. Toolbar.css draws the field-shaped
-   trigger. Additions over the source: the key chip and the hint line on a row, the prefix
-   chips in the group label and the foot, the prompt state of the tools row, and the site-color
-   rules of the source are gone with the site map. */
-
 .pt-search {
   position: fixed;
   inset: 0;
@@ -64,16 +47,12 @@
     transform: translateY(4px);
   }
 }
-
-/* ---- the tools row: the filter and the count; 9px around the 34px field,
-   so the row is the 52px bar height (directive 8.8) ---- */
 .pt-search-tools {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 9px 18px;
-  border-bottom: 1px solid var(--pt-hair-soft);
 }
 
 /* the same control as the sidebar's filter: one 34px ruled box that turns ink while focused */
@@ -86,10 +65,10 @@
   align-items: center;
   gap: 8px;
   padding: 0 10px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   border-radius: var(--pt-radius);
   background: var(--pt-paper);
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   cursor: text;
   transition:
     border-color var(--pt-dur-tint) var(--pt-ease),
@@ -97,7 +76,6 @@
 }
 
 .pt-search-field:focus-within {
-  border-color: var(--pt-ink);
   color: var(--pt-ink);
 }
 
@@ -112,21 +90,20 @@
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
-  height: 32px;
+  height: var(--pt-ctl-h);
   border: 0;
   background: none;
   color: var(--pt-ink);
-  font: 13.5px var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs) var(--pt-text);
   padding: 0;
   margin: 0;
-  border-radius: 0;
   outline: none;
   -webkit-appearance: none;
   appearance: none;
 }
 
 .pt-search-field input::placeholder {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .pt-search-field input::-webkit-search-cancel-button,
@@ -137,8 +114,8 @@
 
 .pt-search-count {
   flex: 0 0 auto;
-  font-size: 12px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
   font-variant-numeric: var(--pt-numerals);
   white-space: nowrap;
 }
@@ -147,7 +124,7 @@
 .pt-search-field.is-static {
   cursor: default;
   color: var(--pt-ink-2);
-  font-size: 13.5px;
+  font-size: var(--pt-fs);
 }
 
 /* the sprite picker inside the card: centered, 18px around it */
@@ -181,28 +158,19 @@
   align-items: baseline;
   gap: 8px;
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.3;
-  color: var(--pt-titanium);
-  border-bottom: 1px solid var(--pt-hair);
+  color: var(--pt-dim);
 }
-
-/* the key chips: the prefix beside a group label, the key at a row's right; 18 px on
-   --pt-hair-soft, 11 px in --pt-ink-2, the 4 px corner of .pt-kbd. Titanium read 4.27:1 on the
-   chip's ground in light, under the 4.5:1 floor (VERIFICATION.md DR-V1.5 finding 7); --pt-ink-2
-   holds the floor in both appearances (chrome.colors.pairs-at-floor reads the drawn chips) */
 .pt-search kbd {
   display: inline-flex;
   align-items: center;
   height: 18px;
   padding: 0 5px;
-  background: var(--pt-hair-soft);
+  background: var(--pt-tone-2);
   font-family: var(--pt-text);
-  font-size: 11px;
-  font-weight: 500;
+  font-size: var(--pt-fs-sm);
   line-height: 1;
-  letter-spacing: 0.02em;
   color: var(--pt-ink-2);
   white-space: nowrap;
 }
@@ -220,7 +188,6 @@
   row-gap: 2px;
   align-items: center;
   padding: 10px 8px 10px 12px;
-  border-bottom: 1px solid var(--pt-hair-soft);
   color: inherit;
   text-decoration: none;
   cursor: pointer;
@@ -245,7 +212,7 @@
   display: inline-flex;
   width: 16px;
   height: 16px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
@@ -260,8 +227,7 @@
   grid-area: title;
   min-width: 0;
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 1.3;
   color: var(--pt-ink-2);
   white-space: nowrap;
@@ -278,9 +244,9 @@
 .pt-search-m {
   grid-area: meta;
   max-width: 260px;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.3;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   font-variant-numeric: var(--pt-numerals);
   white-space: nowrap;
   overflow: hidden;
@@ -290,17 +256,15 @@
 .pt-search-hint {
   grid-area: hint;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.4;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-/* an entry that still needs an input the palette cannot build: its title in titanium */
 .pt-search-row.is-needs .pt-search-t {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 /* the active row's title and icon turn ink */
@@ -312,9 +276,9 @@
 .pt-search-empty {
   margin: 0;
   padding: 18px 18px 14px;
-  font-size: 13px;
+  font-size: var(--pt-fs);
   line-height: 1.5;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .pt-search-list .pt-search-empty {
@@ -327,12 +291,11 @@
   flex: 0 0 auto;
   margin: 0;
   padding: 9px 18px 10px;
-  border-top: 1px solid var(--pt-hair);
   display: flex;
   gap: 18px;
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.4;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .pt-search-foot-prefixes {

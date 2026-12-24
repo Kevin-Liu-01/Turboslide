@@ -1,16 +1,3 @@
-/* The site stylesheet of /home and /docs (docs/SITE.md D7; the Workbench direction Kevin picked on
-   2026-10-14, design-r2/bench/README.md; full bleed since 2026-10-30): the type scale, the 1280 px
-   column, the bar, the buttons, the hero's field, the framed figures, the screens and the footer. The routes link it
-   from their head (`site.css?url`), so no rule reaches another page, and every selector starts at
-   the root class `.ts-site` (components/site/site-css.test.ts). Colours are the generated --pt- tokens of
-   packages/chrome/src/tokens.css, so the two appearances follow `html[data-theme]`. The site sets
-   Katagami Text and Katagami Mono (Kevin, 2026-10-30 and 2026-11-01: "make the whole turboslide
-   in katagami text"), subset by scripts/fonts/subset-katagami.py
-   into components/site/fonts/katagami.css; the slides drawn on the page keep the deck's Inter.
-   Letter spacing is the face's own: no rule tightens it. Spacing and component sizes are
-   multiples of 8 px and text line heights multiples of 4 px. No shadow with a blur or an offset;
-   colour transitions of 120 ms on hover alone, none under reduced motion. */
-
 /* ---- the root and its tokens ---- */
 
 .ts-site {
@@ -32,10 +19,8 @@
   background: var(--pt-paper);
   color: var(--pt-ink);
   font-family: var(--site-text);
-  font-size: 17px;
+  font-size: var(--pt-fs-lg);
   line-height: 28px;
-  font-weight: 400;
-  /* a weight the face lacks is never faked: the pages draw 400 and 500 alone */
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -65,15 +50,12 @@
   margin-inline: auto;
 }
 
-/* ---- the type scale: seven steps, two weights ---- */
-
 /* the display step, the landing's h1 on its two lines: 86 px at 1440, 96 px from 1600, stepping
    down with the window to 36/44 on a phone */
 .ts-site .t-display {
   margin: 0;
   font-size: clamp(40px, 6vw, 96px);
   line-height: 1;
-  font-weight: 500;
   text-wrap: balance;
 }
 
@@ -81,7 +63,6 @@
 .ts-site .t-title {
   font-size: 40px;
   line-height: 48px;
-  font-weight: 400;
   text-wrap: balance;
 }
 
@@ -89,13 +70,12 @@
 .ts-site .t-head {
   font-size: 24px;
   line-height: 32px;
-  font-weight: 500;
   text-wrap: balance;
 }
 
 /* 20/28 the lead */
 .ts-site .t-lead {
-  font-size: 20px;
+  font-size: var(--pt-fs-xl);
   line-height: 28px;
   color: var(--pt-ink-2);
   text-wrap: pretty;
@@ -103,7 +83,7 @@
 
 /* 14/20 interface text: navigation, captions, tables, buttons */
 .ts-site .t-small {
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
 }
 
@@ -113,14 +93,11 @@
    packages/lint/src/brand/config.ts) */
 .ts-site .t-label {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   line-height: 16px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   font-feature-settings: 'case' 1;
   font-variant-numeric: var(--pt-numerals);
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-site p,
@@ -133,9 +110,6 @@
 .ts-site code {
   font-family: var(--site-code);
 }
-
-/* the site draws its rules, wires and plates with empty i elements; they are never italic, so no
-   page asks for an italic face it does not draw */
 .ts-site i {
   font-style: normal;
 }
@@ -151,20 +125,15 @@
   flex: none;
 }
 
-/* ---- the T in a box: the tab icon's plate, frame and ink, beside the word in the bar ---- */
-
 .ts-site .site-lockup {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   color: var(--pt-ink);
   text-decoration: none;
-  font-size: 16px;
+  font-size: var(--pt-fs-lg);
   line-height: 24px;
-  font-weight: 500;
 }
-
-/* ---- buttons: 40 px, the 6 px control corner, Title Case words ---- */
 
 .ts-site .site-btn {
   display: inline-flex;
@@ -173,14 +142,13 @@
   gap: 8px;
   height: 40px;
   padding: 0 16px;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--pt-radius);
   background: none;
   color: var(--pt-ink);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
-  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -196,41 +164,29 @@
 
 .ts-site .site-btn-ink {
   background: var(--pt-ink);
-  color: var(--pt-paper);
+  color: var(--pt-on-ink);
 }
 
 .ts-site .site-btn-ink:hover {
   background: var(--pt-ink-2);
 }
 
-.ts-site .site-btn-line {
-  border-color: var(--pt-field);
-}
-
 .ts-site .site-btn-line:hover,
 .ts-site .site-btn-quiet:hover {
-  background: var(--pt-plate);
+  background: var(--pt-tone-2);
 }
 
 .ts-site .site-btn-sm {
-  height: 32px;
+  height: var(--pt-ctl-h);
   padding: 0 12px;
 }
-
-/* a key chip, 4 px (.pt-kbd carries the corner and the figures) */
-
-/* ---- the bar: sticky, 56 px; its hairline fades in over the first 48 px of scroll ---- */
 
 .ts-site .site-bar {
   position: sticky;
   top: 0;
   z-index: var(--ts-layer-bar);
   background: var(--pt-paper);
-  border-bottom: 1px solid transparent;
 }
-
-/* the hairline follows the page's scroll position with no script; a browser without scroll
-   timelines draws no hairline */
 @supports (animation-timeline: scroll()) {
   .ts-site .site-bar {
     animation: site-bar-edge linear both;
@@ -270,14 +226,12 @@
 }
 
 .ts-site .site-bar-link {
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   color: var(--pt-ink-2);
   text-decoration: none;
   transition: color var(--pt-dur-tint) var(--pt-ease);
 }
-
-/* the link under the pointer and the page's own link in the site accent */
 .ts-site .site-bar-link:hover,
 .ts-site .site-bar-link[aria-current='page'] {
   color: var(--site-accent);
@@ -296,15 +250,13 @@
   min-width: 72px;
 }
 
-/* ---- figures: a capture in a square hairline frame ---- */
-
 .ts-site .site-fig {
   margin: 0;
 }
 
 .ts-site .site-frame {
   position: relative;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   background: var(--pt-paper);
 }
 
@@ -398,11 +350,6 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-
-/* the editor's box: 1280 by 640 at 1440, so at 1440 by 900 the editor's stage shows its whole
-   slide above the fold (the stage is the box's height less the title row, the menus, the
-   toolbar, the speaker notes and its own margins); the poster fills it and the live editor's
-   frame takes the same box, so the swap moves nothing */
 .ts-site .site-hero-box {
   position: relative;
   aspect-ratio: 2 / 1;
@@ -410,9 +357,6 @@
   background: var(--pt-paper);
   scroll-margin-top: calc(var(--site-bar-h) + 16px);
 }
-
-/* the live editor's frame (HeroBox.tsx) and a chapter's (ChapterBox.tsx): over the poster or the
-   paper in the same box, shown once it says it is ready, so the swap moves nothing */
 .ts-site .site-hero-frame,
 .ts-site .site-chapter-frame {
   position: absolute;
@@ -429,11 +373,6 @@
 .ts-site .site-hero-box[data-state='done'] .site-hero-frame {
   opacity: 1;
 }
-
-/* ---- the chapters after the hero (Chapters.tsx): each a band across the window over a glyph
-   field of its own (chapter-fields.ts, printed by SiteField.tsx), its copy and its live editor
-   laid out its own way: the copy left of the editor, right of it, over it, then under it on the
-   slideshow's dark band. No frame round a section, no eyebrow, no rule between them ---- */
 
 .ts-site .site-chapter {
   position: relative;
@@ -457,9 +396,6 @@
 .ts-site .site-chapter-head .t-lead {
   margin: 16px 0 0;
 }
-
-/* the chapter's editor: 2:1 like the hero's, paper until its frame says it is ready, then the
-   frame over it (ChapterBox.tsx), so nothing moves when it arrives */
 .ts-site .site-chapter-box {
   position: relative;
   aspect-ratio: 2 / 1;
@@ -490,8 +426,6 @@
   grid-column: 9 / span 4;
   grid-row: 1;
 }
-
-/* together: the copy centred over the editor, which spans ten columns, the pointers round them */
 .ts-site .site-chapter[data-chapter='together'] .site-chapter-head {
   grid-column: 3 / span 8;
   justify-self: center;
@@ -571,9 +505,6 @@
   margin: 0;
   max-width: 21em;
 }
-
-/* the code panel of the site pages (CodePanel.tsx, PageShots.tsx): #101010 in both appearances,
-   square, with a hair edge on the dark ground */
 .ts-site .site-term {
   margin: 0;
   background: var(--pt-panel-ink);
@@ -581,14 +512,10 @@
   border: 1px solid var(--pt-panel-ink);
 }
 
-:root[data-theme='dark'] .ts-site .site-term {
-  border-color: var(--pt-hair);
-}
-
 .ts-site .site-term pre {
   margin: 0;
   padding: 16px 16px 20px;
-  font-size: 13px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   overflow-x: auto;
 }
@@ -609,14 +536,6 @@
 .ts-site .site-term .site-nw {
   white-space: nowrap;
 }
-
-/* ---- the site pages: /features, /faq and /about (FeaturesPage.tsx, FaqPage.tsx, AboutPage.tsx) ----
-   Each page's first screen is drawn as /home draws its own (PageHead.tsx): the h1 at the display
-   step with its key words in the accent, the lead beside the two buttons on the hero's row, then
-   framed shots of the real product (PageShots.tsx). Then numbered ruled blocks: the landing's
-   screen head (label in the first three columns, the sentence in the other nine) with the block's
-   body on the same nine columns, 128 px apart as the landing's screens are. The bar's About, FAQ
-   and GitHub leave under 1024 px. */
 
 /* a key word of a heading (Keyed.tsx): the site accent, a text colour alone */
 .ts-site .site-key {
@@ -667,10 +586,6 @@
 .ts-site .site-page-head + .site-screen {
   padding-top: 128px;
 }
-
-/* the shots of a first screen: one row whose columns follow each capture's ratio (--shot-cols),
-   so every frame has one height; the head, the frame and the sentence of each shot share three
-   rows across the figure (subgrid), so the heads and the sentences line up */
 .ts-site .site-shots {
   display: grid;
   grid-template-columns: var(--shot-cols, minmax(0, 1fr));
@@ -752,14 +667,11 @@
 .ts-site .site-about-phone .site-pic img {
   object-position: center top;
 }
-
-/* the counts of /features, read from facts.ts: four figures over a hairline */
 .ts-site .site-counts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   column-gap: var(--site-gap);
   margin: 48px 0 0;
-  border-top: 1px solid var(--pt-hair);
   padding-top: 16px;
 }
 
@@ -843,7 +755,6 @@
 }
 
 .ts-site .site-feats li {
-  border-top: 1px solid var(--pt-hair);
   padding: 16px 0 24px;
 }
 
@@ -851,7 +762,6 @@
   margin: 0;
   font-size: inherit;
   line-height: inherit;
-  font-weight: 500;
 }
 
 .ts-site .site-feat-name a {
@@ -889,7 +799,6 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-weight: 500;
   text-decoration: none;
 }
 
@@ -934,11 +843,6 @@
 
 .ts-site .site-faq-list {
   margin-top: 96px;
-  border-top: 1px solid var(--pt-hair);
-}
-
-.ts-site .site-faq-item {
-  border-bottom: 1px solid var(--pt-hair);
 }
 
 .ts-site .site-faq-item summary {
@@ -949,9 +853,8 @@
   padding: 20px 0;
   list-style: none;
   cursor: pointer;
-  font-size: 20px;
+  font-size: var(--pt-fs-xl);
   line-height: 28px;
-  font-weight: 500;
 }
 
 .ts-site .site-faq-item summary::-webkit-details-marker {
@@ -959,7 +862,7 @@
 }
 
 .ts-site .site-faq-item summary svg {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   transition: rotate var(--pt-dur-spring) var(--pt-spring);
 }
 
@@ -1119,7 +1022,7 @@
     grid-template-columns: minmax(0, 1fr) 20px;
     column-gap: 12px;
     padding: 16px 0;
-    font-size: 17px;
+    font-size: var(--pt-fs-lg);
     line-height: 24px;
   }
 
@@ -1135,32 +1038,15 @@
   }
 }
 
-/* ---- the title's two rows (Title.tsx, AvatarStack.tsx, docs/SITE.md B) ----
-   "Presentations for people" and "and agents" on two lines (Kevin, 2026-10-30), each ending with
-   its figures, drawn as the editor draws them and with no disc or plate (Kevin, 2026-10-31): a
-   person is the editor's own pointer in the person's live hue inside the halo presence.css gives
-   it, and an agent is its tool's mark. A pointer over a row or the keyboard's focus in it spreads
-   the row by translation alone, so nothing in the line moves; the figure under the pointer or the
-   focus grows a little and shows its flag, ink with the name in paper, at the pointer's side as
-   the editor's flag sits (COLLAB_GEOMETRY.pointer.flagOffset). */
-
 .ts-site .site-h1-word {
   color: var(--site-accent);
 }
-
-/* the two words in two Katagami faces of their own (Kevin, 2026-10-31: "make people and agents
-   in different katagami fonts"; 2026-11-01: "make people use katagami round"): "people" in
-   Katagami Round, cut at the title's 500 alone and preloaded on /home
-   (scripts/fonts/subset-katagami.py), and "agents" in the code face, as an agent's flag is. The mono advance is 1280 of 2048 units, wider than the
-   sans's 1080 on average for these letters, so "agents" is set tighter (Kevin, 2026-10-31:
-   "reduce font spacing width"), the one negative tracking on the site. */
 .ts-site .site-h1-word[data-word='people'] {
   font-family: 'Katagami Round', 'Katagami Round Fallback', 'Helvetica Neue', Arial, sans-serif;
 }
 
 .ts-site .site-h1-word[data-word='agents'] {
   font-family: var(--site-code);
-  letter-spacing: -0.07em;
 }
 
 /* a word and its row break as one */
@@ -1175,7 +1061,6 @@
   margin-left: 0.14em;
   vertical-align: middle;
   line-height: 0;
-  letter-spacing: 0;
 }
 
 /* the people: five pointers at their places (POINTER_AT) in a box of fixed size */
@@ -1189,8 +1074,6 @@
   align-items: center;
   gap: 0.12em;
 }
-
-/* the row spreads under a pointer and while a figure has the keyboard's focus */
 .ts-site .site-stack:has(.site-av:focus-visible) {
   --spread: 0.07em;
 }
@@ -1211,7 +1094,7 @@
   border-radius: var(--pt-radius-sm);
   background: none;
   color: var(--pt-ink);
-  font: inherit;
+  font: var(--pt-weight) inherit;
   cursor: pointer;
   translate: calc(var(--i) * var(--spread, 0em)) 0;
   transition:
@@ -1219,8 +1102,6 @@
     scale var(--pt-dur-spring) var(--pt-spring);
   -webkit-tap-highlight-color: transparent;
 }
-
-/* a person: the pointer's box keeps the polygon's 16 by 20 with its halo; it grows about its tip */
 .ts-site .site-av.is-person {
   position: absolute;
   left: var(--x);
@@ -1293,9 +1174,6 @@
   outline: 2px solid var(--pt-select);
   outline-offset: 4px;
 }
-
-/* the flag: the editor's ink plate with the name in paper, at the pointer's lower right; under a
-   mark it hangs below the mark's middle. An agent's name is set in the code face. */
 .ts-site .site-av::after {
   content: attr(data-name);
   position: absolute;
@@ -1304,12 +1182,11 @@
   height: 20px;
   padding: 0 6px;
   box-sizing: border-box;
-  border: 1px solid var(--pt-paper);
+  border: 0;
   border-radius: var(--pt-radius-sm);
   background: var(--pt-ink);
-  color: var(--pt-paper);
-  font: 500 12px/18px var(--site-text);
-  letter-spacing: 0;
+  color: var(--pt-on-ink);
+  font: var(--pt-weight) var(--pt-fs-sm)/18px var(--site-text);
   white-space: nowrap;
   opacity: 0;
   visibility: hidden;
@@ -1340,30 +1217,18 @@
   }
 }
 
-/* ---- the header as a text object (Kevin, 2026-11-12: "Build S"): the h1 inside the editor's
-   selection ring with its eight squares, as a text box the visitor has selected on a slide, and
-   Claude Code's caret after "agents" with its flag, as the editor draws an agent writing. The ring
-   and the squares are the selection blue, the one place the site draws it as a border (the chrome
-   lint's `select` list); the caret and its flag are the site accent, as the hero's live editor
-   draws an agent's caret (docs/SITE.md D5). The ring is a picture: it takes no pointer. ---- */
-
 .ts-site .site-sel {
   position: relative;
   display: inline-block;
   max-width: 100%;
   margin-top: 16px;
 }
-
-/* the ring 16 px outside the text, as the editor's text ring stands off its text
-   (packages/viewer/src/text-ring.ts) */
 .ts-site .site-sel-ring {
   position: absolute;
   inset: -16px;
   border: 1px solid var(--pt-select);
   pointer-events: none;
 }
-
-/* the eight squares, 9 px, each centred on the ring's line */
 .ts-site .site-sel-h {
   position: absolute;
   width: 9px;
@@ -1398,9 +1263,6 @@
 .ts-site .site-sel-h[data-at='w'] {
   top: calc(50% - 4.5px);
 }
-
-/* the lead stands clear of the ring and of the flag under it (the two hidden press sentences sit
-   between them) */
 .ts-site .site-sel ~ .site-hero-row {
   margin-top: 48px;
 }
@@ -1429,9 +1291,6 @@
     opacity: 0;
   }
 }
-
-/* the flag under the caret, toward the line's start, as the editor hangs a caret's flag: the
-   accent plate with the agent's mark and its step in paper, the words from `data-flag` */
 .ts-site .site-caret-flag {
   position: absolute;
   right: 0;
@@ -1444,18 +1303,15 @@
   padding: 0 8px 0 6px;
   border-radius: var(--pt-radius-sm);
   background: var(--site-accent);
-  color: var(--pt-paper);
-  letter-spacing: 0;
+  color: var(--pt-on-ink);
   white-space: nowrap;
 }
 
 /* the flag keeps the title's size for its offset; its words are 14/24 */
 .ts-site .site-caret-flag::after {
   content: attr(data-flag);
-  font: 500 14px/24px var(--site-text);
+  font: var(--pt-weight) var(--pt-fs)/24px var(--site-text);
 }
-
-/* the mark on a paper square, as the editor's flags carry an agent's mark */
 .ts-site .site-caret-flag .ts-agent-mark {
   box-sizing: content-box;
   width: 14px;
@@ -1509,7 +1365,6 @@
   text-decoration: none;
   font-size: 24px;
   line-height: 32px;
-  font-weight: 500;
 }
 
 .ts-site .site-foot-cols {
@@ -1547,7 +1402,7 @@
   flex-wrap: wrap;
   gap: 16px 32px;
   margin-top: 80px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 /* the name across the window (SiteFooter.tsx): the field fills the band, the band's bottom is the
@@ -1565,8 +1420,6 @@
   gap: 4px 32px;
   margin: 0;
 }
-
-/* the commit in Inter with tabular figures */
 .ts-site .site-foot-sha {
   font-variant-numeric: var(--pt-numerals);
 }
@@ -1577,21 +1430,20 @@
   display: inline-flex;
   gap: 2px;
   padding: 2px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   border-radius: var(--pt-radius);
 }
 
 .ts-site .site-appear-opt {
-  height: 28px;
+  height: var(--pt-row-h);
   padding: 0 12px;
   border: 0;
   border-radius: var(--pt-radius-sm);
   background: none;
   color: var(--pt-ink-2);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
-  font-weight: 500;
   cursor: pointer;
   transition:
     background-color var(--pt-dur-tint) var(--pt-ease),
@@ -1605,7 +1457,7 @@
 html[data-theme='light'] .ts-site .site-appear-opt[data-value='light'],
 html[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
   background: var(--pt-ink);
-  color: var(--pt-paper);
+  color: var(--pt-on-ink);
 }
 
 /* ---- the layout breakpoint (BRAND_LAYOUT_MAX_PX, 1023 px): one column ---- */
@@ -1632,7 +1484,7 @@ html[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
   .ts-site {
     --site-side: 16px;
     --site-gap: 16px;
-    font-size: 16px;
+    font-size: var(--pt-fs-lg);
   }
 
   .ts-site .t-display {
@@ -1646,12 +1498,12 @@ html[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
   }
 
   .ts-site .t-head {
-    font-size: 20px;
+    font-size: var(--pt-fs-xl);
     line-height: 28px;
   }
 
   .ts-site .t-lead {
-    font-size: 18px;
+    font-size: var(--pt-fs-xl);
   }
 
   .ts-site .site-bar-nav,
@@ -1670,8 +1522,6 @@ html[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
   .ts-site .site-hero-row {
     margin-top: 12px;
   }
-
-  /* the ring 10 px off the text, so it stays 6 px inside the window */
   .ts-site .site-sel {
     margin-top: 10px;
   }
@@ -1691,7 +1541,7 @@ html[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
   }
 
   .ts-site .site-caret-flag::after {
-    font-size: 12px;
+    font-size: var(--pt-fs-sm);
     line-height: 20px;
   }
 
@@ -1706,9 +1556,6 @@ html[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
     margin-top: 20px;
     padding-top: 0;
   }
-
-  /* the phone's editor box: the full column, never taller than 72 percent of the screen, so a
-     thumb always has page outside the frame to scroll */
   .ts-site .site-hero-box {
     aspect-ratio: auto;
     height: min(560px, 72svh);
@@ -1725,7 +1572,7 @@ html[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
 
   .ts-site .site-term pre {
     padding: 12px 12px 16px;
-    font-size: 12px;
+    font-size: var(--pt-fs-sm);
   }
 
   .ts-site .site-foot {
@@ -1740,7 +1587,7 @@ html[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
   /* the word at 20/28 */
   .ts-site .site-foot .site-foot-lockup {
     gap: 12px;
-    font-size: 20px;
+    font-size: var(--pt-fs-xl);
     line-height: 28px;
   }
 
@@ -1760,14 +1607,6 @@ html[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
 }
 
 /* ---- a narrow phone (under 390 px): the bar's lockup draws its T alone ---- */
-
-/* The phone bar's row is 341 px wide: the lockup (110), the 24 px gap, the theme button (32), 8 px
-   and New Presentation (167). The column is the window less two 16 px sides, so the row overflows
-   under 373 px, and at 320 /faq, /home, /features and /about scrolled sideways by 37 px. The rule
-   starts at 389 px on purpose, 16 px above the overflow, as a margin for a fallback face wider
-   than Inter; from 373 to 389 px the word is hidden though it would fit. The lockup keeps its T
-   in a box and its link's name, and drops the word. The docs' bar draws no New Presentation on a
-   phone (docs.css) and keeps the word. */
 @media (max-width: 389px) {
   .ts-site:not(.ts-docs) .site-lockup > span {
     display: none;
@@ -1784,9 +1623,6 @@ html[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
   .ts-site .site-av {
     transition: none;
   }
-
-  /* the row keeps its place and the figures their size; the flag and the focus ring change at
-     once, and a press does not click */
   .ts-site .site-stack:hover,
   .ts-site .site-stack:has(.site-av:focus-visible) {
     --spread: 0em;

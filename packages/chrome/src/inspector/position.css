@@ -1,7 +1,3 @@
-/* The position control: X, Y, W, H and Z as five steppers in a two-column grid (stepper.css
-   draws the 22px buttons and the field; this sheet arranges them and adds the 12px key before
-   each), then the sheet note in 11px titanium with the off-sheet lint mark. Sits in a wide
-   inspector row, which draws the one rule (SPEC 2.2 line law). */
 .ts-ctl-pos {
   display: flex;
   flex-direction: column;
@@ -32,9 +28,8 @@
   display: inline-block;
   width: 14px;
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 12px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
   text-align: center;
 }
 
@@ -44,9 +39,8 @@
   padding: 0;
   justify-content: center;
   font-family: var(--pt-display);
-  font-size: 15px;
+  font-size: var(--pt-fs-lg);
   line-height: 1;
-  font-weight: 400;
 }
 
 .ts-ctl-pos-number {
@@ -57,7 +51,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
   font-variant-numeric: var(--pt-numerals);
 }

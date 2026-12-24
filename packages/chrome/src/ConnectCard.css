@@ -1,27 +1,21 @@
-/* The Connect card (docs/deck-transfer.md): a ruled block under the deck list on /decks, in the
-   list's grammar (apps/studio/src/routes/decks.css): one --pt-hair frame, 11.5px titanium head,
-   rows ruled with --pt-hair-soft, the command in the mono face on a plate, the Copy button as the
-   shell's text .pt-ib. Colors are tokens only, radius 0, Katagami Text at 13px (SPEC 2.2 line
-   law). */
 .ts-connect {
   margin: 24px 0 0;
   padding: 16px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   color: var(--pt-ink);
-  font: 13px/1.5 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.5 var(--pt-text);
 }
 
 .ts-connect-title {
   margin: 0;
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 15px;
+  font-size: var(--pt-fs-lg);
 }
 
 .ts-connect-lead,
 .ts-connect-note {
   margin: 8px 0 0;
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.5;
   color: var(--pt-ink-2);
   max-width: 72ch;
@@ -29,7 +23,7 @@
 
 .ts-connect code {
   font-family: var(--pt-mono);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-connect-rows {
@@ -48,12 +42,11 @@
   column-gap: 12px;
   row-gap: 4px;
   padding: 10px 0;
-  border-top: 1px solid var(--pt-hair-soft);
 }
 
 .ts-connect-what {
   grid-area: what;
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
   color: var(--pt-ink-2);
 }
 
@@ -61,7 +54,7 @@
   grid-area: cmd;
   display: block;
   padding: 6px 8px;
-  background: var(--pt-plate);
+  background: var(--pt-tone);
   color: var(--pt-ink);
   overflow-x: auto;
   white-space: pre;
@@ -70,12 +63,7 @@
 
 .ts-connect-row .pt-ib {
   grid-area: copy;
-  height: 28px;
-  border-color: var(--pt-hair);
-}
-
-.ts-connect-row .pt-ib:hover {
-  border-color: var(--pt-ink-2);
+  height: var(--pt-row-h);
 }
 
 @media (max-width: 720px) {

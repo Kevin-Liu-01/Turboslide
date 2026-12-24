@@ -1,8 +1,3 @@
-/* The Font dropdown and the More fonts dialog (gslides-parity SPEC-5-amendments A5 item 4;
-   docs/archive/rounds/PRODUCT.md 4.2): the toolbar control is a text button 128 px wide whose label is the family
-   name, the plate is a 280 px column with the search field over the grouped list, every row a
-   32 px option with the check column and the name drawn in its own face, and the dialog is
-   Google's two column form. Tokens only; the plate grammar of Pickers.css (.pt-float), fields at 6 px. */
 .ts-font-slot {
   display: inline-flex;
   align-items: center;
@@ -25,14 +20,9 @@
   color: var(--pt-ink-2);
   cursor: default;
 }
-
-/* the plate while More fonts is open: out of the way of the dialog's clicks */
 .ts-font-plate.ts-plate-anchored.is-aside {
   display: none;
 }
-
-/* the plate is at most 420 px tall, under its control or flipped above it when the window ends
-   first (place(); the two classes outrank .ts-plate-anchored's window bound) */
 .ts-font-plate.ts-plate-anchored {
   display: flex;
   flex-direction: column;
@@ -46,18 +36,18 @@
 .ts-font-search {
   box-sizing: border-box;
   width: 100%;
-  height: 30px;
+  height: var(--pt-ctl-h);
   padding: 0 8px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   border-radius: var(--pt-radius);
   background: var(--pt-paper);
   color: var(--pt-ink);
-  font: 13px/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
 }
 
 .ts-font-search:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-font-list {
@@ -70,8 +60,8 @@
 }
 
 .ts-font-list:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-font-group {
@@ -86,19 +76,15 @@
   align-items: center;
   gap: 6px;
   box-sizing: border-box;
-  min-height: 32px;
+  min-height: var(--pt-ctl-h);
   padding: 0 8px 0 4px;
   color: var(--pt-ink);
-  font: 15px/1.2 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-lg)/1.2 var(--pt-text);
   cursor: pointer;
 }
 
 .ts-font-row.is-active {
-  background: var(--pt-plate);
-}
-
-.ts-font-row.is-picked .ts-font-name {
-  font-weight: 500;
+  background: var(--pt-tone-2);
 }
 
 .ts-font-check {
@@ -117,20 +103,17 @@
 }
 
 .ts-font-more .ts-font-name {
-  font: 13px/1.2 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.2 var(--pt-text);
 }
-
-/* Clear recent at the Recent group's foot (docs/archive/rounds/FEATURES.md 3.5): a text row in ink-2 */
 .ts-font-clear {
   appearance: none;
   align-self: flex-start;
   margin: 0;
   padding: 4px 8px 4px 26px;
   border: 0;
-  border-radius: 0;
   background: none;
   color: var(--pt-ink-2);
-  font: 12.5px/1.2 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm)/1.2 var(--pt-text);
   cursor: pointer;
 }
 
@@ -139,15 +122,15 @@
 }
 
 .ts-font-clear:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-font-empty {
   margin: 0;
   padding: 8px 4px;
-  color: var(--pt-titanium);
-  font: 13px/1.3 var(--pt-text);
+  color: var(--pt-dim);
+  font: var(--pt-weight) var(--pt-fs)/1.3 var(--pt-text);
 }
 
 /* the More fonts dialog: the catalog on the left, the chosen families on the right */
@@ -176,7 +159,7 @@
   flex-direction: column;
   max-height: 320px;
   overflow: auto;
-  border: 1px solid var(--pt-hair);
+  border: 0;
 }
 
 .ts-more-fonts-row {
@@ -190,12 +173,8 @@
   cursor: pointer;
 }
 
-.ts-more-fonts-row + .ts-more-fonts-row {
-  border-top: 1px solid var(--pt-hair-soft);
-}
-
 .ts-more-fonts-row.is-picked {
-  background: var(--pt-plate);
+  background: var(--pt-tone);
 }
 
 .ts-more-fonts-text {
@@ -205,13 +184,13 @@
 }
 
 .ts-more-fonts-name {
-  font-size: 17px;
+  font-size: var(--pt-fs-lg);
   line-height: 1.2;
 }
 
 .ts-more-fonts-meta {
-  color: var(--pt-titanium);
-  font: 11px/1.3 var(--pt-text);
+  color: var(--pt-dim);
+  font: var(--pt-weight) var(--pt-fs-sm)/1.3 var(--pt-text);
 }
 
 .ts-more-fonts-meta a {
@@ -230,7 +209,6 @@
   flex-direction: column;
   gap: 6px;
   padding-left: 16px;
-  border-left: 1px solid var(--pt-hair);
 }
 
 .ts-more-fonts-chosen {
@@ -242,5 +220,5 @@
 .ts-more-fonts-chosen li {
   padding: 6px 0;
   color: var(--pt-ink);
-  font: 15px/1.2 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-lg)/1.2 var(--pt-text);
 }

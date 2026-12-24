@@ -1,7 +1,3 @@
-/* The shared controls of the round two Format options sections (inspector/fields.tsx;
-   gslides-parity SPEC-2 section 5). Two-up and four-up number fields, a slider with its field,
-   toggle rows of 28 px squares, radio lists, swatch rows, panel buttons. One --pt-hair frame per
-   field, ink as the pressed state, titanium for the labels and notes. Radius 0; tokens only. */
 .ts-fo-field-box {
   display: flex;
   align-items: center;
@@ -13,8 +9,8 @@
 }
 
 .ts-fo-field-unit {
-  color: var(--pt-titanium);
-  font-size: 11px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-fo-fields.is-four {
@@ -59,10 +55,10 @@
 
 .ts-fo-toggle {
   flex: none;
-  height: 28px;
+  height: var(--pt-row-h);
   min-width: 28px;
   padding: 0 8px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   border-radius: var(--pt-radius);
   background: var(--pt-paper);
   color: var(--pt-ink);
@@ -74,13 +70,11 @@
 }
 
 .ts-fo-toggle.is-on {
-  border-color: var(--pt-ink);
-  background: var(--pt-plate);
+  background: var(--pt-tone);
 }
 
 .ts-fo-toggle.is-disabled {
-  color: var(--pt-titanium);
-  border-color: var(--pt-hair-soft);
+  color: var(--pt-dim);
   cursor: default;
 }
 
@@ -100,7 +94,7 @@
 }
 
 .ts-fo-radio.is-disabled {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-fo-radio input {
@@ -144,7 +138,7 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   cursor: pointer;
 }
 
@@ -167,13 +161,13 @@
 .ts-fo-hex {
   box-sizing: border-box;
   width: 120px;
-  height: 26px;
+  height: var(--pt-row-h);
   padding: 0 6px;
-  border: 1px solid var(--pt-field);
+  border: 0;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  background: var(--pt-tone);
   color: var(--pt-ink);
-  font: 12px/1 var(--pt-mono);
+  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-mono);
 }
 
 .ts-fo-row {
@@ -185,28 +179,26 @@
 
 .ts-fo-note {
   margin: 2px 0 0;
-  color: var(--pt-titanium);
-  font-size: 12px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   line-height: 1.4;
 }
 
 .ts-fo-button {
-  height: 28px;
+  height: var(--pt-row-h);
   padding: 0 10px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   border-radius: var(--pt-radius);
   background: var(--pt-paper);
   color: var(--pt-ink);
 }
 
 .ts-fo-button.is-on {
-  border-color: var(--pt-ink);
-  background: var(--pt-plate);
+  background: var(--pt-tone);
 }
 
 .ts-fo-button.is-disabled {
-  color: var(--pt-titanium);
-  border-color: var(--pt-hair-soft);
+  color: var(--pt-dim);
   cursor: default;
 }
 
@@ -232,8 +224,8 @@
    beside it (docs/DROPDOWNS.md C6) */
 .ts-fo-field .ts-fo-select {
   width: 100%;
-  height: 30px;
-  min-height: 30px;
+  height: var(--pt-ctl-h);
+  min-height: var(--pt-ctl-h);
 }
 
 .ts-fo-levels {
@@ -248,5 +240,5 @@
   align-items: center;
   gap: 8px;
   color: var(--pt-ink);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
 }

@@ -1,14 +1,3 @@
-/* The inspector (SPEC 6.5, 2.2): a 460px column (--pt-panel-w) on paper with one line, its
-   left edge in --pt-hair; the toolbar's bottom rule runs above it, so it draws no top edge, and
-   it covers the progress track's row while open, as the index panel did (IndexPanel.css).
-   Inside: a scroll region of sections, 16px apart. A section header is a 32px sticky row that
-   draws --pt-hair under itself: the section's 16px glyph in titanium, the name, the count and
-   the chevron at the right end, turned while closed. Its rows draw --pt-hair-soft under
-   themselves (InspectorControl.css) and the last row draws none. The block head under the Block
-   header carries the type glyph and label, the slot word and the id as a rename field in the
-   shell's field box. Ported grammar: the index panel's head, group heading and row rules
-   (Prototemplate IndexPanel.css), at the panel width. Colors are tokens only, radius 0 apart
-   from the fields' shell corner, no shadow. */
 .ts-inspector {
   position: relative;
   width: var(--pt-panel-w);
@@ -19,8 +8,7 @@
   background: var(--pt-paper);
   color: var(--pt-ink);
   font-family: var(--pt-text);
-  font-size: 13px;
-  border-left: 1px solid var(--pt-hair);
+  font-size: var(--pt-fs);
 }
 
 .ts-insp-scroll {
@@ -33,10 +21,10 @@
 .ts-insp-lease {
   margin: 10px 0 0;
   padding: 8px 10px;
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.45;
   color: var(--pt-ink);
-  border: 1px solid var(--pt-hair);
+  border: 0;
 }
 
 .ts-insp-lease {
@@ -54,8 +42,6 @@
 .ts-insp-section + .ts-insp-section {
   margin-top: 16px;
 }
-
-/* the header: 32px, sticky, paper ground so rows scroll under it, --pt-hair under itself */
 .ts-insp-head {
   position: sticky;
   top: 0;
@@ -63,29 +49,24 @@
   appearance: none;
   box-sizing: border-box;
   width: 100%;
-  height: 32px;
+  height: var(--pt-ctl-h);
   margin: 0;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--pt-hair);
-  border-radius: 0;
   background: var(--pt-paper);
   display: flex;
   align-items: center;
   gap: 8px;
   color: var(--pt-ink);
   font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 13.5px;
+  font-size: var(--pt-fs);
   text-align: left;
   cursor: pointer;
 }
-
-/* the section glyph: 16px in titanium, ink on hover */
 .ts-insp-head-icon {
   display: inline-flex;
   flex: 0 0 auto;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
@@ -105,7 +86,7 @@
   box-sizing: border-box;
   flex: 0 0 auto;
   fill: currentColor;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   transition: transform var(--pt-dur-in) var(--pt-ease);
 }
 
@@ -123,9 +104,8 @@
 
 .ts-insp-head-count {
   flex: 0 0 auto;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
   font-variant-numeric: var(--pt-numerals);
 }
 
@@ -137,8 +117,8 @@
 }
 
 .ts-insp-head:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 /* the body: rows; the last row draws no rule (the line law's junction table) */
@@ -155,10 +135,9 @@
 .ts-insp-doc {
   margin: 0;
   padding: 8px 0;
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
   line-height: 1.5;
-  color: var(--pt-titanium);
-  border-bottom: 1px solid var(--pt-hair-soft);
+  color: var(--pt-dim);
 }
 
 /* ---- the block head: the type glyph and word, the slot, the id as a rename field ---- */
@@ -169,7 +148,6 @@
   column-gap: 10px;
   min-height: 36px;
   padding: 6px 0;
-  border-bottom: 1px solid var(--pt-hair-soft);
 }
 
 .ts-insp-blocktype {
@@ -179,7 +157,7 @@
   min-width: 0;
   color: var(--pt-ink);
   font-family: var(--pt-display);
-  font-size: 13px;
+  font-size: var(--pt-fs);
   white-space: nowrap;
 }
 
@@ -188,44 +166,31 @@
   width: 16px;
   height: 16px;
   fill: currentColor;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   flex: 0 0 auto;
 }
 
-.ts-insp-blocktype b {
-  font-weight: 500;
-}
-
 .ts-insp-blockslot {
-  font-size: 11.5px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
   white-space: nowrap;
 }
-
-/* the rename field: the shell's field box in the mono stack, ink while focused; an id that
-   would not validate draws the ink ring (an outline, SPEC 2.2: rings may be ink) until it is
-   fixed or restored */
 .ts-insp-rename {
   width: 100%;
   min-width: 0;
   height: 24px;
   box-sizing: border-box;
   padding: 0 8px;
-  border: 1px solid var(--pt-field);
+  border: 0;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  background: var(--pt-tone);
   color: var(--pt-ink);
-  font: 12px var(--pt-mono);
+  font: var(--pt-weight) var(--pt-fs-sm) var(--pt-mono);
   transition: border-color var(--pt-dur-tint) var(--pt-ease);
-}
-
-.ts-insp-rename:hover {
-  border-color: var(--pt-ink-2);
 }
 
 .ts-insp-rename:focus-visible {
   outline: none;
-  border-color: var(--pt-ink);
 }
 
 .ts-insp-rename.is-invalid {
@@ -234,7 +199,7 @@
 }
 
 .ts-insp-rename:disabled {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 /* ---- arrays: an item header row over its controls, an Add row after the items ---- */
@@ -252,10 +217,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 28px;
+  height: var(--pt-row-h);
   padding-top: 6px;
-  font-size: 12px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
   font-variant-numeric: var(--pt-numerals);
 }
 
@@ -272,7 +237,7 @@
 }
 
 .ts-insp-item-head .pt-ib.ts-insp-item-remove:disabled {
-  color: var(--pt-hair);
+  color: var(--pt-tone-3);
   cursor: default;
 }
 
@@ -295,15 +260,13 @@
   gap: 10px;
   align-items: center;
   width: 100%;
-  height: 32px;
+  height: var(--pt-ctl-h);
   margin: 0;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--pt-hair-soft);
-  border-radius: 0;
   background: none;
   color: var(--pt-ink-2);
-  font: 12.5px var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm) var(--pt-text);
   text-align: left;
   cursor: pointer;
 }
@@ -314,7 +277,7 @@
 
 .ts-insp-block-icon {
   display: inline-flex;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
@@ -334,13 +297,12 @@
 }
 
 .ts-insp-block-row:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-insp-block-type {
   font-family: var(--pt-display);
-  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -348,15 +310,15 @@
 
 .ts-insp-block-id {
   font-family: var(--pt-mono);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .ts-insp-block-slot {
-  font-size: 11.5px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -367,8 +329,6 @@
     transition: none;
   }
 }
-
-/* at or below 900px the inspector takes the whole main region under the toolbar */
 @media (max-width: 900px) {
   .ts-inspector {
     width: 100%;

@@ -1,15 +1,3 @@
-/* The phone editor (docs/NEXT.md 4.1.3 item 18 and question 7's default; brand C 141 and 198;
-   brand-judge-2 187; docs/REBUILD.md 2.4 E4), one breakpoint at 720 px. Under it the editor is
-   one column: the title row, the sheet at its own 16:10 box, the filmstrip as one row of cards
-   under the sheet, the speaker notes under that, and the toolbar at the bottom edge, where a thumb
-   reaches it, with one Menus key at its head (MenusKey.tsx) in place of the menu bar row. The
-   toolbar's own steps (EditorToolbar.css) fit it to the width with no sideways scroll. The title
-   row folds Assist, the comments and side panel glyphs, the presence slot and the inbox into its
-   More key (TitleRow.css). Lines (DESIGN.md 59): the filmstrip row draws its top and bottom rules;
-   the sheet's box draws none. Imported by EditorShell.tsx after EditorShell.css, so these rules
-   win at the same specificity. Above 720 px nothing here applies but the Menus key's display:
-   none. */
-
 .pt-ib.ts-menus-key {
   display: none;
 }
@@ -87,8 +75,6 @@
     height: var(--ts-strip-h);
     transform: none;
     border-right: 0;
-    border-top: 1px solid var(--pt-hair);
-    border-bottom: 1px solid var(--pt-hair);
     box-shadow: none;
   }
 
@@ -104,9 +90,6 @@
     padding: 10px 12px;
     overflow-x: auto;
     overflow-y: hidden;
-    /* a sideways strip: no vertical gutter (.pt-scroll reserves one on the column it is above
-       720 px; docs/DESIGN.md 6.3) */
-    scrollbar-gutter: auto;
   }
 
   .pt-viewer.is-editor > .pt-sb .ts-card {

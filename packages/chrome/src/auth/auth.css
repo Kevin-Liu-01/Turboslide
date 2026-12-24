@@ -1,11 +1,3 @@
-/* The auth plate (AuthPlate.tsx, AuthPage.tsx, AuthWindow.tsx; docs/POLISH-2.md 4.2): one sheet
-   under the .ts-auth root class, on the chrome's tokens, for the page host (/signin, /device) and
-   the window host (the editor's sign in). General Translation's plate geometry on Turboslide's
-   ladder (docs/DESIGN.md 3.1): controls at the 6 px control corner, the window at 8 px, no box
-   around the page's column and no shadow. Inter's defaults. Google's button fills are the one
-   colour outside the tokens, held as custom properties local to .ts-auth (C16; Google's sign in
-   button guidelines: white with a #747775 edge on light, #131314 with a #8E918F edge on dark). */
-
 .ts-auth {
   --ts-auth-google-fill: #ffffff;
   --ts-auth-google-edge: #747775;
@@ -22,10 +14,6 @@
   --ts-auth-control-h: 40px;
   --ts-auth-gap: 14px;
 }
-
-/* ---- the plate: a column of the state's parts ---- */
-/* the type is set with the longhands throughout: the font shorthand would reset the numerals that
-   .pt-num gives the device code, the six digit code and the countdown (tokens.css, DESIGN.md 4.5) */
 .ts-auth .ts-auth-plate {
   display: flex;
   flex-direction: column;
@@ -39,12 +27,9 @@
   margin: 0;
   font-family: var(--pt-display);
   font-size: 30px;
-  font-weight: 500;
   line-height: 1.08;
   color: var(--pt-ink);
 }
-
-/* the lede sits 12 px under the heading; every other part keeps the plate's gap */
 .ts-auth .ts-auth-plate > .ts-auth-heading + .ts-auth-lede {
   margin-top: calc(12px - var(--ts-auth-gap));
 }
@@ -53,12 +38,12 @@
   margin: 0;
   max-width: 58ch;
   color: var(--pt-ink-2);
-  font-size: 15px;
+  font-size: var(--pt-fs-lg);
   line-height: 1.55;
 }
 
 .ts-auth-window .ts-auth-lede {
-  font-size: 13px;
+  font-size: var(--pt-fs);
   line-height: 1.45;
 }
 
@@ -80,13 +65,12 @@
   width: 100%;
   min-height: var(--ts-auth-control-h);
   margin: 0;
-  border: 1px solid var(--pt-field);
+  border: 0;
   border-radius: var(--pt-radius);
-  background: transparent;
+  background: var(--pt-tone);
   color: var(--pt-ink);
   font-family: var(--pt-text);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--pt-fs);
   line-height: 1.2;
   cursor: pointer;
 }
@@ -100,7 +84,6 @@
 }
 
 .ts-auth .ts-auth-provider.is-google {
-  border-color: var(--ts-auth-google-edge);
   background: var(--ts-auth-google-fill);
 }
 
@@ -117,43 +100,31 @@
 }
 
 .ts-auth .ts-auth-button.is-solid {
-  border-color: var(--pt-ink);
   background: var(--pt-ink);
-  color: var(--pt-paper);
+  color: var(--pt-on-ink);
 }
-
-.ts-auth .ts-auth-provider:hover:not(:disabled),
-.ts-auth .ts-auth-button:hover:not(:disabled, .is-solid) {
-  border-color: var(--pt-ink);
-}
-
-/* busy or spent: titanium words on the plate ground, which reads 4.5:1 or more in both
-   appearances (the shared disabled token reads 3.3:1 on paper) */
 .ts-auth .ts-auth-provider:disabled,
 .ts-auth .ts-auth-button:disabled,
 .ts-auth .ts-auth-button.is-solid:disabled {
-  border-color: var(--pt-hair);
-  background: var(--pt-plate);
-  color: var(--pt-titanium);
+  background: var(--pt-tone);
+  color: var(--pt-dim);
   cursor: default;
 }
 
 .ts-auth .ts-auth-provider[aria-busy='true'] {
   cursor: progress;
 }
-
-/* the chrome's one focus rule: 1 px ink, inset; on the ink of a solid button the ring is paper */
 .ts-auth .ts-auth-provider:focus-visible,
 .ts-auth .ts-auth-button:focus-visible,
 .ts-auth .ts-auth-plate .ts-auth-input:focus-visible,
 .ts-auth .ts-auth-text:focus-visible,
 .ts-auth-home:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-auth .ts-auth-button.is-solid:focus-visible {
-  outline-color: var(--pt-paper);
+  outline-color: var(--pt-on-ink);
 }
 
 /* ---- the field: the label over a 44 px box on the field boundary ---- */
@@ -169,7 +140,7 @@
   padding: 0;
   margin: 0 0 6px;
   color: var(--pt-ink-2);
-  font-size: 13px;
+  font-size: var(--pt-fs);
   line-height: 1.3;
 }
 
@@ -183,18 +154,17 @@
   height: var(--ts-auth-control-h);
   margin: 0;
   padding: 0 12px;
-  border: 1px solid var(--pt-field);
+  border: 0;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  background: var(--pt-tone);
   color: var(--pt-ink);
   font-family: var(--pt-text);
-  font-size: 15px;
-  font-weight: 400;
+  font-size: var(--pt-fs-lg);
   line-height: 1.2;
 }
 
 .ts-auth-window .ts-auth-plate .ts-auth-input {
-  font-size: 13px;
+  font-size: var(--pt-fs);
 }
 
 /* the codes' tabular figures over the window's field rule (Dialog.css `.ts-dialog input`, whose
@@ -208,22 +178,16 @@
 }
 
 .ts-auth .ts-auth-plate .ts-auth-input::placeholder {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   opacity: 1;
 }
-
-.ts-auth .ts-auth-plate .ts-auth-input[aria-invalid='true'] {
-  border-color: var(--pt-ink);
-}
-
-/* ---- the "or" row: one hairline each side of the word ---- */
 .ts-auth .ts-auth-or {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  color: var(--pt-titanium);
-  font-size: 12px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   line-height: 16px;
 }
 
@@ -231,14 +195,14 @@
 .ts-auth .ts-auth-or::after {
   content: '';
   height: 1px;
-  background: var(--pt-hair);
+  background: none;
 }
 
 /* ---- the error line: one line under the control that caused it ---- */
 .ts-auth .ts-auth-error {
   margin: 0;
   color: var(--pt-ink);
-  font-size: 13px;
+  font-size: var(--pt-fs);
   line-height: 20px;
 }
 
@@ -256,7 +220,7 @@
 
 .ts-auth .ts-auth-text {
   appearance: none;
-  min-height: 32px;
+  min-height: var(--pt-ctl-h);
   margin: 0;
   padding: 0;
   border: 0;
@@ -264,11 +228,10 @@
   background: none;
   color: var(--pt-ink);
   font-family: var(--pt-text);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--pt-fs);
   line-height: 1.2;
   text-decoration: underline;
-  text-decoration-color: var(--pt-hair);
+  text-decoration-color: var(--pt-tone-3);
   text-underline-offset: 3px;
   cursor: pointer;
 }
@@ -278,7 +241,7 @@
 }
 
 .ts-auth .ts-auth-text:disabled {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   text-decoration: none;
   cursor: default;
 }
@@ -286,21 +249,21 @@
 /* ---- the error state's code, the foot sentence ---- */
 .ts-auth .ts-auth-code {
   margin: calc(8px - var(--ts-auth-gap)) 0 0;
-  color: var(--pt-titanium);
-  font-size: 12px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   line-height: 1.4;
 }
 
 .ts-auth .ts-auth-foot-line {
   margin: 0;
   max-width: 58ch;
-  color: var(--pt-titanium);
-  font-size: 13px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs);
   line-height: 1.5;
 }
 
 .ts-auth-window .ts-auth-foot-line {
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
 }
 
 /* ---- the device code: two groups of four ---- */
@@ -320,13 +283,11 @@
 
 .ts-auth .ts-auth-plate .ts-auth-code-groups .ts-auth-input {
   text-align: center;
-  font-size: 18px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
+  font-size: var(--pt-fs-xl);
 }
 
 .ts-auth .ts-auth-code-dash {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-auth .ts-auth-pair {
@@ -351,10 +312,8 @@
 .ts-auth .ts-auth-pair-value {
   margin: 0;
   color: var(--pt-ink);
-  font-size: 18px;
-  font-weight: 500;
+  font-size: var(--pt-fs-xl);
   line-height: 1.4;
-  letter-spacing: 0.16em;
 }
 
 /* ---- the page host ---- */

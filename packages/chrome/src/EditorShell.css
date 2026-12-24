@@ -1,19 +1,3 @@
-/* EditorShell (EditorShell.tsx, ViewerShell.tsx with `editor`): the editor's frame of
-   gslides-parity SPEC 1.1 over the viewer shell's root. The root stays .pt-viewer (Sidebar.css
-   and the chrome lint key on it) and becomes a five row, three column grid when .is-editor is
-   set: the title row (44), the menu bar (28), the toolbar (40) and the body (the filmstrip
-   column, the canvas column with the notes pane under the stage, the right panel column). The
-   bottom bar of the parity rounds left in the product round (docs/archive/rounds/PRODUCT.md section 2 rank 25;
-   audit-interface 35): its one control, the side panel toggle, sits in the title row's right
-   cluster and the stage keeps the 32 px. Compact mode (Ctrl+Shift+F) zeroes the menu bar and
-   toolbar rows; present mode zeroes every row but the body and closes every column but the
-   canvas. Lines (SPEC 1.2; docs/archive/rounds/RETURN.md 4.2, one --pt-hair line per boundary drawn once): the
-   title row and the toolbar draw their bottom edges, the filmstrip its right edge (Sidebar.css),
-   the right panel its left edge (Panel.css), the notes pane draws its own top edge with the
-   handle on it (NotesPane.css) and its slot draws none; the menu bar, the canvas and the body
-   draw no rule.
-   At or below 900 px the filmstrip is the overlay Sidebar.css draws (offset under the three top
-   rows here), the right panel floats over the canvas and the notes pane hides by default. */
 .pt-viewer.is-editor {
   --ts-top-h: calc(var(--pt-title-h, 44px) + var(--pt-menu-h, 28px) + var(--pt-tool-h, 40px));
   grid-template-columns: var(--pt-sb-w) minmax(0, 1fr) 0;
@@ -45,11 +29,6 @@
 .pt-viewer.is-editor.is-compact > .ts-toolbar {
   display: none;
 }
-
-/* View > Mode > Viewing (docs/archive/rounds/RETURN.md 2.14 item 6; the matrix row view.mode.viewing-hides-toolbar):
-   the toolbar row leaves as Google's does, and Commenting and Editing keep it. EditorShell.tsx
-   stamps the root's data-edit-mode (SPEC-3 5.3) and draws no toolbar in Viewing; the row height
-   goes to zero here so the body moves up and --ts-top-h (the overlay filmstrip's offset) follows. */
 .pt-viewer.is-editor[data-edit-mode='viewing'] {
   --pt-tool-h: 0px;
 }
@@ -57,9 +36,6 @@
 .pt-viewer.is-editor[data-edit-mode='viewing'] > .ts-toolbar {
   display: none;
 }
-
-/* a viewer's Viewing keeps the toolbar row for the tail's end alone, the View only button
-   (SPEC-3 6.3): the row height comes back and the toolbar is drawn without its head */
 .pt-viewer.is-editor[data-edit-mode='viewing']:has(> .ts-toolbar.is-view-only) {
   --pt-tool-h: 40px;
 }
@@ -97,11 +73,6 @@
   grid-row: 1;
   grid-column: 1;
 }
-
-/* the notes pane slot: the pane's own height comes from B4's NotesPane. The slot draws no line:
-   the pane `.ts-notes` draws the one --pt-hair divider with the handle on it (NotesPane.css), and
-   the slot's own border-top drew a second line 1 px above it, a 2 px seam (docs/archive/rounds/RETURN.md 4.2
-   item 1; return/audit-chrome.md row 7) */
 .pt-viewer.is-editor > .pt-main > .ts-notes-slot {
   grid-row: 2;
   grid-column: 1;
@@ -148,15 +119,11 @@
 .pt-viewer.is-editor.is-present > .pt-main {
   grid-template-rows: minmax(0, 1fr) 0;
 }
-
-/* the layout grid's plate: the menu primitive's dynamic submenu or the toolbar's dropdown */
 .ts-layout-plate {
   position: fixed;
   z-index: var(--ts-layer-popover);
   box-sizing: border-box;
   padding: 8px 8px 12px;
-  /* the plate is .pt-float (EditorShell.tsx LayoutPlate; docs/DESIGN.md 3.2); inside a menu's
-     dynamic plate it draws no frame of its own */
   max-height: calc(100vh - 16px);
   overflow-y: auto;
   animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
@@ -169,9 +136,8 @@
   gap: 8px;
   margin: 0 0 6px;
   padding: 0 0 6px;
-  font: 500 12px/1 var(--pt-text);
-  color: var(--pt-titanium);
-  border-bottom: 1px solid var(--pt-hair-soft);
+  font: var(--pt-weight) var(--pt-fs-sm)/1 var(--pt-text);
+  color: var(--pt-dim);
 }
 
 @media (max-width: 900px) {
@@ -195,9 +161,6 @@
   }
 
   /* floating over the slide, the panel needs the edge its docked form leaves to the well */
-  .pt-viewer.is-editor > .ts-rpanel .ts-panel {
-    border-left: 1px solid var(--pt-edge);
-  }
 
   .pt-viewer.is-editor > .pt-main > .ts-notes-slot {
     display: none;
@@ -209,9 +172,6 @@
     animation: none;
   }
 }
-
-/* Round three (gslides-parity SPEC-3 0.7, 9.3): the persisted queue notice, a fixed plate over
-   the stage at the top centre beside the Following plate's slot; never a row in the grid. */
 .pt-viewer.is-editor > .pt-main > .pt-stagewrap > .ts-queue-plate {
   position: absolute;
   top: 40px;
@@ -221,9 +181,9 @@
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
-  height: 32px;
+  height: var(--pt-ctl-h);
   padding: 0 4px 0 12px;
   transform: translateX(-50%);
-  font: 13px/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
   white-space: nowrap;
 }

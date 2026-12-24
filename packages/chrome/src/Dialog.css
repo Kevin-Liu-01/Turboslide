@@ -1,14 +1,3 @@
-/* Dialog (Dialog.tsx): a centred paper card over the scrim (gslides-parity SPEC 13.3; R08 B9).
-   The card keeps the frame weight (--pt-edge) because it floats over a scrim, where the hairline
-   would vanish (SPEC 2.2, the help card's rule); rows inside it are ruled in --pt-hair-soft and
-   the actions row draws --pt-hair above itself. 13 px Katagami Text, 24 px padding; the card is
-   tokens.css's .pt-window (the design round, docs/DESIGN.md 3.2: paper, the --pt-edge frame, the 8
-   px corner, the ring), fields and controls with a box take the 6 px corner, the checkbox 4 px, no
-   shadow; the scrim fades over the toast duration and the card rises 8 px over the enter duration;
-   off under reduced motion. The product round (docs/archive/rounds/PRODUCT.md 3.1): every field is
-   ruled in --pt-field (3:1), every control's focus ring is the one inset ring of tokens.css, the X
-   takes the plate ground on hover, a checked box draws a check and not a dash, and every dropdown
-   is the shared Select (Select.css, docs/DROPDOWNS.md). Colors are tokens only. */
 .ts-dialog-scrim {
   position: fixed;
   inset: 0;
@@ -18,9 +7,6 @@
   background: var(--pt-scrim);
   animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
-
-/* the floating form (Dialog.tsx `modal={false}`): no scrim, the card at the bottom right above
-   the status bar, the page behind it live; the name prompt of SPEC-3 7.2 is the one user */
 .ts-dialog-float {
   position: fixed;
   right: 16px;
@@ -39,7 +25,7 @@
   max-height: calc(100vh - 32px);
   display: flex;
   flex-direction: column;
-  font: 13px/1.45 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.45 var(--pt-text);
   outline: none;
   animation: ts-dialog-in var(--pt-dur-in) var(--pt-ease) both;
 }
@@ -84,7 +70,7 @@
 
 .ts-dialog-title {
   margin: 0;
-  font: 500 18px/1.25 var(--pt-display);
+  font: var(--pt-weight) var(--pt-fs-xl)/1.25 var(--pt-display);
   color: var(--pt-ink);
 }
 
@@ -99,10 +85,10 @@
 .ts-dialog-x {
   appearance: none;
   background: none;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--pt-radius);
   width: 32px;
-  height: 32px;
+  height: var(--pt-ctl-h);
   margin: -6px -4px 0 0;
   display: inline-flex;
   align-items: center;
@@ -119,16 +105,13 @@
 
 .ts-dialog-x:hover {
   color: var(--pt-ink);
-  background: var(--pt-plate);
-  border-color: var(--pt-hair);
+  background: var(--pt-tone-2);
 }
-
-/* the one focus rule (3.1; audit-interface 38): 1 px ink, inset, as on every control with a box */
 .ts-dialog-x:focus-visible,
 .ts-dialog-btn:focus-visible,
 .ts-dialog-tab:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-dialog-lead {
@@ -155,11 +138,6 @@
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 16px;
-  border-top: 1px solid var(--pt-hair);
-}
-
-.ts-dialog-btn.is-text {
-  border-color: var(--pt-hair);
 }
 
 /* fields: the label over the control, the control a 32 px ruled box */
@@ -171,13 +149,13 @@
 }
 
 .ts-dialog-field-label {
-  font-size: 12px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
 }
 
 .ts-dialog-hint {
-  font-size: 12px;
-  color: var(--pt-titanium);
+  font-size: var(--pt-fs-sm);
+  color: var(--pt-dim);
 }
 
 .ts-dialog input[type='text'],
@@ -188,13 +166,13 @@
 .ts-dialog textarea {
   box-sizing: border-box;
   width: 100%;
-  min-height: 32px;
+  min-height: var(--pt-ctl-h);
   padding: 0 10px;
-  border: 1px solid var(--pt-field);
+  border: 0;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  background: var(--pt-tone);
   color: var(--pt-ink);
-  font: 13px/1.4 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.4 var(--pt-text);
 }
 
 /* a dropdown's trigger fills its field row as the select did (Select.css, docs/DROPDOWNS.md 3.7) */
@@ -205,7 +183,6 @@
 .ts-dialog input:disabled,
 .ts-dialog textarea:disabled {
   color: var(--pt-disabled);
-  border-color: var(--pt-hair-soft);
 }
 
 /* a read only field (the Share dialog's address): the field's boundary, the text in ink-2, no caret */
@@ -221,8 +198,8 @@
 
 .ts-dialog input:focus-visible,
 .ts-dialog textarea:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 /* a check row: the native input stays in the tree, clipped; the 16 px box fills ink when on */
@@ -232,7 +209,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 28px;
+  min-height: var(--pt-row-h);
   cursor: pointer;
   color: var(--pt-ink-2);
 }
@@ -260,9 +237,9 @@
   width: 16px;
   height: 16px;
   box-sizing: border-box;
-  border: 1px solid var(--pt-edge);
+  border: 0;
   border-radius: var(--pt-radius-sm);
-  background: var(--pt-paper);
+  background: var(--pt-tone);
   /* the drawn box and dot sit over the native input that carries data-control; a click aimed at
      the input's box must reach the input, not the drawing (return/build/b5.md request 11) */
   pointer-events: none;
@@ -271,16 +248,12 @@
 .ts-dialog-radio-dot {
   border-radius: 50%;
 }
-
-/* the checked box (3.1, the check row; audit-interface 23): an ink fill with the check the menus
-   draw, a 5 by 9 corner turned 45 degrees in paper; the 6 by 2 px bar read as indeterminate */
 .ts-dialog-check-box {
   position: relative;
 }
 
 .ts-dialog-check input:checked + .ts-dialog-check-box {
   background: var(--pt-ink);
-  border-color: var(--pt-ink);
 }
 
 .ts-dialog-check input:checked + .ts-dialog-check-box::after {
@@ -290,20 +263,17 @@
   top: 0.5px;
   width: 4px;
   height: 9px;
-  border-right: 1.5px solid var(--pt-paper);
-  border-bottom: 1.5px solid var(--pt-paper);
   transform: rotate(45deg);
 }
 
 .ts-dialog-radio input:checked + .ts-dialog-radio-dot {
-  border-color: var(--pt-ink);
   background: radial-gradient(circle, var(--pt-ink) 0 4px, var(--pt-paper) 4.5px);
 }
 
 .ts-dialog-check input:focus-visible + .ts-dialog-check-box,
 .ts-dialog-radio input:focus-visible + .ts-dialog-radio-dot {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-dialog-radios {
@@ -316,50 +286,35 @@
 .ts-dialog-tabs {
   display: flex;
   gap: 4px;
-  border-bottom: 1px solid var(--pt-hair);
 }
 
 .ts-dialog-tab {
   appearance: none;
   background: none;
   border: 0;
-  border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   padding: 6px 12px 8px;
   color: var(--pt-ink-2);
-  font: 13px/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
   cursor: pointer;
 }
 
 .ts-dialog-tab.is-on {
   color: var(--pt-ink);
-  border-bottom-color: var(--pt-ink);
+  background: var(--pt-tone-3);
 }
-
-/* a list of rows inside a dialog (decks, slides, links): 36 px rows ruled in --pt-hair-soft */
 .ts-dialog-list {
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   max-height: 320px;
   overflow-y: auto;
 }
-
-/* a list that waits for its rows keeps the height its rows will take, so the card never grows
-   when they arrive (docs/archive/rounds/POLISH.md 2.6 item 64; audit-chrome item 11: Open and Import slides
-   opened short with "Loading…" and jumped); the frame rows are the home page's */
 .ts-dialog-list.is-loading {
   min-height: 240px;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0 35px,
-    var(--pt-hair-soft) 35px 36px
-  );
+  background: repeating-linear-gradient(to bottom, transparent 0 35px, var(--pt-tone-2) 35px 36px);
 }
-
-/* a check row inside a list keeps to one line: the label ellipsises instead of wrapping around
-   its box (item 116; audit-assist item 19) */
 .ts-dialog-list .ts-dialog-check {
   padding: 0 12px;
   min-height: 36px;
@@ -378,7 +333,6 @@
   gap: 12px;
   min-height: 36px;
   padding: 0 12px;
-  border-bottom: 1px solid var(--pt-hair-soft);
   color: var(--pt-ink);
 }
 
@@ -393,20 +347,19 @@
   border-left: 0;
   border-right: 0;
   border-top: 0;
-  border-radius: 0;
-  font: inherit;
+  font: var(--pt-weight) inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .ts-dialog-row.is-button:hover,
 .ts-dialog-row.is-on {
-  background: var(--pt-plate);
+  background: var(--pt-tone-2);
 }
 
 .ts-dialog-row.is-button:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 /* a row that opens a second stage (the Share dialog's More row): the label, then a chevron */
@@ -436,13 +389,13 @@
 
 .ts-dialog-row-meta {
   flex: 0 0 auto;
-  color: var(--pt-titanium);
-  font-size: 12px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
 }
 
 .ts-dialog-empty {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 /* a code line with its Copy button (Share, Publish, Agent access) */
@@ -456,17 +409,18 @@
   flex: 1 1 auto;
   min-width: 0;
   padding: 6px 10px;
-  border: 1px solid var(--pt-field);
-  font: 12px/1.5 var(--pt-mono);
+  border: 0;
+  font: var(--pt-weight) var(--pt-fs-sm)/1.5 var(--pt-mono);
   color: var(--pt-ink-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  background: var(--pt-tone);
 }
 
 .ts-dialog-code textarea {
   min-height: 72px;
-  font: 12px/1.5 var(--pt-mono);
+  font: var(--pt-weight) var(--pt-fs-sm)/1.5 var(--pt-mono);
 }
 
 .ts-dialog-progress {
@@ -475,7 +429,6 @@
 
 /* the disclosure (More options) */
 .ts-dialog details {
-  border-top: 1px solid var(--pt-hair-soft);
   padding-top: 8px;
 }
 
@@ -521,28 +474,27 @@
   appearance: none;
   text-align: left;
   padding: 10px 12px;
-  border: 1px solid var(--pt-field);
+  border: 0;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  background: var(--pt-tone);
   color: var(--pt-ink-2);
-  font: 13px/1.4 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.4 var(--pt-text);
   cursor: pointer;
 }
 
 .ts-dialog-mode b {
   display: block;
   color: var(--pt-ink);
-  font-weight: 500;
   margin-bottom: 2px;
 }
 
 .ts-dialog-mode.is-on {
-  border-color: var(--pt-ink);
+  background: var(--pt-tone-3);
 }
 
 .ts-dialog-mode:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 /* the ten how-tos of Help */
@@ -557,16 +509,13 @@
 
 .ts-dialog-howto b {
   color: var(--pt-ink);
-  font-weight: 500;
 }
-
-/* a link in a dialog's text: the ink with a 1 px underline, visited or not (the docs' links) */
 .ts-dialog-link {
   color: var(--pt-ink);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  text-decoration-color: var(--pt-edge);
+  text-decoration-color: var(--pt-tone-3);
 }
 
 .ts-dialog-link:hover {
@@ -574,7 +523,7 @@
 }
 
 .ts-dialog-link:focus-visible {
-  outline: 1px solid var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
 
@@ -587,7 +536,7 @@
 }
 
 .ts-dialog-facts dt {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-dialog-facts dd {
@@ -608,31 +557,29 @@
   position: relative;
   appearance: none;
   padding: 0;
-  border: 1px solid var(--pt-hair);
-  border-radius: 0;
-  background: var(--pt-plate);
+  border: 0;
+  background: var(--pt-tone);
   cursor: pointer;
   text-align: left;
   color: var(--pt-ink-2);
-  font: 12px/1.3 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm)/1.3 var(--pt-text);
 }
 
 .ts-dialog-slide.is-on {
-  border-color: var(--pt-ink);
+  background: var(--pt-tone-3);
 }
 
 .ts-dialog-slide:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-dialog-slide-frame {
   aspect-ratio: 16 / 9;
   background: var(--pt-paper);
-  border-bottom: 1px solid var(--pt-hair-soft);
   display: grid;
   place-items: center;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   font-variant-numeric: var(--pt-numerals);
 }
 
@@ -656,18 +603,15 @@
 .ts-dialog-sentence {
   margin: 0;
   color: var(--pt-ink-2);
-  font: 13px/1.45 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.45 var(--pt-text);
 }
 
 /* the sentence a dialog shows when its write is refused (Slide numbers, the Insert pickers) */
 .ts-dialog-error {
   margin: 8px 0 0;
   color: var(--pt-ink);
-  font: 13px/1.4 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1.4 var(--pt-text);
 }
-
-/* Insert > Icon (dialogs/InsertIcon.tsx): the symbol picker fills the dialog's body; the dialog
-   draws the frame, so the card's own edge and fade leave */
 .ts-dialog .ts-iconpicker.is-embedded {
   width: 100%;
   border: 0;
@@ -681,18 +625,12 @@
     animation: none;
   }
 }
-
-/* the Find and replace count line ("1 of 2", docs/archive/rounds/PRODUCT.md section 5): a status line in ink-2 */
 .ts-dialog-count {
   margin: -4px 0 8px;
   color: var(--pt-ink-2);
-  font-size: 12.5px;
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
 }
-
-/* Tailor for a customer's Find the logo slot (dialogs/Tailor.tsx; docs/archive/rounds/FEATURES.md 4.5): the
-   two halves of the mark side by side at 48 px (docs/archive/rounds/POLISH.md 2.9 item 116: the stacked pair
-   stood 170 px tall beside a floating button), the button under them, the stored sentence last */
 .ts-tailor-find {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -714,9 +652,6 @@
 .ts-tailor-find .ts-dialog-hint {
   grid-column: 1 / -1;
 }
-
-/* a grid of picture tiles (the Background dialog's pictures, docs/archive/rounds/POLISH.md 2.6 item 56): three
-   across, the picture at 16 by 9 in a hairline, the name on one line with an ellipsis */
 .ts-dialog-tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -733,10 +668,9 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
   background: none;
   color: var(--pt-ink-2);
-  font: inherit;
+  font: var(--pt-weight) inherit;
   text-align: left;
   cursor: pointer;
 }
@@ -745,8 +679,8 @@
   display: block;
   aspect-ratio: 16 / 9;
   box-sizing: border-box;
-  border: 1px solid var(--pt-hair);
-  background: var(--pt-plate);
+  border: 0;
+  background: var(--pt-tone);
   overflow: hidden;
 }
 
@@ -757,11 +691,6 @@
   object-fit: cover;
 }
 
-.ts-dialog-tile:hover .ts-dialog-tile-thumb,
-.ts-dialog-tile:focus-visible .ts-dialog-tile-thumb {
-  border-color: var(--pt-ink);
-}
-
 .ts-dialog-tile:focus-visible {
   outline: none;
 }
@@ -769,7 +698,7 @@
 .ts-dialog-tile-name {
   display: block;
   order: 2;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -778,7 +707,7 @@
 /* the sentence under the buttons: the reason the primary action waits (Dialog.tsx `footnote`) */
 .ts-dialog-footnote {
   margin: 8px 0 0;
-  color: var(--pt-titanium);
-  font-size: 12px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   line-height: 1.4;
 }

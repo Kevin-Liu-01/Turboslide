@@ -1,27 +1,11 @@
-/* The docs at /docs in the Workbench reference (docs/SITE.md section 6; the direction Kevin picked
-   on 2026-10-14, design-r2/bench/docs.html and article.html), imported by the docs layout
-   (app/(chrome)/docs/layout.tsx) after the site stylesheet (components/site/site.css), so the docs
-   draw on the site's root `.ts-site`, its type scale, its bar and its footer. Every selector here
-   starts at the docs' root `.ts-docs` (components/site/site-css.test.ts), so no rule reaches
-   another page. Three columns across the 1280 px column, 224, 720 and 208 px, 64 px apart; at
-   1024 to 1279 px the on this page column leaves and its tools move under the article; at 1023 px
-   and under one column with the Contents disclosure. Colours are the generated --pt- tokens;
-   corners on the ladder (0 for structure, rows, tables and code panels; 4 px key chips and the
-   code panel's Copy; 6 px buttons, the search field and the Copy Page menu; 8 px the search
-   window); no shadow with a blur or an offset; colour transitions of 120 ms on hover alone, none
-   under reduced motion. */
-
 /* the docs keep the 1280 px reading column inside the site's wider page */
 .ts-docs {
   --site-page: 1280px;
 }
 
-/* ---- the bar's slot: a hairline, Documentation, the search field ---- */
-
 .ts-docs .ts-docs-crumb {
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
-  font-weight: 500;
   color: var(--pt-ink);
   text-decoration: none;
   white-space: nowrap;
@@ -32,15 +16,15 @@
   align-items: center;
   gap: 8px;
   width: 288px;
-  height: 32px;
+  height: var(--pt-ctl-h);
   margin-left: auto;
   padding: 0 4px 0 12px;
-  border: 1px solid var(--pt-field);
+  border: 0;
   border-radius: var(--pt-radius);
-  background: none;
-  color: var(--pt-titanium);
+  background: var(--pt-tone);
+  color: var(--pt-dim);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   cursor: pointer;
   transition:
@@ -49,7 +33,6 @@
 }
 
 .ts-docs .ts-docs-search:hover {
-  border-color: var(--pt-edge);
   color: var(--pt-ink-2);
 }
 
@@ -74,11 +57,11 @@
   align-items: center;
   height: 24px;
   padding: 0 6px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   font-family: var(--site-text);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   line-height: 16px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 /* ---- the columns: the navigation beside the page ---- */
@@ -102,8 +85,6 @@
   min-width: 0;
 }
 
-/* ---- the navigation: three groups on one hairline rail ---- */
-
 .ts-docs .ts-docs-nav-group + .ts-docs-nav-group {
   margin-top: 32px;
 }
@@ -117,7 +98,6 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-left: 1px solid var(--pt-hair-soft);
 }
 
 .ts-docs .ts-docs-nav-link {
@@ -126,7 +106,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 6px 0 6px 16px;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   color: var(--pt-ink-2);
   text-decoration: none;
@@ -140,13 +120,8 @@
 .ts-docs .ts-docs-nav-link:focus-visible {
   outline-offset: -2px;
 }
-
-/* the current page: the site accent at 500 (never synthesized: the root sets font-synthesis
-   none) and a 2 px rule over the rail filled in the accent; a link under the pointer takes the
-   accent too (the site's rule for the current item and the hovered link) */
 .ts-docs .ts-docs-nav-link[aria-current='page'] {
   color: var(--site-accent);
-  font-weight: 500;
 }
 
 .ts-docs .ts-docs-nav-link[aria-current='page']::before {
@@ -162,7 +137,7 @@
 /* a folder's pages: indented under their parent, a step lighter */
 .ts-docs .ts-docs-nav-list .is-sub .ts-docs-nav-link {
   padding-left: 32px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-docs .ts-docs-nav-list .is-sub .ts-docs-nav-link:hover,
@@ -171,14 +146,13 @@
 }
 
 .ts-docs .ts-docs-nav-count {
-  color: var(--pt-titanium);
-  font-weight: 400;
+  color: var(--pt-dim);
 }
 
 .ts-docs .ts-docs-nav-folder {
   margin: 0;
   padding: 6px 0 6px 16px;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   color: var(--pt-ink);
 }
@@ -227,11 +201,10 @@
   margin: 24px 0 0;
   padding: 0;
   list-style: none;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-docs .ts-docs-facts b {
-  font-weight: 500;
   color: var(--pt-ink);
 }
 
@@ -263,16 +236,12 @@
   margin-top: 4px;
 }
 
-.ts-docs .ts-docs-body-text strong {
-  font-weight: 500;
-}
-
 .ts-docs .ts-docs-body-text a {
   color: var(--pt-ink);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  text-decoration-color: var(--pt-field);
+  text-decoration-color: var(--pt-tone-3);
   transition: text-decoration-color var(--pt-dur-tint) var(--pt-ease);
 }
 
@@ -283,7 +252,6 @@
 .ts-docs .ts-docs-body-text hr {
   margin: 48px 0;
   border: 0;
-  border-top: 1px solid var(--pt-hair);
 }
 
 /* a numbered section head: the h2 at the Head step, its anchor's number in the gutter */
@@ -307,10 +275,9 @@
   top: 0;
   right: 100%;
   margin-right: 16px;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 32px;
-  letter-spacing: 0;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   text-decoration: none;
   transition: color var(--pt-dur-tint) var(--pt-ease);
 }
@@ -327,9 +294,8 @@
 .ts-docs .ts-docs-body-text h3,
 .ts-docs .ts-docs-body-text h4 {
   margin: 40px 0 8px;
-  font-size: 17px;
+  font-size: var(--pt-fs-lg);
   line-height: 28px;
-  font-weight: 500;
   scroll-margin-top: calc(var(--site-bar-h) + 24px);
 }
 
@@ -354,16 +320,14 @@
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
-  border: 1px solid var(--pt-field);
+  border: 0;
   font-family: var(--site-text);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   line-height: 16px;
-  font-weight: 500;
   color: var(--pt-ink);
   vertical-align: 1px;
+  background: var(--pt-tone);
 }
-
-/* ---- code: the #101010 panel in both appearances, square, with a head row ---- */
 
 .ts-docs .ts-docs-code {
   margin: 24px 0;
@@ -372,17 +336,12 @@
   border: 1px solid var(--pt-panel-ink);
 }
 
-:root[data-theme='dark'] .ts-docs .ts-docs-code {
-  border-color: var(--pt-hair);
-}
-
 .ts-docs .ts-docs-code-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   height: 40px;
   padding: 0 8px 0 16px;
-  border-bottom: 1px solid color-mix(in srgb, var(--pt-panel-text) 16%, transparent);
 }
 
 .ts-docs .ts-docs-code-head .t-label {
@@ -397,9 +356,8 @@
   background: none;
   color: var(--pt-panel-text-2);
   font-family: var(--site-text);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   line-height: 16px;
-  font-weight: 500;
   cursor: pointer;
   transition:
     background-color var(--pt-dur-tint) var(--pt-ease),
@@ -414,13 +372,13 @@
 .ts-docs .ts-docs-code pre {
   margin: 0;
   padding: 16px;
-  font-size: 13px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   white-space: pre;
 }
 
 .ts-docs .ts-docs-code pre code {
-  font: inherit;
+  font: var(--pt-weight) inherit;
   color: inherit;
 }
 
@@ -434,9 +392,6 @@
   color: var(--pt-panel-text-2);
 }
 
-/* ---- figures: a capture at its native size at most, in the square frame with corner crosses,
-   a leader to one control where the capture names one, then "Figure N" and the caption ---- */
-
 .ts-docs .ts-docs-fig {
   margin: 32px 0;
   counter-increment: fig;
@@ -447,13 +402,9 @@
   width: min(var(--fig-w), 100%);
 }
 
-.ts-docs .ts-docs-fig-frame {
-  border-color: var(--pt-hair);
-}
-
 .ts-docs .ts-docs-leader {
   position: relative;
-  height: 32px;
+  height: var(--pt-ctl-h);
 }
 
 .ts-docs .ts-docs-leader i {
@@ -476,7 +427,7 @@
 .ts-docs .ts-docs-fig figcaption {
   margin-top: 12px;
   max-width: 44em;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-docs .ts-docs-leader + figcaption {
@@ -491,8 +442,6 @@
 .ts-docs .ts-docs-fig-n::before {
   content: counter(fig);
 }
-
-/* ---- tables: capital heads over an edge rule, rows on hairlines ---- */
 
 .ts-docs .ts-docs-table {
   margin: 24px 0;
@@ -548,8 +497,6 @@
     --ts-docs-fade-r: 0px;
   }
 }
-
-/* the keyboard's focus: the ring inside the region, the whole table unfaded under it */
 .ts-docs .ts-docs-table.pt-scroll-x:focus-visible {
   outline-offset: -2px;
   mask-image: none;
@@ -558,7 +505,7 @@
 .ts-docs .ts-docs-table table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
 }
 
@@ -567,7 +514,6 @@
   padding: 10px 16px 10px 0;
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid var(--pt-hair-soft);
   font-variant-numeric: var(--pt-numerals);
 }
 
@@ -579,7 +525,6 @@
 .ts-docs .ts-docs-table thead th {
   padding-top: 0;
   padding-bottom: 8px;
-  border-bottom-color: var(--pt-edge);
   white-space: nowrap;
 }
 
@@ -588,7 +533,6 @@
 .ts-docs .ts-docs-callout {
   margin: 24px 0;
   padding: 0 0 0 16px;
-  border-left: 2px solid var(--pt-ink);
 }
 
 .ts-docs .ts-docs-callout .ts-docs-callout-title {
@@ -609,8 +553,6 @@
   margin-bottom: 0;
 }
 
-/* ---- steps: ruled rows, the number in titanium, the title at 500 ---- */
-
 .ts-docs .ts-docs-body-text .ts-docs-steps {
   list-style: none;
   margin: 24px 0;
@@ -622,17 +564,12 @@
   grid-template-columns: 32px minmax(0, 1fr);
   margin: 0;
   padding: 12px 0;
-  border-top: 1px solid var(--pt-hair-soft);
-}
-
-.ts-docs .ts-docs-body-text .ts-docs-step:last-child {
-  border-bottom: 1px solid var(--pt-hair-soft);
 }
 
 .ts-docs .ts-docs-step-n {
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 28px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-docs .ts-docs-step-body {
@@ -641,7 +578,6 @@
 
 .ts-docs .ts-docs-body-text .ts-docs-step-title {
   margin: 0;
-  font-weight: 500;
   color: var(--pt-ink);
 }
 
@@ -654,8 +590,6 @@
   margin-bottom: 0;
 }
 
-/* ---- tabs: words over a hairline, the open one underlined in ink ---- */
-
 .ts-docs .ts-docs-tabs {
   margin: 24px 0;
 }
@@ -665,7 +599,6 @@
   flex-wrap: wrap;
   gap: 0 24px;
   margin-bottom: 16px;
-  border-bottom: 1px solid var(--pt-hair);
 }
 
 .ts-docs .ts-docs-tab {
@@ -673,13 +606,11 @@
   margin-bottom: -1px;
   padding: 0;
   border: 0;
-  border-bottom: 2px solid transparent;
   background: none;
   color: var(--pt-ink-2);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
-  font-weight: 500;
   cursor: pointer;
   transition: color var(--pt-dur-tint) var(--pt-ease);
 }
@@ -690,20 +621,17 @@
 }
 
 .ts-docs .ts-docs-tab[aria-selected='true'] {
-  border-bottom-color: var(--pt-ink);
+  background: var(--pt-tone-3);
 }
 
 .ts-docs .ts-docs-tabpanel > :last-child {
   margin-bottom: 0;
 }
 
-/* ---- index rows: a page's title and its description on a hairline ---- */
-
 .ts-docs .ts-docs-body-text .ts-docs-index {
   list-style: none;
   margin: 16px 0 24px;
   padding: 0;
-  border-top: 1px solid var(--pt-hair);
 }
 
 .ts-docs .ts-docs-body-text .ts-docs-code + .ts-docs-index {
@@ -712,7 +640,6 @@
 
 .ts-docs .ts-docs-body-text .ts-docs-index li {
   margin: 0;
-  border-bottom: 1px solid var(--pt-hair-soft);
 }
 
 .ts-docs .ts-docs-body-text a.ts-docs-index-row {
@@ -725,14 +652,13 @@
 }
 
 .ts-docs .ts-docs-index-title {
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
-  font-weight: 500;
   color: var(--pt-ink);
 }
 
 .ts-docs .ts-docs-index-text {
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   color: var(--pt-ink-2);
 }
@@ -750,7 +676,6 @@
 
 .ts-docs .ts-docs-index .is-sub .ts-docs-index-title {
   padding-left: 16px;
-  font-weight: 400;
 }
 
 /* The docs miss is one prerendered shell for every address that names no page (proxy.ts), so its
@@ -765,18 +690,12 @@
 /* the action reference's counts: one sentence in small text */
 .ts-docs .ts-docs-counts {
   margin: 0 0 24px;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   color: var(--pt-ink-2);
 }
 
 /* ---- on this page: numbered entries, the current one in ink, then the page tools ---- */
-
-/* the column scrolls on its own once its entries and tools run past the window (a reference
-   page's 27 entries), so the page tools are a scroll away at any point of the page; the reader's
-   section stays in view (DocsArticle.tsx). The scroll box clips at its padding edge, so it keeps
-   4 px of padding on every side for a page tool's focus ring (a 2 px outline 2 px off it), and
-   the negative margin, the top and the height 4 px larger keep the content where it was */
 .ts-docs .ts-docs-aside {
   grid-column: 2;
   grid-row: 1 / span 2;
@@ -809,9 +728,9 @@
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
   padding: 4px 0;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
   text-decoration: none;
   /* an action's id breaks after its group's dot (a <wbr>, DocsArticle.tsx), any other word too
      long for the column inside it */
@@ -855,7 +774,6 @@
 .ts-docs .ts-docs-toc + .ts-docs-tools {
   margin-top: 24px;
   padding-top: 16px;
-  border-top: 1px solid var(--pt-hair-soft);
 }
 
 .ts-docs .ts-docs-tools .ts-docs-copy {
@@ -885,10 +803,9 @@
 }
 
 .ts-docs .ts-docs-copy .pt-ib {
-  height: 32px;
-  border-color: var(--pt-field);
+  height: var(--pt-ctl-h);
   color: var(--pt-ink);
-  font-size: 14px;
+  font-size: var(--pt-fs);
 }
 
 .ts-docs .ts-docs-copy-main.pt-ib {
@@ -902,10 +819,6 @@
   margin-left: -1px;
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
-}
-
-.ts-docs .ts-docs-copy .pt-ib:hover {
-  border-color: var(--pt-edge);
 }
 
 .ts-docs .ts-docs-copy-more[aria-expanded='true'] svg {
@@ -927,8 +840,6 @@
 .ts-docs .ts-docs-swap[data-state='failed'] > .is-failed {
   visibility: visible;
 }
-
-/* previous and next on a hair rule: capital labels with their arrows, titles at 500 */
 .ts-docs .ts-docs-pager {
   grid-column: 1;
   grid-row: 2;
@@ -936,7 +847,6 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: var(--site-gap);
   margin-top: 80px;
-  border-top: 1px solid var(--pt-hair);
 }
 
 .ts-docs .ts-docs-pager-link {
@@ -952,10 +862,6 @@
   grid-column: 2;
   justify-items: end;
   text-align: right;
-}
-
-.ts-docs .ts-docs-pager-title {
-  font-weight: 500;
 }
 
 .ts-docs .ts-docs-pager-link:hover .ts-docs-pager-title {
@@ -994,7 +900,6 @@
   position: relative;
   display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--pt-hair);
 }
 
 .ts-docs .ts-docs-search-field svg {
@@ -1014,7 +919,7 @@
   background: transparent;
   color: var(--pt-ink);
   font-family: var(--site-text);
-  font-size: 16px;
+  font-size: var(--pt-fs-lg);
   outline: none;
 }
 
@@ -1025,7 +930,7 @@
 .ts-docs .ts-docs-search-status {
   margin: 0;
   padding: 10px 16px 6px;
-  font-size: 13px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   color: var(--pt-ink-2);
 }
@@ -1045,7 +950,7 @@
 }
 
 .ts-docs .ts-docs-search-hit[aria-current='true'] {
-  background: var(--pt-plate);
+  background: var(--pt-tone);
 }
 
 .ts-docs .ts-docs-search-head {
@@ -1053,24 +958,20 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 8px;
-  font-weight: 500;
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
 }
 
 .ts-docs .ts-docs-search-page {
-  font-weight: 400;
-  font-size: 13px;
+  font-size: var(--pt-fs);
   color: var(--pt-ink-2);
 }
 
 .ts-docs .ts-docs-search-text {
-  font-size: 13px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   color: var(--pt-ink-2);
 }
-
-/* the Copy Page menu: a 6 px plate, square rows */
 .ts-docs .ts-docs-menu.pt-float {
   position: fixed;
   width: 304px;
@@ -1089,7 +990,7 @@
 
 .ts-docs .ts-docs-menu-row:hover,
 .ts-docs .ts-docs-menu-row:focus-visible {
-  background: var(--pt-plate);
+  background: var(--pt-tone-2);
   outline: none;
 }
 
@@ -1122,13 +1023,12 @@
 }
 
 .ts-docs .ts-docs-menu-label {
-  font-size: 14px;
+  font-size: var(--pt-fs);
   line-height: 20px;
-  font-weight: 500;
 }
 
 .ts-docs .ts-docs-menu-sentence {
-  font-size: 13px;
+  font-size: var(--pt-fs);
   line-height: 20px;
   color: var(--pt-ink-2);
 }
@@ -1136,7 +1036,6 @@
 /* ---- 1024 to 1279 px: the on this page column leaves, its tools move under the article ---- */
 
 @media (max-width: 1279px) {
-  /* the navigation keeps its 224 px, so no item wraps beside the scrollbar's gutter */
   .ts-docs .ts-docs-body {
     column-gap: 48px;
   }
@@ -1195,7 +1094,6 @@
   .ts-docs .ts-docs-contents {
     display: block;
     margin: 0 0 32px;
-    border-bottom: 1px solid var(--pt-hair);
   }
 
   .ts-docs .ts-docs-contents summary {
@@ -1218,7 +1116,6 @@
   }
 
   .ts-docs .ts-docs-contents summary b {
-    font-weight: 500;
     color: var(--pt-ink);
   }
 
@@ -1248,13 +1145,11 @@
     justify-content: center;
     width: 32px;
     padding: 0;
-    border-color: transparent;
     color: var(--pt-ink);
   }
 
   .ts-docs .ts-docs-search:hover {
-    border-color: transparent;
-    background: var(--pt-plate);
+    background: var(--pt-tone-2);
   }
 
   .ts-docs .ts-docs-search-label,
@@ -1305,7 +1200,7 @@
 
   .ts-docs .ts-docs-code pre {
     padding: 12px;
-    font-size: 12px;
+    font-size: var(--pt-fs-sm);
   }
 
   /* a long line wraps under its own indent, the prompt hanging in the margin, between the runs
@@ -1347,10 +1242,6 @@
     grid-column: 1;
     justify-items: start;
     text-align: left;
-  }
-
-  .ts-docs .ts-docs-pager-link.is-previous + .ts-docs-pager-link.is-next {
-    border-top: 1px solid var(--pt-hair-soft);
   }
 
   .ts-docs .ts-docs-scrim {

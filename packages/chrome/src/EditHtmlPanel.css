@@ -1,4 +1,3 @@
-/* The Edit HTML panel (gslides-parity SPEC-3 0.27): two monospaced fields and Apply. */
 .ts-edit-html-body {
   display: flex;
   flex-direction: column;
@@ -9,14 +8,14 @@
 .ts-edit-html-note {
   margin: 0;
   color: var(--pt-ink-2);
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-edit-html-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   color: var(--pt-ink-2);
 }
 
@@ -25,17 +24,17 @@
   width: 100%;
   min-height: 160px;
   padding: 6px 8px;
-  border: 1px solid var(--pt-hair);
+  border: 0;
   border-radius: var(--pt-radius);
   background: var(--pt-paper);
   color: var(--pt-ink);
-  font: 12px/1.45 var(--pt-mono);
+  font: var(--pt-weight) var(--pt-fs-sm)/1.45 var(--pt-mono);
   resize: vertical;
 }
 
 .ts-edit-html-field textarea:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-edit-html-actions {

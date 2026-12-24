@@ -243,7 +243,8 @@ export function MenuBar({ className }: MenuBarProps) {
             data-control={`menubar.${menu.id}`}
             data-menu={menu.id}
             /* a mouse or pen opens the menu on the press, committed in the press's own task
-                 (docs/REBUILD.md 2.4 E3), and a press on the open title closes it. The press's
+                 (docs/REBUILD.md 2.4 E3), and a press on the open title closes it; in the
+                 panel one of the menus is always open, so there the press keeps it. The press's
                  default is held back, so no compatibility mousedown reaches the open plate's
                  outside press (Menu.tsx), which would close the menu this press opened. A touch,
                  and a click from the keyboard or assistive technology, still opens on the click. */
@@ -252,7 +253,7 @@ export function MenuBar({ className }: MenuBarProps) {
               event.preventDefault();
               pressed.current = menu.id;
               flushSync(() => {
-                if (isOpen) setMenuOpen(null);
+                if (isOpen && !panel) setMenuOpen(null);
                 else open(menu.id, false);
               });
             }}
@@ -260,7 +261,7 @@ export function MenuBar({ className }: MenuBarProps) {
               const press = pressed.current;
               pressed.current = null;
               if (press === menu.id && event.detail > 0) return;
-              if (isOpen) setMenuOpen(null);
+              if (isOpen && !panel) setMenuOpen(null);
               else open(menu.id, false);
             }}
             /* moving across the bar while a menu is open switches menus in the same frame:

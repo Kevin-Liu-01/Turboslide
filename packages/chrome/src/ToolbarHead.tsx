@@ -1,6 +1,7 @@
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { useRef, useState, useSyncExternalStore } from 'react';
 
+import { arrangeTools, useLook } from './customize';
 import { ZOOM_LADDER, clampZoomPercent, effectiveZoomPercent, zoomStepFrom } from './editor-shell';
 import { useEditorShell } from './editor-shell-context';
 import { Icon } from './icons';
@@ -280,7 +281,8 @@ export function ToolbarHead() {
     () => false,
   );
   /* a parked control leaves the head while Tools > Advanced tools is off (docs/FOCUS.md 3.1, 3.3) */
-  const controls = presentControls(TOOLBAR_HEAD, shell.menuContext);
+  const look = useLook();
+  const controls = arrangeTools(presentControls(TOOLBAR_HEAD, shell.menuContext), look);
   return (
     <div className="ts-tb-head" data-control="toolbar.head">
       {controls.map((control) => {

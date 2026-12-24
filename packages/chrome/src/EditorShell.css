@@ -83,7 +83,11 @@
 
 /* the canvas column: the stage over the notes */
 .pt-viewer.is-editor > .pt-main {
+  position: relative;
+  display: grid;
   grid-area: stage;
+  min-width: 0;
+  min-height: 0;
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
   background: none;

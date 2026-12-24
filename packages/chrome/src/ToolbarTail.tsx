@@ -20,6 +20,7 @@ import { BULLET_PRESETS, NUMBER_PRESETS, marksOfRange, plainLength } from '@turb
 import { TYPE_LADDER } from '@turboslide/schema/typography';
 import { SESSION_PARK_ATTRIBUTE } from '@turboslide/viewer/InlineText';
 
+import { arrangeTools, useLook } from './customize';
 import {
   dashPlan,
   factsOf,
@@ -340,12 +341,16 @@ export function ToolbarTail() {
      27): a reader at /edit and Commenting mode get no write control, since every tail control
      writes; the tail's end (the pointer toggle, Hide the menus) and the head's view controls stay */
   const canEdit = tailEditable(menuContext);
+  const look = useLook();
   const controls = canEdit
-    ? withPresentArrows(
-        presentControls(tailFor(kind), menuContext).length > 0 || kind === 'default'
-          ? presentControls(tailFor(kind), menuContext)
-          : presentControls(tailFor('default'), menuContext),
-        menuContext,
+    ? arrangeTools(
+        withPresentArrows(
+          presentControls(tailFor(kind), menuContext).length > 0 || kind === 'default'
+            ? presentControls(tailFor(kind), menuContext)
+            : presentControls(tailFor('default'), menuContext),
+          menuContext,
+        ),
+        look,
       )
     : [];
   const [plate, setPlate] = useState<{ anchor: HTMLElement; plate: Plate } | null>(null);
@@ -1352,7 +1357,7 @@ export function ToolbarTail() {
           );
         })}
         {/* Hide the menus is parked with View > Full screen (docs/FOCUS.md 3.2, 3.3) */}
-        {isPresent(hide, menuContext) ? (
+        {isPresent(hide, menuContext) && !look.hiddenTools.includes(HIDE_MENUS_CONTROL) ? (
           <ToolbarButton
             control={hideControl}
             className="ts-tb-hide"

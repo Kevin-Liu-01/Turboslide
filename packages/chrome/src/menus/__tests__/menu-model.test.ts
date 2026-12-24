@@ -259,6 +259,7 @@ const SPEC_ROWS: Row[] = [
   row('view', 'now', ['view.mode', 'view.mode.editing', 'view.mode.viewing']),
   /* SPEC-3 5.3, 13.1: the third radio */
   row('view', 'now', ['view.mode.commenting'], { was3: 'omit' }),
+  row('view', 'now', ['view.customize']),
   row('view', 'now', ['view.fullScreen']),
   row('view', 'now', ['view.showSections']),
   /* View > Appearance moved to Tools > Preferences in Round 1 (docs/NEXT.md 4.1.3 item 20); its row
@@ -668,7 +669,7 @@ const COUNTS: Record<string, Counts> = {
   file: [26, 5, 5],
   edit: [11, 0, 0],
   /* 15 since Round 1: Appearance moved to Tools > Preferences (docs/NEXT.md 4.1.3 item 20) */
-  view: [15, 1, 2],
+  view: [16, 1, 2],
   /* 22 with the Shapes gallery as its own row, All shapes (docs/FOCUS.md section 4, cycle 2); 23
      with the features round's Logo row (docs/archive/rounds/FEATURES.md 4.3) */
   insert: [24, 3, 4],
@@ -832,12 +833,13 @@ describe('the SPEC rows', () => {
        (PLAN.md wave 1 item 7: Reduce motion and Show tooltips) */
     /* 162, 14 and 24 with Insert > Animation and Slide > Transition (HTML-SLIDES-DESIGN 2.5); 163
        with Slide > Playback beside them (the shader design 3.1) */
-    expect(total).toEqual([163, 14, 24]);
+    /* and with View > Customize (docs/redesign/WASH.md 8) */
+    expect(total).toEqual([164, 14, 24]);
     /* 188 with the Shapes gallery row (docs/FOCUS.md section 4, cycle 2); 197 with the product
        round's nine rows (docs/archive/rounds/PRODUCT.md sections 2, 4, 5 and 6); 199 with the features round's two;
        198 after Round 1's cuts; 199 with Sign In as text; 200 with the Glyphfield port's row; 201
        with Slide > Playback */
-    expect(total[0] + total[1] + total[2]).toBe(201);
+    expect(total[0] + total[1] + total[2]).toBe(202);
   });
 
   it('flips the nine rows of SPEC-3 section 13 away from their round two status, each Now row with a live effect', () => {

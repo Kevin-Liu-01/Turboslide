@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Suspense, lazy, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { AppBarBrand } from '@turboslide/chrome/AppBarBrand';
@@ -8,6 +9,11 @@ import { HOME } from '@turboslide/chrome/menus/page-words';
 import { tipProps } from '@turboslide/chrome/Tooltip';
 
 import { RouterLinkSlot } from './link-slot';
+
+/* the window and the toolbar's words it lists load when it first opens */
+const PageCustomize = lazy(() =>
+  import('@turboslide/chrome/CustomizeWindow').then((m) => ({ default: m.PageCustomize })),
+);
 
 /** The places of the deck list, in the band's order. */
 export type DecksPlace = 'decks' | 'templates' | 'trash';
@@ -54,6 +60,7 @@ export function DecksBand({
   /** before New Presentation */
   end?: ReactNode;
 }) {
+  const [customizing, setCustomizing] = useState(false);
   return (
     <header className="ts-appbar ts-decks-band">
       <div className="ts-decks-band-start">
@@ -76,6 +83,20 @@ export function DecksBand({
       {children}
       <div className="ts-decks-band-end">
         {end}
+        <button
+          type="button"
+          className="pt-ib pt-icon"
+          aria-label="Customize"
+          aria-expanded={customizing}
+          data-control="home.customize"
+          onClick={() => setCustomizing((open) => !open)}
+          {...tipProps({
+            name: 'Customize',
+            doc: 'The colour, the corners, the size and the layout.',
+          })}
+        >
+          <Icon name="adjustments" />
+        </button>
         <Link
           href="/new"
           className="pt-ib is-solid ts-decks-new"
@@ -87,6 +108,11 @@ export function DecksBand({
           <span className="pt-lb">New Presentation</span>
         </Link>
       </div>
+      {customizing ? (
+        <Suspense fallback={null}>
+          <PageCustomize onClose={() => setCustomizing(false)} />
+        </Suspense>
+      ) : null}
     </header>
   );
 }

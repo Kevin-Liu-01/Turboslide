@@ -87,3 +87,43 @@ export function useMenusLayout(): Look['menus'] {
     () => DEFAULT_LOOK.menus,
   );
 }
+
+/**
+ * The toolbar's controls as the person arranged them: the hidden ones left out, and the ones they
+ * moved in their order. A control the order does not name (one a later version adds) stands after
+ * the control it follows in the product's own order. Dividers belong to the product's order, so an
+ * order of one's own has none.
+ */
+export function arrangeTools<T extends { control: string; dividerBefore?: true }>(
+  controls: readonly T[],
+  look: Pick<Look, 'hiddenTools' | 'toolOrder'>,
+): T[] {
+  const shown = orderTools(controls, look.toolOrder).filter(
+    (control) => !look.hiddenTools.includes(control.control),
+  );
+  if (shown.every((control, i) => i === 0 || before(controls, shown[i - 1], control))) return shown;
+  return shown.map((control) => {
+    if (control.dividerBefore === undefined) return control;
+    const { dividerBefore: _, ...rest } = control;
+    return rest as T;
+  });
+}
+
+const before = <T>(controls: readonly T[], a: T | undefined, b: T): boolean =>
+  a === undefined || controls.indexOf(a) < controls.indexOf(b);
+
+/** The controls in the person's order, hidden ones included: what Customize lists. */
+export function orderTools<T extends { control: string }>(
+  controls: readonly T[],
+  order: readonly string[],
+): T[] {
+  const named = order.flatMap((id) => controls.filter((control) => control.control === id));
+  if (named.length === 0) return [...controls];
+  const out = [...named];
+  controls.forEach((control, i) => {
+    if (named.includes(control)) return;
+    const previous = controls[i - 1];
+    out.splice(previous === undefined ? 0 : out.indexOf(previous) + 1, 0, control);
+  });
+  return out;
+}

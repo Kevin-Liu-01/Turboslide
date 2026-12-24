@@ -20,6 +20,8 @@ export type Look = {
   tools: 'top' | 'bottom';
   /** the toolbar controls left out, by their `data-control` */
   hiddenTools: readonly string[];
+  /** the toolbar controls in the person's own order; one that is not named keeps its place */
+  toolOrder: readonly string[];
   slides: 'left' | 'right' | 'bottom';
   inspector: 'right' | 'left';
   /** whether the inspector opens with the editor on a wide window */
@@ -38,6 +40,7 @@ export const DEFAULT_LOOK: Look = {
   menus: 'panel',
   tools: 'top',
   hiddenTools: [],
+  toolOrder: [],
   slides: 'left',
   inspector: 'right',
   inspectorOpen: 'always',
@@ -73,6 +76,9 @@ const clamp = (value: unknown, low: number, high: number, fallback: number): num
     ? Math.min(high, Math.max(low, value))
     : fallback;
 
+const names = (value: unknown): readonly string[] =>
+  Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+
 /** The record read back from storage over the defaults; anything unknown is left out. */
 export function readLook(saved: string | null): Look {
   if (saved === null) return DEFAULT_LOOK;
@@ -97,9 +103,8 @@ export function readLook(saved: string | null): Look {
     text: choice('text'),
     menus: choice('menus'),
     tools: choice('tools'),
-    hiddenTools: Array.isArray(record.hiddenTools)
-      ? record.hiddenTools.filter((id): id is string => typeof id === 'string')
-      : [],
+    hiddenTools: names(record.hiddenTools),
+    toolOrder: names(record.toolOrder),
     slides: choice('slides'),
     inspector: choice('inspector'),
     inspectorOpen: choice('inspectorOpen'),

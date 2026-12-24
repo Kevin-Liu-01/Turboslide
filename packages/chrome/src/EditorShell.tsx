@@ -15,17 +15,12 @@ import { emptyTable, tableBoxHeight } from '@turboslide/schema/blocks/table';
 import type { LayoutId } from '@turboslide/schema/layouts';
 import { layoutEntry } from '@turboslide/schema/layouts';
 import type { ShapeCategory } from '@turboslide/schema/shapes';
-import {
-  applyTheme,
-  applyThemeToTree,
-  DECK_THEME_KEY,
-  readTheme,
-  THEME_KEY,
-  writeThemeColor,
-} from '@turboslide/viewer/theme';
+import { applyTheme, readTheme } from '@turboslide/viewer/theme';
 import type { Theme } from '@turboslide/viewer/theme';
 
 import { ActivityPanel } from './activity/ActivityPanel';
+import { chooseAppearance, readAppearance, showTheme, systemTheme } from './appearance';
+import type { Appearance } from './appearance';
 import { useOnEverySlidePlan } from './brand/UseOnEverySlide';
 import { anchorAtSelection, canvasOrder, stepThread } from './comments/comments-model';
 import { CommentsPanel } from './comments/CommentsPanel';
@@ -34,7 +29,6 @@ import { WordArtBar } from './dialogs/WordArtBar';
 import { DOWNLOAD_WORDS, downloadFromPage, fileNameOf } from './download';
 import { isValidatorRefusal, validatorSentence } from './error-text';
 import {
-  APPEARANCE_STORAGE,
   DEFAULT_SETTINGS,
   LAST_LAYOUT_STORAGE,
   PANEL_SECTION_OF,
@@ -246,6 +240,10 @@ const PlaybackDialog = lazyDialog(() => import('./dialogs/Playback').then((m) =>
 const SpecialCharactersDialog = lazyDialog(() =>
   import('./dialogs/SpecialCharacters').then((m) => m.SpecialCharactersDialog),
 );
+/* View > Customize (docs/redesign/WASH.md 8) */
+const CustomizeWindow = lazyDialog(() =>
+  import('./CustomizeWindow').then((m) => m.CustomizeWindow),
+);
 const DiagramPanel = lazyDialog(() => import('./DiagramPanel').then((m) => m.DiagramPanel));
 const EditHtmlPanel = lazyDialog(() => import('./EditHtmlPanel').then((m) => m.EditHtmlPanel));
 const ShortcutsDialog = lazyDialog(() =>
@@ -268,6 +266,7 @@ const LAZY_DIALOGS = [
   AgentAccessDialog,
   AvatarBuilderDialog,
   BackgroundDialog,
+  CustomizeWindow,
   CustomSpacingDialog,
   DetailsDialog,
   DownloadDialog,
@@ -336,14 +335,6 @@ function store(key: string, value: string): void {
   }
 }
 
-function forget(key: string): void {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // private mode: nothing was stored
-  }
-}
-
 /**
  * Tools > Preferences > Reduce motion and Show tooltips on the page (the Glyphfield port, PLAN.md
  * wave 1 item 7): the root's attributes (chrome-preferences.ts; the root's boot script stamps them
@@ -353,44 +344,6 @@ function forget(key: string): void {
 function applyChromePreferences(settings: ShellSettings): void {
   stampPreferences(settings);
   if (settings.showTooltips === false) hideTooltip();
-}
-
-/**
- * The chrome appearance: light, dark or match (SPEC 1.4) once the person picked one, else
- * `system`, the operating system's appearance, which nothing stores (the design round,
- * docs/DESIGN.md 9 and question 6; research-surfaces 7: a dark system met light chrome on /new
- * because the editor stored gt-theme=light about 3.5 s after the load, and /home and /decks then
- * opened light). A stored gt-theme is the reader's (or a test's) explicit choice. Match follows
- * the deck only when picked (B4's R18, docs/archive/rounds/POLISH.md item 49: as a default it
- * turned the chrome dark with the Brand kit's Dark tile).
- */
-type Appearance = 'light' | 'dark' | 'match' | 'system';
-
-function readAppearance(): Appearance {
-  const saved = load(APPEARANCE_STORAGE);
-  if (saved === 'light' || saved === 'dark' || saved === 'match') return saved;
-  const theme = load('gt-theme');
-  return theme === 'light' || theme === 'dark' ? theme : 'system';
-}
-
-/** The operating system's appearance, light when the browser cannot say. */
-function systemTheme(): Theme {
-  try {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  } catch {
-    return 'light';
-  }
-}
-
-/**
- * Draws a theme on the document without storing it (applyTheme stores gt-theme): the system's
- * appearance before the person picks one, so /home and /decks keep following the system too.
- */
-function showTheme(theme: Theme): void {
-  if (readTheme() === theme) return;
-  document.documentElement.dataset.theme = theme;
-  writeThemeColor(theme);
-  applyThemeToTree(document, theme);
 }
 
 /** The sessionStorage key the home page reads for the editor's Move to trash (-recent.ts TRASHED_KEY). */
@@ -478,6 +431,7 @@ export function EditorShell({
   const [panelSection, setPanelSection] = useState<FormatSectionId | null>(null);
   const lastPanel = useRef<PanelId>('formatOptions');
   const [dialog, setDialog] = useState<DialogRequest | null>(null);
+  const [customizing, setCustomizing] = useState(false);
   const [layoutGrid, setLayoutGrid] = useState<LayoutGridRequest | null>(null);
   const [menuOpen, setMenuOpen] = useState<MenuId | null>(null);
   /* the File menu's open warms the store's listing the Open and Import slides dialogs draw
@@ -772,6 +726,11 @@ export function EditorShell({
       const id = typeof request === 'string' ? request : request.id;
       const tab = inputRef.current.tabOnly;
       setMenuOpen(null);
+      /* Customize stands beside the slide, and a dialog may open over it */
+      if (id === 'customize') {
+        setCustomizing((open) => !open);
+        return;
+      }
       /* a dialog that needs the server answers the tab's sentence instead (docs/SITE.md D10) */
       if (tab !== undefined && tab.dialogs.includes(id)) {
         snackbar.show(tab.sentence, tab.action);
@@ -803,21 +762,9 @@ export function EditorShell({
     else window.location.assign(target);
   }, []);
 
-  const setAppearance = useCallback((value: 'light' | 'dark' | 'match' | 'system') => {
+  const setAppearance = useCallback((value: Appearance) => {
     setAppearanceState(value);
-    if (value === 'system') {
-      /* Match the system (the Glyphfield port, PLAN.md wave 1 item 7) forgets the stored choice,
-         the chrome's own and the theme's dual key, so the system branch above and the root's boot
-         script follow the operating system again */
-      forget(APPEARANCE_STORAGE);
-      forget(THEME_KEY);
-      forget(DECK_THEME_KEY);
-      showTheme(systemTheme());
-      return;
-    }
-    store(APPEARANCE_STORAGE, value);
-    const theme: Theme = value === 'match' ? appearanceOf(inputRef.current.document.deck) : value;
-    applyTheme(theme);
+    chooseAppearance(value, appearanceOf(inputRef.current.document.deck));
   }, []);
 
   /** The facts the plans read: the shell's input plus the Regroup memory and the guide under the pointer. */
@@ -2785,6 +2732,34 @@ export function EditorShell({
       >
         <Suspense fallback={null}>{dialogNode}</Suspense>
       </PanelBoundary>
+      {customizing ? (
+        <PanelBoundary
+          place="dialog"
+          control="customize.broken"
+          onError={input.onPanelError}
+          onClose={() => setCustomizing(false)}
+        >
+          <Suspense fallback={null}>
+            <CustomizeWindow.Component
+              onClose={() => setCustomizing(false)}
+              appearance={appearance}
+              onAppearance={setAppearance}
+              canMatch
+              reduceMotion={effectiveSettings.reduceMotion === true}
+              showTooltips={effectiveSettings.showTooltips !== false}
+              onPreference={(key, on) => {
+                if (on !== (effectiveSettings[key] === true)) runToggle(key, undefined);
+              }}
+              parts={{
+                slides: shell.sidebarOpen,
+                onSlides: shell.setSidebar,
+                notes: speakerNotes,
+                onNotes: (on) => setSetting('speakerNotes', on),
+              }}
+            />
+          </Suspense>
+        </PanelBoundary>
+      ) : null}
       <ToolFinder
         open={toolFinderOpen}
         document={input.document}

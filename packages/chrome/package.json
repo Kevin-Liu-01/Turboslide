@@ -37,6 +37,7 @@
     "./room": "./src/room.ts",
     "./deck-room": "./src/deck-room.ts",
     "./customize": "./src/customize.ts",
+    "./CustomizeWindow": "./src/CustomizeWindow.tsx",
     "./chrome-preferences": "./src/chrome-preferences.ts",
     "./Seg": "./src/Seg.tsx",
     "./Select": "./src/Select.tsx",

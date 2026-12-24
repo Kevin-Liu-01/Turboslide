@@ -1076,6 +1076,8 @@ export const DIALOG_IDS = [
   'logo',
   /* Slide > Transition (HTML-SLIDES-DESIGN 2.5) */
   'transition',
+  /* View > Customize (docs/redesign/WASH.md 8): a window beside the slide, not over it */
+  'customize',
 ] as const;
 export type DialogId = (typeof DIALOG_IDS)[number];
 
@@ -1106,6 +1108,8 @@ export function dialogIdOf(title: string, itemId?: string): DialogId | null {
       return 'logo';
     case 'Transition':
       return 'transition';
+    case 'Customize':
+      return 'customize';
     case 'Slide numbers':
       return 'slideNumbers';
     case 'Playback':
@@ -3479,9 +3483,6 @@ export function readLastLayout(value: string | null): LayoutId | null {
 
 /** The storage key of the last layout picked for New slide (SPEC 5.3). */
 export const LAST_LAYOUT_STORAGE = 'ts-last-layout';
-
-/** The storage key of the chrome appearance (SPEC 1.4): light, dark or match. */
-export const APPEARANCE_STORAGE = 'ts-chrome-appearance';
 
 /** The storage key of the per browser toggles (snap to grid, show ids, spellcheck, sections). */
 export const SETTINGS_STORAGE = 'ts-editor-settings';

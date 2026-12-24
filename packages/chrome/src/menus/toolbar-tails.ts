@@ -417,6 +417,7 @@ const FORMAT_OPTIONS: TailControl = {
   control: 'toolbar.formatOptions',
   label: 'Format options',
   text: true,
+  icon: 'adjustments',
   status: 'now',
   item: 'format.formatOptions',
   doc: 'Size, position and the other settings of the selection, in the right panel',

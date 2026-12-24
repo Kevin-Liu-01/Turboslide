@@ -83,6 +83,7 @@ export function ToolbarButton({
         'pt-ib ts-tb',
         !isText && !children && 'pt-icon',
         isText && 'is-text',
+        isText && control.icon !== undefined && 'has-phone-glyph',
         pressed && 'is-on',
         !enabled && 'is-disabled',
         chevron && 'has-chevron',
@@ -113,7 +114,9 @@ export function ToolbarButton({
           <span className="ts-tb-glyph" aria-hidden="true">
             T
           </span>
-        ) : control.icon !== undefined && !isText ? (
+        ) : control.icon !== undefined ? (
+          /* beside a word the glyph is the phone's, where the word would push the row off the
+             screen (EditorToolbar.css) */
           <Icon name={control.icon} />
         ) : null)}
       {isText ? <span className="pt-lb">{label}</span> : null}

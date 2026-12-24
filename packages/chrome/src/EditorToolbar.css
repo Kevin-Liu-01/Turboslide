@@ -256,3 +256,27 @@
     display: none;
   }
 }
+
+/* a word with a glyph of its own: the word, and on a phone the glyph */
+.ts-tb.has-phone-glyph > svg:first-child {
+  display: none;
+}
+
+@media (max-width: 479px) {
+  .ts-tb.has-phone-glyph {
+    width: var(--pt-ctl-h);
+    padding: 0;
+  }
+
+  .ts-tb.has-phone-glyph > svg:first-child {
+    display: block;
+  }
+
+  .ts-tb.has-phone-glyph > .pt-lb {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

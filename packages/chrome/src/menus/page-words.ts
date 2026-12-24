@@ -58,4 +58,7 @@ export const HOME = {
   deleteForeverRefused: (reason: string) => `Delete forever: ${reason}`,
   emptyTrash: 'Empty Trash',
   inTrash: 'This presentation is in the trash · Restore',
+  /* the message after a presentation is moved to the trash, and its button */
+  movedToTrash: 'Moved to trash',
+  undo: 'Undo',
 } as const;

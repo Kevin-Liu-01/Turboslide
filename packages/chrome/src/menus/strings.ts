@@ -389,7 +389,7 @@ export const PROMPTS = {
 export const SNACKBARS = {
   slideDeleted: 'Slide deleted',
   slidesDeleted: (count: number) => `Deleted ${count} slides`,
-  movedToTrash: 'Moved to trash',
+  movedToTrash: HOME.movedToTrash,
   appliedLayout: (layout: string, count: number, things: string) =>
     `Applied ${layout}. ${count} ${things} did not fit this layout`,
   rowAdded: 'Row added',
@@ -399,7 +399,7 @@ export const SNACKBARS = {
   skipped: (count: number) => `Skipped ${count} slides`,
   retiredLetter: (letter: string, item: string, menu: string) =>
     `${letter} now ${item} from the ${menu} menu`,
-  undo: 'Undo',
+  undo: HOME.undo,
   pdfUnavailable: 'This studio can’t make a PDF yet. Use Print, then Save as PDF',
   audienceTools: 'Turboslide has no audience tools',
   /* an Insert row on a slide whose layout has no place for blocks (a Title slide, a Statement) */

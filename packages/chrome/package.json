@@ -103,6 +103,7 @@
     "./menus/model": "./src/menus/model.ts",
     "./parked-controls": "./src/parked-controls.ts",
     "./menus/strings": "./src/menus/strings.ts",
+    "./menus/dialog-words": "./src/menus/dialog-words.ts",
     "./menus/page-words": "./src/menus/page-words.ts",
     "./menus/keys": "./src/menus/keys.ts",
     "./menus/platform": "./src/menus/platform.ts",

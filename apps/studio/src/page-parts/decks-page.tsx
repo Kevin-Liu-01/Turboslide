@@ -33,7 +33,7 @@ import type { MenuCloseReason } from '@turboslide/chrome/Menu';
 import { Select } from '@turboslide/chrome/Select';
 import { DEFAULT_MENU_CONTEXT } from '@turboslide/chrome/menus/context';
 import type { MenuItem } from '@turboslide/chrome/menus/model';
-import { DIALOGS, SNACKBARS } from '@turboslide/chrome/menus/strings';
+import { DIALOGS } from '@turboslide/chrome/menus/dialog-words';
 /* the page title reads the home words without the rest of the strings file (hardening HR-PC#2) */
 import { HOME } from '@turboslide/chrome/menus/page-words';
 import { roomOfId, stampRoom } from '@turboslide/chrome/room';
@@ -853,8 +853,8 @@ function Recent({
       recordDeckTrashed(trashed.id);
       setHidden((current) => new Set([...current, trashed.id]));
       setRecentRow((current) => current.filter((entry) => entry.id !== trashed.id));
-      snackbar.show(SNACKBARS.movedToTrash, {
-        label: SNACKBARS.undo,
+      snackbar.show(HOME.movedToTrash, {
+        label: HOME.undo,
         run: () => {
           void (async () => {
             try {
@@ -1007,8 +1007,8 @@ function Recent({
       return;
     }
     recordDeckTrashed(card.id);
-    snackbar.show(SNACKBARS.movedToTrash, {
-      label: SNACKBARS.undo,
+    snackbar.show(HOME.movedToTrash, {
+      label: HOME.undo,
       run: () => {
         void (async () => {
           try {

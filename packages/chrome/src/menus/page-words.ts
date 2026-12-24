@@ -5,6 +5,17 @@
  * auth words behind it (hardening HR-PC#2, PERF-9).
  */
 
+/** The first sentence of every stub tooltip (SPEC "How to read this specification", Later). */
+export const STUB_PREFIX = 'Not available in Turboslide yet';
+
+/**
+ * The tooltip sentence of a Later item: the prefix, then one clause saying what would make it
+ * available. `reason` is the clause without a trailing period.
+ */
+export function stubClause(reason: string): string {
+  return `${STUB_PREFIX}. ${reason}`;
+}
+
 /** The title row (SPEC 12 "Title row"; SPEC-3 4.2, 15 add the fifth save phrase and the slots). */
 export const TITLE_ROW = {
   untitled: 'Untitled presentation',

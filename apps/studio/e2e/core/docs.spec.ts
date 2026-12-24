@@ -1118,13 +1118,14 @@ row('help.docs.links', async () => {
   const help = { href: await link.getAttribute('href'), target: await link.getAttribute('target') };
   if (help.href !== '/docs' || help.target !== '_blank')
     faults.push(`Help's Documentation ${JSON.stringify(help)}`);
-  /* the link is drawn in the dialog's ink with an underline, not the browser's link blue */
+  /* the link is one of the kit's soft buttons: the dialog's ink on a tone, no line under it */
   const ink = await link.evaluate((element) => ({
     link: getComputedStyle(element).color,
     title: getComputedStyle(document.querySelector('.ts-dialog-title') ?? element).color,
     line: getComputedStyle(element).textDecorationLine,
+    soft: element.matches('.pt-ib.is-soft'),
   }));
-  if (ink.link !== ink.title || ink.line !== 'underline')
+  if (ink.link !== ink.title || ink.line !== 'none' || !ink.soft)
     faults.push(`Help's Documentation is drawn ${JSON.stringify(ink)}`);
   const [tab] = await Promise.all([page.context().waitForEvent('page'), link.click()]);
   await tab.waitForLoadState('domcontentloaded');

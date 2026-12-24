@@ -17,7 +17,7 @@ import type {
   MenuStatus,
   ToolbarControl,
 } from './model.ts';
-import { STUB_PREFIX, stubClause } from './strings.ts';
+import { STUB_PREFIX, stubClause } from './page-words.ts';
 
 /** The separator row of a menu table. */
 export const DIVIDER = '-';

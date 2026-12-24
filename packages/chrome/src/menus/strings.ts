@@ -9,24 +9,13 @@
  */
 import { AUTH_WORDS } from '../auth/auth-words.ts';
 import { DIALOGS } from './dialog-words.ts';
-import { HOME, TITLE_ROW } from './page-words.ts';
+import { HOME, STUB_PREFIX, TITLE_ROW, stubClause } from './page-words.ts';
 
 // the title row's and the home page's words live in ./page-words.ts (hardening HR-PC#2): the page
 // titles of the route files read them there without the rest of this file, which every route
 // would otherwise load. The dialog words live in ./dialog-words.ts for the same reason: the
 // chrome's Dialog and its confirms read them there
-export { DIALOGS, HOME, TITLE_ROW };
-
-/** The first sentence of every stub tooltip (SPEC "How to read this specification", Later). */
-export const STUB_PREFIX = 'Not available in Turboslide yet';
-
-/**
- * The tooltip sentence of a Later item: the prefix, then one clause saying what would make it
- * available. `reason` is the clause without a trailing period.
- */
-export function stubClause(reason: string): string {
-  return `${STUB_PREFIX}. ${reason}`;
-}
+export { DIALOGS, HOME, STUB_PREFIX, TITLE_ROW, stubClause };
 
 /** The toolbar form of the stub (SPEC 3.1 rows 13 and 17): the label, a middle dot, the sentence. */
 export function stubTooltip(label: string, reason: string): string {

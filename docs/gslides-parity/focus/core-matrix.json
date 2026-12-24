@@ -4987,7 +4987,7 @@
     {
       "id": "decks.trash.button-heights",
       "feature": "decks",
-      "interaction": "Restore and Delete forever are 40 px; Delete forever is in ink with its glyph; no button on the page carries `is-solid` (Empty trash is a text button like the rest, docs/archive/rounds/POLISH.md 2.7 item 97)",
+      "interaction": "Restore and Delete forever are 40 px; Delete forever is in ink with its glyph; no button on the page under the band carries `is-solid` (Empty trash is a text button like the rest, docs/archive/rounds/POLISH.md 2.7 item 97; the band keeps New Presentation)",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "evidence": "audit-interface 21",

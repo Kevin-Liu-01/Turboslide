@@ -411,14 +411,18 @@ export function CommentCard({
     const parent = el?.offsetParent?.getBoundingClientRect();
     const room = el?.closest('.pt-stagewrap')?.getBoundingClientRect();
     if (!el || !parent || !room || room.width === 0) return;
+    /* on a narrow window the open panel lies over the stage, so the card keeps clear of it */
+    const panel = el.closest('.pt-viewer')?.querySelector('.ts-rpanel')?.getBoundingClientRect();
+    const over = panel !== undefined && panel.left < room.right && panel.top < room.bottom;
+    const beneath = over && panel.left <= room.left + CARD_GAP;
     const next = cardInRoom(
       beside ? { left: parent.width + CARD_GAP, top: 0 } : { left: askLeft, top: askTop },
       { width: el.offsetWidth, height: el.offsetHeight },
       {
         left: room.left - parent.left,
         top: room.top - parent.top,
-        right: room.right - parent.left,
-        bottom: room.bottom - parent.top,
+        right: (over && !beneath ? panel.left : room.right) - parent.left,
+        bottom: (beneath ? panel.top : room.bottom) - parent.top,
       },
     );
     setPlace((last) =>

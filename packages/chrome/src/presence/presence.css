@@ -119,6 +119,7 @@
 .ts-presence-more,
 .ts-presence-me {
   appearance: none;
+  grid-row: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -137,20 +138,22 @@
     transform var(--pt-dur-in) var(--pt-bounce);
 }
 
+/* the first to join stands nearest the end, and each one after it lands to the left, so nobody
+   moves and nobody floats alone */
 .ts-presence-slot:nth-child(1) {
-  grid-column: 1;
+  grid-column: 4;
 }
 
 .ts-presence-slot:nth-child(2) {
-  grid-column: 2;
-}
-
-.ts-presence-slot:nth-child(3) {
   grid-column: 3;
 }
 
+.ts-presence-slot:nth-child(3) {
+  grid-column: 2;
+}
+
 .ts-presence-slot:nth-child(4) {
-  grid-column: 4;
+  grid-column: 1;
 }
 
 .ts-presence-more {

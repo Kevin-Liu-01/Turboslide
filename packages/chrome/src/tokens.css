@@ -563,6 +563,7 @@ body[data-shell] {
 
 /* icon only */
 .pt-ib.pt-icon {
+  flex-shrink: 0;
   width: var(--pt-ctl-h);
   padding: 0;
 }

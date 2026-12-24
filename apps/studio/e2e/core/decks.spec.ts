@@ -1525,7 +1525,8 @@ test(title('decks.trash.button-heights'), async () => {
       return el ? Math.round(el.getBoundingClientRect().height) : null;
     };
     const del = document.querySelector(`[data-control="trash.delete.${id}"]`);
-    const solid = [...document.querySelectorAll('.is-solid, .pt-ib.is-solid')].filter(
+    /* the band above the page keeps its one filled button, New Presentation */
+    const solid = [...document.querySelectorAll('.ts-trash .is-solid')].filter(
       (el) => el.getClientRects().length > 0,
     );
     return {
@@ -1779,6 +1780,7 @@ test(title('templates.gallery.page'), async () => {
   await page.waitForURL(/\/decks\/templates/, { timeout: 20_000 });
   await openEditor(page, deck);
   /* the row opens the gallery in a new tab since the product round (decks.file.template-gallery) */
+  await reachMenuRow(page, 'file', 'file.new', 'file.new.templateGallery');
   const opened = context.waitForEvent('page', { timeout: 20_000 });
   await menuPath(page, 'file', 'file.new', 'file.new.templateGallery');
   const tab = await opened;
@@ -2689,8 +2691,7 @@ test(title('decks.card.title-ellipsis'), async () => {
   await gotoTrash();
   const inTrash = await page.evaluate((id) => {
     const card = document.querySelector(`[data-control="trash.card.${id}"]`);
-    const el = (card?.querySelector('.ts-hm-card-title-text, .ts-hm-card-title, .ts-trash-title') ??
-      null) as HTMLElement | null;
+    const el = (card?.querySelector('.ts-hm-card-title-text') ?? null) as HTMLElement | null;
     if (!el) return null;
     const cs = getComputedStyle(el);
     return {

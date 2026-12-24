@@ -6,7 +6,7 @@
    deck draws it. */
 .ts-print {
   min-height: 100vh;
-  background: var(--pt-ground-deep);
+  background: var(--pt-ground);
   color: var(--pt-ink);
   transition: background-color var(--pt-dur-room) var(--pt-ease);
 }
@@ -20,7 +20,7 @@
   gap: 8px;
   min-height: var(--pt-title-h);
   padding: 0 16px;
-  background: var(--pt-ground-deep);
+  background: var(--pt-ground);
   font-size: var(--pt-fs);
   transition: background-color var(--pt-dur-room) var(--pt-ease);
 }
@@ -60,7 +60,12 @@
 @media (max-width: 720px) {
   .ts-print-bar {
     position: static;
-    padding-inline: 8px;
+    padding-inline: 16px;
+  }
+
+  /* it would hold a gap before the two acts, which take their row edge to edge */
+  .ts-print-spacer {
+    display: none;
   }
 
   .ts-print-bar .ts-dialog-check {

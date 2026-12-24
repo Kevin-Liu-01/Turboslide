@@ -2741,25 +2741,25 @@ test(title('collab.caret-hue-matches-chip'), async ({ browser }) => {
     const facts = await page.evaluate((id) => {
       const caret = document.querySelector(`.ts-remote-caret[data-client="${id}"]`);
       const chip = document.querySelector(`[data-control="presence.chip.${id}"] .ts-chip`);
-      const stripe = chip?.querySelector('.ts-chip-stripe') ?? null;
       return {
         caret: caret ? getComputedStyle(caret).backgroundColor : null,
         hue: chip?.getAttribute('data-hue') ?? null,
-        stripe: stripe ? getComputedStyle(stripe).backgroundColor : null,
+        /* the disc draws a darker step of this colour, so its letters read */
+        disc: chip ? getComputedStyle(chip).getPropertyValue('--ts-hue').trim() : null,
       };
     }, guest);
     const entry = (await peopleRows(page)).others.find((r) => r.clientId === guest);
     const slot = entry?.mark?.hue?.slot ?? null;
     test.info().annotations.push({
       type: 'hue',
-      description: `data-hue ${facts.hue}, the roster entry's mark.hue.slot ${slot} (${entry?.mark?.hue?.hex ?? 'no hex'}); caret ${facts.caret}; stripe ${facts.stripe}`,
+      description: `data-hue ${facts.hue}, the roster entry's mark.hue.slot ${slot} (${entry?.mark?.hue?.hex ?? 'no hex'}); caret ${facts.caret}; the disc's hue ${facts.disc}`,
     });
     expect(facts.hue, "B's chip carries data-hue").not.toBeNull();
     const hue = Number(facts.hue);
     expect(hue, "data-hue equals the roster entry's hueSlot plus one").toBe(slot);
     const hex = hueFor(hue);
     expect(facts.caret, "the caret's background is hueFor(hue)").toBe(rgbOfHex(hex));
-    expect(facts.stripe, "the chip's stripe is the same hex").toBe(rgbOfHex(hex));
+    expect(facts.disc?.toLowerCase(), "the chip's disc is the same hue").toBe(hex.toLowerCase());
     await second.keyboard.press('Escape');
     await settled(second);
   } finally {

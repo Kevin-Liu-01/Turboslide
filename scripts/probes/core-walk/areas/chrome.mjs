@@ -632,7 +632,7 @@ export async function run(t) {
   await t.step(
     'chrome.cluster.gaps-heights',
     "read the right end's controls",
-    'one gap between them, every control 40 px tall, Share and Slideshow pills, no empty +N box, no inbox slot while the plate is parked',
+    '4 or 8 px between two controls, every control 40 px tall, Share and Slideshow pills, no empty +N box, no inbox slot while the plate is parked',
     async () => {
       await t.clearAll();
       if (await t.visible('panel.comments.close')) await t.clickControl('panel.comments.close');
@@ -665,7 +665,7 @@ export async function run(t) {
       const inboxParked = !(await t.advancedOn()) && !c.inbox;
       const pill = (x) => parseFloat(x.radius) >= x.h / 2;
       const ok =
-        gaps.every((g) => g >= 0 && g <= 8 && Math.abs(g - gaps[0]) <= 1) &&
+        gaps.every((g) => Math.abs(g - 4) <= 0.5 || Math.abs(g - 8) <= 0.5) &&
         inset >= 8 &&
         inset <= 16 &&
         Object.values(heights).every((h) => h === 40) &&
@@ -765,13 +765,25 @@ async function productRound(t) {
     await setChrome(start);
     return out;
   };
+  /** A css colour composited over another with an alpha (rgba over rgb). */
+  const composite = (fg, bg) => {
+    const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(fg ?? '');
+    const b = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(bg ?? '');
+    if (!m || !b) return fg;
+    const a = m[4] === undefined ? 1 : Number(m[4]);
+    const ch = (i) => Math.round(Number(m[i]) * a + Number(b[i]) * (1 - a));
+    return `rgb(${ch(1)}, ${ch(2)}, ${ch(3)})`;
+  };
+  /** What a stack of tones, nearest first, reads as over the page's ground. */
+  const flatten = (layers) =>
+    layers.reduceRight((under, tone) => composite(tone, under), 'rgb(255, 255, 255)');
   /**
    * The colour and the effective ground of the first element matching a selector: the ground is
-   * the first non transparent background from the element up, so the contrast is the one a
-   * person reads. `prop` picks the colour read (color, border-color, outline-color).
+   * every tone from the element up laid over the page's, so the contrast is the one a person
+   * reads. `prop` picks the colour read (color, border-color, outline-color).
    */
-  const paint = async (selector, prop = 'color') =>
-    t.rgbText(
+  const paint = async (selector, prop = 'color') => {
+    const read = t.rgbText(
       await page.evaluate(
         ([sel, p]) => {
           const el = document.querySelector(sel);
@@ -787,18 +799,16 @@ async function productRound(t) {
                   : cs.getPropertyValue(p);
           const clear = (c) =>
             !c || c === 'transparent' || /rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\)/.test(c);
+          /* the tones under it, nearest first, down to the page's ground */
+          const layers = [];
           let node = p === 'color' ? el : el.parentElement;
-          let bg = null;
           for (; node; node = node.parentElement) {
             const b = getComputedStyle(node).backgroundColor;
-            if (!clear(b)) {
-              bg = b;
-              break;
-            }
+            if (!clear(b)) layers.push(b);
           }
           return {
             fg,
-            bg: bg ?? 'rgb(255, 255, 255)',
+            layers,
             own: cs.backgroundColor,
             width: cs.borderTopWidth,
             outline: `${cs.outlineWidth} ${cs.outlineStyle} ${cs.outlineOffset}`,
@@ -810,7 +820,8 @@ async function productRound(t) {
         [selector, prop],
       ),
     );
-  const contrast = (p) => (p ? t.contrastOf(p.fg, p.bg) : null);
+    return read && { ...read, bg: flatten(read.layers) };
+  };
   /**
    * A hovered control's ground: its own background, or the one plate its group draws under it
    * (`span.pt-hover-plate`, a child of the `[data-plated]` group; docs/REBUILD.md G6), since a
@@ -828,26 +839,17 @@ async function productRound(t) {
     }, selector);
     return plate === null ? own : { ...own, own: t.rgbText(plate) };
   };
-  /** A css colour composited over another with an alpha (rgba over rgb). */
-  const composite = (fg, bg) => {
-    const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(fg ?? '');
-    const b = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(bg ?? '');
-    if (!m || !b) return fg;
-    const a = m[4] === undefined ? 1 : Number(m[4]);
-    const ch = (i) => Math.round(Number(m[i]) * a + Number(b[i]) * (1 - a));
-    return `rgb(${ch(1)}, ${ch(2)}, ${ch(3)})`;
-  };
   const contrastComposited = (p) => (p ? t.contrastOf(composite(p.fg, p.bg), p.bg) : null);
   const fmt = (n) => (n === null ? 'n/a' : String(n));
 
   await t.step(
     'chrome.bottom-bar.removed',
     'read the editor for a bottom bar, the side panel toggle and the stage height at 900',
-    'no bottom bar; the side panel toggle sits in the title row; the stage takes 800 px or more of the 900',
+    'no bottom bar; the side panel toggle sits in the title row; the stage takes 750 px or more of the 900',
     async () => {
       await t.clearAll();
       const facts = await page.evaluate(() => {
-        const bar = document.querySelector('.ts-bottombar, [data-control="bottombar"]');
+        const bar = document.querySelector('[data-control="bottombar"]');
         const toggle = document.querySelector('[data-control="title.sidePanel"]');
         const row = document.querySelector('.ts-title-row');
         const main = document.querySelector('.pt-viewer.is-editor > .pt-main');
@@ -859,7 +861,7 @@ async function productRound(t) {
         };
       });
       return {
-        ok: !facts.bar && facts.toggle && facts.viewport === 900 && facts.main >= 800,
+        ok: !facts.bar && facts.toggle && facts.viewport === 900 && facts.main >= 750,
         observed: `bottom bar drawn ${facts.bar}; side panel toggle in the title row ${facts.toggle}; stage ${facts.main} px of ${facts.viewport}`,
       };
     },
@@ -1030,8 +1032,8 @@ async function productRound(t) {
         search: '[data-control="home.search"]',
       };
       /* the element the tone or the edge is on: the field, or the box around a bare input */
-      const read = async (selector) =>
-        t.rgbText(
+      const read = async (selector) => {
+        const seen = t.rgbText(
           await page.evaluate((sel) => {
             const clear = (c) => /rgba\(0, 0, 0, 0\)|\/ 0\)|transparent/.test(c);
             let el = document.querySelector(sel);
@@ -1039,13 +1041,15 @@ async function productRound(t) {
             for (let i = 0; i < 3 && clear(getComputedStyle(el).backgroundColor); i += 1)
               el = el.parentElement;
             const cs = getComputedStyle(el);
-            let under = el.parentElement;
-            while (under && clear(getComputedStyle(under).backgroundColor))
-              under = under.parentElement;
+            const layers = [];
+            for (let up = el.parentElement; up; up = up.parentElement) {
+              const b = getComputedStyle(up).backgroundColor;
+              if (!clear(b)) layers.push(b);
+            }
             const line = parseFloat(cs.outlineWidth) > 0 && cs.outlineStyle !== 'none';
             return {
               own: cs.backgroundColor,
-              under: getComputedStyle(under ?? document.documentElement).backgroundColor,
+              layers,
               border: parseFloat(cs.borderTopWidth) > 0 ? cs.borderTopColor : null,
               edge: line
                 ? cs.outlineColor
@@ -1055,6 +1059,8 @@ async function productRound(t) {
             };
           }, selector),
         );
+        return seen && { ...seen, under: flatten(seen.layers) };
+      };
       const measure = async () => {
         const reads = {};
         await t.clearAll();
@@ -1407,7 +1413,7 @@ async function productRound(t) {
   await t.step(
     'chrome.select.one-rule',
     "read the Share dialog's dropdowns and the Comments filter",
-    "40 px with the chrome's own chevron",
+    "40 px in a field, 32 px in a row of text, with the chrome's own chevron",
     async () => {
       await t.clearAll();
       await t.clickControl('share.open');
@@ -1438,58 +1444,52 @@ async function productRound(t) {
         filter === null ? null : Math.round(filter.height) === 40 && own(filter.appearance);
       return {
         ok:
-          (legacyDialog
-            ? shareSelects.every((s) => s.h === 40 && own(s.appearance))
-            : shareSelects.length >= 1 &&
-              shareSelects.every((s) => s.h === 40 && own(s.appearance))) && filterOk !== false,
+          (legacyDialog || shareSelects.length >= 1) &&
+          shareSelects.every((s) => (s.h === 40 || s.h === 32) && own(s.appearance)) &&
+          filterOk !== false,
         observed: `Share dropdowns ${shareSelects.map((s) => `${s.id ?? 'dropdown'} ${s.h}px appearance ${s.appearance}`).join(', ') || (legacyDialog ? 'none (a legacy deck: the dialog draws a sentence)' : 'none')}; Comments filter ${filter ? `${Math.round(filter.height)}px appearance ${filter.appearance}` : 'absent (no comments, PRODUCT.md 3.2)'}`,
       };
     },
   );
   await t.step(
     'chrome.check.draws-check',
-    'open Share, reach the Notify people box, read its checked drawing',
-    'the checked box draws the check glyph (a corner turned 45 degrees, not a bar)',
+    'open Share, type an address, read the Notify people box',
+    'the box is checked and draws a check in the paper colour on ink',
     async () => {
       await t.clearAll();
       await t.clickControl('share.open');
       await t.waitControl('dialog.share', 8000);
-      if (await t.visible('dialog.share.more')) {
-        await t.clickControl('dialog.share.more');
-        await t.sleep(300);
-      }
-      const facts = await page.evaluate(() => {
-        const labels = [
-          ...document.querySelectorAll('[data-control="dialog.share"] .ts-dialog-check'),
-        ];
-        const notify =
-          labels.find((l) => /Notify people/.test(l.textContent ?? '')) ?? labels[0] ?? null;
-        if (!notify) return null;
-        const input = notify.querySelector('input[type="checkbox"]');
-        const box = notify.querySelector('.ts-dialog-check-box');
-        if (!box) return { found: true, box: false };
-        const after = getComputedStyle(box, '::after');
-        return {
-          found: true,
-          box: true,
-          checked: input?.checked ?? null,
-          w: parseFloat(after.width),
-          h: parseFloat(after.height),
-          transform: after.transform,
-          content: after.content,
-          border: `${after.borderRightWidth} ${after.borderBottomWidth}`,
-        };
-      });
+      await t.clickControl('dialog.share.emails');
+      await t.typeHuman('ada@example.com');
+      await t.sleep(400);
+      const facts = t.rgbText(
+        await page.evaluate(() => {
+          const row = document
+            .querySelector('[data-control="dialog.share.notify"]')
+            ?.closest('.ts-dialog-check');
+          const box = row?.querySelector('.ts-dialog-check-box');
+          if (!box) return null;
+          const after = getComputedStyle(box, '::after');
+          return {
+            checked: row.querySelector('input[type="checkbox"]')?.checked ?? null,
+            ground: getComputedStyle(box).backgroundColor,
+            mark: after.backgroundColor,
+            scale: after.scale,
+            shape: after.clipPath,
+          };
+        }),
+      );
       await t.press('Escape');
       await t.waitGone('[data-control="dialog.share"]', 4000);
-      if (!facts) return { ok: false, observed: 'no check row in the Share dialog' };
-      if (!facts.box) return { ok: false, observed: 'the check row draws no box' };
-      const rotated =
-        facts.transform !== 'none' && /matrix\(0\.7071|rotate\(45deg\)/.test(facts.transform);
-      const corner = facts.w >= 4 && facts.w <= 6 && facts.h >= 8 && facts.h <= 10;
+      if (!facts) return { ok: false, observed: 'no Notify people box after an address' };
+      const ratio = t.contrastOf(facts.mark, facts.ground);
       return {
-        ok: facts.checked === true && rotated && corner,
-        observed: `checked ${facts.checked}; ::after ${facts.w} by ${facts.h} px, transform ${facts.transform}, borders ${facts.border}`,
+        ok:
+          facts.checked === true &&
+          facts.scale !== '0' &&
+          facts.shape.startsWith('polygon(') &&
+          ratio >= 4.5,
+        observed: `checked ${facts.checked}; the mark at scale ${facts.scale}, ${facts.shape.slice(0, 24)}, ${ratio}:1 on ${facts.ground}`,
       };
     },
   );

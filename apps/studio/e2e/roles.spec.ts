@@ -515,7 +515,10 @@ test('decks.access.paint: the You need access page paints clean in a browser tha
       } catch {
         // a browser without the pseudo class: the animations alone decide
       }
-      return document.getAnimations().every((animation) => animation.playState !== 'running');
+      return document
+        .getAnimations()
+        .filter((animation) => animation.timeline === document.timeline)
+        .every((animation) => animation.playState !== 'running');
     },
     null,
     { timeout: 10_000 },
@@ -535,7 +538,6 @@ test('decks.access.paint: the You need access page paints clean in a browser tha
         theme: document.documentElement.getAttribute('data-theme'),
         background: style?.backgroundColor ?? null,
         zIndex: style?.zIndex ?? null,
-        figures: document.querySelectorAll('.ts-empty-fig').length,
         notfound: document.querySelectorAll('[data-control="notfound"]').length,
         pointerEvents: style?.pointerEvents ?? null,
         ancestors: (() => {
@@ -562,7 +564,6 @@ test('decks.access.paint: the You need access page paints clean in a browser tha
   );
   expect(facts.background).not.toBe('rgba(0, 0, 0, 0)');
   expect(facts.zIndex).toBe('2');
-  expect(facts.figures).toBe(0);
   /* the sign in sentence, then Sign In: a link to the sign in page that comes back to this
      presentation (docs/POLISH-2.md 4.3, P2-A#4) */
   await expect(page.locator('[data-control="access.signin.link"]')).toHaveAttribute(

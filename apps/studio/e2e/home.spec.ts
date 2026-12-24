@@ -186,9 +186,7 @@ test('the three bands: the strip, the recent cards with thumbnails, search, sort
   await expect(row.locator('.ts-row-count')).toHaveText('2');
   await page.locator('[data-control="home.view.grid"]').click();
   await expect(page.locator('[data-control="home.cards"]')).toBeVisible();
-  /* the Trash link at the bottom, and nothing else there */
   await expect(page.locator('[data-control="home.trash"]')).toHaveAttribute('href', '/decks/trash');
-  await expect(page.locator('.ts-home-foot')).toHaveCount(0);
 });
 
 test('the card menu carries the items in order, follows the menu pattern and opens the deck', async ({

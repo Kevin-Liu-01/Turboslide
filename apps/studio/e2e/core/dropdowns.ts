@@ -252,6 +252,8 @@ async function settleMotion(page: Page): Promise<void> {
     Promise.all(
       document
         .getAnimations()
+        /* a scroller's edge fade runs on its scroll and never finishes */
+        .filter((a) => a.timeline === document.timeline)
         .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
         .map((a) => a.finished.catch(() => undefined)),
     ).then(() => undefined),
@@ -1142,12 +1144,10 @@ export function chromeDropdowns(): string[] {
       });
       readings.push(`${appearance} ${width}: ${JSON.stringify(look)}`);
       const where = `${appearance} ${width}`;
-      expect(look.trigger.height, `${where}: 40 px`).toBeCloseTo(40, 0);
-      expect(look.trigger.radius, `${where}: a field's corner`).toBe('16px');
+      /* General access reads in its row, so it is the compact height; the field is read below */
+      expect(look.trigger.height, `${where}: 32 px`).toBeCloseTo(32, 0);
       expect(look.trigger.border, `${where}: no line`).toMatch(/^0px /);
-      expect([look.tokens.field, look.tokens.open], `${where}: the field's tone`).toContain(
-        look.trigger.ground,
-      );
+      expect(look.trigger.ground, `${where}: an open one takes a tone`).toBe(look.tokens.field);
       expect(look.trigger.ink).toBe(look.tokens.ink);
       expect(look.trigger.font, `${where}: the interface's face`).toMatch(/Katagami Round/);
       expect(look.trigger.numerals).toMatch(/tabular-nums/);
@@ -1188,6 +1188,26 @@ export function chromeDropdowns(): string[] {
     /* tabular figures: "480" and "960" of the Publish size list measure the same width */
     await openPublishEmbed(page);
     const size = triggerOf(page, 'dialog.publish.size');
+    const field = await size.evaluate((el) => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--pt-tone)';
+      el.parentElement!.append(probe);
+      const tone = getComputedStyle(probe).color;
+      probe.remove();
+      const cs = getComputedStyle(el);
+      return {
+        height: el.getBoundingClientRect().height,
+        radius: cs.borderRadius,
+        border: cs.borderTopWidth,
+        ground: cs.backgroundColor,
+        tone,
+      };
+    });
+    readings.push(`field ${JSON.stringify(field)}`);
+    expect(field.height, 'a field is 40 px').toBeCloseTo(40, 0);
+    expect(field.radius, "a field's corner").toBe('16px');
+    expect(field.border, 'a field draws no line').toBe('0px');
+    expect(field.ground, 'a field is a tone').toBe(field.tone);
     await size.click();
     const widths = await size.evaluate((el) => {
       const list = document.getElementById(el.getAttribute('aria-controls') ?? '')!;

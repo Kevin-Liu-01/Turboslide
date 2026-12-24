@@ -4321,7 +4321,7 @@
     {
       "id": "chrome.split.one-box",
       "feature": "chrome",
-      "interaction": "Read from a 1x screenshot: the Slideshow control is one 32 px box with 6 px outer corners (--pt-radius; restated by the design round, docs/DESIGN.md 3.1 and 11, from 8 px), halves with no corners, no notch 1 and 2 px under the top edge at the seam, and one 1 px divider at mid height that reads on the ink ground at 1.7:1 or more, in both appearances (splitSeamFromShot)",
+      "interaction": "Read from a 1x screenshot: the Slideshow control is one 40 px ink pill; its halves draw no ground, no corner and no edge of their own and nothing marks the seam, in both appearances",
       "driver": "probe --core",
       "today": "broken",
       "evidence": "audit-chrome row 9; audit-surface row 3",
@@ -4330,7 +4330,7 @@
     {
       "id": "chrome.split.hover-no-inversion",
       "feature": "chrome",
-      "interaction": "Hovering one half shades that half with --pt-plate-on-ink and inverts nothing",
+      "interaction": "Hovering one half gives that half alone a tone and inverts nothing",
       "driver": "probe --core",
       "today": "broken",
       "evidence": "audit-chrome rows 10, 11",
@@ -4409,7 +4409,7 @@
     {
       "id": "chrome.split.collapse-900",
       "feature": "chrome",
-      "interaction": "At 900 px the word leaves and the control is a 58 px button of two 28 px halves",
+      "interaction": "At 900 px wide the word Slideshow leaves and both halves stay in the 40 px pill, each 32 px wide or more",
       "driver": "probe --core",
       "today": "broken",
       "evidence": "audit-chrome row 31",
@@ -4418,7 +4418,7 @@
     {
       "id": "chrome.separators.once",
       "feature": "chrome",
-      "interaction": "Read from a 1x screenshot at the nine seams of seamsFromShot (title to menu bar, menu bar to toolbar, toolbar to sheet, toolbar to filmstrip, filmstrip head to cards, stage to notes pane, filmstrip to sheet mid and upper, sheet to right panel with the Comments panel open; the two seams along the bottom bar left with the bar, docs/archive/rounds/PRODUCT.md section 2 rank 25; the filmstrip head seam draws in the overlay strip alone, so eight read in the editor): each holds one 1 px run in --pt-hair (the menu bar to toolbar seam included since 2026-09-24), in both appearances at 1440 and at 900",
+      "interaction": "Read from a 1x screenshot where two surfaces of the editor meet, with the Comments panel open and the notes pane present, in both appearances at 1440 and at 900: no 1 to 4 px rule runs along any meeting; the surfaces separate by tone and by space",
       "driver": "probe --core",
       "today": "broken",
       "evidence": "audit-chrome rows 4, 5, 7",
@@ -4427,7 +4427,7 @@
     {
       "id": "chrome.separators.toolbar-dividers",
       "feature": "chrome",
-      "interaction": "The two toolbar dividers are 1 by 20 px in --pt-hair with 8 px of space to each neighbour",
+      "interaction": "Nothing is drawn between two groups of tools; the groups stand 8 px or more apart, wider than the gap inside a group",
       "driver": "probe --core",
       "today": "works",
       "evidence": "audit-chrome row 8 (the token stays; the geometry is today's)"
@@ -4435,7 +4435,7 @@
     {
       "id": "chrome.cluster.gaps-heights",
       "feature": "chrome",
-      "interaction": "Gaps 8 px, inset 12 px (read from Sign In when it is drawn after Share), Share, the split button and the comments glyph 32 px tall, Share and the split button share the one 6 px corner (--pt-radius; restated by the design round, docs/DESIGN.md 3.1 and 11, from the 8 px split button beside a square Share), no empty +N box is drawn while nobody else is present, no inbox slot is drawn while the plate is parked; the side panel toggle (title.sidePanel) sits in the cluster at 32 px once the bottom bar leaves (PRODUCT.md section 2 rank 25), and is not required while the bottom bar is still drawn",
+      "interaction": "The top bar's right end keeps 4 or 8 px between two controls, every control is 40 px tall, Share and Slideshow are pills, no empty +N box is drawn while nobody else is present and no inbox slot is drawn while the plate is parked",
       "driver": "probe --core",
       "today": "broken",
       "evidence": "audit-chrome rows 22, 25, 30",
@@ -4896,7 +4896,7 @@
     {
       "id": "share.dialog.more-row",
       "feature": "share",
-      "interaction": "Add people comes first and the requests band and Settings sit behind More; the dialog is under 520 px tall at 900 and does not scroll at 800",
+      "interaction": "Add people comes first and the requests band and Settings sit behind More; the dialog is under 640 px tall at 900 and does not scroll at 800",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "evidence": "audit-interface 16 (765 px)",
@@ -4969,7 +4969,7 @@
     {
       "id": "decks.card.edited-relative-time",
       "feature": "decks",
-      "interaction": "A card reads \"Edited <relative day> at <locale time>\" and \"Edited by <name>\" when the author is known, or \"Opened <ago>\" for a presentation this browser opened (3.6); the list view's ruled rows are 56 px with their 64 by 36 thumbnail",
+      "interaction": "A card reads \"Edited <relative day> at <locale time>\" and \"Edited by <name>\" when the author is known, or \"Opened <ago>\" for a presentation this browser opened (3.6); the list view's rows read the same words",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "evidence": "audit-interface 27",
@@ -5393,7 +5393,7 @@
     {
       "id": "versions.panel.author-you",
       "feature": "versions",
-      "interaction": "A version row names You at 12 px in ink-2; Name this version sits in the panel head",
+      "interaction": "A version row names You at 12.5 px in the quiet ink; Name this version sits in the panel head",
       "driver": "probe --core",
       "today": "broken",
       "evidence": "audit-interface 31",
@@ -5448,7 +5448,7 @@
     {
       "id": "chrome.bottom-bar.removed",
       "feature": "chrome",
-      "interaction": "The editor has no bottom bar; the side panel toggle sits in the title row's right cluster; the stage is 724 px tall at 900",
+      "interaction": "The editor has no bottom bar; the side panel toggle sits in the top bar; the stage takes 750 px or more of a 900 px tall window",
       "driver": "probe --core",
       "today": "broken",
       "evidence": "audit-seller 27; audit-interface 35",
@@ -5493,7 +5493,7 @@
     {
       "id": "chrome.disabled.token-both-appearances",
       "feature": "chrome",
-      "interaction": "Redo with nothing to redo reads the --pt-disabled composite (#8a8f98 light, #6b6e73 dark) and never the enabled ink-2",
+      "interaction": "Redo with nothing to redo reads the --pt-disabled tone in both appearances and never an enabled tool's ink",
       "driver": "probe --core",
       "today": "not driven",
       "evidence": "audit-interface section 2 (the disabled state differs from rest by shade alone)"
@@ -5501,7 +5501,7 @@
     {
       "id": "chrome.field.boundary-3-1",
       "feature": "chrome",
-      "interaction": "The zoom field, the size field, the Share dialog's fields and the /decks search field carry a border at 3:1 or better in both appearances",
+      "interaction": "The size field, the Share dialog's address field and the /decks search field are each a tone that differs from the surface they stand on and draw no edge, in both appearances; with prefers-contrast: more each has an edge at 3:1 or better",
       "driver": "probe --core",
       "today": "broken",
       "evidence": "audit-interface 7",
@@ -5510,7 +5510,7 @@
     {
       "id": "chrome.hover.ground",
       "feature": "chrome",
-      "interaction": "Hovering Undo paints a plate ground under the hairline; hovering a menu title paints the plate at 1.14:1 or better",
+      "interaction": "Hovering Undo and hovering a menu title each give it a tone of the room, 1.1:1 or better against the band",
       "driver": "probe --core",
       "today": "broken",
       "evidence": "audit-interface 8",
@@ -5519,7 +5519,7 @@
     {
       "id": "chrome.floating.edge-frame",
       "feature": "chrome",
-      "interaction": "The File menu, a tooltip and the layout plate carry a frame at 4.5:1 or better",
+      "interaction": "The File menu and the layout plate carry the one lift and no edge; a tooltip is ink at 4.5:1 or better against the band",
       "driver": "probe --core",
       "today": "broken",
       "evidence": "audit-interface 9",
@@ -5528,7 +5528,7 @@
     {
       "id": "chrome.focus.one-ring-rule",
       "feature": "chrome",
-      "interaction": "Tab to a toolbar button and to a dialog's X: both rings are 1 px ink inset",
+      "interaction": "Tab to a toolbar button and to a dialog's X: both rings are 2 px of ink on the control itself",
       "driver": "probe --core",
       "today": "broken",
       "evidence": "audit-interface 38",
@@ -5537,7 +5537,7 @@
     {
       "id": "chrome.filmstrip.one-ring",
       "feature": "chrome",
-      "interaction": "The current card carries one 2 px ring and no second outline",
+      "interaction": "The current slide stands on one accent plate; no card has a border, an outline or a shadow",
       "driver": "probe --core",
       "today": "broken",
       "evidence": "audit-interface 19",
@@ -5582,7 +5582,7 @@
     {
       "id": "chrome.select.one-rule",
       "feature": "chrome",
-      "interaction": "The Share dialog's selects and the Comments filter are 32 px with the chrome's chevron",
+      "interaction": "The Share dialog's dropdowns and the Comments filter are 40 px in a field and 32 px in a row of text, with the chrome's chevron",
       "driver": "probe --core",
       "today": "broken",
       "evidence": "audit-interface 22",
@@ -8192,7 +8192,7 @@
     {
       "id": "people.chip-plate-size",
       "feature": "share",
-      "interaction": "With Advanced tools off, every 24 px .ts-chip in the title row, the roster and the builder's strip holds an svg.ts-chip-plate or img.ts-chip-picture whose box is 20 by 20 and 2 px inside the chip's outer edge on every side; a 16 px chip's is 12 by 12; the live stripe's box is 1 px inside the chip's inner edge on its left, right and bottom; the other chips' computed border colour is --pt-edge in light and dark chrome",
+      "interaction": "With Advanced tools off, every .ts-chip in the top bar, the account menu, the roster, the builder's strip, Version history and Comments is a disc of its named size with no border and its mark in the middle; the letters hold 4.5:1 on the disc in light and dark chrome",
       "driver": "probe --core",
       "today": "broken",
       "severity": 3,
@@ -8212,7 +8212,7 @@
     {
       "id": "people.own-chip-follows-name",
       "feature": "share",
-      "interaction": "On a deck made from /new with Advanced tools off the own chip, its hair rule and the roster's \"(you)\" row are drawn; the name prompt fires on the first edit; after Change name the own chip's accessible name, the account menu's head and the roster's own row read the new name within 2 s with no reload, and the account menu lists no Sessions row for an anonymous person",
+      "interaction": "On a deck made from /new with Advanced tools off the own chip and the roster's \"(you)\" row are drawn; the name prompt fires on the first edit; after Change name the own chip's accessible name, the account menu's head and the roster's own row read the new name within 2 s with no reload, and the account menu lists no Sessions row for an anonymous person",
       "driver": "probe --core",
       "today": "broken",
       "severity": 3,
@@ -8248,7 +8248,7 @@
     {
       "id": "versions.window-mark-column",
       "feature": "versions",
-      "interaction": "In Version history a window row's first .ts-chip has its left edge 16 px from the panel's left edge, level with the standalone rows' marks and the day heading; the expanded window's rule stands at x 25 and its rows' marks at x 41; a one author window's text starts at the standalone rows' text column; the \"+N\" count is 11 px",
+      "interaction": "In Version history a window row's first .ts-chip has its left edge 20 px from the panel's left edge, level with the standalone rows' marks and the day heading's words; the expanded window's marks stand 24 px further in with no rule; a one author window's text starts at the standalone rows' text column; the \"+N\" count is 12.5 px",
       "driver": "probe --core",
       "today": "broken",
       "severity": 2,
@@ -8258,7 +8258,7 @@
     {
       "id": "versions.restore-in-more",
       "feature": "versions",
-      "interaction": "A version row's More menu lists Restore this version first and a click restores (the title row's save words change and Cmd+Z returns); the row's Restore button is drawn on hover and focus only; the row's meta line is not clipped (scrollWidth at most clientWidth) at the panel's 320 px",
+      "interaction": "A version row's More menu lists Restore this version first and a click restores (the save words change and Cmd+Z returns); the row's Restore button is drawn on hover and focus only; the row's meta line is not clipped (scrollWidth at most clientWidth)",
       "driver": "probe --core",
       "today": "broken",
       "severity": 2,
@@ -8298,7 +8298,7 @@
     {
       "id": "collab.caret-hue-matches-chip",
       "feature": "share",
-      "interaction": "While B types in a heading on A's slide, B's caret in A reads a background equal to hueFor(hue) for the data-hue on B's chip, the chip's stripe reads the same hex, and data-hue equals the roster entry's hueSlot plus one",
+      "interaction": "While B types in a heading on A's slide, B's caret in A reads a background equal to hueFor(hue) for the data-hue on B's chip, the chip's disc takes the same hue, and data-hue equals the roster entry's hueSlot plus one",
       "driver": "core/share.spec.ts",
       "today": "broken",
       "severity": 2,
@@ -9270,7 +9270,7 @@
     {
       "id": "share.dialog.ruled-rows",
       "feature": "share",
-      "interaction": "The Share dialog draws its rows with row lines and no framed boxes, and opens without a name prompt",
+      "interaction": "The Share dialog draws its rows with no line and no framed box, and opens without a name prompt",
       "driver": "core/share.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -9519,7 +9519,7 @@
     {
       "id": "decks.manifest.paper",
       "feature": "decks",
-      "interaction": "`/manifest.webmanifest` answers `background_color` and `theme_color` `#ffffff`",
+      "interaction": "`/manifest.webmanifest` answers `background_color` and `theme_color` in the room's own ground",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10013,7 +10013,7 @@
     {
       "id": "decks.list.ruled-rows",
       "feature": "decks",
-      "interaction": "The listed presentations draw as ruled rows with a 64 by 36 framed thumbnail, no rails and no hatch strip on the page, and Sign In as text in the bar for an anonymous visitor",
+      "interaction": "One press on List draws the presentations as rows of a table with an 80 by 45 thumbnail; no row, cell or thumbnail draws a line, the page has no rails and no hatch, and Sign In is offered in the bar to an anonymous visitor",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10628,7 +10628,7 @@
     {
       "id": "present.presenter.surfaces",
       "feature": "present",
-      "interaction": "The presenter view's timer and counter compute tabular-nums; its notes and slide list draw the shared bar; the slideshow's shortcuts card is an 8 px window above the show; its toolbar menus paint above the show",
+      "interaction": "The presenter view's timer and counter compute tabular-nums; its notes and slide list scroll with no scrollbar drawn; the slideshow's shortcuts card is a window above the show; its toolbar menus paint above the show",
       "driver": "core/present.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10638,7 +10638,7 @@
     {
       "id": "view.deck.surfaces",
       "feature": "view",
-      "interaction": "/deck/:id: the sidebar, the grid view and the book view draw the shared bar; the slide numbers compute tabular-nums",
+      "interaction": "/deck/:id: the sidebar, the grid view and the book view scroll with no scrollbar drawn; the slide numbers compute tabular-nums",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10687,7 +10687,7 @@
     {
       "id": "chrome.layers.follows-anchor",
       "feature": "chrome",
-      "interaction": "With the font picker of the Theme panel's Display font open, scrolling the panel by 120 px keeps the picker's top within 2 px of its anchor's bottom in the next frame; a window resize from 1440 to 900 keeps the open Slideshow options menu inside the viewport with 8 px to spare",
+      "interaction": "With the font picker of the Theme panel's Display font open, scrolling the panel by 120 px keeps the picker's top beside its anchor's bottom in the next frame; a window resize from 1440 to 900 keeps the open Slideshow options menu inside the viewport with 8 px to spare",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10746,7 +10746,7 @@
     {
       "id": "versions.field.corner",
       "feature": "versions",
-      "interaction": "Name this version: the version name field draws the 6 px field corner and the field boundary (a 1 px frame in --pt-field)",
+      "interaction": "Name this version: the version name field draws a corner of 16 px or more, no edge, and a tone that differs from the card",
       "driver": "probe --core",
       "today": "broken",
       "severity": 1,
@@ -10756,7 +10756,7 @@
     {
       "id": "decks.pages.access-plates",
       "feature": "decks",
-      "interaction": "You need access, the refused page and Not found draw their buttons at 6 px with Title Case labels and their messages in their face's default glyphs",
+      "interaction": "You need access, the refused page and Not found draw their buttons as pills with Title Case labels and their messages in their face's default glyphs",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10816,7 +10816,7 @@
     {
       "id": "decks.pages.radius",
       "feature": "decks",
-      "interaction": "On /decks, /decks/trash and /decks/templates at 1440 and 390 in both appearances: buttons, fields, the search pill, selects, the view switch and the card menus compute 6 px; dialogs 8 px; cards, thumbnails and rows 0",
+      "interaction": "On /decks, /decks/trash and /decks/templates at 1440 and 390 in both appearances: buttons, the search field, dropdowns and the view switch are pills or a step of the corner ladder (docs/redesign/WASH.md 3), dialogs are windows, and thumbnails carry the slide corner",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10846,7 +10846,7 @@
     {
       "id": "decks.pages.scrollbar",
       "feature": "decks",
-      "interaction": "Chromium with scrollbars shown: the documents of /decks, /decks/trash and /decks/templates draw the shared bar (an 8 px gutter, not the 15 px platform bar)",
+      "interaction": "Chromium with scrollbars shown: the documents of /decks, /decks/trash and /decks/templates scroll with no scrollbar drawn and no gutter kept for one",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10972,7 +10972,7 @@
     {
       "id": "themes.picker.lists-library",
       "feature": "decks",
-      "interaction": "Slide > Change theme on a Simple deck from /new with two slides opens the Theme panel; its Themes section lists nine tiles named Simple, General Translation, Swiss, Mint, Coral, Night, Slate, Sand and Signal, each two live clones of the deck's own slides on that theme's paper; the Simple tile alone is checked and draws the 2 px ink border; In this presentation draws the deck's two slides, the name Simple and the row Brand kit: none; every select, text field, hex field and the words field of the panel computes the 6 px control corner (--pt-radius) of its buttons",
+      "interaction": "Slide > Change theme on a Simple deck from /new with two slides opens the Theme panel; its Themes section lists nine tiles named Simple, General Translation, Swiss, Mint, Coral, Night, Slate, Sand and Signal, each two live clones of the deck's own slides on that theme's paper; the Simple tile alone is checked and draws the ring; In this presentation draws the deck's two slides, the name Simple and the row Brand kit: none; every select, text field, hex field and the words field of the panel computes a corner of 10 px or more",
       "driver": "core/brand.spec.ts",
       "today": "broken",
       "severity": 2,
@@ -11091,7 +11091,7 @@
     {
       "id": "decks.trash.ruled-rows",
       "feature": "decks",
-      "interaction": "/decks/trash at 1440 and 390 draws no rails and lists a trashed deck as a ruled row of the rows table (a table row owning its 1 px rule at 1440, two lines under 720 px) with the 64 by 36 framed thumbnail and no frame on the row; Restore and Delete forever are 32 px text buttons without a frame, Recent presentations and Empty trash too; the title keeps 96 px; nothing crosses the viewport",
+      "interaction": "/decks/trash at 1440 and 390 lists a trashed deck as a row of the rows table with a thumbnail in the shape of a slide; the row draws no line and no frame; Restore and Delete forever are 40 px buttons without a frame, Recent presentations and Empty trash too; the title keeps 96 px; nothing crosses the viewport",
       "driver": "core/decks.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -11362,7 +11362,7 @@
     {
       "id": "chrome.select.placement",
       "feature": "chrome",
-      "interaction": "A window of 1440 by 600: Format options' Line end field with its trigger within 120 px of the bottom opens its list above it, 8 px inside the viewport, at least as wide as its trigger and at most the larger of 320 px and the trigger's width; a scroll of the panel by 40 px that the page makes (no wheel) leaves the list open on its trigger, and a wheel of 120 px over the panel closes it with no change; the Link dialog's list of seventeen options is at most 288 px tall, scrolls, stays 8 px inside the viewport, and keeps the active row in view as PageDown moves it; a resize from 1440 to 900 wide keeps an open Share list inside the viewport and under its trigger",
+      "interaction": "A window of 1440 by 600: Format options' Line end field with its trigger within 120 px of the bottom opens its list above it, 8 px inside the viewport, at least as wide as its trigger and at most the larger of 320 px and the trigger's width; a scroll of the panel by 40 px that the page makes (no wheel) leaves the list open on its trigger, and a wheel of 120 px over the panel closes it with no change; the Link dialog's list of seventeen options is at most 416 px tall, scrolls, stays 8 px inside the viewport, and keeps the active row in view as PageDown moves it; a resize from 1440 to 900 wide keeps an open Share list inside the viewport and under its trigger",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -11382,7 +11382,7 @@
     {
       "id": "chrome.select.look",
       "feature": "chrome",
-      "interaction": "At 1440 and 390 in both appearances, the Share dialog's General access field: the trigger is 32 px, radius 6 px, a 1 px `--pt-field` border, `--pt-paper` ground, `--pt-ink` text in Katagami Text with tabular figures and the sprite's chevron; the open list computes radius 6 px, a 1 px `--pt-edge` border and `--pt-ring` with no blur or offset; rows are square and 28 px with tabular figures; the lit row draws `--pt-plate`; row text on paper and the lit row's ink on `--pt-plate` hold 4.5:1. In the light appearance at 1440 the compact trigger of the table's Format options is 22 px, and in the Publish size list the figures \"480\" of Small and \"960\" of Medium measure the same width. In forced colours (emulated) the General access list's active option computes the system's Highlight ground and HighlightText ink (4.5:1), the chosen row draws its check at 3:1 on the list's ground, and the focused trigger, open and closed, draws a 2 px solid outline 1 px outside its border",
+      "interaction": "At 1440 and 390 in both appearances, the Share dialog's General access dropdown: the trigger is 32 px with no border and takes a tone when open, `--pt-ink` text in Katagami Round with tabular figures and the sprite's chevron; the open list computes the one lift and no border; rows have the holder's corner less its inset and tabular figures; the lit row draws `--pt-plate`; row text on paper and the lit row's ink on `--pt-plate` hold 4.5:1. In the light appearance at 1440 the compact trigger of the table's Format options is 32 px, the Publish size field is 40 px, radius 16 px and a tone with no border, and in the Publish size list the figures \"480\" of Small and \"960\" of Medium measure the same width. In forced colours (emulated) the General access list's active option computes the system's Highlight ground and HighlightText ink (4.5:1), the chosen row draws its check at 3:1 on the list's ground, and the focused trigger, open and closed, draws a 2 px solid outline 1 px outside its border",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 1,

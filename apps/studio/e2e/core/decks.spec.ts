@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, BrowserContext, Page } from '@playwright/test';
 
+import { SITE } from '@turboslide/theme/brand/site';
+
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -1593,7 +1595,7 @@ test(title('decks.new.skeleton-one-frame'), async ({ browser }) => {
         const sk = document.querySelector('.ts-skeleton');
         if (sk && w.__skeleton.first === null) {
           w.__skeleton.first = performance.now();
-          w.__skeleton.frames = sk.querySelectorAll('.ts-skeleton-card').length;
+          w.__skeleton.frames = sk.querySelectorAll('.ts-skeleton-frame').length;
           w.__skeleton.canvases = sk.querySelectorAll('canvas, img').length;
         }
         if (!sk && w.__skeleton.first !== null && w.__skeleton.gone === null) {
@@ -3360,8 +3362,10 @@ test(title('decks.manifest.paper'), async () => {
     description: `${answer.status()} ${answer.headers()['content-type'] ?? ''}: background_color ${body.background_color}, theme_color ${body.theme_color}, start_url ${body.start_url}`,
   });
   expect(answer.status(), 'the manifest answers').toBe(200);
-  expect(body.background_color, 'background_color is the paper').toBe('#ffffff');
-  expect(body.theme_color, 'theme_color is the paper').toBe('#ffffff');
+  expect(body.background_color, "background_color is the room's ground").toBe(
+    SITE.themeColor.light,
+  );
+  expect(body.theme_color, "theme_color is the room's ground").toBe(SITE.themeColor.light);
 });
 
 /* lane C of the Round 1 follow-up: its rows live in pages-r1f.ts */

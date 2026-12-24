@@ -765,6 +765,8 @@ export function chromeRound1(): string[] {
       await Promise.all(
         sub
           .getAnimations({ subtree: true })
+          /* a scroller's edge fade runs on its scroll and never finishes */
+          .filter((a) => a.timeline === document.timeline)
           .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
           .map((a) => a.finished.catch(() => undefined)),
       );

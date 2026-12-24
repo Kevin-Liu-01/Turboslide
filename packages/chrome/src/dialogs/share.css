@@ -165,8 +165,8 @@
 }
 
 .ts-share .ts-dropdown-trigger.ts-share-mode {
-  height: 28px;
-  min-height: 28px;
+  height: 32px;
+  min-height: 32px;
   margin-left: -12px;
   font-size: var(--pt-fs-lg);
 }

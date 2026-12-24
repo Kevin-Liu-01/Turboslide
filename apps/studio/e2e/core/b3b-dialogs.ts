@@ -145,9 +145,10 @@ export function presentChromeRows(): string[] {
         return { x: r.x, y: r.y, right: r.right, bottom: r.bottom };
       };
       const status = box(document.querySelector('.ts-presenter-link'));
-      const buttons = [
-        ...document.querySelectorAll('.ts-presenter-timer .ts-presenter-text-btn'),
-      ].map((el) => ({ word: (el.textContent ?? '').trim(), box: box(el) }));
+      const buttons = [...document.querySelectorAll('.ts-presenter-timer button')].map((el) => ({
+        word: (el.textContent ?? '').trim(),
+        box: box(el),
+      }));
       const crosses = (a: ReturnType<typeof box>, b: ReturnType<typeof box>) =>
         a !== null &&
         b !== null &&

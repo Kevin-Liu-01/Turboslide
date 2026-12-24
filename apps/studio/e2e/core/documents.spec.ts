@@ -450,9 +450,7 @@ test(title('comments.marker.one-per-anchor'), async () => {
     const sr = sheet?.getBoundingClientRect();
     const k = sr ? sr.width / 1600 : 1;
     const els = [
-      ...document.querySelectorAll(
-        '[data-control="comment.marker"], .ts-comment-marker, .ts-comment-marker-btn',
-      ),
+      ...document.querySelectorAll('[data-control="comment.marker"], .ts-comment-marker'),
     ].filter((el) => el.getClientRects().length > 0);
     const tiles = [
       ...document.querySelectorAll('.ts-overlay [class*="comment"], .ts-collab [class*="comment"]'),

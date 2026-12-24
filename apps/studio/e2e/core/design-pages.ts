@@ -632,22 +632,18 @@ export function designDecks(): string[] {
           'pill',
           `${where} /decks`,
         );
-        want(await cornersOf(page, 'view switch', '.ts-seg'), 'pill', `${where} /decks`);
+        want(await cornersOf(page, 'view switch', '.ts-views'), 'pill', `${where} /decks`);
         want(
           await cornersOf(page, 'sort select', '[data-control="home.sort"]'),
           'pill',
           `${where} /decks`,
         );
         want(
-          await cornersOf(page, 'buttons', '.ts-decks-page .pt-ib:not(.ts-seg .pt-ib)'),
+          await cornersOf(page, 'buttons', '.ts-decks-page .pt-ib:not(.ts-views .pt-ib)'),
           'pill',
           `${where} /decks`,
         );
-        want(
-          await cornersOf(page, 'thumbnails', '.ts-hm-card-thumb, .ts-template-plate'),
-          'round',
-          `${where} /decks`,
-        );
+        want(await cornersOf(page, 'thumbnails', '.ts-hm-card-thumb'), 'round', `${where} /decks`);
         await ctl(page, `home.more.${listed}`).click();
         await page.locator('.ts-menu').first().waitFor({ timeout: 10_000 });
         want(await cornersOf(page, 'card menu', '.ts-menu'), 'plate', `${where} /decks`);

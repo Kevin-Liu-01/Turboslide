@@ -690,7 +690,15 @@ body[data-shell] {
   .pt-window,
   .pt-seg,
   .pt-field,
-  .pt-ib.is-soft {
+  .pt-ib.is-soft,
+  .ts-dropdown-trigger,
+  .ts-tb-size,
+  .ts-tb-hex input,
+  .ts-title-name-plate-field,
+  .ts-notes-field,
+  .ts-fo-field:not(:where(.is-select, .ts-fo-slider > *)),
+  .ts-ctl-pos-field,
+  .ts-docs-search {
     outline: 1px solid var(--pt-ink);
     outline-offset: -1px;
   }

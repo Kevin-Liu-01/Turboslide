@@ -52,9 +52,9 @@ const readChips = (page, root) =>
         : null;
     return [...scope.querySelectorAll('.ts-chip')].filter(visible).map((chip) => {
       const box = chip.getBoundingClientRect();
-      const field = chip.querySelector('svg.ts-chip-plate, img.ts-chip-picture');
-      const stripe = chip.querySelector('.ts-chip-stripe');
+      const field = chip.querySelector('svg, img');
       const cs = getComputedStyle(chip);
+      const letters = chip.querySelector('.ts-chip-initials');
       return {
         holder: chip.closest('[data-control]')?.getAttribute('data-control') ?? null,
         size: Number(chip.getAttribute('data-size') ?? Math.round(box.width)),
@@ -65,9 +65,13 @@ const readChips = (page, root) =>
         variant: chip.getAttribute('data-variant'),
         field: field ? field.tagName.toLowerCase() : null,
         fieldBox: inset(box, field ? field.getBoundingClientRect() : null),
-        stripe: inset(box, stripe ? stripe.getBoundingClientRect() : null),
-        border: cs.borderTopColor,
+        round:
+          parseFloat(cs.borderTopLeftRadius) >=
+          (cs.borderTopLeftRadius.endsWith('%') ? 50 : box.width / 2),
         borderWidth: cs.borderTopWidth,
+        letters: letters?.textContent ?? null,
+        ink: letters ? getComputedStyle(letters).fill : null,
+        fill: cs.backgroundColor,
         label: chip.getAttribute('aria-label'),
         principal: chip.getAttribute('data-principal'),
         hue: chip.getAttribute('data-hue'),
@@ -75,22 +79,10 @@ const readChips = (page, root) =>
     });
   }, root);
 
-/** The computed colour of `--pt-edge` as the chrome resolves it now, through a probe element in the title row. */
-const edgeColor = (page) =>
-  page.evaluate(() => {
-    const host = document.querySelector('[data-control="title.presence"]') ?? document.body;
-    const probe = document.createElement('span');
-    probe.style.borderTop = '1px solid var(--pt-edge)';
-    host.appendChild(probe);
-    const color = getComputedStyle(probe).borderTopColor;
-    probe.remove();
-    return color;
-  });
-
 /**
  * The lit cells of a chip as a bit grid in the chip's own pixels: every `rect` of the plate's
- * SVG, read from its box against the chip's box at 1x. The ring is the chip's border and the
- * initials are text, so neither is a rect.
+ * SVG, read from its box against the chip's box at 1x. A person's initials are text, so they come
+ * back as `letters` and no rect.
  */
 const chipBits = (page, selector) =>
   page.evaluate((sel) => {
@@ -115,6 +107,7 @@ const chipBits = (page, selector) =>
       rects: rects.length,
       img: chip.querySelector('img') !== null,
       variant: chip.getAttribute('data-variant'),
+      letters: chip.querySelector('.ts-chip-initials')?.textContent ?? null,
       rows: grid.map((row) => row.join('')),
     };
   }, selector);
@@ -215,6 +208,8 @@ export async function run(t) {
         Promise.all(
           el
             .getAnimations({ subtree: true })
+            /* a scroller's edge fade runs on its scroll and never finishes */
+            .filter((a) => a.timeline === document.timeline)
             .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
             .map((a) => a.finished.catch(() => undefined)),
         ),
@@ -323,8 +318,8 @@ export async function run(t) {
   // ---- the geometry (3.3, 3.4)
   await t.step(
     'people.chip-plate-size',
-    'with the switch off read every chip the browser can reach: the own chip, the account head, the roster’s own row (Shift+Tab), the builder’s 24 px cell, a 16 px version row, a comment card; then the other chips’ border in dark chrome',
-    'every 24 px chip’s field is 20 by 20 at 2 px inside the chip on every side and a 16 px chip’s 12 by 12; the live stripe 1 px inside the inner edge on the left, right and bottom; the other chips’ border is --pt-edge in light and dark chrome',
+    'with the switch off read every chip the browser can reach: the own chip, the account head, the roster’s own row (Shift+Tab), the builder’s 24 px cell, a version row, a comment row; then the version rows’ chips in dark chrome',
+    'every chip is a disc of its named size with no border and its mark in the middle; the letters hold 4.5:1 on the disc in light and dark chrome',
     async () => {
       if (await t.advancedOn()) {
         const off = await t.setAdvanced(false);
@@ -374,7 +369,7 @@ export async function run(t) {
           await closeBuilder();
         } else notes.push('the builder did not open');
       }
-      /* a 16 px version row chip */
+      /* a version row's chip */
       await t.surfaceClear({ dialogs: true });
       if (!(await t.visible('panel.versionHistory'))) {
         await t.menuPath('file', 'file.versionHistory', 'file.versionHistory.see');
@@ -383,9 +378,8 @@ export async function run(t) {
       const versionChips = (await readChips(page, '[data-control="panel.versionHistory"]')).filter(
         (c) => !c.blank,
       );
-      const version16 = versionChips.find((c) => c.size === 16) ?? null;
-      if (version16) chips.push({ ...version16, where: 'version row 16' });
-      else notes.push('no 16 px chip in Version history');
+      if (versionChips[0]) chips.push({ ...versionChips[0], where: 'version row' });
+      else notes.push('no chip in Version history');
       if (await t.visible('panel.versionHistory.close'))
         await t.clickControl('panel.versionHistory.close');
       /* a comment card's chip: one comment on the title slide through Insert > Comment's chord */
@@ -408,22 +402,19 @@ export async function run(t) {
         await t.clickControl('title.comments');
         await t.waitControl('panel.comments', 6000).catch(() => undefined);
         const panelChips = await readChips(page, '[data-control="panel.comments"]');
-        commentChip = panelChips.find((c) => c.size === 24) ?? null;
+        commentChip = panelChips[0] ?? null;
         if (commentChip) chips.push({ ...commentChip, where: 'comments panel row' });
         if (await t.visible('panel.comments.close')) await t.clickControl('panel.comments.close');
       } else notes.push('no comment card opened on Cmd+Option+M');
-      const lightEdge = await edgeColor(page);
-      /* the other chips' border in dark chrome: the version row's chip and the comment row's */
       const themeBefore = await chromeTheme();
       const dark = await setChrome('dark');
-      const darkEdge = await edgeColor(page);
       let darkChips = [];
       if (!(await t.visible('panel.versionHistory'))) {
         await t.menuPath('file', 'file.versionHistory', 'file.versionHistory.see');
         await t.waitControl('panel.versionHistory', 8000).catch(() => undefined);
       }
       darkChips = (await readChips(page, '[data-control="panel.versionHistory"]')).filter(
-        (c) => !c.blank && !c.self,
+        (c) => !c.blank,
       );
       if (await t.visible('panel.versionHistory.close'))
         await t.clickControl('panel.versionHistory.close');
@@ -431,48 +422,33 @@ export async function run(t) {
         themeBefore === 'dark' ? 'dark' : themeBefore === 'light' ? 'light' : 'match',
       );
       /* the judgement */
-      const near = (a, b) => a !== null && a !== undefined && Math.abs(a - b) <= 0.5;
-      const fieldOk = (c) => {
-        const want = c.size === 24 ? 20 : c.size === 16 ? 12 : c.size === 14 ? 10 : c.size - 4;
+      const near = (a, b) => Math.abs(a - b) <= 0.5;
+      const shapeOk = (c) => {
         const f = c.fieldBox;
         return (
+          c.round &&
+          c.borderWidth === '0px' &&
+          near(c.box.w, c.size) &&
+          near(c.box.h, c.size) &&
           f !== null &&
-          near(f.w, want) &&
-          near(f.h, want) &&
-          near(f.left, 2) &&
-          near(f.top, 2) &&
-          near(f.right, 2) &&
-          near(f.bottom, 2)
+          near(f.left, f.right) &&
+          near(f.top, f.bottom)
         );
       };
-      const fields = chips.filter((c) => !c.blank && (c.size === 24 || c.size === 16));
-      const wrongFields = fields.filter((c) => !fieldOk(c));
-      const liveChips = chips.filter((c) => c.live && c.stripe !== null);
-      const stripeOk = (c) =>
-        c.stripe !== null &&
-        near(c.stripe.left, 2) &&
-        near(c.stripe.right, 2) &&
-        near(c.stripe.bottom, 2);
-      const wrongStripes = liveChips.filter((c) => !stripeOk(c));
-      const others = chips.filter((c) => !c.self && !c.blank);
-      const wrongLight = others.filter((c) => c.border !== lightEdge);
-      const wrongDark = darkChips.filter((c) => c.border !== darkEdge);
+      const lettersOf = (c) => (c.ink === null ? null : t.contrastOf(c.ink, c.fill));
+      const drawn = chips.filter((c) => !c.blank);
+      const wrongShape = drawn.filter((c) => !shapeOk(c));
+      const faint = [...drawn, ...darkChips].filter((c) => {
+        const ratio = lettersOf(c);
+        return ratio !== null && ratio < 4.5;
+      });
       const describe = (c) =>
-        `${c.where}${c.holder ? ` ${c.holder}` : ''} ${c.size}px ${c.variant ?? '?'}${c.self ? ' self' : ''}${c.live ? ' live' : ''}: field ${c.fieldBox ? `${c.fieldBox.w}x${c.fieldBox.h} at ${c.fieldBox.left}/${c.fieldBox.top}/${c.fieldBox.right}/${c.fieldBox.bottom}` : 'none'}${c.stripe ? `, stripe ${c.stripe.left}/${c.stripe.right}/${c.stripe.bottom}` : ''}, border ${c.borderWidth} ${c.border}`;
-      const observed = `${chips.length} chips: ${chips.map(describe).join('; ')}; --pt-edge light ${lightEdge}, dark ${darkEdge} (theme ${themeBefore} -> ${dark} -> ${await chromeTheme()}); dark borders ${darkChips.map((c) => `${c.size}px ${c.border}`).join(', ') || 'none read'}${notes.length > 0 ? `; ${notes.join('; ')}` : ''}`;
-      if (liveChips.length === 0 || fields.length === 0)
-        return {
-          ok: null,
-          observed: `${liveChips.length === 0 ? 'no live chip could be read with the switch off (the roster’s own row is title.presence.me)' : 'no 24 or 16 px chip could be read'}; ${observed}`,
-        };
+        `${c.where}${c.holder ? ` ${c.holder}` : ''} ${c.box.w}x${c.box.h} of ${c.size} ${c.variant ?? '?'}${c.self ? ' self' : ''}${c.live ? ' live' : ''}, ${c.round ? 'round' : 'not round'}, border ${c.borderWidth}, mark ${c.fieldBox ? `${c.fieldBox.w}x${c.fieldBox.h} at ${c.fieldBox.left}/${c.fieldBox.top}/${c.fieldBox.right}/${c.fieldBox.bottom}` : 'none'}, letters ${lettersOf(c) ?? 'none'}`;
+      const observed = `${drawn.length} chips: ${drawn.map(describe).join('; ')}; dark (theme ${themeBefore} -> ${dark} -> ${await chromeTheme()}) letters ${darkChips.map((c) => lettersOf(c) ?? 'none').join(', ') || 'none read'}${notes.length > 0 ? `; ${notes.join('; ')}` : ''}`;
+      if (drawn.length === 0) return { ok: null, observed: `no chip could be read; ${observed}` };
       return {
-        ok:
-          wrongFields.length === 0 &&
-          wrongStripes.length === 0 &&
-          wrongLight.length === 0 &&
-          wrongDark.length === 0 &&
-          darkChips.length > 0,
-        observed: `${wrongFields.length} chips with the field off the 2 px inset, ${wrongStripes.length} stripes off, ${wrongLight.length} other chips off --pt-edge in light, ${wrongDark.length} in dark; ${observed}`,
+        ok: wrongShape.length === 0 && faint.length === 0 && darkChips.length > 0,
+        observed: `${wrongShape.length} chips off their disc, ${faint.length} with letters under 4.5:1; ${observed}`,
       };
     },
   );
@@ -480,8 +456,8 @@ export async function run(t) {
   // ---- the two renderers (3.5)
   await t.step(
     'people.mark-renderers-agree',
-    'read the own chip’s rects at 24 px against renderMarkBits of the window API’s own mark; Change avatar > Glyph > Apply; read again; read a 16 px version row chip against the 16 px field',
-    'the chrome’s lit cells equal the package’s field for the initials and the glyph variant at 24 px and for the 16 px chip',
+    'read the own chip’s letters against the window API’s own mark; Change avatar > Glyph > Apply; read its rects against renderMarkBits at its size; read a version row’s chip the same way',
+    'the chip’s letters are the mark’s; the chrome’s lit cells equal the package’s field for the glyph on the own chip and on the version row',
     async () => {
       const first = await ownMark(t);
       if (first.mark === null)
@@ -528,15 +504,13 @@ export async function run(t) {
         return `${bits.size} px ${spec.variant} (${bits.rects} rects): ${d.count} of ${d.lit} lit interior pixels differ${d.count > 0 ? ` (first at ${d.first.join(' ')})` : ''}`;
       };
       const initials = {
-        text: compare(before.bits, first.mark),
-        ok:
-          differences(before.bits.rows, packageRows(first.mark, before.bits.size), before.bits.size)
-            .count === 0,
+        text: `"${before.bits.letters ?? 'none'}" of "${first.mark.initials}" (${before.bits.rects} rects)`,
+        ok: before.bits.letters === first.mark.initials && before.bits.rects === 0,
       };
       /* the glyph variant */
       const route = await openBuilder();
       let glyph = null;
-      let sixteen = null;
+      let row = null;
       if (route) {
         const applied = await applyVariant('glyph', 5000);
         const after = await ownMark(t);
@@ -546,30 +520,28 @@ export async function run(t) {
             text: `${compare(bits, after.mark)} (variant on the chip ${applied.variant ?? bits.variant} after ${applied.ms} ms)`,
             ok: differences(bits.rows, packageRows(after.mark, bits.size), bits.size).count === 0,
           };
-        /* the 16 px version row of the own author */
+        /* a version row of the own author */
         await t.surfaceClear({ dialogs: true });
         if (!(await t.visible('panel.versionHistory'))) {
           await t.menuPath('file', 'file.versionHistory', 'file.versionHistory.see');
           await t.waitControl('panel.versionHistory', 8000).catch(() => undefined);
         }
         /* the walk's records of one author within fifteen minutes sit in collapsed windows, whose
-           rows draw no version row of their own: every window is expanded first (the second run
-           on 4465 read no 16 px row) */
+           rows draw no version row of their own: every window is expanded first */
         for (const w of await page.locator('[data-control^="versionHistory.window."]').all())
           await w.click().catch(() => undefined);
         await t.sleep(300);
         const ownRow = after.principalId
-          ? `li.ts-version[data-author="${after.principalId}"] .ts-chip[data-size="16"]`
-          : 'li.ts-version .ts-chip[data-size="16"]';
-        const bits16 =
-          (await chipBits(page, ownRow)) ??
-          (await chipBits(page, 'li.ts-version .ts-chip[data-size="16"]'));
-        if (bits16 && after.mark)
-          sixteen = {
-            text: compare(bits16, after.mark),
+          ? `li.ts-version[data-author="${after.principalId}"] .ts-chip`
+          : 'li.ts-version .ts-chip';
+        const rowBits =
+          (await chipBits(page, ownRow)) ?? (await chipBits(page, 'li.ts-version .ts-chip'));
+        if (rowBits && after.mark)
+          row = {
+            text: compare(rowBits, after.mark),
             ok:
-              differences(bits16.rows, packageRows(after.mark, bits16.size), bits16.size).count ===
-              0,
+              differences(rowBits.rows, packageRows(after.mark, rowBits.size), rowBits.size)
+                .count === 0,
           };
         if (await t.visible('panel.versionHistory.close'))
           await t.clickControl('panel.versionHistory.close');
@@ -578,8 +550,8 @@ export async function run(t) {
       }
       await t.advancedBack('the renderers row');
       return {
-        ok: initials.ok && glyph !== null && glyph.ok && sixteen !== null && sixteen.ok,
-        observed: `mark from ${first.source} read on ${before.from}; initials ${initials.text}; glyph ${glyph ? glyph.text : `not read (the builder ${route ? 'opened' : 'did not open'})`}; 16 px ${sixteen ? sixteen.text : 'not read'}`,
+        ok: initials.ok && glyph !== null && glyph.ok && row !== null && row.ok,
+        observed: `mark from ${first.source} read on ${before.from}; initials ${initials.text}; glyph ${glyph ? glyph.text : `not read (the builder ${route ? 'opened' : 'did not open'})`}; version row ${row ? row.text : 'not read'}`,
       };
     },
   );
@@ -587,8 +559,8 @@ export async function run(t) {
   // ---- the own chip follows the name (3.11, 3.14)
   await t.step(
     'people.own-chip-follows-name',
-    'with the switch off read the own chip, its rule and the roster’s own row; the name prompt record of the first edit; Change name through the account menu; read the three own surfaces within 2 s; the account menu’s rows',
-    'the own chip, the rule and the "(you)" row are drawn; the prompt fired on the first edit; the chip’s name, the account head and the own row read the new name within 2 s with no reload; no Sessions row',
+    'with the switch off read the own chip and the roster’s own row; the name prompt record of the first edit; Change name through the account menu; read the three own surfaces within 2 s; the account menu’s rows',
+    'the own chip and the "(you)" row are drawn; the prompt fired on the first edit; the chip’s name, the account head and the own row read the new name within 2 s with no reload; no Sessions row',
     async () => {
       if (await t.advancedOn()) {
         const off = await t.setAdvanced(false);
@@ -597,7 +569,6 @@ export async function run(t) {
       await closeMenus();
       const drawn = await page.evaluate(() => ({
         chip: document.querySelector('[data-control="title.account"] .ts-chip') !== null,
-        rule: document.querySelector('[data-control="title.presence"] .ts-presence-rule') !== null,
       }));
       const roster = await openRoster();
       const ownRowBefore = roster
@@ -614,7 +585,7 @@ export async function run(t) {
       if (!opened)
         return {
           ok: false,
-          observed: `own chip ${drawn.chip}, rule ${drawn.rule}, roster own row ${ownRowBefore ?? 'none'} (roster ${roster ?? 'did not open'}); prompt of the first edit ${prompt ? `closed at ${prompt.at} in ${prompt.area}` : 'never seen'}; the account menu could not open with the switch off (title.account is parked, docs/archive/rounds/PEOPLE.md 3.14)`,
+          observed: `own chip ${drawn.chip}, roster own row ${ownRowBefore ?? 'none'} (roster ${roster ?? 'did not open'}); prompt of the first edit ${prompt ? `closed at ${prompt.at} in ${prompt.area}` : 'never seen'}; the account menu could not open with the switch off (title.account is parked, docs/archive/rounds/PEOPLE.md 3.14)`,
         };
       const rowsBefore = await page.evaluate(() =>
         [...document.querySelectorAll('#ts-menu-account [role="menuitem"]')].map((el) =>
@@ -670,7 +641,6 @@ export async function run(t) {
       return {
         ok:
           drawn.chip &&
-          drawn.rule &&
           ownRowBefore !== null &&
           prompt !== null &&
           typeof chipName === 'string' &&
@@ -679,7 +649,7 @@ export async function run(t) {
           ownRow !== null &&
           ownRow.startsWith(NAME_TYPED) &&
           !sessions,
-        observed: `own chip ${drawn.chip}, rule ${drawn.rule}, roster own row before "${ownRowBefore ?? 'none'}" (${roster ?? 'did not open'}); prompt of the first edit ${prompt ? `closed at ${prompt.at} in ${prompt.area} (${prompt.step})` : 'never seen'}; after Change name: chip "${chipName ?? 'unchanged'}" after ${chipMs} ms, account head "${head ?? 'none'}", own row "${ownRow ?? 'none'}" read ${within} ms after Continue, no reload; account menu rows ${rowsAfter.join(', ')} (Sessions listed ${sessions})`,
+        observed: `own chip ${drawn.chip}, roster own row before "${ownRowBefore ?? 'none'}" (${roster ?? 'did not open'}); prompt of the first edit ${prompt ? `closed at ${prompt.at} in ${prompt.area} (${prompt.step})` : 'never seen'}; after Change name: chip "${chipName ?? 'unchanged'}" after ${chipMs} ms, account head "${head ?? 'none'}", own row "${ownRow ?? 'none'}" read ${within} ms after Continue, no reload; account menu rows ${rowsAfter.join(', ')} (Sessions listed ${sessions})`,
       };
     },
   );

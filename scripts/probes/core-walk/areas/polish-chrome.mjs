@@ -132,7 +132,7 @@ export async function run(t) {
       const labels = [...panel.querySelectorAll('.ts-fo-field-label, label')]
         .map((el) => (el.textContent ?? '').trim())
         .filter(Boolean);
-      const wide = [...panel.querySelectorAll('.ts-seg, [role="radiogroup"], .ts-fo-toggles')]
+      const wide = [...panel.querySelectorAll('[role="radiogroup"], .ts-fo-toggles')]
         .filter(
           (el) =>
             el.getBoundingClientRect().right > pr.right + 1 ||

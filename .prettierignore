@@ -60,3 +60,6 @@ apps/studio/src/components/site/fonts/katagami.json
 # their JSON on every run, before and after each lane, so the formatter never reflows them
 docs/rebuild/feel-*.json
 docs/rebuild/feel-*.md
+
+# The redesign prototypes, dense by design and thrown away once a direction is built
+docs/redesign/prototypes

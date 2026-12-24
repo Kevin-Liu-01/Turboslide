@@ -20,8 +20,11 @@ import { Thumb } from './deck-card-parts';
  * a scroll.
  */
 
-/** Moves the covers to a deck. */
-export type CoversHandle = { goTo: (deckId: string, how?: 'smooth' | 'instant') => void };
+/** Moves the covers to a deck, or one deck on from the one they stand at or are on their way to. */
+export type CoversHandle = {
+  goTo: (deckId: string, how?: 'smooth' | 'instant') => void;
+  step: (by: -1 | 1) => void;
+};
 
 /** A wheel that turns down moves one cover per this much travel, and rests between two. */
 const WHEEL_STEP_PX = 48;
@@ -56,19 +59,48 @@ export function Covers({
   const centred = useRef(onCentre);
   centred.current = onCentre;
 
+  /* the deck a turn is on its way to, so a second press in the same turn counts from there */
+  const heading = useRef<string | null>(null);
+
   const goTo = useCallback((deckId: string, how: 'smooth' | 'instant' = 'smooth') => {
     const scroller = track.current;
     const cover = scroller?.querySelector<HTMLElement>(`[data-deck="${CSS.escape(deckId)}"]`);
     if (scroller === null || cover === null || cover === undefined) return;
+    const jump = how === 'instant' || still();
+    heading.current = jump ? null : deckId;
     scroller.scrollTo({
       left: cover.offsetLeft - (scroller.clientWidth - cover.offsetWidth) / 2,
-      behavior: how === 'instant' || still() ? 'instant' : 'smooth',
+      behavior: jump ? 'instant' : 'smooth',
     });
   }, []);
-  useImperativeHandle(handle, () => ({ goTo }), [goTo]);
 
   /* the deck on the centre line; the observer's root is one pixel wide there */
   const order = cards.map((card) => card.id).join('|');
+  const first = useRef(centre);
+  first.current = centre;
+  const step = useCallback(
+    (by: -1 | 1) => {
+      const ids = order.split('|');
+      const next = ids[ids.indexOf(heading.current ?? first.current) + by];
+      if (next !== undefined) goTo(next);
+    },
+    [goTo, order],
+  );
+  useImperativeHandle(handle, () => ({ goTo, step }), [goTo, step]);
+  /* the turn is over when the covers rest, or when a hand takes them */
+  useEffect(() => {
+    const scroller = track.current;
+    if (scroller === null) return undefined;
+    const rest = () => {
+      heading.current = null;
+    };
+    scroller.addEventListener('scrollend', rest);
+    scroller.addEventListener('pointerdown', rest);
+    return () => {
+      scroller.removeEventListener('scrollend', rest);
+      scroller.removeEventListener('pointerdown', rest);
+    };
+  }, []);
   useEffect(() => {
     const scroller = track.current;
     if (scroller === null || typeof IntersectionObserver === 'undefined') return undefined;
@@ -76,7 +108,9 @@ export function Covers({
       (entries) => {
         for (const entry of entries) {
           const id = (entry.target as HTMLElement).dataset['deck'];
-          if (entry.isIntersecting && id !== undefined) centred.current(id);
+          if (!entry.isIntersecting || id === undefined) continue;
+          if (heading.current === id) heading.current = null;
+          centred.current(id);
         }
       },
       { root: scroller, rootMargin: '0px -50% 0px -50%' },
@@ -86,8 +120,6 @@ export function Covers({
   }, [order]);
 
   /* a page shown again, or a list whose order changed, stands on the deck it was left on */
-  const first = useRef(centre);
-  first.current = centre;
   useLayoutEffect(() => goTo(first.current, 'instant'), [goTo, order]);
 
   /* a mouse wheel turns the covers one at a time; a trackpad's sideways travel is the browser's */
@@ -103,15 +135,13 @@ export function Covers({
       if (now - last < WHEEL_REST_MS) return;
       travel += event.deltaMode === 1 ? event.deltaY * 24 : event.deltaY;
       if (Math.abs(travel) < WHEEL_STEP_PX) return;
-      const ids = order.split('|');
-      const next = ids[ids.indexOf(first.current) + Math.sign(travel)];
+      step(travel < 0 ? -1 : 1);
       travel = 0;
       last = now;
-      if (next !== undefined) goTo(next);
     };
     scroller.addEventListener('wheel', onWheel, { passive: false });
     return () => scroller.removeEventListener('wheel', onWheel);
-  }, [goTo, order]);
+  }, [step]);
 
   return (
     <ul

@@ -323,3 +323,58 @@ describe("the phone's Menus key", () => {
     }
   });
 });
+
+describe('the panel of menus from the keyboard', () => {
+  const row = () => (document.activeElement as HTMLElement).dataset['menuItem'] ?? '';
+  const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
+
+  it('opens on the first row, goes back to the names and into another menu', () => {
+    const { container } = render(<Harness input={input()} shell={shellState()} />);
+    const key = control(container, 'toolbar.menus');
+    key.focus();
+    fireEvent.click(key);
+    expect(row()).toMatch(/^file\./);
+    press('ArrowLeft');
+    expect(document.activeElement).toBe(control(document, 'menubar.file'));
+    press('ArrowRight');
+    expect(row()).toMatch(/^file\./);
+    press('ArrowLeft');
+    press('ArrowDown');
+    press('Enter');
+    expect(row()).toMatch(/^edit\./);
+    press('Escape');
+    expect(document.querySelector('[data-control="menubar.file"]')).toBeNull();
+    expect(document.activeElement).toBe(key);
+  });
+
+  it('closes when the key is pressed again, and the press is not one outside', () => {
+    const { container } = render(<Harness input={input()} shell={shellState()} />);
+    const key = control(container, 'toolbar.menus');
+    fireEvent.click(key, { detail: 1 });
+    expect(key.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.mouseDown(key);
+    expect(key.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(key, { detail: 1 });
+    expect(key.getAttribute('aria-expanded')).toBe('false');
+  });
+});
+
+describe('the inspector that stays open', () => {
+  it('is there for a person who edits and leaves with Viewing or without the right to write', () => {
+    const width = vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440);
+    try {
+      const panel = () => document.querySelector('[data-control="panel.formatOptions"]');
+      const shell = shellState();
+      const { rerender } = render(<Harness input={input({ mode: 'editing' })} shell={shell} />);
+      expect(panel()).not.toBeNull();
+      rerender(<Harness input={input({ mode: 'viewing' })} shell={shell} />);
+      expect(panel()).toBeNull();
+      rerender(<Harness input={input({ mode: 'editing' })} shell={shell} />);
+      expect(panel()).not.toBeNull();
+      rerender(<Harness input={input({ capabilities: ['read'] })} shell={shell} />);
+      expect(panel()).toBeNull();
+    } finally {
+      width.mockRestore();
+    }
+  });
+});

@@ -1,8 +1,8 @@
 /**
  * The editor's pending component: the routes /new and /edit draw it on the server where the editor
  * will stand. It is the editor's own frame (EditorShell.css): the band, the slide strip, the tools
- * row, the stage and the notes, on the editor's own classes, so the real parts replace it in place
- * and nothing moves. The tree is static: no state, no effect, no measurement. The strip holds one
+ * row, the stage and the notes, each on a class of its own (the editor's sheets may or may not have
+ * landed, and their rules must not move it), so the real parts replace it in place. The tree is static: no state, no effect, no measurement. The strip holds one
  * frame for the one slide of /new (`frames`, the deck's count where a route knows it). The menu
  * names are drawn only for a person who put the menus in a row (docs/redesign/WASH.md 8). Nothing
  * here carries `data-settled`: the specs and the audit wait for the real shell's mark.
@@ -11,9 +11,6 @@
    loads and the model is not */
 import { DEFAULT_MENU_TITLES } from '@turboslide/chrome/menus/default-titles';
 import { TurboslideMark } from '@turboslide/chrome/TurboslideMark';
-
-/** The notes pane's default height (packages/chrome/src/NotesPane.tsx NOTES_DEFAULT_HEIGHT). */
-const NOTES_HEIGHT = 64;
 
 export type EditorSkeletonProps = {
   /** the filmstrip frames to draw: one for a fresh draft, the deck's slide count where known */
@@ -55,23 +52,15 @@ export function EditorSkeleton({ frames = DEFAULT_FRAMES }: EditorSkeletonProps 
       </nav>
       <div className="ts-skeleton-head" aria-hidden="true" />
       <div className="ts-skeleton-tools" aria-hidden="true" />
-      <aside className="pt-sb pt-surface ts-filmstrip" aria-hidden="true">
-        <div className="ts-skeleton-film">
-          {list.map((n) => (
-            <span key={n} className="ts-skeleton-frame" />
-          ))}
-        </div>
-      </aside>
-      <section className="pt-main" aria-hidden="true">
-        <div className="pt-stagewrap">
-          <div className="ts-curtain-host">
-            <div className="ts-skeleton-sheet" />
-          </div>
-        </div>
-        <div className="ts-notes-slot">
-          <div className="ts-skeleton-notes" style={{ height: NOTES_HEIGHT }} />
-        </div>
-      </section>
+      <div className="ts-skeleton-strip pt-surface" aria-hidden="true">
+        {list.map((n) => (
+          <span key={n} className="ts-skeleton-frame" />
+        ))}
+      </div>
+      <div className="ts-skeleton-stage" aria-hidden="true">
+        <div className="ts-skeleton-sheet" />
+      </div>
+      <div className="ts-skeleton-notes" aria-hidden="true" />
     </div>
   );
 }

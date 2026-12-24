@@ -8,10 +8,14 @@ import type { Look } from './look';
 
 /* the store: one look per page, read on the first ask */
 let current: Look | null = null;
+let watching = false;
 const listeners = new Set<() => void>();
 
 function load(): Look {
   if (current !== null) return current;
+  /* a look kept here is this page's copy: another tab's change replaces it, whoever is watching */
+  if (!watching) window.addEventListener('storage', onStorage);
+  watching = true;
   let saved: string | null = null;
   try {
     saved = window.localStorage.getItem(LOOK_STORAGE);
@@ -60,11 +64,9 @@ export function resetLook(): void {
 }
 
 function subscribe(listener: () => void): () => void {
-  if (listeners.size === 0) window.addEventListener('storage', onStorage);
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
-    if (listeners.size === 0) window.removeEventListener('storage', onStorage);
   };
 }
 

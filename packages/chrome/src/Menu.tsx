@@ -97,6 +97,10 @@ export type MenuProps = {
   returnFocusTo?: HTMLElement | null;
   /** focus the first row on open; false for a pointer opened bar menu that wants no tooltip */
   autoFocus?: boolean;
+  /** a new number focuses the first row again: the open plate was entered from the keyboard */
+  entry?: number;
+  /** a control whose press is its own, not a press outside: the key that opens and closes this menu */
+  keeps?: HTMLElement | null;
   /** draw context-only rows too (the right-click menus pass their own lists) */
   includeContextOnly?: boolean;
   /**
@@ -206,6 +210,7 @@ type ListProps = {
   align?: MenuAlign;
   level: number;
   autoFocus: boolean;
+  entry?: number;
   includeContextOnly: boolean;
   renderDynamic: MenuProps['renderDynamic'];
   onSelect: (item: MenuItem) => void;
@@ -225,6 +230,7 @@ function MenuList({
   align,
   level,
   autoFocus,
+  entry,
   includeContextOnly,
   renderDynamic,
   onSelect,
@@ -306,6 +312,16 @@ function MenuList({
       if (first !== undefined) setFocusId(first.id);
     }
   });
+
+  /* the plate stays while its rows change, so entering it again is said by the entry's number */
+  const entered = useRef(entry);
+  useEffect(() => {
+    if (entry === entered.current) return;
+    entered.current = entry;
+    setOpenId(null);
+    setFocusId(enabled[0]?.id ?? null);
+    setFocusTick((tick) => tick + 1);
+  }, [entry, enabled]);
 
   /* a pointer opened root list takes focus itself so keys land here (Shift+Tab to the roster,
      Esc, the arrows); it stands at its anchor from its first render, so the browser takes the
@@ -713,6 +729,8 @@ export function Menu({
   onNavigate,
   returnFocusTo,
   autoFocus = true,
+  entry,
+  keeps,
   includeContextOnly = false,
   renderDynamic,
   id,
@@ -734,7 +752,7 @@ export function Menu({
     const onDown = (event: MouseEvent) => {
       if (!(event.target instanceof Node)) return;
       if (container.current?.contains(event.target)) return;
-      if (returnFocusTo?.contains(event.target)) return;
+      if (returnFocusTo?.contains(event.target) || keeps?.contains(event.target)) return;
       close('outside');
     };
     const onKey = (event: KeyboardEvent) => {
@@ -749,7 +767,7 @@ export function Menu({
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('keydown', onKey);
     };
-  }, [close, returnFocusTo]);
+  }, [close, keeps, returnFocusTo]);
 
   /* Every menu renders through a portal into `document.body`, and every list of it enters the
      browser's top layer in the popover layer (usePlate above; docs/DESIGN.md 2.3). Before the
@@ -773,6 +791,7 @@ export function Menu({
         {...(align === undefined ? {} : { align })}
         level={0}
         autoFocus={autoFocus}
+        entry={entry}
         includeContextOnly={includeContextOnly}
         renderDynamic={renderDynamic}
         onSelect={(item) => {

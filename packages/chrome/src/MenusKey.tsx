@@ -42,12 +42,12 @@ export function MenusKey() {
     () => menusAsRows(visibleMenus(menuContext, menusWithAccessKeys())),
     [menuContext],
   );
-  const toggle = () => {
+  const toggle = (byKey: boolean) => {
     if (open) {
       setRowsOpen(false);
       setMenuOpen(null);
     } else if (window.innerWidth < PHONE_WIDTH) setRowsOpen(true);
-    else setMenuOpen(visibleMenus(menuContext, menusWithAccessKeys())[0]?.id ?? 'file');
+    else setMenuOpen(visibleMenus(menuContext, menusWithAccessKeys())[0]?.id ?? 'file', byKey);
   };
   return (
     <>
@@ -66,13 +66,14 @@ export function MenusKey() {
           if (event.pointerType === 'touch' || event.button !== 0) return;
           event.preventDefault();
           pressed.current = true;
-          flushSync(toggle);
+          flushSync(() => toggle(false));
         }}
         onClick={(event) => {
           const press = pressed.current;
           pressed.current = false;
           if (press && event.detail > 0) return;
-          toggle();
+          /* a click with no press count is the keyboard's */
+          toggle(event.detail === 0);
         }}
         {...tipProps({ name: 'Menus', doc: 'File, Edit, View, Insert and the other menus' })}
       >

@@ -434,6 +434,11 @@ export function EditorShell({
   const [customizing, setCustomizing] = useState(false);
   const [layoutGrid, setLayoutGrid] = useState<LayoutGridRequest | null>(null);
   const [menuOpen, setMenuOpen] = useState<MenuId | null>(null);
+  const [menuByKey, setMenuByKey] = useState(false);
+  const openMenu = useCallback((id: MenuId | null, byKey = false) => {
+    setMenuByKey(byKey);
+    setMenuOpen(id);
+  }, []);
   /* the File menu's open warms the store's listing the Open and Import slides dialogs draw
      (EditorRoot listDecks keeps the one call for a while; docs/archive/rounds/POLISH.md item 75): the rows are
      there when the dialog opens instead of the listing's seconds later */
@@ -678,16 +683,24 @@ export function EditorShell({
 
   /* Customize > Inspector > Always open: on a wide window the inspector is there with the editor.
      Its column is kept from the first paint (`data-boot-panel`), so the stage is measured once */
+  /* and it is for a person who edits: Viewing, Commenting and a role that cannot write have none */
+  const inspects = canWrite && modeOf(input) === 'editing';
+  const inspectsRef = useRef(inspects);
+  inspectsRef.current = inspects;
   useLayoutEffect(() => {
-    if (inspectorStays()) setPanel((open) => open ?? 'formatOptions');
-  }, []);
+    if (!inspects) setPanel((open) => (open === 'formatOptions' ? null : open));
+    else if (inspectorStays() && !inspectorShut.current)
+      setPanel((open) => open ?? 'formatOptions');
+  }, [inspects]);
 
+  /* the settings as the last change left them, so two changes in one task build on each other */
+  const settingsNow = useRef(settings);
+  settingsNow.current = settings;
   const setSetting = useCallback((setting: MenuSetting, value: boolean | string) => {
-    setSettings((prev) => {
-      const next = { ...prev, [setting]: value };
-      store(SETTINGS_STORAGE, writeStoredSettings(next));
-      return next;
-    });
+    const next = { ...settingsNow.current, [setting]: value };
+    settingsNow.current = next;
+    store(SETTINGS_STORAGE, writeStoredSettings(next));
+    setSettings(next);
   }, []);
 
   const onCompactRef = useRef(onCompactChange);
@@ -711,7 +724,8 @@ export function EditorShell({
   const closePanel = useCallback(() => {
     setPanel((open) => {
       if (open === 'formatOptions') inspectorShut.current = true;
-      else if (open !== null && inspectorStays() && !inspectorShut.current) return 'formatOptions';
+      else if (open !== null && inspectsRef.current && inspectorStays() && !inspectorShut.current)
+        return 'formatOptions';
       return null;
     });
     setPanelSection(null);
@@ -1373,9 +1387,8 @@ export function EditorShell({
           return;
         case 'reduceMotion':
         case 'showTooltips': {
-          const on = !(effectiveSettings[setting] === true);
-          setSetting(setting, on);
-          applyChromePreferences({ ...effectiveSettings, [setting]: on });
+          setSetting(setting, !(settingsNow.current[setting] === true));
+          applyChromePreferences(settingsNow.current);
           return;
         }
         /* the root's stamps follow at once, so the editor and a show in this tab hold or move
@@ -1384,7 +1397,7 @@ export function EditorShell({
         case 'playShaders': {
           const next = typeof value === 'string' ? value : 'show';
           setSetting(setting, next);
-          applyChromePreferences({ ...effectiveSettings, playShaders: next });
+          applyChromePreferences(settingsNow.current);
           return;
         }
         default: {
@@ -2051,7 +2064,8 @@ export function EditorShell({
       pickLayout,
       renderDynamicSubmenu,
       menuOpen,
-      setMenuOpen,
+      setMenuOpen: openMenu,
+      menuByKey,
       compact,
       setCompact,
       toolFinderOpen,
@@ -2093,6 +2107,8 @@ export function EditorShell({
       pickLayout,
       renderDynamicSubmenu,
       menuOpen,
+      menuByKey,
+      openMenu,
       compact,
       setCompact,
       toolFinderOpen,
@@ -2748,7 +2764,7 @@ export function EditorShell({
               reduceMotion={effectiveSettings.reduceMotion === true}
               showTooltips={effectiveSettings.showTooltips !== false}
               onPreference={(key, on) => {
-                if (on !== (effectiveSettings[key] === true)) runToggle(key, undefined);
+                if (on !== (settingsNow.current[key] === true)) runToggle(key, undefined);
               }}
               parts={{
                 slides: shell.sidebarOpen,

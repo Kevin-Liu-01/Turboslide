@@ -187,7 +187,7 @@ test("the server's HTML carries the skeleton and the robots meta, and the editor
      stage, the noindex meta because the dehydrated document is in the HTML */
   const html = await (await page.request.get(`/edit/${DECK}`)).text();
   expect(html).toContain('data-skeleton="editor"');
-  expect(html).toMatch(/<header class="ts-title-row ts-skeleton-row"/);
+  expect(html).toMatch(/<header class="ts-title-row"/);
   expect(html).not.toContain('ts-stagewrap');
   expect(html).toMatch(/<meta name="robots" content="noindex"[^>]*\/?>/);
   /* the payload rides the document: the page's network log holds no server function call for

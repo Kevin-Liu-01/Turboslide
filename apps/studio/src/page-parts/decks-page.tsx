@@ -1095,14 +1095,15 @@ function Recent({
         <AdminShowFilter
           admin={admin}
           show={show === 'all' ? 'all' : 'own'}
-          onShow={(next) => router.push(next === 'all' ? '/decks?show=all' : '/decks')}
+          onShow={(next) => router.push(listHref(stack, next === 'all'))}
         />
       </Suspense>
       <ViewSwitch
         shape={shape}
+        stackHref={listHref(true, show === 'all')}
         onView={(view) => {
           choose({ view });
-          if (stack) router.push('/decks');
+          if (stack) router.push(listHref(false, show === 'all'));
         }}
       />
       <span className="ts-sort">
@@ -1195,7 +1196,19 @@ const VIEWS: ReadonlyArray<{ shape: HomeShape; label: string; name: string; doc:
  * The four shapes in one track, the thumb behind the one on screen. Stack is a page of its own, so
  * it is a link that opens in a tab as any link does; the others are the list's setting.
  */
-function ViewSwitch({ shape, onView }: { shape: HomeShape; onView: (view: HomeView) => void }) {
+/** The deck list's address: its Stack page or not, every deck of the deployment or the person's own. */
+const listHref = (stack: boolean, all: boolean): string =>
+  `/decks${stack ? '/stack' : ''}${all ? '?show=all' : ''}`;
+
+function ViewSwitch({
+  shape,
+  stackHref,
+  onView,
+}: {
+  shape: HomeShape;
+  stackHref: string;
+  onView: (view: HomeView) => void;
+}) {
   const at = VIEWS.findIndex((each) => each.shape === shape);
   return (
     <span className="ts-views" role="group" aria-label="View">
@@ -1215,7 +1228,7 @@ function ViewSwitch({ shape, onView }: { shape: HomeShape; onView: (view: HomeVi
           return (
             <Link
               key={each.shape}
-              href="/decks/stack"
+              href={stackHref}
               aria-current={on ? 'page' : undefined}
               {...shared}
             >
@@ -1478,9 +1491,11 @@ function walkTarget(root: HTMLElement, kind: string, deckId: string): HTMLElemen
   );
 }
 
-/** How many cells one row of the grid holds. */
+/** How many decks one row of the list holds: the ones that stand level with the first. */
 function gridColumns(root: HTMLElement): number {
-  return Math.max(1, getComputedStyle(root).gridTemplateColumns.split(' ').length);
+  const decks = [...root.querySelectorAll<HTMLElement>(':scope > [data-deck]')];
+  const second = decks.findIndex((deck) => deck.offsetTop !== decks[0]?.offsetTop);
+  return Math.max(1, second === -1 ? decks.length : second);
 }
 
 function DeckList({
@@ -1589,8 +1604,7 @@ function DeckList({
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (step !== 0) {
       event.preventDefault();
-      const next = visible[place + step];
-      if (next !== undefined) covers.current?.goTo(next.id);
+      covers.current?.step(step);
     } else if (event.key === 'Enter') onOpen(centre);
   };
   useEffect(() => {

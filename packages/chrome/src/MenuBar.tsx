@@ -1,5 +1,5 @@
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { useEditorShell } from './editor-shell-context';
@@ -70,7 +70,7 @@ export function menusWithAccessKeys(): ReadonlyArray<MenuData> {
 
 export function MenuBar({ className }: MenuBarProps) {
   const shell = useEditorShell();
-  const { menuOpen, setMenuOpen, menuContext, platform, runItem } = shell;
+  const { menuOpen, setMenuOpen, menuByKey, menuContext, platform, runItem } = shell;
   const panel = useMenusLayout() === 'panel';
   /* the panel of names, a plate of its own hung from the Menus key; state, so the open menu's plate
      is drawn beside it in the commit that mounts it */
@@ -82,6 +82,8 @@ export function MenuBar({ className }: MenuBarProps) {
   const [focusId, setFocusId] = useState<MenuId>('file');
   /* the plate opened from the keyboard focuses its first row; from the pointer it does not */
   const viaKeyboard = useRef(false);
+  /* counts the entries from the keyboard: the plate stays mounted from menu to menu */
+  const [entry, setEntry] = useState(0);
   /* the title a mouse press opened or closed: the click that ends the same press does nothing */
   const pressed = useRef<MenuId | null>(null);
 
@@ -90,6 +92,7 @@ export function MenuBar({ className }: MenuBarProps) {
   const open = useCallback(
     (id: MenuId, keyboard: boolean) => {
       viaKeyboard.current = keyboard;
+      if (keyboard) setEntry((n) => n + 1);
       setFocusId(id);
       setMenuOpen(id);
     },
@@ -112,6 +115,13 @@ export function MenuBar({ className }: MenuBarProps) {
   useEffect(() => {
     if (menuOpen !== null) setFocusId(menuOpen);
   }, [menuOpen]);
+
+  /* the Menus key pressed from the keyboard opens the panel into its first menu's rows, and Escape
+     goes back to the key; read before the open menu's plate mounts beside the names */
+  const opening = panel && menuOpen !== null && names === null;
+  useLayoutEffect(() => {
+    if (opening) viaKeyboard.current = menuByKey === true;
+  }, [opening, menuByKey]);
 
   /* the pointer's last positions while a menu is open: a move from a name to the plate beside it
      crosses other names, and those do not take the menu */
@@ -307,6 +317,8 @@ export function MenuBar({ className }: MenuBarProps) {
         placement={panel ? 'right' : 'below'}
         returnFocusTo={anchor}
         autoFocus={viaKeyboard.current}
+        entry={entry}
+        {...(panel ? { keeps: menusKey() } : {})}
         onSelect={(item) => onSelect(item, panel ? menusKey() : openTitle)}
         onClose={onClose}
         onNavigate={onNavigate(openMenu.id)}

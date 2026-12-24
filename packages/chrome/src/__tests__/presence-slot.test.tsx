@@ -448,7 +448,9 @@ describe('the title row slots', () => {
     const { container } = render(
       <Harness input={input({ presence: { others } })} shell={shellState()} />,
     );
-    fireEvent.click(container.querySelector('[data-control="toolbar.menus"]') as HTMLElement);
+    fireEvent.click(container.querySelector('[data-control="toolbar.menus"]') as HTMLElement, {
+      detail: 1,
+    });
     const fileTitle = document.querySelector('[data-control="menubar.file"]') as HTMLElement;
     const fileMenu = document.getElementById('ts-menu-file');
     expect(fileMenu).not.toBeNull();
@@ -509,7 +511,9 @@ describe('the title row slots', () => {
     const { container } = render(
       <Harness input={input({ presence: { others } })} shell={shellState()} />,
     );
-    fireEvent.click(container.querySelector('[data-control="toolbar.menus"]') as HTMLElement);
+    fireEvent.click(container.querySelector('[data-control="toolbar.menus"]') as HTMLElement, {
+      detail: 1,
+    });
     const fileTitle = document.querySelector('[data-control="menubar.file"]') as HTMLElement;
     expect(document.getElementById('ts-menu-file')).not.toBeNull();
     /* focus back on the title, as a hover between titles leaves it: the shell's key.roster binding

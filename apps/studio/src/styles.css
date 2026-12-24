@@ -82,6 +82,8 @@ body {
 .ts-skeleton[data-skeleton='editor'] {
   --ts-sk-menus: 0px;
   --ts-sk-panel: 0px;
+  /* the notes pane's default height (packages/chrome/src/NotesPane.tsx NOTES_DEFAULT_HEIGHT) */
+  --ts-sk-notes: 64px;
   --ts-sk-strip: calc(var(--pt-sb-w) + var(--pt-gap));
   --ts-sk-top: calc(var(--pt-title-h) + var(--ts-sk-menus));
 }
@@ -145,62 +147,48 @@ body {
   translate: -50% 0;
 }
 
-.ts-skeleton[data-skeleton='editor'] > .pt-sb {
+.ts-skeleton[data-skeleton='editor'] > .ts-skeleton-strip {
   top: var(--ts-sk-top);
   left: var(--pt-gap);
   bottom: var(--pt-gap);
-  width: var(--pt-sb-w);
-  overflow: hidden;
-}
-
-:root[data-boot-sb='0'] .ts-skeleton[data-skeleton='editor'] > .pt-sb {
-  display: none;
-}
-
-.ts-skeleton-film {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: var(--pt-sb-w);
   padding: 15px;
+  border-radius: var(--pt-radius-lg);
+  overflow: hidden;
 }
 
-.ts-skeleton-film > .ts-skeleton-frame {
-  display: block;
+:root[data-boot-sb='0'] .ts-skeleton[data-skeleton='editor'] > .ts-skeleton-strip {
+  display: none;
+}
+
+.ts-skeleton-frame {
+  flex: none;
   aspect-ratio: 16 / 9;
   border-radius: var(--pt-radius-slide);
   background: var(--pt-tone);
 }
 
-.ts-skeleton[data-skeleton='editor'] > .pt-main {
-  display: block;
+.ts-skeleton[data-skeleton='editor'] > .ts-skeleton-stage {
   top: calc(var(--ts-sk-top) + var(--pt-tool-h) + var(--pt-gap));
   left: calc(var(--pt-gap) + var(--ts-sk-strip));
   right: calc(var(--pt-gap) + var(--ts-sk-panel));
-  bottom: var(--pt-gap);
-}
-
-.ts-skeleton .pt-stagewrap {
-  position: absolute;
-  inset: 0 0 calc(64px + var(--pt-gap));
-}
-
-.ts-skeleton .ts-notes-slot {
-  position: absolute;
-  inset: auto 0 0;
-}
-
-.ts-skeleton-notes {
-  border-radius: var(--pt-radius);
-  background: var(--pt-tone);
-}
-
-.ts-skeleton .ts-curtain-host {
-  position: absolute;
-  inset: 0;
+  bottom: calc(var(--ts-sk-notes) + 2 * var(--pt-gap));
   display: flex;
   align-items: center;
   justify-content: center;
   container-type: size;
+}
+
+.ts-skeleton[data-skeleton='editor'] > .ts-skeleton-notes {
+  left: calc(var(--pt-gap) + var(--ts-sk-strip));
+  right: calc(var(--pt-gap) + var(--ts-sk-panel));
+  bottom: var(--pt-gap);
+  height: var(--ts-sk-notes);
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
 }
 
 /* the sheet's own fit (packages/viewer/src/Sheet.tsx SHEET_PAD) */
@@ -212,7 +200,7 @@ body {
   background: var(--pt-tone-3);
 }
 
-/* a tablet: no strip and no inspector beside the stage; a phone: the tools below it */
+/* a tablet: no strip and no inspector beside the stage */
 @media (max-width: 900px) {
   .ts-skeleton[data-skeleton='editor'],
   :root[data-boot-panel] .ts-skeleton[data-skeleton='editor'] {
@@ -220,12 +208,46 @@ body {
     --ts-sk-panel: 0px;
   }
 
-  .ts-skeleton[data-skeleton='editor'] > .pt-sb,
+  .ts-skeleton[data-skeleton='editor'] > .ts-skeleton-strip,
   .ts-skeleton[data-skeleton='editor'] > .ts-skeleton-head {
     display: none;
   }
 
   .ts-skeleton-sheet {
     width: min(100cqw - 16px, (100cqh - 16px) * 16 / 9);
+  }
+}
+
+/* a phone: the stage under the band, then the strip as one row, the notes and the tools
+   (packages/chrome/src/PhoneEditor.css) */
+@media (max-width: 719px) {
+  .ts-skeleton[data-skeleton='editor'] {
+    --ts-sk-foot: calc(var(--pt-tool-h) + var(--pt-gap) + env(safe-area-inset-bottom, 0px));
+    --ts-sk-under: calc(var(--ts-sk-foot) + var(--pt-gap) + var(--ts-sk-notes));
+  }
+
+  .ts-skeleton[data-skeleton='editor'] > .ts-skeleton-tools {
+    top: auto;
+    bottom: calc(var(--ts-sk-foot) - var(--pt-tool-h));
+  }
+
+  .ts-skeleton[data-skeleton='editor'] > .ts-skeleton-notes {
+    bottom: var(--ts-sk-foot);
+    translate: 0 calc(-1 * var(--pt-gap));
+  }
+
+  .ts-skeleton[data-skeleton='editor'] > .ts-skeleton-strip {
+    top: auto;
+    right: var(--pt-gap);
+    bottom: calc(var(--ts-sk-under) + var(--pt-gap));
+    display: flex;
+    flex-direction: row;
+    width: auto;
+    height: 96px;
+  }
+
+  .ts-skeleton[data-skeleton='editor'] > .ts-skeleton-stage {
+    top: var(--ts-sk-top);
+    bottom: calc(var(--ts-sk-under) + 96px + 2 * var(--pt-gap));
   }
 }

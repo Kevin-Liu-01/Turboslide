@@ -628,7 +628,7 @@ export function designDecks(): string[] {
         await page.locator('[data-control="home.search"]').waitFor({ timeout: 120_000 });
         await page.locator(`[data-control="home.card.${listed}"]`).waitFor({ timeout: 60_000 });
         want(
-          await cornersOf(page, 'search field', '[data-control="home.search"]'),
+          await cornersOf(page, 'search field', 'label:has([data-control="home.search"])'),
           'pill',
           `${where} /decks`,
         );
@@ -708,6 +708,9 @@ export function designDecks(): string[] {
     await page.goto('/decks');
     await page.locator('.ts-home-page[data-hydrated]').waitFor({ timeout: 120_000 });
     await page.locator(`[data-control="home.card.${listed}"]`).waitFor({ timeout: 120_000 });
+    /* the covers are the default view */
+    await ctl(page, 'home.view.list').click();
+    await page.locator('.ts-rows .ts-row-when').first().waitFor({ timeout: 20_000 });
     await tabular('/decks list times', '.ts-rows .ts-row-when');
     await tabular('/decks list slide counts', '.ts-rows .ts-row-count');
     await ctl(page, 'home.view.grid').click();
@@ -763,7 +766,8 @@ export function designDecks(): string[] {
         await page.locator(each.ready).first().waitFor({ timeout: 120_000 });
         const bar = await documentBar(page);
         facts.push(`${appearance} ${each.name}: ${bar.bar} px (scrolls ${bar.scrolls})`);
-        if (!(bar.scrolls && bar.bar === SHARED_BAR))
+        /* a trash of one or two decks fits the window: the page has nothing to scroll there */
+        if (!((bar.scrolls || each.path === '/decks/trash') && bar.bar === SHARED_BAR))
           failures.push(
             `${appearance} ${each.name}: the document scrolls ${bar.scrolls} with a ${bar.bar} px bar`,
           );

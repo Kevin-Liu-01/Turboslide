@@ -101,8 +101,8 @@ export function DecksBand({
           href="/new"
           className="pt-ib is-solid ts-decks-new"
           data-control="home.blank"
-          aria-label={HOME.blank}
-          {...tipProps({ name: HOME.blank, doc: 'Starts an untitled presentation.' })}
+          aria-label="New Presentation"
+          {...tipProps({ name: 'New Presentation', doc: 'Starts an untitled presentation.' })}
         >
           <Icon name="plus" />
           <span className="pt-lb">New Presentation</span>

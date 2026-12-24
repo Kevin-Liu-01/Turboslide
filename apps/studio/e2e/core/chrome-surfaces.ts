@@ -1257,8 +1257,8 @@ export function chromeSurfaces(): string[] {
     };
     for (const appearance of ['light', 'dark'] as const) {
       const { page } = await barPerson(baseURL, 1440, 900, appearance);
-      /* the filmstrip: seven more slides make it scroll */
-      for (let i = 0; i < 7; i += 1) {
+      /* the filmstrip: ten more slides make it scroll */
+      for (let i = 0; i < 10; i += 1) {
         await ctl(page, 'toolbar.newSlide').click();
         await page.waitForTimeout(250);
       }

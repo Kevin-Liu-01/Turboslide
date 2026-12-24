@@ -129,11 +129,11 @@ test('the three bands: the strip, the recent cards with thumbnails, search, sort
   );
   await expect(page.getByRole('heading', { name: 'Start a new presentation' })).toBeVisible();
   await expect(page.locator('[data-control="home.blank"]')).toHaveAttribute('href', '/new');
-  await expect(page.locator('[data-control="home.blank"]')).toContainText('Blank presentation');
+  await expect(page.locator('[data-control="home.blank"]')).toContainText('New Presentation');
   await expect(page.locator('[data-control="home.template.gt-brand"]')).toContainText(
     'GT brand deck',
   );
-  await expect(page.locator('[data-control="home.gallery"]')).toHaveText('Template gallery');
+  await expect(page.locator('[data-control="home.gallery"]')).toHaveText('Templates');
   /* the recent list */
   await expect(page.getByRole('heading', { name: 'Recent presentations' })).toBeVisible();
   /* no caption claims every presentation: the list is the viewer's (docs/NEXT.md 3.2 H2; on this

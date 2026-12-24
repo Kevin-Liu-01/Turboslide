@@ -121,7 +121,7 @@ export const STORY = {
     },
   ],
   themes: {
-    heading: 'One deck, nine themes',
+    heading: 'One deck in nine themes',
     name: 'Themes',
     alt: (theme: string): string => `A title slide in the ${theme} theme`,
   },

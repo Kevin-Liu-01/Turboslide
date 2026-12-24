@@ -59,6 +59,7 @@
 
 .ts-page-frame .ts-page-actions .pt-ib {
   height: 52px;
+  border-radius: calc(26px * var(--ts-round));
   padding: 0 24px;
   font-size: var(--pt-fs-lg);
   text-decoration: none;

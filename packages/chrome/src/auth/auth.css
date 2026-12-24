@@ -64,6 +64,7 @@
 .ts-auth .pt-ib:is(.ts-auth-provider, .ts-auth-button) {
   width: 100%;
   height: var(--ts-auth-control-h);
+  border-radius: calc(var(--ts-auth-control-h) / 2 * var(--ts-round));
   font-size: var(--pt-fs-lg);
 }
 

@@ -29,16 +29,16 @@ import { TurboslideMark } from './TurboslideMark';
 import './TitleRow.css';
 
 /**
- * The title row (gslides-parity SPEC 1.1, 2.0; SPEC-3 4.2, 0.43, 9.3; SPEC-4 0.16, 1.10): 44 px,
- * full width. Left: the Turboslide mark (24 px, solid) as a link to /decks through the router's
+ * The band across the top (docs/redesign/WASH.md 6; gslides-parity SPEC 1.1, 2.0; SPEC-3 4.2, 0.43,
+ * 9.3; SPEC-4 0.16, 1.10). Left: the Turboslide mark (24 px, solid) as a link to /decks through the router's
  * `Link` the studio passes as `linkComponent` (a plain anchor when the input has none), with the
  * `title.appIcon` label and tooltip and `data-control="title.home"` so the parity audit and the
  * perf check find it; the title field (click to rename, Enter commits, Esc restores,
  * one deck.rename), the save words with the cloud glyph in one fixed cell (five phrases,
  * aria-live), the Last edit clock that opens Version history and names the newest record's author
  * through the identity the route resolved, with a 6 px dot when a record landed since this tab
- * loaded. Right, in fixed slots that exist from the first paint (0.43): the presence slot (184 px:
- * four chips, the `+N` chip drawn empty, a hair rule, the own chip), the Show all comments glyph
+ * loaded. Right, in fixed slots that exist from the first paint (0.43): the presence slot
+ * (PresenceSlot.tsx), the Show all comments glyph
  * (a toggle), the inbox plate (a glyph and a two digit count, present at zero; its slot collapses
  * while the plate is parked, docs/archive/rounds/RETURN.md 4.3), the Slideshow split button as one control (the
  * one solid button of the row, RETURN.md 4.1), Share with a 6 px dot when an access request is
@@ -557,7 +557,7 @@ const NO_PRESENCE: EditorPresence = { others: [] };
 
 /**
  * The More key (NEXT.md 4.1.3 item 13; audit-brand-surfaces proposal 3): drawn under 480 px only
- * (TitleRow.css), a 32 px quiet key with the horizontal ellipsis. Its menu runs each row as the
+ * (TitleRow.css), a quiet key with the horizontal ellipsis. Its menu runs each row as the
  * folded control does; Collaborators opens the roster plate at the key, and the roster's own row
  * opens the account menu there, so Change name, Sign in and Forget this browser stay one tap away
  * while the presence slot is folded.

@@ -36,11 +36,9 @@ export const HOME = {
   blank: 'Blank presentation',
   gtBrand: 'GT brand deck',
   gallery: 'Template gallery',
-  /* the list's heading and the page title; the button back to the list is `back` */
+  /* the list's heading and the page title */
   recent: 'Recent presentations',
-  /* the trash's and the gallery's button back to the list: Title Case, as every button is
-     (DECK-GRAMMAR 22; design round pass 2 finding 6, request 7) */
-  back: 'Recent Presentations',
+
   search: 'Search presentations',
   opened: (ago: string) => `Opened ${ago}`,
   edited: (date: string) => `Edited ${date}`,

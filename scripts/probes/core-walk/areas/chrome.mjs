@@ -62,51 +62,53 @@ export async function run(t) {
   await t.clearAll();
 
   /** The viewport boxes and computed edges of the right cluster's controls. */
-  const cluster = () =>
-    page.evaluate(() => {
-      const read = (sel) => {
-        const el = document.querySelector(sel);
-        if (!el) return null;
-        const r = el.getBoundingClientRect();
-        const cs = getComputedStyle(el);
-        return {
-          x: r.x,
-          y: r.y,
-          w: r.width,
-          h: r.height,
-          right: r.right,
-          radius: cs.borderRadius,
-          background: cs.backgroundColor,
-          color: cs.color,
-          borderLeft: `${cs.borderLeftWidth} ${cs.borderLeftColor}`,
-          border: `${cs.borderTopWidth} ${cs.borderTopColor}`,
-          opacity: cs.opacity,
-          visible:
-            el.getClientRects().length > 0 && cs.visibility !== 'hidden' && cs.display !== 'none',
+  const cluster = async () =>
+    t.rgbText(
+      await page.evaluate(() => {
+        const read = (sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return {
+            x: r.x,
+            y: r.y,
+            w: r.width,
+            h: r.height,
+            right: r.right,
+            radius: cs.borderRadius,
+            background: cs.backgroundColor,
+            color: cs.color,
+            borderLeft: `${cs.borderLeftWidth} ${cs.borderLeftColor}`,
+            border: `${cs.borderTopWidth} ${cs.borderTopColor}`,
+            opacity: cs.opacity,
+            visible:
+              el.getClientRects().length > 0 && cs.visibility !== 'hidden' && cs.display !== 'none',
+          };
         };
-      };
-      return {
-        viewport: window.innerWidth,
-        row: read('.ts-title-row'),
-        presence: read('[data-control="title.presence"]'),
-        more: read('[data-control="presence.more"]'),
-        /* the product round's two slots (docs/archive/rounds/PRODUCT.md 6.1, section 2 rank 25): Assist before the comments glyph, the side panel toggle after it */
-        assistSlot: read('[data-control="title.assist.slot"]'),
-        commentsSlot: read('[data-control="title.comments.slot"]'),
-        comments: read('[data-control="title.comments"]'),
-        panelSlot: read('[data-control="title.sidePanel.slot"]'),
-        inboxSlot: read('[data-control="title.inbox.slot"]'),
-        inbox: read('[data-control="title.inbox"]'),
-        split: read('[data-control="present.split"]'),
-        open: read('[data-control="present.open"]'),
-        arrow: read('[data-control="present.arrow"]'),
-        label: read('[data-control="present.open"] .pt-lb'),
-        share: read('[data-control="share.open"]'),
-        /* Sign In as text after Share for a visitor who can sign in (Round 1 push B3b#9) */
-        signIn: read('[data-control="title.signIn"]'),
-        theme: document.documentElement.getAttribute('data-theme'),
-      };
-    });
+        return {
+          viewport: window.innerWidth,
+          row: read('.ts-title-row'),
+          presence: read('[data-control="title.presence"]'),
+          more: read('[data-control="presence.more"]'),
+          /* the product round's two slots (docs/archive/rounds/PRODUCT.md 6.1, section 2 rank 25): Assist before the comments glyph, the side panel toggle after it */
+          assistSlot: read('[data-control="title.assist.slot"]'),
+          commentsSlot: read('[data-control="title.comments.slot"]'),
+          comments: read('[data-control="title.comments"]'),
+          panelSlot: read('[data-control="title.sidePanel.slot"]'),
+          inboxSlot: read('[data-control="title.inbox.slot"]'),
+          inbox: read('[data-control="title.inbox"]'),
+          split: read('[data-control="present.split"]'),
+          open: read('[data-control="present.open"]'),
+          arrow: read('[data-control="present.arrow"]'),
+          label: read('[data-control="present.open"] .pt-lb'),
+          share: read('[data-control="share.open"]'),
+          /* Sign In as text after Share for a visitor who can sign in (Round 1 push B3b#9) */
+          signIn: read('[data-control="title.signIn"]'),
+          theme: document.documentElement.getAttribute('data-theme'),
+        };
+      }),
+    );
   const themeNow = () => page.evaluate(() => document.documentElement.getAttribute('data-theme'));
   /** Tools > Preferences > Appearance > light or dark through the product (the row itself is the view area's; under Tools > Preferences since Round 1, docs/NEXT.md 4.1.3 item 20). */
   const setChrome = async (appearance) => {
@@ -141,18 +143,11 @@ export async function run(t) {
     await setChrome(start);
     return out;
   };
-  /** A paper like pixel: within 40 of the title row's background on every channel. */
-  const rgbOf = (css) => {
-    const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(css ?? '');
-    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
-  };
-  const hexToRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const closeTo = (a, b, tol = 40) => a && b && a.every((v, i) => Math.abs(v - b[i]) <= tol);
 
   await t.step(
     'chrome.split.one-box',
     'read the Slideshow control from a 1x screenshot, both appearances',
-    'one 32 px box with 6 px outer corners (--pt-radius, the design round, docs/DESIGN.md 3.1 and 11), halves with no corners, no notch under the top edge, one 1 px divider at mid height reading on the ink ground at 1.7:1 or more',
+    'one 40 px ink pill whose halves draw no ground, no corner and no edge of their own; nothing marks the seam',
     async () => {
       await t.clearAll();
       const result = await eachAppearance(async (appearance) => {
@@ -160,39 +155,20 @@ export async function run(t) {
         if (!c.split || !c.open || !c.arrow) return { error: 'no split button in the title row' };
         const img = await t.shotPixels();
         const seam = t.splitSeamFromShot(img, c.open, c.arrow);
-        const rowBg = rgbOf(c.row?.background);
-        const paperLike = (run) => closeTo(hexToRgb(run.color), rowBg);
-        const ground = rgbOf(c.split.background) ?? hexToRgb(seam.mid[0]?.color ?? '#000000');
-        const thin = seam.mid.filter((r) => r.thickness <= 3);
-        const divider = thin.length === 1 ? thin[0] : null;
-        const dividerContrast = divider
-          ? Number(t.contrastRgb(hexToRgb(divider.color), ground).toFixed(2))
-          : null;
-        const notch1 = seam.top1.filter((r) => r.thickness <= 8 && paperLike(r)).length;
-        const notch2 = seam.top2.filter((r) => r.thickness <= 8 && paperLike(r)).length;
+        const words = (runs) => runs.map((r) => `${r.color}x${r.thickness}`).join(' ');
+        const plain = [seam.mid, seam.top2, seam.top4].every((runs) => runs.length === 1);
+        const clear = (half) => /^rgba\(0, 0, 0, 0\)$/.test(half.background);
         return {
           appearance,
           box: `${Math.round(c.split.w)}x${Math.round(c.split.h)} radius ${c.split.radius}`,
-          halves: `open ${Math.round(c.open.h)} radius ${c.open.radius}; arrow ${Math.round(c.arrow.w)}x${Math.round(c.arrow.h)} radius ${c.arrow.radius}`,
-          mid: seam.mid.map((r) => `${r.color}x${r.thickness}`).join(' '),
-          top1: seam.top1.map((r) => `${r.color}x${r.thickness}`).join(' '),
-          top2: seam.top2.map((r) => `${r.color}x${r.thickness}`).join(' '),
-          divider: divider
-            ? `${divider.color} ${divider.thickness} px at ${dividerContrast}:1`
-            : `${thin.length} thin runs`,
-          notch: notch1 + notch2,
+          halves: `${c.open.background}, ${c.arrow.background}`,
+          seam: `mid ${words(seam.mid)}; 2 px down ${words(seam.top2)}; 4 px down ${words(seam.top4)}`,
           ok:
-            Math.round(c.split.h) === 32 &&
-            /* 6 px, the one corner of the chrome's controls (DESIGN.md 3.1; 8 px until DR-D2#2) */
-            /^6px/.test(c.split.radius) &&
-            c.open.radius === '0px' &&
-            c.arrow.radius === '0px' &&
-            divider !== null &&
-            divider.thickness === 1 &&
-            dividerContrast !== null &&
-            dividerContrast >= 1.7 &&
-            notch1 === 0 &&
-            notch2 === 0,
+            Math.round(c.split.h) === 40 &&
+            parseFloat(c.split.radius) >= 20 &&
+            clear(c.open) &&
+            clear(c.arrow) &&
+            plain,
         };
       });
       const both = Object.values(result);
@@ -200,9 +176,7 @@ export async function run(t) {
         ok: both.length === 2 && both.every((r) => r.ok === true),
         observed: both
           .map((r) =>
-            r.error
-              ? r.error
-              : `${r.appearance}: box ${r.box}; halves ${r.halves}; mid ${r.mid}; divider ${r.divider}; top1 ${r.top1}; top2 ${r.top2}; paper notches ${r.notch}`,
+            r.error ? r.error : `${r.appearance}: box ${r.box}; halves ${r.halves}; ${r.seam}`,
           )
           .join(' | '),
       };
@@ -212,13 +186,10 @@ export async function run(t) {
   await t.step(
     'chrome.split.hover-no-inversion',
     'hover the Slideshow half, then the chevron half',
-    'the hovered half is shaded with --pt-plate-on-ink and nothing inverts',
+    'the hovered half alone takes a tone and nothing inverts',
     async () => {
       await t.clearAll();
       const rest = await cluster();
-      const token = await page.evaluate(() =>
-        getComputedStyle(document.documentElement).getPropertyValue('--pt-plate-on-ink').trim(),
-      );
       await page.mouse.move(rest.open.x + rest.open.w / 2, rest.open.y + rest.open.h / 2);
       await t.sleep(300);
       const overOpen = await cluster();
@@ -227,23 +198,21 @@ export async function run(t) {
       const overArrow = await cluster();
       await page.mouse.move(rest.row.x + 20, rest.row.y + rest.row.h + 200);
       await t.sleep(200);
-      const shaded = (before, after) =>
-        after.background !== before.background && after.background !== 'rgba(0, 0, 0, 0)';
       const same = (a, b) => a.background === b.background && a.color === b.color;
-      const noInversion = (half) =>
-        half.color === rest.open.color && half.background !== rest.split.background;
+      const toned = (before, after) =>
+        after.background !== before.background &&
+        after.color === before.color &&
+        after.background !== rest.split.background;
       const ok =
-        shaded(rest.open, overOpen.open) &&
-        noInversion(overOpen.open) &&
+        toned(rest.open, overOpen.open) &&
         same(overOpen.arrow, rest.arrow) &&
         overOpen.split.background === rest.split.background &&
-        shaded(rest.arrow, overArrow.arrow) &&
-        noInversion(overArrow.arrow) &&
+        toned(rest.arrow, overArrow.arrow) &&
         same(overArrow.open, rest.open) &&
         overArrow.split.background === rest.split.background;
       return {
         ok,
-        observed: `token --pt-plate-on-ink "${token}"; wrapper ${rest.split.background}; label half ${rest.open.background}/${rest.open.color} -> hovered ${overOpen.open.background}/${overOpen.open.color} (chevron then ${overOpen.arrow.background}); chevron half ${rest.arrow.background} -> hovered ${overArrow.arrow.background}/${overArrow.arrow.color} (label then ${overArrow.open.background})`,
+        observed: `pill ${rest.split.background}; label half ${rest.open.background}/${rest.open.color} -> hovered ${overOpen.open.background}/${overOpen.open.color} (chevron then ${overOpen.arrow.background}); chevron half ${rest.arrow.background} -> hovered ${overArrow.arrow.background}/${overArrow.arrow.color} (label then ${overArrow.open.background})`,
       };
     },
   );
@@ -504,7 +473,7 @@ export async function run(t) {
   await t.step(
     'chrome.split.collapse-900',
     'the viewport at 900 px wide',
-    'the word leaves and the control is a 58 px button of two 28 px halves',
+    'the word leaves and both halves stay in a 40 px pill, each 32 px wide or more',
     async () => {
       await t.clearAll();
       await page.setViewportSize({ width: 900, height: 900 });
@@ -517,10 +486,12 @@ export async function run(t) {
         ok:
           c.viewport === 900 &&
           labelGone &&
-          t.near(c.split.w, 58, 1) &&
-          t.near(c.open.w, 28, 1) &&
-          t.near(c.arrow.w, 28, 1),
-        observed: `viewport ${c.viewport}; word visible ${!labelGone}; split ${Math.round(c.split.w)} px (label half ${Math.round(c.open.w)}, chevron ${Math.round(c.arrow.w)}); Share ${Math.round(c.share?.w ?? 0)}`,
+          Math.round(c.split.h) === 40 &&
+          c.open.w >= 32 &&
+          c.arrow.w >= 32 &&
+          c.share !== null &&
+          c.split.right <= 900,
+        observed: `viewport ${c.viewport}; word visible ${!labelGone}; split ${Math.round(c.split.w)}x${Math.round(c.split.h)} px (label half ${Math.round(c.open.w)}, chevron ${Math.round(c.arrow.w)}); Share ${Math.round(c.share?.w ?? 0)}`,
       };
     },
   );
@@ -545,16 +516,10 @@ export async function run(t) {
     const pts = await t.boundaryPoints();
     const img = await t.shotPixels();
     const seams = t.seamsFromShot(img, pts);
-    const hair = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue('--pt-hair').trim(),
-    );
     const out = {};
     for (const [name, seam] of Object.entries(seams)) {
       const thin = seam.runs.filter((r) => r.thickness >= 1 && r.thickness <= 4);
       const hairline = thin.filter((r) => (r.contrastToPrevious ?? 1) >= 1.2);
-      // no seam draws a rule: the surfaces separate by value (docs/REBUILD.md section 9
-      // decision 4, which replaced the line between the menu bar and the toolbar Kevin asked for
-      // on 2026-09-24)
       out[name] = {
         thin: thin.map((r) => `${r.color}x${r.thickness}`).join(' ') || 'none',
         ok: hairline.length === 0,
@@ -562,12 +527,12 @@ export async function run(t) {
     }
     if (width !== VIEWPORT.width) await page.setViewportSize(VIEWPORT);
     await t.sleep(400);
-    return { hair, seams: out, present: Object.keys(seams) };
+    return { seams: out, present: Object.keys(seams) };
   };
   await t.step(
     'chrome.separators.once',
-    'read the nine seams from a 1x screenshot with the Comments panel open and the notes pane present, both appearances at 1440, and the horizontal seams at 900',
-    'no seam draws a 1 to 4 px rule; the surfaces separate by value (docs/REBUILD.md section 9 decision 4)',
+    'read where two surfaces meet from a 1x screenshot with the Comments panel open and the notes pane present, both appearances at 1440, and the horizontal meetings at 900',
+    'no 1 to 4 px rule anywhere; the surfaces separate by tone and by space',
     async () => {
       await t.clearAll();
       await ensureCommentsPanel();
@@ -588,7 +553,6 @@ export async function run(t) {
         ];
         return {
           appearance,
-          hair: wide.hair,
           seams: wide.present.length,
           failures,
           wide: wide.seams,
@@ -599,16 +563,12 @@ export async function run(t) {
       return {
         ok:
           both.length === 2 &&
-          /* eight of the nine seams draw in the editor at 1440: the filmstrip head sits in the
-             overlay strip alone (Filmstrip.tsx), so its seam has nothing to read here */
-          both.every((r) => !r.error && r.seams >= 8 && r.failures.length === 0),
+          both.every((r) => !r.error && r.seams >= 5 && r.failures.length === 0),
         observed: both
           .map((r) =>
             r.error
               ? r.error
-              : `${r.appearance} (--pt-hair ${r.hair}): ${r.seams} seams read; ${Object.entries(
-                  r.wide,
-                )
+              : `${r.appearance}: ${r.seams} meetings read; ${Object.entries(r.wide)
                   .map(([n, s]) => `${n} ${s.thin}`)
                   .join('; ')}; failing ${r.failures.join(' | ') || 'none'}`,
           )
@@ -619,77 +579,60 @@ export async function run(t) {
 
   await t.step(
     'chrome.separators.toolbar-dividers',
-    'read the two toolbar dividers',
-    '1 by 20 px in --pt-hair with 8 px of space to each neighbour',
+    'read the gaps between the groups of tools',
+    'nothing is drawn between two groups; they stand 8 px or more apart, wider than the tools of one group',
     async () => {
-      /* the default toolbar (a tail adds its own dividers; the gate run read five with a table
-         selected, each 1 by 20 in the hair): the selection is cleared and every divider judged */
       await t.clearAll();
       const facts = await page.evaluate(() => {
-        const hair = getComputedStyle(document.documentElement)
-          .getPropertyValue('--pt-hair')
-          .trim();
+        const seps = [...document.querySelectorAll('.ts-toolbar .ts-tb-sep')].filter(
+          (el) => el.getClientRects().length > 0,
+        );
+        const gap = (a, b) =>
+          a && b
+            ? Math.round((b.getBoundingClientRect().left - a.getBoundingClientRect().right) * 10) /
+              10
+            : null;
+        const tools = [...document.querySelectorAll('.ts-tb-head > *')].filter(
+          (el) => el.getClientRects().length > 0,
+        );
         return {
-          hair,
-          seps: [...document.querySelectorAll('.ts-toolbar .ts-tb-sep')].map((el) => {
-            const r = el.getBoundingClientRect();
+          seps: seps.map((el) => {
             const cs = getComputedStyle(el);
-            const prev = el.previousElementSibling?.getBoundingClientRect();
-            const next = el.nextElementSibling?.getBoundingClientRect();
             return {
-              w: Math.round(r.width),
-              h: Math.round(r.height),
               background: cs.backgroundColor,
-              gapBefore: prev ? Math.round((r.left - prev.right) * 10) / 10 : null,
-              gapAfter: next ? Math.round((next.left - r.right) * 10) / 10 : null,
+              border: `${cs.borderLeftWidth} ${cs.borderRightWidth}`,
+              gap: gap(el.previousElementSibling, el.nextElementSibling),
             };
           }),
+          inside: tools
+            .slice(1)
+            .map((el, i) =>
+              el.matches('.ts-tb-sep') || tools[i].matches('.ts-tb-sep') ? null : gap(tools[i], el),
+            )
+            .filter((g) => g !== null),
         };
       });
-      /* the token as the sheet declares it: rgba() on a dev server, a hex colour on a built
-         deployment, where the CSS minifier writes rgba(242, 242, 240, 0.22) as #f2f2f038 (the
-         first preview drive read the divider right and the token unreadable, and failed the row
-         on every built deployment; return/build/integrator.md) */
-      const tokenRgb = (() => {
-        const m = /rgba?\(([\d\s.,]+)\)/.exec(facts.hair);
-        if (m) return m[1].split(',').map((v) => Number(v.trim()));
-        const hex = /^#([0-9a-f]{3,8})$/i.exec(facts.hair);
-        if (!hex) return null;
-        const h = hex[1];
-        const wide = h.length <= 4 ? [...h].map((c) => c + c).join('') : h;
-        const part = (i) => parseInt(wide.slice(i, i + 2), 16);
-        return [part(0), part(2), part(4), wide.length === 8 ? part(6) / 255 : 1];
-      })();
-      const isHair = (bg) => {
-        const m = /rgba?\(([\d\s.,]+)\)/.exec(bg);
-        if (!m || !tokenRgb) return false;
-        const v = m[1].split(',').map((x) => Number(x.trim()));
-        return (
-          v.slice(0, 3).every((c, i) => Math.abs(c - tokenRgb[i]) <= 2) &&
-          Math.abs((v[3] ?? 1) - (tokenRgb[3] ?? 1)) <= 0.02
-        );
-      };
+      const widest = Math.max(0, ...facts.inside);
       const ok =
-        facts.seps.length >= 2 &&
+        facts.seps.length >= 1 &&
         facts.seps.every(
           (s) =>
-            s.w === 1 &&
-            s.h === 20 &&
-            isHair(s.background) &&
-            (s.gapBefore ?? 8) >= 7 &&
-            (s.gapAfter ?? 8) >= 7,
+            s.background === 'rgba(0, 0, 0, 0)' &&
+            s.border === '0px 0px' &&
+            (s.gap ?? 8) >= 8 &&
+            (s.gap ?? widest + 1) > widest,
         );
       return {
         ok,
-        observed: `--pt-hair ${facts.hair}; ${facts.seps.length} dividers: ${facts.seps.map((s) => `${s.w}x${s.h} ${s.background}, gaps ${s.gapBefore}/${s.gapAfter}`).join('; ')}`,
+        observed: `${facts.seps.length} gaps between groups: ${facts.seps.map((s) => `${s.gap} px, ground ${s.background}, edges ${s.border}`).join('; ')}; inside a group ${[...new Set(facts.inside)].join(', ')} px`,
       };
     },
   );
 
   await t.step(
     'chrome.cluster.gaps-heights',
-    "read the right cluster's controls",
-    'gaps 8 px, inset 12 px from the last control (Sign In when drawn, else Share), Share, the split button and the comments glyph 32 px tall, Share and the split button at the one 6 px corner (--pt-radius, docs/DESIGN.md 3.1 and 11), no empty +N box, no inbox slot while the plate is parked',
+    "read the right end's controls",
+    'one gap between them, every control 40 px tall, Share and Slideshow pills, no empty +N box, no inbox slot while the plate is parked',
     async () => {
       await t.clearAll();
       if (await t.visible('panel.comments.close')) await t.clickControl('panel.comments.close');
@@ -703,12 +646,13 @@ export async function run(t) {
         c.split,
         c.share,
         c.signIn,
-      ].filter((x) => x && x.w > 0);
+      ]
+        .filter((x) => x && x.w > 0)
+        .sort((a, b) => a.x - b.x);
       const gaps = [];
       for (let i = 1; i < controls.length; i += 1)
         gaps.push(Math.round((controls[i].x - controls[i - 1].right) * 10) / 10);
-      /* the row's last control: Sign In when the title row draws it (Round 1 push B3b#9) */
-      const last = c.signIn && c.signIn.w > 0 ? c.signIn : c.share;
+      const last = controls.at(-1);
       const inset = Math.round((c.viewport - last.right) * 10) / 10;
       const heights = {
         share: Math.round(c.share.h),
@@ -719,22 +663,19 @@ export async function run(t) {
         !c.more || c.more.w === 0 || Number(c.more.opacity) === 0 || !c.more.visible;
       const inboxCollapsed = !c.inbox && (!c.inboxSlot || c.inboxSlot.w === 0);
       const inboxParked = !(await t.advancedOn()) && !c.inbox;
+      const pill = (x) => parseFloat(x.radius) >= x.h / 2;
       const ok =
-        gaps.every((g) => Math.abs(g - 8) <= 1) &&
-        Math.abs(inset - 12) <= 1 &&
-        heights.share === 32 &&
-        heights.split === 32 &&
-        heights.comments === 32 &&
-        /* Share and the split button at the one 6 px corner (the design round, DR-D2#2: Kevin's
-           screenshot 1 drew a rounded Slideshow beside a square Share; Round 1 push B3b#10 had
-           Share square and the split button at 8 px) */
-        /^6px/.test(c.share.radius) &&
-        /^6px/.test(c.split.radius) &&
+        gaps.every((g) => g >= 0 && g <= 8 && Math.abs(g - gaps[0]) <= 1) &&
+        inset >= 8 &&
+        inset <= 16 &&
+        Object.values(heights).every((h) => h === 40) &&
+        pill(c.share) &&
+        pill(c.split) &&
         moreHidden &&
         (!inboxParked || inboxCollapsed);
       return {
         ok,
-        observed: `gaps ${gaps.join(', ')}; inset ${inset} from ${last === c.share ? 'Share' : 'Sign In'}; heights ${JSON.stringify(heights)}; corners share ${c.share.radius}, split ${c.split.radius}; +N box ${c.more ? `${Math.round(c.more.w)}x${Math.round(c.more.h)} opacity ${c.more.opacity}` : 'absent'} hidden ${moreHidden}; inbox plate ${c.inbox ? 'drawn' : 'parked'}, slot ${c.inboxSlot ? `${Math.round(c.inboxSlot.w)} px` : 'absent'}`,
+        observed: `gaps ${gaps.join(', ')}; inset ${inset}; heights ${JSON.stringify(heights)}; corners share ${c.share.radius}, split ${c.split.radius}; +N box ${c.more ? `${Math.round(c.more.w)}x${Math.round(c.more.h)} opacity ${c.more.opacity}` : 'absent'} hidden ${moreHidden}; inbox plate ${c.inbox ? 'drawn' : 'parked'}, slot ${c.inboxSlot ? `${Math.round(c.inboxSlot.w)} px` : 'absent'}`,
       };
     },
   );
@@ -829,43 +770,45 @@ async function productRound(t) {
    * the first non transparent background from the element up, so the contrast is the one a
    * person reads. `prop` picks the colour read (color, border-color, outline-color).
    */
-  const paint = (selector, prop = 'color') =>
-    page.evaluate(
-      ([sel, p]) => {
-        const el = document.querySelector(sel);
-        if (!el || el.getClientRects().length === 0) return null;
-        const cs = getComputedStyle(el);
-        const fg =
-          p === 'color'
-            ? cs.color
-            : p === 'border'
-              ? cs.borderTopColor || cs.borderColor
-              : p === 'outline'
-                ? cs.outlineColor
-                : cs.getPropertyValue(p);
-        const clear = (c) =>
-          !c || c === 'transparent' || /rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\)/.test(c);
-        let node = p === 'color' ? el : el.parentElement;
-        let bg = null;
-        for (; node; node = node.parentElement) {
-          const b = getComputedStyle(node).backgroundColor;
-          if (!clear(b)) {
-            bg = b;
-            break;
+  const paint = async (selector, prop = 'color') =>
+    t.rgbText(
+      await page.evaluate(
+        ([sel, p]) => {
+          const el = document.querySelector(sel);
+          if (!el || el.getClientRects().length === 0) return null;
+          const cs = getComputedStyle(el);
+          const fg =
+            p === 'color'
+              ? cs.color
+              : p === 'border'
+                ? cs.borderTopColor || cs.borderColor
+                : p === 'outline'
+                  ? cs.outlineColor
+                  : cs.getPropertyValue(p);
+          const clear = (c) =>
+            !c || c === 'transparent' || /rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\)/.test(c);
+          let node = p === 'color' ? el : el.parentElement;
+          let bg = null;
+          for (; node; node = node.parentElement) {
+            const b = getComputedStyle(node).backgroundColor;
+            if (!clear(b)) {
+              bg = b;
+              break;
+            }
           }
-        }
-        return {
-          fg,
-          bg: bg ?? 'rgb(255, 255, 255)',
-          own: cs.backgroundColor,
-          width: cs.borderTopWidth,
-          outline: `${cs.outlineWidth} ${cs.outlineStyle} ${cs.outlineOffset}`,
-          radius: cs.borderRadius,
-          appearance: cs.appearance,
-          height: el.getBoundingClientRect().height,
-        };
-      },
-      [selector, prop],
+          return {
+            fg,
+            bg: bg ?? 'rgb(255, 255, 255)',
+            own: cs.backgroundColor,
+            width: cs.borderTopWidth,
+            outline: `${cs.outlineWidth} ${cs.outlineStyle} ${cs.outlineOffset}`,
+            radius: cs.borderRadius,
+            appearance: cs.appearance,
+            height: el.getBoundingClientRect().height,
+          };
+        },
+        [selector, prop],
+      ),
     );
   const contrast = (p) => (p ? t.contrastOf(p.fg, p.bg) : null);
   /**
@@ -883,7 +826,7 @@ async function productRound(t) {
       );
       return shown ? getComputedStyle(shown).backgroundColor : null;
     }, selector);
-    return plate === null ? own : { ...own, own: plate };
+    return plate === null ? own : { ...own, own: t.rgbText(plate) };
   };
   /** A css colour composited over another with an alpha (rgba over rgb). */
   const composite = (fg, bg) => {
@@ -900,7 +843,7 @@ async function productRound(t) {
   await t.step(
     'chrome.bottom-bar.removed',
     'read the editor for a bottom bar, the side panel toggle and the stage height at 900',
-    'no bottom bar; the side panel toggle sits in the title row; the stage is 724 px tall',
+    'no bottom bar; the side panel toggle sits in the title row; the stage takes 800 px or more of the 900',
     async () => {
       await t.clearAll();
       const facts = await page.evaluate(() => {
@@ -908,22 +851,16 @@ async function productRound(t) {
         const toggle = document.querySelector('[data-control="title.sidePanel"]');
         const row = document.querySelector('.ts-title-row');
         const main = document.querySelector('.pt-viewer.is-editor > .pt-main');
-        const stage = document.querySelector('.pt-viewer.is-editor .pt-stagewrap, .ts-stagewrap');
         return {
           bar: Boolean(bar && bar.getClientRects().length > 0),
           toggle: Boolean(toggle && toggle.getClientRects().length > 0 && row?.contains(toggle)),
           main: main ? Math.round(main.getBoundingClientRect().height) : null,
-          stage: stage ? Math.round(stage.getBoundingClientRect().height) : null,
           viewport: window.innerHeight,
         };
       });
       return {
-        ok:
-          !facts.bar &&
-          facts.toggle &&
-          facts.viewport === 900 &&
-          (facts.stage === 724 || facts.main === 724),
-        observed: `bottom bar drawn ${facts.bar}; side panel toggle in the title row ${facts.toggle}; stage ${facts.stage} px, main ${facts.main} px at ${facts.viewport}`,
+        ok: !facts.bar && facts.toggle && facts.viewport === 900 && facts.main >= 800,
+        observed: `bottom bar drawn ${facts.bar}; side panel toggle in the title row ${facts.toggle}; stage ${facts.main} px of ${facts.viewport}`,
       };
     },
   );
@@ -1045,44 +982,38 @@ async function productRound(t) {
   await t.step(
     'chrome.disabled.token-both-appearances',
     'read the disabled Redo in both appearances',
-    'the text reads the --pt-disabled composite (#8a8f98 light, #6b6e73 dark), never the enabled ink-2',
+    "the glyph reads the --pt-disabled tone, never an enabled tool's ink",
     async () => {
       await t.clearAll();
-      const want = { light: [138, 143, 152], dark: [107, 110, 115] };
-      const rgb = (css) => {
-        const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(css ?? '');
-        return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
-      };
-      const close = (a, b, tol = 6) => a && b && a.every((v, i) => Math.abs(v - b[i]) <= tol);
-      const out = await eachAppearance(async (appearance) => {
+      const token = () =>
+        page
+          .evaluate(() => {
+            const probe = document.createElement('span');
+            probe.style.color = 'var(--pt-disabled)';
+            document.querySelector('.ts-title-row')?.appendChild(probe);
+            const c = getComputedStyle(probe).color;
+            probe.remove();
+            return c;
+          })
+          .then(t.rgbText);
+      const out = await eachAppearance(async () => {
         const disabled = await page.evaluate(() => {
           const el = document.querySelector('[data-control="toolbar.redo"]');
           return el
             ? el.getAttribute('aria-disabled') === 'true' || el.hasAttribute('disabled')
             : null;
         });
-        const p = await paint('[data-control="toolbar.redo"]');
-        /* the enabled shell button beside it: Print is always enabled, Undo is not on a fresh
-           session (the first gate run read both disabled and the same colour) */
-        const ink2 = await paint('[data-control="toolbar.print"]');
-        const fg = p ? composite(p.fg, p.bg) : null;
-        return {
-          disabled,
-          fg,
-          ink2: ink2 ? composite(ink2.fg, ink2.bg) : null,
-          ok:
-            disabled === true &&
-            close(rgb(fg), want[appearance]) &&
-            fg !== (ink2 ? composite(ink2.fg, ink2.bg) : null),
-        };
+        const fg = (await paint('[data-control="toolbar.redo"]'))?.fg ?? null;
+        const ink = (await paint('[data-control="toolbar.menus"]'))?.fg ?? null;
+        const want = await token();
+        return { disabled, fg, ink, ok: disabled === true && fg === want && fg !== ink };
       });
-      const both = ['light', 'dark'].every((a) => out[a]?.ok === true);
       return {
-        ok: both,
+        ok: ['light', 'dark'].every((a) => out[a]?.ok === true),
         observed: ['light', 'dark']
           .map(
             (a) =>
-              `${a}: Redo disabled ${out[a]?.disabled ?? 'n/a'}, ${out[a]?.fg ?? out[a]?.error ?? 'not read'} (Undo ${out[a]?.ink2 ?? 'n/a'})`,
+              `${a}: Redo disabled ${out[a]?.disabled ?? 'n/a'}, ${out[a]?.fg ?? out[a]?.error ?? 'not read'} (the Menus key ${out[a]?.ink ?? 'n/a'})`,
           )
           .join('; '),
       };
@@ -1090,96 +1021,92 @@ async function productRound(t) {
   );
   await t.step(
     'chrome.field.boundary-3-1',
-    "read the zoom field on hover, the size field, the Share dialog's fields and the /decks search field, both appearances",
-    'each border composites at 3:1 or better',
+    "read the size field, the Share dialog's address field and the /decks search field, both appearances, then with more contrast asked for",
+    'each field is a tone that differs from the surface it stands on and draws no edge; with prefers-contrast: more each has an edge at 3:1 or better',
     async () => {
-      await t.clearAll();
-      const measure = async (appearance) => {
-        const reads = {};
-        const zoom = await t.rectOf('[data-control="view.zoom.value"]');
-        if (zoom) {
-          await t.moveHuman({ x: zoom.x - 30, y: zoom.y + zoom.h / 2 }, t.center(zoom), 6);
-          await t.sleep(300);
-        }
-        reads.zoom = contrastComposited(await paint('[data-control="view.zoom.value"]', 'border'));
-        await t.selectObject((await t.blockOfRun((await t.runs())[0])) ?? 'lead').catch(() => null);
-        reads.size = contrastComposited(
-          await paint('[data-control="toolbar.fontSize.value"]', 'border'),
+      const FIELDS = {
+        size: '.ts-tb-size',
+        share: '[data-control="dialog.share.emails"]',
+        search: '[data-control="home.search"]',
+      };
+      /* the element the tone or the edge is on: the field, or the box around a bare input */
+      const read = async (selector) =>
+        t.rgbText(
+          await page.evaluate((sel) => {
+            const clear = (c) => /rgba\(0, 0, 0, 0\)|\/ 0\)|transparent/.test(c);
+            let el = document.querySelector(sel);
+            if (!el || el.getClientRects().length === 0) return null;
+            for (let i = 0; i < 3 && clear(getComputedStyle(el).backgroundColor); i += 1)
+              el = el.parentElement;
+            const cs = getComputedStyle(el);
+            let under = el.parentElement;
+            while (under && clear(getComputedStyle(under).backgroundColor))
+              under = under.parentElement;
+            const line = parseFloat(cs.outlineWidth) > 0 && cs.outlineStyle !== 'none';
+            return {
+              own: cs.backgroundColor,
+              under: getComputedStyle(under ?? document.documentElement).backgroundColor,
+              border: parseFloat(cs.borderTopWidth) > 0 ? cs.borderTopColor : null,
+              edge: line
+                ? cs.outlineColor
+                : parseFloat(cs.borderTopWidth) > 0
+                  ? cs.borderTopColor
+                  : null,
+            };
+          }, selector),
         );
+      const measure = async () => {
+        const reads = {};
+        await t.clearAll();
+        await t.selectObject((await t.blockOfRun((await t.runs())[0])) ?? 'lead').catch(() => null);
+        reads.size = await read(FIELDS.size);
         await t.clearAll();
         await t.clickControl('share.open');
         await t.waitControl('dialog.share', 8000);
-        await t.sleep(400);
-        reads.shareSelect = contrastComposited(
-          await paint(
-            '[data-control="dialog.share"] [role="combobox"], [data-control="dialog.share.mode"]',
-            'border',
-          ),
-        );
-        /* a legacy deck's dialog (no access record on this store) draws a sentence and no
-           dropdown (Share.tsx `dialog.share.legacy`): nothing to read there */
-        if (reads.shareSelect === null && (await t.has('[data-control="dialog.share.legacy"]')))
-          delete reads.shareSelect;
-        reads.shareInput = contrastComposited(
-          await paint(
-            '[data-control="dialog.share"] input[type="text"], [data-control="dialog.share"] input:not([type="checkbox"]):not([type="radio"])',
-            'border',
-          ),
-        );
+        await t.sleep(500);
+        /* a legacy deck's dialog draws a sentence and no field (Share.tsx `dialog.share.legacy`) */
+        if (!(await t.has('[data-control="dialog.share.legacy"]')))
+          reads.share = await read(FIELDS.share);
         await t.press('Escape');
         await t.waitGone('[data-control="dialog.share"]', 4000);
-        void appearance;
         return reads;
       };
       const out = await eachAppearance(measure);
-      /* the /decks search field, in the current appearance */
+      await page.emulateMedia({ contrast: 'more' });
+      const more = await measure().catch((e) => ({ error: String(e) }));
+      await page.emulateMedia({ contrast: null });
       await page.goto(`${BASE}/decks`, { waitUntil: 'domcontentloaded' });
       await page
         .waitForSelector('.ts-home-page[data-hydrated]', { timeout: 30_000 })
         .catch(() => undefined);
-      const search = contrastComposited(
-        await paint(
-          '[data-control="home.search"] input, input[data-control="home.search"]',
-          'border',
-        ),
-      );
+      const search = await read(FIELDS.search);
       await t.reloadTo(`${BASE}/edit/${t.deck.id}#${T}`);
       await t.settled();
       await t.clickCard(T);
-      const all = [
-        ...Object.values(out.light ?? {}),
-        ...Object.values(out.dark ?? {}),
-        search,
-      ].filter((v) => v !== null && v !== undefined);
-      const missing = ['light', 'dark'].flatMap((a) =>
-        Object.entries(out[a] ?? {})
-          .filter(([, v]) => v === null)
-          .map(([k]) => `${a} ${k}`),
-      );
+      const tone = (r) => (r ? t.contrastOf(composite(r.own, r.under), r.under) : null);
+      const plain = [
+        ...Object.entries(out.light ?? {}).map(([k, r]) => [`light ${k}`, r]),
+        ...Object.entries(out.dark ?? {}).map(([k, r]) => [`dark ${k}`, r]),
+        ['/decks search', search],
+      ];
+      const asked = Object.entries(more).map(([k, r]) => [
+        k,
+        r?.edge ? t.contrastOf(r.edge, r.under) : null,
+      ]);
       return {
         ok:
-          !out.light?.error &&
-          !out.dark?.error &&
-          missing.length === 0 &&
-          search !== null &&
-          all.every((v) => v >= 3),
-        observed: `${['light', 'dark']
-          .map(
-            (a) =>
-              `${a}: ${
-                Object.entries(out[a] ?? {})
-                  .map(([k, v]) => `${k} ${fmt(v)}`)
-                  .join(', ') || out[a]?.error
-              }`,
-          )
-          .join('; ')}; /decks search ${fmt(search)}`,
+          plain.length >= 3 &&
+          plain.every(([, r]) => r && r.border === null && tone(r) >= 1.04) &&
+          asked.length >= 1 &&
+          asked.every(([, c]) => c !== null && c >= 3),
+        observed: `${plain.map(([k, r]) => `${k} ${fmt(tone(r))}${r?.border ? ` with an edge ${r.border}` : ''}`).join(', ')}; with more contrast ${asked.map(([k, c]) => `${k} ${fmt(c)}`).join(', ')}`,
       };
     },
   );
   await t.step(
     'chrome.hover.ground',
     'hover Undo, then the File title; read the grounds',
-    'Undo paints a plate ground under the hairline; the menu title paints the plate at 1.14:1 or better',
+    'each stands on a tone of the room under the pointer, 1.1:1 or better against the band',
     async () => {
       await t.clearAll();
       /* a disabled Undo paints no hover ground (the product's rule for a disabled control); on a
@@ -1216,40 +1143,63 @@ async function productRound(t) {
           undoGround !== null &&
           undoGround >= 1.1 &&
           titleGround !== null &&
-          titleGround >= 1.14,
+          titleGround >= 1.1,
         observed: `${button === 'toolbar.print' ? 'Print (Undo disabled)' : 'Undo'} ground at rest ${rest?.own ?? 'n/a'}, hovered ${hovered?.own ?? 'n/a'} (${fmt(undoGround)} against ${hovered?.bg ?? 'n/a'}); Menus key hovered ${title?.own ?? 'n/a'} (${fmt(titleGround)})`,
       };
     },
   );
   await t.step(
     'chrome.floating.edge-frame',
-    'open the File menu, a tooltip and the layout plate; read each frame',
-    'each frame composites at 4.5:1 or better',
+    'open the File menu, a tooltip and the layout plate; read how each stands off the page',
+    'the menu and the plate carry the one lift and no edge; the tooltip is ink at 4.5:1 or better against the band',
     async () => {
+      const stand = async (selector) =>
+        t.rgbText(
+          await page.evaluate((sel) => {
+            let el = document.querySelector(sel);
+            while (
+              el &&
+              getComputedStyle(el).boxShadow === 'none' &&
+              el.parentElement !== document.body
+            )
+              el = el.parentElement;
+            const cs = el ? getComputedStyle(el) : null;
+            return cs
+              ? { shadow: cs.boxShadow, border: cs.borderTopWidth, ground: cs.backgroundColor }
+              : null;
+          }, selector),
+        );
       await t.clearAll();
       await t.openMenu('file');
-      const menu = contrastComposited(await paint('#ts-menu-file', 'border'));
+      const menu = await stand('#ts-menu-file');
       await t.closeMenus();
       await t.hoverControl('toolbar.undo');
-      const tip = contrastComposited(await paint('.pt-tip', 'border'));
+      const tip = t.rgbText(
+        await page.evaluate(() => {
+          const el = document.querySelector('.pt-tip');
+          const cs = el ? getComputedStyle(el) : null;
+          return cs ? { ground: cs.backgroundColor, border: cs.borderTopWidth } : null;
+        }),
+      );
+      const band = (await paint('[data-control="toolbar.undo"]', 'background-color'))?.bg ?? null;
       await t.moveHuman({ x: 300, y: 300 }, { x: 700, y: 500 }, 4);
       await t.tailControl('toolbar.layout');
       await t.waitControl('layout.apply.plate', 8000).catch(() => undefined);
-      const plate = contrastComposited(
-        await paint('[data-control="layout.apply.plate"]', 'border'),
-      );
+      const plate = await stand('[data-control="layout.apply.plate"]');
       await t.press('Escape');
       await t.waitGone('[data-control="layout.apply.plate"]');
+      const lifted = (x) => x !== null && x.border === '0px' && x.shadow !== 'none';
+      const tipReads = tip ? t.contrastOf(tip.ground, band) : null;
       return {
-        ok: [menu, tip, plate].every((v) => v !== null && v >= 4.5),
-        observed: `File menu ${fmt(menu)}; tooltip ${fmt(tip)}; layout plate ${fmt(plate)}`,
+        ok: lifted(menu) && lifted(plate) && tipReads !== null && tipReads >= 4.5,
+        observed: `File menu shadow ${menu?.shadow ?? 'n/a'}, edge ${menu?.border ?? 'n/a'}; layout plate shadow ${plate?.shadow ?? 'n/a'}, edge ${plate?.border ?? 'n/a'}; tooltip ${tip?.ground ?? 'n/a'} at ${fmt(tipReads)} against ${band}`,
       };
     },
   );
   await t.step(
     'chrome.focus.one-ring-rule',
     "Tab to a toolbar button and to a dialog's X; read the rings",
-    'both rings are 1 px ink inset',
+    'both rings are 2 px of ink on the control itself',
     async () => {
       await t.clearAll();
       const ring = () =>
@@ -1303,9 +1253,9 @@ async function productRound(t) {
       await t.waitGone('[data-control="dialog.share"]', 4000);
       const inset = (r) =>
         r !== null &&
-        r.width === '1px' &&
+        r.width === '2px' &&
         r.style === 'solid' &&
-        r.offset === '-1px' &&
+        r.offset === '-2px' &&
         r.color === ink;
       return {
         ok: inset(tb) && inset(x),
@@ -1315,33 +1265,48 @@ async function productRound(t) {
   );
   await t.step(
     'chrome.filmstrip.one-ring',
-    "read the current card's frame",
-    'one 2 px ring and no second outline',
+    "read the current card's ground and edges",
+    'the current slide stands on one accent plate; no card has a border, an outline or a shadow',
     async () => {
       await t.clearAll();
       await t.clickCard(T);
-      const facts = await page.evaluate(() => {
-        const card = document.querySelector('.ts-card.is-current');
-        const frame = card?.querySelector('.ts-card-frame');
-        if (!card || !frame) return null;
-        const c = getComputedStyle(card);
-        const f = getComputedStyle(frame);
-        return {
-          cardOutline: `${c.outlineWidth} ${c.outlineStyle}`,
-          cardBorder: `${c.borderTopWidth} ${c.borderTopStyle}`,
-          frameBorder: `${f.borderTopWidth} ${f.borderTopStyle} ${f.borderTopColor}`,
-          frameOutline: `${f.outlineWidth} ${f.outlineStyle}`,
-          shadow: f.boxShadow,
-        };
-      });
-      if (!facts) return { ok: false, observed: 'no current card' };
-      const none = (s) => /^0px|none/.test(s);
-      const rings =
-        [facts.cardOutline, facts.cardBorder, facts.frameOutline].filter((s) => !none(s)).length +
-        (facts.shadow !== 'none' ? 1 : 0);
+      await page.mouse.move(700, 500);
+      await t.sleep(300);
+      const facts = t.rgbText(
+        await page.evaluate(() =>
+          [...document.querySelectorAll('.ts-card')]
+            .filter((el) => el.getClientRects().length > 0)
+            .slice(0, 6)
+            .map((card) => {
+              const frame = card.querySelector('.ts-card-frame');
+              const edges = [card, frame].flatMap((el) => {
+                if (!el) return ['no frame'];
+                const cs = getComputedStyle(el);
+                return [
+                  parseFloat(cs.borderTopWidth) > 0 ? `border ${cs.borderTopWidth}` : null,
+                  cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0
+                    ? `outline ${cs.outlineWidth}`
+                    : null,
+                  cs.boxShadow !== 'none' ? 'shadow' : null,
+                ].filter((x) => x !== null);
+              });
+              return {
+                current: card.matches('.is-current'),
+                ground: getComputedStyle(card).backgroundColor,
+                edges,
+              };
+            }),
+        ),
+      );
+      const current = facts.filter((c) => c.current);
+      const others = facts.filter((c) => !c.current);
       return {
-        ok: /^2px solid/.test(facts.frameBorder) && rings === 0,
-        observed: `frame border ${facts.frameBorder}; frame outline ${facts.frameOutline}; card outline ${facts.cardOutline}, border ${facts.cardBorder}; shadow ${facts.shadow}`,
+        ok:
+          current.length === 1 &&
+          current[0].ground !== 'rgba(0, 0, 0, 0)' &&
+          others.every((c) => c.ground !== current[0].ground) &&
+          facts.every((c) => c.edges.length === 0),
+        observed: `current card on ${current[0]?.ground ?? 'n/a'}; the other ${others.length} on ${[...new Set(others.map((c) => c.ground))].join(', ') || 'n/a'}; edges ${facts.flatMap((c) => c.edges).join(', ') || 'none'}`,
       };
     },
   );
@@ -1442,7 +1407,7 @@ async function productRound(t) {
   await t.step(
     'chrome.select.one-rule',
     "read the Share dialog's dropdowns and the Comments filter",
-    "32 px with the chrome's own chevron",
+    "40 px with the chrome's own chevron",
     async () => {
       await t.clearAll();
       await t.clickControl('share.open');
@@ -1470,13 +1435,13 @@ async function productRound(t) {
       if (await t.visible('panel.comments.close')) await t.clickControl('panel.comments.close');
       const own = (a) => a === 'none' || a === '-webkit-none' || a === 'base-select';
       const filterOk =
-        filter === null ? null : Math.round(filter.height) === 32 && own(filter.appearance);
+        filter === null ? null : Math.round(filter.height) === 40 && own(filter.appearance);
       return {
         ok:
           (legacyDialog
-            ? shareSelects.every((s) => s.h === 32 && own(s.appearance))
+            ? shareSelects.every((s) => s.h === 40 && own(s.appearance))
             : shareSelects.length >= 1 &&
-              shareSelects.every((s) => s.h === 32 && own(s.appearance))) && filterOk !== false,
+              shareSelects.every((s) => s.h === 40 && own(s.appearance))) && filterOk !== false,
         observed: `Share dropdowns ${shareSelects.map((s) => `${s.id ?? 'dropdown'} ${s.h}px appearance ${s.appearance}`).join(', ') || (legacyDialog ? 'none (a legacy deck: the dialog draws a sentence)' : 'none')}; Comments filter ${filter ? `${Math.round(filter.height)}px appearance ${filter.appearance}` : 'absent (no comments, PRODUCT.md 3.2)'}`,
       };
     },

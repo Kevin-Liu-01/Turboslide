@@ -257,8 +257,9 @@ test('a banner stands in the status row and covers neither the toolbar, nor the 
     console.log(`banner: ${JSON.stringify(facts)}`);
     expect(facts.offToolbar).toBe(true);
     expect(facts.offSheet).toBe(true);
-    /* along the window's bottom edge: one line of text, nothing under it */
-    expect(Math.abs(facts.bannerBottom - facts.viewportHeight)).toBeLessThanOrEqual(1);
+    /* a pill at the window's foot, one gap above its edge */
+    expect(facts.viewportHeight - facts.bannerBottom).toBeGreaterThanOrEqual(0);
+    expect(facts.viewportHeight - facts.bannerBottom).toBeLessThanOrEqual(13);
     expect(facts.bottomBars).toBe(0);
     /* the banner's control keeps its tooltip (AGENTS.md) */
     await expect(banner.locator('[data-control="deck.restore"]')).toHaveAttribute('data-tip', /.+/);

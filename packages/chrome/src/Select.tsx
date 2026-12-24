@@ -83,7 +83,7 @@ export type SelectProps<T extends string = string> = {
   labelledBy?: string;
   /** the trigger's data-control; each option takes `<control>.<value>` */
   control?: string;
-  /** 32 px for dialogs, panels and pages; 22 px for the inspector's rows */
+  /** 40 px for dialogs, panels and pages; 32 px for the inspector's rows */
   size?: 'field' | 'compact';
   /** the trigger's tooltip, as the site passes to tipProps today */
   tip?: TipInput;

@@ -76,6 +76,7 @@
 
   .pt-viewer.is-editor > .ts-rpanel {
     --ts-slab-from: 0;
+    justify-self: stretch;
     top: auto;
     left: 0;
     right: 0;

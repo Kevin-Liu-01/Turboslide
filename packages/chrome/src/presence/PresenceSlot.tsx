@@ -28,10 +28,9 @@ import {
 
 /**
  * The presence slot of the title row (gslides-parity SPEC-3 4.2, 9.3; research 11 6.2, 8 P1):
- * `--pt-presence-w` (184 px) by 32 px, present from the first paint whether nobody or twenty
- * people are present. Four 24 px slots for others in roster order with 4 px gaps, the 32 by 24
- * `+N` chip drawn empty with its border until a fifth person joins, an 8 px gap, a hair rule, a
- * 7 px gap and the own chip with a 1 px ink border. A chip appears and leaves by opacity; a
+ * fixed tracks (`--ts-presence-tracks`, presence.css), present from the first paint whether nobody
+ * or twenty people are present: others in roster order, the people button, the own chip. A chip
+ * appears and leaves by opacity; a
  * click on a chip jumps once to the slide that person has open (Go to slide, the click Google
  * Slides gives the avatar; the row collab.roster.go-to-slide); the people button (`+N` once a
  * fifth person joins) opens the roster (4.5), whose row for each person offers Follow (4.4), Stop

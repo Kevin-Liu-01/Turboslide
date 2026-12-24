@@ -149,6 +149,12 @@ function cell(page: Page, tableId: string, row: number, column: number) {
   );
 }
 
+/** The panel opens by itself on a wide window, where the button would close it. */
+async function openFormatOptions(page: Page): Promise<void> {
+  if ((await page.locator('[data-control="panel.formatOptions"]').count()) === 0)
+    await page.locator('[data-control="toolbar.formatOptions"]').click();
+}
+
 /** The Table section of Format options when B3's slot mounts it, else null. */
 async function tableSection(page: Page) {
   const section = page.locator('[data-control="formatOptions.table"]');
@@ -231,7 +237,7 @@ test('a cell range, Merge cells and Unmerge cells', async ({ page }) => {
     await page.mouse.up();
   }
   const section = await (async () => {
-    await page.locator('[data-control="toolbar.formatOptions"]').click();
+    await openFormatOptions(page);
     return tableSection(page);
   })();
   const merge = section?.locator('[data-control="formatOptions.table.merge"]');
@@ -310,7 +316,7 @@ test('a cell fill, Distribute rows and two rows inserted below', async ({ page }
 
   /* the cell fill: the section's swatch on the selected cell, else table.cellStyle */
   await cell(page, 'table', 2, 2).click();
-  await page.locator('[data-control="toolbar.formatOptions"]').click();
+  await openFormatOptions(page);
   let section = await tableSection(page);
   const swatch = section?.locator('[data-control="formatOptions.table.cell.fill.plate"]');
   if (swatch !== undefined && (await swatch.count()) > 0 && (await swatch.isEnabled())) {

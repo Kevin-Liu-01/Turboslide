@@ -241,7 +241,7 @@ type RowProps = {
  * A 28px row (SPEC 6.2): the derived number in tabular figures, the kind
  * glyph from the sprite, the title trimmed to 72 characters, a lint badge at
  * severity 2 or 3 and a lease dot when another author holds the slide; 44px
- * in thumbnail density with a 64 by 36 clone in a --pt-edge frame. The row
+ * in thumbnail density with a 64 by 36 clone. The row
  * is an anchor with the slide's own hash, so a modified click keeps the
  * browser's meaning, and carries data-preview for the hover preview layer.
  * In edit mode it is draggable, shows the drop line while a row is over it

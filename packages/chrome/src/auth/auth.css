@@ -1,13 +1,10 @@
 /* The auth plate in its two hosts, the page (/signin, /device) and the editor's window. */
 .ts-auth {
-  /* Google's button ground, as its brand rules name it */
-  --ts-auth-google-fill: #ffffff;
+  /* Google's neutral button, the one its brand rules draw without an edge, in both appearances */
+  --ts-auth-google-fill: #f2f2f2;
+  --ts-auth-google-ink: #1f1f1f;
   --ts-auth-control-h: 52px;
   --ts-auth-gap: 24px;
-}
-
-:root[data-theme='dark'] .ts-auth {
-  --ts-auth-google-fill: #131314;
 }
 
 .ts-auth-window {
@@ -76,6 +73,11 @@
 
 .ts-auth .pt-ib.ts-auth-provider.is-google:not(:disabled) {
   background: var(--ts-auth-google-fill);
+  color: var(--ts-auth-google-ink);
+}
+
+.ts-auth .pt-ib.ts-auth-provider.is-google:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--ts-auth-google-fill) 94%, var(--ts-auth-google-ink));
 }
 
 .ts-auth .ts-auth-provider[aria-busy='true'] {

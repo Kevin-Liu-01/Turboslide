@@ -45,15 +45,11 @@ import './decks.css';
  * invalidation under a busy state, which was the list call's 1 to 8 s (R04 section 8).
  *
  * The product round (docs/archive/rounds/PRODUCT.md 3.3, 3.6; audit-interface 21, 29): the confirm is the chrome's
- * one Dialog (DeleteForeverDialog: the 18 px title, the lead "This cannot be undone.", Delete
- * forever focused), the card's Restore and Delete forever are 32 px with Delete forever in ink and
- * its glyph, and Empty trash is the page's one solid button, since it is the page's act.
+ * one Dialog (DeleteForeverDialog: the lead "This cannot be undone.", Delete forever focused), and
+ * Empty trash is the page's one solid button, since it is the page's act.
  *
- * The Round 1 follow-up (lane C item 5): /decks draws ruled rows since Round 1 (decks-page.tsx
- * DeckRowView), and this page lists the trashed decks in the same ruled rows: the 64 by 36 framed
- * thumbnail and the title, the trashed date, the slide count, then Restore and Delete forever as
- * 32 px text buttons. The data-control ids stay (`trash.card.<id>` is the row), so every reader of
- * the page reads it.
+ * This page lists the trashed decks as rows (lane C item 5): the thumbnail and the title, the
+ * trashed date, the slide count, then Restore and Delete forever. `trash.card.<id>` is the row.
  *
  * The paradigms of 2026-10-30 (Kevin: "update /decks ... and out with the old"): the page is
  * /decks' bar and width in Katagami (brand.css), with no rails, seams or sentence under the

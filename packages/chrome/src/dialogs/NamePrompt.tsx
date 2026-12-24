@@ -83,8 +83,7 @@ function useNamePrompt(onDone: ((named: boolean) => void) | undefined) {
 
 /**
  * The prompt as a plate in the title row: what the route opens on the first write, or at the join,
- * when nobody asked for it. It sits in the row's right cluster before the collaborators, 32 px
- * tall inside the 44 px row, so it is never over the sheet and never over the toolbar: the
+ * when nobody asked for it. It floats under the row's right end, clear of the sheet: the
  * floating card at the bottom right it replaces stood over the stage while the seller worked
  * (the polish round's collaboration audit, item 6). It takes no focus of its own: a person typing
  * keeps the caret, and a click in the field brings the caret here. Enter keeps the name, the

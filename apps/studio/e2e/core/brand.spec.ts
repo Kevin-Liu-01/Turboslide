@@ -36,10 +36,10 @@ import {
   clickCard,
   zipEntries,
 } from './lib';
-import { contrastRatio } from '@turboslide/theme/contrast';
 
 import { chooseOption } from '../choose-option';
 import { brandThemes } from './brand-themes';
+import { contrastRatio } from './drawn-color';
 import { openMenu } from '../open-menu';
 
 // The brand kit and the templates, the spec rows (docs/archive/rounds/PRODUCT.md 4.1 to 4.3, 8.1 `templates.*`,

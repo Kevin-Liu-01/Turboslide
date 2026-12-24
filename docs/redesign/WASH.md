@@ -21,7 +21,9 @@ stands on.
 
 | Token                                                 | What it is                                                           |
 | ----------------------------------------------------- | -------------------------------------------------------------------- |
-| `--ts-room-h`, `--ts-room-c`                          | the room: a hue and a chroma from 0 to 0.2, written by `room.ts`     |
+| `--ts-room-h`, `--ts-room-c`                          | the room: a hue and a chroma from 0 to 0.2, computed in `tokens.css` |
+| `--ts-room-slide-h`, `--ts-room-slide-c`              | the slide's pair, which `room.ts` writes                             |
+| `--ts-room-own-h`, `--ts-room-k`                      | Customize's hue and strength, which win over the slide's             |
 | `--pt-ground`                                         | the window behind the work                                           |
 | `--pt-ground-deep`                                    | the room at full strength: the deck list and the site                |
 | `--pt-ground-show`                                    | the room with the lights down: the slideshow and the presenter       |
@@ -32,16 +34,21 @@ stands on.
 | `--pt-accent`, `--pt-accent-fill`                     | the room as text and as a fill                                       |
 | `--pt-select`                                         | the selection on the slide, with a white halo                        |
 
-The room comes from the slide's background when it has a colour, else from the deck's theme, else
-from the default hue 264. Customize can fix it to one hue or to grey. A list of decks gives each
-card its own room with `data-room`. Contrast holds for every hue: `colors.test.ts` measures every
+The room comes from the slide's background when it has a colour, else from the deck's theme. A
+plain black and white deck takes one of twelve hues by its id, so two plain decks do not look the
+same. Customize can fix the room to one hue or to grey; under grey the chosen thing keeps the
+default blue. A list of decks gives each card its own room with `data-room`, and the page takes the
+room of the cover in the middle. Contrast holds for every hue: `colors.test.ts` measures every
 text and control pair in rooms all round the circle at four strengths, in light and dark. Text is
 at least 4.5:1, a glyph and a boundary that carries meaning 3:1.
 
 A menu, a dialog and a toast float over slides that may be white, so they carry one soft shadow in
-the room's hue, `--pt-lift`. Nothing else has a shadow. There are no borders and no divider lines.
-Groups are separated by space. `prefers-contrast: more` and forced colours bring an outline back to
-every field and surface.
+the room's hue, `--pt-lift`. The tooltip is ink, which reads over any ground, and has none. Nothing
+else has a shadow. There are no borders and no divider lines. Groups are separated by space.
+`prefers-contrast: more` and forced colours bring an outline back to every field and surface.
+
+Lint holds this: `css/no-line` fails on a border or a rule in any stylesheet of the interface, and
+`turboslide lint --chrome` reads the drawn page.
 
 ## 3. Type, space and corners
 
@@ -52,9 +59,10 @@ Katagami Text sets long reading in the docs and Katagami Mono sets code. Sizes a
 A control is 40 px tall, 32 px in Compact. A phone and a tablet always get 40. Padding inside a
 surface is 12 or 20, and the gap between surfaces is 12.
 
-Corners: chip 10, control 16, plate 24, window 28. A control 40 px tall with a 20 px corner is a
-pill. `--ts-round` multiplies the ladder. The slide on the stage has a 12 px corner while editing
-and none in the slideshow or in an export.
+Corners: chip 10, control 16, plate 24, window 28. A button is a pill: half its own height. A field
+or a dropdown takes 16. A box inside a rounded box takes that box's corner less its inset.
+`--ts-round` multiplies the ladder. The slide on the stage has a 12 px corner while editing and none
+in the slideshow or in an export.
 
 Scrollbars are not drawn. A list that scrolls fades at the edge that has more.
 
@@ -93,11 +101,12 @@ Rules:
 ## 6. Layout
 
 **Editor.** One band across the top: the mark, the name, the menus on the left; the tools in the
-middle; people, comments, Share and Slideshow on the right. Below it the slide strip, the stage and
-the inspector stand on the room with 12 px between them. The inspector shows the selection's
-options, and the slide's when nothing is selected. On a tablet the inspector opens over the stage.
-On a phone the tools sit at the bottom under the thumb, the strip is a row above them, and the
-inspector is a sheet.
+middle; people, comments, Share and Slideshow on the right. Below it the slide strip, 174 px wide,
+the stage and the inspector stand on the room with 12 px between them. The inspector is open on a
+wide window. It shows the selection's options, and the slide's when nothing is selected. What the
+selection offers is a second pill over the stage; under 1200 px the two are one. On a tablet the
+inspector opens over the stage. On a phone the slide is in the middle until a panel opens, the tools
+sit at the bottom under the thumb, the strip is a row above them, and the inspector is a sheet.
 
 **Menus.** All of them live in one panel behind one key, with the menu names down the left and the
 open menu beside them. Alt and the access keys open it. Customize puts them back in a row.
@@ -106,8 +115,10 @@ open menu beside them. Alt and the access keys open it. Customize puts them back
 beside it and every deck in the dock below; the room is the middle deck's. Grid and list stay.
 Stack, at `/decks/stack`, shows the decks as piles that fan out their slides.
 
-**Viewer, slideshow, presenter.** The same band, strip and stage without the editing tools. The
-slideshow is the slide on the dark room with one floating bar that hides when the pointer rests.
+**Viewer, slideshow, presenter.** The viewer is the same band, strip and stage without the editing
+tools, and the deck's name is the band's one line. The slideshow is the slide on the dark room with
+one floating bar that hides when the pointer rests. The presenter stands on the same dark room: the
+slide, the next one, the notes and the clock.
 
 **Home, docs, sign-in.** The room at full strength, the product's own slides as the pictures, the
 same controls.
@@ -122,30 +133,32 @@ same controls.
 | Field, dropdown  | `--pt-tone`             | `--pt-tone-2` | none       | `--pt-tone-2`, focus ring | `--pt-disabled`  |
 | Switcher         | track `--pt-tone`       | `--pt-tone`   | none       | ink thumb that slides     | `--pt-disabled`  |
 | Menu row         | no ground               | `--pt-tone-2` | scale 0.98 | `--pt-tone-2`             | `--pt-disabled`  |
-| Slide in a strip | the slide               | lifts         | scale 0.98 | accent plate behind it    | 45 % when hidden |
+| Slide in a strip | the slide               | `--pt-tone`   | scale 0.98 | accent plate behind it    | 45 % when hidden |
 | Toast            | ink fill, action inside | action tone   | scale 0.94 | leaves on its own         | none             |
 
-Keyboard focus is a 2 px ink ring, 2 px outside the control. It shows for the keyboard only. On a
-field it sits on the field's edge.
+Keyboard focus is a 2 px ink ring on the control's own edge, so no scroller cuts it. A control filled
+with ink draws it 2 px outside, or in the text colour when it is part of a pill. It shows for the
+keyboard only.
 
 Empty states are one large thing to press. Loading keeps the final layout and shows still tones; it
 does not pulse. An error says what happened and gives the one action that fixes it.
 
 ## 8. Customize
 
-View > Customize, and the same panel from the deck list. Everything is kept in this browser under
-`ts-editor-settings` and applied before the first paint.
+View > Customize, and the same panel from the deck list. The look is kept in this browser under
+`ts-look` and applied before the first paint. Tooltips and motion stay where they were, under
+`ts-editor-settings`.
 
 | Setting    | Choices                                       |
 | ---------- | --------------------------------------------- |
 | Colour     | the slide's, one hue, grey; and how strong    |
-| Appearance | light, dark, the system's                     |
+| Appearance | light, dark, the system's, the deck's own     |
 | Corners    | round, soft, square                           |
 | Size       | comfortable, compact                          |
 | Text       | small, normal, large                          |
 | Menus      | one key, a row                                |
 | Tools      | top, bottom; which ones show, and their order |
-| Slides     | left, right, bottom, hidden                   |
+| Slides     | left, right, bottom                           |
 | Inspector  | right, left; always open, or when asked       |
 | Notes      | in the inspector, under the slide             |
 | Motion     | full, reduced                                 |

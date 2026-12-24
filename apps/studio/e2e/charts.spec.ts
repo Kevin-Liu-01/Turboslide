@@ -140,6 +140,12 @@ const PLACEHOLDER = {
   pos: { x: 320, y: 180, w: 960, h: 540, z: 0 },
 };
 
+/** The panel opens by itself on a wide window, where the button would close it. */
+async function openFormatOptions(page: Page): Promise<void> {
+  if ((await page.locator('[data-control="panel.formatOptions"]').count()) === 0)
+    await page.locator('[data-control="toolbar.formatOptions"]').click();
+}
+
 /** The Chart data section of Format options when B3's slot mounts it, else null. */
 async function chartSection(page: Page) {
   const section = page.locator('[data-control="formatOptions.chart"]');
@@ -231,7 +237,7 @@ test('the data grid edits a value and adds a series, Chart type to Pie keeps the
   let section = null as Awaited<ReturnType<typeof chartSection>>;
   if ((await drawn.count()) > 0) {
     await drawn.first().click();
-    await page.locator('[data-control="toolbar.formatOptions"]').click();
+    await openFormatOptions(page);
     section = await chartSection(page);
   }
   if (section !== null) {

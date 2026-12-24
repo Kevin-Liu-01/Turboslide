@@ -102,7 +102,7 @@ test.afterAll(() => {
   rmSync(join(ROOT, '.turboslide', 'worker', 'cache', COPY), { recursive: true, force: true });
 });
 
-test('the Share dialog opens on Restricted with the people field behind More and the footer sentence; the toolbar Copy link holds no token', async ({
+test('the Share dialog opens on Restricted with the people field first and the footer sentence behind More; the toolbar Copy link holds no token', async ({
   browser,
 }) => {
   await scratchDeck(browser);
@@ -120,15 +120,12 @@ test('the Share dialog opens on Restricted with the people field behind More and
   await page.locator('[data-control="share.open"]').click();
   const dialog = page.locator('[data-control="dialog.share"]');
   await expect(dialog).toBeVisible();
-  const box = await dialog.boundingBox();
-  expect(Math.round(box?.width ?? 0)).toBe(520);
-  /* General access comes first and the people field, the review slot and the footer sit behind
-     More since the product round (rank 3; core/chrome.spec.ts share.dialog.more-row); the review
-     slot is present at zero */
+  /* the people field comes first and what the link does next; the review slot and the footer sit
+     behind More (core/chrome.spec.ts share.dialog.more-row); the review slot is present at zero */
   const emails = dialog.locator('[data-control="dialog.share.emails"]');
-  await expect(emails).toHaveCount(0);
-  await dialog.locator('[data-control="dialog.share.more"]').click();
   await expect(emails).toBeVisible();
+  await expect(dialog.locator('[data-control="dialog.share.footer"]')).toHaveCount(0);
+  await dialog.locator('[data-control="dialog.share.more"]').click();
   await expect(dialog.locator('[data-control="dialog.share.review"]')).toHaveText(
     'No pending requests',
   );
@@ -139,7 +136,7 @@ test('the Share dialog opens on Restricted with the people field behind More and
   await expect(dialog.locator('[data-control="dialog.share.footer"]')).toHaveText(FOOTER);
   const emailsBox = await emails.boundingBox();
   const modeBox = await dialog.locator('[data-control="dialog.share.mode"]').boundingBox();
-  expect(emailsBox!.y).toBeGreaterThan(modeBox!.y);
+  expect(emailsBox!.y).toBeLessThan(modeBox!.y);
   await dialog.locator('[data-control="dialog.share.done"]').click();
   /* File > Share > Copy link copies the address without a token */
   await openMenu(page, 'file');

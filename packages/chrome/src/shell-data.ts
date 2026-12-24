@@ -93,8 +93,3 @@ export function resolveShellKeys(keys: ShellKeysProp, mode: ShellMode): ShellKey
 export function previewId(item: ShellItem): string {
   return item.id;
 }
-
-/** `1` becomes `01`; `52` stays `52`. Used for counts, thumbs and pages. */
-export function pad2(n: number): string {
-  return n < 10 ? `0${n}` : String(n);
-}

@@ -38,7 +38,7 @@
   min-width: 96px;
   max-width: 220px;
   padding: 0 28px 0 12px;
-  border-radius: calc(12px * var(--ts-round));
+  border-radius: var(--pt-radius);
 }
 
 .ts-dropdown-trigger:focus-visible {
@@ -66,6 +66,7 @@
 }
 
 .ts-dropdown-shown {
+  line-height: 1.4;
   display: flex;
   align-items: center;
   gap: 6px;

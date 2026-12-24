@@ -23,10 +23,9 @@ import './Overlay.css';
 
 /**
  * The overlay over the stage in edit mode (SPEC 6.4; gslides-parity SPEC-2 section 6), drawn from
- * the boxes the viewer's Editor measured, in the chrome's tokens: a --pt-hair outline under the
- * pointer, the --pt-ink selection ring with a 13px chip naming the object in Google's words
- * outside it, the lint boxes of the slide while the lint layer is on (severity 3 in ink, 1 and 2
- * in titanium, the rule id in the chip), the insertion line and the outlined target slot of a
+ * the boxes the viewer's Editor measured, in the chrome's tokens: an outline under the pointer,
+ * the selection ring with a chip naming the object outside it, the lint boxes of the slide while
+ * the lint layer is on (the rule id in the chip), the insertion line and the target slot of a
  * grammar reorder, and the handles of the direct manipulation table (the seam, the plate edge and
  * grip, the key edge, the shot edge and crop area, the pair figures, the scales markers). Handles
  * are buttons, so the arrow keys nudge them (SPEC 6.4 keyboard nudges) and the window API can name
@@ -48,9 +47,7 @@ import './Overlay.css';
  * the seams are B2's handles drawn here as `h` rules). Every control carries the
  * chrome's tooltip (Tooltip.tsx tipProps); a native title is never used. Cmd Up and Cmd Down on a
  * focused move chip change the order through the view's onHandleOrder, Shift for the ends (SPEC
- * 10.1). Line law (SPEC 2.2): every rule here is 1px, the ring and an active handle draw ink as a
- * state, a resting handle draws --pt-hair, guides draw --pt-titanium, and the sheet's blocks draw
- * nothing.
+ * 10.1). The ring and the handles draw --pt-select with its white halo, so they read on any slide.
  */
 export type OverlayProps = { view: EditorOverlayView };
 
@@ -68,8 +65,10 @@ const CHIP_GAP = 6;
  * the handle and the rotate stem on a picture under 161 px and on every logo).
  */
 const CHIP_CLEAR = Math.ceil(HANDLE_SQUARE / 2) + 4;
-/** A ring narrower than this many sheet px has its rotate stem under the chip's words, so the chip drops below. */
-const CHIP_BELOW_UNDER_SHEET_PX = 140;
+/** The chip's width before it is drawn: its letters at 12 px and its padding. A ring whose half is
+    narrower has the rotate handle over the words, so the chip drops below. */
+const CHIP_LETTER_W = 6.8;
+const CHIP_PAD_W = 20;
 /** The clearance a diagram label keeps from a stroke, in sheet pixels (DECK-GRAMMAR.md:45). */
 const CLEARANCE_PX = 12;
 /** The frame edge strips of an object: this many CSS pixels wide, centred on the ring (gslides-parity SPEC 10.2). */
@@ -80,9 +79,10 @@ export const FRAME_EDGE_PX = 8;
  * bottom left when the ring meets the sheet's top or is too narrow for the chip beside the
  * rotate stem (item 62).
  */
-function chipStyle(box: Box, k: number): CSSProperties {
+function chipStyle(box: Box, k: number, text: string): CSSProperties {
   const above = box[1] * k - CHIP_H - CHIP_CLEAR;
-  const narrow = box[2] < CHIP_BELOW_UNDER_SHEET_PX;
+  const chipWidth = text.length * CHIP_LETTER_W + CHIP_PAD_W;
+  const narrow = (box[2] * k) / 2 < chipWidth + ROTATE_HANDLE_PX / 2;
   return {
     left: box[0] * k,
     top: above >= 0 && !narrow ? above : (box[1] + box[3]) * k + CHIP_CLEAR,
@@ -697,14 +697,14 @@ export function Overlay({ view }: OverlayProps) {
           <HandleButton
             handle={chipHandle}
             className={cn('ts-select-chip', view.activeHandle === chipHandle.id && 'is-active')}
-            style={chipStyle(chipBox, k)}
+            style={chipStyle(chipBox, k, chipText)}
             onDown={view.onHandleDown}
             onKey={onHandleKey}
           >
             {chipText}
           </HandleButton>
         ) : (
-          <span className="ts-select-chip is-static" style={chipStyle(chipBox, k)}>
+          <span className="ts-select-chip is-static" style={chipStyle(chipBox, k, chipText)}>
             {chipText}
           </span>
         )
@@ -776,7 +776,10 @@ export function Overlay({ view }: OverlayProps) {
         </div>
       ) : null}
       {view.crop && ringBox ? (
-        <span className="ts-select-chip is-static is-crop" style={chipStyle(view.crop.frame, k)}>
+        <span
+          className="ts-select-chip is-static is-crop"
+          style={chipStyle(view.crop.frame, k, CANVAS.cropChip)}
+        >
           {CANVAS.cropChip}
         </span>
       ) : null}

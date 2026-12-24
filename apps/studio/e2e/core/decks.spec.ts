@@ -2294,18 +2294,13 @@ test(title('decks.home.phone'), async ({ browser }) => {
 test(title('decks.list.ruled-rows'), async () => {
   test.setTimeout(120_000);
   await gotoDecks();
+  /* the covers are the default (docs/redesign/WASH.md 6) and the list is one press away */
+  await ctl(page, 'home.view.list').click();
+  await page.locator('[data-control="home.rows"]').waitFor({ timeout: 15_000 });
   const facts = await page.evaluate((id) => {
     const rows = document.querySelector('[data-control="home.rows"]');
     const row = document.querySelector<HTMLElement>(`tr[data-control="home.card.${id}"]`);
     const thumb = row?.querySelector<HTMLElement>('.ts-row-thumb') ?? null;
-    const edge = (() => {
-      const probe = document.createElement('div');
-      probe.style.color = 'var(--pt-edge)';
-      document.body.append(probe);
-      const value = getComputedStyle(probe).color;
-      probe.remove();
-      return value;
-    })();
     const box = thumb?.getBoundingClientRect();
     const tcs = thumb ? getComputedStyle(thumb) : null;
     const cells = row ? [...row.querySelectorAll('td')] : [];
@@ -2329,18 +2324,17 @@ test(title('decks.list.ruled-rows'), async () => {
       cards: document.querySelector('[data-control="home.cards"]') !== null,
       row: row?.tagName.toLowerCase() ?? null,
       thumb: box ? { width: Math.round(box.width), height: Math.round(box.height) } : null,
-      thumbBorder: tcs ? `${tcs.borderTopWidth} ${tcs.borderTopStyle} ${tcs.borderTopColor}` : null,
-      edge,
+      thumbBorder: tcs?.borderTopWidth ?? null,
       thumbImg: thumb?.querySelector('img')?.getAttribute('src') ?? null,
       framed,
-      rule: rule ? `${rule.borderBottomWidth} ${rule.borderBottomStyle}` : null,
+      rule: rule?.borderBottomWidth ?? null,
       hatches,
       rails,
       offered: signIn !== null,
       signIn: signIn
         ? {
             text: (signIn.textContent ?? '').trim(),
-            border: scs?.borderTopColor ?? '',
+            border: scs?.borderTopWidth ?? '',
             background: scs?.backgroundColor ?? '',
             tag: signIn.tagName.toLowerCase(),
           }
@@ -2354,20 +2348,20 @@ test(title('decks.list.ruled-rows'), async () => {
     (await page.locator('.ts-appbar-end').getAttribute('data-sign-in')) === 'offered';
   test.info().annotations.push({
     type: 'rows',
-    description: `rows ${facts.list}, cards ${facts.cards}; the deck's entry a ${facts.row}; thumbnail ${JSON.stringify(facts.thumb)} ${facts.thumbBorder} (edge ${facts.edge}), src ${facts.thumbImg}; a box around the row ${facts.framed}; the row's rule ${facts.rule}; hatches ${facts.hatches}, rails ${facts.rails}; sign in offered by the deployment ${offered}, drawn ${JSON.stringify(facts.signIn)}`,
+    description: `rows ${facts.list}, cards ${facts.cards}; the deck's entry a ${facts.row}; thumbnail ${JSON.stringify(facts.thumb)} ${facts.thumbBorder}, src ${facts.thumbImg}; a box around the row ${facts.framed}; the row's rule ${facts.rule}; hatches ${facts.hatches}, rails ${facts.rails}; sign in offered by the deployment ${offered}, drawn ${JSON.stringify(facts.signIn)}`,
   });
-  expect(facts.list, 'the list draws as rows by default').toBe(true);
-  expect(facts.cards, 'no card grid by default').toBe(false);
+  expect(facts.list, 'the list view draws rows').toBe(true);
+  expect(facts.cards, 'no card grid beside them').toBe(false);
   expect(facts.row, "the deck's entry is a row").toBe('tr');
-  expect(facts.thumb, 'a 64 by 36 thumbnail').toEqual({ width: 64, height: 36 });
-  expect(facts.thumbBorder, 'framed in the edge role').toBe(`1px solid ${facts.edge}`);
-  expect(facts.framed, 'the row is ruled, not boxed').toBe(false);
-  expect(facts.rule, 'the row owns its line').toBe('1px solid');
+  expect(facts.thumb, 'an 80 by 45 thumbnail').toEqual({ width: 80, height: 45 });
+  expect(facts.thumbBorder, 'the thumbnail draws no line').toBe('0px');
+  expect(facts.framed, 'the row is not boxed').toBe(false);
+  expect(facts.rule, 'the row draws no line').toBe('0px');
   expect(facts.hatches, 'no hatch strip').toBe(0);
   expect(facts.rails, 'no rails').toBe(0);
   if (offered) {
     expect(facts.signIn?.text, 'Sign In as text in the bar').toBe('Sign In');
-    expect(facts.signIn?.border, 'no frame around Sign In').toBe('rgba(0, 0, 0, 0)');
+    expect(facts.signIn?.border, 'no frame around Sign In').toBe('0px');
   } else {
     /* a deployment without a method draws no Sign In (docs/NEXT.md 3.2 H4's rule) */
     expect(facts.signIn, 'no Sign In without a method').toBeNull();

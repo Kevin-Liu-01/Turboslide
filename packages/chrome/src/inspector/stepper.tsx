@@ -113,7 +113,8 @@ export function StepperControl({
         onClick={() => step(-1)}
         control={`${spec.control}.down`}
       >
-        <span aria-hidden="true">−</span>
+        {/* an en dash: the minus sign is in the face's second file, which this alone would fetch */}
+        <span aria-hidden="true">–</span>
       </ToolButton>
       <input
         ref={input}

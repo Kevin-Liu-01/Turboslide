@@ -19,8 +19,8 @@ import './EditorToolbar.css';
 /**
  * The toolbar's fixed head (gslides-parity SPEC 3.1 rows 1 to 7; R02 section 4.1): Search the
  * menus, New slide with its layout arrow (the one split button of the toolbar), Undo, Redo,
- * Print, Paint format and the Zoom box, then the first divider. Every control is drawn from
- * `TOOLBAR_HEAD` of the menu model by `ToolbarButton`, which the tail shares: a 32 px ToolButton
+ * Print, Paint format and the Zoom box. Every control is drawn from
+ * `TOOLBAR_HEAD` of the menu model by `ToolbarButton`, which the tail shares: the ToolButton
  * grammar, the tooltip reading the label and the key and nothing else, a stub as `aria-disabled`
  * with the stub sentence, a control whose predicate says no as `aria-disabled` with its reason.
  * The head never collapses (SPEC 1.3).
@@ -122,7 +122,7 @@ export function ToolbarButton({
   );
 }
 
-/** The 1 px divider between toolbar groups (SPEC 1.1: two --pt-hair dividers 20 px tall). */
+/** The space between two groups of tools. */
 export function ToolbarDivider() {
   return <span className="ts-tb-sep" aria-hidden="true" />;
 }

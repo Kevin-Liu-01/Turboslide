@@ -44,7 +44,8 @@ const SURFACES: ReadonlyArray<{ name: string; path: string; ready: string }> = [
 export type ButtonFacts = {
   labels: { control: string; label: string }[];
   radii: { control: string; radius: string; slideshow: boolean; labelFirst: boolean }[];
-  ptRadius: string;
+  /** the corners of the ladder (WASH.md 3), as this page's Customize multiplies them */
+  ladder: string[];
 };
 
 /** Whether a label is in Title Case: every word capitalised except the small words inside it. */
@@ -72,9 +73,11 @@ async function buttonFacts(page: Page): Promise<ButtonFacts> {
       ),
     ].filter(visible);
     const probe = document.createElement('div');
-    probe.style.borderRadius = 'var(--pt-radius)';
     document.body.append(probe);
-    const ptRadius = getComputedStyle(probe).borderTopLeftRadius;
+    const ladder = ['-sm', '', '-md', '-lg', '-pill'].map((step) => {
+      probe.style.borderRadius = `var(--pt-radius${step})`;
+      return getComputedStyle(probe).borderTopLeftRadius;
+    });
     probe.remove();
     const labels: { control: string; label: string }[] = [];
     const radii: { control: string; radius: string; slideshow: boolean; labelFirst: boolean }[] =
@@ -116,9 +119,28 @@ async function buttonFacts(page: Page): Promise<ButtonFacts> {
         firstText !== undefined &&
         (firstText.nodeType === Node.TEXT_NODE ||
           (first !== null && first.tagName.toLowerCase() !== 'svg' && first === firstText));
-      radii.push({ control, radius: cs.borderTopLeftRadius, slideshow, labelFirst });
+      /* a pill is any corner of half the control's height or more, whatever its size */
+      const corner = parseFloat(cs.borderTopLeftRadius);
+      const pill = corner >= el.offsetHeight / 2 - 1;
+      /* a box inside a rounded box takes that box's corner less its inset (WASH.md 3) */
+      let outer = el.parentElement;
+      for (let up = 0; up < 3 && outer; up += 1) {
+        if (parseFloat(getComputedStyle(outer).borderTopLeftRadius) > 0) break;
+        outer = outer.parentElement;
+      }
+      const inset = outer ? el.getBoundingClientRect().top - outer.getBoundingClientRect().top : 0;
+      const nested =
+        outer !== null &&
+        inset > 0 &&
+        Math.abs(parseFloat(getComputedStyle(outer).borderTopLeftRadius) - inset - corner) <= 1;
+      radii.push({
+        control,
+        radius: pill ? 'pill' : nested ? 'nested' : cs.borderTopLeftRadius,
+        slideshow,
+        labelFirst,
+      });
     }
-    return { labels, radii, ptRadius };
+    return { labels, radii, ladder };
   });
 }
 
@@ -142,19 +164,13 @@ export function chromePages(): string[] {
           await page.waitForTimeout(800);
           const facts = await buttonFacts(page);
           const wrong = facts.labels.filter((l) => !isTitleCase(l.label));
-          /* the design round's ladder (docs/DESIGN.md 3.1; DR-D2#2): a control is square, a
-             button inside a 6 px plate takes the 4 px chip corner, every other button with a box
-             the 6 px control corner (--pt-radius), Slideshow included; 8 px is a window's */
-          const allowed = new Set(['0px', '4px', facts.ptRadius]);
-          const corners = facts.radii.filter((r) =>
-            r.slideshow
-              ? r.radius !== facts.ptRadius && r.radius !== '0px'
-              : !allowed.has(r.radius),
-          );
-          const slideshow = facts.radii.filter((r) => r.slideshow && r.radius === facts.ptRadius);
-          const notFirst = slideshow.filter((r) => !r.labelFirst);
+          /* a control is a pill; what holds a picture or a paragraph takes a step of the ladder
+             (WASH.md 3). A square corner is a control inside a rounded holder */
+          const allowed = new Set(['0px', 'pill', 'nested', ...facts.ladder]);
+          const corners = facts.radii.filter((r) => !allowed.has(r.radius));
+          const notFirst = facts.radii.filter((r) => r.slideshow && !r.labelFirst);
           notes.push(
-            `${surface.name}: ${facts.labels.length} labels (${facts.labels.map((l) => l.label).join(', ')}); ${facts.radii.length} corners, the radius token ${facts.ptRadius}${wrong.length ? `; not Title Case: ${wrong.map((w) => `${w.control} "${w.label}"`).join(', ')}` : ''}${corners.length ? `; corners: ${corners.map((c) => `${c.control} ${c.radius}`).join(', ')}` : ''}`,
+            `${surface.name}: ${facts.labels.length} labels (${facts.labels.map((l) => l.label).join(', ')}); ${facts.radii.length} corners, the ladder ${facts.ladder.join(' ')}${wrong.length ? `; not Title Case: ${wrong.map((w) => `${w.control} "${w.label}"`).join(', ')}` : ''}${corners.length ? `; corners: ${corners.map((c) => `${c.control} ${c.radius}`).join(', ')}` : ''}`,
           );
           for (const w of wrong) failures.push(`${surface.name}: ${w.control} reads "${w.label}"`);
           for (const c of corners)

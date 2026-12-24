@@ -121,7 +121,7 @@ const OPTIONS_ID = 'ts-slideshow-options';
 const ICONS: PresentIcons = {
   previous: <Icon name="prev" />,
   next: <Icon name="next" />,
-  captions: <Icon name="chat" />,
+
   fullscreen: <Icon name="fullscreen" />,
   exitFullscreen: <Icon name="exit-fullscreen" />,
   exit: <Icon name="close" />,

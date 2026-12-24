@@ -144,7 +144,7 @@ function Field({
         disabled={disabled}
         onClick={() => onCommit((value ?? 0) - step)}
       >
-        <span aria-hidden="true">−</span>
+        <span aria-hidden="true">–</span>
       </ToolButton>
       <input
         ref={input}

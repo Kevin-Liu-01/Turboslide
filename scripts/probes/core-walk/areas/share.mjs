@@ -581,15 +581,15 @@ async function productRound(t) {
   await t.step(
     'versions.panel.author-you',
     'File > Version history; read a row and the head',
-    'a row names You at 12 px in ink-2; Name this version sits in the panel head',
+    'a row names You at 12.5 px in the quiet ink; Name this version sits in the panel head',
     async () => {
       await openHistory();
       const facts = await page.evaluate(() => {
         const panel = document.querySelector('[data-control="panel.versionHistory"]');
         const probe = document.createElement('span');
-        probe.style.color = 'var(--pt-ink-2)';
+        probe.style.color = 'var(--pt-dim)';
         document.body.appendChild(probe);
-        const ink2 = getComputedStyle(probe).color;
+        const dim = getComputedStyle(probe).color;
         probe.remove();
         const rows = [
           ...(panel?.querySelectorAll('[data-control^="versionHistory."][data-control$=".pick"]') ??
@@ -619,7 +619,7 @@ async function productRound(t) {
         return {
           rows: rows.length,
           authors,
-          ink2,
+          dim,
           inHead:
             Boolean(name && head && head.contains(name)) ||
             Boolean(nameRect && listRect && nameRect.bottom <= listRect.top + 1),
@@ -628,61 +628,46 @@ async function productRound(t) {
       await closeHistory();
       const authorOk =
         facts.authors.length > 0 &&
-        facts.authors.every((a) => Math.abs(a.size - 12) < 0.3 && a.color === facts.ink2);
+        facts.authors.every((a) => a.size === 12.5 && a.color === facts.dim);
       return {
         ok: facts.rows > 0 && authorOk && facts.inHead,
         observed: `${facts.rows} rows; You on ${facts.authors.length} (${facts.authors
           .slice(0, 2)
           .map((a) => `${a.size}px ${a.color}`)
-          .join(', ')}; ink-2 ${facts.ink2}); Name this version in the head ${facts.inHead}`,
+          .join(', ')}; --pt-dim ${facts.dim}); Name this version in the head ${facts.inHead}`,
       };
     },
   );
   await t.step(
     'versions.field.corner',
     'Name this version; read the field',
-    'the field draws the 6 px field corner and the field boundary (--pt-field)',
+    'the field is a tone in the field corner, with no edge',
     async () => {
       await openHistory();
       await t.clickControl('versionHistory.nameCurrent');
-      /* the polish round (docs/archive/rounds/POLISH.md 2.7 item 96, B5): Name current version opens the Name
-         version dialog; an older build drew the field inline in the panel */
-      const field = page
-        .locator(
-          '[data-control="dialog.nameVersion.name"], [data-control="versionHistory.nameCurrent.field"]',
-        )
-        .first();
+      const field = page.locator('[data-control="dialog.nameVersion.name"]').first();
       await field.waitFor({ state: 'visible', timeout: 6000 });
-      const fieldControl = await field.getAttribute('data-control');
-      /* the corner, the frame and what --pt-field computes to where the field sits */
-      const read = await page.evaluate((control) => {
-        const el = document.querySelector(`[data-control="${control}"]`);
-        if (!el) return null;
-        const probe = document.createElement('div');
-        probe.style.cssText =
-          'position:fixed;left:-20px;top:-20px;border:1px solid var(--pt-field)';
-        (el.parentElement ?? document.body).append(probe);
-        const field = getComputedStyle(probe).borderTopColor;
-        probe.remove();
-        const cs = getComputedStyle(el);
-        return {
-          radius: cs.borderTopLeftRadius,
-          border: cs.borderTopColor,
-          width: cs.borderTopWidth,
-          field,
-        };
-      }, fieldControl);
+      const read = t.rgbText(
+        await field.evaluate((el) => {
+          const cs = getComputedStyle(el);
+          const card = el.closest('.ts-dialog');
+          return {
+            radius: cs.borderTopLeftRadius,
+            width: cs.borderTopWidth,
+            ground: cs.backgroundColor,
+            card: card ? getComputedStyle(card).backgroundColor : null,
+          };
+        }),
+      );
       await t.press('Escape');
       await closeHistory();
       return {
         ok:
-          read !== null &&
-          read.radius === '6px' &&
-          read.width === '1px' &&
-          read.border === read.field,
-        observed: read
-          ? `border-radius ${read.radius}; frame ${read.width} ${read.border} (--pt-field ${read.field})`
-          : 'the field was not read',
+          parseFloat(read.radius) >= 16 &&
+          read.width === '0px' &&
+          read.ground !== 'rgba(0, 0, 0, 0)' &&
+          read.ground !== read.card,
+        observed: `border-radius ${read.radius}; edge ${read.width}; ground ${read.ground} on ${read.card}`,
       };
     },
   );
@@ -767,8 +752,8 @@ async function peopleRound(t) {
     );
   await t.step(
     'versions.window-mark-column',
-    "Version history; read a window row's first mark, the standalone rows' marks and the day heading; expand the window and read its rule and its rows' marks; read the +N size",
-    "the window row's first chip is 16 px from the panel's left edge, level with the standalone marks and the day heading; the expanded rule at x 24, its marks at x 40, from the panel's content edge; a one author window's text in the standalone text column; +N at 11 px",
+    "Version history; read a window row's first mark, the standalone rows' marks and the day heading; expand the window and read its rows' marks; read the +N size",
+    "the window row's first chip is 20 px from the panel's left edge, level with the standalone marks and the day heading's words; the expanded rows' marks 24 px further in, with no rule; a one author window's text in the standalone text column; +N at 12.5 px",
     async () => {
       await openHistory();
       /* the windows are read collapsed first: the row's own mark column */
@@ -801,7 +786,9 @@ async function peopleRound(t) {
           firstControl: first?.getAttribute('data-control') ?? null,
           chipLeft: first ? left(first.querySelector('.ts-chip')) : null,
           standaloneChipLeft: standalone[0] ? left(standalone[0].querySelector('.ts-chip')) : null,
-          headingLeft: left(heading),
+          headingLeft: heading
+            ? left(heading) + parseFloat(getComputedStyle(heading).paddingLeft)
+            : null,
           oneAuthorBody: oneAuthor ? bodyLeft(oneAuthor) : null,
           standaloneBody: standalone[0] ? bodyLeft(standalone[0]) : null,
           moreSize,
@@ -834,47 +821,39 @@ async function peopleRound(t) {
         .catch(() => undefined);
       const expanded = await page.evaluate(() => {
         const panel = document.querySelector('[data-control="panel.versionHistory"]');
-        /* from the content edge: x 25 and 41 were read from the outer edge while the right panel
-           drew a 1 px left rule, which docs/REBUILD.md section 9 decision 4 removed */
         const pr = { left: panel.getBoundingClientRect().left + panel.clientLeft };
         const list = document.querySelector('.ts-versions-list.is-window');
         if (!list) return null;
-        const lr = list.getBoundingClientRect();
-        const cs = getComputedStyle(list);
-        const rule =
-          cs.borderLeftWidth !== '0px' ? Math.round((lr.left - pr.left) * 10) / 10 : null;
         const marks = [...list.querySelectorAll('.ts-version .ts-chip')]
           .filter((el) => el.getClientRects().length > 0)
           .map((el) => Math.round((el.getBoundingClientRect().left - pr.left) * 10) / 10);
-        return { rule, borderLeft: `${cs.borderLeftWidth} ${cs.borderLeftColor}`, marks };
+        return { edge: getComputedStyle(list).borderLeftWidth, marks };
       });
       if (!wasExpanded) await t.clickControl(facts.firstControl).catch(() => undefined);
       await closeHistory();
       const near = (a, b, tol) => a !== null && b !== null && Math.abs(a - b) <= tol;
-      /* 16 px from the panel's content edge, x 17 from its outer edge with the 1 px border
-         (AUDIT.md defect 1): either reading of the same column */
-      const column = facts.chipLeft !== null && facts.chipLeft >= 15.5 && facts.chipLeft <= 17.5;
+      const column = near(facts.chipLeft, 20, 1);
       const level =
         near(facts.chipLeft, facts.standaloneChipLeft, 0.5) &&
         near(facts.chipLeft, facts.headingLeft, 0.5);
-      const rule = expanded !== null && expanded.rule !== null && near(expanded.rule, 24, 1);
       const marks =
         expanded !== null &&
+        expanded.edge === '0px' &&
         expanded.marks.length > 0 &&
-        expanded.marks.every((x) => near(x, 40, 1));
+        expanded.marks.every((x) => near(x, 44, 1));
       const oneAuthorColumn =
         facts.oneAuthorBody === null ? null : near(facts.oneAuthorBody, facts.standaloneBody, 0.5);
-      const more = facts.moreSize === '11px';
+      const more = facts.moreSize === '12.5px';
       return {
-        ok: column && level && rule && marks && oneAuthorColumn !== false && more,
-        observed: `panel ${facts.panelWidth} px; ${facts.windows} window rows (the first by ${facts.authorsOfFirst} author(s), ${wasExpanded ? 'open on its own' : 'folded, expanded by the row'}); first mark at x ${facts.chipLeft}, standalone marks at x ${facts.standaloneChipLeft}, day heading at x ${facts.headingLeft}; expanded rule at x ${expanded?.rule ?? 'none'} (${expanded?.borderLeft ?? 'no list'}), its marks at x ${expanded?.marks.join(', ') || 'none'}; one author window's text at x ${facts.oneAuthorBody ?? 'no such window'} against the standalone text at x ${facts.standaloneBody}; +N reads ${facts.moreSize} through a probe element`,
+        ok: column && level && marks && oneAuthorColumn !== false && more,
+        observed: `panel ${facts.panelWidth} px; ${facts.windows} window rows (the first by ${facts.authorsOfFirst} author(s), ${wasExpanded ? 'open on its own' : 'folded, expanded by the row'}); first mark at x ${facts.chipLeft}, standalone marks at x ${facts.standaloneChipLeft}, day heading at x ${facts.headingLeft}; the expanded rows' edge ${expanded?.edge ?? 'no list'}, their marks at x ${expanded?.marks.join(', ') || 'none'}; one author window's text at x ${facts.oneAuthorBody ?? 'no such window'} against the standalone text at x ${facts.standaloneBody}; +N reads ${facts.moreSize} through a probe element`,
       };
     },
   );
   await t.step(
     'versions.restore-in-more',
     "Version history; a row's More menu; Restore this version; Cmd+Z; the row's Restore button at rest and on hover; every meta line's scrollWidth",
-    "More lists Restore this version first and a click restores (the revision moves) and Cmd+Z returns; the Restore button is drawn on hover and focus only; no meta line is clipped at the panel's 320 px",
+    'More lists Restore this version first and a click restores (the revision moves) and Cmd+Z returns; the Restore button is drawn on hover and focus only; no meta line is clipped',
     async () => {
       const fingerprint = async () => fingerprintOf(await deckRead(t));
       const current = await fingerprint();
@@ -907,11 +886,15 @@ async function peopleRound(t) {
           const btn = document.querySelector(`${sel} .ts-version-restore`);
           if (!btn) return { present: false };
           const cs = getComputedStyle(btn);
+          /* the row's tools fade as one */
+          let opacity = 1;
+          for (let el = btn; el && !el.matches('.ts-version'); el = el.parentElement)
+            opacity *= parseFloat(getComputedStyle(el).opacity);
           const drawn =
             btn.getClientRects().length > 0 &&
             cs.display !== 'none' &&
             cs.visibility !== 'hidden' &&
-            parseFloat(cs.opacity) > 0;
+            opacity > 0.01;
           return { present: true, drawn };
         }, rowSel);
       const clip = await page.evaluate(() => {

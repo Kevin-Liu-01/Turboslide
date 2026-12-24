@@ -9,7 +9,7 @@ import {
 import type { Theme } from '@turboslide/viewer/theme';
 
 /** The storage key of the interface's appearance: light, dark or match (gslides-parity SPEC 1.4). */
-export const APPEARANCE_STORAGE = 'ts-chrome-appearance';
+const APPEARANCE_STORAGE = 'ts-chrome-appearance';
 
 /**
  * The interface's appearance: light, dark, or match (the presentation's own) once the person

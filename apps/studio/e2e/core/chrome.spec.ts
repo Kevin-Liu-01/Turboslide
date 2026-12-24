@@ -186,8 +186,8 @@ test(title('share.dialog.more-row'), async () => {
   expect(at900!.more, 'a More row is drawn').toBe(true);
   expect(
     [at900!.emails, at900!.requests, at900!.settings],
-    'Add people, the requests band and Settings sit behind More',
-  ).toEqual([false, false, false]);
+    'Add people comes first; the requests band and Settings sit behind More',
+  ).toEqual([true, false, false]);
   await ctl(wide.page, 'dialog.share.more').click();
   await wide.page.waitForTimeout(300);
   const opened = await wide.page.evaluate(() =>
@@ -201,8 +201,8 @@ test(title('share.dialog.more-row'), async () => {
   await expect(ctl(wide.page, 'dialog.share')).toHaveCount(0, { timeout: 5000 });
   expect(
     at900!.height,
-    `the dialog is under 520 px tall at 900 (${at900!.height} px)`,
-  ).toBeLessThan(520);
+    `the dialog is under 640 px tall at 900 (${at900!.height} px)`,
+  ).toBeLessThan(640);
   await openEditor(laptop.page, laptop.deck);
   const at800 = await shareFacts(laptop.page);
   await laptop.page.keyboard.press('Escape');
@@ -214,9 +214,12 @@ test(title('share.dialog.more-row'), async () => {
 /** The tail's controls: inside the bar, inside More, or neither; and the three that stay. */
 async function tailFacts(page: Page) {
   return page.evaluate(() => {
-    const bar = document.querySelector('.ts-toolbar');
-    const barRect = bar?.getBoundingClientRect();
+    /* the selection's tools are a pill of their own over the stage (WASH.md 6) */
     const tail = document.querySelector('[data-control="toolbar.tail"]');
+    const pill = tail?.querySelector('.ts-tb-pill')?.getBoundingClientRect();
+    const barRect = pill
+      ? { left: Math.max(0, pill.left), right: Math.min(window.innerWidth, pill.right) }
+      : undefined;
     const controls = [...(tail?.querySelectorAll('[data-control^="toolbar."]') ?? [])]
       .filter(
         (el) => el.getClientRects().length > 0 && !el.closest('[data-control="toolbar.more"]'),

@@ -433,46 +433,12 @@ B2's request:
 
 The layout's one breakpoint is 1023 px (`BRAND_LAYOUT_MAX_PX`, slide 49).
 
-Turboslide's `--pt-` tokens differ from the deck's in these places, each for a measured reason that
-`tokens.css` states beside the value (question 32 records them as deviations):
-
-| Token                                            | The deck                         | Turboslide                    | Why                                                                                                                                          |
-| ------------------------------------------------ | -------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--pt-titanium`, light                           | `#8a8f98`                        | `#6f747d`                     | The chrome's secondary text reads 4.70:1 on paper; the deck's value is 3.25:1, under SC 1.4.3's 4.5:1 (`docs/archive/rounds/PRODUCT.md` 3.1) |
-| `--pt-plate`, light                              | ink at 0.035                     | ink at 0.06                   | The hover ground composites `#f0f0f0`, 1.14:1; 0.035 read 1.08:1 and a hover changed almost nothing                                          |
-| `--pt-plate`, dark                               | ink at 0.035                     | ink at 0.08                   | The same step on the ink ground                                                                                                              |
-| `--pt-field`, `--pt-disabled`                    | none                             | ink at 0.44; `#8a8f98`        | An input's boundary at 3.1:1 (SC 1.4.11); a disabled control's text apart from ink-2                                                         |
-| `--pt-hair-on-ink`, `--pt-plate-on-ink`, `-open` | none                             | paper tints over ink          | The line and the grounds over the solid ink of the Slideshow split button (`docs/archive/rounds/RETURN.md` 4.1)                              |
-| The status hues                                  | one value per hue in both themes | one value per theme           | The deck's amber `#f0a020` is 2.15:1 on paper; the shell's `#c47d00` is 3.34:1, with the lifted hues on ink (lane B3b, push 10)              |
-| `--pt-select`                                    | none                             | `#2f5ce0` in both appearances | Section 11                                                                                                                                   |
+The interface has its own design since 2026-12-24, Wash (`docs/redesign/WASH.md`): it takes its
+colour from the slide on screen, so no `--pt-` colour is the deck's. The palette is
+`packages/theme/src/palette.ts` and `scripts/build-colors.ts` writes it.
 
 The sheet theme of the slides (`packages/theme/src/gt-ink-paper/sheet.css`) keeps the deck's own
 values, so a slide is the deck's in both appearances.
-
-### The design round's chrome tokens (2026-10-05)
-
-The design round (`docs/DESIGN.md` sections 2 to 6, push DR-D1#1) adds these to `tokens.css`. The
-numbers are data in `packages/theme/src/scale.ts`, and `scale.test.ts` pins the file to them.
-
-| Token or class                                             | Value                                                       | Deviation from the deck and why                                                                                                                                                                                                                                                     |
-| ---------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--pt-radius-sm`, `--pt-radius`, `--pt-radius-lg`          | 4, 6 and 8 px                                               | DECK-GRAMMAR.md 40 squares every corner. The chrome takes General Translation's UI ladder instead (decision C4, question 1): 4 px chips, 6 px controls and small floating plates, 8 px windows. Slides, thumbnails, rails, the selection ring and everything on a slide stay square |
-| `--pt-ring`, `.pt-float`, `.pt-window`, `.pt-kbd`          | a 1 px paper gap and a 1 px `--pt-hair-soft` line           | The deck draws no shadows; a floating plate separates by its `--pt-edge` frame and the ring, with no blur and no offset (decision C5)                                                                                                                                               |
-| `--ts-layer-stage` to `--ts-layer-skip`                    | 0, 10, 20 to 90                                             | None in the deck. Ten stacking layers for the chrome's floating surfaces, applied through the top layer by `packages/chrome/src/Layer.ts` (decision C1)                                                                                                                             |
-| `--pt-numerals`, `.pt-num`                                 | `tabular-nums`; `tabular-nums slashed-zero` on codes        | The deck sets figures per slide. The chrome writes its face's tabular figures through one token wherever a number aligns or changes in place (decision C9)                                                                                                                          |
-| `--pt-thumb`                                               | ink at 0.44 in both appearances, 3.12:1 and 3.97:1          | Was ink at 0.32 (2.17:1 and 2.58:1), under the 3:1 of WCAG 2.2 SC 1.4.11 for the scrollbar thumb                                                                                                                                                                                    |
-| The scrollbar (`::-webkit-scrollbar` at the root, Firefox) | an 8 px gutter, a 4 px thumb with round ends, 6 px on hover | Every scroller draws one bar with no class (decision C11); the deck's `head.html` 188 to 198 carries a Firefox gate that never applies, reported to Prototemplate in the round's ship note                                                                                          |
-| `.pt-icon`                                                 | Inter's default glyphs                                      | The chrome leaves the deck's alternates `cv11` and `ss01`, which belong to the General Translation theme's slides (decision C6, question 8)                                                                                                                                         |
-
-The brand lint (`packages/lint/src/brand/`) reads the new rules: `css/z-index`, `css/no-shadow`,
-`css/scrollbar`, `css/numerals` and `css/chrome-alternates` reported from DR-D1#1 and fail in
-enforce mode since DR-D1#5; `css/radius` accepts the three rungs and, since DR-D1#5, names no
-exception (Slideshow and the search key chip draw the rungs).
-
-From DR-D1#2 the colour declarations of `tokens.css` are generated (`scripts/build-colors.ts` over
-`packages/theme/src/palette.ts` with colorjs.io): `--pt-titanium` is solved to 4.5:1 on the hover
-ground (`#686d76` light, `#91969f` dark), `--pt-status-open` to 3:1 on the paper (`#d08200`), and
-the dark scrim is black at 0.56; every other value is the table above.
 
 ### The face (2026-10-05)
 
@@ -516,6 +482,11 @@ Greek, Vietnamese and the remaining symbols load when their text is drawn. The r
 the standalone file, the PDF and the PowerPoint export keep the whole files.
 
 ### The interface faces (2026-10-31, Katagami Text since 2026-11-01)
+
+Since 2026-12-24 the interface is set in Katagami Round at weight 500 and Katagami Text sets the long
+reading in the docs (`docs/redesign/WASH.md` 3). The Round release is cut into a core and an extended
+file like the other two, and every route preloads the Round core. The rest of this section is how the
+faces are cut and kept off the slides, which did not change.
 
 Kevin, 2026-10-30: "use katagami instead of inter and our mono"; 2026-10-31: "also use more
 katagami everywhere"; 2026-11-01: "make the whole turboslide in katagami text" and "make people

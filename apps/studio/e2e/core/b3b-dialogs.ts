@@ -114,8 +114,8 @@ export function shareChromeRows(): string[] {
     expect(first!.prompt, 'the dialog opens without a name prompt').toBe(false);
     expect(first!.ruled.length, 'the rows are drawn').toBeGreaterThan(0);
     expect(
-      first!.ruled.every((w) => w >= 1),
-      'each row draws its line',
+      first!.ruled.every((w) => w === 0),
+      'no row draws a line',
     ).toBe(true);
     expect(first!.framed, 'no framed box in the first stage').toEqual([]);
     expect(opened!.framed, 'no framed box behind More').toEqual([]);

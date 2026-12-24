@@ -4896,7 +4896,7 @@
     {
       "id": "share.dialog.more-row",
       "feature": "share",
-      "interaction": "Add people, the requests band and Settings sit behind More; the dialog is under 520 px tall at 900 and does not scroll at 800",
+      "interaction": "Add people comes first and the requests band and Settings sit behind More; the dialog is under 520 px tall at 900 and does not scroll at 800",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "evidence": "audit-interface 16 (765 px)",
@@ -5600,7 +5600,7 @@
     {
       "id": "chrome.toolbar.fold-any-width",
       "feature": "chrome",
-      "interaction": "With a table selected at 1440 by 900 and at 1280 by 800, every tail control is inside the bar or in More, and Format options, the pointer and Hide the menus are visible; with text selected the first control is the Font dropdown or, with fonts parked, the read only family",
+      "interaction": "With a table selected at 1440 by 900 and at 1280 by 800, every tail control is inside the selection's tool pill or in More, and Format options, the pointer and Hide the menus are visible; with text selected the first control is the Font dropdown or, with fonts parked, the read only family",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "evidence": "audit-interface 1 and section 6",
@@ -9280,7 +9280,7 @@
     {
       "id": "versions.panel.seam-and-time",
       "feature": "versions",
-      "interaction": "The tools row's rule runs the panel's width; times read \"6:45 PM\"",
+      "interaction": "The tools row runs the panel's width and draws no line; times read \"6:45 PM\"",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -9329,7 +9329,7 @@
     {
       "id": "chrome.title-row.one-status",
       "feature": "chrome",
-      "interaction": "A draft nobody edited shows no Last edit words; after a write the row shows one status phrase, the author in its tooltip",
+      "interaction": "A draft nobody edited shows no Last edit words; after a write the row draws no status words, the save state is read out and the Last edit tooltip names the author",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 2,
@@ -9339,7 +9339,7 @@
     {
       "id": "chrome.stage.deck-appearance",
       "feature": "chrome",
-      "interaction": "In dark chrome a light deck draws white on the stage, the filmstrip, the presenter view and the `/deck` view, and the workspace reads `--pt-plate` of the chrome",
+      "interaction": "In dark chrome a light deck draws white on the stage, the filmstrip, the presenter view and the `/deck` view, and the workspace is the chrome's `--pt-ground`",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 3,
@@ -9369,7 +9369,7 @@
     {
       "id": "chrome.selection.gt-blue",
       "feature": "chrome",
-      "interaction": "The selection ring computes to `#2f5ce0` in both appearances and the chip's text to `#ffffff`",
+      "interaction": "In both appearances the selection ring draws `--pt-select`, the room's hue at full strength, inside a white halo, and the chip stands on the same colour with `#ffffff` text",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10023,7 +10023,7 @@
     {
       "id": "chrome.buttons.one-rule",
       "feature": "chrome",
-      "interaction": "Every button label on the editor, `/home`, `/decks`, Not found, You need access and the refused page is Title Case; computed radii follow the design round's ladder: a button is square, 4 px inside a 6 px plate or 6 px (`--pt-radius`) with a box, Slideshow at 6 px with its label first",
+      "interaction": "Every button label on the editor, `/home`, `/decks`, Not found, You need access and the refused page is Title Case; every computed corner is a pill, a step of the corner ladder (docs/redesign/WASH.md 3) or, inside a rounded holder, square; Slideshow draws its label first",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10599,7 +10599,7 @@
     {
       "id": "chrome.colors.pairs-at-floor",
       "feature": "chrome",
-      "interaction": "On /new at 1440 in both appearances, read from computed styles and composited over the paper: every text pair of the generated table (packages/theme/src/palette.ts PAIRS) at 4.5:1 or more, the menu key text on a hovered File row and every key chip of the tooltip (on Undo), the search card and the toolbar search pill read from the drawn elements over their composited grounds included, and the field boundary, the scrollbar thumb, the status glyphs and the selection colours at 3:1 or more",
+      "interaction": "On /new at 1440 in both appearances, read from computed styles and composited over the paper: every text pair of the generated table (packages/theme/src/palette.ts PAIRS) at 4.5:1 or more, the menu key text on a hovered File row and every key of the tooltip (on Undo) and the search card read from the drawn elements over their composited grounds included, and the status glyphs and the selection colours at 3:1 or more",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10609,7 +10609,7 @@
     {
       "id": "chrome.font.one-subset",
       "feature": "chrome",
-      "interaction": "Cold at 1440 on /home, /decks and /new every font request is a Katagami file of components/site/fonts or the Latin subset of InterVariable named in inter.css; the Katagami Text core is requested once and document.fonts reports Katagami Text loaded, with at most one Inter file; on /new there are exactly two requests, the Katagami Text core and that Latin subset (at most 120,000 B), at most 150,000 B together, and document.fonts reports Inter loaded; on /home and /decks the fonts are at most 200,000 B together; no requested file or loaded family carries \"GT Inter\" or \"Berkeley\"",
+      "interaction": "Cold at 1440 on /home, /decks and /new every font request is a Katagami file of components/site/fonts or the Latin subset of InterVariable named in inter.css; the Katagami Round core is requested once and document.fonts reports Katagami Round loaded, with at most one Inter file; on /new there are exactly two requests, the Katagami Round core and that Latin subset (at most 120,000 B), at most 150,000 B together, and document.fonts reports Inter loaded; on /home and /decks the fonts are at most 200,000 B together; no requested file or loaded family carries \"GT Inter\" or \"Berkeley\"",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10648,7 +10648,7 @@
     {
       "id": "chrome.layers.tooltip-over-bar",
       "feature": "chrome",
-      "interaction": "With the name prompt bar open and the presence slot's tooltip shown, at 1440 in both appearances: the bar's top is at least 4 px under the title row's bottom; the two plates share no edge line; moved over the bar, elementsFromPoint at the overlap returns the tooltip first; both plates draw the 6 px corner, the --pt-edge frame and the ring",
+      "interaction": "With the name prompt bar open and the presence slot's tooltip shown, at 1440 in both appearances: the bar starts under the title row's bottom; the two plates share no edge line; moved over the bar, elementsFromPoint at the overlap returns the tooltip first; both plates carry the one lift and draw no line",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 2,
@@ -10697,7 +10697,7 @@
     {
       "id": "chrome.radius.floating",
       "feature": "chrome",
-      "interaction": "Computed radii at 1440 and 390 in both appearances: the name prompt bar, the tooltip, a menu and its submenu, a context menu, the account plate menu, the layout plate, the colour and font pickers and the snackbar 6 px; every key chip (the tooltip's, the search card's, the shortcuts dialog's) 4 px",
+      "interaction": "Computed corners at 1440 and 390 in both appearances: the name prompt bar, the tooltip, a menu and its submenu, a context menu, the account plate menu, the layout plate, the colour and font pickers and the snackbar are 16 px or more, or a pill",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 2,
@@ -10707,7 +10707,7 @@
     {
       "id": "chrome.radius.windows",
       "feature": "chrome",
-      "interaction": "Computed radii at 1440 and 390 in both appearances: the Share dialog, the search card and the hover preview 8 px",
+      "interaction": "Computed corners at 1440 and 390 in both appearances: the Share dialog, the search card and the hover preview are 20 px or more",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 2,
@@ -10717,7 +10717,7 @@
     {
       "id": "chrome.radius.controls",
       "feature": "chrome",
-      "interaction": "Computed radii at 1440 and 390 in both appearances: Share, Slideshow (the split box), a toolbar button, the font size field, the Share dialog's select, field and solid button and Format options' segmented control (Position) 6 px; the Share dialog's checkbox 4 px",
+      "interaction": "Computed corners at 1440 and 390 in both appearances: Share, Slideshow (the split box), a toolbar button, the font size field, the Share dialog's select, field and solid button and Format options' segmented control (Position) are pills and draw no line; the Share dialog's checkbox is 4 px or more",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10727,7 +10727,7 @@
     {
       "id": "chrome.radius.structure-square",
       "feature": "chrome",
-      "interaction": "Computed radii at 1440 and 390 in both appearances: the title row, the menu bar, the filmstrip column, a thumbnail, the sheet, the speaker notes, a block on the slide, the selection ring and its chip, the identity chip and a docked panel 0",
+      "interaction": "At 1440 and 390 in both appearances the title row and a block on the slide are square, and the title row, the filmstrip column, a thumbnail, the sheet, the speaker notes, the selection ring and its chip, the identity chip and a docked panel draw no line",
       "driver": "core/chrome.spec.ts",
       "today": "works",
       "evidence": "research-surfaces 5",
@@ -10736,7 +10736,7 @@
     {
       "id": "chrome.plates.separation",
       "feature": "chrome",
-      "interaction": "At 1440 and 390 in both appearances every floating plate and window the walk opens draws a 1 px --pt-edge frame and the ring (--pt-ring as computed where it sits); no element of the editor computes a box-shadow layer with a blur or an offset that is not inset (an inset line inside a box, the table seams, is a rule)",
+      "interaction": "At 1440 and 390 in both appearances every floating plate and window the walk opens carries the one lift (--pt-lift as computed where it sits) and draws no line; no other element of the editor computes a box-shadow layer with a blur or an offset that is not inset",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10766,7 +10766,7 @@
     {
       "id": "chrome.scroll.default-everywhere",
       "feature": "chrome",
-      "interaction": "Chromium with scrollbars shown, a fine pointer, at 1440 in both appearances: the filmstrip, the speaker notes, Format options, the font list and the Insert menu in a 360 px tall window each draw an 8 px gutter and, where they scroll, a 4 px thumb at 3:1 or more on its track, 6 px under the pointer; none draws a 15 px bar; the Import slides list is read when the server lists another presentation",
+      "interaction": "Chromium with scrollbars shown, a fine pointer, at 1440 in both appearances: the filmstrip, the speaker notes, Format options, the font list, the Insert menu in a 360 px tall window and the Import slides list, when the server lists another presentation, draw no scrollbar, and those that overflow still scroll",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 1,
@@ -10776,7 +10776,7 @@
     {
       "id": "chrome.scroll.stage-track",
       "feature": "chrome",
-      "interaction": "At 200 % zoom on a deck with dark slides in light chrome: the stage's 8 px bars draw their track in the chrome's paper; the thumb reads 3:1 or more on it; the speaker notes handle covers no part of the horizontal bar",
+      "interaction": "At 200 % zoom the stage scrolls both ways and draws no scrollbar",
       "driver": "core/chrome.spec.ts",
       "today": "broken",
       "severity": 1,

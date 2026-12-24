@@ -345,6 +345,16 @@
   cursor: pointer;
 }
 
+/* with nothing unread the bell is a round key in the same slot, which keeps its width */
+.ts-title-inbox:not(.has-unread) {
+  grid-template-columns: 1fr;
+  width: var(--pt-ctl-h);
+}
+
+.ts-title-inbox:not(.has-unread) .ts-title-inbox-count {
+  display: none;
+}
+
 .ts-title-inbox:hover {
   background: var(--pt-tone);
 }

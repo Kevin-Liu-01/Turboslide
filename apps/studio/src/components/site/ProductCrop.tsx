@@ -9,7 +9,7 @@ import { figureSource } from '../../docs/markdown';
  * `priority` is for a picture of a page's first screen: both stay lazy, so the hidden appearance
  * is never fetched, and the shown one is fetched at high priority once the browser starts it.
  */
-export function CropPictures({
+function CropPictures({
   name,
   alt,
   priority = false,

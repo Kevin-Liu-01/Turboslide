@@ -615,8 +615,6 @@ export const FORMAT = {
     right: 'Right',
     valign: 'Vertical alignment',
     middle: 'Middle',
-    paddingNote:
-      'Padding and vertical alignment apply to a box, shape or text box placed on the slide',
   },
   text: {
     lineSpacing: 'Line spacing',
@@ -677,7 +675,6 @@ export const FORMAT = {
     dash: 'Dash',
     bend: 'Bend',
     points: 'Points',
-    pointsNote: 'To change the points, draw the line again',
     attached: (end: string, target: string) => `${end} is attached to ${target}`,
   },
   shape: { shape: 'Shape', adjust: 'Adjust' },

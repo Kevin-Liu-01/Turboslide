@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
 
-import { composite, contrastRatio, parseColor } from '@turboslide/theme/contrast';
+import { composite } from '@turboslide/theme/contrast';
 
 import {
   Scratch,
@@ -25,6 +25,7 @@ import {
 } from './lib';
 import { setAdvancedTools } from '../advanced-tools';
 import { chooseOption } from '../choose-option';
+import { contrastRatio, parseColor } from './drawn-color';
 import { isCoreId } from './matrix';
 
 // The dropdown round's rows in core/chrome.spec.ts (docs/DROPDOWNS.md 7.2, DD-C#2): the shared
@@ -209,6 +210,8 @@ async function everyDropdown(page: Page, surface: string, readings: string[], fa
   for (let i = 0; i < count; i += 1) {
     const trigger = triggers.nth(i);
     if (await trigger.isDisabled()) continue;
+    /* the invite's role stands clear of the page until an address is typed (Share.css) */
+    if (await trigger.evaluate((el) => getComputedStyle(el).pointerEvents === 'none')) continue;
     const { control, misses } = await contractOf(trigger);
     seen.push(control);
     if (misses.length > 0) failures.push(`${surface} ${control}: misses ${misses.join(', ')}`);
@@ -822,13 +825,13 @@ export function chromeDropdowns(): string[] {
     await link.hover();
     const lit = await link.evaluate((el) => {
       const probe = document.createElement('span');
-      probe.style.color = 'var(--pt-plate)';
+      probe.style.color = 'var(--pt-tone-2)';
       el.append(probe);
       const plate = getComputedStyle(probe).color;
       probe.remove();
       return { ground: getComputedStyle(el).backgroundColor, plate };
     });
-    expect(parseColor(lit.ground), 'the hovered row draws --pt-plate').toEqual(
+    expect(parseColor(lit.ground), 'the hovered row takes the hover tone').toEqual(
       parseColor(lit.plate),
     );
     const choose = await writesDuring(page, 'share.setGeneralAccess', () => link.click());
@@ -976,15 +979,15 @@ export function chromeDropdowns(): string[] {
       await expect(end).toHaveAttribute('aria-expanded', 'false');
       expect(await end.getAttribute('value'), 'the scroll changes nothing').toBe(value);
       await page.keyboard.press('Escape');
-      /* the Link dialog's seventeen options: ten rows at most (290 px with the plate's padding and
-         border, SELECT_MAX_HEIGHT), scrolling, the active row in view */
+      /* the Link dialog's seventeen options: ten rows at most (416 px with the plate's padding,
+         SELECT_MAX_HEIGHT), scrolling, the active row in view */
       await openLinkDialog(page);
       const slide = triggerOf(page, 'dialog.link.slide');
       await slide.click();
       const tall = await openFacts(slide);
       readings.push(`Link: ${JSON.stringify(tall.list)} ${tall.rows.length} rows`);
       expect(tall.rows.length, 'None, four positions and twelve slides').toBe(17);
-      expect(tall.list.height, 'ten rows at most').toBeLessThanOrEqual(290.5);
+      expect(tall.list.height, 'ten rows at most').toBeLessThanOrEqual(416.5);
       expect(tall.list.scrollable, 'the list scrolls').toBe(true);
       expect(inside(tall), 'inside the viewport by 8 px').toBe(true);
       for (const key of ['PageDown', 'PageDown']) {
@@ -1112,6 +1115,14 @@ export function chromeDropdowns(): string[] {
             radius: l.borderRadius,
             border: `${l.borderTopWidth} ${l.borderTopColor}`,
             shadow: l.boxShadow,
+            lift: (() => {
+              const probe = document.createElement('div');
+              probe.style.boxShadow = 'var(--pt-lift)';
+              list.append(probe);
+              const value = getComputedStyle(probe).boxShadow;
+              probe.remove();
+              return value;
+            })(),
           },
           row: {
             height: row.getBoundingClientRect().height,
@@ -1122,49 +1133,47 @@ export function chromeDropdowns(): string[] {
             quietInk: getComputedStyle(quiet).color,
           },
           tokens: {
-            field: token('--pt-field'),
+            field: token('--pt-tone'),
+            open: token('--pt-tone-2'),
             paper: token('--pt-paper'),
             ink: token('--pt-ink'),
-            edge: token('--pt-edge'),
-            plate: token('--pt-plate'),
           },
         };
       });
       readings.push(`${appearance} ${width}: ${JSON.stringify(look)}`);
       const where = `${appearance} ${width}`;
-      expect(look.trigger.height, `${where}: 32 px`).toBeCloseTo(32, 0);
-      expect(look.trigger.radius, `${where}: 6 px`).toBe('6px');
-      expect(look.trigger.border, `${where}: the field boundary`).toBe(`1px ${look.tokens.field}`);
-      expect(look.trigger.ground).toBe(look.tokens.paper);
+      expect(look.trigger.height, `${where}: 40 px`).toBeCloseTo(40, 0);
+      expect(look.trigger.radius, `${where}: a field's corner`).toBe('16px');
+      expect(look.trigger.border, `${where}: no line`).toMatch(/^0px /);
+      expect([look.tokens.field, look.tokens.open], `${where}: the field's tone`).toContain(
+        look.trigger.ground,
+      );
       expect(look.trigger.ink).toBe(look.tokens.ink);
-      expect(look.trigger.font, `${where}: the interface's face`).toMatch(/Katagami Text/);
+      expect(look.trigger.font, `${where}: the interface's face`).toMatch(/Katagami Round/);
       expect(look.trigger.numerals).toMatch(/tabular-nums/);
       expect(look.trigger.chevron).toBe(true);
-      expect(look.list.radius).toBe('6px');
-      expect(look.list.border).toBe(`1px ${look.tokens.edge}`);
-      expect(look.list.shadow, `${where}: a ring with no blur or offset`).toMatch(
-        /^rgba?\([^)]*\) 0px 0px 0px 1px, rgba?\([^)]*\) 0px 0px 0px 2px$/,
-      );
-      expect(look.row.height).toBeCloseTo(28, 0);
-      expect(look.row.radius).toBe('0px');
+      expect(parseFloat(look.list.radius), `${where}: a round plate`).toBeGreaterThanOrEqual(16);
+      expect(look.list.border, `${where}: the list draws no line`).toMatch(/^0px /);
+      expect(look.list.shadow, `${where}: the one lift`).toBe(look.list.lift);
+      expect(look.row.height, `${where}: a row a finger can hit`).toBeGreaterThanOrEqual(32);
       expect(look.row.numerals).toMatch(/tabular-nums/);
-      expect(look.row.litGround).toBe(look.tokens.plate);
+      expect(look.row.litGround).toBe(look.tokens.open);
       expect(
         contrastRatio(look.row.quietInk, look.tokens.paper),
         `${where}: row text on paper`,
       ).toBeGreaterThanOrEqual(4.5);
       expect(
-        /* the plate is translucent in the dark appearance: composited over the paper */
+        /* the tone may be translucent: composited over the paper */
         contrastRatio(
           look.row.litInk,
-          composite(parseColor(look.tokens.plate)!, parseColor(look.tokens.paper)!),
+          composite(parseColor(look.tokens.open)!, parseColor(look.tokens.paper)!),
         ),
-        `${where}: lit ink on the plate`,
+        `${where}: lit ink on its tone`,
       ).toBeGreaterThanOrEqual(4.5);
       await mode.press('Escape');
       await closeDialogs(page);
     }
-    /* the compact trigger: Format options of the table, 22 px */
+    /* the compact trigger: Format options of the table, 32 px */
     const person = await personAt(browser, 'light');
     const page = await freshEditor(person);
     await pick(page, 'dd-table');
@@ -1175,7 +1184,7 @@ export function chromeDropdowns(): string[] {
     await compact.waitFor({ timeout: 15_000 });
     const height = await compact.evaluate((el) => el.getBoundingClientRect().height);
     readings.push(`compact ${height}`);
-    expect(height, 'the compact trigger is 22 px').toBeCloseTo(22, 0);
+    expect(height, 'the compact trigger is 32 px').toBeCloseTo(32, 0);
     /* tabular figures: "480" and "960" of the Publish size list measure the same width */
     await openPublishEmbed(page);
     const size = triggerOf(page, 'dialog.publish.size');

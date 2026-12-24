@@ -103,14 +103,18 @@ async function firstWrite(page: Page, scratch: Scratch, text: string): Promise<s
 /** The phrases the title row's left group draws: the Last edit words and the save words. */
 async function statusPhrases(page: Page) {
   return page.evaluate(() => {
+    /* words kept for a screen reader alone are clipped to a point, by themselves or by what
+       holds them */
     const drawn = (el: Element | null) => {
       if (!el || el.getClientRects().length === 0) return false;
       const cs = getComputedStyle(el);
       const r = el.getBoundingClientRect();
+      const holder = el.parentElement?.getBoundingClientRect();
       return (
         cs.visibility !== 'hidden' &&
         cs.display !== 'none' &&
         r.width > 8 &&
+        (holder?.width ?? 0) > 8 &&
         (el.textContent ?? '').trim() !== ''
       );
     };
@@ -328,9 +332,9 @@ export function chromeRound1(): string[] {
     const after = await statusPhrases(page);
     test.info().annotations.push({ type: 'after the write', description: JSON.stringify(after) });
     expect(after.saveState, 'the write is saved').toBe('saved');
-    expect(after.phrases.length, `one status phrase (${after.phrases.join(' | ')})`).toBe(1);
-    expect(after.phrases[0] ?? '', 'the phrase is the Last edit words').toMatch(/^Last edit /);
-    expect(after.phrases[0] ?? '', 'the phrase names no author').not.toMatch(/ by /);
+    /* the cloud and the clock say it; the row spends no words on a presentation that is saved */
+    expect(after.phrases, 'a saved presentation draws no status words').toEqual([]);
+    expect(after.saveText, 'the save state is read out').toBe('All changes saved');
     expect(after.wordsTip ?? '', 'the tooltip names the author').toMatch(/^Last edit .+ by .+/);
     expect(after.clockLabel ?? '', 'the clock’s name names the author').toMatch(/ by /);
   });
@@ -398,10 +402,20 @@ export function chromeRound1(): string[] {
       const read = await page.evaluate(() => {
         const ring = document.querySelector('.ts-overlay .ts-select');
         const chip = document.querySelector('.ts-overlay .ts-select-chip');
+        /* the selection's colour is the room's own hue at full strength (WASH.md 2), and the ring
+           is a shadow with a white halo round it, so it reads on a slide of its own hue */
+        const probe = document.createElement('i');
+        probe.style.color = 'var(--pt-select)';
+        (ring ?? document.body).append(probe);
+        const select = getComputedStyle(probe).color;
+        probe.remove();
+        const shadow = ring ? getComputedStyle(ring).boxShadow : '';
         return {
           chrome: document.documentElement.dataset.theme ?? null,
           overlay: document.querySelector('.ts-overlay')?.getAttribute('data-theme') ?? null,
-          ring: ring ? getComputedStyle(ring).borderTopColor : null,
+          select,
+          ringHasSelect: shadow.includes(select),
+          ringHasHalo: shadow.includes('rgb(255, 255, 255)'),
           chip: chip ? getComputedStyle(chip).backgroundColor : null,
           chipText: chip ? getComputedStyle(chip).color : null,
         };
@@ -411,8 +425,9 @@ export function chromeRound1(): string[] {
     }
     test.info().annotations.push({ type: 'selection', description: JSON.stringify(readings) });
     for (const read of readings) {
-      expect(read.ring, `the ring in ${read.appearance}`).toBe('rgb(47, 92, 224)');
-      expect(read.chip, `the chip in ${read.appearance}`).toBe('rgb(47, 92, 224)');
+      expect(read.ringHasSelect, `the ring in ${read.appearance}`).toBe(true);
+      expect(read.ringHasHalo, `the ring's halo in ${read.appearance}`).toBe(true);
+      expect(read.chip, `the chip in ${read.appearance}`).toBe(read.select);
       expect(read.chipText, `the chip's text in ${read.appearance}`).toBe('rgb(255, 255, 255)');
     }
     expect(readings.map((r) => r.overlay)).toEqual(['light', 'dark']);
@@ -566,10 +581,10 @@ export function chromeRound1(): string[] {
           return null;
         };
         const probe = document.createElement('div');
-        probe.style.background = 'var(--pt-plate)';
+        probe.style.background = 'var(--pt-ground)';
         probe.style.position = 'fixed';
         document.body.append(probe);
-        const plate = getComputedStyle(probe).backgroundColor;
+        const ground = getComputedStyle(probe).backgroundColor;
         probe.remove();
         const sheet = document.querySelector('.ts-stagewrap .sheet, .ts-stagewrap .pt-slide');
         const r = sheet?.getBoundingClientRect();
@@ -589,7 +604,7 @@ export function chromeRound1(): string[] {
           stage: document.querySelector('.ts-stagewrap')?.getAttribute('data-theme') ?? null,
           sheetPaint: paint(sheetAt),
           workspacePaint: paint(outside),
-          plate,
+          ground,
           cards: [...document.querySelectorAll('.ts-card .ts-sheet')].map((el) =>
             el.getAttribute('data-theme'),
           ),
@@ -634,7 +649,7 @@ export function chromeRound1(): string[] {
     expect(editor.chrome, 'the chrome is dark').toBe('dark');
     expect(editor.stage, 'the stage draws the light deck').toBe('light');
     expect(editor.sheetPaint, 'the slide paints white').toBe('rgb(255, 255, 255)');
-    expect(editor.workspacePaint, 'the workspace reads the chrome’s --pt-plate').toBe(editor.plate);
+    expect(editor.workspacePaint, 'the workspace is the room').toBe(editor.ground);
     expect(editor.cards.length, 'the filmstrip draws its cards').toBeGreaterThan(0);
     expect(new Set(editor.cards), 'the filmstrip draws the light deck').toEqual(new Set(['light']));
     expect(present.chrome).toBe('dark');
@@ -659,9 +674,11 @@ export function chromeRound1(): string[] {
     await page.waitForTimeout(800);
     const facts = await page.evaluate(() => {
       const tools = document.querySelector('.ts-versions-tools');
-      /* the panel's scroll body: its content box is the panel's width less the border and the
-         scroll gutter, the width every row of the panel runs */
+      /* the panel's scroll body: the box inside its padding is the width every row runs */
       const panel = tools?.closest('.ts-panel-body') ?? tools?.parentElement ?? null;
+      const pad = panel ? getComputedStyle(panel) : null;
+      const left = parseFloat(pad?.paddingLeft ?? '0');
+      const right = parseFloat(pad?.paddingRight ?? '0');
       const label = tools?.querySelector('.ts-versions-named');
       const t = tools?.getBoundingClientRect();
       const p = panel?.getBoundingClientRect();
@@ -671,7 +688,7 @@ export function chromeRound1(): string[] {
         .flat();
       return {
         tools: t ? { x: t.x, right: t.right, w: t.width } : null,
-        panel: p ? { x: p.x, right: p.right, content: panel?.clientWidth ?? 0 } : null,
+        panel: p ? { x: p.x + left, content: (panel?.clientWidth ?? 0) - left - right } : null,
         toolsRule: tools ? getComputedStyle(tools).borderBottomWidth : null,
         labelRule: label ? getComputedStyle(label).borderBottomWidth : null,
         times,
@@ -679,14 +696,13 @@ export function chromeRound1(): string[] {
     });
     await page.keyboard.press('Escape');
     test.info().annotations.push({ type: 'versions', description: JSON.stringify(facts) });
-    expect(facts.toolsRule, 'the tools row draws its rule').toBe('1px');
-    expect(facts.labelRule, 'the label draws no rule of its own').toBe('0px');
+    expect([facts.toolsRule, facts.labelRule], 'no line is drawn').toEqual(['0px', '0px']);
     expect(
       facts.tools !== null &&
         facts.panel !== null &&
         Math.abs(facts.tools.x - facts.panel.x) <= 1 &&
         Math.abs(facts.tools.w - facts.panel.content) <= 1,
-      `the rule runs the panel's width (${JSON.stringify(facts.tools)} in ${JSON.stringify(facts.panel)})`,
+      `the tools row runs the panel's width (${JSON.stringify(facts.tools)} in ${JSON.stringify(facts.panel)})`,
     ).toBe(true);
     expect(facts.times.length, 'the rows read a time').toBeGreaterThan(0);
     for (const time of facts.times)

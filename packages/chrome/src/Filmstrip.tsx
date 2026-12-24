@@ -408,10 +408,9 @@ function sameCard(prev: FilmCardProps, next: FilmCardProps): boolean {
 }
 
 /**
- * One card (SPEC 4.1): the number in a 28 px gutter in tabular figures, the 16:9 thumbnail in a
- * --pt-edge frame, the current card ringed in ink at 2 px, a skipped card at 40 percent with the
- * eye-slash glyph; the title is the tooltip. No title under the card, no kind glyph, no lint
- * badge, no lease dot, no row menu. The thumbnail is clone first and capture never (gslides-parity
+ * One card (SPEC 4.1): the 16:9 thumbnail, the current card on an accent plate, a skipped card
+ * faded with the eye-slash glyph, the number over the slide's corner while the pointer or the
+ * keyboard is on it; the title is the tooltip. The thumbnail is clone first and capture never (gslides-parity
  * SPEC-4 0.30, reversing SPEC 5.5 for the editor on R04's measurements): the renderer's HTML for
  * the slide at the local commit, so an edit shows on its card at the next frame and the card asks
  * the render route for nothing; the clone mounts while the shared window says the card is near

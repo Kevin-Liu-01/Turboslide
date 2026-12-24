@@ -16,10 +16,3 @@
 .pt-ib.is-text {
   padding: 0 12px;
 }
-
-/* .hide-sm leaves at the narrow breakpoint, wherever the button sits */
-@media (max-width: 900px) {
-  .pt-ib.hide-sm {
-    display: none;
-  }
-}

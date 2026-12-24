@@ -8,7 +8,7 @@ import type { DraftBase, EditorDeck } from '../server/write';
  * before the first paint, and an id gives its deck a hue (room.ts), so ids are drawn until one has
  * it. Twelve tries on average, each of 128 random bits; past the limit any id stands.
  */
-export function draftIdInRoom(now: Date, index: number | null = takeNewRoom()): string {
+function draftIdInRoom(now: Date, index: number | null = takeNewRoom()): string {
   let id = newDraftDeckId(now);
   if (index === null) return id;
   for (let tries = 0; tries < 400 && roomIndexOf(id) !== index; tries += 1)

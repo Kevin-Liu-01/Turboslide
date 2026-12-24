@@ -536,8 +536,8 @@ export function brandThemes(): string[] {
         '[data-control="panel.theme.current"] .ts-theme-clone .ts-sheet',
       ).length,
     }));
-    /* the panel's boxed controls (its dropdowns, text and hex fields and the words field) take
-       the control corner its buttons take (DESIGN.md 3.1; pass 1 finding 5 read 12 of them at 0) */
+    /* the panel's boxed controls (its dropdowns, text and hex fields and the words field) take a
+       corner of the ladder, and none is square (docs/redesign/WASH.md 3) */
     const corners = await page.evaluate(() =>
       [
         ...document.querySelectorAll(
@@ -551,7 +551,7 @@ export function brandThemes(): string[] {
     await page.keyboard.press('Escape');
     test.info().annotations.push({
       type: 'themes',
-      description: `tiles ${tiles.map((t) => `${t.name} (${t.clones} clones, papers ${t.papers.join(' ')}, current ${t.current}, border ${t.border})`).join('; ')}; In this presentation "${own.name}", "${own.kit}", ${own.clones} clones; boxed controls ${corners.length}: ${corners.map((c) => `${c.control} ${c.radius}`).join(', ')}`,
+      description: `tiles ${tiles.map((t) => `${t.name} (${t.clones} clones, papers ${t.papers.join(' ')}, current ${t.current}, ringed ${t.chosen})`).join('; ')}; In this presentation "${own.name}", "${own.kit}", ${own.clones} clones; boxed controls ${corners.length}: ${corners.map((c) => `${c.control} ${c.radius}`).join(', ')}`,
     });
     expect(tiles.map((t) => t.name)).toEqual([
       'Simple',
@@ -571,13 +571,16 @@ export function brandThemes(): string[] {
     }
     const current = tiles.filter((t) => t.current);
     expect(current.map((t) => t.id)).toEqual(['simple']);
-    expect(current[0]?.border).toBe('2px');
+    expect(
+      tiles.filter((t) => t.chosen).map((t) => t.id),
+      'the ring is on the current tile alone',
+    ).toEqual(['simple']);
     expect(own.name).toBe('Simple');
     expect(own.kit).toBe('Brand kit: none');
     expect(own.clones).toBe(2);
     expect(corners.length, 'the panel draws its 12 selects and fields').toBeGreaterThanOrEqual(12);
     expect(
-      corners.filter((c) => c.radius !== '6px').map((c) => `${c.control} ${c.radius}`),
+      corners.filter((c) => parseFloat(c.radius) < 10).map((c) => `${c.control} ${c.radius}`),
     ).toEqual([]);
   });
 
@@ -1187,10 +1190,15 @@ function footerText(page: Page): Promise<string> {
 }
 
 /** Every library tile scrolled into view in turn: its id, name, clones, their papers, current and border. */
-async function libraryFacts(
-  page: Page,
-): Promise<
-  { id: string; name: string; clones: number; papers: string[]; current: boolean; border: string }[]
+async function libraryFacts(page: Page): Promise<
+  {
+    id: string;
+    name: string;
+    clones: number;
+    papers: string[];
+    current: boolean;
+    chosen: boolean;
+  }[]
 > {
   const ids = await page.evaluate(() =>
     [...document.querySelectorAll('[data-control="panel.theme.library"] [data-theme-id]')].map(
@@ -1218,7 +1226,7 @@ async function libraryFacts(
             return /^#[0-9a-f]{3}$/.test(v) ? `#${[...v.slice(1)].map((c) => c + c).join('')}` : v;
           }),
           current: el.getAttribute('aria-checked') === 'true',
-          border: pair ? getComputedStyle(pair).borderTopWidth : '',
+          chosen: pair !== null && getComputedStyle(pair).boxShadow !== 'none',
         };
       }),
     );

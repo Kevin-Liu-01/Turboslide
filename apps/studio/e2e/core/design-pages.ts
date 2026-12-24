@@ -34,7 +34,7 @@ type Person = { context: BrowserContext; page: Page; scratch: Scratch };
 
 const APPEARANCES: readonly Appearance[] = ['light', 'dark'];
 /** The width of the shared scrollbar's gutter (DESIGN.md 6.2, `--pt-scroll-w`). */
-const SHARED_BAR = 8;
+const SHARED_BAR = 0;
 /** How long a page's pictures may take to load before the row reads them. A cold
     `/api/render` thumbnail is one headless Chromium job, and one took 16.6 s and 21.3 s by curl
     at a load of 180 (VERIFICATION.md, design round pass 3, finding 4), so the wait covers several
@@ -377,7 +377,10 @@ export function designPresent(): string[] {
         .locator('.ts-present-scrim')
         .getAttribute('data-layer')
         .catch(() => null);
-      check(cardCorner === '8px', `${appearance}: the shortcuts card's corner is ${cardCorner}`);
+      check(
+        Number.parseFloat(cardCorner) >= 16,
+        `${appearance}: the shortcuts card's corner is ${cardCorner}`,
+      );
       check(
         cardTop.top,
         `${appearance}: the shortcuts card is under ${cardTop.first} at its centre`,
@@ -418,7 +421,13 @@ const WIDTHS = [
   { width: 390, height: 844 },
 ] as const;
 
-export type Corner = { what: string; radius: string; count: number };
+export type Corner = {
+  what: string;
+  radius: string;
+  count: number;
+  /** half the element's height or more */
+  pill: boolean;
+};
 
 /**
  * The top left radius of every element a selector matches that draws a box (a border, a
@@ -430,12 +439,19 @@ export async function cornersOf(page: Page, what: string, selector: string): Pro
     (sel) =>
       [...document.querySelectorAll<HTMLElement>(sel)]
         .filter((el) => el.getClientRects().length > 0)
-        .map((el) => getComputedStyle(el).borderTopLeftRadius),
+        .map((el) => {
+          const radius = getComputedStyle(el).borderTopLeftRadius;
+          return { radius, pill: Number.parseFloat(radius) >= el.offsetHeight / 2 - 1 };
+        }),
     selector,
   );
-  const by = new Map<string, number>();
-  for (const r of radii) by.set(r, (by.get(r) ?? 0) + 1);
-  return [...by].map(([radius, count]) => ({ what, radius, count }));
+  const by = new Map<string, Corner>();
+  for (const { radius, pill } of radii) {
+    const known = by.get(`${radius} ${pill}`);
+    if (known) known.count += 1;
+    else by.set(`${radius} ${pill}`, { what, radius, count: 1, pill });
+  }
+  return [...by.values()];
 }
 
 /**
@@ -591,11 +607,14 @@ export function designDecks(): string[] {
     await listedDeck(person, 'Design round pages, trashed', true);
     const facts: string[] = [];
     const failures: string[] = [];
-    const want = (corners: Corner[], radius: string, where: string) => {
+    /* docs/redesign/WASH.md 3: a control is a pill, a plate or a window 16 px or more, a picture
+       10 px or more */
+    const want = (corners: Corner[], step: 'pill' | 'plate' | 'round', where: string) => {
       for (const c of corners) {
         facts.push(`${where} ${c.what} ${c.radius} x${c.count}`);
-        if (c.radius !== radius)
-          failures.push(`${where}: ${c.what} computes ${c.radius} (${c.count}), not ${radius}`);
+        const px = Number.parseFloat(c.radius);
+        const ok = c.pill || (step === 'plate' ? px >= 16 : step === 'round' ? px >= 8 : false);
+        if (!ok) failures.push(`${where}: ${c.what} computes ${c.radius} (${c.count}), no ${step}`);
       }
     };
     for (const appearance of APPEARANCES) {
@@ -610,34 +629,32 @@ export function designDecks(): string[] {
         await page.locator(`[data-control="home.card.${listed}"]`).waitFor({ timeout: 60_000 });
         want(
           await cornersOf(page, 'search field', '[data-control="home.search"]'),
-          '6px',
+          'pill',
           `${where} /decks`,
         );
-        want(await cornersOf(page, 'view switch', '.ts-seg'), '6px', `${where} /decks`);
+        want(await cornersOf(page, 'view switch', '.ts-seg'), 'pill', `${where} /decks`);
         want(
           await cornersOf(page, 'sort select', '[data-control="home.sort"]'),
-          '6px',
+          'pill',
           `${where} /decks`,
         );
         want(
           await cornersOf(page, 'buttons', '.ts-decks-page .pt-ib:not(.ts-seg .pt-ib)'),
-          '6px',
+          'pill',
           `${where} /decks`,
         );
-        want(await cornersOf(page, 'rows', '.ts-rows tr, .ts-rows td'), '0px', `${where} /decks`);
         want(
           await cornersOf(page, 'thumbnails', '.ts-hm-card-thumb, .ts-template-plate'),
-          '0px',
+          'round',
           `${where} /decks`,
         );
         await ctl(page, `home.more.${listed}`).click();
         await page.locator('.ts-menu').first().waitFor({ timeout: 10_000 });
-        want(await cornersOf(page, 'card menu', '.ts-menu'), '6px', `${where} /decks`);
+        want(await cornersOf(page, 'card menu', '.ts-menu'), 'plate', `${where} /decks`);
         await page.keyboard.press('Escape');
         /* the grid view's cards */
         await ctl(page, 'home.view.grid').click();
         await page.locator('.ts-cards .ts-hm-card').first().waitFor({ timeout: 20_000 });
-        want(await cornersOf(page, 'cards', '.ts-cards .ts-hm-card'), '0px', `${where} /decks`);
         await ctl(page, 'home.view.list').click();
         /* the trash: its buttons, its rows and the Delete forever dialog */
         await page.goto('/decks/trash');
@@ -647,18 +664,13 @@ export function designDecks(): string[] {
           page.locator('.ts-trash .ts-trash-row, .ts-trash .ts-hm-card').first(),
           `${where} trash: the trashed deck's row`,
         ).toBeVisible({ timeout: 60_000 });
-        want(await cornersOf(page, 'buttons', '.ts-trash .pt-ib'), '6px', `${where} trash`);
-        want(
-          await cornersOf(page, 'rows', '.ts-trash .ts-rows tr, .ts-trash .ts-rows td'),
-          '0px',
-          `${where} trash`,
-        );
+        want(await cornersOf(page, 'buttons', '.ts-trash .pt-ib'), 'pill', `${where} trash`);
         const forever = page.locator('.ts-trash .ts-trash-delete:not(:disabled)').first();
         if ((await forever.count()) > 0) {
           await forever.click();
           /* Delete forever's confirm is an alertdialog (ConfirmDialog) */
           await page.locator('[role="alertdialog"]').first().waitFor({ timeout: 10_000 });
-          want(await cornersOf(page, 'dialog', '[role="alertdialog"]'), '8px', `${where} trash`);
+          want(await cornersOf(page, 'dialog', '[role="alertdialog"]'), 'plate', `${where} trash`);
           await page.keyboard.press('Escape');
         }
         /* the templates gallery: its cards, covers, buttons and the default mark */
@@ -666,19 +678,15 @@ export function designDecks(): string[] {
         await page
           .locator('[data-control="templates.page"][data-hydrated]')
           .waitFor({ timeout: 60_000 });
-        want(
-          await cornersOf(page, 'cards', '.ts-gallery-card, .ts-gallery-cover'),
-          '0px',
-          `${where} templates`,
-        );
+        want(await cornersOf(page, 'covers', '.ts-gallery-cover'), 'round', `${where} templates`);
         want(
           await cornersOf(page, 'buttons', '[data-control="templates.page"] .pt-ib'),
-          '6px',
+          'pill',
           `${where} templates`,
         );
         want(
           await cornersOf(page, 'default mark', '.ts-gallery-default'),
-          '4px',
+          'pill',
           `${where} templates`,
         );
       }
@@ -980,6 +988,7 @@ export function designDecks(): string[] {
             .map((el) => ({
               label: (el.textContent ?? '').trim(),
               radius: getComputedStyle(el).borderTopLeftRadius,
+              height: el.offsetHeight,
             }));
         }, plate.root);
         const words = await page.evaluate(
@@ -994,7 +1003,7 @@ export function designDecks(): string[] {
         );
         if (buttons.length === 0) failures.push(`${appearance} ${plate.name}: no button`);
         for (const b of buttons) {
-          if (b.radius !== '6px')
+          if (Number.parseFloat(b.radius) < b.height / 2 - 1)
             failures.push(`${appearance} ${plate.name}: "${b.label}" computes ${b.radius}`);
           if (!isTitleCase(b.label))
             failures.push(`${appearance} ${plate.name}: "${b.label}" is not Title Case`);
@@ -1019,7 +1028,7 @@ export function designDecks(): string[] {
  * plate. In the window the row reads what a person sees (auth-plate.ts `plateFaults`): the lead and
  * every control at the 24 px inset, every label at 4.5:1 or more enabled, disabled (Continue with
  * Google busy while the browser leaves, accounts.google.com answered by nothing) and after typing,
- * the ring 1 px ink inset, the window at most 24 px under its last box.
+ * the ring 2 px of ink, the window at most 24 px under its last box.
  */
 export function designSignIn(): string[] {
   const { declared, row } = rowsOf('D5 sign in');

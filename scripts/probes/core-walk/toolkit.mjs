@@ -31,6 +31,7 @@ import { homedir } from 'node:os';
 import { inflateRawSync, inflateSync } from 'node:zlib';
 
 import { chooseOption } from '../../../apps/studio/e2e/choose-option.ts';
+import { parseColor as drawnColor } from '../../../apps/studio/e2e/core/drawn-color.ts';
 
 /** Thrown by `setup()` on a failed setup step; `section()` turns it into the not driven cascade. */
 export class SetupFailed extends Error {
@@ -723,6 +724,9 @@ export function createToolkit({ page, context, browser, BASE, headers, lib, repo
   };
   /** Clicks a toolbar tail control, through the More menu when the tail folded it away. */
   t.tailControl = async (control) => {
+    /* the panel opens by itself on a wide window, where its button would close it */
+    if (control === 'toolbar.formatOptions' && (await t.visible('panel.formatOptions')))
+      return control;
     if (await t.visible(control)) {
       await t.clickControl(control);
       return control;
@@ -1759,10 +1763,15 @@ export function createToolkit({ page, context, browser, BASE, headers, lib, repo
       }
       return null;
     });
-  /** The WCAG contrast of two css colours (rgb or rgba strings); null when one cannot be read. */
+  /**
+   * What a page answered with every room tone in it (`oklch()`, `oklab()`; docs/redesign/WASH.md 2)
+   * written as `rgba()`, so a row reads one form.
+   */
+  t.rgbText = rgbText;
+  /** The WCAG contrast of two css colours; null when one cannot be read. */
   t.contrastOf = (a, b) => {
     const parse = (c) => {
-      const m = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/.exec(c ?? '');
+      const m = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/.exec(rgbText(c ?? ''));
       return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
     };
     const pa = parse(a);
@@ -2654,6 +2663,21 @@ const lum = ([r, g, b]) => {
   };
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 };
+const TONE = /okl(?:ch|ab)\([^)]*\)/g;
+
+/** A value of any shape with the `oklch()` and `oklab()` colours in its strings as `rgba()`. */
+export function rgbText(value) {
+  if (typeof value === 'string')
+    return value.replace(TONE, (css) => {
+      const c = drawnColor(css);
+      return c === null ? css : `rgba(${c.r}, ${c.g}, ${c.b}, ${c.a})`;
+    });
+  if (Array.isArray(value)) return value.map(rgbText);
+  if (value !== null && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rgbText(v)]));
+  return value;
+}
+
 /** The WCAG contrast of two rgb triples. */
 export const contrast = (a, b) => {
   const la = lum(a);

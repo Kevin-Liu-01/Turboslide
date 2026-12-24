@@ -281,6 +281,8 @@ const ICON_BASE_PAGES = [
   'packages/chrome/src/Dialog.tsx',
   'packages/chrome/src/Snackbar.tsx',
   'apps/studio/src/page-parts/decks-page.tsx',
+  'apps/studio/src/page-parts/decks-band.tsx',
+  'apps/studio/src/page-parts/decks-covers.tsx',
   'apps/studio/src/page-parts/trash-page.tsx',
   'apps/studio/src/page-parts/templates-page.tsx',
   'apps/studio/src/components/docs/CopyPage.tsx',

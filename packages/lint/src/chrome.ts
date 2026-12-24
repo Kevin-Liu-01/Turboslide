@@ -155,10 +155,6 @@ export const CHROME_ALLOW: readonly string[] = [
   'pt-tile',
   'pt-preview',
   'ts-select',
-  /* the filmstrip card's frame with the current card's 2 px ring outside it (gslides-parity SPEC 1.1, 4.1) */
-  'ts-card-frame',
-  /* the Themes panel's tile frame with the current appearance's ring outside it (SPEC 5.7) */
-  'ts-themes-frame',
 ];
 
 /**

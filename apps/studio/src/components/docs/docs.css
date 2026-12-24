@@ -460,6 +460,7 @@
   border-radius: calc(15px * var(--ts-round));
   background: var(--pt-tone-2);
   font: var(--pt-weight) var(--pt-fs) / 30px var(--pt-text);
+  font-variant-numeric: var(--pt-numerals);
   text-align: center;
 }
 

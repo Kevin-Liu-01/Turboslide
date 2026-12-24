@@ -301,3 +301,25 @@ describe('View > Mode > Viewing (docs/archive/rounds/RETURN.md 2.14 item 6)', ()
     expect(container.querySelector('[data-control="toolbar.undo"]')).toBeNull();
   });
 });
+
+describe("the phone's Menus key", () => {
+  it('opens the shape grid a row holds, and a pick closes the menu', () => {
+    const width = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    try {
+      const { container } = render(<Harness input={input()} shell={shellState()} />);
+      fireEvent.click(control(container, 'toolbar.menus'));
+      fireEvent.click(control(document, 'menu.menus.insert'));
+      fireEvent.click(control(document, 'menu.insert.shape'));
+      const shapes = control(document, 'menu.insert.shape.gallery');
+      expect(shapes.getAttribute('aria-haspopup')).toBe('menu');
+      fireEvent.click(shapes);
+      const tile = document.querySelector<HTMLElement>('.ts-shapes .ts-picker-grid > *');
+      expect(tile).not.toBeNull();
+      fireEvent.click(tile!);
+      expect(control(container, 'toolbar.menus').getAttribute('aria-expanded')).toBe('false');
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+    }
+  });
+});

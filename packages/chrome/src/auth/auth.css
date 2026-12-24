@@ -85,6 +85,11 @@
   cursor: progress;
 }
 
+/* the two ways in are off for a moment while one of them runs, and their words still read */
+.ts-auth .pt-ib:is(.is-soft, .is-solid):disabled {
+  color: var(--pt-ink-2);
+}
+
 .ts-auth-mark {
   flex: 0 0 auto;
   width: 20px;

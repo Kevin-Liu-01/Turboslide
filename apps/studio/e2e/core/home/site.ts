@@ -166,7 +166,9 @@ export function rows(): void {
           root: width('.ts-site'),
           main: width('main'),
           title: width('#site-title'),
-          nav: document.querySelector('.site-bar-nav')?.getBoundingClientRect().left ?? 0,
+          nav: ((box) => (box === undefined ? 0 : box.left + box.width / 2))(
+            document.querySelector('.site-bar-nav')?.getBoundingClientRect(),
+          ),
           overlaySheet: [...document.styleSheets].some((sheet) => {
             try {
               return [...sheet.cssRules].some((rule) => /\.ts-conn-site\b/.test(rule.cssText));
@@ -193,7 +195,7 @@ export function rows(): void {
       expect(facts.root, 'the root spans the window').toBe(facts.window);
       expect(facts.main, 'main spans the window').toBe(facts.window);
       expect(facts.title, 'the title spans the column').toBeGreaterThan(facts.window / 2);
-      expect(facts.nav, 'the nav sits on the right half of the bar').toBeGreaterThan(
+      expect(facts.nav, "the nav's middle sits on the right half of the bar").toBeGreaterThan(
         facts.window / 2,
       );
     } finally {

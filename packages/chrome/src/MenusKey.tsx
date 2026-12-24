@@ -91,6 +91,10 @@ export function MenusKey() {
             runItem(item, key.current);
           }}
           onClose={() => setRowsOpen(false)}
+          /* the grids a row opens (shapes, a table's size, layouts), which close the menu on a pick */
+          renderDynamic={(item, options) =>
+            shell.renderDynamicSubmenu(item, { ...options, onPicked: () => setRowsOpen(false) })
+          }
           id={MENUS_KEY_MENU_ID}
         />
       ) : null}

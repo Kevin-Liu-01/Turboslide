@@ -1,6 +1,6 @@
-// The chrome's colour as data (docs/DESIGN.md 5.2, decision C10): the brand's seeds per
-// appearance, the twelve step roles of a ramp, and every chrome colour token with the rule that
-// makes it, its role and its floor. Framework free and free of any colour library:
+// The chrome's colour as data (docs/redesign/WASH.md 2): the brand's seeds and the ramps the
+// identity marks and the exports read, and every chrome colour token as a tone of the room, with
+// its role and its floor. Framework free and free of any colour library:
 // `scripts/build-colors.ts` runs colorjs.io over this module and writes the colour block of
 // packages/chrome/src/tokens.css and `colors.generated.ts`; `colors.test.ts` holds every pair at
 // its WCAG 2.2 floor in both appearances. The General Translation theme's sheet
@@ -89,46 +89,39 @@ export const NEUTRAL_LIGHTNESS: Readonly<Record<Appearance, readonly number[]>> 
   dark: [0.2, 0.245, 0.28, 0.315, 0.355, 0.42, 0.5],
 };
 
-/** The WCAG 2.2 floors (DESIGN.md 5.3): text SC 1.4.3, boundaries, glyphs and lines SC 1.4.11. */
+/** The WCAG 2.2 floors: text SC 1.4.3, boundaries, glyphs and lines SC 1.4.11. */
 export const FLOORS = { text: 4.5, boundary: 3, glyph: 3 } as const;
 
-/** A solved value holds its floor with this much to spare after rounding to sRGB hex. */
+/** A solved ramp step holds its floor with this much to spare after rounding to sRGB hex. */
 export const SPARE = 0.05;
 
 /** The lightness step of the solver's walk in OKLCH. */
 export const SOLVE_STEP = 0.0025;
 
-/** A colour a token is drawn from: a seed, or white or black for the tints over ink. */
-export type Base = SeedName | 'white' | 'black';
-
-/** A ground a solved value is measured on: the paper, the hover ground (the plate over the paper). */
-export type SolveGround = 'paper' | 'hover';
+/**
+ * The room (docs/redesign/WASH.md 2): the interface takes one hue and one chroma from the deck in
+ * front of the person, and every tone below is a fixed lightness at a share of that chroma. The
+ * two custom properties are written on the root by packages/chrome/src/room.ts; this is the room
+ * with no deck in it, and the one the generated values and readings are measured in.
+ */
+export const ROOM = Object.freeze({ hue: 264, chroma: 0.12, maxChroma: 0.2 });
+export const ROOM_PROPERTIES = Object.freeze({ hue: '--ts-room-h', chroma: '--ts-room-c' });
 
 /** How a token's value is made in one appearance. */
 export type TokenSource =
-  /** a seed byte for byte */
-  | { kind: 'seed'; seed: SeedName }
-  /** a recorded value the round keeps as it is (DESIGN.md 5.2 "unchanged") */
+  /** a recorded value that is the same in every room */
   | { kind: 'hex'; value: string }
-  /** a base colour at an alpha, written rgba() */
-  | { kind: 'alpha'; base: Base; alpha: number }
+  /** white or black at an alpha: a step over whatever is under it */
+  | { kind: 'alpha'; base: 'white' | 'black'; alpha: number }
   /**
-   * the first OKLCH lightness from the seed, walking toward the far end at the seed's chroma and
-   * hue, whose sRGB hex holds `floor + SPARE` on every ground (and, with `apca`, an APCA |Lc| of
-   * at least that on the paper)
+   * a lightness at a share of the room's chroma, in the room's hue, whole or at an alpha; `min` is
+   * the least chroma it keeps in a room with none, so a selection stays a colour on a grey deck
    */
-  | {
-      kind: 'solve';
-      seed: SeedName;
-      floor: number;
-      on: readonly SolveGround[];
-      direction: 'darker' | 'lighter';
-      apca?: number;
-    };
+  | { kind: 'room'; l: number; share: number; alpha?: number; min?: number };
 
-/** What a token is for, which decides whether a floor gates it (DESIGN.md 5.3). */
+/** What a token is for, which decides whether a floor gates it. */
 export type TokenRole =
-  'ground' | 'text' | 'boundary' | 'glyph' | 'selection' | 'disabled' | 'decorative' | 'scrim';
+  'ground' | 'text' | 'glyph' | 'selection' | 'disabled' | 'decorative' | 'scrim';
 
 /** One colour token of the chrome. `dark` absent: declared on :root alone, one value for both. */
 export type ChromeToken = {
@@ -138,231 +131,216 @@ export type ChromeToken = {
   note?: string;
   light: TokenSource;
   dark?: TokenSource;
+  /** the value inside a solid surface (a menu, a panel, a dialog), where white would vanish */
+  surface?: { light: TokenSource; dark: TokenSource };
 };
 
-const seed = (name: SeedName): TokenSource => ({ kind: 'seed', seed: name });
 const hex = (value: string): TokenSource => ({ kind: 'hex', value });
-const alpha = (base: Base, a: number): TokenSource => ({ kind: 'alpha', base, alpha: a });
+const white = (alpha: number): TokenSource => ({ kind: 'alpha', base: 'white', alpha });
+const black = (alpha: number): TokenSource => ({ kind: 'alpha', base: 'black', alpha });
+const room = (l: number, share: number, alpha?: number): TokenSource =>
+  alpha === undefined ? { kind: 'room', l, share } : { kind: 'room', l, share, alpha };
+const vivid = (l: number, share: number, min: number): TokenSource => ({
+  kind: 'room',
+  l,
+  share,
+  min,
+});
 
-/** The chrome's colour tokens in the order tokens.css declares them (DESIGN.md 5.2). */
+/** The chrome's colour tokens in the order tokens.css declares them. */
 export const CHROME_TOKENS: readonly ChromeToken[] = [
-  { name: '--pt-paper', role: 'ground', light: seed('paper'), dark: seed('paper') },
-  { name: '--pt-ink', role: 'text', light: seed('ink'), dark: seed('ink') },
-  { name: '--pt-ink-2', role: 'text', light: seed('ink2'), dark: seed('ink2') },
   {
-    name: '--pt-titanium',
+    name: '--pt-ground',
+    role: 'ground',
+    note: 'The room: the window behind everything while a person works.',
+    light: room(0.9, 0.36),
+    dark: room(0.235, 0.3),
+  },
+  {
+    name: '--pt-ground-deep',
+    role: 'ground',
+    note: 'The room at full strength, where the deck itself is the subject: the deck list and the site.',
+    light: room(0.83, 0.62),
+    dark: room(0.34, 0.6),
+  },
+  {
+    name: '--pt-ground-show',
+    role: 'ground',
+    note: 'The room with the lights down: the slideshow and the presenter.',
+    light: room(0.15, 0.3),
+  },
+  {
+    name: '--pt-paper',
+    role: 'ground',
+    note: 'A solid surface over the room: a menu, a panel, a dialog, the slide strip.',
+    light: room(0.975, 0.09),
+    dark: room(0.3, 0.3),
+  },
+  { name: '--pt-ink', role: 'text', light: room(0.24, 0.4), dark: room(0.965, 0.1) },
+  { name: '--pt-ink-2', role: 'text', light: room(0.35, 0.36), dark: room(0.88, 0.16) },
+  {
+    name: '--pt-dim',
     role: 'text',
-    note: 'The secondary text (the save words, the menu keys, the filmstrip numbers, the field labels): titanium solved to 4.5:1 on the paper and on the hover ground; #6f747d read 4.12:1 on a hovered menu row (research-type 3.1). Dark is lifted to APCA Lc 45 on the paper (DESIGN.md question 11).',
-    light: {
-      kind: 'solve',
-      seed: 'titanium',
-      floor: FLOORS.text,
-      on: ['paper', 'hover'],
-      direction: 'darker',
-    },
-    dark: {
-      kind: 'solve',
-      seed: 'titanium',
-      floor: FLOORS.text,
-      on: ['paper', 'hover'],
-      direction: 'lighter',
-      apca: 45,
-    },
+    note: 'Secondary text: a time, a count, a key, a field label.',
+    light: room(0.425, 0.36),
+    dark: room(0.8, 0.2),
   },
   {
     name: '--pt-disabled',
     role: 'disabled',
-    note: "A disabled control's text and glyph, apart from the second ink; disabled text is exempt from SC 1.4.3 and reported.",
-    light: hex('#8a8f98'),
-    dark: hex('#6b6e73'),
+    note: "A disabled control's text and glyph; exempt from SC 1.4.3 and reported.",
+    light: room(0.62, 0.24),
+    dark: room(0.58, 0.2),
   },
   {
-    name: '--pt-field',
-    role: 'boundary',
-    note: 'The boundary of every input, select and textarea: ink at 0.44, the 3:1 of SC 1.4.11.',
-    light: alpha('ink', 0.44),
-    dark: alpha('ink', 0.44),
+    name: '--pt-on-ink',
+    role: 'text',
+    note: 'Text and glyphs on an ink fill: the primary button, a pressed key, a toast.',
+    light: room(0.99, 0.03),
+    dark: room(0.2, 0.3),
   },
-  { name: '--pt-hair', role: 'decorative', light: alpha('ink', 0.18), dark: alpha('ink', 0.22) },
   {
-    name: '--pt-hair-soft',
+    name: '--pt-tone',
     role: 'decorative',
-    light: alpha('ink', 0.09),
-    dark: alpha('ink', 0.1),
+    note: 'The three steps a control stands on: at rest, under the pointer, open. White over the room; a step of the room itself inside a solid surface.',
+    light: white(0.46),
+    dark: white(0.085),
+    surface: { light: room(0.5, 1, 0.09), dark: white(0.075) },
   },
   {
-    name: '--pt-hair-on-ink',
+    name: '--pt-tone-2',
     role: 'decorative',
-    note: 'The line and the grounds drawn over the solid ink of the Slideshow split button: a paper tint over ink (docs/archive/rounds/RETURN.md 4.1).',
-    light: alpha('white', 0.26),
-    dark: alpha('paper', 0.26),
+    light: white(0.72),
+    dark: white(0.15),
+    surface: { light: room(0.5, 1, 0.16), dark: white(0.14) },
   },
   {
-    name: '--pt-plate-on-ink',
+    name: '--pt-tone-3',
     role: 'decorative',
-    light: alpha('white', 0.16),
-    dark: alpha('paper', 0.16),
-  },
-  {
-    name: '--pt-plate-on-ink-open',
-    role: 'decorative',
-    light: alpha('white', 0.24),
-    dark: alpha('paper', 0.24),
-  },
-  {
-    name: '--pt-plate',
-    role: 'decorative',
-    note: 'The hover ground of every shell button, menu title and menu row, and the stage ground: #f0f0f0 on light paper, #1a1a1a on dark.',
-    light: alpha('ink', 0.06),
-    dark: alpha('ink', 0.08),
-  },
-  {
-    name: '--pt-cross',
-    role: 'decorative',
-    light: alpha('ink', 0.38),
-    dark: alpha('white', 0.34),
-  },
-  {
-    name: '--pt-edge',
-    role: 'decorative',
-    note: "A floating plate's frame (DESIGN.md 3.4).",
-    light: alpha('ink', 0.62),
-    dark: alpha('ink', 0.55),
-  },
-  {
-    name: '--pt-thumb',
-    role: 'boundary',
-    note: 'The scrollbar thumb (DESIGN.md 6.2): ink at 0.44, 3:1 on the paper; 0.32 read 2.17:1 and 2.58:1.',
-    light: alpha('ink', 0.44),
-    dark: alpha('ink', 0.44),
+    light: white(1),
+    dark: white(0.24),
+    surface: { light: room(0.5, 1, 0.26), dark: white(0.22) },
   },
   {
     name: '--pt-scrim',
     role: 'scrim',
-    note: 'Under a dialog: ink at 0.28 on light; black at 0.56 on dark, where ink at 0.28 changed almost nothing.',
-    light: alpha('ink', 0.28),
-    dark: alpha('black', 0.56),
+    note: 'Under a dialog: the room darkens.',
+    light: room(0.3, 0.5, 0.36),
+    dark: black(0.52),
   },
-  { name: '--pt-panel-ink', role: 'ground', light: hex('#101010') },
   {
-    name: '--pt-panel-text',
-    role: 'text',
-    note: 'The text of the #101010 panels (the code panels, the slideshow toolbar), the same in both appearances; the second text and the dim text were read and never declared until the design round.',
-    light: alpha('white', 0.87),
+    name: '--pt-panel-ink',
+    role: 'ground',
+    note: 'The code panels, the presenter and the slideshow bar, dark in both appearances.',
+    light: room(0.21, 0.3),
   },
-  { name: '--pt-panel-text-2', role: 'text', light: alpha('white', 0.6) },
-  { name: '--pt-panel-dim', role: 'text', light: alpha('white', 0.6) },
+  { name: '--pt-panel-text', role: 'text', light: white(0.92) },
+  { name: '--pt-panel-text-2', role: 'text', light: white(0.7) },
+  { name: '--pt-panel-tone', role: 'decorative', light: white(0.12) },
+  { name: '--pt-panel-tone-2', role: 'decorative', light: white(0.22) },
   {
     name: '--pt-status-done',
     role: 'glyph',
-    note: 'The status hues: colour on a status glyph alone, never on text or lines (DECK-GRAMMAR 30), each at 3:1 on its paper. Done, open, refused.',
-    light: seed('green'),
+    note: 'The status hues are the same in every room, on a glyph or a dot and never on text.',
+    light: hex('#0b8a66'),
     dark: hex('#1fbf92'),
   },
-  {
-    name: '--pt-status-open',
-    role: 'glyph',
-    light: {
-      kind: 'solve',
-      seed: 'amber',
-      floor: FLOORS.glyph,
-      on: ['paper'],
-      direction: 'darker',
-    },
-    dark: seed('amber'),
-  },
-  { name: '--pt-status-refused', role: 'glyph', light: seed('red'), dark: seed('red') },
+  { name: '--pt-status-open', role: 'glyph', light: hex('#b06a00'), dark: hex('#f0a020') },
+  { name: '--pt-status-refused', role: 'glyph', light: hex('#d63b41'), dark: hex('#ff6b6f') },
   {
     name: '--pt-select',
     role: 'selection',
-    note: 'The selection ring, handles, marquee and chip: GT blue in both appearances, at 3:1 on the paper and on the ink of each.',
-    light: seed('blue'),
-    dark: seed('blue'),
+    note: 'The selection on the slide: the ring, the handles, the marquee and the chip. It carries a white halo (--pt-select-halo), so it reads on a slide of its own hue.',
+    light: vivid(0.535, 1.7, 0.17),
   },
-  { name: '--pt-select-text', role: 'text', light: seed('paper') },
-  { name: '--pt-guide', role: 'selection', light: seed('guide'), dark: hex('#f0397a') },
+  { name: '--pt-select-text', role: 'text', light: hex('#ffffff') },
+  { name: '--pt-select-halo', role: 'selection', light: hex('#ffffff') },
+  { name: '--pt-guide', role: 'selection', light: hex('#d6336c'), dark: hex('#f0397a') },
   {
     name: '--pt-accent',
     role: 'text',
-    note: 'The site accent (Kevin, 2026-10-16): the words people and agents of the landing title, a key word of a heading, the current item and a link under the pointer on /home, /features, /faq, /about and /docs, and the pointers, carets and flags of the agents in the hero. The selection blue (since 2026-10-17; an orange before) solved to 4.5:1 on the paper of each appearance. Text, glyphs and fills only, never a border or a ring.',
-    light: {
-      kind: 'solve',
-      seed: 'accent',
-      floor: FLOORS.text,
-      on: ['paper'],
-      direction: 'darker',
-    },
-    dark: {
-      kind: 'solve',
-      seed: 'accent',
-      floor: FLOORS.text,
-      on: ['paper'],
-      direction: 'lighter',
-    },
+    note: 'The room as text: a link, the current item, a key word.',
+    light: vivid(0.46, 1.4, 0.13),
+    dark: vivid(0.83, 0.8, 0.09),
   },
   {
     name: '--pt-accent-fill',
     role: 'ground',
-    note: 'The accent as a fill behind --pt-accent-text: the light solve in both appearances, so white holds 4.5:1 on it on either paper.',
-    light: {
-      kind: 'solve',
-      seed: 'accent',
-      floor: FLOORS.text,
-      on: ['paper'],
-      direction: 'darker',
-    },
+    note: 'The room as a fill: the plate behind the current slide, a progress bar.',
+    light: vivid(0.52, 1.5, 0.15),
   },
-  { name: '--pt-accent-text', role: 'text', light: seed('paper') },
+  { name: '--pt-accent-text', role: 'text', light: hex('#ffffff') },
 ];
 
-/** A ground in a pair: a token, or a translucent token composited over another (the hover ground). */
-export type PairGround = { token: string; over?: string };
+/** The chrome's token names, for the lint and the tests. */
+export const CHROME_TOKEN_NAMES: readonly string[] = CHROME_TOKENS.map((t) => t.name);
 
-/** One pair the chrome draws, with its floor; a floor of 0 is reported and never gated. */
+/** A pair's ground: one token, or a tint token over an opaque one, inside a solid surface or not. */
+export type PairGround = { token: string; over?: string; surface?: boolean };
+
+/** Two tokens that meet on screen, with the floor the pair holds (0: reported, not gated). */
 export type ContrastPair = {
   name: string;
   text: string;
   ground: PairGround;
   floor: number;
-  /** the appearances the pair is drawn in; both when absent */
   appearances?: readonly Appearance[];
 };
 
-const PAPER: PairGround = { token: '--pt-paper' };
-const HOVER: PairGround = { token: '--pt-plate', over: '--pt-paper' };
+const ROOM_GROUND: PairGround = { token: '--pt-ground' };
+const DEEP: PairGround = { token: '--pt-ground-deep' };
+const SURFACE: PairGround = { token: '--pt-paper' };
+const SURFACE_KEY: PairGround = { token: '--pt-tone', over: '--pt-paper', surface: true };
+const SURFACE_HOVER: PairGround = { token: '--pt-tone-2', over: '--pt-paper', surface: true };
+const ROOM_KEY: PairGround = { token: '--pt-tone', over: '--pt-ground' };
+const DEEP_KEY: PairGround = { token: '--pt-tone', over: '--pt-ground-deep' };
+const DEEP_HOVER: PairGround = { token: '--pt-tone-2', over: '--pt-ground-deep' };
+const ROOM_ON: PairGround = { token: '--pt-tone-3', over: '--pt-ground' };
 const INK: PairGround = { token: '--pt-ink' };
 const PANEL: PairGround = { token: '--pt-panel-ink' };
 
+const on = (text: string, token: string, grounds: readonly [string, PairGround][]) =>
+  grounds.map(([where, ground]): ContrastPair => ({
+    name: `${text} on ${where}`,
+    text: token,
+    ground,
+    floor: FLOORS.text,
+  }));
+
 /**
- * Every pair of the chrome the gate reads (DESIGN.md 5.3, the row chrome.colors.pairs-at-floor):
- * text at 4.5:1, boundaries, glyphs and the selection lines at 3:1, the disabled text and the
- * decorative lines reported with a floor of 0.
+ * Every pair of the chrome the gate reads: text at 4.5:1, glyphs and the selection at 3:1, the
+ * disabled text reported with a floor of 0. `colors.test.ts` holds each one in the room with no
+ * deck and again in rooms all the way round the hue circle, from no chroma to the most a room may
+ * take, so no deck a person opens can make the interface hard to read.
  */
 export const PAIRS: readonly ContrastPair[] = [
-  { name: 'text on the paper', text: '--pt-ink', ground: PAPER, floor: FLOORS.text },
-  { name: 'text on the hover ground', text: '--pt-ink', ground: HOVER, floor: FLOORS.text },
-  { name: 'second text on the paper', text: '--pt-ink-2', ground: PAPER, floor: FLOORS.text },
+  ...on('text', '--pt-ink', [
+    ['the room', ROOM_GROUND],
+    ['the deep room', DEEP],
+    ['a surface', SURFACE],
+    ['a key in the room', ROOM_KEY],
+    ['a pressed key in the room', ROOM_ON],
+    ['a hovered key in the deep room', DEEP_HOVER],
+    ['a hovered row', SURFACE_HOVER],
+  ]),
+  ...on('second text', '--pt-ink-2', [
+    ['the room', ROOM_GROUND],
+    ['the deep room', DEEP],
+    ['a surface', SURFACE],
+    ['a hovered row', SURFACE_HOVER],
+  ]),
+  ...on('secondary text', '--pt-dim', [
+    ['the room', ROOM_GROUND],
+    ['a key in the room', ROOM_KEY],
+    ['the deep room', DEEP],
+    ['a key in the deep room', DEEP_KEY],
+    ['a surface', SURFACE],
+    ['a key', SURFACE_KEY],
+    ['a hovered row', SURFACE_HOVER],
+  ]),
+  { name: 'text on ink', text: '--pt-on-ink', ground: INK, floor: FLOORS.text },
   {
-    name: 'second text on the hover ground',
-    text: '--pt-ink-2',
-    ground: HOVER,
-    floor: FLOORS.text,
-  },
-  { name: 'secondary text on the paper', text: '--pt-titanium', ground: PAPER, floor: FLOORS.text },
-  {
-    name: 'a menu key on a hovered row',
-    text: '--pt-titanium',
-    ground: HOVER,
-    floor: FLOORS.text,
-  },
-  {
-    name: 'paper text on the solid ink button',
-    text: '--pt-paper',
-    ground: INK,
-    floor: FLOORS.text,
-  },
-  {
-    name: 'chip text on the selection colour',
+    name: 'chip text on the selection',
     text: '--pt-select-text',
     ground: { token: '--pt-select' },
     floor: FLOORS.text,
@@ -374,73 +352,55 @@ export const PAIRS: readonly ContrastPair[] = [
     ground: PANEL,
     floor: FLOORS.text,
   },
+  { name: 'done on a surface', text: '--pt-status-done', ground: SURFACE, floor: FLOORS.glyph },
+  { name: 'open on a surface', text: '--pt-status-open', ground: SURFACE, floor: FLOORS.glyph },
   {
-    name: 'panel dim text on the panel',
-    text: '--pt-panel-dim',
-    ground: PANEL,
-    floor: FLOORS.text,
-  },
-  {
-    name: 'the field boundary on the paper',
-    text: '--pt-field',
-    ground: PAPER,
-    floor: FLOORS.boundary,
-  },
-  {
-    name: 'the scrollbar thumb on the paper',
-    text: '--pt-thumb',
-    ground: PAPER,
-    floor: FLOORS.boundary,
-  },
-  {
-    name: 'the done glyph on the paper',
-    text: '--pt-status-done',
-    ground: PAPER,
-    floor: FLOORS.glyph,
-  },
-  {
-    name: 'the open glyph on the paper',
-    text: '--pt-status-open',
-    ground: PAPER,
-    floor: FLOORS.glyph,
-  },
-  {
-    name: 'the refused glyph on the paper',
+    name: 'refused on a surface',
     text: '--pt-status-refused',
-    ground: PAPER,
+    ground: SURFACE,
     floor: FLOORS.glyph,
   },
   {
-    name: 'the selection on the paper',
+    name: 'the selection on its halo',
     text: '--pt-select',
-    ground: PAPER,
+    ground: { token: '--pt-select-halo' },
     floor: FLOORS.boundary,
   },
-  { name: 'the selection on the ink', text: '--pt-select', ground: INK, floor: FLOORS.boundary },
-  { name: 'the accent on the paper', text: '--pt-accent', ground: PAPER, floor: FLOORS.text },
+  ...on('the accent', '--pt-accent', [
+    ['a surface', SURFACE],
+    ['the room', ROOM_GROUND],
+  ]),
   {
     name: 'white text on the accent fill',
     text: '--pt-accent-text',
     ground: { token: '--pt-accent-fill' },
     floor: FLOORS.text,
   },
-  {
-    name: 'the accent fill on the paper',
-    text: '--pt-accent-fill',
-    ground: PAPER,
-    floor: FLOORS.glyph,
-  },
-  { name: 'a guide on the paper', text: '--pt-guide', ground: PAPER, floor: FLOORS.boundary },
-  { name: 'a guide on the ink', text: '--pt-guide', ground: INK, floor: FLOORS.boundary },
-  { name: 'disabled text on the paper (exempt)', text: '--pt-disabled', ground: PAPER, floor: 0 },
-  { name: 'the plate frame on the paper (decorative)', text: '--pt-edge', ground: PAPER, floor: 0 },
-  { name: 'the hairline on the paper (decorative)', text: '--pt-hair', ground: PAPER, floor: 0 },
+  { name: 'disabled text (exempt)', text: '--pt-disabled', ground: SURFACE, floor: 0 },
 ];
 
-/** The selectors tokens.css declares each appearance's values under. */
+/** The hues and chromas the pairs are measured in beside the room with no deck. */
+export const ROOM_SAMPLES: readonly { hue: number; chroma: number }[] = Object.freeze(
+  [0, 0.05, 0.12, ROOM.maxChroma].flatMap((chroma) =>
+    Array.from({ length: 24 }, (_, i) => ({ hue: i * 15, chroma })),
+  ),
+);
+
+/** The solid surfaces: inside one, the tones step from the surface and not from the room. */
+export const SURFACE_SELECTORS: readonly string[] = ['.pt-surface', '.pt-float', '.pt-window'];
+
+/**
+ * The selectors tokens.css declares each appearance's values under. `[data-room]` is an element
+ * that sets a room of its own (a band of the site, a pile on the stack page): a custom property
+ * resolves its `var()` where it is declared, so the tones are declared there again.
+ */
 export const APPEARANCE_SELECTORS: Readonly<Record<Appearance, readonly string[]>> = {
-  light: [':root', ".ts-overlay[data-theme='light']"],
-  dark: [":root[data-theme='dark']", ".ts-overlay[data-theme='dark']"],
+  light: [':root', '[data-room]', ".ts-overlay[data-theme='light']"],
+  dark: [
+    ":root[data-theme='dark']",
+    ":root[data-theme='dark'] [data-room]",
+    ".ts-overlay[data-theme='dark']",
+  ],
 };
 
 /** The markers of the generated block in tokens.css. */

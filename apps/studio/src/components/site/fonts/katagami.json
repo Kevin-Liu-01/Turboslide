@@ -157,9 +157,9 @@
         500,
         500
       ],
-      "sourceBytes": 376872,
-      "sourceSha256": "069554780ac68b9c5621deb49e1b31f697f47ca3018e226f77787c5470ef3ded",
-      "sourceGlyphs": 3886,
+      "sourceBytes": 368416,
+      "sourceSha256": "3269c1389815266333bb2759751f1b92a412656077ba7baa1172abde900f329d",
+      "sourceGlyphs": 3722,
       "missing": [
         "U+00AD",
         "U+0149",
@@ -207,9 +207,15 @@
         "U+2922"
       ],
       "files": {
+        "katagami-round-ext.woff2": {
+          "bytes": 16948,
+          "sha256": "82512a0f0d4c7222830e1876165019f994b85d608c888425f8de7e2d79f37c12",
+          "glyphs": 415,
+          "unicodeRange": "U+00A1-00AC, U+00AE-00B6, U+00B8-00D6, U+00D8-0148, U+014A-017F, U+2000-2012, U+2015-2017, U+201A-201B, U+201E-2025, U+2027, U+202F-2055, U+2057, U+205F, U+20AC, U+2212, U+25A0, U+25AA, U+25C4, U+25C6-25C7, U+25CB, U+25CF, U+25E6, U+2605, U+26A0, U+2713, U+2756"
+        },
         "katagami-round-core.woff2": {
-          "bytes": 15468,
-          "sha256": "9dc75c3174b81ae1d0f401c2e47e7e86488b80fbcf8b46ba64f3ccfb4a031ff9",
+          "bytes": 15428,
+          "sha256": "d5b10cfe06ef9b8e4f9b488387565adb8af3afd6493bce5d049dbbb1bdc44f4c",
           "glyphs": 215,
           "unicodeRange": "U+0020-007E, U+00A0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+2190-2193, U+21A9, U+21E5, U+21E7, U+2303, U+2318, U+2325, U+232B"
         }

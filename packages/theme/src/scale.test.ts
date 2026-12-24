@@ -1,4 +1,4 @@
-// The design round's parity test (docs/DESIGN.md 2.2, 3.1, 6.1): packages/chrome/src/tokens.css
+// The scale's parity test (docs/redesign/WASH.md 3 and 5): packages/chrome/src/tokens.css
 // is parsed and every number scale.ts states as data is asserted against the CSS, the pattern of
 // tokens.test.ts over sheet.css.
 import { readFileSync } from 'node:fs';
@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { customProperties, declarationsOf, parseCss } from './css.ts';
 import type { CssRule } from './css.ts';
 import {
+  DENSITY,
   LAYERS,
   LAYER_NAMES,
   LOCAL_Z_LIMIT,
@@ -14,7 +15,8 @@ import {
   RADII,
   REDUCED_MOTION_TOKENS,
   RADIUS_TOKENS,
-  SCROLLBAR,
+  ROUNDNESS,
+  bounceStops,
   isLayerName,
   layerProperty,
   plateSlideMs,
@@ -23,22 +25,13 @@ import {
   springRate,
   springSlopeAt,
   springStops,
-  thumbWidth,
 } from './scale.ts';
 
 const tokensCss = readFileSync(new URL('../../chrome/src/tokens.css', import.meta.url), 'utf8');
 const rules = parseCss(tokensCss);
 /** The rules outside every at-rule: the values the page reads when no media query applies. */
 const plain: CssRule[] = rules.filter((rule) => rule.media === undefined);
-/** The shared dropdown's sheet (docs/DROPDOWNS.md 3.7), which took the select rule tokens.css drew. */
-const dropdown: CssRule[] = parseCss(
-  readFileSync(new URL('../../chrome/src/Select.css', import.meta.url), 'utf8'),
-).filter((rule) => rule.media === undefined);
 const root = customProperties(plain, ':root');
-const darkRoot = customProperties(plain, ":root[data-theme='dark']");
-
-const SCROLL_MEDIA = '@media (hover: hover) and (pointer: fine) and (forced-colors: none)';
-const inScrollMedia = rules.filter((rule) => rule.media === SCROLL_MEDIA);
 
 describe('LAYERS agree with tokens.css', () => {
   it('declares one --ts-layer-<name> on :root per layer, with the scale value', () => {
@@ -83,34 +76,42 @@ describe('LAYERS agree with tokens.css', () => {
 });
 
 describe('RADII agree with tokens.css', () => {
-  it('declares the three rungs with tokens, in px', () => {
-    expect(root[RADIUS_TOKENS.chip.slice(2)]).toBe(`${RADII.chip}px`);
-    expect(root[RADIUS_TOKENS.control.slice(2)]).toBe(`${RADII.control}px`);
-    expect(root[RADIUS_TOKENS.window.slice(2)]).toBe(`${RADII.window}px`);
-    expect(RADII.square).toBe(0);
-    expect(RADII.round).toBe('50%');
+  it('declares every rung with a token as its px times the corner setting', () => {
+    for (const [rung, token] of Object.entries(RADIUS_TOKENS))
+      expect(root[token.slice(2)], token).toBe(
+        `calc(${String(RADII[rung as keyof typeof RADIUS_TOKENS])}px * var(--ts-round))`,
+      );
+    expect(root['ts-round']).toBe(String(ROUNDNESS.round));
     expect(RADII.chip).toBeLessThan(RADII.control);
-    expect(RADII.control).toBeLessThan(RADII.window);
+    expect(RADII.control).toBeLessThan(RADII.plate);
+    expect(RADII.plate).toBeLessThan(RADII.window);
   });
 
-  it('draws the shared plate classes on the ladder with the edge frame and the ring', () => {
-    const float = declarationsOf(plain, '.pt-float');
-    /* a small floating plate keeps the 6 px rung; 8 px is the windows' (docs/REBUILD.md
-       section 9 decision 4, read against the ladder above :root in tokens.css) */
-    expect(float['border-radius']).toBe('var(--pt-radius)');
-    expect(float.border).toBe('1px solid var(--pt-edge)');
-    expect(float['box-shadow']).toBe('var(--pt-ring)');
-    const window = declarationsOf(plain, '.pt-window');
-    expect(window['border-radius']).toBe('var(--pt-radius-lg)');
-    expect(window.border).toBe('1px solid var(--pt-edge)');
-    expect(window['box-shadow']).toBe('var(--pt-ring)');
-    expect(declarationsOf(plain, '.pt-kbd')['border-radius']).toBe('var(--pt-radius-sm)');
-    /* the ring has no blur and no offset: two spreads of 1 and 2 px */
-    expect(root['pt-ring']).toBe('0 0 0 1px var(--pt-paper), 0 0 0 2px var(--pt-hair-soft)');
-    expect(declarationsOf(plain, '.pt-ib')['border-radius']).toBe('var(--pt-radius)');
-    expect(declarationsOf(dropdown, '.ts-dropdown-trigger')['border-radius']).toBe(
-      'var(--pt-radius)',
+  it('declares both sizes, and gives Compact to a mouse and a wide window alone', () => {
+    expect(root['pt-ctl-h']).toBe(`${DENSITY.comfortable.control}px`);
+    expect(root['pt-fs']).toBe(`calc(${DENSITY.comfortable.text}px * var(--ts-text))`);
+    const compact = customProperties(
+      rules.filter((rule) => rule.media === '@media (pointer: fine) and (min-width: 721px)'),
+      ":root[data-ui-size='compact']",
     );
+    expect(compact['pt-ctl-h']).toBe(`${DENSITY.compact.control}px`);
+    expect(compact['pt-fs']).toBe(`calc(${DENSITY.compact.text}px * var(--ts-text))`);
+  });
+
+  it('draws surfaces and controls with tone, corner and lift and no line', () => {
+    for (const [selector, corner] of [
+      ['.pt-float', 'var(--pt-radius-md)'],
+      ['.pt-window', 'var(--pt-radius-lg)'],
+    ] as const) {
+      const plate = declarationsOf(plain, selector);
+      expect(plate['border-radius']).toBe(corner);
+      expect(plate.background).toBe('var(--pt-paper)');
+      expect(plate['box-shadow']).toBe('var(--pt-lift)');
+      expect(plate.border).toBeUndefined();
+    }
+    expect(declarationsOf(plain, '.pt-ib')['border-radius']).toBe('var(--pt-radius-pill)');
+    expect(declarationsOf(plain, '.pt-ib').border).toBe('0');
+    expect(tokensCss).not.toMatch(/border(-\w+)?:\s*[\d.]+px/);
   });
 
   it('resets the browser popover styles at zero specificity', () => {
@@ -138,57 +139,20 @@ describe('the numerals token', () => {
   });
 });
 
-describe('SCROLLBAR agrees with tokens.css', () => {
-  it('declares the gutter, the two insets and the shortest thumb in px', () => {
-    expect(root['pt-scroll-w']).toBe(`${SCROLLBAR.gutter}px`);
-    expect(root['pt-scroll-inset']).toBe(`${SCROLLBAR.inset}px`);
-    expect(root['pt-scroll-inset-on']).toBe(`${SCROLLBAR.insetOn}px`);
-    expect(root['pt-scroll-min']).toBe(`${SCROLLBAR.min}px`);
-    expect(thumbWidth('rest')).toBe(4);
-    expect(thumbWidth('pointer')).toBe(6);
-  });
-
-  it('draws the thumb in ink at the scale alpha in both appearances', () => {
-    expect(root['pt-thumb']).toBe(`rgba(7, 7, 7, ${SCROLLBAR.thumbAlpha})`);
-    expect(darkRoot['pt-thumb']).toBe(`rgba(242, 242, 240, ${SCROLLBAR.thumbAlpha})`);
-  });
-
-  it('applies to every scroller on a fine pointer, with the thumb on the tokens', () => {
-    const bar = declarationsOf(inScrollMedia, '::-webkit-scrollbar');
-    expect(bar.width).toBe('var(--pt-scroll-w)');
-    expect(bar.height).toBe('var(--pt-scroll-w)');
-    const thumb = declarationsOf(inScrollMedia, '::-webkit-scrollbar-thumb');
-    expect(thumb.border).toBe('var(--pt-scroll-inset) solid transparent');
-    expect(thumb['border-radius']).toBe('var(--pt-radius-sm)');
-    expect(thumb['min-height']).toBe('var(--pt-scroll-min)');
-    expect(thumb['background-clip']).toBe('padding-box');
-    expect(declarationsOf(inScrollMedia, '::-webkit-scrollbar-thumb:hover')['border-width']).toBe(
-      'var(--pt-scroll-inset-on)',
+describe('scrolling', () => {
+  it('draws no scrollbar and fades an edge only where a scroll timeline drives it', () => {
+    expect(declarationsOf(plain, '*')['scrollbar-width']).toBe('none');
+    expect(declarationsOf(plain, '::-webkit-scrollbar').display).toBe('none');
+    expect(declarationsOf(plain, '.pt-scroll')['overflow-y']).toBe('auto');
+    const timeline = rules.filter(
+      (rule) => rule.media === '@supports (animation-timeline: scroll())',
     );
-    expect(declarationsOf(inScrollMedia, '::-webkit-scrollbar-button').display).toBe('none');
-  });
-
-  it('gates Firefox on the thumb pseudo-element and sets scrollbar-color nowhere else', () => {
-    const firefox = rules.filter(
-      (rule) => rule.media === '@supports not selector(::-webkit-scrollbar-thumb)',
-    );
-    expect(declarationsOf(firefox, ':root')['scrollbar-color']).toBe('var(--pt-thumb) transparent');
-    expect(declarationsOf(firefox, '*')['scrollbar-width']).toBe('thin');
-    const outside = rules.filter(
-      (rule) =>
-        rule.media !== '@supports not selector(::-webkit-scrollbar-thumb)' &&
-        ('scrollbar-color' in rule.declarations || 'scrollbar-width' in rule.declarations),
-    );
-    expect(outside.map((rule) => rule.selector)).toEqual([]);
-    expect(declarationsOf(plain, '.pt-scroll')).toMatchObject({
-      'overflow-y': 'auto',
-      'scrollbar-gutter': 'stable',
-    });
-    expect(customProperties(plain, '.pt-on-ink')['pt-thumb']).toBe('rgba(255, 255, 255, 0.44)');
+    expect(declarationsOf(timeline, '.pt-scroll')['animation-timeline']).toBe('scroll(self)');
+    expect(declarationsOf(plain, '.pt-scroll')['mask-image']).toBeUndefined();
   });
 });
 
-describe('MOTION agrees with tokens.css (docs/REBUILD.md 2.3)', () => {
+describe('MOTION agrees with tokens.css (WASH.md 5)', () => {
   const reduced = customProperties(
     rules.filter((rule) => rule.media === '@media (prefers-reduced-motion: reduce)'),
     ':root',
@@ -227,9 +191,17 @@ describe('MOTION agrees with tokens.css (docs/REBUILD.md 2.3)', () => {
       expect(stops[i]).toBeGreaterThan(stops[i - 1] ?? 0);
       expect(stops[i]).toBeLessThanOrEqual(1);
     }
-    /* 0.1 % from rest one stop before the end of 180 ms: the spring is done, not cut */
+    /* 0.1 % from rest one stop before its end: the spring is done, not cut */
     expect(stops[stops.length - 2]).toBeGreaterThan(0.998);
     expect(springCss()).toMatch(/^linear\(0, /);
+  });
+
+  it('samples an arriving spring that passes its end once, by 2 %, and settles', () => {
+    const stops = bounceStops();
+    expect(stops).toHaveLength(MOTION.springStops);
+    expect(Math.max(...stops)).toBeGreaterThan(1.01);
+    expect(Math.max(...stops)).toBeLessThan(1.03);
+    expect(stops[stops.length - 1]).toBe(1);
   });
 
   it('launches the spring: no launch is --pt-spring, a launch starts steeper, a negative one turns back', () => {
@@ -257,12 +229,12 @@ describe('MOTION agrees with tokens.css (docs/REBUILD.md 2.3)', () => {
   it('keeps exits shorter than entries and the plate slide within its bounds', () => {
     expect(MOTION.outMs).toBeLessThan(MOTION.inMs);
     expect(MOTION.viewOutMs).toBeLessThan(MOTION.viewInMs);
-    expect(MOTION.inMs).toBeLessThanOrEqual(140);
-    expect(MOTION.outMs).toBeLessThanOrEqual(90);
+    expect(MOTION.inMs).toBeLessThanOrEqual(300);
+    expect(MOTION.outMs).toBeLessThanOrEqual(120);
     expect(plateSlideMs(0)).toBe(MOTION.plate.baseMs);
-    expect(plateSlideMs(100)).toBe(140);
+    expect(plateSlideMs(100)).toBeGreaterThan(MOTION.plate.baseMs);
     expect(plateSlideMs(10_000)).toBe(MOTION.plate.maxMs);
     expect(MOTION.press).toBeLessThan(MOTION.pressSmall);
-    expect(MOTION.press).toBeGreaterThanOrEqual(0.95);
+    expect(MOTION.press).toBeGreaterThanOrEqual(0.92);
   });
 });

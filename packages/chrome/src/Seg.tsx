@@ -60,8 +60,8 @@ export type SegProps<T extends string> = {
   toggle?: boolean;
 };
 
-/** Where the indicator sits: its left edge and its width, in CSS pixels inside the group's border. */
-type Indicator = { x: number; w: number };
+/** The thumb's distance from the group's left and right edges, in CSS pixels. */
+type Indicator = { x: number; r: number };
 
 function letGo(): void {
   const focused = document.activeElement;
@@ -72,7 +72,7 @@ function letGo(): void {
 function measure(group: HTMLElement): Indicator | null {
   const on = group.querySelector<HTMLElement>('.pt-ib.is-on');
   if (!on) return null;
-  return { x: on.offsetLeft, w: on.offsetWidth };
+  return { x: on.offsetLeft, r: group.clientWidth - on.offsetLeft - on.offsetWidth };
 }
 
 export function Seg<T extends string>({
@@ -99,7 +99,7 @@ export function Seg<T extends string>({
     const group = root.current;
     if (!group) return;
     const next = measure(group);
-    setInd((prev) => (prev && next && prev.x === next.x && prev.w === next.w ? prev : next));
+    setInd((prev) => (prev && next && prev.x === next.x && prev.r === next.r ? prev : next));
   };
 
   /* before paint, on every change of the active option or the option set */
@@ -124,7 +124,7 @@ export function Seg<T extends string>({
         <span
           className="pt-seg-ind"
           aria-hidden="true"
-          style={{ transform: `translateX(${ind.x}px) scaleX(${ind.w})` }}
+          style={{ clipPath: `inset(3px ${ind.r}px 3px ${ind.x}px round var(--pt-seg-r))` }}
         />
       ) : null}
       {options.map((option) => (

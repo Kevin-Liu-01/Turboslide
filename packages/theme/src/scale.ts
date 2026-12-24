@@ -1,9 +1,8 @@
-// The chrome's three scales of the design round (docs/DESIGN.md 2.2, 3.1, 6.1): the stacking
-// layers every floating surface takes, the corner ladder, and the scrollbar's numbers. Data only,
-// framework free. `packages/chrome/src/tokens.css` declares each value as a custom property on
-// `:root` (the layers as `--ts-layer-<name>`, the corners as `--pt-radius-sm`, `--pt-radius` and
-// `--pt-radius-lg`, the scrollbar as `--pt-scroll-*`), and `scale.test.ts` parses that file and
-// asserts the two agree, the parity pattern of `tokens.ts` and `tokens.test.ts`.
+// The chrome's scales (docs/redesign/WASH.md 3 and 5): the stacking layers every floating surface
+// takes, the corner ladder, the heights and the motion. Data only, framework free.
+// `packages/chrome/src/tokens.css` declares each value as a custom property on `:root`, and
+// `scale.test.ts` parses that file and asserts the two agree, the parity pattern of `tokens.ts`
+// and `tokens.test.ts`.
 
 /**
  * The ten named layers, bottom to top (DESIGN.md 2.2). The `Layer` primitive
@@ -55,84 +54,84 @@ export function isLayerName(name: string): name is LayerName {
 }
 
 /**
- * The radius ladder of General Translation's UI (DESIGN.md 3.1, decision C4), in px; `round` is a
- * percentage. 0 for structure, slides and anything on a slide; 4 px chips; 6 px controls and small
- * floating plates; 8 px windows; 50% round marks.
+ * The corner ladder, in px at Round corners: a chip, a control, a plate (a menu, a picker, a
+ * toast), a window (a dialog, a panel, the slide strip). Every rung is multiplied by `--ts-round`,
+ * which Customize > Corners sets (`ROUNDNESS`), so one number reshapes the whole interface. A box
+ * inside a rounded box takes the outer corner less its inset. A slide keeps its theme's corners.
  */
 export const RADII = Object.freeze({
-  square: 0,
-  chip: 4,
-  control: 6,
-  window: 8,
+  chip: 10,
+  control: 16,
+  plate: 24,
+  window: 28,
   round: '50%',
 });
 
 export type RadiusName = keyof typeof RADII;
 
-/** The custom property of each rung that has one; square and round are written as values. */
+/** The custom property of each rung that has one; round is written as a value. */
 export const RADIUS_TOKENS = Object.freeze({
   chip: '--pt-radius-sm',
   control: '--pt-radius',
+  plate: '--pt-radius-md',
   window: '--pt-radius-lg',
 } as const satisfies Partial<Record<RadiusName, string>>);
 
+/** What Customize > Corners multiplies the ladder by. */
+export const ROUNDNESS = Object.freeze({ round: 1, soft: 0.5, square: 0 });
+
 /**
- * The one scrollbar (DESIGN.md 6.1, 6.2; decision C11), in px: the gutter, the thumb's inset from
- * each edge at rest and under the pointer (so the thumb is 4 px at rest and 6 px under the pointer
- * or while dragged), the thumb's shortest length, and the alpha of the thumb's ink at rest, which
- * holds 3:1 on the paper of both appearances (WCAG 2.2 SC 1.4.11).
+ * The height of a control and the size of its text, in px, at each density of Customize >
+ * Density. A phone and a tablet always take Comfortable: a finger needs the 40 px.
  */
-export const SCROLLBAR = Object.freeze({
-  gutter: 8,
-  inset: 2,
-  insetOn: 1,
-  min: 32,
-  thumbAlpha: 0.44,
+export const DENSITY = Object.freeze({
+  comfortable: Object.freeze({ control: 40, row: 40, text: 14 }),
+  compact: Object.freeze({ control: 32, row: 32, text: 13 }),
 });
 
-/** The thumb's drawn width at rest and under the pointer. */
-export function thumbWidth(state: 'rest' | 'pointer'): number {
-  return SCROLLBAR.gutter - 2 * (state === 'rest' ? SCROLLBAR.inset : SCROLLBAR.insetOn);
-}
-
 /**
- * The motion scale of the rebuild (docs/REBUILD.md 2.3), re-typed from the portfolio brief and the
- * Recordly study as numbers: one curve for every enter, leave and fade; one critically damped
- * spring for anything that moves position or size; 140 ms in, 90 ms out, 100 ms for a tint on
- * hover, 180 ms and 90 ms for a view; the press scales; the overlay's travel from its anchor; and
- * the hover plate's slide. `packages/chrome/src/tokens.css` declares each as a custom property on
+ * The motion scale (docs/redesign/WASH.md 5). One curve for every fade; one critically damped
+ * spring for a thing that travels to a place and must land on it (a slide, a panel, the plate
+ * behind the current card); one livelier spring for a thing that arrives (a menu, a dialog, a
+ * toast), which passes its size by a hair and settles. Exits are short and never sprung. Nothing
+ * here holds an input: a control answers in the frame of its press and a surface takes the pointer
+ * from its first frame. `packages/chrome/src/tokens.css` declares each as a custom property on
  * `:root` (`MOTION_TOKENS`), `scale.test.ts` holds the two to each other, and the brand lint's
  * `css/motion-token` refuses a transition or an animation that names anything else. Scripts that
- * animate (the hover plate, the press release) read these numbers, so a script and a sheet move
- * alike. Reduced motion sets every duration and distance to 0 in one block of tokens.css.
+ * animate read these numbers, so a script and a sheet move alike. Reduced motion, from the system
+ * or from Customize, sets every duration and distance to 0 in one place.
  */
 export const MOTION = Object.freeze({
-  /** the house curve: leaves fast, lands soft; never `ease-in` (design taste, "Fast-feeling UI") */
-  ease: Object.freeze([0.22, 1, 0.36, 1] as const),
+  /** the house curve: leaves fast, lands soft; never `ease-in` */
+  ease: Object.freeze([0.2, 0.9, 0.25, 1] as const),
   /** the spring's length; the spring is 0.1 % from rest at its end */
-  springMs: 180,
+  springMs: 340,
   /** how many stops the spring is sampled into for CSS `linear()` */
   springStops: 17,
   /** menus, popovers, tooltips, toasts and dialogs coming in */
-  inMs: 140,
+  inMs: 260,
   /** every exit; an exit takes no pointer from its first frame */
-  outMs: 90,
+  outMs: 110,
   /** colour and fill on hover, fine pointers only */
-  tintMs: 100,
+  tintMs: 130,
   /** a view coming in and going out, with no delay */
-  viewInMs: 180,
-  viewOutMs: 90,
+  viewInMs: 340,
+  viewOutMs: 110,
+  /** the room changing hue: long enough to read as light, and nothing waits for it */
+  roomMs: 420,
   /** the scale a control takes on pointerdown, and the scale of a small key (a chip, a row) */
-  press: 0.97,
+  press: 0.94,
   pressSmall: 0.98,
   /** an overlay's travel from its anchor's side as it enters, in px, and the scale it grows from */
-  rise: 4,
-  fromScale: 0.96,
+  rise: 8,
+  fromScale: 0.86,
+  /** the arriving spring's damping: 1 never passes its end, this passes it by 2 % */
+  bounceDamping: 0.78,
   /** the hover plate (REBUILD.md G6): its slide between neighbours and its first showing */
   plate: Object.freeze({
     /** the slide's length is min(maxMs, baseMs + distance * perPx) */
-    baseMs: 120,
-    maxMs: 180,
+    baseMs: 160,
+    maxMs: 260,
     perPx: 0.2,
     /** two controls are neighbours when the gap between them on one axis is at most this, in px */
     neighbourGap: 32,
@@ -211,6 +210,28 @@ export function springCss(launch = 0): string {
   return `linear(${springStops(launch).join(', ')})`;
 }
 
+/**
+ * The arriving spring sampled like the other: underdamped at `MOTION.bounceDamping`, at rest to
+ * 0.1 % by its end, so it runs on the compositor as a CSS `linear()` easing.
+ */
+export function bounceStops(): number[] {
+  const z = MOTION.bounceDamping;
+  const w = 6.9 / z;
+  const d = w * Math.sqrt(1 - z * z);
+  const count = MOTION.springStops;
+  return Array.from({ length: count }, (_, i) => {
+    if (i === count - 1) return 1;
+    const t = i / (count - 1);
+    const x = 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + ((z * w) / d) * Math.sin(d * t));
+    return Math.round(x * 10000) / 10000;
+  });
+}
+
+/** The arriving spring as CSS. */
+export function bounceCss(): string {
+  return `linear(${bounceStops().join(', ')})`;
+}
+
 /** The hover plate's slide between two controls whose centres are `distance` px apart. */
 export function plateSlideMs(distance: number): number {
   const { baseMs, maxMs, perPx } = MOTION.plate;
@@ -219,16 +240,18 @@ export function plateSlideMs(distance: number): number {
 
 /**
  * The motion custom properties tokens.css declares on `:root`, by name, with their values. A
- * duration's name starts `--pt-dur-`; the two curves are `--pt-ease` and `--pt-spring`.
+ * duration's name starts `--pt-dur-`; the three curves are `--pt-ease`, `--pt-spring` and `--pt-bounce`.
  */
 export const MOTION_TOKENS: Readonly<Record<string, string>> = Object.freeze({
   '--pt-ease': easeCss(),
   '--pt-spring': springCss(),
+  '--pt-bounce': bounceCss(),
   '--pt-dur-spring': `${MOTION.springMs}ms`,
   '--pt-dur-in': `${MOTION.inMs}ms`,
   '--pt-dur-out': `${MOTION.outMs}ms`,
   '--pt-dur-tint': `${MOTION.tintMs}ms`,
   '--pt-dur-view': `${MOTION.viewInMs}ms`,
+  '--pt-dur-room': `${MOTION.roomMs}ms`,
   '--pt-dur-view-out': `${MOTION.viewOutMs}ms`,
   '--pt-press': String(MOTION.press),
   '--pt-press-small': String(MOTION.pressSmall),
@@ -248,6 +271,7 @@ export const REDUCED_MOTION_TOKENS: Readonly<Record<string, string>> = Object.fr
   '--pt-dur-out': '0ms',
   '--pt-dur-tint': '0ms',
   '--pt-dur-view': '0ms',
+  '--pt-dur-room': '0ms',
   '--pt-dur-view-out': '0ms',
   '--pt-rise': '0px',
   '--pt-from-scale': '1',

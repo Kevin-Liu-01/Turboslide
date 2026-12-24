@@ -47,6 +47,11 @@ export function parseCss(css: string): CssRule[] {
     if (ch === '@') {
       const brace = src.indexOf('{', i);
       const head = src.slice(i, brace).trim();
+      /* a flat at-rule holds declarations and no rules */
+      if (head.startsWith('@property') || head.startsWith('@font-face')) {
+        i = src.indexOf('}', brace) + 1;
+        continue;
+      }
       if (head.startsWith('@keyframes')) keyframes = true;
       else media = head;
       i = brace + 1;

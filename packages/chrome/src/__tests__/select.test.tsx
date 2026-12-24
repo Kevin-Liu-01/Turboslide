@@ -855,7 +855,7 @@ describe('placement and layer (3.6)', () => {
       matchWidth: true,
       maxHeight: SELECT_MAX_HEIGHT,
     });
-    expect(SELECT_MAX_HEIGHT).toBe(290);
+    expect(SELECT_MAX_HEIGHT).toBe(416);
     expect(list().style.position).toBe('fixed');
   });
 
@@ -1077,13 +1077,16 @@ describe('a trigger scrolled out of view (the last visual pass, F2)', () => {
   });
 });
 
-// The dropdown round's last visual pass (verify-final-3-visual.md), F8: a list of exactly ten rows
-// scrolled by 2 px and drew the scrollbar, since the cap counted the rows and the padding and not
-// the plate's 1 px border of a border-box list.
+// A list of exactly ten rows never scrolls: the cap counts the rows and the plate's own padding.
 describe('the ten row cap (the last visual pass, F8)', () => {
-  it('holds ten rows, the 4 px of padding above and below and the plate border, so ten rows never scroll', () => {
-    expect(SELECT_MAX_HEIGHT).toBe(SELECT_MAX_ROWS * SELECT_ROW_HEIGHT + 8 + 2);
+  it('holds ten rows and the plate’s padding above and below, so ten rows never scroll', () => {
     const here = import.meta.dirname ?? join(fileURLToPath(import.meta.url), '..');
+    const menu = readFileSync(join(here, '..', 'Menu.css'), 'utf8');
+    const plate = /\.ts-dropdown-list \{[^}]*\}/.exec(menu)?.[0] ?? '';
+    const padding = Number(/padding: (\d+)px/.exec(plate)?.[1]);
+    expect(SELECT_MAX_HEIGHT).toBe(SELECT_MAX_ROWS * SELECT_ROW_HEIGHT + 2 * padding);
+    const tokens = readFileSync(join(here, '..', 'tokens.css'), 'utf8');
+    expect(tokens).toContain(`--pt-row-h: ${SELECT_ROW_HEIGHT}px`);
     const css = readFileSync(join(here, '..', 'Select.css'), 'utf8');
     const rule = /\.ts-dropdown-list \{[^}]*\}/.exec(css)?.[0] ?? '';
     expect(rule).toContain(`max-height: ${SELECT_MAX_HEIGHT}px`);

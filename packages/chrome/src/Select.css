@@ -136,7 +136,7 @@
 }
 .ts-dropdown-list {
   min-width: 0;
-  max-height: 340px;
+  max-height: 416px;
 }
 
 .ts-dropdown-list[hidden] {

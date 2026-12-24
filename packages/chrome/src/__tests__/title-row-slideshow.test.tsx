@@ -274,7 +274,7 @@ describe('View > Mode > Viewing (docs/archive/rounds/RETURN.md 2.14 item 6)', ()
       'viewing',
     );
     expect(viewing.container.querySelector('[data-control="toolbar"]')).toBeNull();
-    expect(viewing.container.querySelector('.ts-menubar')).not.toBeNull();
+    expect(viewing.container.querySelector('[data-control="toolbar.menus"]')).not.toBeNull();
     cleanup();
     for (const mode of ['editing', 'commenting'] as const) {
       const { container } = render(<Harness input={input({ mode })} shell={shellState()} />);

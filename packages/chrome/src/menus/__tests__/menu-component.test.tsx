@@ -404,18 +404,18 @@ describe('the menu plate in its layer and on its anchor (docs/DESIGN.md 2.3, 2.4
       }) as DOMRect;
     document.body.append(anchor);
     render(<Harness anchor={{ kind: 'element', element: anchor }} placement="below" />);
-    /* the start: under the anchor's left edge with the 2 px gap, never hidden (a hidden list
+    /* the start: under the anchor's left edge with the 8 px gap, never hidden (a hidden list
        refuses the focus, VERIFICATION-3 finding 13) */
     expect(menu().style.visibility).toBe('');
     expect(menu().style.left).toBe('100px');
-    expect(menu().style.top).toBe('74px');
+    expect(menu().style.top).toBe('80px');
     /* the popover layer of the scale: jsdom has no Popover API, so the fallback writes the z-index */
     expect(menu().dataset.layer).toBe('popover');
     expect(menu().style.zIndex).toBe('50');
     await settlePlacement();
     expect(menu().style.position).toBe('fixed');
     expect(menu().style.left).toBe('100px');
-    expect(menu().style.top).toBe('74px');
+    expect(menu().style.top).toBe('80px');
     expect(menu().dataset.place).toBe('below');
     anchor.remove();
   });

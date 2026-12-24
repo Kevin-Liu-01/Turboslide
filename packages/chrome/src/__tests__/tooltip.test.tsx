@@ -378,9 +378,11 @@ describe('Tooltip', () => {
             Text box
           </button>
         </div>
-        <button type="button" {...tipProps({ name: 'Outside', doc: 'A control.' })}>
-          Outside
-        </button>
+        <button
+          type="button"
+          aria-label="Outside"
+          {...tipProps({ name: 'Outside', doc: 'A control.' })}
+        />
       </>,
     );
     const row = screen.getByRole('menuitem', { name: 'Text box' });

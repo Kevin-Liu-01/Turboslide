@@ -8,6 +8,7 @@ import type { EditorOverlayView } from '@turboslide/viewer/Editor';
 import { CHART_CELL_EVENT } from '@turboslide/viewer/Editor';
 import { handlesFor } from '@turboslide/viewer/Gestures';
 import type { MeasuredBoxes } from '@turboslide/viewer/Gestures';
+import { ROTATE_HANDLE_GAP_PX } from '@turboslide/viewer/rotate';
 
 import { EditorShellContext } from '../editor-shell-context';
 import type { EditorShellState } from '../editor-shell-context';
@@ -218,10 +219,10 @@ describe('Overlay on a freeform slide', () => {
     expect(ring.getAttribute('role')).toBe('slider');
     expect(ring.getAttribute('aria-valuenow')).toBe('0');
     expect(ring.dataset['shape']).toBe('ring');
-    /* the box a is 200..500 by 200..300 at k 0.5: the ring sits 24 px above the top centre */
+    /* the box a is 200..500 by 200..300 at k 0.5: the ring sits above the top centre */
     expect(ring.style.left).toBe('175px');
     /* the ring's top edge is the text ring's, 5 CSS px above the block's at this scale */
-    expect(ring.style.top).toBe(`${100 - 5 - 24}px`);
+    expect(ring.style.top).toBe(`${100 - 5 - ROTATE_HANDLE_GAP_PX}px`);
     fireEvent.keyDown(ring, { key: 'ArrowRight' });
     fireEvent.keyDown(ring, { key: 'ArrowLeft', shiftKey: true });
     const calls = (view.onHandleNudge as ReturnType<typeof vi.fn>).mock.calls;
@@ -440,7 +441,8 @@ describe('the table frame and the Edit data button (docs/archive/rounds/FEATURES
     const button = document.querySelector('[data-control="bar.chart.editData"]') as HTMLElement;
     expect(button.textContent).toBe('Edit data');
     expect(button.hasAttribute('title')).toBe(false);
-    expect(tipShown(button).name).toBe('Edit data');
+    /* its words are its name, so no tooltip says them again (tip.ts) */
+    expect(button.getAttribute('data-tip')).toBe('Edit data');
     fireEvent.click(button);
     expect(openPanel).toHaveBeenCalledWith('formatOptions', { section: 'chart' });
     /* the button sits under the ring's bottom left */

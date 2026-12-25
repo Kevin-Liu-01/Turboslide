@@ -13,39 +13,39 @@ export type FigureSize = {
 export const FIGURE_SIZES: Record<string, FigureSize> = {
   'editor-top': {
     width: 755,
-    height: 112,
+    height: 116,
     phone: {
-      width: 340,
-      height: 112,
+      width: 290,
+      height: 68,
     },
   },
   'title-row-share': {
-    width: 454,
-    height: 44,
+    width: 424,
+    height: 68,
     leader: {
       label: 'Share',
-      at: 73.8,
-      phoneAt: 60.9,
+      at: 33.4,
+      phoneAt: 17.2,
     },
     phone: {
-      width: 304,
-      height: 44,
+      width: 341,
+      height: 68,
     },
   },
   'share-dialog': {
     width: 520,
-    height: 444,
+    height: 652,
   },
   'file-download': {
-    width: 488,
-    height: 389,
+    width: 708,
+    height: 558,
   },
   'themes-panel': {
     width: 320,
     height: 416,
   },
   'viewer-bar': {
-    width: 634,
-    height: 52,
+    width: 718,
+    height: 68,
   },
 };

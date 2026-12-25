@@ -76,6 +76,10 @@
   color: var(--pt-dim);
 }
 
+.ts-appbar-search input {
+  text-overflow: ellipsis;
+}
+
 .ts-appbar-search input::placeholder {
   color: var(--pt-dim);
   opacity: 1;
@@ -1085,7 +1089,7 @@ html[data-home-view='covers'] .ts-home-page:has(.ts-recent > .ts-frame) .ts-rece
 
   /* the lockup and the page's end, then the search and the places */
   .ts-decks-band {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
     grid-template-rows: 52px 48px;
     gap: 0 8px;
     height: auto;
@@ -1102,26 +1106,30 @@ html[data-home-view='covers'] .ts-home-page:has(.ts-recent > .ts-frame) .ts-rece
   }
 
   .ts-decks-band-end {
-    grid-area: 1 / 2;
+    grid-area: 1 / 2 / 2 / 4;
+    justify-self: end;
   }
 
   .ts-appbar-search {
-    grid-area: 2 / 1;
+    grid-area: 2 / 1 / 3 / 3;
+    gap: 6px;
   }
 
+  /* the last name ends on the page's side, so the search has room for its words */
   .ts-decks-places {
-    grid-area: 2 / 2;
+    grid-area: 2 / 3;
     gap: 0;
+    margin-right: -8px;
   }
 
   /* a page without the search gives its row to the places */
   .ts-decks-band:not(:has(.ts-appbar-search)) .ts-decks-places {
     grid-column: 1 / -1;
-    margin-left: -12px;
+    margin-left: -8px;
   }
 
   .ts-decks-places .pt-ib {
-    padding: 0 12px;
+    padding: 0 8px;
   }
 
   .ts-recent-head,
@@ -1266,5 +1274,12 @@ html[data-home-view='covers'] .ts-home-page:has(.ts-recent > .ts-frame) .ts-rece
   .ts-start-pic {
     outline: 1px solid var(--pt-ink);
     outline-offset: -1px;
+  }
+}
+
+/* the narrowest phones: the mark stands alone, clear of Sign In */
+@media (max-width: 359px) {
+  .ts-decks-band .ts-brand-lockup-word {
+    display: none;
   }
 }

@@ -8,7 +8,7 @@
 
 /** The class names (SPEC-3 "The seams every builder types against", the renderer's DOM). */
 export const COLLAB_CLASSES = {
-  /** A remote caret's or pointer's name flag, 120 by 18, ellipsized (11 6.5). */
+  /** A remote caret's or pointer's name flag, 120 by 24, ellipsized (11 6.5). */
   flag: 'ts-flag',
   /** The "being edited by" outline at a block's box edge (11 6.7). */
   remoteOutline: 'ts-remote-outline',

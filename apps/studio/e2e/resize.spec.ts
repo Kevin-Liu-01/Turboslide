@@ -513,6 +513,9 @@ async function insertObject(page: Page, block: Record<string, unknown>, pos: Pos
 
 /* the objects sit in the left two thirds of the sheet: at 200 percent the scroller can then keep
    any handle under the stage centre, clear of the filmstrip and the open Format options panel */
+/** the handle's hit box in CSS pixels, the constant of the same name in the viewer's Gestures */
+const HANDLE_SQUARE = 12;
+
 const OBJECTS = {
   shape: { id: 'rs-rect', pos: { x: 120, y: 120, w: 240, h: 150 } },
   picture: { id: 'rs-picture', pos: { x: 460, y: 120, w: 240, h: 160 } },
@@ -682,10 +685,10 @@ test('the canvas with a rectangle, a picture, a text box and a group is set up',
      (cause R7: the slide change cut left the boxes 6 px low) */
   expect(geometry.ring).toEqual(geometry.wrapper);
   expect(geometry.nw).toEqual([
-    (geometry.wrapper?.[0] ?? 0) - 5.5,
-    (geometry.wrapper?.[1] ?? 0) - 5.5,
-    11,
-    11,
+    (geometry.wrapper?.[0] ?? 0) - HANDLE_SQUARE / 2,
+    (geometry.wrapper?.[1] ?? 0) - HANDLE_SQUARE / 2,
+    HANDLE_SQUARE,
+    HANDLE_SQUARE,
   ]);
 });
 

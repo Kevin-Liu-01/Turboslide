@@ -9,7 +9,7 @@ import { openMenu } from './open-menu';
 // browser contexts on one scratch deck against the dev server on the memory channel. The title
 // row's five fixed slots exist at first paint with nobody present; a second person's chip appears
 // in the presence slot without moving anything; the roster lists them with "Go to slide" (a label
-// cannot be followed, 4.4); a selection in B draws the outline and the 120 by 18 flag in A; the
+// cannot be followed, 4.4); a selection in B draws the outline and the 120 by 24 flag in A; the
 // pointer toggle flips through the toolbar's tail; Shift+Tab from the File menu focuses the
 // roster; the collaborator announcements speak on join; twenty simulated participants through the
 // presence channel (each a context of its own identity posting under the client id the server
@@ -245,15 +245,16 @@ test('the five fixed slots exist at first paint with nobody present and the page
   ]);
   const presence = page.locator('[data-control="title.presence"]');
   const box = await presence.boundingBox();
-  expect(box?.width).toBe(184);
-  expect(box?.height).toBe(32);
+  /* three chips in 28 and 26 px tracks, then the count, the roster and the own chip at 32 */
+  expect(box?.width).toBe(176);
+  expect(box?.height).toBe(40);
   await expect(presence.locator('.ts-presence-slot.is-empty')).toHaveCount(4);
   await expect(page.locator('[data-control="presence.more"]')).toHaveText('');
   /* docs/FOCUS.md 3.2 parks title.inbox and docs/archive/rounds/RETURN.md 4.3 draws no inbox slot while the
      plate is parked (the matrix row chrome.cluster.gaps-heights): in the default view the slot is
      in the DOM, empty and without a box; the plate is asserted with Tools > Advanced tools on,
      through the product's own row (C2-F17, b7's C2-R21: a parked row is asserted behind the
-     switch, never deleted), where the slot takes the plate's 32 px height. The switch is a
+     switch, never deleted), where the slot takes the band's 40 px control height. The switch is a
      seller's own act, so the row moving for it is not a layout shift of the load. */
   const inboxSlot = page.locator('[data-control="title.inbox.slot"]');
   await expect(inboxSlot).toHaveClass(/is-empty/);
@@ -264,7 +265,7 @@ test('the five fixed slots exist at first paint with nobody present and the page
   expect(await inboxSlot.boundingBox()).toBeNull();
   await setAdvancedTools(page, true);
   await expect(page.locator('[data-control="title.inbox"]')).toHaveAttribute('data-unread', '0');
-  expect((await inboxSlot.boundingBox())?.height).toBe(32);
+  expect((await inboxSlot.boundingBox())?.height).toBe(40);
   await context.close();
 });
 
@@ -324,7 +325,7 @@ test('a second person appears as a chip without moving the row; the roster lists
   await pageA.keyboard.press('Escape');
   await expect(roster).toHaveCount(0);
 
-  /* B selects the heading: A draws the outline and a 120 by 18 flag */
+  /* B selects the heading: A draws the outline and a 120 by 24 flag */
   await pageB
     .locator('.ts-stagewrap.ts-editor [data-block="h"]')
     .click({ position: { x: 4, y: 4 } });
@@ -334,7 +335,7 @@ test('a second person appears as a chip without moving the row; the roster lists
   await expect(flag).toBeVisible();
   const flagBox = await flag.boundingBox();
   expect(Math.round(flagBox?.width ?? 0)).toBe(120);
-  expect(Math.round(flagBox?.height ?? 0)).toBe(18);
+  expect(Math.round(flagBox?.height ?? 0)).toBe(24);
 
   /* the pointer toggle at the tail's end flips aria-pressed (a parked control, 3.3: drawn while
      the switch is on) */
@@ -466,7 +467,7 @@ async function simulatedParticipant(
   return { context, clientId, status: response.status(), body: await response.text() };
 }
 
-test('twenty simulated participants fill four chips and +16, the filmstrip chips and twenty flags at 120 by 18, with zero layout shift entries', async ({
+test('twenty simulated participants fill four chips and +16, the filmstrip chips and twenty flags at 120 by 24, with zero layout shift entries', async ({
   browser,
 }) => {
   test.setTimeout(180_000);
@@ -539,7 +540,7 @@ test('twenty simulated participants fill four chips and +16, the filmstrip chips
   );
   for (const [w, h] of boxes) {
     expect(w).toBe(120);
-    expect(h).toBe(18);
+    expect(h).toBe(24);
   }
   await expect(pageA.locator('.ts-remote-outline').first()).toBeVisible();
   /* zero layout shift entries through the walk (SPEC-3 16.5), read through visibleShifts (no

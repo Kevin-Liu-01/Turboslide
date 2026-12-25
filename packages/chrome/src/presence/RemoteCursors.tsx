@@ -36,7 +36,7 @@ import type { ViewerFacts } from './presence-model';
  * audit-people.md defect 5), the drag ghost (the box another person is moving or resizing, drawn
  * dashed at the carried position in their hue with "moving" on the flag while their pointer is
  * down; the block's own element stays where the document has it until the write lands), the
- * remote caret as a 2 px bar at the run's line box with its 120 by 18 flag above it (fading 3 s
+ * remote caret as a 2 px bar at the run's line box with its 120 by 24 flag above it (fading 3 s
  * after the caret last moved, the caret dimming after 30 s without a change of state; the bar
  * keeps its last box for CARET_KEEP_MS when the range cannot be measured, so a late frame never
  * draws at offset 0), and the pointer as Turboslide's own 12 by 16 polygon moved by transform

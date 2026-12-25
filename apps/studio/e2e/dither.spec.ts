@@ -226,10 +226,10 @@ test.describe.serial('the dither pipeline in the editor', () => {
     await installFrameLog(page);
     await openBackgroundDialog(page);
     await expect(page.locator('[data-control="dialog.background.picture"]')).toBeVisible();
-    // the thumbnail is a fixed 96 by 54 box before and after the file decodes (9.3)
+    // the thumbnail is a fixed 112 by 63 box before and after the file decodes (9.3)
     const thumb = page.locator('.ts-dialog-bg-thumb');
-    await expect(thumb).toHaveCSS('width', '96px');
-    await expect(thumb).toHaveCSS('height', '54px');
+    await expect(thumb).toHaveCSS('width', '112px');
+    await expect(thumb).toHaveCSS('height', '63px');
     // the DialogCheck's styled box covers its input: the label around it takes the click
     const beforeToggle = await revisionOf(page);
     await page.locator('[data-control="dialog.background.dither"]').locator('xpath=..').click();

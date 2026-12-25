@@ -143,9 +143,27 @@ trashed and deleted. The restrict, trash and delete writes were accepted, so eac
 purge call. A visitor whose link was revoked still got the deck in the body of a 404 for 1.8 s, gone
 at 3.5 s: `BLOB_ACCESS_TTL_MS` keeps an access record for 5 s on each instance, as production does.
 
-**Not proven:** that a purge removes a copy that exists, since no scratch deck can be made `open`
-and `gt-brand` was not touched; that it reaches every region; the preview's page in a browser. Every inline
-script of the five kept pages is admitted by its hash.
+**An edit clears a kept copy.** On 2026-12-25 one line of the preview's own `gt-brand` was edited
+and put back (revisions 26 to 28), with the page's copy kept before each write. The preview's deck
+documents are a separate store: its deck list differs from production's.
+
+| Write | Old copy still served after the save's answer | First right open asked | It arrived | Wrong opens after it |
+| ----- | --------------------------------------------- | ---------------------- | ---------- | -------------------- |
+| Edit  | two opens, the last at 0.13 s                 | 0.25 s                 | 6.4 s      | 0 in 12 s            |
+| Undo  | one open, at once                             | 0.13 s                 | 1.7 s      | 0 in 12 s            |
+
+A second address of the page (`?i=1`) and the other slides' answer were cleared too. The visitor
+who opens a deck first after an edit waits while the page is made (6.2 s and 1.6 s here); the next
+ones got it in 17 to 54 ms. All 85 slides ended equal to the start, and production's deck did not
+change.
+
+**Not proven on Vercel:** that restricting, trashing or deleting a deck removes a copy that exists,
+since no scratch deck can be made `open` and `gt-brand` cannot be made `open` again. Those writes
+delete the same tag as an edit, before the write and again after it, and are refused when the first
+delete fails; `page-copy.test.ts` covers that order and the share and deletion refusals against a
+stand-in CDN. Also not proven: that a delete reaches every region, since every read here came from
+one machine in the western United States; the preview's page in a browser. Every inline script of the
+five kept pages is admitted by its hash.
 
 The hosted smoke without the bearer passes 53 of 53. Two rows changed after its first runs. The one
 for `/Deck/<deck>` expected the proxy's nonce, but the platform's rewrite minds no case, so the

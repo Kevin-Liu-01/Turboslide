@@ -299,6 +299,8 @@ async function readLinks(): Promise<typeof links> {
     edit: await copyRow('edit'),
   };
 }
+/** Whether a followed link reached its deck: `/open` is where it opens, and where a dead one stays. */
+const pastTheLink = (u: URL): boolean => !u.pathname.startsWith('/s/') && u.pathname !== '/open';
 /** Follows a copied link in a second context and answers the path it landed on. */
 async function landingOf(browser: import('@playwright/test').Browser, url: string) {
   const { context: other, page: visitor } = await otherContext(browser);
@@ -311,7 +313,7 @@ async function landingOf(browser: import('@playwright/test').Browser, url: strin
     expect(status, `the share link ${url.replace(/\/s\/.*$/, '/s/<token>')} opens`).toBeLessThan(
       400,
     );
-    await visitor.waitForURL((u) => !u.pathname.startsWith('/s/'), { timeout: 20_000 });
+    await visitor.waitForURL(pastTheLink, { timeout: 20_000 });
     const landed = new URL(visitor.url());
     return { path: landed.pathname, search: landed.search };
   } finally {
@@ -1583,7 +1585,7 @@ test(title('share.dialog.co-edit-from-copied-link'), async ({ browser }) => {
   try {
     const res = await second.goto(copied);
     expect(res?.status() ?? 0, 'the copied address opens').toBeLessThan(400);
-    await second.waitForURL((u) => !u.pathname.startsWith('/s/'), { timeout: 30_000 });
+    await second.waitForURL(pastTheLink, { timeout: 30_000 });
     await waitEditor(second);
     await expect(
       second.locator('.pt-viewer:not(.ts-skeleton)').first(),
@@ -1743,7 +1745,7 @@ test(title('brand.surfaces.viewer-and-show'), async ({ browser }) => {
   let viewer: { blue: string | null; heading: string | null; logo: boolean } | null = null;
   try {
     await visitor.goto(links.view);
-    await visitor.waitForURL((u) => !u.pathname.startsWith('/s/'), { timeout: 30_000 });
+    await visitor.waitForURL(pastTheLink, { timeout: 30_000 });
     await visitor.waitForSelector('.ts-sheet, .pt-slide', { timeout: 30_000 });
     await visitor.waitForTimeout(800);
     viewer = await surface(visitor, '.pt-viewer');
@@ -1787,7 +1789,7 @@ test(title('assist.viewer.disabled'), async ({ browser }) => {
   const { context: other, page: visitor } = await otherContext(browser);
   try {
     await visitor.goto(links.view);
-    await visitor.waitForURL((u) => !u.pathname.startsWith('/s/'), { timeout: 30_000 });
+    await visitor.waitForURL(pastTheLink, { timeout: 30_000 });
     await visitor.waitForSelector('.pt-viewer', { timeout: 30_000 });
     await visitor.waitForTimeout(600);
     const button = ctl(visitor, 'title.assist');
@@ -2873,9 +2875,7 @@ test(title('realtime.share-link.every-instance'), async ({ browser }) => {
       const status = answer?.status() ?? 0;
       let landed = 'no editor';
       if (status < 400) {
-        await visitor
-          .waitForURL((u) => !u.pathname.startsWith('/s/'), { timeout: 20_000 })
-          .catch(() => undefined);
+        await visitor.waitForURL(pastTheLink, { timeout: 20_000 }).catch(() => undefined);
         if (new RegExp(`/edit/${deck}`).test(visitor.url())) {
           const ready = await waitEditor(visitor)
             .then(() => true)

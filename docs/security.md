@@ -346,7 +346,7 @@ middleware runs in this order on every request: the principal middleware (the co
 security headers middleware, the JSON content type rule, the CSRF middleware.
 
 Headers on every answer: `X-Content-Type-Options: nosniff`, `Referrer-Policy:
-strict-origin-when-cross-origin` (`no-referrer` on `/s/*`), `Permissions-Policy`, `X-Request-Id`
+strict-origin-when-cross-origin` (`no-referrer` on `/s/*` and `/open`), `Permissions-Policy`, `X-Request-Id`
 (Vercel's id or one minted here; error bodies carry it and never a stack), `X-Frame-Options: DENY`
 and `Cross-Origin-Opener-Policy: same-origin` on every route except `/embed/:id`,
 `Cross-Origin-Resource-Policy: same-site` on the asset routes, `Cache-Control: no-store` on every

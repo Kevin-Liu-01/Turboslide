@@ -213,6 +213,9 @@ const PHOTOGRAPH = { pattern: 'bayer8', black: 120, white: 230, gamma: 0.9 };
 let collaborator = null;
 /** whether the studio's auth routes answer on this base (the Sign in row's predicate, 7.3, 7.5) */
 let signInAvailableCache = null;
+/** A share link that has not reached its deck: the link itself, or the page it opens in. */
+const opening = (url) => url.includes('/s/') || new URL(url).pathname === '/open';
+
 async function signInAvailable(page) {
   if (signInAvailableCache !== null) return signInAvailableCache;
   signInAvailableCache = await page
@@ -5840,7 +5843,7 @@ async function roleStates(page, browser, deckId, tag) {
   const viewer = await viewerContext.newPage();
   try {
     await viewer.goto(viewerLink.url, { waitUntil: 'domcontentloaded' });
-    const landed = await waitFor(async () => (viewer.url().includes('/s/') ? null : viewer.url()), {
+    const landed = await waitFor(async () => (opening(viewer.url()) ? null : viewer.url()), {
       timeout: 15_000,
     });
     const landedPath = landed ? new URL(landed).pathname : viewer.url();
@@ -5971,7 +5974,7 @@ async function roleStates(page, browser, deckId, tag) {
     try {
       await commenter.goto(commenterLink.url, { waitUntil: 'domcontentloaded' });
       const landed = await waitFor(
-        async () => (commenter.url().includes('/s/') ? null : commenter.url()),
+        async () => (opening(commenter.url()) ? null : commenter.url()),
         { timeout: 15_000 },
       );
       const landedPath = landed ? new URL(landed).pathname : commenter.url();

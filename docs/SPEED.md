@@ -199,12 +199,14 @@ stores a hash of the token. So the copy moves to the realtime Worker, which does
    other request, a link card's reader included, takes the old route.
 2. The page's first script takes the token out of the address, keeps it in this tab's
    `sessionStorage` until the deck is open, so that a reload works, and posts it to the Worker.
-3. The Worker hashes the token and answers the link's **view**: the deck's title, its number of
-   slides and the drawing of its first shown slide. The script draws it where the editor's sheet will
-   stand.
+3. The Worker hashes the token and answers the link's **view**: the deck's title and the drawing of
+   its first shown slide. The script draws it where the editor's sheet will stand. A deck whose first
+   slide has a picture that only this app can serve, or a drawing too large for the Worker, has no
+   view, and the skeleton stands until step 4.
 4. At the same time the page posts the token to `/s/open`, which does what `/s/<token>` did: the
-   same fresh lookup, the same grant and the same cookies. Then the page reads the deck as the
-   editor does, the editor replaces the drawing and the address becomes `/edit/<id>`.
+   same fresh lookup, the same grant and the same cookies, the identity of a first visit included.
+   Then the page reads the deck as the editor does, the editor replaces the drawing, the address
+   becomes `/edit/<id>` and the tab forgets the token.
 
 A view holds what every holder of a live link may see and nothing about the visitor, so a viewer, a
 commenter, an editor and a signed in person get the same one. The role, the tools, the notes and the
@@ -244,6 +246,11 @@ cannot return with the next version. An older app over a new Worker does not kno
 Worker also closes a deck when the app reports a change of access or removes the deck, and
 turning realtime off, the first step of the rollback, stops every view.
 
+**What does not end a view**: an access change that does not pass this app's own servers. A preview
+writes to the same Blob store as the live site but talks to its own Worker, and a script on the store
+talks to none, so a link turned off that way keeps showing its first slide on the live site for up to
+a day, or until the deck's access changes there. The copies of step 1 have the same limit.
+
 **Left out, as changes of their own**
 
 - The two to three and a half seconds in which a person already inside a deck is still served after
@@ -251,6 +258,44 @@ turning realtime off, the first step of the rollback, stops every view.
   (`BLOB_ACCESS_TTL_MS`). It is not a kept copy, and shortening it adds a store read to every request.
 - The slow first open after an edit of an open deck such as `gt-brand`. Links do not have it.
 - The tools and the other slides still wait for the server, which can be asleep.
+- A deck in the trash still opens read only in the editor for whoever could read it, a link's holder
+  included (`docs/security.md`). That is the product's rule and no view serves it.
+
+## Decks shared by link: built and tested on this Mac, 2026-12-25
+
+Nothing of this is deployed. It needs, in this order, the Worker's D1 migration `0007_link_doors.sql`
+and a Worker deploy, then the app. `/open` learns the Worker's address when it is built, so
+`TURBOSLIDE_ROOM_HOST` is set for the build. A rollback turns realtime off first or raises
+`doorsFrom`.
+
+`/open` and the docs pages change only with a deployment, and the CDN keys its copies by deployment,
+so these copies are now kept for a year instead of a day.
+
+**How access ends** (`apps/studio/src/server/link-doors.test.ts`, over the real access store and deck
+collection on the Blob fake, the real Worker client and the Worker's own rules on SQLite): a link
+turned off, a link replaced, a deck restricted, trashed and deleted each end the view before the
+change is stored. A close the Worker does not confirm refuses all of them. A view being made while
+the link is turned off is refused, and a write that fails leaves the doors shut. An editor's link and
+a viewer's link give two visitors their own cookies and roles, and the server's answer holds no token.
+
+**In a browser**, a production build and the Worker under `wrangler dev`, with scratch decks removed
+by id:
+
+- The first slide drew at 60 ms and the editor at 178 ms, where nothing sleeps. The slide and its
+  heading stood on the same pixels before and after, with no layout shift, in light and dark.
+- The token was in one address, the link's own. It was in no answer of the app, and after the deck
+  opened it was not in the address, the page, its storage or its script.
+- The viewer and editor links kept their roles over a reload, and a Present link landed on the show.
+- A reload before the deck was open opened it. With the Worker unreachable the link opened too, as a
+  skeleton first.
+- After turning the viewer link off, the Worker refused it at once, its earlier visitor was out and
+  the other link still opened. Restricting and trashing refused every link at once.
+- The next visitor saw an edit in the first drawing.
+
+**Not measured**: the time on Vercel, which is the reason for the change, after ten idle minutes or
+in another region. **Not proven on Vercel**: that its CDN answers the redirect without a function and
+with the headers `next.config.ts` gives it, which `next start` leaves out. Pictures on the Blob store were not in a drawing: a local deck's
+pictures come from the app, so the copy of the GT template opened with a skeleton.
 
 ## The plan
 

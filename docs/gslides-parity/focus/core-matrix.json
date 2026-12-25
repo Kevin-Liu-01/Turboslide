@@ -4870,7 +4870,7 @@
     {
       "id": "slides.import.tiles-in-view-first",
       "feature": "slides",
-      "interaction": "File > Import slides, the GT brand deck, its tile pictures fetched once before (a warm server) and then answered 1 s late by the page's route (the scroll outruns the answers, as production's renders did), the list again from Back, the tile list scrolled to its end over 8 s with the wheel: every tile in view at the end draws its picture within 3 s of the scroll, no tile the scroll left more than 200 px behind keeps a picture request out, and the requests of tiles the scroll left end (net::ERR_ABORTED)",
+      "interaction": "File > Import slides, the GT brand deck, its tile pictures fetched once before (a warm server) and then answered 1 s late by the page's route (the scroll outruns the answers, as production's renders did), the list again from Back, the tile list scrolled to its end over 5 s with the wheel: every tile in view at the end draws its picture within 3 s of the scroll, no tile the scroll left more than 200 px behind keeps a picture request out, and the requests of tiles the scroll left end (net::ERR_ABORTED)",
       "driver": "core/slides.spec.ts",
       "today": "works",
       "evidence": "verify-r1.md finding 6; VERIFICATION.md Round 1 pass 2 P2-1 (the 8 tiles in view at the end blank 20 s after the scroll). Lane A's readings on its dev server (port 4601, tmp store) 2026-10-05: the dialog and gate of 9c8df2f2 put back for one run, 18:58:29Z at load 112.4, red with 0 of 7 tiles in view drawn at 3095 ms; the fix passed at 19:06:53Z to 19:11:42Z (two runs, load 90.8 to 113.1) and at 19:12:50Z (load 91.6 to 109.8, 7 of 7 drawn 1280 ms after the scroll, 68 of 81 tile requests ended by a leave)",
@@ -9689,7 +9689,7 @@
     {
       "id": "versions.title-row.last-edit-inline",
       "feature": "versions",
-      "interaction": "At 1280 and 1440 the title row draws \"Last edit\" as text beside the clock",
+      "interaction": "At 1280 and 1440, with Time of last edit on in Customize, the title row draws \"Last edit\" as text beside the clock",
       "driver": "core/documents.spec.ts",
       "today": "broken",
       "severity": 2,

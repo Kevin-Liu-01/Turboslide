@@ -213,7 +213,9 @@ export async function run(t) {
         return page.evaluate(
           ([pre, vh]) => {
             const first = document.querySelector(`[data-control^="${pre}.pick."]`);
+            /* the anchored plate is the element that ends in the window and scrolls */
             const plate =
+              first?.closest('.ts-plate-anchored') ??
               first?.closest(
                 '.ts-picker, .ts-plate, [data-control$=".plate"], [role="dialog"], [role="menu"]',
               ) ??

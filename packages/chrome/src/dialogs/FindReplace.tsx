@@ -269,71 +269,76 @@ export function FindReplaceDialog() {
         },
       ]}
     >
-      <div className="pt-field is-hero ts-find-field">
-        <input
-          ref={findField}
-          type="text"
-          value={find}
-          placeholder={DIALOGS.findReplace.find}
-          autoFocus
-          aria-label={DIALOGS.findReplace.find}
-          data-control="dialog.findReplace.find"
-          autoComplete="off"
-          {...findTip}
-          onChange={(event) => {
-            setFind(event.target.value);
-            setDone(null);
-            setStepped(null);
-          }}
-          /* Enter in the query steps to the next match, as Google's dialog does; the Dialog's own
+      <div className="ts-find-fields">
+        <div className="pt-field is-hero ts-find-field">
+          <input
+            ref={findField}
+            type="text"
+            value={find}
+            placeholder={DIALOGS.findReplace.find}
+            autoFocus
+            aria-label={DIALOGS.findReplace.find}
+            data-control="dialog.findReplace.find"
+            autoComplete="off"
+            {...findTip}
+            onChange={(event) => {
+              setFind(event.target.value);
+              setDone(null);
+              setStepped(null);
+            }}
+            /* Enter in the query steps to the next match, as Google's dialog does; the Dialog's own
                Enter ran the primary action, Replace all, and an empty Replace field then erased every
                match (the product round's probe on the shortcut row) */
-          onKeyDown={(event) => {
-            if (event.key !== 'Enter') return;
-            event.preventDefault();
-            event.stopPropagation();
-            go(1);
-          }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter') return;
+              event.preventDefault();
+              event.stopPropagation();
+              go(1);
+            }}
+          />
+          {find !== '' ? (
+            <p className="ts-find-count" role="status" data-control="dialog.findReplace.count">
+              {matches.length === 0 ? 'No matches' : `${current + 1} of ${matches.length}`}
+            </p>
+          ) : null}
+        </div>
+        <input
+          className="pt-field is-hero"
+          type="text"
+          value={replace}
+          placeholder={DIALOGS.findReplace.replaceWith}
+          aria-label={DIALOGS.findReplace.replaceWith}
+          data-control="dialog.findReplace.replace"
+          autoComplete="off"
+          {...replaceTip}
+          onChange={(event) => setReplace(event.target.value)}
         />
-        {find !== '' ? (
-          <p className="ts-find-count" role="status" data-control="dialog.findReplace.count">
-            {matches.length === 0 ? 'No matches' : `${current + 1} of ${matches.length}`}
-          </p>
-        ) : null}
-        <button
-          type="button"
-          className="pt-ib pt-icon"
-          disabled={matches.length === 0}
-          aria-label={DIALOGS.findReplace.prev}
-          data-control="dialog.findReplace.prev"
-          onClick={() => go(-1)}
-          {...tipProps({ name: DIALOGS.findReplace.prev, doc: 'The previous match' })}
-        >
-          <Icon name="chevron-up" />
-        </button>
-        <button
-          type="button"
-          className="pt-ib pt-icon"
-          disabled={matches.length === 0}
-          aria-label={DIALOGS.findReplace.next}
-          data-control="dialog.findReplace.next"
-          onClick={() => go(1)}
-          {...tipProps({ name: DIALOGS.findReplace.next, doc: 'The next match', key: 'Enter' })}
-        >
-          <Icon name="chevron-down" />
-        </button>
+        {/* after the two fields, so Tab goes from the words to find to the words that replace them */}
+        <div className="ts-find-steps">
+          <button
+            type="button"
+            className="pt-ib pt-icon"
+            disabled={matches.length === 0}
+            aria-label={DIALOGS.findReplace.prev}
+            data-control="dialog.findReplace.prev"
+            onClick={() => go(-1)}
+            {...tipProps({ name: DIALOGS.findReplace.prev, doc: 'The previous match' })}
+          >
+            <Icon name="chevron-up" />
+          </button>
+          <button
+            type="button"
+            className="pt-ib pt-icon"
+            disabled={matches.length === 0}
+            aria-label={DIALOGS.findReplace.next}
+            data-control="dialog.findReplace.next"
+            onClick={() => go(1)}
+            {...tipProps({ name: DIALOGS.findReplace.next, doc: 'The next match', key: 'Enter' })}
+          >
+            <Icon name="chevron-down" />
+          </button>
+        </div>
       </div>
-      <input
-        className="pt-field is-hero"
-        type="text"
-        value={replace}
-        placeholder={DIALOGS.findReplace.replaceWith}
-        aria-label={DIALOGS.findReplace.replaceWith}
-        data-control="dialog.findReplace.replace"
-        autoComplete="off"
-        {...replaceTip}
-        onChange={(event) => setReplace(event.target.value)}
-      />
       <div className="ts-find-foot">
         <DialogCheck
           label={DIALOGS.findReplace.matchCase}

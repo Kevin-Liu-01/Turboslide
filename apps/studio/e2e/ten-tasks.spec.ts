@@ -258,6 +258,9 @@ test('task 1: open the right deck from the home page in one click', async ({ pag
   const k = counter(page);
   await page.goto('/decks');
   await page.locator('.ts-home-page[data-hydrated]').waitFor({ timeout: 30_000 });
+  /* the grid, a view the page remembers, opens any deck in one click; among covers a deck beside
+     the middle one comes to the middle first */
+  await control(page, 'home.view.grid').click();
   await k.click(control(page, `home.open.${DECK}`));
   await expect(page).toHaveURL(new RegExp(`/edit/${DECK}`));
   await editorReady(page);

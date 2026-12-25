@@ -1,9 +1,30 @@
-/* Edit > Find and replace: the count and the two steps stand inside the find field. */
-.ts-find-field {
+/* Edit > Find and replace: the count and the two steps stand inside the find field. The steps come
+   after both fields in the page, and the grid puts them back over the first one's end. */
+.ts-find-fields {
+  display: grid;
+  gap: inherit;
+}
+
+.ts-find-fields > .pt-field {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.ts-find-fields > .pt-field.ts-find-field {
+  grid-row: 1;
   display: flex;
   align-items: center;
   gap: 2px;
-  padding-right: 6px;
+  padding-right: calc(var(--pt-ctl-h) * 2 + 8px);
+}
+
+.ts-find-steps {
+  grid-area: 1 / 1;
+  align-self: center;
+  justify-self: end;
+  display: flex;
+  gap: 2px;
+  margin-right: 6px;
 }
 
 .ts-dialog-body .ts-find-count {

@@ -106,6 +106,8 @@ function seedFromBlank(id: string): void {
 
 test('Download on a home card downloads the deck as a zip', async ({ page }) => {
   await openDecks(page);
+  /* the grid puts every card's More key in reach; covers give it to the middle deck */
+  await page.locator('[data-control="home.view.grid"]').click();
   const card = page.locator(`[data-control="home.card.${DECK}"]`);
   await expect(card).toBeVisible();
   await page.locator(`[data-control="home.more.${DECK}"]`).click();

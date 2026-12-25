@@ -314,6 +314,8 @@ async function check(page: Page, control: string): Promise<void> {
   const box = ctl(page, control);
   const input = box.locator('input').first();
   const target = (await input.count()) > 0 ? input : box;
+  /* the dialog unfolds More options: a trial click waits until the box stands still */
+  await box.click({ trial: true });
   if (!(await target.isChecked().catch(() => false))) await target.click({ force: true });
 }
 /**
@@ -3374,12 +3376,10 @@ test(title('export.print.opens'), async () => {
       document.querySelector('[data-control="print.pages"]')?.getAttribute('data-count') ?? 0,
     ),
   }));
-  /* the checked box is the chrome's DialogCheck (docs/archive/rounds/POLISH.md 2.7 item 83; audit-pages item
-     39): the native input is clipped to a point (Dialog.css `.ts-dialog-check input`) and the
-     drawn `.ts-dialog-check-box` beside it takes the ink ground with a tick its `::after` draws
-     once checked. The row checks the box through its label, reads the drawing, and unchecks it
-     before the download. The ship's run of record read the clipped input as a drawn native
-     control twice (the polish fix round 3, B6) */
+  /* the checked box is the chrome's DialogCheck: the native input lies over the row, clear
+     (Dialog.css `.ts-dialog-check input`), and the drawn `.ts-dialog-check-box` beside it takes
+     the ink ground with a tick its `::after` grows once checked. The row checks the box through
+     its label, reads the drawing, and unchecks it before the download */
   const tick = await (async () => {
     const input = page.locator('input[data-control="print.skipped"]').first();
     if ((await input.count()) === 0) return null;
@@ -3390,7 +3390,6 @@ test(title('export.print.opens'), async () => {
       const inp = el.querySelector('input');
       const box = el.querySelector('.ts-dialog-check-box');
       const after = box ? getComputedStyle(box, '::after') : null;
-      const r = inp?.getBoundingClientRect() ?? null;
       return {
         checked: inp?.checked ?? null,
         box: box !== null,
@@ -3398,14 +3397,10 @@ test(title('export.print.opens'), async () => {
         tick:
           after !== null &&
           after.content !== 'none' &&
-          parseFloat(after.borderRightWidth) > 0 &&
+          after.clipPath !== 'none' &&
+          after.scale === '1' &&
           parseFloat(after.height) > 0,
-        nativeHidden:
-          inp !== null &&
-          r !== null &&
-          r.width <= 1 &&
-          r.height <= 1 &&
-          getComputedStyle(inp).clip !== 'auto',
+        nativeHidden: inp !== null && getComputedStyle(inp).opacity === '0',
       };
     });
     await label.click({ timeout: 5000 });
@@ -3430,7 +3425,7 @@ test(title('export.print.opens'), async () => {
   expect(tick, "the print bar draws the chrome's check row").not.toBeNull();
   expect(tick!.checked, 'the box checks on a click').toBe(true);
   expect(tick!.box && tick!.tick, "the checked box shows the chrome's tick").toBe(true);
-  expect(tick!.nativeHidden, 'the native control is clipped away').toBe(true);
+  expect(tick!.nativeHidden, 'the native control is not drawn').toBe(true);
   expect(enabled, 'Download as PDF stays enabled after one file').toBe(true);
 });
 

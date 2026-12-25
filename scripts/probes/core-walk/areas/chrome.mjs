@@ -481,7 +481,8 @@ export async function run(t) {
       const c = await cluster();
       await page.setViewportSize(VIEWPORT);
       await t.sleep(500);
-      const labelGone = !c.label || !c.label.visible || c.label.w === 0;
+      /* the word leaves the eye and stays in the key's name: a clipped 1 px box */
+      const labelGone = !c.label || !c.label.visible || c.label.w <= 1;
       return {
         ok:
           c.viewport === 900 &&

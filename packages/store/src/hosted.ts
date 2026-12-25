@@ -8,6 +8,7 @@
 import { existsSync } from 'node:fs';
 import { join, normalize, resolve, sep } from 'node:path';
 
+import type { DeckDocument } from '@turboslide/schema/deck';
 import { SLUG_PATTERN } from '@turboslide/schema/ids';
 
 import type { BlobClient, DeckCardFacts } from './blob-store.ts';
@@ -109,6 +110,14 @@ export type HostedDecks = {
   head: (deckId: string) => Promise<DeckHead | null>;
   /** the store for a deck; a RangeError when the deck is missing */
   open: (deckId: string) => Promise<DeckStore>;
+  /**
+   * The current document for a reader who only looks (docs/SPEED.md step 1): on Blob the head of
+   * the manifest and the one snapshot object its etag names, without a mirror, the version records
+   * or the seed. Null when the store has no such object at the head (the deck is missing, or its
+   * newest commit stored no snapshot) and when this instance mirrors the deck already; the caller
+   * then opens the deck. Absent on the backends whose decks are on disk.
+   */
+  view?: (deckId: string) => Promise<DeckDocument | null>;
   create: (input: CreateDeckInput) => Promise<CreateDeckResult>;
   /** Make a copy (gslides-parity SPEC 7.5 deck.copy): a new deck from an existing one */
   copy: (input: CopyDeckInput, baseRevision?: number) => Promise<CopyDeckResult>;

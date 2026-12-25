@@ -1181,6 +1181,94 @@ describe('hosted stores', () => {
     });
 
     it.skipIf(kind !== 'blob')(
+      'reads a document for a viewer from one object, without the mirror (docs/SPEED.md step 1)',
+      async () => {
+        const stored = memoryBlobClient();
+        const writer = collection('blob', join(root, 'overlay-view-1'), stored);
+        const id = (await writer.create({ name: 'Viewed deck', from: 'gt-brand' })).deckId;
+        const store = await writer.open(id);
+        const commit = async (value: number) => {
+          const revision = await store.revision();
+          expect(
+            (
+              await store.write({
+                baseRevision: revision,
+                author: agentA,
+                mutations: [setSize(value)],
+              })
+            ).ok,
+          ).toBe(true);
+          return (await store.read()).document;
+        };
+        const first = await commit(24);
+
+        const reader = collection('blob', join(root, 'overlay-view-2'), stored);
+        const from = stored.calls.length;
+        expect(await reader.view?.(id)).toEqual(first);
+        expect(stored.calls.slice(from).map((call) => call.op)).toEqual(['head', 'get']);
+        expect(existsSync(join(root, 'overlay-view-2', 'decks', id))).toBe(false);
+
+        // the same manifest is answered from memory, as a copy its caller may change
+        const again = await reader.view?.(id);
+        expect(stored.calls.slice(from).map((call) => call.op)).toEqual(['head', 'get', 'head']);
+        again!.deck.title = 'Changed by its caller';
+        expect(await reader.view?.(id)).toEqual(first);
+
+        // a commit moves the manifest past the memory; one that stored no snapshot has to be
+        // opened, until a named version stores it
+        const second = await commit(22);
+        expect(await reader.view?.(id)).toBeNull();
+        await store.saveVersion(agentA, 'Before the review');
+        expect(await reader.view?.(id)).toEqual(second);
+        // the trash stamp moves it too: a trashed deck is never read as one that stands
+        await writer.trash(id);
+        const trashed = await reader.view?.(id);
+        expect(trashed === null || trashed?.deck.trashedAt === clock).toBe(true);
+
+        // an instance that mirrors the deck, a missing deck and an id that is no slug: open it
+        expect(await writer.view?.(id)).toBeNull();
+        expect(await reader.view?.('nope')).toBeNull();
+        expect(await reader.view?.('../gt-brand')).toBeNull();
+      },
+    );
+
+    it.skipIf(kind !== 'blob')(
+      'answers a viewer nothing when the manifest names no stored snapshot or another document',
+      async () => {
+        const stored = memoryBlobClient();
+        const writer = collection('blob', join(root, 'overlay-view-3'), stored);
+        const id = (await writer.create({ name: 'Viewed deck', from: 'gt-brand' })).deckId;
+        const store = await writer.open(id);
+        const outcome = await store.write({
+          baseRevision: await store.revision(),
+          author: agentA,
+          mutations: [setSize(24)],
+        });
+        expect(outcome.ok).toBe(true);
+        const reader = () => collection('blob', join(root, 'overlay-view-4'), stored);
+        expect(await reader().view?.(id)).not.toBeNull();
+        const keys = [...stored.blobs.keys()].filter((key) =>
+          key.startsWith(`decks/${id}/snapshots/`),
+        );
+        const current = [];
+        for (const key of keys) {
+          const held = stored.blobs.get(key)!;
+          stored.blobs.delete(key);
+          if ((await reader().view?.(id)) === null) current.push([key, held] as const);
+          else stored.blobs.set(key, held);
+        }
+        expect(current.length).toBeGreaterThan(0);
+        for (const [key, held] of current) {
+          const other = JSON.parse(new TextDecoder().decode(held.bytes)) as DeckDocument;
+          other.deck.title = 'Another document';
+          const bytes = new TextEncoder().encode(JSON.stringify(other));
+          stored.blobs.set(key, { ...held, bytes });
+        }
+        expect(await reader().view?.(id)).toBeNull();
+      },
+    );
+
+    it.skipIf(kind !== 'blob')(
       "keeps the card's appearance and first slide from the manifest bytes a listing proved, so an instance without the deck's mirror draws the same card (the sync and costs round's ship, VERIFICATION.md pass 2 F3)",
       async () => {
         const fake = memoryBlobClient();

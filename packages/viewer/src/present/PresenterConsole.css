@@ -146,8 +146,10 @@
   background: var(--pt-tone-2);
 }
 
+/* the number stands beside the key back, so the next slide's title moves nothing */
 .ts-presenter-counter {
   flex: 1 1 auto;
+  justify-content: flex-start;
   min-width: 0;
   font-variant-numeric: var(--pt-numerals);
 }

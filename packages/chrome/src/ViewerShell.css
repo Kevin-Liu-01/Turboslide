@@ -31,6 +31,11 @@ html[data-boot-density='outline'] .pt-viewer:not(.is-editor, [data-settled]) {
   --pt-sb-w: 248px;
 }
 
+/* the page arrives with cards in the list; a list kept as names waits for its names */
+html[data-boot-density='outline'] .pt-viewer:not(.is-editor, [data-settled]) .pt-tree {
+  visibility: hidden;
+}
+
 /* the list is off, the window is narrow, or a show is on: its column closes at once and the slab
    moves by itself, so the stage never resizes over many frames */
 .pt-viewer[data-sb='0'],

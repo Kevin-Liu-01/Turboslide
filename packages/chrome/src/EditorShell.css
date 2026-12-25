@@ -27,15 +27,17 @@
   --ts-inspector: calc(var(--pt-panel-w) + var(--pt-gap));
 }
 
-/* the column is kept from the first paint for an inspector that opens with the editor */
+/* the column is kept from the first paint for an inspector that opens with the editor, which it
+   does for a person who can edit */
 @media (min-width: 1200px) {
-  :root[data-boot-panel] .pt-viewer.is-editor:not([data-settled]) {
+  :root[data-boot-panel]
+    .pt-viewer.is-editor:not([data-settled], :has(> .ts-toolbar.is-view-only)) {
     --ts-inspector: calc(var(--pt-panel-w) + var(--pt-gap));
   }
 }
 
 /* and it is simply there, with no arrival */
-.pt-viewer.is-editor:not([data-settled]) > .ts-rpanel {
+.pt-viewer.is-editor[data-rpanel-stands] > .ts-rpanel {
   animation: none;
 }
 

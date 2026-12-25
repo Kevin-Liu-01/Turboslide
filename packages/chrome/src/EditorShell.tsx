@@ -563,8 +563,14 @@ export function EditorShell({
   useEffect(() => {
     const root = stageRef.current?.closest<HTMLElement>('.pt-viewer');
     if (!root) return;
-    if (panel === null) root.removeAttribute('data-rpanel');
-    else root.setAttribute('data-rpanel', panel);
+    if (panel === null) {
+      root.removeAttribute('data-rpanel');
+      root.removeAttribute('data-rpanel-stands');
+      return;
+    }
+    root.setAttribute('data-rpanel', panel);
+    /* a panel that opens with the editor stands there already; one opened later slides in */
+    if (!root.hasAttribute('data-settled')) root.setAttribute('data-rpanel-stands', '');
   }, [panel, stageRef]);
 
   /* View > Mode on the root, so the stage and the stylesheet read it (SPEC-3 5.3, 6.3) */

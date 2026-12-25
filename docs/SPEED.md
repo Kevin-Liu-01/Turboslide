@@ -113,10 +113,44 @@ readings are one process of the six; the other five stayed at 178 to 261, 260 to
 With the deck requested first in the process instead, it took 367 to 503 ms in four processes; that
 order was not read before the change. The gain is the open that no longer reaches a function, which only a deployment can show.
 
-Not proven until a preview exists: the 300 ms rule itself, that the CDN keeps and returns these
-answers, that a purge reaches every region, that the platform applies the rewrite's conditions as
-`next start` does, and that every request which writes a share, trash or delete is given the purge
-call. If one is not, its write is refused.
+## Step 1: measured on a preview, 2026-12-25
+
+One private preview of `eda6d4f06`, plain GETs from Kevin's Mac to the last byte. For the idle row
+six copies of the example deck's page (one address and five query strings) were made, both origins
+were left alone for 610 s, and each address was opened once on a new connection.
+
+| Open                                    | Production (`62fcee464`)                        | Preview                                |
+| --------------------------------------- | ----------------------------------------------- | -------------------------------------- |
+| `/deck/gt-brand` after ten idle minutes | 12,965 ms (one reading)                         | 90 to 156 ms, six of six, all CDN hits |
+| `/deck/gt-brand` repeated at once       | 329 to 574 ms                                   | 48 to 122 ms                           |
+| `/deck/gt-brand`, a copy's first making | none is kept                                    | 7,329 ms asleep, 876 to 2,968 ms awake |
+| `/home` after ten idle minutes          | 115 ms, right after a deck open woke the server | 112 ms                                 |
+| `/docs` after ten idle minutes          | 356 ms, the same                                | 92 ms                                  |
+| `/present/gt-brand` after the same wait | not read                                        | 6,318 ms: this step does not cover it  |
+
+The 300 ms rule passes for the document. Drawing was not timed.
+
+**What an open deck is.** Only general access `open` is kept. The product no longer makes one: a new
+deck is `restricted`, and Anyone with the link is `link`, a token exchanged for a grant on the
+visitor's cookie. In practice step 1 covers the seed deck `gt-brand` and any stored record still
+marked `open`. A deck shared by link still wakes a function: a scratch deck's link visitor waited
+1,828 and 4,913 ms, then 321 and 404 ms. A shared deck's open is therefore the next thing to make
+fast.
+
+**Privacy**, with two blank scratch decks on the preview, both removed by id: a stranger got 404 with
+`private, no-store` and no viewer while the deck was restricted, shared by link, restricted again,
+trashed and deleted. The restrict, trash and delete writes were accepted, so each request had the
+purge call. A visitor whose link was revoked still got the deck in the body of a 404 for 1.8 s, gone
+at 3.5 s: `BLOB_ACCESS_TTL_MS` keeps an access record for 5 s on each instance, as production does.
+
+**Not proven:** that a purge removes a copy that exists, since no scratch deck can be made `open`
+and `gt-brand` was not touched; that it reaches every region; the page in a browser. Every inline
+script of the five kept pages is admitted by its hash.
+
+The hosted smoke without the bearer passed 52 of 53. The red row expects `/Deck/<deck>` to keep the
+proxy's nonce, but the platform's rewrite minds no case, so the handler answers it: the same policy
+by hashes and the same tag, since the id keeps its case (`/deck/GT-BRAND` is 404 and not kept). The
+rows that need the bearer were not run, because one adds a picture to the shared public store.
 
 ## The plan
 

@@ -128,7 +128,7 @@ beforeAll(async () => {
   });
   const { access } = await modules();
   openAccess = access.seedDeckRecord('gt-brand', '2026-12-24T10:00:00.000Z').generalAccess;
-  restricted = { ...openAccess, mode: 'restricted' } as AccessRecord['generalAccess'];
+  restricted = { ...openAccess, mode: 'restricted' };
 }, 60_000);
 
 beforeEach(async () => {

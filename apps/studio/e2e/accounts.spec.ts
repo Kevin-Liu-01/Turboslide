@@ -823,7 +823,12 @@ async function inviteByEmail(
 async function openRoster(p: Page): Promise<void> {
   await p.keyboard.press('Escape');
   await ctl(p, 'presence.more').click();
-  await p.locator('#ts-menu-roster').waitFor({ timeout: 6000 });
+  const roster = p.locator('#ts-menu-roster');
+  await roster.waitFor({ timeout: 6000 });
+  /* the plate grows from its key; its sizes are read once it stands */
+  await roster.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
 }
 /** Version history through the Last edit words; answers the panel's history list. */
 async function openHistory(p: Page): Promise<Locator | null> {

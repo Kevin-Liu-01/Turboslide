@@ -345,11 +345,12 @@ body {
   --pt-numerals: tabular-nums;
 }
 
-.pt-num {
+/* `:root` outranks the `font` shorthand of a class loaded later, which would reset the figures */
+:root .pt-num {
   font-variant-numeric: var(--pt-numerals);
 }
 
-.pt-num[data-num='code'] {
+:root .pt-num[data-num='code'] {
   font-variant-numeric: tabular-nums slashed-zero;
 }
 

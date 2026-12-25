@@ -490,7 +490,7 @@
   display: block;
 }
 
-/* a small laptop: the two filled words become their glyphs */
+/* a small laptop: the two filled words become their glyphs, and stay as the keys' spoken names */
 @media (max-width: 1359px) {
   .pt-viewer.is-editor {
     --ts-band-r: calc(550px + 90px * (var(--ts-text) - 1) + var(--ts-inbox-r));
@@ -502,7 +502,11 @@
 
   .ts-title-share .pt-lb,
   .ts-title-present .pt-lb {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .pt-ib.ts-title-share {
@@ -543,6 +547,11 @@
     gap: 4px;
   }
 
+  .ts-title-l,
+  .ts-title-r {
+    gap: 2px;
+  }
+
   .ts-title-r > .pt-ib.ts-title-signin,
   .ts-title-slideshow > .pt-ib.is-solid.ts-title-present-arrow {
     display: none;
@@ -551,5 +560,17 @@
   .ts-title-slideshow > .pt-ib.is-solid.ts-title-present {
     width: var(--pt-ctl-h);
     padding: 0;
+  }
+}
+
+/* on the narrowest phones the name gives way, so the save state keeps clear of Share */
+@media (max-width: 359px) {
+  .ts-title-name {
+    min-width: 28px;
+  }
+
+  /* the site's live editor stands under the site's own mark (try/session.ts) */
+  html[data-framed] .ts-title-home {
+    display: none;
   }
 }

@@ -1066,7 +1066,11 @@ html[data-home-view='covers'] .ts-home-page:has(.ts-recent > .ts-frame) .ts-rece
   }
 
   .ts-decks-new .pt-lb {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .ts-covers {

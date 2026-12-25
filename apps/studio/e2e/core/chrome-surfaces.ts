@@ -751,12 +751,14 @@ export function chromeSurfaces(): string[] {
           name === 'bar' ? want.lift : 'none',
         );
       }
-      /* the tooltip moved 120 px right, over the bar, with its pointer events on for the hit test */
+      /* the tooltip moved over the bar's left end, with its pointer events on for the hit test */
       const forced = await page.evaluate(() => {
         const el = document.querySelector<HTMLElement>('#pt-tip');
         const plate = document.querySelector<HTMLElement>('.ts-title-name-plate');
         if (!el || !plate) return null;
-        el.style.left = `${Math.round(el.getBoundingClientRect().left + 120)}px`;
+        const over = plate.getBoundingClientRect();
+        el.style.left = `${Math.round(over.left)}px`;
+        el.style.top = `${Math.round(over.top)}px`;
         el.style.pointerEvents = 'auto';
         const t2 = el.getBoundingClientRect();
         const p = plate.getBoundingClientRect();

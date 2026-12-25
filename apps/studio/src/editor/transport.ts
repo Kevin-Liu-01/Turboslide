@@ -681,8 +681,8 @@ export type SocketTransport = Omit<RoomTransport, 'open'> & {
   clientId: () => string | null;
   /** forget the ticket: the next open and the next belt call fetch one first */
   markTicketStale: () => void;
-  /** asks the ticket route; answers the tier it names (keeping the ticket), or null when it refused or did not answer */
-  readTier: () => Promise<string | null>;
+  /** asks the ticket route: the tier it names (keeping the ticket), or its 403 or 404 for a reader without access */
+  readTier: () => Promise<{ tier: string | null; refused?: TransportFailure }>;
   /** whether the next open carries the ticket in the first frame instead of the subprotocol (the fallback of 3.3) */
   joinFallback: () => boolean;
   /** stops the refresh timer and closes the socket; nothing reconnects after this */
@@ -888,7 +888,12 @@ export function wsTransport(
     joinFallback: () => joinMode,
     async readTier() {
       const got = await fetchTicket();
-      return got.ok ? got.answer.tier : null;
+      if (got.ok) return { tier: got.answer.tier };
+      const { status, code, message } = got;
+      return {
+        tier: null,
+        ...(status === 403 || status === 404 ? { refused: { status, code, message } } : {}),
+      };
     },
     dispose() {
       disposed = true;
@@ -1288,7 +1293,11 @@ export function roomTransport(
               options.onError(failure);
               return;
             }
-            void ws.readTier().then((tier) => {
+            void ws.readTier().then(({ tier, refused }) => {
+              if (refused !== undefined) {
+                options.onError(refused);
+                return;
+              }
               if (tier !== null && tier !== 'do') {
                 switchTo('sse');
                 options.onError({ ...failure, retryAfterMs: 0 });
@@ -1320,7 +1329,11 @@ export function roomTransport(
           // the stream route says the instance serves the socket tier: a ticket (and the URL
           // it names) first, then the socket at once; without a URL the route's wait is honoured
           ws.markTicketStale();
-          void ws.readTier().then((tier) => {
+          void ws.readTier().then(({ tier, refused }) => {
+            if (refused !== undefined) {
+              options.onError(refused);
+              return;
+            }
             if (tier === 'do' && ws.url() !== null) {
               switchTo('ws');
               options.onError({ ...failure, retryAfterMs: 0 });

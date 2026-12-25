@@ -495,7 +495,7 @@ describe('wsTransport: the socket', () => {
     await h.clock.flush();
     expect(h.errors[0]).toMatchObject({ status: 503, code: 'tier', tier: 'blob', retryAfterMs: 0 });
     expect(h.hub.opens()).toBe(0);
-    expect(await transport.readTier()).toBe('blob');
+    expect(await transport.readTier()).toEqual({ tier: 'blob' });
     // the belt with no ticket on another tier: a 503 the room client resends after
     expect(await transport.postOps(opsPost())).toMatchObject({
       ok: false,
@@ -777,6 +777,25 @@ describe('roomTransport: the choice and the switch (3.8)', () => {
     h.open(transport);
     await h.clock.flush();
     expect(h.hub.last().protocols).toEqual(['turboslide.v1', 'ticket.x.y']);
+  });
+
+  test('a tab whose access ended while the tiers switched is told it was refused, on either wire', async () => {
+    const h = harness((url) => {
+      if (url.includes('/stream?'))
+        return json({ error: 'tier', tier: 'do' }, 503, { 'retry-after': '30' });
+      return json({ error: 'not_found' }, 404);
+    });
+    h.open(roomTransport(DECK, TAB, { tier: 'blob', seq: 0, notice: null }, h.deps));
+    await h.clock.flush();
+    h.open(roomTransport(DECK, TAB, facts(), h.deps));
+    (await accept(h)).closeFromServer(CLOSE_CODES.tier, 'retry-after=9');
+    await h.clock.flush();
+    expect(h.errors).toHaveLength(2);
+    for (const error of h.errors) {
+      expect(error).toMatchObject({ status: 404, code: 'not_found' });
+      // the wait of a refusal is the client's, which reads the access again (`onRefused`)
+      expect(error.retryAfterMs).toBeUndefined();
+    }
   });
 
   test('after 30 s of failed opens the ticket route is asked and blob is the stream', async () => {

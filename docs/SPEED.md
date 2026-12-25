@@ -263,7 +263,7 @@ public picture store with the live site (`docs/hosting.md` section 10).
 
 ## Decks shared by link: built and tested on this Mac, 2026-12-25
 
-Nothing of this is deployed. It needs, in this order, the Worker's D1 migration `0007_link_doors.sql`
+None of this is on the live site. It needs, in this order, the Worker's D1 migration `0007_link_doors.sql`
 and a Worker deploy, then the app. `/open` learns the Worker's address when it is built, so
 `TURBOSLIDE_ROOM_HOST` is set for the build. A rollback turns realtime off first or raises
 `doorsFrom`.
@@ -309,10 +309,55 @@ The specs that still fail on this branch fail on main too. They stop the later l
 `roles.spec.ts` and `share.spec.ts` from running on either, and the seeded link specs of
 `accounts.spec.ts` skip themselves, so the browser checks above stand in for them.
 
-**Not measured**: the time on Vercel, which is the reason for the change, after ten idle minutes or
-in another region. **Not proven on Vercel**: that its CDN answers the redirect without a function and
-with the headers `next.config.ts` gives it, which `next start` leaves out. Pictures on the Blob store were not in a drawing: a local deck's
-pictures come from the app, so the copy of the GT template opened with a skeleton.
+Pictures on the Blob store were not in a drawing: a local deck's pictures come from the app, so the
+copy of the GT template opened with a skeleton.
+
+## Decks shared by link: measured on a preview, 2026-12-25
+
+One private preview of `e9608739e`, with the preview's Worker and accounts database (migration 0007).
+It ran beside the step 1 preview of `eda6d4f06`, whose link code is the live site's, over the same
+decks. The live site was not measured, because a scratch deck there would write to it. Each visit was
+a new browser profile on this Mac, on one blank deck's viewer link. Times are from the click.
+
+| Visit                      | First slide, new    | First slide, live's code  | Editor ready, new         | Editor ready, live's code |
+| -------------------------- | ------------------- | ------------------------- | ------------------------- | ------------------------- |
+| Ten idle minutes, 3 pauses | 531, 399, 543 ms    | 7,469, 6,827, 6,797 ms    | 5,608, 5,593, 5,859       | 7,572, 7,017, 6,930       |
+| Unused for a day           | not measured        | 7,608 ms                  | not measured              | 7,699                     |
+| Repeated, 6 visits         | 320 to 649, mid 392 | 1,204 to 1,743, mid 1,442 | 1,362 to 5,147, mid 1,602 | 1,288 to 1,844, mid 1,525 |
+
+- After ten idle minutes the first slide is 13 times sooner (medians). The editor is ready 1.4 s sooner.
+- On a repeat the first slide is 3.7 times sooner and the editor is no sooner. The first of the new
+  preview's repeats still woke a function: 5,147 ms.
+- After a pause the editor waits for two calls in a row, `/s/open` (2.7 s) and `readEditorDeck`
+  (2.5 to 2.7 s). Asking for both at once is the next thing to try.
+- The CDN answered the `/s/` redirect without a function, first byte 50 to 124 ms.
+
+**Access ending on Vercel**, with blank decks removed by id. A link turned off, a link replaced, a
+deck restricted, trashed and deleted:
+
+- The early slide was refused at the first request after each write was answered (126 to 166 ms).
+- The earlier visitor's own requests were refused, except one sent within 423 ms of turning a link
+  off: a function instance keeps an access record for up to 5 s, as on the live site.
+- Opening the deck again showed no slide. A new visit to the link showed none after a link was
+  turned off or replaced, a restriction and the trash. For a deleted deck the Worker refused the
+  link, but the wait for You need access was longer than the check, so its last page was not seen.
+- A restore brought the same link's first slide back in 485 ms, and the earlier visitor in 3 s.
+- An open tab closed by itself in 6 to 10 s where the socket or one tier served it. It stayed open
+  past 75 s after a link was turned off, a link was replaced and the trash in one run: the preview's
+  Worker cannot pass the preview's login wall, so instances disagreed on the realtime tier, and the
+  tab dropped the ticket route's 404. It could read nothing new. Fixed after the build
+  (`editor/transport.ts` `readTier`), and tested on this Mac only.
+
+**Found on the way**
+
+- A room ticket outlived the access it was given for by up to 10 minutes. The deck's object now
+  refuses one signed before access changed (`docs/security.md` section 15). On the live site this
+  waits for the Worker deploy.
+- A link nobody knows waits 14 to 36 s for You need access, on live's code too: `findShareLink`
+  reads the record of every deck in turn (167 on the preview) when the index has no row. Not fixed.
+
+**Not measured**: another region, a deck with pictures, and live editing over the Worker on a
+preview that the Worker can call back.
 
 ## The plan
 

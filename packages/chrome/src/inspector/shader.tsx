@@ -48,6 +48,8 @@ import {
   previewShaderSpeed,
   previewShaderUniforms,
 } from '@turboslide/viewer/MaterialMount';
+import { editorPlays, pagePreference } from '@turboslide/viewer/live-plan';
+import { motionReduced } from '@turboslide/viewer/reduce-motion';
 
 import { Icon } from '../icons';
 import { cn } from '../lib/cn';
@@ -631,10 +633,25 @@ function StillGroup({
   /* a new anchor (this write landing, an undo, a collaborator) ends the draft */
   useEffect(() => setDraft(null), [anchor]);
 
-  /* hold every live mount of the block on the shown moment while it is not playing */
+  /* a mount that lands holds the shown moment. With Play animated patterns on it moves while it is
+     selected (live-plan.ts editorPlays), and the group shows it playing until a person stops it */
+  const stopped = useRef(false);
+  useEffect(() => {
+    stopped.current = false;
+  }, [blockId]);
   useEffect(() => {
     const hold = () => {
+      if (liveShaderFrame(blockId) === null) {
+        playingRef.current = false;
+        setPlaying(false);
+        return;
+      }
       if (playingRef.current) return;
+      if (!stopped.current && editorPlays(pagePreference()) && !motionReduced()) {
+        playingRef.current = true;
+        setPlaying(true);
+        return;
+      }
       if (previewShaderFrame(blockId, draftRef.current ?? anchor)) previewShaderSpeed(blockId, 0);
     };
     hold();
@@ -682,10 +699,12 @@ function StillGroup({
   };
   const play = () => {
     if (!previewShaderFrame(blockId, shown)) return;
+    stopped.current = false;
     previewShaderSpeed(blockId, speed);
     setPlaying(true);
   };
   const pause = () => {
+    stopped.current = true;
     setPlaying(false);
     previewShaderSpeed(blockId, 0);
     const live = liveShaderFrame(blockId);
@@ -693,6 +712,7 @@ function StillGroup({
   };
   const preview = (seconds: number) => {
     const ms = anchorOfSeconds(seconds);
+    stopped.current = true;
     if (playingRef.current) {
       setPlaying(false);
       previewShaderSpeed(blockId, 0);
@@ -721,9 +741,8 @@ function StillGroup({
     type(null);
     const seconds = Number(text);
     if (text === '' || !Number.isFinite(seconds)) return;
-    const ms = anchorOfSeconds(seconds);
-    previewShaderFrame(blockId, ms);
-    write(ms);
+    preview(seconds);
+    write(anchorOfSeconds(seconds));
   };
 
   return (

@@ -5,7 +5,7 @@ import { SITE } from '@turboslide/theme/brand/site';
 
 import { twinUrl } from '../../docs/paths';
 import type { DocsPageData, DocsTocEntry } from '../../docs/paths';
-import { neighbours } from '../../docs/source';
+import { neighbours, source } from '../../docs/source';
 import type { DocsPage } from '../../docs/source';
 import { Keyed } from '../site/Keyed';
 import { CopyPage } from './CopyPage';
@@ -49,6 +49,24 @@ const TOOL_WORDS = {
   pager: 'Previous and next page',
 } as const;
 
+/** The front page's facts, counted from the pages of this build. */
+function Facts() {
+  const pages = source.getPages();
+  const reference = pages.filter((page) => page.slugs[0] === 'reference' && page.slugs.length > 1);
+  const written = pages.filter((page) => page.slugs[0] !== 'reference');
+  return (
+    <ul className="ts-docs-facts" data-control="docs.facts">
+      <li>
+        <b>{written.length}</b> articles
+      </li>
+      <li>
+        <b>{reference.length}</b> reference pages made from the action table
+      </li>
+      <li>A Markdown copy of every page</li>
+    </ul>
+  );
+}
+
 /**
  * A docs page: one solid surface on the room, with the article (its title, its description, the
  * body in the MDX components), beside it from 1280 px the on this page entries and the page tools
@@ -76,6 +94,7 @@ export async function DocsArticle({ page }: { page: DocsPage }) {
             <Keyed text={data.title} keys={TITLE_KEYS[data.url] ?? []} />
           </h1>
           {data.description === '' ? null : <p className="ts-docs-lead">{data.description}</p>}
+          {data.url === '/docs' ? <Facts /> : null}
         </header>
         <DocsBody>
           <Body components={DOCS_COMPONENTS} />

@@ -1,6 +1,6 @@
 import { SITE } from '@turboslide/theme/brand/site';
 
-import { FaqShot } from './FaqShot';
+import { ShotFigure } from './ShotFigure';
 import { InlineCode } from './InlineCode';
 import { JsonLd } from './JsonLd';
 import { PageHead } from './PageHead';
@@ -70,7 +70,7 @@ export function FaqPage() {
         <aside className="site-faq-aside" aria-label={PAGES.shotName}>
           {FAQ_SHOT_IDS.map((shot) => (
             <div key={shot} data-faq-shot={shot} hidden={shot !== FIRST_SHOT}>
-              <FaqShot shot={FAQ_SHOTS[shot]} />
+              <ShotFigure shot={FAQ_SHOTS[shot]} control="site.faq.shot" />
             </div>
           ))}
         </aside>

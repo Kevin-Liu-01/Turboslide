@@ -5,15 +5,17 @@ import { InlineCode } from './InlineCode';
 import { JsonLd } from './JsonLd';
 import { FEATURES_META } from './meta';
 import { PageHead } from './PageHead';
-import { FEATURES_HEAD, FEATURE_COUNTS, FEATURE_GROUPS, PAGES } from './pages-copy';
+import { FEATURES_HEAD, FEATURES_SHOTS, FEATURE_COUNTS, FEATURE_GROUPS, PAGES } from './pages-copy';
 import { ProductCrop } from './ProductCrop';
+import { ShotFigure } from './ShotFigure';
 import { SiteBlock } from './SiteBlock';
 import { SiteIcon } from './SiteIcon';
 import { SiteLink } from './SiteLink';
 import { softwareData, webPageData } from './structured-data';
 
 /**
- * /features: the head with the counts read from facts.ts, then a block per group (make, present,
+ * /features: the head with the product three ways, each over the link to its block, and the counts
+ * read from facts.ts, then a block per group (make, present,
  * share, export, agents, run it yourself), each with the product or its commands and one sentence
  * per feature, whose name links to its chapter of the documentation. Each group has a room of its
  * own, so the page changes colour from one to the next.
@@ -32,6 +34,13 @@ export function FeaturesPage() {
       />
       <div className="site-wrap">
         <PageHead copy={FEATURES_HEAD}>
+          <div className="site-shots" role="group" aria-label={PAGES.shotsName}>
+            {FEATURES_SHOTS.map((shot, i) => (
+              <div key={shot.id} className="site-shot" data-kind={shot.kind}>
+                <ShotFigure shot={shot} control="site.features.shot" priority={i === 0} />
+              </div>
+            ))}
+          </div>
           <dl className="site-counts" aria-label={PAGES.countsName}>
             {FEATURE_COUNTS.map((count) => (
               <div key={count.id}>

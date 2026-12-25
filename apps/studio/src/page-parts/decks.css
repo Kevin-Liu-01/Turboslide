@@ -241,6 +241,21 @@ html[data-home-view='list'] .ts-frame[data-frame='list'] {
   object-fit: cover;
 }
 
+/* a picture that is late fades onto the paper it was waited for on */
+.ts-hm-card-thumb[data-late] .ts-hm-card-pic {
+  opacity: 0;
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
+}
+
+.ts-hm-card-thumb[data-late][data-loaded] .ts-hm-card-pic {
+  opacity: 1;
+}
+
+/* the paper stays until the fade is over */
+.ts-hm-card-thumb[data-late] {
+  transition: background-color 0s linear var(--pt-dur-in);
+}
+
 .ts-hm-card-sharp {
   opacity: 0;
   transition: opacity var(--pt-dur-in) var(--pt-ease);
@@ -250,7 +265,7 @@ html[data-home-view='list'] .ts-frame[data-frame='list'] {
   opacity: 1;
 }
 
-/* the title in place of a picture that is not drawn yet, or never will be */
+/* the title in place of a picture the card has stopped waiting for */
 .ts-hm-card-plate {
   display: grid;
   place-items: center;
@@ -270,10 +285,10 @@ html[data-home-view='list'] .ts-frame[data-frame='list'] {
 
 /* the picture is the whole of it: no paper shows at its round corners */
 .ts-hm-card-thumb[data-loaded] {
-  background: none;
+  background: transparent;
 }
 
-.ts-hm-card-thumb[data-loaded] .ts-hm-card-plate {
+.ts-hm-card-thumb:is([data-loaded], [data-waiting]) .ts-hm-card-plate {
   visibility: hidden;
 }
 

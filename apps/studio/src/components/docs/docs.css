@@ -179,6 +179,22 @@
   text-wrap: pretty;
 }
 
+.ts-docs .ts-docs-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--pt-ink-2);
+}
+
+.ts-docs .ts-docs-facts b {
+  color: var(--pt-ink);
+  font-weight: var(--pt-weight);
+  font-variant-numeric: var(--pt-numerals);
+}
+
 /* ---- the article's text ---- */
 
 .ts-docs .ts-docs-body-text > :first-child {

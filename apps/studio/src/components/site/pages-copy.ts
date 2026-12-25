@@ -78,6 +78,43 @@ export const FEATURES_HEAD: PageHeadCopy = {
   ],
 };
 
+/** The first screen of /features: the product three ways, each over a link to its block. */
+export const FEATURES_SHOTS: readonly Shot[] = [
+  {
+    id: 'make',
+    kind: 'crop',
+    name: 'themes-panel',
+    label: 'Theme panel',
+    icon: 'pencil-square',
+    href: '#make',
+    alt: 'The Theme panel shows the Light and Dark appearances, the Swiss theme and brand kit of this presentation, and the first theme tile, Simple.',
+  },
+  {
+    id: 'export',
+    kind: 'crop',
+    name: 'file-download',
+    label: 'File > Download',
+    icon: 'arrow-down-tray',
+    href: '#export',
+    alt: 'The File menu is open at Download, which lists Microsoft PowerPoint, PDF Document, JPEG image, PNG image and More formats.',
+  },
+  {
+    id: 'agents',
+    kind: 'code',
+    label: 'Command line',
+    icon: 'command-line',
+    href: '#agents',
+    lines: [
+      'turboslide info --json',
+      'turboslide slides --json',
+      'turboslide slide new --layout split --after title',
+      'turboslide render all --theme light,dark --out renders --json',
+      'turboslide lint all --json',
+      'turboslide export pptx --mode flatten --theme both --out exports',
+    ],
+  },
+];
+
 /** The counts under the head, read from facts.ts. */
 export const FEATURE_COUNTS = [
   { id: 'actions', label: 'Actions', value: F.actions, href: '/docs/reference' },
@@ -758,6 +795,7 @@ export const ABOUT_ISSUE = { label: 'Open an Issue', href: `${REPOSITORY}/issues
 /** The labels the pages share. */
 export const PAGES = {
   countsName: 'Turboslide in numbers',
+  shotsName: 'Turboslide for people and agents',
   shotName: 'The product this answer is about',
   aboutShotsName: 'The editor and the viewer',
   questionsName: 'Questions',

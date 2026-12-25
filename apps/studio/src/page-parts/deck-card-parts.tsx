@@ -1,4 +1,4 @@
-import { use, useEffect, useRef, useState } from 'react';
+import { use, useCallback, useEffect, useRef, useState } from 'react';
 
 import type { DeckOpenFacts } from './recent';
 import type { DeckCard } from '../server/decks';
@@ -26,18 +26,22 @@ export function shortDate(iso: string, now: Date = new Date()): string {
 export type ThumbSize = 'card' | 'row' | 'cover';
 
 /**
- * The thumbnail of a card: the render route's downsampled capture (server/thumbs.ts thumbUrl), at
- * 160 px for a row's frame and 320 px for a card, which is the capture every save writes. A cover
- * draws that one first and the 1280 px capture over it (`sharp`).
+ * The thumbnail of a card: the render route's downsampled capture (server/thumbs.ts thumbUrl).
+ * Every view draws the 320 px one, which is the capture every save writes, so the dock, the rows
+ * and the piles have it as soon as the covers do and changing the view asks for nothing. A cover
+ * draws the 1280 px capture over it (`sharp`).
  */
-function cardThumbUrl(card: ThumbCard, width: 160 | 320 | 1280) {
+function cardThumbUrl(card: ThumbCard, width: 320 | 1280) {
   const slide = card.slide ?? card.firstSlide;
   if (slide === null) return null;
   return `/api/render/${encodeURIComponent(slide)}?deck=${encodeURIComponent(card.id)}&theme=${card.appearance}&w=${width}&r=${card.revision}`;
 }
 
 /** What a thumbnail reads of its deck. */
-type ThumbCard = Pick<DeckCard, 'id' | 'title' | 'firstSlide' | 'appearance' | 'revision'> & {
+type ThumbCard = Pick<
+  DeckCard,
+  'id' | 'title' | 'firstSlide' | 'appearance' | 'revision' | 'updatedAt'
+> & {
   /** another slide of the deck than its first (a pile's sheets) */
   slide?: string;
 };
@@ -104,17 +108,33 @@ export function useStreamedList<T>(promise: Promise<T>): T {
  */
 const THUMB_ASKS_PER_VIEW_MAX = 3;
 
+/**
+ * The timed asks of a deck edited in the last FRESH_MS alone: its capture is being made behind the
+ * first answer (server/thumbs.ts `renderBehind`), so the card asks again until it has it. A list
+ * holds one or two such decks, so the count of asks stays small however long the list is.
+ */
+const FRESH_MS = 10 * 60_000;
+const FRESH_ASKS_MS = [1500, 3000, 6000, 12_000];
+
+/** The sharp picture's further asks: one cover at a time has it, whatever the deck's age. */
+const SHARP_ASKS_MS = [3000, 8000];
+
+/** A picture that takes longer than this fades in; a quicker one is there with the page. */
+const LATE_MS = 250;
+
 /** How long a cover rests in the middle before its sharp picture is asked for. */
 const SHARP_REST_MS = 180;
 
 /**
  * A card's thumbnail (docs/archive/rounds/PRODUCT.md 3.6): the render route's capture of slide 1, and under it
- * from the first paint a plate in the deck's paper with the title in its ink (decks.css), so a
- * card is never a grey box. One ask per view (docs/archive/rounds/POLISH.md items 90 and 111): the browser asks
+ * from the first paint the deck's paper, so a card is never a grey box. The title stands on the
+ * paper once the card has stopped waiting for the picture, so a picture on its way lands on plain
+ * paper and never replaces words. One ask per view (docs/archive/rounds/POLISH.md items 90 and 111): the browser asks
  * once when the lazy image nears the viewport; a failed ask leaves the plate standing, and the
  * card asks once more only when it leaves the viewport and comes back (a new view), at most
  * THUMB_ASKS_PER_VIEW_MAX times in the page's life. A fresh deck's capture on save lands behind
- * the stream's close (server/card-thumb.ts), so the seller's next view of the list draws it.
+ * the stream's close (server/card-thumb.ts), after the list has opened, so a deck edited just now
+ * asks again by the clock (FRESH_ASKS_MS) and its picture arrives without a reload.
  */
 export function Thumb({
   card,
@@ -134,17 +154,30 @@ export function Thumb({
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  /* no further ask runs by the clock: the title takes the picture's place */
+  const [settled, setSettled] = useState(false);
+  const [late, setLate] = useState(false);
   /* the card left the viewport after its failed ask: the next entry is a new view */
   const wasOut = useRef(false);
   const box = useRef<HTMLSpanElement>(null);
-  const base = plate ? null : cardThumbUrl(card, size === 'row' ? 160 : 320);
+  const base = plate ? null : cardThumbUrl(card, 320);
   const url = base === null ? null : attempt === 0 ? base : `${base}&retry=${attempt}`;
+  const { updatedAt } = card;
   useEffect(() => {
     const el = box.current;
+    if (!failed || el === null) return undefined;
+    const again = () => {
+      setFailed(false);
+      setAttempt((n) => n + 1);
+    };
+    const wait = FRESH_ASKS_MS[attempt];
+    if (wait !== undefined && Date.now() - Date.parse(updatedAt) < FRESH_MS) {
+      const timer = setTimeout(again, wait);
+      return () => clearTimeout(timer);
+    }
+    setSettled(true);
     if (
-      !failed ||
-      el === null ||
-      attempt + 1 >= THUMB_ASKS_PER_VIEW_MAX ||
+      attempt + 1 >= THUMB_ASKS_PER_VIEW_MAX + FRESH_ASKS_MS.length ||
       typeof IntersectionObserver === 'undefined'
     )
       return undefined;
@@ -157,23 +190,51 @@ export function Thumb({
       }
       if (!wasOut.current) return;
       observer.disconnect();
-      setFailed(false);
-      setAttempt((n) => n + 1);
+      again();
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [failed, attempt]);
+  }, [failed, attempt, updatedAt]);
+  useEffect(() => {
+    if (loaded) return undefined;
+    const timer = setTimeout(() => setLate(true), LATE_MS);
+    return () => clearTimeout(timer);
+  }, [loaded]);
+  const land = useCallback((ok: boolean) => {
+    setLoaded(ok);
+    setFailed(!ok);
+  }, []);
+  /* a picture the document asked for may have answered before React attached its handlers */
+  const picture = useCallback(
+    (img: HTMLImageElement | null) => {
+      if (img?.complete) land(img.naturalWidth > 0);
+    },
+    [land],
+  );
   const capture = url !== null && !failed;
   /* a cover that has been in the middle keeps its sharp picture; one passed over in a scroll
      never asks for it */
   const [wasSharp, setWasSharp] = useState(false);
   const [sharpened, setSharpened] = useState(false);
+  const [sharpAsk, setSharpAsk] = useState(0);
+  const [sharpFailed, setSharpFailed] = useState(false);
   useEffect(() => {
     if (!sharp || wasSharp) return undefined;
     const timer = setTimeout(() => setWasSharp(true), SHARP_REST_MS);
     return () => clearTimeout(timer);
   }, [sharp, wasSharp]);
-  const sharpUrl = capture && loaded && wasSharp ? cardThumbUrl(card, 1280) : null;
+  useEffect(() => {
+    const wait = SHARP_ASKS_MS[sharpAsk];
+    if (!sharpFailed || wait === undefined) return undefined;
+    const timer = setTimeout(() => {
+      setSharpFailed(false);
+      setSharpAsk((n) => n + 1);
+    }, wait);
+    return () => clearTimeout(timer);
+  }, [sharpFailed, sharpAsk]);
+  const sharpBase = capture && loaded && wasSharp && !sharpFailed ? cardThumbUrl(card, 1280) : null;
+  const sharpUrl =
+    sharpBase === null || sharpAsk === 0 ? sharpBase : `${sharpBase}&retry=${sharpAsk}`;
   return (
     <span
       ref={box}
@@ -182,25 +243,23 @@ export function Thumb({
       data-theme={card.appearance}
       data-thumb={capture ? 'capture' : 'plate'}
       data-loaded={capture && loaded ? '' : undefined}
+      data-waiting={settled || (capture && loaded) ? undefined : ''}
+      data-late={late ? '' : undefined}
       aria-hidden="true"
     >
-      {/* the title plate stands under the capture from the first paint (item 90): a card is never
-          a grey box while its picture loads or after a failed ask */}
       <span className="ts-hm-card-plate">{card.title}</span>
       {capture ? (
         <img
-          key={url}
+          ref={picture}
+          className="ts-hm-card-pic"
           src={url}
           width={size === 'row' ? 64 : 320}
           height={size === 'row' ? 36 : 180}
           alt=""
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
-          onLoad={() => setLoaded(true)}
-          onError={() => {
-            setLoaded(false);
-            setFailed(true);
-          }}
+          onLoad={() => land(true)}
+          onError={() => land(false)}
         />
       ) : null}
       {sharpUrl !== null ? (
@@ -214,7 +273,7 @@ export function Thumb({
           decoding="async"
           data-loaded={sharpened ? '' : undefined}
           onLoad={() => setSharpened(true)}
-          onError={() => setSharpened(false)}
+          onError={() => setSharpFailed(true)}
         />
       ) : null}
     </span>

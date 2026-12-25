@@ -9,6 +9,7 @@ import {
   ABOUT_HEAD,
   FAQ_HEAD,
   FEATURES_HEAD,
+  FEATURES_SHOTS,
   FEATURE_COUNTS,
   FEATURE_GROUPS,
   QUESTIONS,
@@ -69,6 +70,14 @@ const words: string[] = [
     ...(block.points ?? []).flatMap((point) => [point.name, point.sentence]),
   ]),
 ];
+
+describe('the shots of /features', () => {
+  it('link to a block of the page', () => {
+    const blocks = FEATURE_GROUPS.map((group) => `#${group.id}`);
+    expect(FEATURES_SHOTS.map((shot) => shot.href)).toEqual(['#make', '#export', '#agents']);
+    for (const shot of FEATURES_SHOTS) expect(blocks).toContain(shot.href);
+  });
+});
 
 describe('the site pages', () => {
   it('link to pages and sections the docs have', () => {

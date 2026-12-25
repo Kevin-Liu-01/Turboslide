@@ -51,7 +51,15 @@ function CropPictures({
  * A capture of the product on a site page: one of the docs' figures (public/docs/figures, written
  * by scripts/site/capture.mjs), at its native width at most.
  */
-export function ProductCrop({ name, alt }: { name: string; alt: string }) {
+export function ProductCrop({
+  name,
+  alt,
+  priority = false,
+}: {
+  name: string;
+  alt: string;
+  priority?: boolean;
+}) {
   const size = FIGURE_SIZES[name];
   if (size === undefined) return null;
   return (
@@ -60,7 +68,7 @@ export function ProductCrop({ name, alt }: { name: string; alt: string }) {
       data-figure={name}
       style={{ '--crop-w': `${size.width}px` } as CSSProperties}
     >
-      <CropPictures name={name} alt={alt} />
+      <CropPictures name={name} alt={alt} priority={priority} />
     </figure>
   );
 }

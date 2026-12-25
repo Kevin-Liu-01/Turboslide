@@ -9,6 +9,7 @@ import {
   Glyph,
   INFORMATION_CIRCLE,
   LIGHT_BULB,
+  PENCIL_SQUARE,
   PLUS,
   USER_GROUP,
 } from '@turboslide/chrome/glyphs';
@@ -29,6 +30,7 @@ const SITE_GLYPHS = {
   'exclamation-triangle': EXCLAMATION_TRIANGLE,
   'information-circle': INFORMATION_CIRCLE,
   'light-bulb': LIGHT_BULB,
+  'pencil-square': PENCIL_SQUARE,
   plus: PLUS,
   'user-group': USER_GROUP,
 } as const;

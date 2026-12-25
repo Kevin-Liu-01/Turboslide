@@ -1558,6 +1558,14 @@ async function clickToFrame(page, width, link, opts = {}) {
   );
   const locator = page.locator(link.sel).first();
   await locator.waitFor({ state: 'visible', timeout: 30_000 });
+  /* a cover beside the middle one comes forward on its first tap, so it is brought there first */
+  const dock = page.locator(link.sel.replace('home.open.', 'home.dock.'));
+  if (link.sel.includes('home.open.') && (await dock.isVisible().catch(() => false))) {
+    if ((await dock.getAttribute('aria-current')) !== 'true') {
+      await dock.click();
+      await sleep(700);
+    }
+  }
   if (WIDTHS[width].mobile) await locator.tap();
   else {
     await locator.hover();

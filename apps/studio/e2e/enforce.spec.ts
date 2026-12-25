@@ -293,6 +293,28 @@ test('authz.link-grants: a link opens what it grants for viewer, commenter and e
         ) as { role?: string };
         expect(claims.role, `the ${role} ticket's role`).toBe(role);
       }
+      // the trash shuts the visitor out, and restoring lets the same visitor back in
+      expect((await callFn(o, 'trashDeckFn', { deckId: deck })).error).toBeNull();
+      await expect
+        .poll(async () => (await v.get(`/edit/${deck}`)).status(), { timeout: 15_000 })
+        .toBe(404);
+      expect((await accessOf(v, deck)).status, `${role} reads nothing in the trash`).toBe(404);
+      const kept = (await accessOf(o, deck)).body as Access;
+      expect(kept.role, 'the owner still opens it').toBe('owner');
+      const again = await person(browser);
+      try {
+        await again.page.goto(new URL(url).pathname);
+        await expect(again.page.locator('body')).not.toContainText('Board plan');
+        expect((await accessOf(again.context.request, deck)).status).toBe(404);
+      } finally {
+        await again.context.close();
+      }
+      expect((await callFn(o, 'restoreDeckFn', { deckId: deck })).error).toBeNull();
+      await expect
+        .poll(async () => ((await accessOf(v, deck)).body as Access | null)?.role ?? null, {
+          timeout: 15_000,
+        })
+        .toBe(role);
     } finally {
       await visitor.context.close();
     }

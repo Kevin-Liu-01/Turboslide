@@ -1469,6 +1469,39 @@ describe('the stream cap and the client while disconnected (the focus round, cyc
     await a.room.stop();
   });
 
+  it('says that an open was refused, and says nothing of a room that is busy', async () => {
+    const h = harness();
+    let refused = 0;
+    const a = h.client(kevin, { onRefused: () => (refused += 1) });
+    a.transport.refuseOpens({ status: 503, code: 'busy', retryAfterMs: 5, message: 'busy' });
+    a.room.start();
+    await until(() => a.transport.opens() >= 2, 1000);
+    expect(refused).toBe(0);
+    a.transport.refuseOpens({ status: 404, code: 'not_found', message: 'The ticket answered 404' });
+    await until(() => refused === 1, 1000);
+    await a.room.stop();
+  });
+
+  it('reopens at once one time, then waits, while the room closes every open before its hello', async () => {
+    const h = harness();
+    const waits: number[] = [];
+    const a = h.client(kevin, {
+      timers: {
+        setTimeout: (run, ms) => {
+          // the heartbeat is not a reopen
+          if (ms !== 5000) waits.push(ms);
+          return setTimeout(run, 0);
+        },
+        clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+      },
+    });
+    a.transport.refuseOpens({ status: 403, code: 'gone', retryAfterMs: 0, message: 'gone' });
+    a.room.start();
+    await until(() => a.transport.opens() >= 5, 1000);
+    await a.room.stop();
+    expect(waits.slice(0, 4)).toEqual([0, 500, 1000, 2000]);
+  });
+
   it('reopens after a 404 or a 403 at the backoff cap instead of leaving the stream closed', async () => {
     const h = harness();
     const timers: { run: () => void; ms: number }[] = [];

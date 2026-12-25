@@ -20,7 +20,7 @@ async function bindServerSeams(): Promise<void> {
   (await import('./hosting')).registerNextHosting();
   // the room module is loaded here for its side effect, the pulse rule of every commit of the
   // process (room.ts `setPulseRule`, HR-PS#3), before a request reaches a store
-  const [authorize, access, identity, root, , ratelimit, tokens, index] = await Promise.all([
+  const [authorize, access, identity, root, , ratelimit, tokens, index, trash] = await Promise.all([
     import('../authorize'),
     import('../access'),
     import('../auth/identity'),
@@ -29,8 +29,9 @@ async function bindServerSeams(): Promise<void> {
     import('../ratelimit'),
     import('../tokens'),
     import('../index'),
+    import('../trash-state'),
   ]);
-  authorize.bindAuthorize({ loadRecord: access.loadAccessRecord });
+  authorize.bindAuthorize({ loadRecord: access.loadAccessRecord, inTrash: trash.inTrash });
   identity.bindIdentityHooks({
     // the link hash index names the deck and one record read answers, read past this instance's
     // cache when the exchange asks (VERIFICATION-3 finding 34 F1 and F2; server/access.ts); a

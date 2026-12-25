@@ -87,9 +87,46 @@ afterEach(() => {
   bindAuthorize({
     decide: boundDecide,
     loadRecord: () => Promise.resolve(null),
+    inTrash: () => Promise.resolve(false),
     now: () => Date.now(),
   });
   bindAuthorNamer(undefined);
+});
+
+describe('a deck in the trash', () => {
+  const BY_LINK: AuthContext = {
+    ...STRANGER,
+    linkGrants: [{ linkId: 'lnk_view01', deckId: 'q4-review', role: 'viewer' }],
+  };
+
+  it('is a 404 for a link visitor, and nobody else asks whether it is there', async () => {
+    let asked = 0;
+    const bind = (trashed: () => Promise<boolean>) =>
+      bindAuthorize<AccessRecord>({
+        loadRecord: () => Promise.resolve(restricted()),
+        inTrash: () => {
+          asked += 1;
+          return trashed();
+        },
+      });
+    bind(() => Promise.resolve(false));
+    expect(await authorize(BY_LINK, 'q4-review', 'read')).toMatchObject({ ok: true, via: 'link' });
+    bind(() => Promise.resolve(true));
+    expect(await authorize(BY_LINK, 'q4-review', 'read')).toMatchObject({ status: 404 });
+    asked = 0;
+    expect(await authorize(OWNER, 'q4-review', 'restore')).toMatchObject({ ok: true });
+    expect(await authorize(STRANGER, 'q4-review', 'read')).toMatchObject({ status: 404 });
+    expect(asked).toBe(0);
+  });
+
+  it('refuses the link visitor when the stamp cannot be read', async () => {
+    bindAuthorize<AccessRecord>({
+      loadRecord: () => Promise.resolve(restricted()),
+      inTrash: () => Promise.reject(new Error('the store refused')),
+    });
+    expect(await authorize(BY_LINK, 'q4-review', 'read')).toMatchObject({ status: 404 });
+    expect(await authorize(OWNER, 'q4-review', 'read')).toMatchObject({ ok: true });
+  });
 });
 
 describe('the mode', () => {

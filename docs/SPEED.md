@@ -260,8 +260,6 @@ public picture store with the live site (`docs/hosting.md` section 10).
   (`BLOB_ACCESS_TTL_MS`). It is not a kept copy, and shortening it adds a store read to every request.
 - The slow first open after an edit of an open deck such as `gt-brand`. Links do not have it.
 - The tools and the other slides still wait for the server, which can be asleep.
-- A deck in the trash still opens read only in the editor for whoever could read it, a link's holder
-  included (`docs/security.md`). That is the product's rule and no view serves it.
 
 ## Decks shared by link: built and tested on this Mac, 2026-12-25
 
@@ -301,7 +299,10 @@ by id:
 The question a signed in person answers about this browser's own decks is asked only on a hosted
 deployment, so a test with a hosted identity covers it (`auth/merge.test.ts`) and no browser did.
 
-**The other checks**: the unit suite, the Worker's 125 tests, types, format and the client bundle
+**The trash** now shuts out everyone a link brought, whoever opened the deck earlier included, and a
+restore brings the same links back (Kevin, 2026-12-25; the rule is in `docs/security.md` section 15).
+
+**The other checks**: the unit suite, the Worker's 126 tests, types, format and the client bundle
 check pass. Of the accounts, roles, share, security, enforce, sync, realtime and docs specs, the four
 that took `/open` for the deck now wait past it and pass, and so does `authz.link-grants` run alone.
 The specs that still fail on this branch fail on main too. They stop the later link specs of

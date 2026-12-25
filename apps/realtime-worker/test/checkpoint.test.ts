@@ -1,4 +1,10 @@
-import { env, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
+import {
+  SELF,
+  env,
+  evictDurableObject,
+  runDurableObjectAlarm,
+  runInDurableObject,
+} from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { DeckRoom } from '../src/deck-room.ts';
@@ -7,6 +13,7 @@ import {
   ANON_B,
   CID_A,
   CID_B,
+  ORIGIN,
   call,
   connect,
   eventOf,
@@ -387,6 +394,36 @@ describe('DeckRoom checkpoints', () => {
     a.send(opsFrame(CID_A, 1, 0, 1, [[splice(0, 0, 'r')]]));
     expect((await a.next(isAck(1))).kind).toBe('ack');
     a.close();
+  });
+
+  it('refuses a ticket signed before access changed for everyone, across a wake, and takes a new one', async () => {
+    const stub = env.DECK_ROOM.get(env.DECK_ROOM.idFromName(deck));
+    const changed = async (body: string) =>
+      (await call(`/rooms/${deck}/access-changed`, { method: 'POST', body })).json();
+    const old = await mint({ deck, cid: CID_A, iat: Date.now() - 1000 });
+    // a grant to someone else takes nothing away
+    await changed(JSON.stringify({ principalIds: [ANON_B] }));
+    const again = await connect(deck, old);
+    await again.next(isEvent('hello'));
+    await changed('{}');
+    await again.next((frame) => frame.kind === 'reauth');
+    await evictDurableObject(stub);
+    // the old ticket sent back is no answer to the reauth
+    again.send({ t: 'ticket', ticket: old });
+    expect(await again.closed).toMatchObject({ code: 4401, reason: 'access changed' });
+    expect(await (await connect(deck, old)).closed).toMatchObject({
+      code: 4401,
+      reason: 'access changed',
+    });
+    const post = await SELF.fetch(`https://room.test/rooms/${deck}/ops`, {
+      method: 'POST',
+      headers: { authorization: `Ticket ${old}`, origin: ORIGIN },
+      body: '{}',
+    });
+    expect(post.status).toBe(401);
+    const fresh = await connect(deck, await mint({ deck, cid: CID_A }));
+    await fresh.next(isEvent('hello'));
+    fresh.close();
   });
 
   it('posts closed to the route at the last socket and drops the doc rows, keeping the log', async () => {

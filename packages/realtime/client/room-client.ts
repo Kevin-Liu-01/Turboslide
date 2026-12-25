@@ -516,6 +516,11 @@ export type RoomClientOptions = {
   hasStoredDeck?: () => Promise<boolean>;
   /** a pending op that no longer applies after a remote change was returned to its author */
   onUnplaceable?: (op: PendingOp) => void;
+  /**
+   * The server refused to open the stream with a 403 or a 404. An `access` event reaches open
+   * streams alone, so a tab that was between two streams when it lost the deck learns it here.
+   */
+  onRefused?: () => void;
 };
 
 /** What a write may carry beside its mutations and its Change history label. */
@@ -1064,6 +1069,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   let bound = false;
   /** the reopen ladder of the stream: 500 ms doubling to BACKOFF_MAX_MS, reset by a hello */
   let streamBackoff = 0;
+  /** the last stream ended before its hello with "reopen at once" */
+  let reopenedAtOnce = false;
   /** a flush found ops it had to hold for the stream (HR-RC#9): the next drained entry flushes again */
   let flushHeld = false;
   /** the stream opens so far, the open of the stream in use, and the open whose hello came last (HR-RC#9) */
@@ -2046,6 +2053,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
         bound = true;
         streamDown = false;
         streamBackoff = 0;
+        reopenedAtOnce = false;
         offline = browserOffline();
         backoff = 0;
         if (event.revision > revision) revision = event.revision;
@@ -2556,11 +2564,19 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     return out.slice(Math.max(0, out.length - RETIRE_MAX));
   };
 
+  /** A 403 or a 404 of the open itself; a socket the room closed names its wait. */
+  const refusedOpen = (failure: StreamFailure): boolean =>
+    failure.retryAfterMs === undefined && (failure.status === 403 || failure.status === 404);
+
   /** The wait before the next open: the server's word when it gave one, else the ladder. */
   const reopenWaitMs = (failure: StreamFailure): number => {
-    if (failure.retryAfterMs !== undefined)
+    // "at once" holds for one open: a room that closes the next one before its hello too (the
+    // object of a deck deleted a moment ago) was asked 60 times a second
+    const again = failure.retryAfterMs === 0 && reopenedAtOnce;
+    reopenedAtOnce = failure.retryAfterMs === 0;
+    if (failure.retryAfterMs !== undefined && !again)
       return Math.min(failure.retryAfterMs, REOPEN_WAIT_MAX_MS);
-    if (failure.status === 403 || failure.status === 404) return BACKOFF_MAX_MS;
+    if (refusedOpen(failure)) return BACKOFF_MAX_MS;
     streamBackoff = Math.min(BACKOFF_MAX_MS, streamBackoff === 0 ? 500 : streamBackoff * 2);
     return streamBackoff;
   };
@@ -2637,6 +2653,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       reopenTimer = undefined;
       openStream();
     }, reopenWaitMs(failure));
+    if (refusedOpen(failure)) options.onRefused?.();
     // a refused open that minted an id for this page: the page posts under it while it waits
     // for a slot (C3S-F2: with no hello there was no id, so nothing left the tab and the title
     // row read Saving for the 60 s bound). The document is the one the page was handed, so the

@@ -5,6 +5,8 @@ import type { HostedDecks } from '@turboslide/store/hosted';
 import type { AccessStore } from '@turboslide/store/access-store';
 import type { DeckStore } from '@turboslide/store/store';
 
+import { forgetTrashState } from './trash-state';
+
 /**
  * The copies Vercel's CDN keeps of what a stranger may read of a deck (docs/SPEED.md step 1): the
  * viewer's document (server/page-copy.ts) and the answer with its other slides (server/decks.ts
@@ -201,6 +203,21 @@ export function purgingAccess<TStore extends AccessStore>(
   };
 }
 
+/**
+ * What a trash or a restore changes for the people a link brought (docs/security.md 15): this
+ * instance reads the stamp again, and a deck that went to the trash stops answering the proxy as
+ * open and asks its open tabs to prove their right again. The stamp is stored by then, so a step
+ * that fails is logged and the tab's next request is refused.
+ */
+async function closedToLinks(deckId: string): Promise<void> {
+  const [{ announceAccess, readAccess }, { forgetOpen }] = await Promise.all([
+    import('./access'),
+    import('./open-decks'),
+  ]);
+  await forgetOpen(deckId);
+  await announceAccess(deckId, (await readAccess(deckId))?.revision ?? 0);
+}
+
 /** The deck collection with the purge around the trash and the deletion, and after every commit. */
 export function purgingDecks(decks: HostedDecks): HostedDecks {
   const wrapped = new WeakMap<DeckStore, DeckStore>();
@@ -224,7 +241,20 @@ export function purgingDecks(decks: HostedDecks): HostedDecks {
   return {
     ...decks,
     open: async (deckId) => purging(await decks.open(deckId)),
-    trash: (deckId, baseRevision) => purgedWrite(deckId, () => decks.trash(deckId, baseRevision)),
+    trash: async (deckId, baseRevision) => {
+      const state = await purgedWrite(deckId, () => decks.trash(deckId, baseRevision)).finally(() =>
+        forgetTrashState(deckId),
+      );
+      await closedToLinks(deckId).catch(logged(`the tabs of ${deckId} were not told of its trash`));
+      return state;
+    },
+    restore: async (deckId, baseRevision) => {
+      const state = await decks
+        .restore(deckId, baseRevision)
+        .finally(() => forgetTrashState(deckId));
+      keepLinkDoorLater(deckId);
+      return state;
+    },
     remove: (deckId, baseRevision) => purgedWrite(deckId, () => decks.remove(deckId, baseRevision)),
   };
 }

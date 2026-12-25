@@ -67,6 +67,7 @@ import {
 import { purgingAccess } from './shared-copy';
 import { standInsFor } from './stand-ins';
 import type { StandIns } from './stand-ins';
+import { forgetTrashState } from './trash-state';
 
 /**
  * The access record on this studio (gslides-parity SPEC-3 2.2, 6.1; MILESTONES-3 B2 day 5): the
@@ -276,6 +277,7 @@ export async function readStoredAccess(deckId: string): Promise<StoredAccess | n
 export async function readStoredAccessFresh(deckId: string): Promise<StoredAccess | null> {
   const store = await accessStore();
   store.drop(deckId);
+  forgetTrashState(deckId);
   return store.read(deckId);
 }
 
@@ -906,17 +908,23 @@ async function defaultHookDeps(): Promise<AccessHookDeps> {
   return {
     store,
     links,
-    announce: async (deckId, revision) => {
-      // the room learns of the change (SPEC-3 2.2, 6.3): every open tab re-reads its role and
-      // the stream re-decides the connection; loaded late, as shareWriteFor does, because
-      // room.ts imports this module (VERIFICATION-3 findings 1 and 4: a viewer's page had no
-      // signal when the owner turned on "Viewers can see comments")
-      const { realtimeChannel } = await import('./room');
-      await realtimeChannel().publish(deckId, { type: 'access', revision });
-      // every socket of the deck's object re-proves its right (docs/CLOUDFLARE.md 3.3)
-      await roomAccessChanged(deckId);
-    },
+    announce: announceAccess,
   };
+}
+
+/**
+ * Tells the deck's open tabs that who may read it changed: a share write, and a move to the trash,
+ * which closes the deck to its link visitors (shared-copy.ts `purgingDecks`).
+ */
+export async function announceAccess(deckId: string, revision: number): Promise<void> {
+  // the room learns of the change (SPEC-3 2.2, 6.3): every open tab re-reads its role and
+  // the stream re-decides the connection; loaded late, as shareWriteFor does, because
+  // room.ts imports this module (VERIFICATION-3 findings 1 and 4: a viewer's page had no
+  // signal when the owner turned on "Viewers can see comments")
+  const { realtimeChannel } = await import('./room');
+  await realtimeChannel().publish(deckId, { type: 'access', revision });
+  // every socket of the deck's object re-proves its right (docs/CLOUDFLARE.md 3.3)
+  await roomAccessChanged(deckId);
 }
 
 function sameRecord(a: AccessRecord, b: AccessRecord): boolean {

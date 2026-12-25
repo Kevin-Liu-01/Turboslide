@@ -181,6 +181,11 @@ export const SWEEP_ALARM_WINDOW_MS = 60_000;
  * (VERIFICATION.md realtime pass 1 finding 1).
  */
 export const DECK_KEY = 'deck';
+/**
+ * The key of the time access to the deck last changed for everyone. A ticket lives 10 minutes, so
+ * one signed before that time proves nothing: its tab asks the app for a new one, or is refused.
+ */
+const ACCESS_KEY = 'accessAt';
 /** App calls that failed for a reason no single deck explains (`AppCallError.reach`) in a row before the object tells the router (3.8). */
 export const CALLBACK_FAILURES_BEFORE_FLAG = 2;
 /** The object writes the `callbacks` row at most this often while its calls keep failing. */
@@ -472,6 +477,9 @@ export class DeckRoom extends DurableObject<Env> {
    */
   private purged = false;
 
+  /** When access last changed for everyone (`ACCESS_KEY`); 0 when it never did. */
+  private accessAt = 0;
+
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.counters = zeroCounters();
@@ -487,6 +495,7 @@ export class DeckRoom extends DurableObject<Env> {
     // the deck id survives the wake (finding 1): the id's name, else the object's KV; the
     // sockets' claims below are the last source
     this.deckId = ctx.id.name ?? null;
+    this.accessAt = ctx.storage.kv.get<number>(ACCESS_KEY) ?? 0;
     if (this.deckId === null) {
       try {
         const stored = ctx.storage.kv.get<string>(DECK_KEY);
@@ -832,6 +841,8 @@ export class DeckRoom extends DurableObject<Env> {
     const claims = parseClaims(request.headers.get(CLAIMS_HEADER));
     const joining = request.headers.get(JOIN_HEADER) === '1';
     if (claims === null && !joining) return this.refuseUpgrade(CLOSE_CODES.ticket, 'no claims');
+    if (claims !== null && this.outdated(claims))
+      return this.refuseUpgrade(CLOSE_CODES.ticket, 'access changed');
     const now = Date.now();
     const address = request.headers.get(ADDRESS_HEADER);
     const origin = request.headers.get(ORIGIN_HEADER);
@@ -1029,6 +1040,10 @@ export class DeckRoom extends DurableObject<Env> {
       this.closeMember(member, CLOSE_CODES.ticket, `join refused: ${verdict.reason}`);
       return;
     }
+    if (this.outdated(verdict.claims)) {
+      this.closeMember(member, CLOSE_CODES.ticket, 'access changed');
+      return;
+    }
     const older = this.members.get(verdict.claims.cid);
     if (older !== undefined && older !== member)
       this.closeMember(older, CLOSE_CODES.superseded, 'newer socket');
@@ -1060,6 +1075,11 @@ export class DeckRoom extends DurableObject<Env> {
     this.sayHello(member, verdict.claims, since ?? this.meta?.head ?? 0);
   }
 
+  /** Whether a ticket was signed before access to the deck last changed for everyone. */
+  private outdated(claims: TicketClaims): boolean {
+    return claims.iat < this.accessAt;
+  }
+
   /** The open sockets whose ticket verified (a join socket counts once its join did). */
   private verifiedSockets(): number {
     let n = 0;
@@ -1084,6 +1104,10 @@ export class DeckRoom extends DurableObject<Env> {
     });
     if (!verdict.ok) {
       this.closeMember(member, CLOSE_CODES.ticket, `ticket refused: ${verdict.reason}`);
+      return;
+    }
+    if (this.outdated(verdict.claims)) {
+      this.closeMember(member, CLOSE_CODES.ticket, 'access changed');
       return;
     }
     if (member.claims !== null && verdict.claims.cid !== member.claims.cid) {
@@ -2586,6 +2610,7 @@ export class DeckRoom extends DurableObject<Env> {
   private async httpOps(request: Request): Promise<Response> {
     const claims = parseClaims(request.headers.get(CLAIMS_HEADER));
     if (claims === null) return json({ error: 'ticket', message: 'no claims' }, 401);
+    if (this.outdated(claims)) return json({ error: 'ticket', message: 'access changed' }, 401);
     const text = await request.text();
     let raw: unknown;
     try {
@@ -2633,6 +2658,9 @@ export class DeckRoom extends DurableObject<Env> {
   private async httpPresence(request: Request, url: URL): Promise<Response> {
     const claims = parseClaims(request.headers.get(CLAIMS_HEADER));
     if (claims === null) return json({ error: 'ticket', message: 'no claims' }, 401);
+    const leaving = url.searchParams.get('leave') === '1';
+    if (!leaving && this.outdated(claims))
+      return json({ error: 'ticket', message: 'access changed' }, 401);
     let raw: unknown;
     try {
       raw = await request.json();
@@ -2644,7 +2672,7 @@ export class DeckRoom extends DurableObject<Env> {
       return json({ error: 'invalid', message: parsed.error.issues[0]?.message ?? 'invalid' }, 400);
     const now = Date.now();
     let member = this.members.get(claims.cid);
-    if (url.searchParams.get('leave') === '1') {
+    if (leaving) {
       if (member !== undefined) {
         if (member.ws !== null) this.closeMember(member, 1000, 'left');
         else {
@@ -3086,6 +3114,11 @@ export class DeckRoom extends DurableObject<Env> {
     if (!parsed.success) return json({ error: 'invalid' }, 400);
     const named = parsed.data.principalIds === undefined ? null : new Set(parsed.data.principalIds);
     const now = Date.now();
+    // a named person was given a grant, which takes nothing from anyone (access.ts `noteLinkGrant`)
+    if (named === null) {
+      this.accessAt = now;
+      this.ctx.storage.kv.put(ACCESS_KEY, now);
+    }
     let asked = 0;
     for (const member of this.members.values()) {
       if (member.ws === null || member.claims === null) continue;

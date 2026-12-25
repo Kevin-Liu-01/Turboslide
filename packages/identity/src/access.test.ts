@@ -19,6 +19,7 @@ import {
   roleAllows,
   synthesizeLegacyRecord,
   tokenHash,
+  trashedRecord,
 } from './access.ts';
 
 // The matrix of research 09 2.1 with `readComments` (SPEC-3 6.2), one assertion per cell for the
@@ -594,6 +595,45 @@ describe('the published player', () => {
       status: 410,
       code: 'gone',
     });
+  });
+});
+
+describe('a deck in the trash', () => {
+  const shared = record({
+    generalAccess: { mode: 'open', role: 'editor' },
+    links: [link('lnk_edit', 'editor')],
+    publish: { hash: hashToken('pub'), publishedAt: NOW, publishedBy: OWNER, revokedAt: null },
+    grants: [grant('usr_named', 'viewer'), grant('usr_editor', 'editor')],
+  });
+  const held = [{ linkId: 'lnk_edit', deckId: 'q4-review', role: 'editor' as const }];
+  const role = (rec: AccessRecord, who: AuthContext, capability: Capability = 'read') => {
+    const decision = decide(rec, who, capability, { now: NOW });
+    return decision.ok ? decision.role : null;
+  };
+
+  test('is closed to a link, the general access and the published address', () => {
+    const visitor = principal('anon_1', 'anonymous');
+    for (const who of [
+      ctx(visitor),
+      ctx(visitor, { linkGrants: held }),
+      ctx(visitor, { publishToken: 'pub' }),
+      ctx(null),
+    ]) {
+      expect(role(shared, who)).not.toBeNull();
+      for (const capability of CAPABILITIES)
+        expect(role(trashedRecord(shared), who, capability)).toBeNull();
+    }
+  });
+
+  test('keeps the owner, the admin and what each person was invited as', () => {
+    const trashed = trashedRecord(shared);
+    expect(role(trashed, ctx(OWNER_PRINCIPAL), 'restore')).toBe('owner');
+    expect(role(trashed, ctx({ ...principal('usr_admin'), admin: true }), 'remove')).toBe('owner');
+    expect(role(trashed, ctx(principal('usr_editor')), 'restore')).toBe('editor');
+    // the link made this person an editor; their invitation is as a viewer
+    const both = ctx(principal('usr_named'), { linkGrants: held });
+    expect(role(shared, both)).toBe('editor');
+    expect(role(trashed, both)).toBe('viewer');
   });
 });
 

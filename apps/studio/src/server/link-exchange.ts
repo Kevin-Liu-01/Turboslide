@@ -16,6 +16,7 @@ import { COOKIES_NEEDED, LINK_REFUSED, NOT_AVAILABLE } from '../page-parts/link-
 import { deckDir, ensureDecks } from './root';
 import { keepLinkDoorLater } from './shared-copy';
 import { EXCHANGE_HEADERS } from './static-headers';
+import { inTrash } from './trash-state';
 
 /**
  * The two addresses that turn a share link's token into a grant (gslides-parity SPEC-3 0.13, 0.15,
@@ -48,7 +49,16 @@ async function exchanged<T extends ExchangeOutcome>(
         dir: deckDir(head.id),
       })),
     );
-  const outcome = await run({ runtime, identity, lookup, noteGrant: noteLinkGrant });
+  const outcome = await run({
+    runtime,
+    identity,
+    // a link to a deck in the trash does not open, and works again once the deck is restored
+    lookup: async (hash, options) => {
+      const hit = await lookup(hash, options);
+      return hit !== null && (await inTrash(hit.deckId)) ? null : hit;
+    },
+    noteGrant: noteLinkGrant,
+  });
   const cookies = identity.minted?.setCookie === undefined ? [] : [identity.minted.setCookie];
   if (outcome.kind === 'redirect') {
     // the landing's requests run on instances whose stores have not seen the grant yet

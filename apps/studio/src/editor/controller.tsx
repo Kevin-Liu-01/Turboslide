@@ -1917,6 +1917,7 @@ export function createEditorController(init: {
    * retries are spent a reader may have lost the deck and the page reloads (`reload`), while a
    * read right after the deck's own creation keeps the standing it has (`keep`).
    */
+  let rereadingRefusal = false;
   const refreshAccess = async (onMissing: MissingAccessPolicy = 'reload'): Promise<void> => {
     const payload = await readAccessWithRetries(() => backend.readEditorDeck({ deckId }));
     if (payload === null) {
@@ -2063,6 +2064,16 @@ export function createEditorController(init: {
           default:
             return;
         }
+      },
+      // the tab was not connected when its access ended: the same read as the `access` event's
+      onRefused: () => {
+        if (rereadingRefusal) return;
+        rereadingRefusal = true;
+        void refreshAccess()
+          .catch(() => undefined)
+          .finally(() => {
+            rereadingRefusal = false;
+          });
       },
       onReject: (rejected) => {
         const notice = rejectNoticeOf(rejected);

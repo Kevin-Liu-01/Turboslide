@@ -318,6 +318,21 @@ export function standingOf(
   return standing;
 }
 
+/**
+ * The record a deck in the trash is decided on (docs/security.md 15): the owner and the people
+ * invited by name keep what they hold, so a named editor can still restore it, and nobody comes in
+ * through a link, the general access or the published address. The stored record is unchanged, so
+ * restoring the deck brings every one of them back as it was.
+ */
+export function trashedRecord(record: AccessRecord): AccessRecord {
+  return {
+    ...record,
+    links: [],
+    generalAccess: { mode: 'restricted', role: 'viewer' },
+    publish: null,
+  };
+}
+
 /** `sha256:<hex>` of a token, the form links and the publish record store. */
 export function tokenHash(token: string): string {
   return `sha256:${sha256Hex(token)}`;

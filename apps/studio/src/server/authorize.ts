@@ -13,7 +13,7 @@ import type {
   Scope,
   Via,
 } from '@turboslide/identity/access';
-import { CAPABILITIES, decide } from '@turboslide/identity/access';
+import { CAPABILITIES, decide, trashedRecord } from '@turboslide/identity/access';
 import { labelFor } from '@turboslide/identity/labels';
 import { ACTIONS, isActionId } from '@turboslide/schema/actions';
 import type { ActionId } from '@turboslide/schema/actions';
@@ -122,6 +122,8 @@ export const fileRecordLoader: LoadRecordFn = (deckId) => {
 export type AuthorizeDeps<R = AccessRecord> = {
   decide: DecideFn<R>;
   loadRecord: LoadRecordFn<R>;
+  /** Whether the deck is in the trash for its link visitors (trash-state.ts, bound by the seams). */
+  inTrash: (deckId: string) => Promise<boolean>;
   /** The clock, for tests. */
   now: () => number;
 };
@@ -148,6 +150,7 @@ function deps(): AuthorizeDeps<unknown> {
   return (holder()[DEPS] ??= {
     decide: boundDecide as DecideFn<unknown>,
     loadRecord: fileRecordLoader,
+    inTrash: () => Promise.resolve(false),
     now: () => Date.now(),
   });
 }
@@ -189,8 +192,27 @@ export function identityLabel(ctx: AuthContext): string | undefined {
 }
 
 /**
+ * The decision on a stored record. A deck in the trash is closed to everyone but its owner, the
+ * people invited by name and the admin (docs/security.md 15). Only a caller whose right would
+ * change asks whether the deck is in the trash, so an owner's request reads nothing more.
+ */
+async function decided(
+  d: AuthorizeDeps<unknown>,
+  record: unknown,
+  ctx: AuthContext,
+  deckId: string,
+  capability: Capability,
+): Promise<Decision> {
+  const decision = d.decide(record, ctx, capability);
+  if (!decision.ok || record === null) return decision;
+  const byName = d.decide(trashedRecord(record as AccessRecord), ctx, capability);
+  if (byName.ok && byName.role === decision.role) return decision;
+  return (await d.inTrash(deckId)) ? byName : decision;
+}
+
+/**
  * The call every server function and route makes first (SPEC-3 6.2). Deny by default: a loader
- * failure is a 404. Every denial is refused and logged as one `authorize.deny` line; no mode lets
+ * failure, of the record or of the trash stamp, is a 404. Every denial is refused and logged as one `authorize.deny` line; no mode lets
  * a denial through (H3, DATA-1).
  */
 export async function authorize(
@@ -208,9 +230,12 @@ export async function authorize(
     transport: options.transport,
     requestId: options.requestId,
   };
-  let record: unknown;
+  let decision: Decision;
   try {
-    record = await d.loadRecord(deckId);
+    // a link visitor's request needs both reads, so they leave together
+    if (ctx.linkGrants.some((grant) => grant.deckId === deckId))
+      d.inTrash(deckId).catch(() => undefined);
+    decision = await decided(d, await d.loadRecord(deckId), ctx, deckId, capability);
   } catch (error) {
     logSecurityEvent({
       ...base,
@@ -220,7 +245,6 @@ export async function authorize(
     });
     return { ok: false, status: 404, code: 'not_found' };
   }
-  const decision = d.decide(record, ctx, capability);
   if (decision.ok || options.probe === true) return decision;
   logSecurityEvent({
     ...base,

@@ -417,6 +417,36 @@ describe('what the opening page gets for a token', () => {
     expect(await roleOf('')).toBeNull();
   });
 
+  it('is nothing while the deck is in the trash, and the same link again once it is restored', async () => {
+    const decks = await (await import('./root')).ensureDecks();
+    const { readAccess } = await import('./access');
+    const inside = cookieOf(await openAs(editor));
+    expect(await roleOf(inside)).toBe('editor');
+    const before = await readAccess(deck);
+
+    await decks.trash(deck);
+    // whoever opened it earlier is out at once, and nobody comes in
+    expect(await roleOf(inside)).toBeNull();
+    const refused = await openAs(viewer);
+    expect([refused.status, refused.body.deckId]).toEqual([404, undefined]);
+    const { authorize } = await import('./authorize');
+    const owner = {
+      principal: { id: 'anon_owner', kind: 'anonymous' as const, admin: false },
+      linkGrants: [],
+    };
+    await writeRecord((record) => ({ ...record, owner: 'anon_owner' }));
+    expect(await authorize(owner, deck, 'restore')).toMatchObject({ ok: true, role: 'owner' });
+    await writeRecord((record) => ({ ...record, owner: before?.owner ?? null }));
+
+    await decks.restore(deck);
+    await settled();
+    expect((await readAccess(deck))?.links).toEqual(before?.links);
+    expect(await roleOf(inside)).toBe('editor');
+    expect((await openAs(viewer)).status).toBe(200);
+    // the early slide is back before the next visitor
+    expect((await seen(viewer))?.html).toContain('First words');
+  });
+
   it('is the show for a viewer’s Present link and the editor for any other', async () => {
     expect((await openAs(viewer, { present: true })).body.location).toBe(`/deck/${deck}?present=1`);
     expect((await openAs(editor, { present: true })).body.location).toBe(`/edit/${deck}`);

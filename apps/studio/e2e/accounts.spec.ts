@@ -826,9 +826,16 @@ async function openRoster(p: Page): Promise<void> {
   const roster = p.locator('#ts-menu-roster');
   await roster.waitFor({ timeout: 6000 });
   /* the plate grows from its key; its sizes are read once it stands */
-  await roster.evaluate((el) =>
-    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
-  );
+  await expect
+    .poll(() =>
+      roster.evaluate(
+        (el) =>
+          (el.closest('[data-place]') ?? el)
+            .getAnimations()
+            .filter((a) => a.playState === 'running').length,
+      ),
+    )
+    .toBe(0);
 }
 /** Version history through the Last edit words; answers the panel's history list. */
 async function openHistory(p: Page): Promise<Locator | null> {

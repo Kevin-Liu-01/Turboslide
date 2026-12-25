@@ -94,6 +94,17 @@
   background: none;
 }
 
+/* a drag that starts on the ground between the surfaces selects none of their words */
+.pt-viewer.is-editor,
+.pt-viewer.is-editor > .pt-main {
+  user-select: none;
+}
+
+.pt-viewer.is-editor > *,
+.pt-viewer.is-editor > .pt-main > * {
+  user-select: text;
+}
+
 .pt-viewer.is-editor > .pt-main > .pt-stagewrap {
   grid-row: 1;
   grid-column: 1;

@@ -490,6 +490,9 @@ export type EditorOverlayView = {
   sizeReadout: { w: number; h: number } | null;
   /** the moved column's width while a table's column seam is down, in sheet pixels (docs/archive/rounds/RETURN.md 2.4 fix 5) */
   widthReadout: number | null;
+  /** the part of the sheet's plane on screen while the slide is fitted, in sheet pixels; null while
+      it scrolls. The resize handles of an object that reaches past it stay inside it */
+  room: Box | null;
   /** the rulers (SPEC-2 6.1 row 29); null while View > Show ruler is off */
   rulers: RulersView | null;
   /** the deck's guides while View > Guides > Show guides is on */
@@ -8006,6 +8009,10 @@ export function Editor({
     rotation: readout?.kind === 'angle' ? readout.value : null,
     sizeReadout: readout?.kind === 'size' ? { w: readout.w, h: readout.h } : null,
     widthReadout: readout?.kind === 'width' ? readout.value : null,
+    room:
+      zoom === 'fit'
+        ? [-fit.left / k, -fit.top / k, stageSize.width / k, stageSize.height / k]
+        : null,
     rulers: showRuler
       ? {
           on: true,

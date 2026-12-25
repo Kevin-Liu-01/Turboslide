@@ -7,12 +7,12 @@ import type { ContentSlide } from '@turboslide/schema/deck';
 import type { EditorOverlayView } from '@turboslide/viewer/Editor';
 import { CHART_CELL_EVENT } from '@turboslide/viewer/Editor';
 import { handlesFor } from '@turboslide/viewer/Gestures';
-import type { MeasuredBoxes } from '@turboslide/viewer/Gestures';
+import type { Box, Handle, MeasuredBoxes } from '@turboslide/viewer/Gestures';
 import { ROTATE_HANDLE_GAP_PX } from '@turboslide/viewer/rotate';
 
 import { EditorShellContext } from '../editor-shell-context';
 import type { EditorShellState } from '../editor-shell-context';
-import { FRAME_EDGE_PX, handleDoc, handleTitle, Overlay } from '../Overlay';
+import { FRAME_EDGE_PX, handleDoc, handleInRoom, handleTitle, Overlay } from '../Overlay';
 
 /* the collaboration layer reads the viewer shell and the room; the button and the event under
    test read the editor shell's openPanel alone */
@@ -101,6 +101,7 @@ function viewOf(over: Partial<EditorOverlayView> = {}): EditorOverlayView {
     groupMembers: [],
     rotation: null,
     sizeReadout: null,
+    room: null,
     widthReadout: null,
     /* the features round (docs/archive/rounds/FEATURES.md 2.1, 2.2 rank 7) */
     tableFrame: false,
@@ -228,6 +229,25 @@ describe('Overlay on a freeform slide', () => {
     const calls = (view.onHandleNudge as ReturnType<typeof vi.fn>).mock.calls;
     expect(calls.map((call) => call[1])).toEqual([1, -15]);
     expect(tipShown(ring).doc).toMatch(/Shift snaps to 15 degrees/);
+  });
+
+  it('keeps the resize handles of an object that reaches past the stage inside it', () => {
+    const style = { left: 1600, top: 450 };
+    const east = { dir: 'e' } as Handle;
+    const object: Box = [40, 0, 1600, 900];
+    /* the stage shows 20 px past the slide on each side: the edge at 1640 is off it by 20 */
+    const room: Box = [-20, -20, 1640, 940];
+    expect(handleInRoom({ ...style, left: 1640 }, east, object, room, 1)).toEqual({
+      left: 1606,
+      top: 450,
+    });
+    /* an edge in sight stays where it is, and so does the handle of an object off the stage */
+    expect(handleInRoom({ ...style, left: 900 }, east, [0, 0, 900, 900], room, 1).left).toBe(900);
+    expect(handleInRoom({ ...style, left: 2400 }, east, [1700, 0, 700, 900], room, 1).left).toBe(
+      2400,
+    );
+    /* a scrolled stage has no room to keep to */
+    expect(handleInRoom({ ...style, left: 1640 }, east, object, null, 1).left).toBe(1640);
   });
 
   it('turns the ring and the handles with a rotated object and shows the angle and size readouts', () => {

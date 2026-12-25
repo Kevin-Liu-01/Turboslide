@@ -211,6 +211,38 @@ function handleStyle(handle: Handle, k: number): CSSProperties {
   return { ...place(handle.box, k), cursor: handle.cursor };
 }
 
+/** The space, in CSS pixels, a resize handle keeps from the edge of the stage. */
+const HANDLE_ROOM_PX = 14;
+
+/**
+ * An object that reaches past the stage keeps its resize handles in reach: a handle whose edge is
+ * off the stage stands at the stage's edge instead. The drag reads the pointer's travel, so the
+ * object's edge moves from where it is. An object entirely off the stage keeps its handles.
+ */
+export function handleInRoom(
+  style: CSSProperties,
+  handle: Handle,
+  object: Box | null,
+  room: Box | null,
+  k: number,
+): CSSProperties {
+  if (room === null || object === null || handle.dir === undefined) return style;
+  if (typeof style.left !== 'number' || typeof style.top !== 'number') return style;
+  const within = (at: number, low: number, high: number, from: number, to: number): number => {
+    const least = low * k + HANDLE_ROOM_PX;
+    const most = high * k - HANDLE_ROOM_PX;
+    const seen = Math.min(to * k, most) - Math.max(from * k, least);
+    return seen < 2 * HANDLE_ROOM_PX ? at : Math.min(most, Math.max(least, at));
+  };
+  const [rx, ry, rw, rh] = room;
+  const [x, y, w, h] = object;
+  return {
+    ...style,
+    left: /[ew]/.test(handle.dir) ? within(style.left, rx, rx + rw, x, x + w) : style.left,
+    top: /[ns]/.test(handle.dir) ? within(style.top, ry, ry + rh, y, y + h) : style.top,
+  };
+}
+
 /** The shortest side, in CSS pixels, that holds a side pill between its two corner knobs. */
 const PILL_SIDE_PX = 52;
 
@@ -581,7 +613,17 @@ export function Overlay({ view }: OverlayProps) {
         handle.blockId !== undefined && 'is-selected',
         view.activeHandle === handle.id && 'is-active',
       )}
-      style={handleStyle(local ? localHandle(handle) : handle, k)}
+      style={
+        local
+          ? handleStyle(localHandle(handle), k)
+          : handleInRoom(
+              handleStyle(handle, k),
+              handle,
+              view.crop ? view.crop.frame : ringBox,
+              view.room,
+              k,
+            )
+      }
       onDown={view.onHandleDown}
       onKey={onHandleKey}
       angle={angle}

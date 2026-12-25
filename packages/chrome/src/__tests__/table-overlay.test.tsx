@@ -107,6 +107,7 @@ function viewOf(over: Partial<EditorOverlayView> = {}): EditorOverlayView {
     groupMembers: [],
     rotation: null,
     sizeReadout: null,
+    room: null,
     widthReadout: null,
     tableFrame: false,
     editData: null,

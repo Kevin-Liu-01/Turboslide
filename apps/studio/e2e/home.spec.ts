@@ -83,6 +83,12 @@ async function openHome(page: Page): Promise<void> {
   await page.locator('.ts-home-page[data-hydrated]').waitFor({ timeout: 30_000 });
 }
 
+/** /decks as the grid, where every card's keys are in reach; covers give them to the middle one. */
+async function openGrid(page: Page): Promise<void> {
+  await openHome(page);
+  await page.locator('[data-control="home.view.grid"]').click();
+}
+
 async function openTrash(page: Page): Promise<void> {
   await page.goto('/decks/trash');
   await page.locator('.ts-trash-page[data-hydrated]').waitFor({ timeout: 30_000 });
@@ -117,22 +123,18 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('the three bands: the strip, the recent cards with thumbnails, search, sort and the view toggle', async ({
+test('the deck list: the band, the covers, the grid with its ways to start, search, sort and the views', async ({
   page,
 }) => {
   await openHome(page);
   await expect(page).toHaveTitle('Recent presentations, Turboslide');
-  /* the app bar and the strip (SPEC 6.2) */
+  /* the band: search, the way to a new deck and the way to the templates */
   await expect(page.locator('[data-control="home.search"]')).toHaveAttribute(
     'placeholder',
     'Search presentations',
   );
-  await expect(page.getByRole('heading', { name: 'Start a new presentation' })).toBeVisible();
   await expect(page.locator('[data-control="home.blank"]')).toHaveAttribute('href', '/new');
   await expect(page.locator('[data-control="home.blank"]')).toContainText('New Presentation');
-  await expect(page.locator('[data-control="home.template.gt-brand"]')).toContainText(
-    'GT brand deck',
-  );
   await expect(page.locator('[data-control="home.gallery"]')).toHaveText('Templates');
   /* the recent list */
   await expect(page.getByRole('heading', { name: 'Recent presentations' })).toBeVisible();
@@ -142,10 +144,13 @@ test('the three bands: the strip, the recent cards with thumbnails, search, sort
   await expect(caption).toHaveCount(0);
   const alpha = page.locator(`[data-control="home.card.${ALPHA}"]`);
   const beta = page.locator(`[data-control="home.card.${BETA}"]`);
-  /* the ruled rows are the default view since Round 1 (docs/NEXT.md 4.1.3 item 10); the cards'
-     reads below are Grid view's */
-  await expect(page.locator('[data-control="home.rows"]')).toBeVisible();
+  /* covers are the default view (docs/redesign/WASH.md 7); the cards' reads below are the grid's,
+     whose first cells are the two ways to start */
+  await expect(page.locator('[data-control="home.cards"].ts-covers')).toBeVisible();
   await page.locator('[data-control="home.view.grid"]').click();
+  await expect(page.locator('[data-control="home.template.gt-brand"]')).toContainText(
+    'GT brand deck',
+  );
   await expect(alpha).toBeVisible();
   await expect(beta).toBeVisible();
   await expect(alpha.locator('img')).toHaveAttribute(
@@ -193,7 +198,7 @@ test('the card menu carries the items in order, follows the menu pattern and ope
   page,
   context,
 }) => {
-  await openHome(page);
+  await openGrid(page);
   await openCardMenu(page, ALPHA);
   const items = page.locator('#home-card-menu [role="menuitem"]');
   await expect(items).toHaveText([
@@ -224,14 +229,14 @@ test('the card menu carries the items in order, follows the menu pattern and ope
   const opened = await page.evaluate(() => window.localStorage.getItem('turboslide:opened'));
   expect(opened).toContain(ALPHA);
   /* back on the home page the card reads Opened ... and sorts first under Last opened by me */
-  await openHome(page);
+  await openGrid(page);
   await expect(page.locator(`[data-control="home.card.${ALPHA}"] .ts-hm-card-when`)).toContainText(
     'Opened',
   );
 });
 
 test('Rename in place writes the title', async ({ page }) => {
-  await openHome(page);
+  await openGrid(page);
   await openCardMenu(page, ALPHA);
   await page.locator('#home-card-menu [role="menuitem"]', { hasText: 'Rename' }).click();
   const field = page.locator(`[data-control="home.rename.${ALPHA}"]`);
@@ -249,7 +254,7 @@ test('Make a copy opens the copy in a new tab without the speaker notes', async 
   page,
   context,
 }) => {
-  await openHome(page);
+  await openGrid(page);
   await openCardMenu(page, BETA);
   await page.locator('#home-card-menu [role="menuitem"]', { hasText: 'Make a copy' }).click();
   const dialog = page.locator('[data-control="home.copy"][role="dialog"]');
@@ -279,7 +284,7 @@ test('Make a copy opens the copy in a new tab without the speaker notes', async 
 test('Move to trash hides the deck, Undo brings it back, the trash page restores and deletes forever', async ({
   page,
 }) => {
-  await openHome(page);
+  await openGrid(page);
   /* Move to trash, then Undo from the snackbar */
   await openCardMenu(page, COPY);
   await page.locator('#home-card-menu [role="menuitem"]', { hasText: 'Move to trash' }).click();
@@ -296,7 +301,7 @@ test('Move to trash hides the deck, Undo brings it back, the trash page restores
   await openCardMenu(page, COPY);
   await page.locator('#home-card-menu [role="menuitem"]', { hasText: 'Move to trash' }).click();
   await expect(async () => expect(manifestOf(COPY).trashedAt).toBeDefined()).toPass();
-  await openHome(page);
+  await openGrid(page);
   await expect(page.locator(`[data-control="home.card.${COPY}"]`)).toHaveCount(0);
   await openTrash(page);
   await expect(page).toHaveTitle('Trash, Turboslide');
@@ -310,7 +315,7 @@ test('Move to trash hides the deck, Undo brings it back, the trash page restores
     'Trash is empty',
   );
   expect(manifestOf(COPY).trashedAt).toBeUndefined();
-  await openHome(page);
+  await openGrid(page);
   await expect(page.locator(`[data-control="home.card.${COPY}"]`)).toBeVisible();
   /* Move to trash once more and Delete forever, through the confirming dialog */
   await openCardMenu(page, COPY);
@@ -347,7 +352,7 @@ test('a refused Delete forever brings the card back with the sentence (SPEC-4 0.
 }) => {
   /* alpha goes to the trash, then its manifest moves on disk behind the page's back: the card's
      revision is stale and the store refuses the removal */
-  await openHome(page);
+  await openGrid(page);
   await openCardMenu(page, ALPHA);
   await page.locator('#home-card-menu [role="menuitem"]', { hasText: 'Move to trash' }).click();
   await expect(async () => expect(manifestOf(ALPHA).trashedAt).toBeDefined()).toPass();
@@ -380,7 +385,7 @@ test("the Recent row is in the server's HTML once this browser opened a deck, an
   let html = await (await page.request.get('/decks')).text();
   expect(html).not.toContain('data-control="home.recent"');
   /* open beta from its card: the record and its cookie mirror carry the facts of the card */
-  await openHome(page);
+  await openGrid(page);
   await page.locator(`[data-control="home.open.${BETA}"]`).click();
   await expect(page).toHaveURL(new RegExp(`/edit/${BETA}`));
   await page.waitForFunction(() => Boolean(window.turboslide?.studio), null, { timeout: 60_000 });
@@ -401,7 +406,7 @@ test("the Recent row is in the server's HTML once this browser opened a deck, an
   /* the row is not hidden until mounted: the cookie gave the server the opened order */
   expect(html).not.toMatch(/class="ts-recent"[^>]*data-pending/);
   /* on the page the row's card opens the editor, and the store's card of beta is there too */
-  await openHome(page);
+  await openGrid(page);
   await expect(page.locator(`[data-control="home.recent.${BETA}"]`)).toBeVisible();
   await expect(page.locator(`[data-control="home.card.${BETA}"]`)).toBeVisible();
   await page.locator(`[data-control="home.recent.open.${BETA}"]`).click();
@@ -409,7 +414,7 @@ test("the Recent row is in the server's HTML once this browser opened a deck, an
 });
 
 test('the Blank card opens /new', async ({ page }) => {
-  await openHome(page);
+  await openGrid(page);
   await page.locator('[data-control="home.blank"]').click();
   await expect(page).toHaveURL(/\/new$/);
 });

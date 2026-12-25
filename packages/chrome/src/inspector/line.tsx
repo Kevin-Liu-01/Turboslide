@@ -61,6 +61,7 @@ export function LineSection({ block, write }: LineSectionProps) {
             label={words.points}
             value={block.points?.length ?? 0}
             control="formatOptions.line.points"
+            doc={words.pointsNote}
           />
         </>
       ) : (

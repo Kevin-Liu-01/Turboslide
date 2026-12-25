@@ -218,7 +218,11 @@ export function PictureSection({ block, write, uploadPicture, say }: PictureSect
 
   return (
     <>
-      <div className="ts-fo-field is-value" data-control="formatOptions.picture.name">
+      <div
+        className="ts-fo-field is-value"
+        data-control="formatOptions.picture.name"
+        {...tipProps({ name: pictureNameOfAsset(assetOf(block)) })}
+      >
         <span className="ts-fo-field-label">{PICTURE_WORDS.name}</span>
         <span className="ts-fo-value">{pictureNameOfAsset(assetOf(block))}</span>
       </div>

@@ -607,6 +607,8 @@ export const FORMAT = {
   },
   text: {
     lineSpacing: 'Line spacing',
+    linePreset: 'Line preset',
+    default: 'Default',
     single: 'Single',
     double: 'Double',
     custom: 'Custom',
@@ -664,6 +666,7 @@ export const FORMAT = {
     dash: 'Dash',
     bend: 'Bend',
     points: 'Points',
+    pointsNote: 'To change the points, draw the line again',
     attached: (end: string, target: string) => `${end} is attached to ${target}`,
   },
   shape: { shape: 'Shape', adjust: 'Adjust' },

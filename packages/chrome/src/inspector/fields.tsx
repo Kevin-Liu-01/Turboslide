@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { Color } from '@turboslide/schema/color';
 import { COLOR_LABELS, COLOR_TOKENS, isHexColor } from '@turboslide/schema/color';
@@ -32,6 +32,10 @@ export type SectionWrite = {
   editor?: EditorHandle;
 };
 
+/** The other names the window API finds a control by, one a line (packages/agent window/controls). */
+const alsoProps = (names: ReadonlyArray<string> | undefined): { 'data-control-also'?: string } =>
+  names === undefined ? {} : { 'data-control-also': names.join('\n') };
+
 /** The most letters a name may have beside a number in half the panel's width. */
 const SHORT_NAME = 8;
 
@@ -46,6 +50,7 @@ export function NumberField({
   value,
   onCommit,
   control,
+  also,
   disabled,
   doc,
   step = 1,
@@ -58,6 +63,7 @@ export function NumberField({
   value: number | undefined;
   onCommit: (value: number) => void;
   control: string;
+  also?: ReadonlyArray<string>;
   disabled?: boolean;
   doc?: string;
   step?: number;
@@ -78,6 +84,17 @@ export function NumberField({
     setDraft(null);
     if (Number.isFinite(n) && n !== value) onCommit(clamp(n));
   };
+  /* the window API's set() writes the value and fires the DOM's change event, which commits */
+  const input = useRef<HTMLInputElement>(null);
+  const commitRef = useRef(commit);
+  commitRef.current = commit;
+  useEffect(() => {
+    const el = input.current;
+    if (el === null) return;
+    const onNativeChange = () => commitRef.current();
+    el.addEventListener('change', onNativeChange);
+    return () => el.removeEventListener('change', onNativeChange);
+  }, []);
   const tip = tipProps({ name: label, ...(doc === undefined ? {} : { doc }), key: 'Enter' });
   return (
     <label
@@ -90,11 +107,13 @@ export function NumberField({
       <span className="ts-fo-field-label">{short ?? label}</span>
       <span className="ts-fo-field-box">
         <input
+          ref={input}
           type="text"
           inputMode="decimal"
           value={draft ?? (value === undefined ? '' : String(Math.round(value * 100) / 100))}
           aria-label={label}
           data-control={control}
+          {...alsoProps(also)}
           disabled={disabled}
           autoComplete="off"
           spellCheck={false}
@@ -329,6 +348,7 @@ export function SelectField<T extends string>({
   options,
   onChange,
   control,
+  also,
   disabled,
   doc,
 }: {
@@ -340,6 +360,7 @@ export function SelectField<T extends string>({
   options: SelectProps<T>['options'];
   onChange: (value: T) => void;
   control: string;
+  also?: ReadonlyArray<string>;
   disabled?: boolean;
   doc?: string;
 }) {
@@ -347,6 +368,7 @@ export function SelectField<T extends string>({
     <label
       className={cn('ts-fo-field is-select', disabled && 'is-disabled')}
       style={{ '--name': (short ?? label).length } as CSSProperties}
+      {...alsoProps(also)}
     >
       <span className={cn('ts-fo-field-label', nameClass)}>{short ?? label}</span>
       <Select<T>
@@ -368,13 +390,18 @@ export function ValueField({
   label,
   value,
   control,
+  doc,
 }: {
   label: string;
   value: string | number;
   control?: string;
+  doc?: string;
 }) {
   return (
-    <div className="ts-fo-field is-value">
+    <div
+      className="ts-fo-field is-value"
+      {...tipProps({ name: `${label}: ${value}`, ...(doc === undefined ? {} : { doc }) })}
+    >
       <span className="ts-fo-field-label">{label}</span>
       <span className="ts-fo-value" {...(control === undefined ? {} : { 'data-control': control })}>
         {value}

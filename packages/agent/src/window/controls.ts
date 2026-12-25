@@ -140,6 +140,8 @@ export function matchControl(labelOrId: string, root: ParentNode = document): HT
       (isGroup(element) && groupControlId(element) === labelOrId),
   );
   if (byId) return byId;
+  const byOther = controls.find((element) => otherNames(element).includes(labelOrId));
+  if (byOther) return byOther;
   const option = Array.from(
     root.querySelectorAll<HTMLElement>(`[data-control="${cssEscape(labelOrId)}"]`),
   ).find((element) => elementIsActive(element));
@@ -149,6 +151,17 @@ export function matchControl(labelOrId: string, root: ParentNode = document): HT
   const byLabel = controls.find((element) => normalizedLabel(controlLabel(element)) === wanted);
   if (byLabel) return byLabel;
   throw new RangeError(`No active Turboslide control is labelled or identified "${labelOrId}".`);
+}
+
+/**
+ * The other names a control answers to, one a line in `data-control-also` on the control or on the
+ * label around it: a row that took over another keeps the ids and labels scripts already use.
+ */
+function otherNames(element: Element): string[] {
+  const names =
+    element.getAttribute('data-control-also') ??
+    element.closest('label')?.getAttribute('data-control-also');
+  return names?.split('\n') ?? [];
 }
 
 function cssEscape(value: string): string {

@@ -128,7 +128,12 @@
 }
 
 .ts-fo-value {
+  min-width: 0;
   margin-left: auto;
+  padding-left: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--pt-ink);
   font-variant-numeric: var(--pt-numerals);
 }

@@ -54,7 +54,7 @@ textarea.pt-field {
   height: auto;
   min-height: 80px;
   padding: 10px 14px;
-  resize: none;
+  resize: vertical;
 }
 
 /* a field that holds a glyph, a unit or a key beside its input: the wrapper is the field */

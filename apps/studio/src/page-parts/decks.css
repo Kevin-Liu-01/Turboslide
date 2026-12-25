@@ -1089,7 +1089,8 @@ html[data-home-view='covers'] .ts-home-page:has(.ts-recent > .ts-frame) .ts-rece
     grid-template-rows: 52px 48px;
     gap: 0 8px;
     height: auto;
-    padding: 4px 16px 8px;
+    /* the mark stands where the editor's does, so opening a deck moves nothing under it */
+    padding: 8px 20px 4px;
   }
 
   .ts-decks-band-start {

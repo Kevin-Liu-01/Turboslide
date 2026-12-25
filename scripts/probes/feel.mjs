@@ -2677,7 +2677,8 @@ async function g8Walk(page, width, run) {
       break;
     }
     const id = at.control.slice('menubar.'.length);
-    await page.keyboard.press('Enter');
+    /* the panel shows a name's rows beside it as the focus stands there; Right goes into them */
+    await page.keyboard.press('ArrowRight');
     await sleep(300);
     const info = await page.evaluate((menuId) => {
       const root = document.getElementById(`ts-menu-${menuId}`);
@@ -2700,7 +2701,7 @@ async function g8Walk(page, width, run) {
       };
     }, id);
     if (!info) {
-      menus.push({ id, error: 'Enter did not open the menu' });
+      menus.push({ id, error: 'Right did not reach the rows' });
       break;
     }
     maxOpen = Math.max(maxOpen, info.openMenus);
@@ -3101,7 +3102,16 @@ async function e4Layout(page, width, run) {
           (b) => b.getClientRects().length > 0,
         )
       : [];
-    const tops = [...new Set(controls.map((b) => Math.round(b.getBoundingClientRect().top / 4)))];
+    /* the tools for the deck stand in the band and the tools for the slide in their own row */
+    const inBand = document.querySelector('.ts-title-row')?.getBoundingClientRect().bottom ?? 0;
+    const tops = [
+      ...new Set(
+        controls
+          .map((b) => b.getBoundingClientRect().top)
+          .filter((top) => top >= inBand)
+          .map((top) => Math.round(top / 4)),
+      ),
+    ];
     const film = document.querySelector('.ts-film') ?? document.querySelector('.ts-filmstrip');
     const fr = film ? film.getBoundingClientRect() : null;
     const stage = document.querySelector('.pt-stagewrap');
@@ -3519,7 +3529,7 @@ async function rowsOnDecks(width, run, loads) {
       const shell = await p.evaluate(() => ({
         appBar: Boolean(document.querySelector('.ts-appbar')),
         search: Boolean(document.querySelector('[data-control="home.search"]')),
-        startBand: Boolean(document.querySelector('.ts-strip')),
+        startBand: Boolean(document.querySelector('[data-control="home.new"]')),
         listFrame: Boolean(document.querySelector('.ts-recent')),
         cards: document.querySelectorAll('[data-control^="home.open."]').length,
       }));

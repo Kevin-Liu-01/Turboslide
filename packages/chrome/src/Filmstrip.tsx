@@ -248,6 +248,14 @@ export function roomShifts(
 /** How long a dropped order holds while its write lands; a refused write lets the cards go back. */
 const ROOM_HOLD_MS = 1_000;
 
+/* how far past the list a carried card still drops on it: the gutter round the strip and its pad */
+const DROP_REACH = 24;
+
+/* what a drag handler reads, from React's event and from the document's alike */
+type StripDrag = Pick<globalThis.DragEvent, 'clientX' | 'clientY' | 'target' | 'dataTransfer'> & {
+  preventDefault: () => void;
+};
+
 type FilmMenu = {
   ids: string[];
   x: number;
@@ -1018,20 +1026,20 @@ export function Filmstrip({
   /* a card that moves under a still pointer becomes the drop target with a dragenter and no
      dragover (HTML's drag and drop processing model), so the list cancels dragenter too: without
      it Chromium refused the drop at release (docs/rebuild/lane-4.md, E5) */
-  const onDragEnterList = (event: DragEvent<HTMLElement>) => {
+  const onDragEnterList = (event: StripDrag) => {
     if (!dragging || !slots) return;
     if (event.target instanceof Element && event.target.closest('.ts-film-section')) return;
     event.preventDefault();
-    event.dataTransfer.dropEffect = 'move';
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
   };
   /* the drop is read from the pointer against the places measured at the start (FilmSlots), on
      the list, so a card moving out from under a still pointer does not move the drop */
-  const onDragOverList = (event: DragEvent<HTMLElement>) => {
+  const onDragOverList = (event: StripDrag) => {
     const list = listRef.current;
     if (!dragging || !slots || !list) return;
     if (event.target instanceof Element && event.target.closest('.ts-film-section')) return;
     event.preventDefault();
-    event.dataTransfer.dropEffect = 'move';
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
     const box = list.getBoundingClientRect();
     const pos =
       slots.axis === 'y'
@@ -1052,9 +1060,10 @@ export function Filmstrip({
     if (!drop || !('sectionId' in drop) || drop.sectionId !== section.id)
       setDrop({ sectionId: section.id });
   };
-  const onDrop = (event: DragEvent<HTMLElement>) => {
+  const onDrop = (event: StripDrag) => {
     event.preventDefault();
-    const ids = dragging ?? event.dataTransfer.getData('text/plain').split(',').filter(Boolean);
+    const ids =
+      dragging ?? (event.dataTransfer?.getData('text/plain') ?? '').split(',').filter(Boolean);
     const at = drop;
     const held = preview;
     setDragging(null);
@@ -1069,6 +1078,43 @@ export function Filmstrip({
     setDrop(null);
     if (!pendingRef.current) setSlots(null);
   };
+  /* the strip floats with a gutter round it, and a card carried to the window's edge is over the
+     gutter and not over the list: the ground within DROP_REACH of the list takes the drag the
+     way the list does, so the order the strip shows is the order a release writes */
+  const reach = useRef({ enter: onDragEnterList, over: onDragOverList, drop: onDrop });
+  reach.current = { enter: onDragEnterList, over: onDragOverList, drop: onDrop };
+  const carrying = dragging !== null && slots !== null;
+  useEffect(() => {
+    if (!carrying) return;
+    const near = (event: globalThis.DragEvent): boolean => {
+      const list = listRef.current;
+      if (!list || (event.target instanceof Node && list.contains(event.target))) return false;
+      const box = list.getBoundingClientRect();
+      return (
+        event.clientX >= box.left - DROP_REACH &&
+        event.clientX <= box.right + DROP_REACH &&
+        event.clientY >= box.top - DROP_REACH &&
+        event.clientY <= box.bottom + DROP_REACH
+      );
+    };
+    const enter = (event: globalThis.DragEvent) => {
+      if (near(event)) reach.current.enter(event);
+    };
+    const over = (event: globalThis.DragEvent) => {
+      if (near(event)) reach.current.over(event);
+    };
+    const release = (event: globalThis.DragEvent) => {
+      if (near(event)) reach.current.drop(event);
+    };
+    document.addEventListener('dragenter', enter);
+    document.addEventListener('dragover', over);
+    document.addEventListener('drop', release);
+    return () => {
+      document.removeEventListener('dragenter', enter);
+      document.removeEventListener('dragover', over);
+      document.removeEventListener('drop', release);
+    };
+  }, [carrying]);
 
   /* the write landed (the strip's order is the held one) or was refused: the places go */
   const orderKey = order.join(',');

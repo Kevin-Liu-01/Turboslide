@@ -292,6 +292,12 @@ by id:
   the other link still opened. Restricting and trashing refused every link at once.
 - The next visitor saw an edit in the first drawing.
 
+**The other checks**: the unit suite (7,372 passed, 10 skipped), the Worker's 125 tests, types, format
+and the client bundle check. In the accounts, roles, share, security, enforce, sync, realtime and docs
+specs every spec that follows a link passes, after four of them learned to wait past `/open`. Ten
+others fail, each of them on main too. Five seeded account specs skip themselves against this server,
+two of which follow a link.
+
 **Not measured**: the time on Vercel, which is the reason for the change, after ten idle minutes or
 in another region. **Not proven on Vercel**: that its CDN answers the redirect without a function and
 with the headers `next.config.ts` gives it, which `next start` leaves out. Pictures on the Blob store were not in a drawing: a local deck's

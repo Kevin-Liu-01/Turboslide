@@ -473,7 +473,7 @@ function InboxPlate() {
       data-unread={unread}
       aria-label={name}
       aria-pressed={shell.panel === 'inbox'}
-      onClick={() => shell.runItem(item)}
+      onClick={() => (shell.panel === 'inbox' ? shell.closePanel() : shell.runItem(item))}
       {...tipProps({ name: TITLE_ROW.notifications, doc: item.doc ?? '' })}
     >
       <Icon name="bell" />

@@ -474,8 +474,8 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
         </div>
       ) : (
         <p>
-          The speaker notes are not in the PDF. File &gt; Print settings and preview prints them
-          under each slide
+          One slide per page, 13.333 by 7.5 inches. The speaker notes are not in the PDF. File &gt;
+          Print settings and preview prints them under each slide
         </p>
       )}
       {format === 'pptx' ? (

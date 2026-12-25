@@ -26,6 +26,7 @@ type Opened =
 
 /** The link is spent: the grant is this browser's, and the tab needs the token no more. */
 function forgetLink(): void {
+  Reflect.deleteProperty(window, LINK_GLOBAL);
   try {
     sessionStorage.removeItem(LINK_STORAGE_KEY);
   } catch {

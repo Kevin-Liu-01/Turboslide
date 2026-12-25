@@ -471,15 +471,16 @@ async function shortText(request: Request, max: number): Promise<string | null> 
 }
 
 /**
- * The view of a share link's deck. One answer for an unknown, a dead and an expired link and for a
- * live one without a view.
+ * The view of a share link's deck. One empty answer for an unknown, a dead and an expired link and
+ * for a live one without a view, and no error, which a browser would print on an ordinary visit.
  */
 async function openLink(request: Request, env: Env): Promise<Response> {
   const token = await shortText(request, LINK_BODY_MAX);
   const view = token === null ? null : await openDoor(env.ACCOUNTS, token);
-  if (view === null) return json({ error: 'not_found' }, 404);
+  const headers = { 'cache-control': 'no-store' };
+  if (view === null) return new Response(null, { status: 204, headers });
   return new Response(view, {
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    headers: { ...headers, 'content-type': 'application/json; charset=utf-8' },
   });
 }
 

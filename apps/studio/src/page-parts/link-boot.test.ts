@@ -101,6 +101,7 @@ describe('the first script of an opening link', () => {
 
   it('leaves the skeleton for a dead link, another format and a lost connection', async () => {
     for (const answer of [
+      () => Promise.resolve(new Response(null, { status: 204 })),
       () => Promise.resolve(new Response(null, { status: 404 })),
       () => Promise.resolve(Response.json({ ...VIEW, format: LINK_VIEW_FORMAT + 1 })),
       () => Promise.reject(new TypeError('no connection')),

@@ -72,7 +72,7 @@ describe('the link doors', () => {
     expect(answered.headers.get('cache-control')).toBe('no-store');
     expect(answered.headers.get('access-control-allow-origin')).toBe(ORIGIN);
     for (const wrong of [newToken(), tokenHash(token), deck, '', 'x'.repeat(5000)])
-      expect((await open(wrong)).status).toBe(404);
+      expect((await open(wrong)).status).toBe(204);
     /* the same words for a dead link and for no link */
     await closeDoors(db, deck, null);
     expect(await (await open(token)).text()).toBe(await (await open(newToken())).text());
@@ -168,7 +168,7 @@ describe('the link doors', () => {
   it('answers nothing while realtime is off', async () => {
     await keep(deck, token);
     await post('/control/flags', { realtime: 'off' });
-    expect((await open(token)).status).toBe(404);
+    expect((await open(token)).status).toBe(204);
     await post('/control/flags', { realtime: 'on' });
     expect((await open(token)).status).toBe(200);
   });
@@ -210,7 +210,7 @@ describe('the link doors', () => {
     await db.batch(
       ['link_decks', 'link_doors', 'link_holds'].map((table) => db.prepare(`DROP TABLE ${table}`)),
     );
-    expect((await open(token)).status).toBe(404);
+    expect((await open(token)).status).toBe(204);
     expect((await post(`/links/decks/${deck}/begin`, {})).status).toBe(503);
     expect((await post(`/links/decks/${deck}/close`, { hold: crypto.randomUUID() })).status).toBe(
       200,

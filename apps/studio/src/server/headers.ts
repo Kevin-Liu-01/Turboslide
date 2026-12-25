@@ -12,6 +12,7 @@ import {
 } from '@turboslide/agent/http/dispatch';
 
 import { logSecurityEvent } from './log';
+import { OPEN_PAGE } from './next/page-paths';
 import { HSTS, PERMISSIONS_POLICY } from './static-headers';
 
 /**
@@ -220,6 +221,13 @@ export function roomHostOf(env: Env = process.env): string | null {
   return host === '' ? null : host;
 }
 
+/** The Worker's origin: `https://`, or `http://` against `wrangler dev` on a checkout; null when unset. */
+export function roomOrigin(env: Env = process.env): string | null {
+  const host = roomHostOf(env);
+  if (host === null) return null;
+  return `${env.TURBOSLIDE_ROOM_INSECURE === '1' ? 'http' : 'https'}://${host}`;
+}
+
 /** The public store's host as the variable names it, trimmed of a scheme and a path; null when unset. */
 export function publicStoreHost(env: Env = process.env): string | null {
   const raw = env[PUBLIC_STORE_HOST_ENV]?.trim();
@@ -254,7 +262,7 @@ export type CspMode = 'report' | 'enforce' | 'off';
 
 /**
  * The routes that render deck content into the page: the viewer, the embed, the presenter, the
- * print page, the link exchange, the editor and the new deck page. A deck's markup reaches the
+ * print page, the link exchange and its opening page, the editor and the new deck page. A deck's markup reaches the
  * document here, so an injection that slips past the sanitizers meets the enforced policy.
  */
 export const DOCUMENT_ROUTES: ReadonlyArray<string> = [
@@ -266,6 +274,7 @@ export const DOCUMENT_ROUTES: ReadonlyArray<string> = [
   '/edit',
   '/new',
   '/try',
+  OPEN_PAGE,
 ];
 
 export function isDocumentPath(pathname: string): boolean {
@@ -342,13 +351,8 @@ export function buildCsp(options: CspOptions): string {
   // the realtime Worker (docs/CLOUDFLARE.md 3.3): the tab's socket and its HTTP belt reach the
   // host TURBOSLIDE_ROOM_HOST names, `wss://` and `https://` (`ws://` and `http://` on a checkout
   // with TURBOSLIDE_ROOM_INSECURE=1 against wrangler dev)
-  const room = roomHostOf(env);
-  const roomSources =
-    room === null
-      ? ''
-      : env.TURBOSLIDE_ROOM_INSECURE === '1'
-        ? ` http://${room} ws://${room}`
-        : ` https://${room} wss://${room}`;
+  const room = roomOrigin(env);
+  const roomSources = room === null ? '' : ` ${room} ${room.replace(/^http/, 'ws')}`;
   const connect = `${store}${presign ? ` https://${presign}` : ''}${roomSources}`;
   const embed = options.pathname !== undefined && isEmbedPath(options.pathname);
   const directives = [
@@ -412,7 +416,10 @@ export function securityHeadersFor(
   const embed = isEmbedPath(pathname);
   const headers: Record<string, string> = {
     'x-content-type-options': 'nosniff',
-    'referrer-policy': isExchangePath(pathname) ? 'no-referrer' : 'strict-origin-when-cross-origin',
+    'referrer-policy':
+      isExchangePath(pathname) || routePath(pathname) === OPEN_PAGE
+        ? 'no-referrer'
+        : 'strict-origin-when-cross-origin',
     'permissions-policy': PERMISSIONS_POLICY,
   };
   if (options.requestId !== undefined) headers['x-request-id'] = options.requestId;

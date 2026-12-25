@@ -22,6 +22,8 @@
    item 10: the skeleton drew an Extensions menu the editor has not got), so the row's type sits
    where the menu bar's will: the chrome's list, pinned to the menu model by a test, since the
    skeleton is in the chunk every route loads and the model is not (polish two, P2-V1.4 finding 6). */
+import type { ReactNode } from 'react';
+
 import { DEFAULT_MENU_TITLES } from '@turboslide/chrome/menus/default-titles';
 import { TurboslideMark } from '@turboslide/chrome/TurboslideMark';
 
@@ -31,12 +33,14 @@ const NOTES_HEIGHT = 64;
 export type EditorSkeletonProps = {
   /** the filmstrip frames to draw: one for a fresh draft, the deck's slide count where known */
   frames?: number;
+  /** drawn over the plate where the sheet will be: a share link's first slide (page-parts/open-page.tsx) */
+  stage?: ReactNode;
 };
 
 /** The frames of a route that does not know its count: the editor route before its loader answers. */
 export const DEFAULT_FRAMES = 3;
 
-export function EditorSkeleton({ frames = DEFAULT_FRAMES }: EditorSkeletonProps = {}) {
+export function EditorSkeleton({ frames = DEFAULT_FRAMES, stage }: EditorSkeletonProps = {}) {
   const count = Math.max(1, Math.min(12, Math.round(frames)));
   const list = Array.from({ length: count }, (_frame, index) => index + 1);
   return (
@@ -92,6 +96,7 @@ export function EditorSkeleton({ frames = DEFAULT_FRAMES }: EditorSkeletonProps 
           style={{ background: 'var(--pt-paper)' }}
         >
           <div className="ts-curtain-host">
+            {stage}
             <div className="ts-skeleton-sheet" />
           </div>
         </div>

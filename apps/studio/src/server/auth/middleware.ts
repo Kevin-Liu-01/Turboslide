@@ -18,6 +18,9 @@ import {
   ensurePrincipal,
 } from './session.ts';
 
+/** `POST /s/open` (server/link-exchange.ts). */
+const LINK_EXCHANGE = '/s/open';
+
 let cached: string | undefined;
 
 /** The process wide session secret, resolved once (secret.ts says where it comes from). */
@@ -31,7 +34,8 @@ export function studioSessionSecret(): string {
 
 /**
  * True when a request that carries no identity cookie gets one minted (hardening PS#9, PERF-14):
- * a server function (`/api/s/<name>`) and a document load, which every browser visit starts with.
+ * a server function (`/api/s/<name>`), the opening page's exchange of a share link, whose grant is
+ * the new identity's, and a document load, which every other browser visit starts with.
  * A document load is `sec-fetch-dest: document` or `iframe` (the embed), or, from a client that
  * sends no fetch metadata, a GET or HEAD that accepts HTML. Every other request (an API route, a
  * file, a contract such as `/llms.txt` read by an agent or a CDN) is answered with a principal
@@ -39,7 +43,7 @@ export function studioSessionSecret(): string {
  * it never stores beside a Set-Cookie.
  */
 export function mintsIdentityCookie(request: Request, pathname: string): boolean {
-  if (pathname.startsWith(SERVER_FN_PREFIX)) return true;
+  if (pathname.startsWith(SERVER_FN_PREFIX) || pathname === LINK_EXCHANGE) return true;
   if (request.method !== 'GET' && request.method !== 'HEAD') return false;
   const dest = request.headers.get('sec-fetch-dest');
   if (dest !== null) return dest === 'document' || dest === 'iframe';

@@ -10,6 +10,10 @@
  * - A deck page and a docs page go to a route handler (app/api/page), whose answer the CDN can
  *   keep (server/page-copy.ts). A client navigation (`rsc`) and a published player's address
  *   (`?p=`) stay the proxy's, and so does a deck page asked for by a link card's reader.
+ * - A share link followed in a browser is a redirect to the opening page, `/open`, with the token
+ *   in the fragment, which reaches no server and no log (docs/SPEED.md "Decks shared by link").
+ *   `/open` is one page for every link, so it is kept as the docs pages are. Any other request for
+ *   a link, a card's reader included, is the exchange's own (app/s/[token]/route.ts).
  */
 
 /** The request header of the server's own read of a page, which no check or rewrite applies to. */
@@ -28,6 +32,29 @@ export const CARD_READERS =
 
 type Condition = { type: 'header' | 'query'; key: string; value?: string };
 
+/** The page a share link opens in (page-parts/open-page.tsx). */
+export const OPEN_PAGE = '/open';
+
+const LINK_NAVIGATION = {
+  source: '/s/:token([A-Za-z0-9_-]{22})',
+  missing: [{ type: 'header', key: 'user-agent', value: CARD_READERS }] as Condition[],
+  permanent: false,
+};
+const DOCUMENT: Condition = { type: 'header', key: 'sec-fetch-dest', value: 'document' };
+
+/**
+ * The Present link first: its destination names the query itself, because a query a redirect passes
+ * on may land behind the fragment.
+ */
+export const LINK_REDIRECTS = [
+  {
+    ...LINK_NAVIGATION,
+    has: [DOCUMENT, { type: 'query', key: 'present', value: '1' } satisfies Condition],
+    destination: `${OPEN_PAGE}?present=1#:token`,
+  },
+  { ...LINK_NAVIGATION, has: [DOCUMENT], destination: `${OPEN_PAGE}#:token` },
+];
+
 const NOT_A_DOCUMENT: Condition[] = [
   { type: 'header', key: 'rsc' },
   { type: 'header', key: GATE_PASS_HEADER },
@@ -36,6 +63,7 @@ const NOT_A_DOCUMENT: Condition[] = [
 export type PageRewrite = { source: string; destination: string; missing: Condition[] };
 
 export const PAGE_REWRITES: PageRewrite[] = [
+  { source: OPEN_PAGE, destination: '/api/page/open', missing: NOT_A_DOCUMENT },
   {
     source: '/deck/:deckId([a-z0-9][a-z0-9-]*)',
     destination: '/api/page/deck/:deckId',

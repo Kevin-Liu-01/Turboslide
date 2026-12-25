@@ -24,3 +24,10 @@ export const STATIC_HEADERS: Readonly<Record<string, string>> = {
   'permissions-policy': PERMISSIONS_POLICY,
   'strict-transport-security': HSTS,
 };
+
+/** The response headers of the exchange route (SPEC-3 6.4). */
+export const EXCHANGE_HEADERS: Readonly<Record<string, string>> = {
+  'referrer-policy': 'no-referrer',
+  'x-robots-tag': 'noindex',
+  'cache-control': 'no-store',
+};

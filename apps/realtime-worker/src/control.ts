@@ -306,6 +306,7 @@ export const workerCounters = {
   bearerCalls: 0,
   dbCalls: 0,
   controlCalls: 0,
+  linkCalls: 0,
   health: 0,
   options: 0,
   other: 0,

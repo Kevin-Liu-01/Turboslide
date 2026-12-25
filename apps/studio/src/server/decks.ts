@@ -3,6 +3,8 @@ import { DECK_TEMPLATES } from '@turboslide/schema/actions';
 import { shaderPaletteOfDeck } from '@turboslide/materials/presets';
 import { deckAppearance, isTrashed, slidePlay, slideTitle } from '@turboslide/schema/deck';
 import type { Appearance, DeckDocument } from '@turboslide/schema/deck';
+import { LINK_VIEW_FORMAT } from '@turboslide/realtime/doors';
+import type { LinkView } from '@turboslide/realtime/doors';
 import { SLUG_PATTERN } from '@turboslide/schema/ids';
 import type { Author } from '@turboslide/schema/mutations';
 import type { HostingFacts } from '@turboslide/store/hosted';
@@ -15,14 +17,22 @@ import type {
 } from '@turboslide/store/templates';
 import { StaleRevisionError } from '@turboslide/store/templates';
 import { LEAD_CARDS } from '@turboslide/chrome/shell-data';
-import { spriteMarkup } from '@turboslide/theme/sprite';
+import { SPRITE, SPRITE_NAMES, spriteMarkup } from '@turboslide/theme/sprite';
 import type { ViewerDeck, ViewerSlide } from '@turboslide/viewer/model';
 import { isPictureKind, motionField } from '@turboslide/viewer/model';
 
 import { htmlFrameFor } from '@turboslide/render/blocks/html-escape';
 import { htmlLayerFrameFor } from '@turboslide/render/sanitize/frame';
 import { slideCounter } from '@turboslide/render/deck';
-import { bandAssetResolver, frameBandOf } from '@turboslide/render/stage';
+import { escapeAttr, escapeText } from '@turboslide/render/html';
+import {
+  FRAME_HTML,
+  GT_BAND,
+  bandAssetResolver,
+  counterText,
+  frameBandHtml,
+  frameBandOf,
+} from '@turboslide/render/stage';
 
 import type { DeckCardStanding } from '../page-parts/deck-card';
 import { viewerAssetBase } from './asset-base';
@@ -147,9 +157,9 @@ type ViewerBuildOptions = {
   /**
    * render the HTML of the lead slides alone (the first `LEAD_CARDS`, the cards of the sidebar's
    * first screen and the stage's first slide), or of every slide after the lead, or of all
-   * (SPEC-4 3.11; docs/rebuild/lane-6.md P1)
+   * (SPEC-4 3.11; docs/rebuild/lane-6.md P1), or of the stage's first slide alone
    */
-  slides?: 'all' | 'first' | 'rest';
+  slides?: 'all' | 'first' | 'rest' | 'one';
   /** carry the speaker notes; off for the public view and embed payloads (SPEC 6.6, R10 C3 item 1) */
   notes: boolean;
   /** carry the skipped slides; off for the public payloads and present mode (SPEC 7.2.1) */
@@ -206,9 +216,11 @@ function buildViewerDeck(
       const wanted =
         options.slides === 'first'
           ? out.length < LEAD_CARDS
-          : options.slides === 'rest'
-            ? out.length >= LEAD_CARDS
-            : true;
+          : options.slides === 'one'
+            ? out.length === 0
+            : options.slides === 'rest'
+              ? out.length >= LEAD_CARDS
+              : true;
       const rendered = wanted
         ? renderSlide(deck, slide, {
             theme: options.theme,
@@ -940,6 +952,54 @@ async function shapeByRole(
   const htmlPolicy: 'frame' | 'note' =
     (await flagOn('htmlBlocks')) === false ? 'note' : shared ? 'note' : 'frame';
   return { notes, includeSkipped, role: read.role, via: read.via ?? null, htmlPolicy };
+}
+
+/**
+ * The deck's first slide as the editor's stage draws it, for the visitors of its share links
+ * (server/link-doors.ts), with the shape a link's visitor gets from `getDeck`: no notes, no skipped
+ * slide, an html block as its note. The box is the one the first render of the viewer's Sheet
+ * draws, which Sheet.css fits without a script. Null for a deck with no slide to show.
+ */
+export async function drawLinkView(
+  deckId: string,
+  document: DeckDocument,
+): Promise<LinkView | null> {
+  const theme = deckAppearance(document.deck);
+  const { deck } = buildViewerDeck(
+    deckId,
+    deckId,
+    { servedId: deckId, document, issues: [] },
+    {
+      theme,
+      slides: 'one',
+      notes: false,
+      includeSkipped: false,
+      htmlPolicy: 'note',
+      sheetCss: '',
+    },
+    await viewerAssetBase(deckId),
+  );
+  const slide = deck.slides[0];
+  if (slide === undefined) return null;
+  const { band } = deck;
+  const backdrop = slide.picture?.[theme];
+  const counter =
+    slide.counter === true
+      ? `<div class="counter">${escapeText(counterText(1, deck.slides.length, band?.counterFormat))}</div>`
+      : '';
+  const sheet =
+    `<div class="backdrop" aria-hidden="true">${backdrop === undefined ? '' : `<img src="${escapeAttr(backdrop)}" alt="">`}</div>` +
+    `<div class="pt-sheet-stage" data-fit="css"><div class="sheet"><div class="ts-stage stage">${FRAME_HTML}` +
+    `${frameBandHtml(band ?? GT_BAND)}${counter}<div class="pt-slide">${slide.html}</div></div></div></div>`;
+  // the page has no icons of its own until the editor brings the sprite
+  const icons = SPRITE_NAMES.filter((name) => sheet.includes(`href="#${SPRITE[name].id}"`));
+  return {
+    format: LINK_VIEW_FORMAT,
+    title: deck.title,
+    html:
+      `<div class="ts-stagewrap ts-sheet${backdrop === undefined ? '' : ' is-picture'}" data-theme="${theme}">` +
+      `${spriteMarkup(icons)}${sheet}</div>`,
+  };
 }
 
 type ShapedLoad = {

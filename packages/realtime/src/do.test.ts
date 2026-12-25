@@ -84,6 +84,36 @@ describe('doChannel', () => {
     expect(calls[6]?.body).toEqual({ principalIds: ['anon_1'] });
   });
 
+  it('closes the link doors, and ends every view when the Worker has none', async () => {
+    let status = 200;
+    const { fetchFn, calls } = fakeFetch((call) =>
+      call.url.endsWith('/control/flags') ? json({ ok: true }) : json({ ok: true }, status),
+    );
+    const channel = doChannel({
+      host: 'rooms.test',
+      bearer: 'the-bearer',
+      fetch: fetchFn,
+      now: () => 1234,
+    });
+    await channel.doors.close('plan', 'hold-1');
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({
+      url: 'https://rooms.test/links/decks/plan/close',
+      body: { hold: 'hold-1' },
+    });
+    // a Worker rolled back to a version without the doors: the views it kept may not return
+    status = 404;
+    await channel.doors.close('plan', 'hold-1');
+    expect(calls.at(-1)).toMatchObject({
+      url: 'https://rooms.test/control/flags',
+      body: { doorsFrom: '1234' },
+    });
+    expect(await channel.doors.begin('plan')).toBeNull();
+    // anything else is no confirmation
+    for (status of [401, 429, 500, 503])
+      await expect(channel.doors.close('plan', 'hold-1')).rejects.toThrow('links close');
+  });
+
   it('posts a comment op to the comment route under the bearer and throws on a 5xx', async () => {
     let status = 200;
     const { fetchFn, calls } = fakeFetch(() =>

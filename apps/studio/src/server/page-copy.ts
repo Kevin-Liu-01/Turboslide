@@ -2,13 +2,14 @@ import { isDocsPage } from '../docs/page-urls';
 import { hashSource, scriptHashesFor } from './csp-hashes';
 import { isSecureRequest, mintNonce, securityHeadersFor } from './headers';
 import { fetchPage, ownAnswer, pageChain, pageRequestHeaders } from './next/page-chain';
+import { OPEN_PAGE } from './next/page-paths';
 import { ensureServerSeams } from './next/seams';
 import { copyHeaders, mayShare } from './shared-copy';
 
 /**
  * The documents the CDN keeps (docs/SPEED.md step 1): the viewer of a deck anyone may open, one
- * copy for everybody until a write to the deck deletes it, and the docs pages, one copy per
- * deployment. The next open is answered without a function.
+ * copy for everybody until a write to the deck deletes it, and the docs pages and the page share
+ * links open in, one copy per deployment. The next open is answered without a function.
  *
  * A copy is the page a stranger gets. It is read with no cookie and no bearer, carries no cookie
  * and asks no merge question. The viewer's payload is the same for every reader of an open deck
@@ -108,17 +109,34 @@ export async function deckDocument(request: Request, deckId: string): Promise<Re
   );
 }
 
+/** The prerendered shell of a page that is the same for everybody. */
+async function builtPage(request: Request, url: URL): Promise<Response | null> {
+  const page = await fetchPage(request, url, STRANGER);
+  return page.status === 200
+    ? copyOf(request, url, page, page.body, {
+        deckId: null,
+        hashes: scriptHashesFor(url.pathname),
+      })
+    : null;
+}
+
+/**
+ * The page share links open in (page-parts/open-page.tsx). The link's token is in the fragment, so
+ * no request for the page names a link.
+ */
+export async function openDocument(request: Request): Promise<Response> {
+  const { asked, url } = publicRequest(request, OPEN_PAGE);
+  return (
+    (await builtPage(asked, url)) ??
+    new Response('The page did not load. Open the link again.', { status: 502 })
+  );
+}
+
 /** A docs page as a document: its prerendered shell, or the chain's 404 where no page is. */
 export async function docsDocument(request: Request, path: readonly string[]): Promise<Response> {
   const { asked, url } = publicRequest(request, ['/docs', ...path].join('/'));
-  if (isDocsPage(url.pathname)) {
-    const page = await fetchPage(asked, url, STRANGER);
-    if (page.status === 200)
-      return copyOf(asked, url, page, page.body, {
-        deckId: null,
-        hashes: scriptHashesFor(url.pathname),
-      });
-  }
+  const built = isDocsPage(url.pathname) ? await builtPage(asked, url) : null;
+  if (built !== null) return built;
   return pageChain(asked, url, async (forwarded) =>
     ownAnswer(asked, await fetchPage(asked, url, forwarded)),
   );

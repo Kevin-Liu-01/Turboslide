@@ -86,13 +86,6 @@ export type ExchangeOutcome =
   | { kind: 'not_found' }
   | { kind: 'no_cookie' };
 
-/** The response headers of the exchange route (SPEC-3 6.4). */
-export const EXCHANGE_HEADERS: Readonly<Record<string, string>> = {
-  'referrer-policy': 'no-referrer',
-  'x-robots-tag': 'noindex',
-  'cache-control': 'no-store',
-};
-
 /** The access record file of a deck on a checkout, either of the two paths B2's store writes. */
 export function readAccessRecordFile(deckDir: string): AccessRecord | null {
   for (const path of [join(deckDir, 'access.json'), join(deckDir, '.turboslide', 'access.json')]) {
@@ -156,17 +149,24 @@ export type ExchangeDeps = {
   noteGrant?: (principalId: string, grant: LinkGrant, now: string) => Promise<void>;
 };
 
-/**
- * The exchange: the token's grammar, the navigation rule, the lookup, the grant on the record,
- * the redirect. A person whose browser blocks cookies has no principal to write the grant on
- * (`no_cookie`); the page says so (6.4).
- */
+/** The exchange of `GET /s/<token>`: a top level navigation alone. */
 export async function exchangeShareToken(
   token: string,
   request: Request,
   deps: ExchangeDeps,
 ): Promise<ExchangeOutcome> {
-  if (!isNavigation(request)) return { kind: 'not_navigation' };
+  return isNavigation(request) ? grantShareLink(token, deps) : { kind: 'not_navigation' };
+}
+
+/**
+ * The exchange itself, which `POST /s/open` of the opening page runs too: the token's grammar, the
+ * lookup, the grant on the record, the landing. A person whose browser blocks cookies has no
+ * principal to write the grant on (`no_cookie`); the page says so (6.4).
+ */
+export async function grantShareLink(
+  token: string,
+  deps: ExchangeDeps,
+): Promise<Exclude<ExchangeOutcome, { kind: 'not_navigation' }>> {
   if (!SHARE_TOKEN_PATTERN.test(token)) return { kind: 'not_found' };
   // fresh: a mint or a revocation seconds old counts on every instance (ShareLinkLookupOptions)
   const hit = await deps.lookup(tokenHash(token), { fresh: true });
@@ -196,9 +196,3 @@ export async function exchangeShareToken(
     await runtime.hooks.onLinkGrant(identity.principalId, grant);
   return { kind: 'redirect', location: landingPath(hit.deckId, hit.role), grant };
 }
-
-/** The 404 page of a dead link (the same page as a missing deck; SPEC-3 6.2, 6.8). */
-export const NOT_AVAILABLE = 'This presentation is not available to you, or does not exist.';
-/** A browser with cookies blocked cannot follow a share link (6.4). */
-export const COOKIES_NEEDED =
-  'This link needs cookies to open. Allow cookies for this site and open the link again, or sign in.';

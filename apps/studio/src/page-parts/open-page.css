@@ -1,0 +1,14 @@
+/* The first slide of a followed share link (link-boot.ts). It is laid out by the viewer's own
+   sheets (Stage.css, Sheet.css) in the box the editor's stage will have, so the editor's slide
+   lands on it. Its plate goes once the slide stands. */
+#ts-link-stage:not(:empty) + .ts-skeleton-sheet {
+  display: none;
+}
+
+/* a Present link's slide fills the page, over the skeleton, as the show it opens does */
+#ts-link-show:not(:empty) {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--pt-panel-ink, #101010);
+}

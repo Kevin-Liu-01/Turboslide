@@ -6,8 +6,8 @@ import type { NextConfig } from 'next';
 import { buildCommit } from './src/server/build-commit.ts';
 import { CONSTANT_SCRIPT_HASHES } from './src/server/csp-hashes.ts';
 import { securityHeadersFor } from './src/server/headers.ts';
-import { PAGE_REWRITES, SITE_PAGES } from './src/server/next/page-paths.ts';
-import { STATIC_HEADERS } from './src/server/static-headers.ts';
+import { LINK_REDIRECTS, PAGE_REWRITES, SITE_PAGES } from './src/server/next/page-paths.ts';
+import { EXCHANGE_HEADERS, STATIC_HEADERS } from './src/server/static-headers.ts';
 
 /**
  * The studio's Next.js configuration (docs/REBUILD.md 4; Next 16.5.1). It carries what
@@ -127,6 +127,8 @@ function rule(source: string, values: Readonly<Record<string, string>>): HeaderR
  */
 const HEADER_RULES: HeaderRule[] = [
   rule('/', { 'x-robots-tag': 'noindex', ...STATIC_HEADERS }),
+  /* the exchange's own headers, on the redirect that answers a browser before it */
+  rule('/s/:path*', { ...STATIC_HEADERS, ...EXCHANGE_HEADERS }),
   rule('/favicon.ico', { 'cache-control': DAY, ...STATIC_HEADERS }),
   rule('/robots.txt', STATIC_HEADERS),
   rule('/icon.svg', { 'cache-control': DAY }),
@@ -212,7 +214,8 @@ const config: NextConfig = {
     TURBOSLIDE_BUILD_STAMP: buildCommit()?.slice(0, 7) ?? '',
   },
   headers: () => Promise.resolve([...HEADER_RULES, ...siteHeaderRules()]),
-  redirects: () => Promise.resolve([{ source: '/', destination: '/new', permanent: false }]),
+  redirects: () =>
+    Promise.resolve([{ source: '/', destination: '/new', permanent: false }, ...LINK_REDIRECTS]),
   rewrites: () =>
     Promise.resolve({
       /* the docs' markdown twins (/docs/<page>.md) answer from one route handler, because a Next

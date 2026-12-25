@@ -21,14 +21,14 @@ export function proxy(request: NextRequest): Promise<Response> {
  * The page addresses: everything but the route handlers (the API, MCP, the share exchange, the
  * fonts, a deck's assets, the docs' markdown twins), Next's own files, every address with a file
  * extension (the public files, the contracts and the twins), and the pages that answer without
- * the proxy (server/next/page-paths.ts): the site pages, and a deck page or a docs page as its
- * exact address. The entries after the first bring back the requests for those two that no rewrite
- * takes: a client navigation, a published player's address and a link card's reader
- * (`CARD_READERS`). Next reads this from the source, so it is a literal.
+ * the proxy (server/next/page-paths.ts): the site pages, and a deck page, a docs page or the opening
+ * page as its exact address. The entries after the first bring back the requests for those three
+ * that no rewrite takes: a client navigation, a published player's address and a link card's
+ * reader (`CARD_READERS`). Next reads this from the source, so it is a literal.
  */
 export const config = {
   matcher: [
-    '/((?!api/|_next/|__nextjs|mcp(?:/|$)|s/|fonts/|docs-md/|decks/[^/]+/assets/|(?:home|about|features|faq)$|deck/[a-z0-9][a-z0-9-]*$|docs(?:/[a-z0-9-]+)*$|.*\\.[A-Za-z0-9]+$).*)',
+    '/((?!api/|_next/|__nextjs|mcp(?:/|$)|s/|fonts/|docs-md/|decks/[^/]+/assets/|(?:home|about|features|faq|open)$|deck/[a-z0-9][a-z0-9-]*$|docs(?:/[a-z0-9-]+)*$|.*\\.[A-Za-z0-9]+$).*)',
     { source: '/deck/:path*', has: [{ type: 'header', key: 'rsc' }] },
     { source: '/deck/:path*', has: [{ type: 'query', key: 'p' }] },
     {
@@ -43,5 +43,6 @@ export const config = {
       ],
     },
     { source: '/docs/:path*', has: [{ type: 'header', key: 'rsc' }] },
+    { source: '/open', has: [{ type: 'header', key: 'rsc' }] },
   ],
 };

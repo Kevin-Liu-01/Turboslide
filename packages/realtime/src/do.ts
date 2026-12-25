@@ -18,6 +18,8 @@ import type { DeckDocument } from '@turboslide/schema/deck';
 import type { CommentOp } from '@turboslide/schema/comments';
 import type { Author, Mutation } from '@turboslide/schema/mutations';
 
+import { DOORS_CLOSED_HEADER, DOORS_FROM_FLAG } from './doors.ts';
+import type { LinkDoorKeep, LinkDoorState } from './doors.ts';
 import type { RealtimeChannel, RoomEvent, RosterEntry } from './channel.ts';
 import { ROOM_WRITE_OP_ID_HEADER } from './frames.ts';
 import { checkDeckId } from './keys.ts';
@@ -118,6 +120,25 @@ export type DoChannel = RealtimeChannel & {
    * hardening HR-RT#13; `POST /rooms/:id/purge`). Throws RoomCallError when it does not answer.
    */
   purge: (deckId: string) => Promise<void>;
+  doors: LinkDoors;
+};
+
+/** The link doors of a deck (./doors.ts); every call throws RoomCallError when it is not confirmed. */
+export type LinkDoors = {
+  /**
+   * Ends the deck's views and links and keeps new ones out until `lift(hold)`. A Worker without the
+   * doors answers 404; the views another version kept then end through `endAll`, so they cannot
+   * return with it.
+   */
+  close: (deckId: string, hold: string) => Promise<void>;
+  lift: (deckId: string, hold: string) => Promise<void>;
+  /** Ends every view of every deck made up to now. */
+  endAll: () => Promise<void>;
+  /** What a maker starts from; null when the Worker keeps no doors. */
+  begin: (deckId: string) => Promise<LinkDoorState | null>;
+  /** False when the deck was closed since `begin`. */
+  keep: (deckId: string, keep: LinkDoorKeep) => Promise<boolean>;
+  redraw: (deckId: string, revision: number, view: string) => Promise<void>;
 };
 
 /** True when the process's channel is the Worker's (the room narrows on it). */
@@ -169,6 +190,43 @@ export function doChannel(options: DoChannelOptions): DoChannel {
   const roomRoute = (deckId: string, tail: string): string =>
     `/rooms/${encodeURIComponent(checkDeckId(deckId))}/${tail}`;
 
+  /** One door call: the answer, or null from a Worker without the doors (404) or their tables (503 unset). */
+  const door = async (deckId: string, verb: string, body: unknown): Promise<Response | null> => {
+    const response = await call(
+      'POST',
+      `/links/decks/${encodeURIComponent(checkDeckId(deckId))}/${verb}`,
+      body,
+    );
+    if (response.ok || response.status === 409) return response;
+    const text = await response.text();
+    if (response.status === 404 || (response.status === 503 && text.includes('"unset"')))
+      return null;
+    throw new RoomCallError(`links ${verb}`, response.status);
+  };
+
+  const doors: LinkDoors = {
+    async close(deckId, hold) {
+      if ((await door(deckId, 'close', { hold })) === null) await doors.endAll();
+    },
+    async lift(deckId, hold) {
+      await door(deckId, 'lift', { hold });
+    },
+    async endAll() {
+      const response = await call('POST', '/control/flags', { [DOORS_FROM_FLAG]: String(now()) });
+      if (!response.ok) throw new RoomCallError('control/flags', response.status);
+    },
+    async begin(deckId) {
+      const response = await door(deckId, 'begin', {});
+      return response === null ? null : ((await response.json()) as LinkDoorState);
+    },
+    async keep(deckId, keep) {
+      return (await door(deckId, 'keep', keep))?.ok ?? false;
+    },
+    async redraw(deckId, revision, view) {
+      await door(deckId, 'redraw', { revision, view });
+    },
+  };
+
   // the realtime flag off `/health`, cached per instance (3.8 item 4)
   let flagAt = -Infinity;
   let flagValue = true;
@@ -203,6 +261,7 @@ export function doChannel(options: DoChannelOptions): DoChannel {
   const channel: DoChannel = {
     tier: 'do',
     origin,
+    doors,
 
     async append() {
       return notOnDo('append');
@@ -338,9 +397,14 @@ export function doChannel(options: DoChannelOptions): DoChannel {
     },
 
     async accessChanged(deckId, principalIds) {
-      const response = await call('POST', roomRoute(deckId, 'access-changed'), {
-        ...(principalIds === undefined ? {} : { principalIds: [...principalIds] }),
-      });
+      const response = await call(
+        'POST',
+        roomRoute(deckId, 'access-changed'),
+        { ...(principalIds === undefined ? {} : { principalIds: [...principalIds] }) },
+        DO_CALL_TIMEOUT_MS,
+        // the write that changed access closed the deck's link doors itself
+        { [DOORS_CLOSED_HEADER]: '1' },
+      );
       if (!response.ok) throw new RoomCallError('access-changed', response.status);
     },
 

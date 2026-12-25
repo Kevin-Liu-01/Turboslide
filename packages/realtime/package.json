@@ -19,6 +19,7 @@
     "./deck-cap-fixture": "./src/deck-cap-fixture.ts",
     "./room-core": "./src/room-core.ts",
     "./do": "./src/do.ts",
+    "./doors": "./src/doors.ts",
     "./frames": "./src/frames.ts",
     "./select": "./src/select.ts",
     "./d1-statements": "./src/d1-statements.ts",

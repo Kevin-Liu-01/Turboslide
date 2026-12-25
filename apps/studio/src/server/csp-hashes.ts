@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { HERO_POSTER_EAGER, SITE_SCRIPT_LOADER } from '../components/site/first-paint';
 import { SPECULATION_RULES_JSON } from '../components/site/speculation-rules';
 import { BOOT_SCRIPTS } from '../page-parts/boot-scripts';
+import { LINK_BOOT_SCRIPT } from '../page-parts/link-boot';
 import { PRINT_FIT_SCRIPT } from '../page-parts/print-fit';
 
 /**
@@ -16,7 +17,7 @@ import { PRINT_FIT_SCRIPT } from '../page-parts/print-fit';
  *
  * - the inline scripts the app writes itself, which are constants: the root layout's boot scripts
  *   (page-parts/boot-scripts.ts, which pages/_document.tsx writes a subset of), print's fit script,
- *   /home's Speculation Rules and the site pages' two first paint scripts. Every document's policy
+ *   /home's Speculation Rules, the site pages' two first paint scripts and the opening page's. Every document's policy
  *   names them, so a page rendered for the request needs no nonce on them either, and a site page
  *   holds no other script, so its whole policy is known before the build (next.config.ts).
  * - the inline scripts Next writes into each prerendered shell (the flight data), which change
@@ -40,6 +41,7 @@ const CONSTANT_SCRIPTS: readonly string[] = [
   SPECULATION_RULES_JSON,
   HERO_POSTER_EAGER,
   SITE_SCRIPT_LOADER,
+  LINK_BOOT_SCRIPT,
 ];
 
 /** The policy of a page that holds no other script: a site page's (next.config.ts). */

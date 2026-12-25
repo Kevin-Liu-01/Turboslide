@@ -7,13 +7,20 @@ import { describe, expect, it } from 'vitest';
 
 import { config } from '../../proxy';
 import { DOCS_PAGE_URLS } from '../../docs/page-urls';
-import { CARD_READERS, GATE_PASS_HEADER, PAGE_REWRITES, SITE_PAGES } from './page-paths';
+import {
+  CARD_READERS,
+  GATE_PASS_HEADER,
+  LINK_REDIRECTS,
+  PAGE_REWRITES,
+  SITE_PAGES,
+} from './page-paths';
 
 // Who answers a page request: the proxy, a route handler behind a rewrite, or the static file
 // alone. An address the proxy leaves alone and no rewrite takes would answer with no policy and
 // no status of its own, so each is asked of Next's own matchers (docs/SPEED.md step 1).
 
 const nextConfig = {
+  redirects: () => Promise.resolve(LINK_REDIRECTS),
   rewrites: () => Promise.resolve({ beforeFiles: PAGE_REWRITES, afterFiles: [], fallback: [] }),
 };
 
@@ -105,7 +112,42 @@ describe('who answers a page', () => {
   });
 
   it("lets the server's own read of a page past every rewrite", async () => {
-    for (const url of ['/deck/gt-brand', '/docs', '/docs/agents/cli'])
+    for (const url of ['/deck/gt-brand', '/docs', '/docs/agents/cli', '/open'])
       expect(await answeredBy(url, { [GATE_PASS_HEADER]: '1' }), url).toBe('file');
+  });
+
+  it('sends the page share links open in to its handler', async () => {
+    expect(await answeredBy('/open')).toBe('/api/page/open');
+    for (const url of ['/Open', '/open/', '/open/a', '/opens'])
+      expect(await answeredBy(url), url).toBe('proxy');
+    expect(await answeredBy('/open', { rsc: '1' })).toBe('proxy');
+  });
+});
+
+describe('a share link', () => {
+  const TOKEN = 'abcdefghijklmnop-_1234';
+  const NAVIGATION = { ...DOCUMENT, 'sec-fetch-dest': 'document' };
+  const redirectOf = async (url: string, headers: Record<string, string>) =>
+    (await nextConfigAnswer({ url, headers, nextConfig })).headers
+      .get('location')
+      ?.replace('https://example.com', '') ?? null;
+
+  it('followed in a browser opens the one page, with the token in the fragment', async () => {
+    expect(await redirectOf(`/s/${TOKEN}`, NAVIGATION)).toBe(`/open#${TOKEN}`);
+    // Next's own matcher puts the query behind the fragment, and the page reads it from either side
+    expect([`/open?present=1#${TOKEN}`, `/open#${TOKEN}?present=1`]).toContain(
+      await redirectOf(`/s/${TOKEN}?present=1`, NAVIGATION),
+    );
+  });
+
+  it('is the exchange’s for every other request', async () => {
+    for (const headers of [
+      DOCUMENT,
+      { ...DOCUMENT, 'sec-fetch-dest': 'empty' },
+      { ...NAVIGATION, 'user-agent': 'Slackbot-LinkExpanding 1.0' },
+    ])
+      expect(await redirectOf(`/s/${TOKEN}`, headers)).toBeNull();
+    expect(await redirectOf('/s/not-a-token', NAVIGATION)).toBeNull();
+    expect(await redirectOf('/s/open', NAVIGATION)).toBeNull();
   });
 });

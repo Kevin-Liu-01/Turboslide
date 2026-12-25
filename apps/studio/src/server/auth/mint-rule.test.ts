@@ -28,6 +28,10 @@ describe('hardening PS#9: the identity cookie on documents and server functions 
     expect(mintsIdentityCookie(request(path), path)).toBe(true);
   });
 
+  it('mints on the opening page’s exchange of a share link, which the kept page never does', () => {
+    expect(mintsIdentityCookie(request('/s/open', { method: 'POST' }), '/s/open')).toBe(true);
+  });
+
   it('mints nothing for a contract, a file, an API route or a fetch', () => {
     for (const path of ['/llms.txt', '/llms-full.txt', '/openapi.json', '/sitemap.xml'])
       expect(mintsIdentityCookie(request(path, { headers: { accept: '*/*' } }), path), path).toBe(

@@ -19,10 +19,14 @@
 // isolate (HR-K2#4: the room bearer's fallback ended with the rotation). `GET /health` answers
 // `{ ok, protocol, commit, bundle, realtime, appOrigin, callbacks, db, statements, admission,
 // alerts }`, `db` and `statements` naming the bearer mode and the allowlist mode, never a value.
+// `POST /links/open` takes a share link's token as its body and answers the deck's first slide while
+// the app holds that link's door open; `/links/decks/:id/{begin,keep,redraw,close,lift}` are the
+// app's side under the room bearer (doors.ts; docs/SPEED.md "Decks shared by link").
 // `OPTIONS` answers CORS for the ticket POSTs. A refused upgrade is accepted and closed with its
 // code so the browser reads it (3.6.3). The Worker's own work per request stays
 // under the Free plan's 10 ms: one HMAC verify and one JSON parse per upgrade, one digest compare
 // per bearer value. Request counts by class ride `GET /control/counters`.
+import { DOORS_CLOSED_HEADER } from '@turboslide/realtime/doors';
 import {
   ROOM_PROTOCOL,
   ROOM_SUBPROTOCOL,
@@ -57,6 +61,7 @@ import {
   ORIGIN_HEADER,
   REALTIME_HEADER,
 } from './deck-room.ts';
+import { closeDoors, openDoor, serveDoors } from './doors.ts';
 import { authorizationToken, secretsMatchAny, verifyTicketRotating } from './ticket.ts';
 import { alertsHealth, watchOnce } from './watch.ts';
 import type { WatchKind } from './watch.ts';
@@ -351,6 +356,16 @@ async function serve(request: Request, env: Env): Promise<Response> {
     if (BEARER_TAILS.has(tail)) {
       workerCounters.bearerCalls += 1;
       if (!(await bearerOk(request, env))) return json({ error: 'bearer' }, 401);
+      // a removed deck, or an access record written by an app that closed no door before it
+      if (
+        tail === 'purge' ||
+        (tail === 'access-changed' && request.headers.get(DOORS_CLOSED_HEADER) === null)
+      )
+        await closeDoors(env.ACCOUNTS, deckId, null).catch((error: unknown) => {
+          console.error(
+            JSON.stringify({ message: 'the link doors were not closed', error: String(error) }),
+          );
+        });
       const flag = await realtimeFlag(env.ACCOUNTS);
       return roomStub(env, deckId).fetch(
         await forwarded(
@@ -370,6 +385,16 @@ async function serve(request: Request, env: Env): Promise<Response> {
       );
     }
     return json({ error: 'not_found' }, 404);
+  }
+  if (parts[0] === 'links' && request.method === 'POST') {
+    workerCounters.linkCalls += 1;
+    if (url.pathname === '/links/open') return withCors(await openLink(request, env), request);
+    const [, decks, deckId, verb] = parts;
+    if (decks !== 'decks' || deckId === undefined || verb === undefined || parts.length !== 4)
+      return json({ error: 'not_found' }, 404);
+    if (!(await bearerOk(request, env))) return json({ error: 'bearer' }, 401);
+    if (!SLUG.test(deckId)) return json({ error: 'not_found' }, 404);
+    return serveDoors(env.ACCOUNTS, deckId, verb, await request.json().catch(() => null));
   }
   if (parts[0] === 'db') {
     workerCounters.dbCalls += 1;
@@ -429,6 +454,33 @@ async function serve(request: Request, env: Env): Promise<Response> {
   }
   workerCounters.other += 1;
   return json({ error: 'not_found' }, 404);
+}
+
+/** The longest body `/links/open` reads; a token is 22 characters. */
+const LINK_BODY_MAX = 64;
+
+/** A body's text, or null once it is longer than `max`, whatever length its header claims. */
+async function shortText(request: Request, max: number): Promise<string | null> {
+  const decoder = new TextDecoder();
+  let text = '';
+  for await (const chunk of request.body ?? []) {
+    text += decoder.decode(chunk, { stream: true });
+    if (text.length > max) return null;
+  }
+  return text;
+}
+
+/**
+ * The view of a share link's deck. One answer for an unknown, a dead and an expired link and for a
+ * live one without a view.
+ */
+async function openLink(request: Request, env: Env): Promise<Response> {
+  const token = await shortText(request, LINK_BODY_MAX);
+  const view = token === null ? null : await openDoor(env.ACCOUNTS, token);
+  if (view === null) return json({ error: 'not_found' }, 404);
+  return new Response(view, {
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
 }
 
 /** The room bearer, or its previous value while a rotation is in flight: the room and control routes. */

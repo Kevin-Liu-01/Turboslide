@@ -1,0 +1,28 @@
+import { LINK_VIEW_FORMAT } from '@turboslide/realtime/doors';
+
+/**
+ * The first script of the page a share link opens in (app/(slides)/open/page.tsx; docs/SPEED.md
+ * "Decks shared by link"). It runs while the document is still arriving, long before the app's own
+ * JavaScript: it takes the token out of the address, asks the realtime Worker for the deck's first
+ * slide and draws it where the editor's sheet will stand. The page's client part then opens the
+ * deck itself (open-page.tsx).
+ *
+ * The token stays in this tab's `sessionStorage` until the deck is open, so a reload in between
+ * works. It goes out in request bodies alone, because every address is logged. A tab whose storage
+ * is refused opens the link all the same and loses it on a reload.
+ *
+ * The text is a constant the script policy names by its hash (server/csp-hashes.ts), so the
+ * Worker's origin comes from the script's own `data-room`. It imports nothing that runs in a
+ * browser.
+ */
+
+export const LINK_STORAGE_KEY = 'ts-link';
+/** Where the script leaves the link for the page's client part. */
+export const LINK_GLOBAL = '__tsLink';
+/** The box of the first slide in the editor's skeleton, and the one a Present link fills. */
+export const LINK_STAGE_ID = 'ts-link-stage';
+export const LINK_SHOW_ID = 'ts-link-show';
+
+export type FollowedLink = { token: string; present: boolean };
+
+export const LINK_BOOT_SCRIPT = `(function(){var k='${LINK_STORAGE_KEY}',m=/^#([A-Za-z0-9_-]{22})(?![A-Za-z0-9_-])/.exec(location.hash),l=null;if(m){l={token:m[1],present:/[?&]present=1(?![^&#])/.test(location.href)};try{sessionStorage.setItem(k,JSON.stringify(l))}catch(e){}}else{try{l=JSON.parse(sessionStorage.getItem(k))}catch(e){}}history.replaceState(history.state,'',location.pathname);window.${LINK_GLOBAL}=l;var room=document.currentScript.getAttribute('data-room');if(!l||!room)return;fetch(room+'/links/open',{method:'POST',body:l.token,credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||v.format!==${LINK_VIEW_FORMAT})return;var draw=function(){var b=document.getElementById(l.present?'${LINK_SHOW_ID}':'${LINK_STAGE_ID}');if(!b)return false;b.innerHTML=v.html;if(l.present){b.firstChild.classList.add('is-present');b.querySelector('.pt-sheet-stage').setAttribute('data-present','')}else document.title=v.title+', editor, Turboslide';return true};if(!draw())document.addEventListener('DOMContentLoaded',draw)}).catch(function(){})})();`;

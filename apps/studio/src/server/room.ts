@@ -18,7 +18,7 @@ import { appendWithRetry, CAPS, checkBaseWindow, replayPlan } from '@turboslide/
 import type { IdentityKind } from '@turboslide/realtime/admission';
 import { blobChannel, synthesizeReplayed } from '@turboslide/realtime/blob';
 import { doChannel, isDoChannel } from '@turboslide/realtime/do';
-import type { DoChannel } from '@turboslide/realtime/do';
+import type { DoChannel, LinkDoors } from '@turboslide/realtime/do';
 import type {
   Entry,
   NewEntry,
@@ -1617,6 +1617,14 @@ export async function purgeRoom(deckId: string): Promise<void> {
       `${deckId}: the object was not purged after the removal: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
+}
+
+/**
+ * The realtime Worker's link doors (server/link-doors.ts), or null without a Worker. An instance
+ * that handed off to the blob tier keeps them too: the Worker may still hold a view.
+ */
+export function linkDoors(): LinkDoors | null {
+  return state().doChannel?.doors ?? null;
 }
 
 /** Forgets every room on this instance (a test, a deck removal). */

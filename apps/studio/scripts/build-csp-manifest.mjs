@@ -44,6 +44,7 @@ const READER_TRACES = [
   'middleware.js.nft.json',
   'app/api/page/deck/[deckId]/route.js.nft.json',
   'app/api/page/docs/[[...path]]/route.js.nft.json',
+  'app/api/page/open/route.js.nft.json',
 ].map((file) => join(NEXT, 'server', file));
 
 await mkdir(dirname(OUT), { recursive: true });

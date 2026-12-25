@@ -179,6 +179,79 @@ headers of an open deck's page and a docs page and now state the new ones, and
 `realtime.departed-guest.name-stable` failed once and then passed three of three. All eight tests of
 `security.spec.ts` pass.
 
+## Decks shared by link: the design
+
+Kevin, 2026-12-25: "yes make decks shared by link fast next".
+
+A share link `/s/<token>` is answered by a function that finds the link, writes the visitor's grant
+and redirects to `/edit/<id>` for every role (`/deck/<id>?present=1` for a Present link). The
+editor's page then wakes two more. The link times in the section above were read at `/deck/<id>`,
+which a shared link does not open, so they are not the baseline of this one.
+
+The CDN copies of step 1 do not fit. They are keyed by the address, so each token would be its own
+copy in each region, the first open would always miss, and the server cannot fill them ahead: it
+stores a hash of the token. So the copy moves to the realtime Worker, which does not sleep.
+
+**How a link opens**
+
+1. `/s/<token>` as a browser's navigation is a redirect of the CDN's to `/open#<token>`. A browser
+   sends no fragment, so `/open` is one page for every link and is kept as the docs pages are. Any
+   other request, a link card's reader included, takes the old route.
+2. The page's first script takes the token out of the address, keeps it in this tab's
+   `sessionStorage` until the deck is open, so that a reload works, and posts it to the Worker.
+3. The Worker hashes the token and answers the link's **view**: the deck's title, its number of
+   slides and the drawing of its first shown slide. The script draws it where the editor's sheet will
+   stand.
+4. At the same time the page posts the token to `/s/open`, which does what `/s/<token>` did: the
+   same fresh lookup, the same grant and the same cookies. Then the page reads the deck as the
+   editor does, the editor replaces the drawing and the address becomes `/edit/<id>`.
+
+A view holds what every holder of a live link may see and nothing about the visitor, so a viewer, a
+commenter, an editor and a signed in person get the same one. The role, the tools, the notes and the
+other slides come from step 4 alone, for the caller's own cookie.
+
+**What the Worker holds**, in its D1 database: a row per deck (a generation, the view and its
+revision), a row per live link (the token's hash, the deck, the expiry) and a row per write in
+progress (a hold). The token is held nowhere. It travels in a request's body, because the Worker logs
+every address, and in the fragment. Vercel's own log of `/s/<token>` shows it, as today.
+
+**How access ends.** Every write that can end a stranger's access already passes one function,
+`purgedWrite`: a share write, the trash, a deletion and a replaced bundle.
+
+1. Before the write, the server closes the deck at the Worker in one transaction: the view and the
+   link rows are deleted, the generation goes up and a hold is placed.
+2. **If the Worker does not confirm the close, the write is refused** and the person sees the error.
+   Nothing is stored as restricted, revoked, trashed or deleted while a view may still answer.
+3. After the write, the server lifts its own hold and makes a new view if a link may still open the
+   deck.
+4. A view is stored only with the generation read before the server read the access record past every
+   cache, and never under a hold. A view being made during the write is therefore refused.
+5. A write that failed, or a lost answer, leaves the hold. It ends by itself after ten minutes, longer
+   than any write runs. Until then the link opens the slow way.
+
+The Worker itself refuses a link past its expiry, and any view older than a day. "May this link read"
+is the product's own `authorize`, asked for a stranger who holds that link and nothing else.
+
+**After an edit** the server draws the first slide again and replaces the view, so the next visitor
+does not wait. If that fails it tries once more after five seconds, and then the old drawing can show
+for the moment before the editor replaces it, until the next edit or visit renews it. An older
+revision never replaces a newer one.
+
+**What ends every view at once**: one row, `doorsFrom`, in the Worker's flags. Views made before that
+time are not answered. The `htmlBlocks` switch raises it. A Worker rolled back to a version without
+these routes answers 404 to a close, and then the server raises the row before the write, so a view
+cannot return with the next version. An older app over a new Worker does not know the close, so the
+Worker also closes a deck when the app reports a change of access or removes the deck, and
+turning realtime off, the first step of the rollback, stops every view.
+
+**Left out, as changes of their own**
+
+- The two to three and a half seconds in which a person already inside a deck is still served after
+  losing access. That is the five second memory of an access record on each server
+  (`BLOB_ACCESS_TTL_MS`). It is not a kept copy, and shortening it adds a store read to every request.
+- The slow first open after an edit of an open deck such as `gt-brand`. Links do not have it.
+- The tools and the other slides still wait for the server, which can be asleep.
+
 ## The plan
 
 Each step has its rule before it is tried. A step that misses its rule is dropped.

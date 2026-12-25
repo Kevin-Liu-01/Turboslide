@@ -3385,8 +3385,9 @@ test(title('export.print.opens'), async () => {
     if ((await input.count()) === 0) return null;
     const label = input.locator('xpath=ancestor::label[1]');
     await label.click({ timeout: 5000 });
-    await page.waitForTimeout(250);
-    const read = await label.evaluate((el) => {
+    const read = await label.evaluate(async (el) => {
+      await new Promise(requestAnimationFrame);
+      await Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished));
       const inp = el.querySelector('input');
       const box = el.querySelector('.ts-dialog-check-box');
       const after = box ? getComputedStyle(box, '::after') : null;

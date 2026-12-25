@@ -18,13 +18,15 @@
 
 /* ---- two people changed the same thing ---- */
 .ts-conflict {
+  /* below the tools, so the card covers none of them */
+  --ts-card-top: calc(var(--pt-title-h) + var(--pt-tool-h) + 2 * var(--pt-gap));
   position: fixed;
   left: 50%;
-  top: calc(var(--pt-title-h) + var(--pt-gap));
+  top: var(--ts-card-top);
   z-index: var(--ts-layer-bar);
   box-sizing: border-box;
   width: min(720px, calc(100vw - 2 * var(--pt-gap)));
-  max-height: calc(100dvh - var(--pt-title-h) - 3 * var(--pt-gap));
+  max-height: calc(100dvh - var(--ts-card-top) - 2 * var(--pt-gap));
   padding: 24px;
   overflow: auto;
   border-radius: var(--pt-radius-lg);
@@ -33,6 +35,10 @@
   box-shadow: var(--pt-lift);
   font: var(--pt-weight) var(--pt-fs) / 1.5 var(--pt-text);
   transform: translateX(-50%);
+}
+
+:root[data-ui-menus='row'] .ts-conflict {
+  --ts-card-top: calc(var(--pt-title-h) + var(--pt-menu-h) + var(--pt-tool-h) + 2 * var(--pt-gap));
 }
 
 .ts-conflict-head {
@@ -121,6 +127,11 @@
 }
 
 @media (max-width: 719px) {
+  /* a phone's tools stand at the foot */
+  :root:root .ts-conflict {
+    --ts-card-top: calc(var(--pt-title-h) + var(--pt-gap));
+  }
+
   .ts-banner[data-state='hosting'] {
     display: none;
   }

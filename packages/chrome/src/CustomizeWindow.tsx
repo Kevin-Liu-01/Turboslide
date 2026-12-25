@@ -235,7 +235,7 @@ function ToolKeys({
       const was = places.current.get(id);
       next.set(id, now);
       if (was === undefined || (was.x === now.x && was.y === now.y) || motionReduced()) continue;
-      el.animate?.(
+      el.animate(
         [{ transform: `translate(${was.x - now.x}px, ${was.y - now.y}px)` }, { transform: 'none' }],
         { duration: 200, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' },
       );

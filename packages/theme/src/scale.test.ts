@@ -131,8 +131,10 @@ describe('RADII agree with tokens.css', () => {
 describe('the numerals token', () => {
   it('declares --pt-numerals and the .pt-num class over it, with the slashed zero on codes', () => {
     expect(root['pt-numerals']).toBe('tabular-nums');
-    expect(declarationsOf(plain, '.pt-num')['font-variant-numeric']).toBe('var(--pt-numerals)');
-    expect(declarationsOf(plain, ".pt-num[data-num='code']")['font-variant-numeric']).toBe(
+    expect(declarationsOf(plain, ':root .pt-num')['font-variant-numeric']).toBe(
+      'var(--pt-numerals)',
+    );
+    expect(declarationsOf(plain, ":root .pt-num[data-num='code']")['font-variant-numeric']).toBe(
       'tabular-nums slashed-zero',
     );
     expect(declarationsOf(plain, '.pt-kbd')['font-variant-numeric']).toBe('var(--pt-numerals)');

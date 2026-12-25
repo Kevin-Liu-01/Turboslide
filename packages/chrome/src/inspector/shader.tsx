@@ -658,8 +658,8 @@ function StillGroup({
     return onLiveShaderChange(hold);
   }, [blockId, anchor]);
 
-  /* while playing, the thumb and the seconds follow the live clock; past 60 s it starts again at 0
-   */
+  /* while playing, the thumb and the seconds follow the live clock; past 60 s it starts again at 0,
+     and a hidden page follows nothing */
   useEffect(() => {
     if (!playing) return;
     let frame = 0;
@@ -681,8 +681,16 @@ function StillGroup({
         field.current.value = (ms / 1000).toFixed(2);
       frame = requestAnimationFrame(follow);
     };
-    frame = requestAnimationFrame(follow);
-    return () => cancelAnimationFrame(frame);
+    const shownOrHidden = () => {
+      cancelAnimationFrame(frame);
+      if (!document.hidden) frame = requestAnimationFrame(follow);
+    };
+    shownOrHidden();
+    document.addEventListener('visibilitychange', shownOrHidden);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('visibilitychange', shownOrHidden);
+    };
   }, [playing, blockId]);
 
   /* the group leaves (another block, the panel closed): the mount stops where it is */

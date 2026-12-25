@@ -1096,11 +1096,6 @@
     width: min(var(--fig-phone-w, var(--fig-w)), 100%);
   }
 
-  /* the editor's top shows its left 285 px, where each row ends between two words */
-  .ts-docs [data-figure='editor-top'] .ts-docs-fig-frame {
-    width: min(285px, 100%);
-  }
-
   .ts-docs .ts-docs-pager {
     grid-template-columns: minmax(0, 1fr);
   }

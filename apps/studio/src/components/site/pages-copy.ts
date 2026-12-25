@@ -96,7 +96,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     figure: {
       kind: 'crop',
       name: 'editor-top',
-      alt: "The top of the Turboslide editor shows the title row with the presentation's name, then the menus and the toolbar. The menus are File, Edit, View, Insert, Format, Slide, Arrange, Tools and Help.",
+      alt: "The top of the Turboslide editor holds the logo, the Menus key, the presentation's name and the toolbar. The tools for the slide stand in a second row below.",
     },
     features: [
       {
@@ -154,7 +154,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     figure: {
       kind: 'crop',
       name: 'viewer-bar',
-      alt: "The right end of the viewer's bar holds the Slide, Grid and Book views, Theme, Present, full screen, Copy link and Help.",
+      alt: "The right end of the viewer's bar holds the Slide, Grid and Book views, Theme, full screen, Copy link, Help and Present.",
     },
     features: [
       {

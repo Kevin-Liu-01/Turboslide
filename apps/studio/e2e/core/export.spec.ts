@@ -1482,7 +1482,7 @@ test(title('export.download.large-deck-pptx'), async () => {
             .isVisible()
             .catch(() => false))
         )
-          await more.click();
+          await more.locator('summary').click();
         /* the Embed fonts box the row's title names; the Fonts dropdown above it is left as it is */
         await check(page, 'dialog.download.embedFonts');
         await ctl(page, 'dialog.download.ok').click();

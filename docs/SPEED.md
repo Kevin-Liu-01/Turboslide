@@ -292,11 +292,19 @@ by id:
   the other link still opened. Restricting and trashing refused every link at once.
 - The next visitor saw an edit in the first drawing.
 
-**The other checks**: the unit suite (7,372 passed, 10 skipped), the Worker's 125 tests, types, format
-and the client bundle check. In the accounts, roles, share, security, enforce, sync, realtime and docs
-specs every spec that follows a link passes, after four of them learned to wait past `/open`. Ten
-others fail, each of them on main too. Five seeded account specs skip themselves against this server,
-two of which follow a link.
+- Viewer, commenter and editor links each gave their own role, and a signed in person kept the
+  commenter's over a reload. Turning the link off ended it for that person, and replacing a link
+  ended it for its earlier visitor and its old address.
+
+The question a signed in person answers about this browser's own decks is asked only on a hosted
+deployment, so a test with a hosted identity covers it (`auth/merge.test.ts`) and no browser did.
+
+**The other checks**: the unit suite, the Worker's 125 tests, types, format and the client bundle
+check pass. Of the accounts, roles, share, security, enforce, sync, realtime and docs specs, the four
+that took `/open` for the deck now wait past it and pass, and so does `authz.link-grants` run alone.
+The specs that still fail on this branch fail on main too. They stop the later link specs of
+`roles.spec.ts` and `share.spec.ts` from running on either, and the seeded link specs of
+`accounts.spec.ts` skip themselves, so the browser checks above stand in for them.
 
 **Not measured**: the time on Vercel, which is the reason for the change, after ten idle minutes or
 in another region. **Not proven on Vercel**: that its CDN answers the redirect without a function and

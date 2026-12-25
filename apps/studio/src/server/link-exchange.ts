@@ -8,6 +8,7 @@ import {
   grantShareLink,
   notNavigationSentence,
 } from './auth/links';
+import type { IdentityRuntime } from './auth/identity';
 import type { ExchangeDeps, ExchangeOutcome } from './auth/links';
 import { studioSessionSecret } from './auth/middleware';
 import { linkGrantSetCookie } from './auth/session';
@@ -134,13 +135,15 @@ export async function followShareLink(request: Request, token: string): Promise<
 export type LinkOpened = { deckId: string; location: string } | { refused: string };
 
 /** The page a signed in person's browser goes to first while its merge question is open. */
-async function askedFirst(request: Request, location: string): Promise<string | null> {
+export async function askedFirst(
+  runtime: IdentityRuntime,
+  request: Request,
+  location: string,
+): Promise<string | null> {
   const headers = new Headers(request.headers);
   headers.set('sec-fetch-dest', 'document');
   const url = new URL(location, request.url);
-  return mergeAskLocation(identityRuntime(), new Request(url, { headers }), url.pathname).catch(
-    () => null,
-  );
+  return mergeAskLocation(runtime, new Request(url, { headers }), url.pathname).catch(() => null);
 }
 
 /** `POST /s/open` with `{ token, present }`. */
@@ -161,7 +164,7 @@ export async function openShareLink(request: Request): Promise<Response> {
   return say(
     {
       deckId: outcome.grant.deckId,
-      location: (await askedFirst(request, location)) ?? location,
+      location: (await askedFirst(identityRuntime(), request, location)) ?? location,
     },
     200,
   );

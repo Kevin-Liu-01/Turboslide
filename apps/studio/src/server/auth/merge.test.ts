@@ -20,6 +20,7 @@ import {
   requestIdentity,
 } from './identity.ts';
 import type { IdentityRuntime } from './identity.ts';
+import { askedFirst } from '../link-exchange.ts';
 
 // HR-SA#2b (docs/hardening/HARDENING.md; AUTH-4): an anonymous id that owns decks joins the
 // account it signs into only when the person says Add Them. The deck index is a fake that names
@@ -210,6 +211,30 @@ describe('the merge asks first', () => {
     const again = await signIn('maya@example.test', kept);
     expect(await mergeQuestion(runtime, request('/signin', { cookie: again.cookie }))).toBeNull();
     expect(await runtime.aliases.accountOf(browser.anonymousId)).toBeNull();
+  });
+
+  test('a share link asks before it opens the deck, for a signed in browser alone', async () => {
+    const browser = await anonymousBrowser();
+    owned.set(browser.anonymousId, 1);
+    const exchange = (cookie: string) =>
+      request('/s/open', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'sec-fetch-dest': 'empty' },
+        body: '{}',
+        cookie,
+      });
+    expect(await askedFirst(runtime, exchange(browser.cookie), '/edit/deck-9')).toBeNull();
+    const { cookie } = await signIn('maya@example.test', browser.cookie);
+    expect(await askedFirst(runtime, exchange(cookie), '/edit/deck-9')).toBe(
+      await mergeAskLocation(
+        runtime,
+        request('/edit/deck-9', { cookie, headers: { 'sec-fetch-dest': 'document' } }),
+        '/edit/deck-9',
+      ),
+    );
+    expect(await askedFirst(runtime, exchange(cookie), '/edit/deck-9')).toContain('/signin?next=');
+    await answerMerge(runtime, request('/signin', { cookie }), true);
+    expect(await askedFirst(runtime, exchange(cookie), '/edit/deck-9')).toBeNull();
   });
 
   test("another browser's answer, or a forged one, does not stand for this browser", async () => {

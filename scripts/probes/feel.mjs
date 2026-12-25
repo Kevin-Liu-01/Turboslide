@@ -2642,6 +2642,8 @@ async function g8Walk(page, width, run) {
     return;
   }
   await clearSelection(page);
+  /* the pointer E3 left over a name would open that name's rows under the keyboard's walk */
+  await page.mouse.move(2, page.viewportSize().height - 2);
   /* the walk of the names: Enter on the Menus key opens the panel, Left from the first row goes
      back to the names, the arrows walk them and Enter opens one */
   const toNames = async (id) => {

@@ -824,12 +824,20 @@
 
 .ts-site .site-shot {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
   justify-items: start;
   min-width: 0;
 }
 
-.ts-site .site-shot > .site-code {
+/* the captures take the row's height, so the three end on one line */
+.ts-site .site-shot > .site-crop :is(.site-pic, img) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* the place is as wide before the picture as with it */
+.ts-site .site-shot > .site-crop {
   width: 100%;
 }
 
@@ -1149,6 +1157,10 @@
 
   .ts-site .site-shots {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ts-site .site-shot > .site-crop :is(.site-pic, img) {
+    height: auto;
   }
 
   .ts-site .site-chapter[data-chapter='together'],

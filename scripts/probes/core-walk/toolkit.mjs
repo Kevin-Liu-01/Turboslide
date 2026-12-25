@@ -2018,6 +2018,12 @@ export function createToolkit({ page, context, browser, BASE, headers, lib, repo
   };
   /** Hovers a control from the left and waits for its tooltip; answers the tooltip's text or null. */
   t.hoverControl = async (control, ms = 600) => {
+    /* a control under the fold of its panel is scrolled to, as a person does */
+    await page
+      .locator(`[data-control="${control}"]`)
+      .first()
+      .scrollIntoViewIfNeeded({ timeout: 2000 })
+      .catch(() => undefined);
     const r = await t.rectOf(`[data-control="${control}"]`);
     if (!r) return null;
     /* the pointer leaves the last anchor first: the tooltip manager shows one plate and re-arms
@@ -2035,7 +2041,7 @@ export function createToolkit({ page, context, browser, BASE, headers, lib, repo
        panel while Playwright's own hover showed it (the product round's probe): the browser's
        hover is the second try a person makes */
     await page
-      .locator(`[data-control=${control}]`)
+      .locator(`[data-control="${control}"]`)
       .first()
       .hover({ timeout: 4000 })
       .catch(() => undefined);

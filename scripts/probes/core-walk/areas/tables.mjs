@@ -3354,7 +3354,8 @@ async function objectsRound(t, S, h) {
             .length;
         const inGroup = (group, control) =>
           section?.querySelector(`[data-group="${group}"] [data-control="${control}"]`) !== null;
-        const text = section?.textContent ?? '';
+        /* the keys are Title Case and the headings sentence case */
+        const text = (section?.textContent ?? '').toLowerCase();
         const order = [
           'Header row',
           'Border',
@@ -3369,7 +3370,7 @@ async function objectsRound(t, S, h) {
         ];
         let at = -1;
         const inOrder = order.every((w) => {
-          const i = text.indexOf(w, at + 1);
+          const i = text.indexOf(w.toLowerCase(), at + 1);
           if (i < 0) return false;
           at = i;
           return true;

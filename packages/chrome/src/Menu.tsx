@@ -615,7 +615,7 @@ function MenuList({
                 checked === true && 'is-checked',
               )}
               data-menu-item={item.id}
-              data-control={`menu.${item.id}`}
+              data-control={item.id.startsWith('toolbar.') ? item.id : `menu.${item.id}`}
               data-status={item.status}
               onPointerEnter={onRowPointerEnter(item)}
               onClick={(event) => {

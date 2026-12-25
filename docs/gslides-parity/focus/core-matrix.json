@@ -2399,7 +2399,7 @@
     {
       "id": "arrange.selection-colour.light",
       "feature": "arrange",
-      "interaction": "The ring and chip are #2f5ce0 on the light theme, the chip's text #ffffff",
+      "interaction": "The ring and chip are the room's selection colour (`--pt-select`) on the light theme, the chip's text #ffffff",
       "driver": "probe --core",
       "today": "works",
       "evidence": "audit-arrange row 76",
@@ -2408,7 +2408,7 @@
     {
       "id": "arrange.selection-colour.dark",
       "feature": "arrange",
-      "interaction": "The ring and chip are #2f5ce0 on the dark theme, the chip's text #ffffff",
+      "interaction": "The ring and chip are the room's selection colour (`--pt-select`) on the dark theme, the chip's text #ffffff",
       "driver": "probe --core",
       "today": "works",
       "evidence": "audit-arrange row 77",

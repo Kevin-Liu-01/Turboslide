@@ -158,6 +158,9 @@ function middlewareOf(options: PlaceOptions): Middleware[] {
     flip({ padding: margin, fallbackPlacements: fallbacksOf(side, align) }),
   ];
   if (side === 'right') list.push(phoneSubmenuMiddleware(margin));
+  /* a plate at the pointer has nothing to keep in view, so it moves up until it fits and has the
+     whole window's height: `size` reads that height once `shift` has run */
+  if (side === 'point') list.push(shift({ padding: margin, crossAxis: true }));
   /* `size` before `shift`: floating-ui's `size` reads the whole clipping height once `shift` has
      run on that axis, so a fitted plate taller than the room on its side was moved over its anchor
      (the font picker at 884 px from top 8, over its control; build/d2.md request 1). Before
@@ -180,7 +183,7 @@ function middlewareOf(options: PlaceOptions): Middleware[] {
         },
       }),
     );
-  list.push(shift({ padding: margin, crossAxis: true }));
+  if (side !== 'point') list.push(shift({ padding: margin, crossAxis: true }));
   return list;
 }
 

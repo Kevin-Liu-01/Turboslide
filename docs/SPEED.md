@@ -246,10 +246,12 @@ cannot return with the next version. An older app over a new Worker does not kno
 Worker also closes a deck when the app reports a change of access or removes the deck, and
 turning realtime off, the first step of the rollback, stops every view.
 
-**What does not end a view**: an access change that does not pass this app's own servers. A preview
-writes to the same Blob store as the live site but talks to its own Worker, and a script on the store
-talks to none, so a link turned off that way keeps showing its first slide on the live site for up to
-a day, or until the deck's access changes there. The copies of step 1 have the same limit.
+**What does not end a view**: an access change that does not pass this app's own servers, which means
+a script that writes straight to the live site's private store. It tells no Worker, so a link turned
+off that way keeps showing its first slide for up to a day, or until the deck's access next changes
+through the app. The copies of step 1 have the same limit. A preview cannot cause this: its decks,
+access records and links are in its own store, `turboslide-private-preview`, and it shares only the
+public picture store with the live site (`docs/hosting.md` section 10).
 
 **Left out, as changes of their own**
 

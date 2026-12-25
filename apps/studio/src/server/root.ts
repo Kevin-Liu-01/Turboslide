@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { WorkerPaths } from '@turboslide/render-worker/paths';
-import type { Appearance } from '@turboslide/schema/deck';
+import type { Appearance, DeckDocument } from '@turboslide/schema/deck';
 import type { BlobClient } from '@turboslide/store/blob-store';
 import type { layoutBlobClient } from '@turboslide/store/blob-vercel';
 import type { BlobClientFactory, HostedDecks, HostingFacts } from '@turboslide/store/hosted';
@@ -19,6 +19,7 @@ import { TEMPLATES_DIR } from '@turboslide/store/templates';
 
 import { isDraftDeckId } from './deck-id';
 import { purgingTemplates } from './draft-base-cdn';
+import { purgingDecks } from './shared-copy';
 import { TOKEN_TTL_MS } from './tokens';
 
 /**
@@ -177,7 +178,11 @@ function runtime(): Runtime {
     log,
   });
   // every template write ends in `templates.push`, which deletes /new's cached draft base
-  const decks: HostedDecks = { ...opened, templates: purgingTemplates(opened.templates) };
+  // and a write that could make a deck's CDN copies wrong deletes them
+  const decks: HostedDecks = purgingDecks({
+    ...opened,
+    templates: purgingTemplates(opened.templates),
+  });
   if (selection.kind !== 'file') {
     // the render worker's local mode reads these (apps/render-worker/src/paths.ts); pointing them
     // at the overlay keeps every worker client in this process on the same decks and a writable
@@ -350,6 +355,19 @@ export async function hasStoredDeck(deckId: string): Promise<boolean> {
 /** The store for a deck, synced with the backend; a RangeError when the deck is missing. */
 export async function openDeckStore(deckId: string): Promise<DeckStore> {
   return withDiskRoom(`opening ${deckId}`, async () => (await ensureDecks()).open(deckId));
+}
+
+/**
+ * The current document for a reader who only looks (`HostedDecks.view`: one object on Blob), or
+ * null when the deck has to be opened for it. A store that refuses answers null too, and the
+ * open then answers from this instance's mirror when it holds one.
+ */
+export async function viewStoredDeck(deckId: string): Promise<DeckDocument | null> {
+  try {
+    return (await hostedDecks().view?.(deckId)) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** deck.create over the collection; a create that meets ENOSPC is not retried, its caller is told to. */

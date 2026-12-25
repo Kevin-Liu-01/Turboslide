@@ -32,6 +32,7 @@ import {
   workerPaths,
 } from './root';
 import type { AuthContext } from './authorize';
+import { purgedWrite } from './shared-copy';
 import { storedFileLink } from './stored-files';
 import { sanitizeUploadSvg } from './upload';
 
@@ -349,7 +350,10 @@ export async function importDeckBundle(
   const client = await exportBlobClient();
   if (client !== null && decks.kind === 'blob') {
     try {
-      await pushDeckDir(client, result.deckId, result.dir, { overwrite: result.replaced });
+      const push = () =>
+        pushDeckDir(client, result.deckId, result.dir, { overwrite: result.replaced });
+      // the upload replaces the deck without a commit, so the CDN's copies of it go here
+      await (result.replaced ? purgedWrite(result.deckId, push) : push());
     } catch (error) {
       rmSync(result.dir, { recursive: true, force: true });
       // the record this call wrote leaves with the deck; what part of the deck reached the store

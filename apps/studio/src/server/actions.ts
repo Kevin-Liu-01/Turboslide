@@ -144,6 +144,7 @@ import {
   storeSelection,
   workerClientOptions,
 } from './root';
+import { purgeEveryDeck } from './shared-copy';
 import { studioSessions } from './sessions';
 import { boundedCapture, frameFileLister, scheduleFramePrune } from './shader-frames';
 import type { FramePruneDeps } from './shader-frames';
@@ -1349,6 +1350,8 @@ function registerAdminActions(dispatcher: Dispatcher, caller: Caller): void {
     if (caller.admin !== true) throw new ForbiddenError(ADMIN_ONLY);
     const { name, on } = input as { name: FlagName; on?: boolean };
     if (on !== undefined) await setFlag(name, on);
+    // the CDN's copies hold the html blocks as they were drawn (server/shared-copy.ts)
+    if (on !== undefined && name === 'htmlBlocks') await purgeEveryDeck();
     const value = await flagOn(name);
     return { name, on: value, default: FLAG_DEFAULTS[name], source: 'file' as const };
   });

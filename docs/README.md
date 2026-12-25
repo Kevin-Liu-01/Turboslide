@@ -9,6 +9,7 @@ The documents of Turboslide. Start with the first table. `docs/readme/docs-index
 | [../README.md](../README.md)                                  | What Turboslide is, how to run it on your computer and how to host it                                                           |
 | [../AGENTS.md](../AGENTS.md)                                  | The rules for working in this repository                                                                                        |
 | [NEXT.md](NEXT.md)                                            | The next program from 2026-10-02: the rounds for speed, cost, features, the brand and sign in                                   |
+| [SPEED.md](SPEED.md)                                          | The speed and backend plan of 2026-12-24: the measured baseline, what the wait is made of and the steps with their pass rules   |
 | [REBUILD.md](REBUILD.md)                                      | The rebuild of 2026-12-13 on Next.js 16.5: the product feel, the move off TanStack Start and the lanes; records in `rebuild/`   |
 | [LANDING.md](LANDING.md)                                      | The landing redesign of `/home`: one eight slide deck the visitor edits, tailors, runs and presents                             |
 | [SITE.md](SITE.md)                                            | The site of 2026-10-14: `/home` and `/docs` in the Workbench layout, the title's stacks, the agent marks and the solid icons    |

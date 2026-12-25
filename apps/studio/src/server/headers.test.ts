@@ -567,6 +567,16 @@ describe('the global headers and the CSP (SPEC-3 8.8; report 04 8.3)', () => {
       expect(report['content-security-policy'], path).toBeUndefined();
       expect(report['content-security-policy-report-only'], path).toBeDefined();
     }
+    // a document kept for many readers names no nonce, and nothing takes its place
+    const { nonce, requestId, ...kept } = base;
+    const own = securityHeadersFor('/home', { ...base, hashes: ["'sha256-x'"] });
+    const shared = securityHeadersFor('/home', { ...kept, hashes: ["'sha256-x'"] });
+    const { 'x-request-id': id, ...rest } = own;
+    expect(id).toBe(requestId);
+    expect(shared).toEqual({
+      ...rest,
+      'content-security-policy': rest['content-security-policy']?.replace(` 'nonce-${nonce}'`, ''),
+    });
     // a fresh nonce on every request
     expect(mintNonce()).toMatch(/^[A-Za-z0-9+/]{22}==$/);
     expect(mintNonce()).not.toBe(mintNonce());

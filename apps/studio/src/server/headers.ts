@@ -185,7 +185,8 @@ export function mintNonce(): string {
 }
 
 export type CspOptions = {
-  nonce: string;
+  /** Absent on a document kept for many readers, whose scripts all pass by their hashes. */
+  nonce?: string;
   /** The `'sha256-…'` sources of the document's inline scripts (server/csp-hashes.ts). */
   hashes?: readonly string[];
   /** The public store's host, for `img-src` and `connect-src` (SPEC-3 8.8). */
@@ -359,7 +360,7 @@ export function buildCsp(options: CspOptions): string {
        four reports per page) */
     /* React's development build rebuilds server component stacks with eval, so `next dev` alone
        admits it (Next's CSP guide); `next start` and every deployment run as production */
-    `script-src 'self' 'nonce-${options.nonce}'${(options.hashes ?? []).map((hash) => ` ${hash}`).join('')} 'wasm-unsafe-eval'${env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}${ANALYTICS_SOURCES.script}`,
+    `script-src 'self'${options.nonce === undefined ? '' : ` 'nonce-${options.nonce}'`}${(options.hashes ?? []).map((hash) => ` ${hash}`).join('')} 'wasm-unsafe-eval'${env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}${ANALYTICS_SOURCES.script}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob:${store}${ANALYTICS_SOURCES.img}`,
     "font-src 'self' data:",
@@ -388,10 +389,12 @@ function frameAncestorsOf(embed: boolean, env: Env): string {
 }
 
 export type SecurityHeaderOptions = {
-  nonce: string;
+  /** The nonce minted for this request; absent on a document kept for many (`CspOptions`). */
+  nonce?: string;
   /** The document's inline script hashes (server/csp-hashes.ts `scriptHashesFor`). */
   hashes?: readonly string[];
-  requestId: string;
+  /** The request's id; absent on a document kept for many. */
+  requestId?: string;
   /** The request was served over https (or a localhost name browsers treat as secure). */
   secure: boolean;
   env?: Env;
@@ -411,8 +414,8 @@ export function securityHeadersFor(
     'x-content-type-options': 'nosniff',
     'referrer-policy': isExchangePath(pathname) ? 'no-referrer' : 'strict-origin-when-cross-origin',
     'permissions-policy': PERMISSIONS_POLICY,
-    'x-request-id': options.requestId,
   };
+  if (options.requestId !== undefined) headers['x-request-id'] = options.requestId;
   if (options.secure) headers['strict-transport-security'] = HSTS;
   if (!embed) {
     headers['x-frame-options'] = isSameOriginFramePath(pathname) ? 'SAMEORIGIN' : 'DENY';
@@ -423,7 +426,7 @@ export function securityHeadersFor(
   const mode = cspMode(env, pathname);
   if (mode !== 'off' && !isApiPath(pathname)) {
     const policy = {
-      nonce: options.nonce,
+      ...(options.nonce === undefined ? {} : { nonce: options.nonce }),
       ...(options.hashes === undefined ? {} : { hashes: options.hashes }),
       pathname,
       reportUri: CSP_REPORT_PATH,

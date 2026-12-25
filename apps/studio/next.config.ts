@@ -4,6 +4,9 @@ import { createMDX } from 'fumadocs-mdx/next';
 import type { NextConfig } from 'next';
 
 import { buildCommit } from './src/server/build-commit.ts';
+import { CONSTANT_SCRIPT_HASHES } from './src/server/csp-hashes.ts';
+import { securityHeadersFor } from './src/server/headers.ts';
+import { PAGE_REWRITES, SITE_PAGES } from './src/server/next/page-paths.ts';
 import { STATIC_HEADERS } from './src/server/static-headers.ts';
 
 /**
@@ -149,6 +152,19 @@ const HEADER_RULES: HeaderRule[] = [
   }),
 ];
 
+/**
+ * The site pages' headers (docs/SPEED.md step 1): each is one static file whose inline scripts are
+ * the app's constants, so the CDN answers it with the same policy the proxy wrote, by hashes and
+ * without a nonce (scripts/build-csp-manifest.mjs fails the build when a page holds a script this
+ * policy refuses). A development page carries Next's own scripts, which no hash here names.
+ */
+const siteHeaderRules = (): HeaderRule[] =>
+  process.env.NODE_ENV === 'production'
+    ? SITE_PAGES.map((page) =>
+        rule(page, securityHeadersFor(page, { secure: true, hashes: CONSTANT_SCRIPT_HASHES })),
+      )
+    : [];
+
 const withMdx = createMDX({ index: false, macro: { include: ['*.ts'] } });
 
 const config: NextConfig = {
@@ -195,13 +211,16 @@ const config: NextConfig = {
     /* the build's commit for the site footer (components/site/build.ts) */
     TURBOSLIDE_BUILD_STAMP: buildCommit()?.slice(0, 7) ?? '',
   },
-  headers: () => Promise.resolve(HEADER_RULES),
+  headers: () => Promise.resolve([...HEADER_RULES, ...siteHeaderRules()]),
   redirects: () => Promise.resolve([{ source: '/', destination: '/new', permanent: false }]),
   rewrites: () =>
     Promise.resolve({
       /* the docs' markdown twins (/docs/<page>.md) answer from one route handler, because a Next
          folder cannot end a catch all segment with `.md` (app/docs-md/[[...slug]]/route.ts) */
-      beforeFiles: [{ source: '/docs/:path(.+)\\.md', destination: '/docs-md/:path' }],
+      beforeFiles: [
+        { source: '/docs/:path(.+)\\.md', destination: '/docs-md/:path' },
+        ...PAGE_REWRITES,
+      ],
       afterFiles: [],
       fallback: [],
     }),

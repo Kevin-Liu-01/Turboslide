@@ -11,6 +11,9 @@
 // The proxy reads it through src/server/csp-hashes.ts `shellHashesFor`; concrete paths come first,
 // then the dynamic routes' fallback shells in the order of Next's routes manifest.
 //
+// The site pages (src/server/next/page-paths.ts) answer with the policy next.config.ts wrote before
+// the build, so the run also exits 1 when one of their shells holds a script that policy refuses.
+//
 // On Vercel the proxy's function carries only the files its trace names, and Next writes that
 // trace during `next build`, before this list exists. So `--placeholder` runs before `next build`
 // and writes an empty list at the same path, the proxy's literal read of it (src/server/csp-hashes.ts)
@@ -30,13 +33,18 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { SITE_PAGES } from '../src/server/next/page-paths.ts';
 import { prerenderedShells } from './prerendered-shells.mjs';
 
 const APP = fileURLToPath(new URL('..', import.meta.url));
 const NEXT = join(APP, '.next');
 const OUT = join(APP, 'generated', 'csp-shells.json');
-/** The proxy's trace, the file list Vercel packages the proxy's function from. */
-const PROXY_TRACE = join(NEXT, 'server', 'middleware.js.nft.json');
+/** The traces of what reads the list, the file lists Vercel packages their functions from. */
+const READER_TRACES = [
+  'middleware.js.nft.json',
+  'app/api/page/deck/[deckId]/route.js.nft.json',
+  'app/api/page/docs/[[...path]]/route.js.nft.json',
+].map((file) => join(NEXT, 'server', file));
 
 await mkdir(dirname(OUT), { recursive: true });
 if (process.argv.includes('--placeholder')) {
@@ -118,11 +126,29 @@ console.log(
   `csp shells: ${routes.length} routes (${exact.length} paths, ${patterns.length} patterns, the not-found shell), ${total} hashes, from the ${layout} layout`,
 );
 
-const trace = JSON.parse(await readFile(PROXY_TRACE, 'utf8'));
-const named = relative(dirname(PROXY_TRACE), OUT).split(sep).join('/');
-if (!trace.files.includes(named)) {
-  console.error(
-    `csp shells: the proxy's trace ${relative(APP, PROXY_TRACE)} does not name ${named}, so the proxy on Vercel would read no list (src/server/csp-hashes.ts SHELL_MANIFEST)`,
-  );
-  process.exit(1);
+for (const file of READER_TRACES) {
+  const trace = JSON.parse(await readFile(file, 'utf8'));
+  const named = relative(dirname(file), OUT).split(sep).join('/');
+  if (!trace.files.includes(named)) {
+    console.error(
+      `csp shells: the trace ${relative(APP, file)} does not name ${named}, so its function on Vercel would read no list (src/server/csp-hashes.ts SHELL_MANIFEST)`,
+    );
+    process.exitCode = 1;
+  }
+}
+
+/* the policy each site page is served with, as Next compiled next.config.ts's header rules */
+for (const page of SITE_PAGES) {
+  const policy = manifest.headers
+    .find((entry) => entry.source === page)
+    ?.headers.find((header) => header.key === 'content-security-policy')?.value;
+  const refused = exact
+    .find((shell) => shell.page === page)
+    ?.hashes.filter((hash) => !policy?.includes(hash));
+  if (policy === undefined || refused === undefined || refused.length > 0) {
+    console.error(
+      `csp shells: ${page} ${policy === undefined ? 'has no policy' : refused === undefined ? 'has no shell' : `holds ${refused.length} inline scripts its policy refuses`} (next.config.ts siteHeaderRules)`,
+    );
+    process.exitCode = 1;
+  }
 }

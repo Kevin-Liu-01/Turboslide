@@ -5,13 +5,13 @@ import type { Via } from './authorize';
 // The proxy's deck read check with the open deck entries (docs/rebuild/lane-1.md "The fresh
 // presentation from the cache"; server/open-decks.ts).
 
-type Head = { revision: number; via: Via } | null;
+type Head = { via: Via } | null;
 
 const heads = new Map<string, Head>();
 const reads: { deckId: string; publishToken?: string }[] = [];
 
 vi.mock('./decks', () => ({
-  deckHead: (data: { deckId: string; publishToken?: string }) => {
+  deckStanding: (data: { deckId: string; publishToken?: string }) => {
     reads.push(data);
     return Promise.resolve(heads.get(data.deckId) ?? null);
   },
@@ -49,7 +49,7 @@ afterEach(() => bindOpenDeckCache(null));
 
 describe('the document check', () => {
   it('reads an open deck once and lets its next documents through without a read', async () => {
-    heads.set('gt-brand', { revision: 7, via: 'open' });
+    heads.set('gt-brand', { via: 'open' });
     expect(await documentGate(page('/deck/gt-brand'), facts)).toBeNull();
     await Promise.resolve();
     expect(await documentGate(page('/edit/gt-brand'), facts)).toBeNull();
@@ -59,7 +59,7 @@ describe('the document check', () => {
 
   it("never keeps an owner's, a grant's or a link's answer", async () => {
     for (const via of ['owner', 'grant', 'link'] as const) {
-      heads.set(`deck-${via}`, { revision: 1, via });
+      heads.set(`deck-${via}`, { via });
       expect(await documentGate(page(`/deck/deck-${via}`), facts)).toBeNull();
       expect(await documentGate(page(`/deck/deck-${via}`), facts)).toBeNull();
     }
@@ -75,7 +75,7 @@ describe('the document check', () => {
   });
 
   it('reads a request with a publish token past the entry and keeps nothing for it', async () => {
-    heads.set('gt-brand', { revision: 7, via: 'open' });
+    heads.set('gt-brand', { via: 'open' });
     entries.set('gt-brand', true);
     const token = 'abcdefghijklmnop1234';
     expect(await documentGate(page(`/deck/gt-brand?p=${token}`), facts)).toBeNull();

@@ -615,7 +615,8 @@ function staticCspProblem(r) {
   if (!/(?:^|;)\s*frame-ancestors 'none'(?:;|$)/.test(csp)) return "no frame-ancestors 'none'";
   const nonce = /'nonce-([A-Za-z0-9+/=]+)'/.exec(csp)?.[1];
   const values = new Set([...r.text.matchAll(/\snonce="([^"]*)"/g)].map((m) => m[1]));
-  if ([...values].some((value) => value !== nonce)) {
+  // a copy the CDN keeps names no nonce: its scripts pass by their hashes alone
+  if (nonce !== undefined && [...values].some((value) => value !== nonce)) {
     return `the page's ${values.size} nonce value(s) are not the policy's`;
   }
   const refused = runnableInlineScripts(r.text).filter(
@@ -643,18 +644,22 @@ function securityChecks(base, deck, args) {
   // config.json (SPEC-4 0.43) and the CDN answers it without waking the function, so the headers
   // of 8.8 are not on it by design; the `/` row above asserts the 307 and its x-robots-tag
   for (const path of [`/edit/${deck}`, `/deck/${deck}`]) {
+    // an open deck's viewer is one copy for many requests, so it names none of them
+    const required = PAGE_HEADERS.filter(
+      (name) => name !== 'x-request-id' || path !== `/deck/${deck}`,
+    );
     rows.push({
       name: `headers ${path}`,
       path,
       expect: `the headers of 8.8${https ? ' with HSTS' : ''}, X-Frame-Options DENY, a CSP with worker-src blob:`,
       pass: (r) =>
-        missingHeaders(r, PAGE_HEADERS).length === 0 &&
+        missingHeaders(r, required).length === 0 &&
         (!https || 'strict-transport-security' in r.headers) &&
         r.headers['x-frame-options'] === 'DENY' &&
         (path === '/' || /worker-src 'self' blob:/.test(cspOf(r))) &&
         (path === '/' || /frame-ancestors 'none'/.test(cspOf(r))),
       detail: (r) => {
-        const missing = missingHeaders(r, PAGE_HEADERS);
+        const missing = missingHeaders(r, required);
         return `${missing.length === 0 ? 'every header' : `missing ${missing.join(', ')}`}; csp ${cspOf(r) === '' ? 'none' : /worker-src 'self' blob:/.test(cspOf(r)) ? 'worker-src blob ok' : 'without worker-src blob'}; x-frame-options ${r.headers['x-frame-options'] ?? 'none'}`;
       },
     });
@@ -674,12 +679,24 @@ function securityChecks(base, deck, args) {
   rows.push({
     name: `csp enforced /deck/${deck}`,
     path: `/deck/${deck}`,
-    expect: 'content-security-policy with a nonce, and no content-security-policy-report-only',
-    pass: (r) =>
-      /'nonce-[A-Za-z0-9+/=]+'/.test(r.headers['content-security-policy'] ?? '') &&
-      !('content-security-policy-report-only' in r.headers),
+    expect: 'an enforced policy that admits every inline script by its hash and names no nonce',
+    pass: (r) => staticCspProblem(r) === null && !/'nonce-/.test(cspOf(r)),
     detail: (r) =>
-      `${'content-security-policy' in r.headers ? 'enforced' : 'no enforced policy'}; ${'content-security-policy-report-only' in r.headers ? 'report only present' : 'no report only policy'}`,
+      `${staticCspProblem(r) ?? 'enforced, every inline script admitted'}; ${/'nonce-/.test(cspOf(r)) ? 'a nonce' : 'no nonce'}`,
+  });
+  /* docs/SPEED.md step 1: an open deck's document is one copy the CDN keeps, so it carries no
+     person's cookie, and the second read of an address is answered from the copy */
+  rows.push({
+    name: `shared copy /deck/${deck}`,
+    path: `/deck/${deck}?smoke=copy`,
+    twice: true,
+    expect: `no cookie and no private or no-store rule${https ? ', and x-vercel-cache HIT on the second read' : ''}`,
+    pass: (r) =>
+      r.cookie === '' &&
+      !/private|no-store/.test(r.headers['cache-control'] ?? 'no-store') &&
+      (!https || r.headers['x-vercel-cache'] === 'HIT'),
+    detail: (r) =>
+      `${r.cookie === '' ? 'no cookie' : 'a cookie'}; ${r.headers['cache-control'] ?? 'no cache-control'}; x-vercel-cache ${r.headers['x-vercel-cache'] ?? 'none'}`,
   });
   /* the router matches a route without regard to case, so /Deck/<deck> renders the viewer too:
      the same enforced policy, or a link with changed letters skips it (HR-W#2, verifier F1) */
@@ -930,7 +947,7 @@ function firstSlideId(deck) {
 
 /**
  * The smoke's own identity and the `access answer reads enforce` row (hardening HR-SD#5, PS#9):
- * the deck's page, loaded as a browser loads a document, mints the anonymous principal cookie the
+ * the deck's editor, loaded as a browser loads a document, mints the anonymous principal cookie the
  * thumbnail rows then send, so they ask as a person, the way a page's `<img>` does, and not as a
  * caller with no identity, whom every deployment refuses. Since PS#9 only a document load or a
  * server function mints that cookie (server/auth/middleware.ts `mintsIdentityCookie`), so the
@@ -940,7 +957,8 @@ function firstSlideId(deck) {
 async function accessRow(base, deck, timeoutMs) {
   const path = `/api/access/${encodeURIComponent(deck)}`;
   // the document load a browser visit starts with: the one request that mints the identity cookie
-  const page = await probe(base, `/deck/${encodeURIComponent(deck)}`, timeoutMs, {
+  // (an open deck's viewer is everybody's copy and mints none; its editor's document does)
+  const page = await probe(base, `/edit/${encodeURIComponent(deck)}`, timeoutMs, {
     headers: { 'sec-fetch-dest': 'document', 'sec-fetch-mode': 'navigate', accept: 'text/html' },
   });
   // the page's own fetch: the CSRF rule of the access route reads Sec-Fetch-Site and Origin
@@ -962,7 +980,7 @@ async function accessRow(base, deck, timeoutMs) {
     result: {
       row: {
         name: 'access answer reads enforce',
-        expect: `/deck/${deck} as a document mints an identity cookie, and /api/access/${deck} answers 200 with authorize: 'enforce' and no cookie`,
+        expect: `/edit/${deck} as a document mints an identity cookie, and /api/access/${deck} answers 200 with authorize: 'enforce' and no cookie`,
         detail: () =>
           `page ${page.status}, ${page.cookie === '' ? 'no identity cookie' : 'identity cookie minted'}; access ${r.status}; authorize ${mode ?? 'absent'}; ${r.cookie === '' ? 'no cookie' : 'a cookie minted'}`,
       },
@@ -1917,6 +1935,7 @@ async function main() {
   const rows = [...checks(args.deck, asset), ...securityChecks(base, args.deck, args)];
   const results = [];
   for (const row of rows) {
+    if (row.twice) await probe(base, row.path, args.timeoutMs, row.init ?? {});
     const r = await probe(base, row.path, args.timeoutMs, row.init ?? {});
     const ok = r.error === undefined && row.pass(r);
     results.push({ row, r, ok });

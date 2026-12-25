@@ -39,8 +39,7 @@ What the readings support:
 - The proxy's deck check reads the access record and opens the deck's store before the first byte.
   A mirror that holds nothing made 56 store calls for a deck of 1,000 records
   (`docs/performance.md` section 10).
-- Not proven: how the 7.2 s divides between loading code and storage reads, and that the 4 s wait
-  after about a minute is a new function instance. Step 1 measures both first.
+- Not proven: that the 4 s wait after about a minute is a new function instance.
 
 Decoded script per route, from the feel run of 2026-12-16 (not read again today): `/new` 3,033 KB
 against a target of 1,600, `/deck` 2,524 against 900, `/present` 1,618 against 900, `/decks` 700
@@ -48,6 +47,76 @@ against 400, `/home` 620 against 150. Clicks already draw in the next frame on d
 
 Not measured yet, because the redesign session holds the browser on this Mac: save, a second person
 seeing an edit, the editor on a large deck, export, and phone width.
+
+## Step 1: what the wait is made of
+
+Read on 2026-12-24 with the studio's own functions over the in-memory Blob fake, 100 ms added to
+every store call, one fresh process per row. A round is a set of calls made at once, so the rounds
+are the wait and the calls are the bill.
+
+| Cold read                                              | Before               | After             |
+| ------------------------------------------------------ | -------------------- | ----------------- |
+| The deck check before the page, `gt-brand`             | 5 calls, 5 rounds    | 3 calls, 3 rounds |
+| The page's own read, `gt-brand`                        | 5 calls, 5 rounds    | 3 calls, 3 rounds |
+| The deck check, a deck of 1,000 records                | 59 calls, 9 rounds   | 4 calls, 4 rounds |
+| The page's own read, a deck of 1,000 records           | 59 calls, 9 rounds   | 4 calls, 4 rounds |
+| A whole open of the 1,000 record deck, making the copy | 118 calls, 18 rounds | 8 calls, 5 rounds |
+
+The two functions each kept their own mirror, so a cold open paid both reads in turn. The last
+row's "after" is one instance doing both halves; two instances add the page's own first reads.
+
+The rest is code. In a fresh process on this Mac the proxy's bundle loads in 113 to 125 ms and its
+first `/home`, which reads nothing, takes 208 to 278 ms more; its second takes 1 to 2 ms. So a
+sleeping proxy put 330 to 400 ms of loading in front of a static page here, and more on a smaller
+machine. Not proven: the real time of one Blob call and how much slower Vercel loads the same code.
+
+## Step 1: the design
+
+The smallest change that can pass is to need no function at all on the second open, and to make the
+first one short.
+
+- **Site pages** leave the proxy. Their inline scripts are constants, so `next.config.ts` writes
+  the same headers with hashes in place of the nonce.
+- **Docs pages and decks anyone may open** go to a route handler, whose answer Vercel's CDN keeps
+  (`server/page-copy.ts`; the proxy's own answers cannot be kept). The handler reads the page as a
+  stranger, with a secret nonce, and admits by hash only the scripts that carry it.
+- **A copy ends when the deck changes.** It is tagged with the deck. A share, trash or delete write
+  deletes the tag before it stores anything and is refused if that fails; a commit deletes it after
+  (`server/shared-copy.ts`). Nothing is kept for a restricted, trashed or missing deck, or for an
+  address with a publish token.
+- **One object behind a view**: the manifest's head and the snapshot it names, with no mirror. A
+  deck in the middle of an edit has no snapshot yet and is opened as before.
+- **What stays on the proxy**: `/new`, `/decks`, `/signin`, the editor, the embed, present and
+  print, every other spelling of an address (another case, a trailing slash, an encoded letter),
+  client navigations, and the readers of link cards, for whom Next writes a different head.
+  `/` still redirects to `/new`, so the front door is not faster yet.
+
+An open deck's page no longer sets the identity cookie; the first call the page makes does. It also
+no longer asks a signed in person the merge question, which every other deck's page still asks.
+
+Limits: a copy is per region and per deployment and the CDN may drop one that is rarely read, so the
+first open in a region after a deploy or a change still wakes a function. A write made straight on
+the Blob store deletes nothing, and its copies last at most a day. The handler's function is as large as the
+page's (225 MB), so a copy's first making is still a cold start.
+
+Measured under `next start` on this Mac with a tmp store, `/home` requested first in each fresh
+process, six processes, load average 11 to 18:
+
+| Request, to the last byte             | Before        | After         |
+| ------------------------------------- | ------------- | ------------- |
+| `/home`, first request of the process | 308 to 753 ms | 178 to 462 ms |
+| `/deck/gt-brand`, first               | 260 to 294 ms | 260 to 616 ms |
+| `/deck/gt-brand`, later               | 21 to 24 ms   | 23 to 53 ms   |
+
+There is no CDN in front of `next start`, so an open deck is no faster here. The 462, 616 and 53 ms
+readings are one process of the six; the other five stayed at 178 to 261, 260 to 288 and 23 to 30.
+With the deck requested first in the process instead, it took 367 to 503 ms in four processes; that
+order was not read before the change. The gain is the open that no longer reaches a function, which only a deployment can show.
+
+Not proven until a preview exists: the 300 ms rule itself, that the CDN keeps and returns these
+answers, that a purge reaches every region, that the platform applies the rewrite's conditions as
+`next start` does, and that every request which writes a share, trash or delete is given the purge
+call. If one is not, its write is refused.
 
 ## The plan
 

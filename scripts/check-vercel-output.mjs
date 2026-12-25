@@ -19,8 +19,8 @@
 //   (hardening HR-W#3a: the root redirect, the icon and robots.txt).
 // - redirects: the root redirect of SPEC-4 0.43, a 307 to /new, with `x-robots-tag: noindex`.
 // - proxy: the proxy is built and its matcher covers the page addresses, whose security headers
-//   and script policy it writes per request (src/proxy.ts), and leaves out the route handlers and
-//   the public files.
+//   and script policy it writes per request (src/proxy.ts), and leaves out the route handlers, the
+//   public files, and the site, docs and deck pages that answer without it.
 // - static: the icon set of SPEC-4 0.13 under apps/studio/public, the site pages' one script,
 //   and the GT deck's pictures under public/decks/gt-brand/assets (REBUILD.md 4.3 item 14), the
 //   raster types alone.
@@ -118,20 +118,28 @@ const STATIC_SECURITY_PATHS = ['/', '/favicon.ico', '/robots.txt'];
 const PROXY_PATHS = [
   '/new',
   '/decks',
-  '/deck/gt-brand',
+  '/Deck/gt-brand',
+  '/deck/gt-brand/',
   '/edit/gt-brand',
   '/present/gt-brand',
+  '/home/',
+  '/docs/',
+  '/signin',
+  '/no-such-page',
+];
+/**
+ * The addresses the proxy leaves to a route handler or the public files. A deck page and a docs
+ * page go to a handler and a site page to its file (apps/studio/src/server/next/page-paths.ts); a
+ * matcher with a condition (a client navigation, a published player) is not counted.
+ */
+const NOT_PROXY_PATHS = [
+  '/deck/gt-brand',
+  '/docs',
+  '/docs/agents',
   '/home',
   '/features',
   '/faq',
   '/about',
-  '/docs',
-  '/docs/agents',
-  '/signin',
-  '/no-such-page',
-];
-/** The addresses the proxy leaves to a route handler or the public files. */
-const NOT_PROXY_PATHS = [
   '/api/agent',
   '/api/s/decks.readDeckCard',
   '/mcp',
@@ -304,7 +312,9 @@ for (const path of STATIC_SECURITY_PATHS) {
     Object.values(middleware?.middleware ?? {})[0]?.matchers ??
     functions?.functions?.['/_middleware']?.matchers ??
     [];
-  const tests = matchers.map((matcher) => new RegExp(matcher.regexp));
+  const tests = matchers
+    .filter((matcher) => matcher.has === undefined)
+    .map((matcher) => new RegExp(matcher.regexp));
   const proxied = (path) => tests.some((test) => test.test(path));
   row(
     'proxy',

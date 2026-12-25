@@ -1,4 +1,4 @@
-import { deckHead } from './decks';
+import { deckStanding } from './decks';
 import { newScope, runInScope } from './next/request-scope';
 import { isKnownOpen, noteOpen } from './open-decks';
 import { PUBLISH_TOKEN_PATTERN, publishedPlayerGate } from './published';
@@ -14,7 +14,7 @@ import { PUBLISH_TOKEN_PATTERN, publishedPlayerGate } from './published';
  *   404 with the page's own body (proxy.ts), the one answer for both, so a stranger learns
  *   nothing (H3, DATA-1).
  *
- * The read is `deckHead` (server/decks.ts), the authorize cell and the store's revision, inside a
+ * The read is `deckStanding` (server/decks.ts), the authorize cell and the manifest's head, inside a
  * request scope over the proxy's `Request`, to which `principalStep` bound the principal. A deck
  * open to anyone keeps that answer for a minute (server/open-decks.ts), so its next documents
  * skip the read; a request with a publish token always reads. A client navigation is not
@@ -67,11 +67,14 @@ export async function documentGate(
   if (publishToken === undefined && (await isKnownOpen(gated.deckId))) return null;
   const scope = newScope(request, { ...facts, kind: 'page' });
   try {
-    const head = await runInScope(scope, () =>
-      deckHead({ deckId: gated.deckId, ...(publishToken === undefined ? {} : { publishToken }) }),
+    const standing = await runInScope(scope, () =>
+      deckStanding({
+        deckId: gated.deckId,
+        ...(publishToken === undefined ? {} : { publishToken }),
+      }),
     );
-    if (head === null) return 'missing';
-    if (publishToken === undefined && head.via === 'open') noteOpen(gated.deckId);
+    if (standing === null) return 'missing';
+    if (publishToken === undefined && standing.via === 'open') noteOpen(gated.deckId);
     return null;
   } catch {
     return null;

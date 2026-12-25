@@ -394,6 +394,11 @@ callers of the whole log (the room's open, which the editor's and the presenter'
 the checkpoint's covered read, the seed route, the loader's version list) still read it once per
 fresh instance, as one `get` per record in rounds of 50. `TURBOSLIDE_STORE_FULL_WALK=1` brings back the full walk as a repair path.
 
+A reader who only looks makes no mirror (`docs/SPEED.md` step 1). `HostedDecks.view` reads the
+manifest's head and the one snapshot its etag names, and the document check reads the access record
+and the manifest's head. A commit stores its snapshot on the first and every tenth record and when
+the last editor leaves, so a deck in the middle of an edit is still opened through the mirror.
+
 ## 11. The commit's parses and validations (hardening PS#2)
 
 A Blob mirror keeps its validated document and its parsed version records in a parse cache

@@ -119,7 +119,9 @@ export function serializeCookie(name: string, value: string, options: CookieOpti
 
 /**
  * The answer with the scope's writes on it: the status when a handler set one, then every header
- * the handler set that the answer does not carry, then the cookies.
+ * the handler set that the answer does not carry, then the cookies. An answer the CDN is told to
+ * keep (server/shared-copy.ts `copyHeaders`) is many readers' and carries no cookie: the caller's
+ * next request mints the identity one.
  */
 export function applyScope(response: Response, scope: RequestScope): Response {
   const extra = [...scope.headers.entries()];
@@ -127,7 +129,8 @@ export function applyScope(response: Response, scope: RequestScope): Response {
     return response;
   const headers = new Headers(response.headers);
   for (const [name, value] of extra) if (!headers.has(name)) headers.set(name, value);
-  for (const cookie of scope.cookies) headers.append('set-cookie', cookie);
+  if (!headers.has('vercel-cdn-cache-control'))
+    for (const cookie of scope.cookies) headers.append('set-cookie', cookie);
   return new Response(response.body, {
     status: scope.status ?? response.status,
     statusText: scope.status === undefined ? response.statusText : '',

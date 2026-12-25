@@ -64,6 +64,7 @@ import {
   stateDir,
   storeSelection,
 } from './root';
+import { purgingAccess } from './shared-copy';
 import { standInsFor } from './stand-ins';
 import type { StandIns } from './stand-ins';
 
@@ -183,6 +184,23 @@ async function publishDrop(topic: DropTopic, id: string): Promise<void> {
   });
 }
 
+/**
+ * The access store with what a record's write takes back from outside this process: the CDN's
+ * copies of the deck (server/shared-copy.ts) and the proxy's open answer (server/open-decks.ts).
+ * Every write of the studio passes here, so no path stores a record beside a copy it ends.
+ */
+function published(store: CachedAccessStore): CachedAccessStore {
+  const purging = purgingAccess(store, isSeedDeck);
+  return {
+    ...purging,
+    async write(deckId, record, options) {
+      const stored = await purging.write(deckId, record, options);
+      await forgetOpen(deckId);
+      return stored;
+    },
+  };
+}
+
 async function build(): Promise<NonNullable<Shared['__turboslideAccess']>> {
   const selection = storeSelection();
   const drops = await channelDropBus();
@@ -197,7 +215,9 @@ async function build(): Promise<NonNullable<Shared['__turboslideAccess']>> {
         // without a bus (the blob tier) another instance's write never drops this instance's
         // entry: a short trust window bounds the stale read (VERIFICATION-3 finding 34: a link
         // minted or revoked on one instance took up to a minute to land on another)
-        access: cachedAccessStore(blobAccessStore(client), { bus, ttlMs: BLOB_ACCESS_TTL_MS }),
+        access: published(
+          cachedAccessStore(blobAccessStore(client), { bus, ttlMs: BLOB_ACCESS_TTL_MS }),
+        ),
         index: blobIndexStore(client),
         heads: memoryHeadCache(),
         links: blobLinkIndex(client),
@@ -207,7 +227,7 @@ async function build(): Promise<NonNullable<Shared['__turboslideAccess']>> {
     }
   }
   return {
-    access: cachedAccessStore(fileAccessStore(decksDir()), { bus }),
+    access: published(cachedAccessStore(fileAccessStore(decksDir()), { bus })),
     index: fileIndexStore(stateDir()),
     heads: memoryHeadCache(),
     links: fileLinkIndex(stateDir()),
@@ -658,11 +678,7 @@ export async function writeAccess(
   ifMatch: string | null | undefined,
 ): Promise<StoredAccess> {
   const parsed = accessRecordSchema.parse(record);
-  const stored = await (
-    await accessStore()
-  ).write(deckId, parsed, ifMatch === undefined ? {} : { ifMatch });
-  await forgetOpen(deckId);
-  return stored;
+  return (await accessStore()).write(deckId, parsed, ifMatch === undefined ? {} : { ifMatch });
 }
 
 /**
@@ -1019,8 +1035,6 @@ export function hostedAccessHooks(
       if (loaded === undefined) loaded = await fresh(d.store);
       await indexNewLinks(d.links, deckId, loaded?.record ?? null, parsed);
       loaded = await writeBasedOn(d.store, deckId, parsed, loaded);
-      // the proxy's document check keeps an open deck's answer for a minute (server/open-decks.ts)
-      await forgetOpen(deckId);
       await d.announce(deckId, parsed.revision).catch(() => undefined);
     },
     // `share.get` over HTTP and MCP names no other principal to a reader without share (HR-SD#1)

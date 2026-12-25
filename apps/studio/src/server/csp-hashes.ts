@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { HERO_POSTER_EAGER, SITE_SCRIPT_LOADER } from '../components/site/first-paint';
 import { SPECULATION_RULES_JSON } from '../components/site/speculation-rules';
 import { BOOT_SCRIPTS } from '../page-parts/boot-scripts';
 import { PRINT_FIT_SCRIPT } from '../page-parts/print-fit';
@@ -14,9 +15,10 @@ import { PRINT_FIT_SCRIPT } from '../page-parts/print-fit';
  * by their hashes:
  *
  * - the inline scripts the app writes itself, which are constants: the root layout's boot scripts
- *   (page-parts/boot-scripts.ts, which pages/_document.tsx writes a subset of), print's fit script
- *   and /home's Speculation Rules. Every document's policy names them, so a page rendered for the
- *   request needs no nonce on them either.
+ *   (page-parts/boot-scripts.ts, which pages/_document.tsx writes a subset of), print's fit script,
+ *   /home's Speculation Rules and the site pages' two first paint scripts. Every document's policy
+ *   names them, so a page rendered for the request needs no nonce on them either, and a site page
+ *   holds no other script, so its whole policy is known before the build (next.config.ts).
  * - the inline scripts Next writes into each prerendered shell (the flight data), which change
  *   with every build: scripts/build-csp-manifest.mjs reads them from the build's HTML after `next
  *   build` into `generated/csp-shells.json`, one entry per route with the route's pattern, and
@@ -27,7 +29,7 @@ import { PRINT_FIT_SCRIPT } from '../page-parts/print-fit';
  */
 
 /** One CSP hash source for a script's text. */
-function hashSource(text: string): string {
+export function hashSource(text: string): string {
   return `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
 }
 
@@ -36,9 +38,14 @@ const CONSTANT_SCRIPTS: readonly string[] = [
   ...BOOT_SCRIPTS,
   PRINT_FIT_SCRIPT,
   SPECULATION_RULES_JSON,
+  HERO_POSTER_EAGER,
+  SITE_SCRIPT_LOADER,
 ];
 
-const CONSTANT_SCRIPT_HASHES: readonly string[] = [...new Set(CONSTANT_SCRIPTS.map(hashSource))];
+/** The policy of a page that holds no other script: a site page's (next.config.ts). */
+export const CONSTANT_SCRIPT_HASHES: readonly string[] = [
+  ...new Set(CONSTANT_SCRIPTS.map(hashSource)),
+];
 
 /** The build's manifest as scripts/build-csp-manifest.mjs writes it. */
 type ShellManifest = {

@@ -15,20 +15,19 @@ import { withPageScope } from '../server/next/page-scope';
 // mounted, so the rest of the sidebar's clones and the grid fill in a moment after first paint
 // while the document holds the lead alone (85 slides were 381 KB of HTML and 6,470 nodes to
 // hydrate). That GET's URL names the deck, the theme and the revision, so the client's request
-// is a CDN key: the answer carries `public, s-maxage=60, stale-while-revalidate=3600` when the
-// reader reached the deck as anyone would and the shape is the public one (server/decks.ts
-// setDeckCacheHeader), else `private, no-store`. The load once read the revision first
+// is a CDN key: the answer is one copy for everybody until a write to the deck deletes it when the
+// reader reached the deck as anyone would and the shape is the one all of them get
+// (server/decks.ts setDeckCacheHeaders), else `private, no-store`. The load once read the revision first
 // (`deckRevision`) and passed it to `getDeck`, which uses an input revision only for an RPC's
 // cache header: a second authorize and manifest read on every document for nothing
 // (docs/rebuild/lane-1.md "The fresh presentation from the cache").
 //
 // The round four fixer (VERIFICATION-4 finding 6): the other slides travel as data and the viewer
 // fetches them after hydration through the cacheable GET, so the document is the shell and one
-// slide, and the CDN serves the other slides from its cache for a minute (stale for an hour)
-// under the revision's URL; streamed inside the document they made /deck/gt-brand 481 KB and
+// slide, and the CDN serves the other slides from its cache under the revision's URL; streamed inside the document they made /deck/gt-brand 481 KB and
 // slower than the whole deck. `getDeck` answers null for a missing and a restricted deck alike
 // (VERIFICATION-3 finding 53; ruling 3), and the load answers null: /deck draws the You need
-// access page in its own streamed part, so the document the proxy answers 404 with carries the
+// access page in its own streamed part, so the document answered with a 404 carries the
 // page (scripts/hosted-smoke.mjs `/deck/<unknown> access`), where a `notFound()` raised after the
 // shell reaches the browser as a digest and the page is drawn there alone; /embed answers
 // `notFound()` itself (docs/rebuild/lane-1.md).

@@ -3,8 +3,8 @@ import { getCache, waitUntil } from '@vercel/functions';
 /**
  * The decks the proxy's document check found open to anyone (docs/rebuild/lane-1.md "The fresh
  * presentation from the cache"). The check (server/document-gate.ts) reads the access record and
- * the store's revision before the first byte of every /deck, /edit, /embed, /present and /print
- * document, so a missing or restricted deck answers 404 with the page's own body; on production
+ * the manifest's head before the first byte of an /edit, /embed, /present or /print document, and
+ * of a /deck one the CDN keeps no copy of (server/page-copy.ts), so a missing or restricted deck answers 404 with the page's own body; on production
  * that read held /deck/gt-brand's first byte 0.38 to 0.75 s behind a prerendered shell the CDN
  * already had (docs/rebuild/feel-after-prod-838ec74.md). A deck whose general access lets anyone
  * read it (`via: 'open'`) answers the check the same way for every caller without a publish
@@ -12,7 +12,7 @@ import { getCache, waitUntil } from '@vercel/functions';
  * by the region's instances; an in-memory map on a checkout) and skips the read while it holds.
  *
  * What the entry can get wrong, and for how long: a deck made restricted or deleted within the
- * minute answers the check as open, so the page answers 200 with the You need access page its own
+ * minute answers this check as open, so the page answers 200 with the You need access page its own
  * `getDeck` draws (the read is authorized there, so no slide reaches the caller) where the check
  * would have answered 404. A share write forgets the entry at once on its region
  * (server/access.ts); another region's entry, or a deletion, ages out.

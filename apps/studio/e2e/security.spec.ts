@@ -248,6 +248,8 @@ test('the headers of 8.8 on four routes, the embed exception, and worker-src blo
     expect(headers['cross-origin-opener-policy'], path).toBe('same-origin');
     expect(headers['permissions-policy'], path).toContain('camera=()');
     expect(headers['x-request-id'], path).toBeTruthy();
+    // this deck is restricted, so no shared cache is told to keep its page (docs/SPEED.md step 1)
+    expect(headers['vercel-cdn-cache-control'], path).toBeUndefined();
     const csp =
       headers['content-security-policy-report-only'] ?? headers['content-security-policy'];
     expect(csp, path).toContain("worker-src 'self' blob:");

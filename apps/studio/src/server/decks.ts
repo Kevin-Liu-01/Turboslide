@@ -38,9 +38,12 @@ import {
   deckCardFacts,
   ensureDecks,
   hostingFacts,
+  hasStoredDeck,
   openDeckStore,
   storeSelection,
+  viewStoredDeck,
 } from './root';
+import { copyHeaders, mayShare } from './shared-copy';
 
 /**
  * The studio's read side of the document (SPEC 4.1, 5.3) and the server side of the home page,
@@ -114,6 +117,9 @@ type Loaded = { servedId: string; document: DeckDocument; issues: string[] };
 
 /** Reads a deck through its store; null when the store does not hold it. */
 async function loadDeck(deckId: string): Promise<Loaded | null> {
+  // a reader's first open on an instance reads the published object instead of mirroring the deck
+  const viewed = await viewStoredDeck(deckId);
+  if (viewed !== null) return { servedId: deckId, document: viewed, issues: [] };
   try {
     const read = await (await openDeckStore(deckId)).read();
     return {
@@ -862,9 +868,6 @@ export type GetDeckInput = {
   card?: boolean;
 };
 
-/** The header of an answer the CDN may keep for a minute and serve stale for an hour (SPEC-4 3.11). */
-export const DECK_CDN_CACHE_CONTROL = 'public, s-maxage=60, stale-while-revalidate=3600';
-
 /**
  * Whether this handler answers a client's `/api/s/` request (a CDN entry) or a page's own read
  * (docs/REBUILD.md 4.3 item 1; server/next/server-fn-path.ts).
@@ -878,35 +881,28 @@ function answersRpc(): boolean {
 }
 
 /**
- * The cache header of a deck read (SPEC-4 3.11): kept by the CDN only when the request names the
- * revision the document is at, the reader reached the deck as anyone would (the general access
- * of the deck, `via: 'open'`, or the published player's token, which is in the URL) and the
- * payload is the public shape (no notes, no skipped slides, the html blocks as notes), so no
- * role's private shape is ever kept under a URL another reader may request. Everything else is
- * `private, no-store`. Set on the server function's own answer alone, never on the document the
- * loader renders in process.
+ * The cache headers of a deck read (SPEC-4 3.11; docs/SPEED.md step 1). The CDN keeps the answer
+ * under the deck's tag (server/shared-copy.ts) when the request names the revision the document
+ * is at, the reader reached the deck as anyone would (the general access of the deck, `via:
+ * 'open'`, or the published player's token, which is in the URL), the payload is the one every
+ * such reader gets (no notes, no skipped slides) and the record still says so now that the
+ * answer is made. Everything else is `private, no-store`. Set on the server function's own
+ * answer alone, never on the document the loader renders in process.
  */
-function setDeckCacheHeader(
-  input: { revision?: number },
-  shape: {
-    notes: boolean;
-    includeSkipped: boolean;
-    htmlPolicy: 'frame' | 'note';
-    via: string | null;
-  },
+async function setDeckCacheHeaders(
+  input: GetDeckInput,
+  shape: { notes: boolean; includeSkipped: boolean; via: string | null },
   revision: number,
-): void {
+): Promise<void> {
   if (!answersRpc()) return;
-  const isPublicShape = !shape.notes && !shape.includeSkipped && shape.htmlPolicy === 'note';
-  const cacheable =
+  const everyone = !shape.notes && !shape.includeSkipped;
+  const shared =
     input.revision === revision &&
-    isPublicShape &&
-    (shape.via === 'open' || shape.via === 'publish');
-  try {
-    setResponseHeader('Cache-Control', cacheable ? DECK_CDN_CACHE_CONTROL : 'private, no-store');
-  } catch {
-    // outside a request (a test): nothing to set
-  }
+    everyone &&
+    (shape.via === 'open' || shape.via === 'publish') &&
+    (await mayShare(input.deckId, input.publishToken));
+  const headers = shared ? copyHeaders(input.deckId) : { 'cache-control': 'private, no-store' };
+  for (const [name, value] of Object.entries(headers)) setResponseHeader(name, value);
 }
 
 /** The payload shaped by role (SPEC-3 6.3): what the caller may read of notes and skipped slides. */
@@ -1032,19 +1028,13 @@ const deckInputValidator = (input: GetDeckInput): GetDeckInput => {
   return input;
 };
 
+type DeckHeadInput = { deckId: string; publishToken?: string };
+
 /**
- * The revision a deck is at and how the caller may read it (gslides-parity SPEC-4 3.11; PP 5 "The
- * Blob read path"), read from the manifest after the store synced it (on Blob the open pulls a
- * moved manifest); null for a missing deck and for one the caller may not read. The read cell
- * comes first (H3, DATA-1 and DATA-V1): a refusal is the missing deck's null, so the revision of
- * a restricted deck never reaches a stranger and its existence neither. `via` is the decision's
- * (`open` when the deck's general access lets anyone read it), which the proxy's document check
- * keeps (server/open-decks.ts).
+ * How the caller may read a deck (H3, DATA-1 and DATA-V1), or null for one it may not. `via` is
+ * the decision's (`open` when the deck's general access lets anyone read it).
  */
-export async function deckHead(data: {
-  deckId: string;
-  publishToken?: string;
-}): Promise<{ revision: number; via: Via } | null> {
+async function readerVia(data: DeckHeadInput): Promise<Via | null> {
   const { DeniedError, authorize, denialBody, requestContext } = await import('./authorize');
   const ctx = await requestContext();
   if (data.publishToken !== undefined) ctx.publishToken = data.publishToken;
@@ -1052,13 +1042,33 @@ export async function deckHead(data: {
     action: 'deck.revision',
     transport: 'window',
   });
-  if (!read.ok) {
-    // a revoked publish token travels to the page as getDeck's does (SPEC-3 6.4)
-    if (read.status === 410) throw new DeniedError(410, denialBody(read, 'read'));
-    return null;
-  }
+  if (read.ok) return read.via;
+  // a revoked publish token travels to the page as getDeck's does (SPEC-3 6.4)
+  if (read.status === 410) throw new DeniedError(410, denialBody(read, 'read'));
+  return null;
+}
+
+/**
+ * What the document check asks before a deck page (server/document-gate.ts): how the caller may
+ * read the deck, or null for a refusal and for a deck the store does not hold, the one answer for
+ * both, so a restricted deck's existence never reaches a stranger. It reads the access record and
+ * the manifest's head; opening the deck's store for the same answer mirrored the deck, 59 store
+ * calls for a deck of 1,000 records (docs/SPEED.md step 1).
+ */
+export async function deckStanding(data: DeckHeadInput): Promise<{ via: Via } | null> {
+  const via = await readerVia(data);
+  return via !== null && (await hasStoredDeck(data.deckId)) ? { via } : null;
+}
+
+/**
+ * The revision a deck is at (gslides-parity SPEC-4 3.11; PP 5 "The Blob read path"), read from
+ * the manifest after the store synced it (on Blob the open pulls a moved manifest); null for a
+ * missing deck and for one the caller may not read, whose revision never reaches a stranger.
+ */
+async function deckHead(data: DeckHeadInput): Promise<{ revision: number } | null> {
+  if ((await readerVia(data)) === null) return null;
   try {
-    return { revision: await (await openDeckStore(data.deckId)).revision(), via: read.via };
+    return { revision: await (await openDeckStore(data.deckId)).revision() };
   } catch (error) {
     if (error instanceof RangeError || error instanceof TypeError) return null;
     throw error;
@@ -1102,7 +1112,7 @@ export const getDeck = createServerFn({ name: 'decks.getDeck', method: 'GET' })
     const shaped = await loadShaped(data);
     if (shaped === null) return null;
     const { loaded, shape, theme, holdsHtml } = shaped;
-    setDeckCacheHeader(data, shape, loaded.document.deck.revision);
+    await setDeckCacheHeaders(data, shape, loaded.document.deck.revision);
     const built = buildViewerDeck(
       data.deckId,
       loaded.servedId,
@@ -1151,7 +1161,7 @@ export const getDeckSlides = createServerFn({ name: 'decks.getDeckSlides', metho
     const shaped = await loadShaped(data);
     if (shaped === null) return null;
     const { loaded, shape, theme, holdsHtml } = shaped;
-    setDeckCacheHeader(data, shape, loaded.document.deck.revision);
+    await setDeckCacheHeaders(data, shape, loaded.document.deck.revision);
     const built = buildViewerDeck(
       data.deckId,
       loaded.servedId,

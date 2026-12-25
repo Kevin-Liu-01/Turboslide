@@ -342,10 +342,16 @@ function repeatsItself(anchor: HTMLElement, content: TipContent): boolean {
 /** Shows the tooltip for an anchor now, replacing whatever is up. */
 export function showTooltip(anchor: HTMLElement, content: TipContent): void {
   cancelPending();
-  if (tooltipsHidden() || !anchor.isConnected || repeatsItself(anchor, content)) return;
+  if (tooltipsHidden() || !anchor.isConnected) return;
+  let says = content;
+  if (repeatsItself(anchor, content)) {
+    /* a refused button shows its reason in place of its own word */
+    if (anchor.getAttribute('aria-disabled') !== 'true' || !content.doc) return;
+    says = { name: content.doc };
+  }
   const el = ensureLayer();
   shown = { anchor, content };
-  renderContent(el, content);
+  renderContent(el, says);
   el.dataset.motion = motionReduced() ? 'none' : 'fade';
   el.hidden = false;
   /* the tooltip layer of the stacking scale, in the top layer over every other surface but the

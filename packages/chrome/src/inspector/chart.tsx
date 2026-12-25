@@ -725,7 +725,7 @@ export function ChartSection({
         <ToolButton
           className="ts-fo-button ts-chart-add"
           label={words.addSeriesButton}
-          title={seriesRefusal ?? words.addSeries}
+          title={words.addSeries}
           doc={seriesRefusal ?? 'A new column of zeros'}
           icon="plus"
           control={`${control}.addSeries`}
@@ -736,7 +736,7 @@ export function ChartSection({
         <ToolButton
           className="ts-fo-button ts-chart-add"
           label={words.addCategoryButton}
-          title={categoryRefusal ?? words.addCategory}
+          title={words.addCategory}
           doc={categoryRefusal ?? 'A new row of zeros'}
           icon="plus"
           control={`${control}.addCategory`}

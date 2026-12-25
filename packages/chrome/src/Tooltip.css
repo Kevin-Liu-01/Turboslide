@@ -39,6 +39,12 @@
   text-overflow: ellipsis;
 }
 
+/* a sentence, such as why a button is refused, takes the lines it needs */
+.pt-tip-name:only-child {
+  white-space: normal;
+  text-wrap: balance;
+}
+
 .pt-tip-key {
   flex: 0 0 auto;
   margin-left: auto;

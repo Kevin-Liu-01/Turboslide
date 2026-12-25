@@ -167,6 +167,11 @@
   align-items: center;
   height: var(--pt-ctl-h);
   border-radius: var(--pt-radius-pill);
+  background: var(--pt-tone);
+}
+
+.ts-tb-size:focus-within {
+  background: var(--pt-tone-3);
 }
 
 .ts-tb-size-step.pt-ib {

@@ -10419,7 +10419,7 @@
     {
       "id": "home.title.stacks",
       "feature": "decks",
-      "interaction": "Each row follows its word on the word's line, in the line's flow; at 1440 and 390 in both appearances no figure covers a letter of the h1, reaches under the bar or leaves the screen; the people's row is five of the editor's pointers and the agents' row the four tools' marks, with no disc, plate or ring, each 24 px tall or more at 1440 and 16 px or more at 390; \"people\" is set in Katagami Round and \"agents\" in Katagami Mono; the five people and four agents (Claude Code, Codex, OpenClaw, Hermes) are buttons found by role and name; the h1 stands inside the editor's selection ring, 8 px or more off it on every side, under the bar and on the screen, in the selection blue with its eight squares on its line, and Claude Code's caret follows \"agents\" before the agents' row, hidden from assistive technology, its flag reading \"Claude Code: writing the title\" on the screen over no letter, with the lead under the ring and the flag",
+      "interaction": "Each row follows its word on the word's line, in the line's flow; at 1440 and 390 in both appearances no figure covers a letter of the h1, reaches under the bar or leaves the screen; the people's row is five of the editor's pointers and the agents' row the four tools' marks, with no disc, plate or ring, each 24 px tall or more at 1440 and 16 px or more at 390; \"people\" is set in Katagami Round and \"agents\" in Katagami Mono; the five people and four agents (Claude Code, Codex, OpenClaw, Hermes) are buttons found by role and name; Claude Code's caret follows \"agents\" before the agents' row, hidden from assistive technology, its flag reading \"Claude Code: writing the title\" on the screen over no letter, with the lead under the flag; the lead, the buttons and the covers stand on the window's middle line",
       "driver": "core/home.spec.ts",
       "today": "not driven",
       "evidence": "docs/SITE.md B; Kevin's request of 2026-10-14 (avatars at the top right of people, the four agents beside agents) and his note of 2026-10-15 (\"make them look better coooolrr in an arc and make them interactable\")",
@@ -10437,7 +10437,7 @@
     {
       "id": "home.hero.poster-first",
       "feature": "decks",
-      "interaction": "The editor's box is 2:1 above 720 px, so at 1440 by 900 the stage's whole slide is above the fold, and at most 560 px tall at 390; the poster of the page's appearance and width is drawn in it and is the one poster fetched; the box keeps its size",
+      "interaction": "The editor's box is 2:1 above 720 px, so at 1440 by 900 the whole editor is on the first screen, and at most 560 px tall at 390; the poster of the page's appearance and width is drawn in it and is the one poster fetched; the box keeps its size",
       "driver": "core/home.spec.ts",
       "today": "not driven",
       "evidence": "docs/SITE.md A.3; the judge's reading of the prototype (the caption under the fold at 1440)",
@@ -10523,6 +10523,15 @@
       "today": "not driven",
       "evidence": "plan C.12, G.4 item 11",
       "note": "The site build (docs/SITE.md; plan /Users/kevinliu/turboslide-scratch/site/plan.md G.3), the hero step, 2026-10-14: the live editor of the hero, read on the dev server at 4870 in the step's notes; not yet read on production"
+    },
+    {
+      "id": "home.hero.covers",
+      "feature": "decks",
+      "interaction": "The live editor stands in the middle of a row of covers, the same presentation in six other themes, one showing at each edge of the window; a press on a cover brings it to the middle, the page and the editor take its room and the deck its theme; the arrow keys turn the row and keep the focus on it; two presses in one breath end on the second; the editor's box keeps its size and nothing on the page moves",
+      "driver": "core/home.spec.ts",
+      "today": "not driven",
+      "evidence": "docs/SITE.md section 4; docs/redesign/WASH.md 6 (Covers); Kevin's note of 2026-12-24 (\"see if we can update the hero in home too\")",
+      "note": "The redesign (docs/redesign/WASH.md), 2026-12-24: read on a local production build; not yet read on production"
     },
     {
       "id": "home.hero.server-features-sentence",

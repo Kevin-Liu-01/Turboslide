@@ -425,21 +425,7 @@ export function rows(): void {
               ? face
               : `${face} (not loaded)`;
           });
-          /* the header as a text object: the selection ring round the h1 with its eight handles on
-             its line, and Claude Code's caret after "agents" with its flag under it */
-          const ring = (
-            document.querySelector('.site-sel-ring') as HTMLElement
-          ).getBoundingClientRect();
-          const box = h1.getBoundingClientRect();
-          const squares = [...document.querySelectorAll<HTMLElement>('.site-sel-h')].map((sq) => {
-            const r = sq.getBoundingClientRect();
-            const x = (r.left + r.right) / 2;
-            const y = (r.top + r.bottom) / 2;
-            /* the 2 px line is drawn outside the ring's box */
-            const onX = Math.abs(x - ring.left + 1) <= 1 || Math.abs(x - ring.right - 1) <= 1;
-            const onY = Math.abs(y - ring.top + 1) <= 1 || Math.abs(y - ring.bottom - 1) <= 1;
-            return onX || onY;
-          });
+          /* Claude Code's caret after "agents" with its flag under it */
           const caretEl = h1.querySelector('.site-caret') as HTMLElement;
           const caret = caretEl.getBoundingClientRect();
           const flagEl = caretEl.querySelector('.site-caret-flag') as HTMLElement;
@@ -451,21 +437,7 @@ export function rows(): void {
           const lead = (
             document.querySelector('.site-hero .t-lead') as HTMLElement
           ).getBoundingClientRect();
-          /* the selection colour as the page computes it, in the ring's own room */
-          const select = document.createElement('i');
-          select.style.color = 'var(--pt-select)';
-          h1.parentElement?.append(select);
           const selection = {
-            encloses:
-              ring.left <= box.left - 8 &&
-              ring.right >= box.right + 8 &&
-              ring.top <= box.top - 8 &&
-              ring.bottom >= box.bottom + 8,
-            onScreen: ring.left >= 0 && ring.right <= innerWidth && ring.top >= bar.bottom,
-            squares,
-            ringColor: getComputedStyle(document.querySelector('.site-sel-ring') as HTMLElement)
-              .boxShadow,
-            select: getComputedStyle(select).color,
             caretAfterWord: caret.left >= agentsWord.right - 0.5 && caret.right <= firstMark.left,
             caretHidden: caretEl.getAttribute('aria-hidden') === 'true',
             flagWords: getComputedStyle(flagEl, '::after').content,
@@ -477,9 +449,17 @@ export function rows(): void {
                 flag.bottom - 1 > g.top,
             ).length,
             flagOnScreen: flag.left >= 0 && flag.right <= innerWidth,
-            leadClear: lead.top >= Math.max(flag.bottom, ring.bottom),
+            leadClear: lead.top >= flag.bottom,
+            /* the title, the lead and the two buttons stand on the window's middle line */
+            offMiddle: [
+              ...document.querySelectorAll<HTMLElement>(
+                '.site-hero .t-lead, .site-hero .site-btns, .site-covers',
+              ),
+            ].map((el) => {
+              const r = el.getBoundingClientRect();
+              return Math.round(Math.abs((r.left + r.right) / 2 - innerWidth / 2));
+            }),
           };
-          select.remove();
           return { out, starts, bare, figures, faces, selection };
         });
         const label = `${cell.width} ${cell.theme}`;
@@ -511,16 +491,14 @@ export function rows(): void {
           `${label}: "people" in Katagami Round, "agents" in Katagami Mono`,
         ).toEqual(['Katagami Round', 'Katagami Mono']);
         const sel = facts.selection;
-        expect(sel.encloses, `${label}: the ring stands 8 px or more off the h1`).toBe(true);
-        expect(sel.onScreen, `${label}: the ring under the bar and on the screen`).toBe(true);
-        expect(sel.squares, `${label}: eight handles on the ring`).toEqual(Array(8).fill(true));
-        expect(sel.ringColor, `${label}: the ring in the selection colour`).toContain(sel.select);
         expect(sel.caretAfterWord, `${label}: the caret after "agents"`).toBe(true);
         expect(sel.caretHidden, `${label}: the caret hidden from assistive technology`).toBe(true);
         expect(sel.flagWords, `${label}: the caret's flag`).toBe(`"${CARET.flag}"`);
         expect(sel.flagCovers, `${label}: the flag covers no letter`).toBe(0);
         expect(sel.flagOnScreen, `${label}: the flag on the screen`).toBe(true);
-        expect(sel.leadClear, `${label}: the lead under the ring and the flag`).toBe(true);
+        expect(sel.leadClear, `${label}: the lead under the flag`).toBe(true);
+        for (const off of sel.offMiddle)
+          expect(off, `${label}: the hero on the middle line`).toBeLessThanOrEqual(8);
         const names = [
           ...PEOPLE.map((person) => person.name),
           'Claude Code',
@@ -738,7 +716,7 @@ export function rows(): void {
             fetched: performance
               .getEntriesByType('resource')
               /* the pictures alone: a build also names a script chunk after the poster's module */
-              .filter((r) => /hero-(1280|358)-(light|dark)[^/]*\.webp/.test(r.name)).length,
+              .filter((r) => /hero-(1040|342)-(light|dark)[^/]*\.webp/.test(r.name)).length,
           };
         });
         await page.waitForTimeout(2_000);
@@ -750,10 +728,14 @@ export function rows(): void {
         expect(after, `${label}: the box never changes size`).toEqual(before);
         if (cell.width >= 1024) {
           expect(Math.abs((before?.width ?? 0) / (before?.height ?? 1) - 2)).toBeLessThan(0.01);
-          expect(poster.src).toContain('hero-1280');
+          expect(poster.src).toContain('hero-1040');
+          expect(
+            (before?.y ?? 0) + (before?.height ?? 0),
+            `${label}: the whole editor on the first screen`,
+          ).toBeLessThanOrEqual(cell.height);
         } else {
           expect(before?.height).toBeLessThanOrEqual(560);
-          expect(poster.src).toContain('hero-358');
+          expect(poster.src).toContain('hero-342');
         }
       } finally {
         await close();

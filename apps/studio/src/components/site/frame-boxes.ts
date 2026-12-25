@@ -1,9 +1,20 @@
 import { shareRoom } from './rooms';
-import { TRY_CHAPTER, TRY_FRAME_SRC, TRY_PRESS, TRY_VISIBLE, isTryReady } from './try-frame';
+import {
+  TRY_CHAPTER,
+  TRY_FRAME_SRC,
+  TRY_PRESS,
+  TRY_THEME,
+  TRY_VISIBLE,
+  isTryReady,
+  isTryThemed,
+} from './try-frame';
 import type { TryPressed } from './try-frame';
 
 /** What the title does with a press: the hero hands it to the live editor (`attachHeroBox`). */
 export type OnPress = (who: TryPressed) => void;
+
+/** Asks the live editor for one of the nine themes, by its id. */
+export type OnTheme = (theme: string) => void;
 
 /** The longest the frame waits for an idle moment after `load` (the old landing's live import rule). */
 const IDLE_CAP_MS = 1500;
@@ -54,13 +65,21 @@ function postTo(frame: HTMLIFrameElement | null, data: unknown): void {
  * less than half of the box is on screen the page brings it into view first, at once (the product
  * does not smooth-scroll). Once live, the editor and the section it stands in are one room
  * (rooms.ts `shareRoom`).
+ *
+ * `theme` puts the editor's deck in a theme the same way (hero-covers.ts), at once or as soon as
+ * the frame is ready, and `onThemed` hears every theme the deck takes.
  */
-export function attachHeroBox(box: HTMLElement): { press: OnPress; detach: () => void } {
+export function attachHeroBox(
+  box: HTMLElement,
+  onThemed: OnTheme = () => undefined,
+): { press: OnPress; theme: OnTheme; detach: () => void } {
   let cancelled = false;
   let idle = 0;
   let onScreen = true;
   let ready = false;
   let queued: TryPressed[] = [];
+  /* a theme asked for before the frame was ready */
+  let wanted: string | null = null;
   let frame: HTMLIFrameElement | null = null;
   let leaveRoom: (() => void) | null = null;
   const load = (): void => {
@@ -81,6 +100,21 @@ export function attachHeroBox(box: HTMLElement): { press: OnPress; detach: () =>
     queued = [...queued.slice(-3), who];
     load();
   };
+  const theme: OnTheme = (id) => {
+    if (ready) {
+      postTo(frame, { type: TRY_THEME, theme: id });
+      return;
+    }
+    wanted = id;
+    load();
+  };
+  /* one room for the section and the editor; an editor still on its way to the theme that was
+     asked for first takes the section's room once it is in it, so the page never goes back */
+  const join = (): void => {
+    if (frame === null) return;
+    leaveRoom?.();
+    leaveRoom = shareRoom(box.closest<HTMLElement>('section'), frame);
+  };
   const begin = (): void => {
     if (cancelled) return;
     if (typeof window.requestIdleCallback === 'function')
@@ -91,10 +125,19 @@ export function attachHeroBox(box: HTMLElement): { press: OnPress; detach: () =>
   else window.addEventListener('load', begin, { once: true });
   const onMessage = (event: MessageEvent): void => {
     if (event.origin !== window.location.origin) return;
-    if (frame === null || event.source !== frame.contentWindow || !isTryReady(event.data)) return;
+    if (frame === null || event.source !== frame.contentWindow) return;
+    if (isTryThemed(event.data)) {
+      if (wanted === event.data.theme) {
+        wanted = null;
+        join();
+      }
+      onThemed(event.data.theme);
+      return;
+    }
+    if (!isTryReady(event.data)) return;
     ready = true;
-    leaveRoom?.();
-    leaveRoom = shareRoom(box.closest<HTMLElement>('section'), frame);
+    if (wanted === null) join();
+    else postTo(frame, { type: TRY_THEME, theme: wanted });
     box.dataset.state = 'live';
     postTo(frame, { type: TRY_VISIBLE, visible: onScreen });
     for (const who of queued) send(who);
@@ -119,6 +162,7 @@ export function attachHeroBox(box: HTMLElement): { press: OnPress; detach: () =>
   observer?.observe(box);
   return {
     press,
+    theme,
     detach: () => {
       cancelled = true;
       window.removeEventListener('load', begin);

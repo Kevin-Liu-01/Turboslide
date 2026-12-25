@@ -5,7 +5,8 @@ import { readTheme, setDocumentTheme } from '@turboslide/viewer/theme-state';
 import { attachAppearance } from './appearance';
 import { attachAvatarStack } from './avatar-stack';
 import { attachFaq } from './faq-shots';
-import { attachChapterBox, attachHeroBox } from './frame-boxes';
+import { attachChapterBox } from './frame-boxes';
+import { attachHero } from './hero-covers';
 import { attachRooms } from './rooms';
 import { attachSignInSlot } from './sign-in-slot';
 import { attachThemeShow } from './theme-show';
@@ -15,7 +16,7 @@ import { attachThemeShow } from './theme-show';
  * that load no module of the app and no React (`unstable_runtimeJS: false`), and this one file,
  * bundled on its own by scripts/build-site-script.mjs, attaches every behaviour a page has to the
  * markup the server drew, through the same functions the components call: the room that follows the
- * slide on screen, the hero's live editor with the title's presses, the chapters' editors, the
+ * slide on screen, the hero's covers and live editor with the title's presses, the chapters' editors, the
  * themes, the avatar rows, the bar's theme button and Sign In, the footer's appearance switch,
  * /faq's answers and shots, the tooltips the markup names, and the kit's press and keyboard-only
  * rings (`@turboslide/chrome/feel`). Then the root takes `data-hydrated`. Its links are document
@@ -26,8 +27,8 @@ const root = document.querySelector<HTMLElement>('.ts-site');
 
 if (root !== null) {
   attachRooms(root);
-  const box = root.querySelector<HTMLElement>('[data-hero-box]');
-  const hero = box === null ? null : attachHeroBox(box);
+  const covers = root.querySelector<HTMLElement>('[data-hero-covers]');
+  const hero = covers === null ? null : attachHero(covers);
   for (const stack of root.querySelectorAll<HTMLElement>('.site-stack'))
     attachAvatarStack(stack, hero?.press);
   for (const chapter of root.querySelectorAll<HTMLElement>('.site-chapter-box'))

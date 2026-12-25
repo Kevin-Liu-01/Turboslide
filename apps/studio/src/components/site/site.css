@@ -193,11 +193,29 @@
   pointer-events: none;
 }
 
-/* ---- the title as a selected text object ---- */
+/* ---- the first screen: the title, the lead and the buttons in the middle, then the covers ---- */
+
+.ts-site .site-hero {
+  /* the middle cover's width: what the height leaves for a 2 by 1 editor under the words, and
+     never so wide that the covers beside it leave the window */
+  --cover: clamp(840px, calc((71svh - 170px) * 2), calc(100vw - 256px));
+  --cover-gap: 24px;
+}
 
 .ts-site .site-hero-copy {
-  padding-top: clamp(28px, 3.6vw, 64px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(4px, 1svh, 40px);
+  text-align: center;
 }
+
+.ts-site .site-hero .t-display {
+  font-size: clamp(2.75rem, min(6.2vw, 8.6svh), 10rem);
+  line-height: 1.02;
+}
+
+/* ---- Not found's title as a selected text object ---- */
 
 .ts-site .site-sel {
   position: relative;
@@ -471,19 +489,17 @@
   background: #ffffff;
 }
 
-/* the lead and the two buttons stand at the two ends of one row */
-.ts-site .site-hero-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 24px 48px;
-  margin-top: clamp(40px, 3.4vw, 64px);
+.ts-site .site-hero .t-lead {
+  max-width: 66ch;
+  /* clear of the caret's flag */
+  margin-top: 36px;
+  font-size: clamp(1.0625rem, min(1.4vw, 2.2svh), 1.75rem);
+  text-wrap: balance;
 }
 
-.ts-site .site-hero .t-lead {
-  max-width: 44ch;
-  font-size: clamp(1.0625rem, 1.3vw, 1.5rem);
+.ts-site .site-hero .site-btns {
+  justify-content: center;
+  margin-top: 18px;
 }
 
 /* ---- the live editors ---- */
@@ -492,8 +508,91 @@
   margin: 0;
 }
 
-.ts-site .site-hero .site-fig {
-  padding-top: clamp(24px, 2.4vw, 40px);
+/* the row of covers (HeroCovers.tsx): each one's place is its data-at, 0 in the middle */
+.ts-site .site-covers {
+  position: relative;
+  width: var(--cover);
+  margin: clamp(20px, 2.6svh, 48px) auto 0;
+}
+
+.ts-site .site-covers > .site-hero-box {
+  z-index: 1;
+}
+
+.ts-site .site-cover {
+  --side: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pt-radius-lg);
+  background: var(--pt-tone);
+  cursor: pointer;
+  transition:
+    transform var(--pt-dur-room) var(--pt-spring),
+    translate var(--pt-dur-in) var(--pt-bounce),
+    opacity var(--pt-dur-out) var(--pt-ease),
+    visibility 0s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ts-site .site-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ts-site .site-cover[data-at^='-'] {
+  --side: -1;
+}
+
+.ts-site .site-cover:is([data-at='1'], [data-at='-1']) {
+  transform: translate(calc(var(--side) * (92% + var(--cover-gap))), 0) scale(0.84);
+}
+
+.ts-site .site-cover:is([data-at='2'], [data-at='-2']) {
+  transform: translate(calc(var(--side) * (176% + var(--cover-gap) * 2)), 0) scale(0.84);
+}
+
+/* the far side of the ring, where a cover changes sides out of sight */
+.ts-site .site-cover:is([data-at='3'], [data-at='-3']) {
+  visibility: hidden;
+  transform: translate(calc(var(--side) * (260% + var(--cover-gap) * 3)), 0) scale(0.84);
+  transition:
+    transform var(--pt-dur-room) var(--pt-spring),
+    visibility 0s var(--pt-dur-room);
+}
+
+.ts-site .site-cover[data-at='0'] {
+  z-index: 3;
+  transform: translate(0, 0) scale(1);
+  cursor: default;
+}
+
+/* once the editor under it stands in its theme, the middle cover settles onto the slide on the
+   stage, which hero-covers.ts measures, and clears */
+.ts-site .site-cover[data-landed] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(var(--slide-x, 0px), var(--slide-y, 0px)) scale(var(--slide-s, 1));
+  transition:
+    transform var(--pt-dur-room) var(--pt-spring),
+    opacity var(--pt-dur-in) var(--pt-ease) var(--pt-dur-in);
+}
+
+.ts-site .site-cover:focus-visible {
+  outline: 3px solid var(--pt-ink);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .ts-site .site-cover:is([data-at='1'], [data-at='-1']):hover {
+    translate: calc(var(--side) * -12px) 0;
+  }
 }
 
 .ts-site .site-hero-box,
@@ -1172,6 +1271,11 @@
     gap: 28px;
   }
 
+  .ts-site .site-hero {
+    --cover: calc(100vw - 112px);
+    --cover-gap: 16px;
+  }
+
   /* the editor's layout for a tablet needs the height */
   .ts-site .site-hero-box,
   .ts-site .site-chapter-box {
@@ -1222,8 +1326,32 @@
     font-size: clamp(1.75rem, 9.6vw, 4.5rem);
   }
 
+  .ts-site .site-hero {
+    --cover: calc(100vw - 48px);
+    --cover-gap: 10px;
+  }
+
+  .ts-site .site-hero .t-display {
+    font-size: clamp(1.75rem, 9.6vw, 4.5rem);
+  }
+
   .ts-site .site-hero-copy {
-    padding-top: 16px;
+    padding-top: 12px;
+  }
+
+  /* a neighbour's edge is 14 px wide, so its press reaches over the gap */
+  .ts-site .site-cover {
+    overflow: visible;
+  }
+
+  .ts-site .site-cover img {
+    border-radius: var(--pt-radius-lg);
+  }
+
+  .ts-site .site-cover::before {
+    content: '';
+    position: absolute;
+    inset: 0 -12px;
   }
 
   .ts-site .site-sel {
@@ -1233,10 +1361,6 @@
 
   .ts-site .site-sel-ring {
     inset: -10px;
-  }
-
-  .ts-site .site-hero-row {
-    margin-top: 44px;
   }
 
   .ts-site .site-caret-flag {
@@ -1252,7 +1376,6 @@
     font-size: var(--pt-fs);
   }
 
-  .ts-site .site-hero .site-wrap.site-fig,
   .ts-site .site-chapter {
     padding-inline: 8px;
   }

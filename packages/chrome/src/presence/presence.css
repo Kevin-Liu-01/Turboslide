@@ -229,6 +229,12 @@
   flex: 0 0 auto;
 }
 
+/* the site's live editors are small, so their rows stay clear: the flags on the slide say the same
+   words (try/session.ts) */
+html[data-framed] .ts-presence-steps {
+  display: none;
+}
+
 /* ---- the roster and the account menu ---- */
 .ts-plate-menu {
   position: fixed;

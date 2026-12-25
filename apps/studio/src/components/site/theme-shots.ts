@@ -22,6 +22,21 @@ export const THEME_SHOTS: readonly ThemeShot[] = [
   { id: 'general-translation', name: 'General Translation', room: { h: 265, c: 0.02 } },
 ];
 
+/**
+ * The hero's covers (HeroCovers.tsx) in their order, the first the theme of the deck in the live
+ * editor. The seven themes that state a colour, so a cover's room is the editor's own; the order
+ * puts a light slide and a strong colour at each side of every one.
+ */
+export const HERO_COVERS: readonly ThemeShot[] = [
+  'swiss',
+  'signal',
+  'night',
+  'coral',
+  'sand',
+  'slate',
+  'mint',
+].flatMap((id) => THEME_SHOTS.filter((shot) => shot.id === id));
+
 /** The rooms of the sections whose slide is not one of the nine. */
 export const SECTION_ROOMS = {
   /** the Northwind deck in the Swiss theme, whose red is its square */

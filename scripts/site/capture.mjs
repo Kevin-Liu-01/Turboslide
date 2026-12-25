@@ -9,8 +9,8 @@
 //   node scripts/site/capture.mjs --base http://localhost:4870 [--only hero|viewer|figures]
 //        [--hero /edit/<deck>] [--out <dir>]
 //
-// The hero: the editor at the hero box's size, 1280 by 640 (the box at 1440) and 358 by 560 (the
-// phone's box), device scale 2, in both appearances, after its first frame. `--hero` names the
+// The hero: the editor at the hero box's size, 1040 by 520 (the box at 1440 by 900) and 342 by 560
+// (the phone's box), and for /about 1280 by 640 and 358 by 560, device scale 2, in both appearances, after its first frame. `--hero` names the
 // page: the hero step's `/try?frame=1&still=1` by default, or a stored deck's share link
 // (`/s/<token>`, which signs the browser in to the deck and opens `/edit/<id>`). A tmp store's
 // notice ("Edits on this copy of Turboslide are lost when it restarts.") is a dev server's alone
@@ -108,6 +108,8 @@ async function hideDevNotice(tab) {
 
 async function hero(browser) {
   const sizes = [
+    { name: '1040', width: 1040, height: 520, mobile: false },
+    { name: '342', width: 342, height: 560, mobile: true },
     { name: '1280', width: 1280, height: 640, mobile: false },
     { name: '358', width: 358, height: 560, mobile: true },
   ];

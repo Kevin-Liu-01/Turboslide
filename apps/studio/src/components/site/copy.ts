@@ -84,6 +84,11 @@ export const HERO = {
   lead: 'Make slides in the browser. Every menu command is also an action that an agent can run over the command line, MCP or HTTP.',
   primary: { label: 'New Presentation', href: '/new', id: 'site.hero.new' },
   secondary: { label: 'Open the Example Deck', href: '/deck/gt-brand', id: 'site.hero.example' },
+  /** the row of covers and what each does; a cover is a picture, so these are its names alone */
+  covers: {
+    name: 'Themes',
+    cover: (theme: string): string => `Show this presentation in the ${theme} theme`,
+  },
   figure: {
     alt: 'The Turboslide editor shows a presentation titled Northwind quarterly review. The top holds its name, the tools, and the Share and Slideshow buttons. The filmstrip on the left holds five slides, the stage shows the title slide, and the Format options panel is on the right. The pointers of Claude Code and Codex are on the slide.',
     frameTitle: 'The Turboslide editor with Claude Code and Codex',

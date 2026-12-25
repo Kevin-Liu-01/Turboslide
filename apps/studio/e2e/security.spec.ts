@@ -247,19 +247,28 @@ test('the headers of 8.8 on four routes, the embed exception, and worker-src blo
     expect(headers['referrer-policy'], path).toBe('strict-origin-when-cross-origin');
     expect(headers['cross-origin-opener-policy'], path).toBe('same-origin');
     expect(headers['permissions-policy'], path).toContain('camera=()');
-    expect(headers['x-request-id'], path).toBeTruthy();
-    // this deck is restricted, so no shared cache is told to keep its page (docs/SPEED.md step 1)
-    expect(headers['vercel-cdn-cache-control'], path).toBeUndefined();
+    // this deck is open to the checkout, so its page is the one copy every reader gets
+    // (docs/SPEED.md step 1): its scripts by hash, and no request's nonce, id or cookie
+    const everyones = path === `/deck/${DECK}`;
+    expect(headers['vercel-cdn-cache-control'] !== undefined, path).toBe(everyones);
+    expect(headers['x-request-id'] === undefined, path).toBe(everyones);
+    if (everyones) expect(headers['set-cookie'], path).toBeUndefined();
     const csp =
       headers['content-security-policy-report-only'] ?? headers['content-security-policy'];
     expect(csp, path).toContain("worker-src 'self' blob:");
     expect(csp, path).toContain("frame-ancestors 'none'");
-    expect(csp, path).toMatch(/'nonce-[A-Za-z0-9+/=]+'/);
+    expect(csp, path).toMatch(everyones ? /'sha256-[A-Za-z0-9+/=]+'/ : /'nonce-[A-Za-z0-9+/=]+'/);
+    if (everyones) expect(csp, path).not.toContain("'nonce-");
+    expect(csp, path).not.toMatch(/script-src[^;]*'unsafe-inline'/);
     expect(csp, path).toContain("object-src 'none'");
     expect(csp, path).toContain('report-uri /api/x/csp/report');
     // a plain http dev server never pins itself
     expect(headers['strict-transport-security']).toBeUndefined();
   }
+  // no shared cache is told to keep a restricted deck's page
+  const restricted = await request.get(`/deck/${RESTRICTED}`);
+  expect(restricted.headers()['vercel-cdn-cache-control']).toBeUndefined();
+  expect(restricted.headers()['cache-control']).toBe('private, no-store');
   const embed = await request.get(`/embed/${DECK}`);
   expect(embed.status()).toBe(200);
   expect(embed.headers()['x-frame-options']).toBeUndefined();

@@ -144,13 +144,22 @@ purge call. A visitor whose link was revoked still got the deck in the body of a
 at 3.5 s: `BLOB_ACCESS_TTL_MS` keeps an access record for 5 s on each instance, as production does.
 
 **Not proven:** that a purge removes a copy that exists, since no scratch deck can be made `open`
-and `gt-brand` was not touched; that it reaches every region; the page in a browser. Every inline
+and `gt-brand` was not touched; that it reaches every region; the preview's page in a browser. Every inline
 script of the five kept pages is admitted by its hash.
 
-The hosted smoke without the bearer passed 52 of 53. The red row expects `/Deck/<deck>` to keep the
-proxy's nonce, but the platform's rewrite minds no case, so the handler answers it: the same policy
-by hashes and the same tag, since the id keeps its case (`/deck/GT-BRAND` is 404 and not kept). The
-rows that need the bearer were not run, because one adds a picture to the shared public store.
+The hosted smoke without the bearer passes 53 of 53. Two rows changed after its first runs. The one
+for `/Deck/<deck>` expected the proxy's nonce, but the platform's rewrite minds no case, so the
+handler answers it: the same policy by hashes and the same tag, since the id keeps its case
+(`/deck/GT-BRAND` is 404 and not kept). The one for the copy judged the second read, which missed
+once in some thirty, and now judges the fourth. The rows that need the bearer were not run, because
+one adds a picture to the shared public store.
+
+**Browser specs**, `next start` with the file store, this branch and then `62fcee464` on the same
+Mac: security, viewer, present, share, roles, enforce, home and the core docs, present and share
+specs. Eight tests fail on both for the same reasons. Three failed here alone: two expected the old
+headers of an open deck's page and a docs page and now state the new ones, and
+`realtime.departed-guest.name-stable` failed once and then passed three of three. All eight tests of
+`security.spec.ts` pass.
 
 ## The plan
 

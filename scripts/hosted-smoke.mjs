@@ -685,12 +685,13 @@ function securityChecks(base, deck, args) {
       `${staticCspProblem(r) ?? 'enforced, every inline script admitted'}; ${/'nonce-/.test(cspOf(r)) ? 'a nonce' : 'no nonce'}`,
   });
   /* docs/SPEED.md step 1: an open deck's document is one copy the CDN keeps, so it carries no
-     person's cookie, and the second read of an address is answered from the copy */
+     person's cookie, and a repeated read is answered from the copy. The CDN may miss once on
+     another of its machines (one second read in some thirty on 2026-12-25), so the fourth counts */
   rows.push({
     name: `shared copy /deck/${deck}`,
     path: `/deck/${deck}?smoke=copy`,
-    twice: true,
-    expect: `no cookie and no private or no-store rule${https ? ', and x-vercel-cache HIT on the second read' : ''}`,
+    readsBefore: 3,
+    expect: `no cookie and no private or no-store rule${https ? ', and x-vercel-cache HIT on the fourth read' : ''}`,
     pass: (r) =>
       r.cookie === '' &&
       !/private|no-store/.test(r.headers['cache-control'] ?? 'no-store') &&
@@ -703,10 +704,10 @@ function securityChecks(base, deck, args) {
   rows.push({
     name: `csp enforced /Deck/${deck}`,
     path: `/Deck/${deck}`,
-    expect: 'the policy of /deck/<deck> on the path with changed case: enforced with a nonce',
+    expect:
+      'the policy of /deck/<deck> on the path with changed case: enforced, every inline script admitted',
     pass: (r) =>
-      /'nonce-[A-Za-z0-9+/=]+'/.test(r.headers['content-security-policy'] ?? '') &&
-      !('content-security-policy-report-only' in r.headers),
+      staticCspProblem(r) === null && !('content-security-policy-report-only' in r.headers),
     detail: (r) =>
       `${r.status}; ${'content-security-policy' in r.headers ? 'enforced' : 'no enforced policy'}; ${'content-security-policy-report-only' in r.headers ? 'report only present' : 'no report only policy'}`,
   });
@@ -1935,7 +1936,8 @@ async function main() {
   const rows = [...checks(args.deck, asset), ...securityChecks(base, args.deck, args)];
   const results = [];
   for (const row of rows) {
-    if (row.twice) await probe(base, row.path, args.timeoutMs, row.init ?? {});
+    for (let read = 0; read < (row.readsBefore ?? 0); read += 1)
+      await probe(base, row.path, args.timeoutMs, row.init ?? {});
     const r = await probe(base, row.path, args.timeoutMs, row.init ?? {});
     const ok = r.error === undefined && row.pass(r);
     results.push({ row, r, ok });

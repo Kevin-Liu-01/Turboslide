@@ -729,7 +729,11 @@ row('help.docs.prerendered', async () => {
     }));
     const response = await off.goto(url);
     const cache = response?.headers()['cache-control'] ?? '(none)';
-    if (cache !== homeCache) faults.push(`${url}: cache-control ${cache}, /home ${homeCache}`);
+    /* off Vercel a docs page still names the CDN rule a deployment takes off the answer
+       (docs/SPEED.md step 1), and `next start` writes its own on /home */
+    const kept = response?.headers()['vercel-cdn-cache-control'] !== undefined;
+    if (cache !== homeCache && !(kept && cache === 'public, max-age=0, must-revalidate'))
+      faults.push(`${url}: cache-control ${cache}, /home ${homeCache}`);
     const got = await off.evaluate(() => ({
       title: document.querySelector('.ts-docs-title')?.textContent?.trim() ?? '',
       lead: document.querySelector('.ts-docs-lead')?.textContent?.trim() ?? '',

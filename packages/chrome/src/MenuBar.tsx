@@ -13,6 +13,7 @@ import { assignAccessKeys, tooltipKey } from './menus/keys';
 import { DIVIDER } from './menus/context';
 import { MENUS, visibleItems, visibleMenus } from './menus/model';
 import type { Menu as MenuData, MenuContext, MenuId, MenuItem } from './menus/model';
+import { menusKey } from './place';
 import { tipProps } from './Tooltip';
 import { usePlate } from './usePlate';
 
@@ -34,11 +35,6 @@ export type MenuBarProps = {
 
 /** The gap between the band's Menus key and the panel. */
 const PANEL_GAP = 12;
-
-/** The band's Menus key (MenusKey.tsx), which the panel hangs from and gives the focus back to. */
-function menusKey(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('[data-control="toolbar.menus"]');
-}
 
 /** How many positions of the pointer the safe triangle reads. */
 const TRAIL_POINTS = 4;
@@ -184,6 +180,8 @@ export function MenuBar({ className }: MenuBarProps) {
         if (menuOpen !== null) {
           event.preventDefault();
           setMenuOpen(null);
+          /* the names leave with the panel, so its key takes the focus */
+          if (panel) menusKey()?.focus();
         }
         return;
       default:
@@ -196,6 +194,8 @@ export function MenuBar({ className }: MenuBarProps) {
     if (reason === 'tab') {
       /* Tab closes everything and leaves the bar */
       titles.current.get(focusId)?.blur();
+      /* the browser's own Tab then goes on from the panel's key */
+      if (panel) menusKey()?.focus();
     }
     /* Escape on a menu the pointer opened returns focus to the stage, not to the title, so no
        ring stays on the menu bar (docs/archive/rounds/PRODUCT.md section 2 rank 29; audit-seller 31); a menu the

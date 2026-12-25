@@ -13,6 +13,7 @@ import { cn } from './lib/cn';
 import { useLayer } from './Layer';
 import { useMountEffect } from './lib/useMountEffect';
 import { DIALOGS } from './menus/dialog-words';
+import { menusKey } from './place';
 import { hideTooltipUntilInput, tipProps } from './Tooltip';
 
 import './Dialog.css';
@@ -112,7 +113,8 @@ const FOCUSABLE =
  * Where the focus goes when a dialog closes:
  * the element that opened it while it is still in the document, else, for a dialog a menu row
  * opened (the row left with its menu), the menubar button of that row's menu, so a keyboard user
- * lands where the menu was and not on the page body. Null when neither exists.
+ * lands where the menu was and not on the page body. The names leave with their panel, so there
+ * it is the Menus key the panel hung from. Null when none exists.
  */
 export function focusReturnTarget(
   opener: HTMLElement | null,
@@ -123,7 +125,7 @@ export function focusReturnTarget(
   if (row === null) return null;
   const menu = row.split('.')[0];
   if (menu === undefined || menu === '') return null;
-  return document.querySelector<HTMLElement>(`[data-control="menubar.${menu}"]`);
+  return document.querySelector<HTMLElement>(`[data-control="menubar.${menu}"]`) ?? menusKey();
 }
 
 /* the menu row activated last and when (Menu.tsx `activate` notes it): a menu unmounts its rows

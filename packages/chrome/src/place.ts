@@ -291,3 +291,8 @@ export function place(
     cleanup();
   };
 }
+
+/** The band's Menus key (MenusKey.tsx), which gives the menus' panel its place and its focus. */
+export function menusKey(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('[data-control="toolbar.menus"]');
+}

@@ -719,11 +719,12 @@ export function EditorShell({
       setPanelSection(options?.section ?? null);
     });
   }, []);
-  /* the inspector comes back when another panel closes, unless the person put it away */
+  /* the inspector comes back when another panel closes, unless the person put it away; the title
+     row's toggle (`whole`) puts the column away, the inspector with it */
   const inspectorShut = useRef(false);
-  const closePanel = useCallback(() => {
+  const closePanel = useCallback((whole?: boolean) => {
     setPanel((open) => {
-      if (open === 'formatOptions') inspectorShut.current = true;
+      if (whole === true || open === 'formatOptions') inspectorShut.current = true;
       else if (open !== null && inspectsRef.current && inspectorStays() && !inspectorShut.current)
         return 'formatOptions';
       return null;
@@ -1099,7 +1100,7 @@ export function EditorShell({
         case 'toggleSidePanel':
           /* the title row's toggle (docs/archive/rounds/PRODUCT.md section 2 rank 25): the last panel back, or the open one closed */
           if (panel === null) reopenPanel();
-          else closePanel();
+          else closePanel(true);
           return;
         case 'useOnEverySlide': {
           /* the picture as the kit's logo on the title slide and in every footer (docs/archive/rounds/PRODUCT.md 4.4) */

@@ -521,6 +521,8 @@ export function HexField({
   onLeave?: () => void;
   tip?: TipInput;
 }) {
+  /* Escape leaves the field without writing what was typed */
+  const left = useRef(false);
   const tip = tipProps(
     words ?? { name: label, doc: 'Six hex digits; Enter applies', key: 'Enter' },
   );
@@ -547,15 +549,18 @@ export function HexField({
           if (event.key === 'Enter') {
             event.preventDefault();
             onEnter();
-          } else if (event.key === 'Escape' && value !== '') {
+          } else if (event.key === 'Escape') {
             event.preventDefault();
             event.stopPropagation();
-            onChange('');
+            if (value !== '') onChange('');
+            left.current = true;
+            event.currentTarget.blur();
           }
         }}
         onBlur={(event) => {
           tip.onBlur(event);
-          onLeave?.();
+          if (!left.current) onLeave?.();
+          left.current = false;
         }}
       />
     </span>

@@ -43,6 +43,22 @@
   width: 10px;
 }
 
+/* the narrowest phones, and a desktop window zoomed to 400%: every key stays inside the pill */
+@media (max-width: 379px) {
+  .ts-present-gap {
+    display: none;
+  }
+
+  .ts-present-bar .pt-icon {
+    width: 34px;
+    min-width: 0;
+  }
+
+  .ts-present-bar .ts-present-count {
+    padding: 0 4px;
+  }
+}
+
 /* the text glyphs drawn when no icon is handed in */
 .ts-present-glyph {
   display: inline-block;

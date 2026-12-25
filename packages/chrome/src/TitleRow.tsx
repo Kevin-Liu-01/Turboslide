@@ -540,6 +540,7 @@ export function titleMoreItems(panel: string | null): MenuItem[] {
     assist,
     itemById('title.comments'),
     panel === null ? side : { ...side, label: 'Hide side panel', doc: 'Closes the panel' },
+    itemById('title.lastEdit'),
     { ...itemById(ROSTER_ROW_ID), items: undefined, dividerBefore: true },
     itemById('title.inbox'),
     { ...itemById('title.slideshow.presenterView'), dividerBefore: true },
@@ -589,7 +590,7 @@ function TitleMore() {
     setOpen(null);
     if (chosen.id === 'title.sidePanel') {
       if (shell.panel === null) shell.reopenPanel();
-      else shell.closePanel();
+      else shell.closePanel(true);
       return;
     }
     if (chosen.id === 'title.assist' && shell.panel === 'assist') {
@@ -813,7 +814,7 @@ export function TitleRow({ compact, onShowMenus }: TitleRowProps) {
             quiet
             className="ts-title-panel"
             control="title.sidePanel"
-            onClick={() => (shell.panel === null ? shell.reopenPanel() : shell.closePanel())}
+            onClick={() => (shell.panel === null ? shell.reopenPanel() : shell.closePanel(true))}
           />
         </span>
         {/* docs/FOCUS.md 3.2 parks title.inbox: the plate is drawn only while Tools > Advanced tools

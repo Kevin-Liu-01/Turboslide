@@ -634,7 +634,7 @@ export function sessionContextTarget(input: {
  * outside every transient surface and ends the parked session in its capture phase (onDocPointerDown).
  */
 export const CHROME_TRANSIENT_SELECTOR =
-  '[role="toolbar"], .ts-tb-tail, .ts-plate-anchored, .ts-layout-plate, .ts-context-menu, .ts-menubar, .ts-menu';
+  '[role="toolbar"], .ts-tb-tail, .ts-plate-anchored, .ts-layout-plate, .ts-context-menu, .ts-menubar, .ts-menus-key, .ts-menu';
 
 /**
  * A chrome field that acts on the session's range and hands the focus back when it is done (the

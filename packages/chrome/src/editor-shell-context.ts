@@ -61,7 +61,7 @@ export type EditorShellState = {
   openPanel: (id: PanelId, options?: { section?: FormatSectionId }) => void;
   /** the section Format options was opened at, until the panel closes */
   panelSection: FormatSectionId | null;
-  closePanel: () => void;
+  closePanel: (whole?: boolean) => void;
   /** the word art bar over the canvas (Insert > Word art) */
   wordArtOpen: boolean;
   setWordArtOpen: (open: boolean) => void;

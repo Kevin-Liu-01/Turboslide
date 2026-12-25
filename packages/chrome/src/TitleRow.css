@@ -86,8 +86,11 @@
   outline-offset: -2px;
 }
 
-:root[data-ui-menus='row'] .ts-menus-key {
-  display: none;
+/* a phone has no row of menus (PhoneEditor.css), so the key stays there */
+@media (min-width: 720px) {
+  :root[data-ui-menus='row'] .ts-menus-key {
+    display: none;
+  }
 }
 
 /* the name: text until it is pressed, then a field over the same box */

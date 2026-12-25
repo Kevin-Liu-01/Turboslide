@@ -281,7 +281,7 @@ export function Toolbar({ title, homeHref, slot }: ToolbarProps) {
       </div>
       <div className="pt-bar-r">
         {slot}
-        <ThemeButton className="pt-theme" />
+        <ThemeButton className="pt-theme" label iconOnly />
         <ToolButton
           icon={fullscreen ? 'exit-fullscreen' : 'fullscreen'}
           title={fullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}
@@ -308,6 +308,7 @@ export function Toolbar({ title, homeHref, slot }: ToolbarProps) {
         <ToolButton
           icon="help"
           title="Keyboard shortcuts (?)"
+          ariaLabel="Help"
           doc="The card of every key this route answers."
           pressed={helpOpen}
           control="view.help"

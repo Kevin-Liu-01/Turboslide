@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { workedDocument } from '@turboslide/schema/fixtures';
 
+import { focusReturnTarget } from '../Dialog';
 import type { EditorShellInput } from '../editor-shell';
 import { EditorShell } from '../EditorShell';
 import { cn } from '../lib/cn';
@@ -347,6 +348,19 @@ describe('the panel of menus from the keyboard', () => {
     expect(document.activeElement).toBe(key);
   });
 
+  it('gives the focus to its key when it closes from a name, and so does what a row opened', () => {
+    const { container } = render(<Harness input={input()} shell={shellState()} />);
+    const key = control(container, 'toolbar.menus');
+    key.focus();
+    fireEvent.click(key);
+    press('ArrowLeft');
+    press('Escape');
+    expect(document.querySelector('[data-control="menubar.file"]')).toBeNull();
+    expect(document.activeElement).toBe(key);
+    /* the names left with the panel, so the dialog's return finds the key */
+    expect(focusReturnTarget(null, 'file.details')).toBe(key);
+  });
+
   it('closes when the key is pressed again, and the press is not one outside', () => {
     const { container } = render(<Harness input={input()} shell={shellState()} />);
     const key = control(container, 'toolbar.menus');
@@ -360,6 +374,28 @@ describe('the panel of menus from the keyboard', () => {
 });
 
 describe('the inspector that stays open', () => {
+  it('leaves with the panel over it on Hide side panel, and comes back on a panel’s own close', () => {
+    const width = vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440);
+    try {
+      const { container } = render(
+        <Harness input={input({ mode: 'editing' })} shell={shellState()} />,
+      );
+      const inspector = () => document.querySelector('[data-control="panel.formatOptions"]');
+      const comments = () => document.querySelector('[data-control="panel.comments"]');
+      const button = control(container, 'title.comments');
+      fireEvent.click(button);
+      expect(comments()).not.toBeNull();
+      fireEvent.click(button);
+      expect(inspector(), 'the column returns to the inspector').not.toBeNull();
+      fireEvent.click(button);
+      fireEvent.click(control(container, 'title.sidePanel'));
+      expect(comments()).toBeNull();
+      expect(inspector()).toBeNull();
+    } finally {
+      width.mockRestore();
+    }
+  });
+
   it('is there for a person who edits and leaves with Viewing or without the right to write', () => {
     const width = vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440);
     try {

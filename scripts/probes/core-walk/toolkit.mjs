@@ -448,7 +448,8 @@ export function createToolkit({ page, context, browser, BASE, headers, lib, repo
             ...document.querySelectorAll(
               '.ts-picker, [data-control$=".plate"], .ts-popover, [data-control="run.link.href"]',
             ),
-          ].filter(visible).length,
+            /* the inspector stands open, and its colour named Plate is no popover */
+          ].filter((el) => visible(el) && el.closest('.ts-rpanel') === null).length,
           panel: document.querySelector('[data-control="panel.formatOptions"]') !== null,
           editing: document.querySelector('.ts-stagewrap.ts-editor[data-editing]') !== null,
         };
@@ -669,7 +670,7 @@ export function createToolkit({ page, context, browser, BASE, headers, lib, repo
     const r = await row.boundingBox();
     if (!r) throw new Error(`no context row ${rowId}`);
     await t.moveHuman(
-      { x: r.x - 20, y: r.y + r.height / 2 },
+      { x: r.x + 4, y: r.y + r.height / 2 },
       { x: r.x + r.width / 2, y: r.y + r.height / 2 },
       6,
     );

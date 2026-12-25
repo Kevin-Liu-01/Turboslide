@@ -43,7 +43,7 @@
   --ts-strip: 0px;
 }
 
-/* compact mode and Viewing draw no tools; the band stays */
+/* compact mode and Viewing draw no tools; the band stays, without the menus in compact */
 .pt-viewer.is-editor.is-compact,
 .pt-viewer.is-editor[data-edit-mode='viewing']:not(:has(> .ts-toolbar)) {
   --ts-menus: 0px;
@@ -51,6 +51,7 @@
 }
 
 .pt-viewer.is-editor.is-compact > .ts-menubar:not(.is-panel),
+.pt-viewer.is-editor.is-compact > .ts-title-row .ts-menus-key,
 .pt-viewer.is-editor.is-compact > .ts-toolbar {
   display: none;
 }

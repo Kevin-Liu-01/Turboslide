@@ -597,7 +597,8 @@ const hoverRow = async (page, rowId, waitFor) => {
   if (!r) throw new Error(`no menu row ${rowId}`);
   await moveHuman(
     page,
-    { x: r.x - 20, y: r.y + r.height / 2 },
+    /* from the row's own edge: left of it stand the menus' names, which a pointer opens */
+    { x: r.x + 4, y: r.y + r.height / 2 },
     { x: r.x + r.width / 2, y: r.y + r.height / 2 },
     6,
   );
@@ -644,6 +645,23 @@ const clickRow = async (page, rowId) => {
 const clickControl = async (page, control) => {
   /* a menu's name is on the page only while the menus' panel is open */
   if (control.startsWith('menubar.')) return openMenu(page, control.slice('menubar.'.length));
+  /* a toolbar control the row has no room for is a row of More */
+  if (
+    /^toolbar\.(?!more|menus)/.test(control) &&
+    !(await has(page, `[data-control="${control}"]`))
+  ) {
+    if (
+      !(await has(page, '#ts-menu-toolbar-more')) &&
+      (await has(page, '[data-control="toolbar.more"]'))
+    )
+      await pressControl(page, 'toolbar.more');
+    await page
+      .locator('#ts-menu-toolbar-more')
+      .waitFor({ timeout: 3000 })
+      .catch(() => undefined);
+    if (await has(page, `[data-control="toolbar.more.${control}"]`))
+      return pressControl(page, `toolbar.more.${control}`);
+  }
   const el = ctl(page, control).first();
   /* a control inside a scrolled box below the viewport (the last Restore of a Version history
      panel with 150 records sat at y 7,723 in a 900 px viewport) got a click on nothing and the

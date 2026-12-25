@@ -1617,7 +1617,7 @@ export async function run(t) {
         }
         await t.sleep(200);
         const r = await t.rectOf(tile);
-        if (r) await t.moveHuman({ x: r.x - 20, y: r.y + r.h / 2 }, t.center(r), 6);
+        if (r) await t.moveHuman({ x: r.x + 4, y: r.y + r.h / 2 }, t.center(r), 6);
         await t.sleep(200);
         const active = await page.evaluate(() => {
           const a = document.activeElement;

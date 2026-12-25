@@ -63,6 +63,28 @@ afterEach(() => {
 });
 
 describe('presenting', () => {
+  it('opens on the slide when the page starts as the show, whatever view was saved', async () => {
+    window.localStorage.setItem('gt-shell-mode:deck:start', 'grid');
+    render(
+      <ViewerShell
+        id="deck:start"
+        title="Start"
+        sections={SECTIONS}
+        modes={['slide', 'grid']}
+        thumb="row"
+        hash={false}
+        keys="paged"
+        initialPresent
+      >
+        <Grab />
+      </ViewerShell>,
+    );
+    await flushFrames();
+    window.localStorage.removeItem('gt-shell-mode:deck:start');
+    expect(shell?.present).toBe(true);
+    expect(shell?.mode).toBe('slide');
+  });
+
   it('opens and closes the show without the column transition or the list motion', async () => {
     const view = render(
       <ViewerShell

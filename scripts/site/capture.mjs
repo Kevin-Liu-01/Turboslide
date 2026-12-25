@@ -103,11 +103,7 @@ async function settle(tab) {
 
 /** Hides the tmp store's notice, which a deployment never draws. */
 async function hideDevNotice(tab) {
-  await tab.evaluate(() => {
-    for (const el of document.querySelectorAll('body *'))
-      if (el.childElementCount === 0 && /lost when it restarts/.test(el.textContent ?? ''))
-        (el.parentElement ?? el).style.visibility = 'hidden';
-  });
+  await tab.addStyleTag({ content: '.ts-banner[data-state="hosting"] { visibility: hidden }' });
 }
 
 async function hero(browser) {

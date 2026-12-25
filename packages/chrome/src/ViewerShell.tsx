@@ -453,7 +453,12 @@ export function ViewerShell({
     if (initialMode && modesRef.current.includes(initialMode)) {
       setModeState(initialMode);
       modeRef.current = initialMode;
-    } else if (savedMode && modesRef.current.some((m) => m === savedMode)) {
+    } else if (
+      savedMode &&
+      modesRef.current.some((m) => m === savedMode) &&
+      /* a page that opens as the show has a sheet to draw, which the grid does not */
+      !(presentRef.current && savedMode === 'grid')
+    ) {
       setModeState(savedMode as ShellMode);
       modeRef.current = savedMode as ShellMode;
     } else if (!savedMode && window.innerWidth <= PHONE_PX && modesRef.current.includes('book')) {

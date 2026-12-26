@@ -269,7 +269,7 @@ public picture store with the live site (`docs/hosting.md` section 10).
 
 ## Decks shared by link: built and tested on this Mac, 2026-12-25
 
-None of this is on the live site. It needs, in this order, the Worker's D1 migration `0007_link_doors.sql`
+On the live site since 2026-12-26 (last section). It needed, in this order, the Worker's D1 migration `0007_link_doors.sql`
 and a Worker deploy, then the app. `/open` learns the Worker's address when it is built, so
 `TURBOSLIDE_ROOM_HOST` is set for the build. A rollback turns realtime off first or raises
 `doorsFrom`.
@@ -469,3 +469,24 @@ build. `docs/performance.md` line 51 still says otherwise.
 
 100x is possible where a sleeping server is the wait: 11.6 s to about 0.12 s. It is not possible for
 an open that takes 0.3 s today, or for a click that already draws in the next frame.
+
+## Decks shared by link: on the live site, 2026-12-26
+
+`efc304f94`, in this order: migration `0007_link_doors.sql`, the Worker, the app. The first made-up
+link took 28.0 s and marked the index; the next three took 244 to 394 ms. One blank scratch deck made
+before the update, its viewer link, a new browser profile per visit, one Mac in the western United
+States. Milliseconds from the click, medians with the lowest and highest:
+
+| Visit                             | Before the update      | After                  |
+| --------------------------------- | ---------------------- | ---------------------- |
+| First slide, repeat               | 1,594 (1,335 to 7,084) | 376 (301 to 577)       |
+| Editor ready, repeat              | 1,689 (1,422 to 7,235) | 1,183 (980 to 1,413)   |
+| First slide, ten idle minutes, 3  | not measured           | 661 (598 to 772)       |
+| Editor ready, ten idle minutes, 3 | not measured           | 3,406 (3,328 to 3,699) |
+| Dead link, ten idle minutes, 2    | not measured           | 2,480 and 2,322        |
+| Dead link, repeat, 4              | not measured           | 562 to 693             |
+
+The repeats are 6 visits before and 8 after. Links made before the update opened with their roles,
+two browsers edited live over the Worker, and a link was right at once after three trashes and
+restores (0 wrong answers of 400). A link turned off, a link replaced, and the deck restricted,
+trashed and deleted each ended the early slide, the open tab (6 to 18 s) and new visits.

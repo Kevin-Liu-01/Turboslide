@@ -39,6 +39,7 @@ const OTHER = 'launch-plan';
 const NOW = '2026-09-14T00:00:00.000Z';
 const TOKEN = 'AAAAAAAAAAAAAAAAAAAAAA';
 const TOKEN_2 = 'BBBBBBBBBBBBBBBBBBBBBB';
+const UNKNOWN = 'DDDDDDDDDDDDDDDDDDDDDD';
 const REVOKED = 'CCCCCCCCCCCCCCCCCCCCCC';
 
 function recordBy(owner: string, deckId = DECK): AccessRecord {
@@ -190,6 +191,19 @@ describe('hostedAccessHooks', () => {
     expect(writes).toEqual([DECK]);
     expect(order).toEqual(['index', 'record']);
     expect(deps.announced).toEqual([{ deckId: DECK, revision: 1 }]);
+  });
+
+  it('stores no link the index did not take', async () => {
+    const inner = memoryAccessStore();
+    await inner.write(DECK, recordBy('anon_owner'), { ifMatch: null });
+    const links = memoryLinkIndex();
+    vi.spyOn(links, 'put').mockRejectedValue(new Error('store unreachable'));
+    const hooks = hostedAccessHooks(DECK, instance(inner, links));
+    await hooks.load();
+    await expect(
+      hooks.save({ ...recordBy('anon_owner'), links: [link('lnk_first1', TOKEN)], revision: 1 }),
+    ).rejects.toThrow('store unreachable');
+    expect((await inner.read(DECK))?.record.links).toEqual([]);
   });
 
   it('lets two instances mint one link each: the second save bases on the store etag, not the stale cache', async () => {
@@ -347,7 +361,43 @@ describe('findShareLink', () => {
     expect(reads).not.toHaveBeenCalled();
   });
 
-  it('falls back to the scan for a hash the index does not know or points at the wrong deck, and heals the index', async () => {
+  it('reads every record once for a hash the index does not know, and never again', async () => {
+    const inner = memoryAccessStore();
+    await inner.write(
+      OTHER,
+      { ...recordBy('anon_other', OTHER), links: [link('lnk_second', TOKEN_2)] },
+      { ifMatch: null },
+    );
+    await inner.write(
+      DECK,
+      { ...recordBy('anon_owner'), links: [link('lnk_first1', TOKEN)] },
+      { ifMatch: null },
+    );
+    const { deps, links, reads, listed } = lookupDeps(inner, [OTHER, DECK]);
+    // links older than the index: the one asked for opens, and both have an entry afterwards
+    expect(await findShareLink(tokenHash(TOKEN), { fresh: true }, deps)).toMatchObject({
+      deckId: DECK,
+      linkId: 'lnk_first1',
+    });
+    expect(listed).toHaveBeenCalledTimes(1);
+    expect(await links.get(tokenHash(TOKEN))).toEqual({ deckId: DECK, linkId: 'lnk_first1' });
+    expect(await links.get(tokenHash(TOKEN_2))).toEqual({ deckId: OTHER, linkId: 'lnk_second' });
+    // a link nobody made reads no record
+    reads.mockClear();
+    expect(await findShareLink(tokenHash(UNKNOWN), { fresh: true }, deps)).toBeNull();
+    expect(reads).not.toHaveBeenCalled();
+    // an entry the record does not know is no link either
+    await links.put(tokenHash(UNKNOWN), { deckId: OTHER, linkId: 'lnk_gone00' });
+    expect(await findShareLink(tokenHash(UNKNOWN), { fresh: true }, deps)).toBeNull();
+    expect(listed).toHaveBeenCalledTimes(1);
+    // an index that does not answer leaves the records to decide
+    vi.spyOn(links, 'get').mockRejectedValueOnce(new Error('store unreachable'));
+    expect(await findShareLink(tokenHash(TOKEN), { fresh: true }, deps)).toMatchObject({
+      linkId: 'lnk_first1',
+    });
+  });
+
+  it('asks the records again while one could not be read, and on a checkout', async () => {
     const inner = memoryAccessStore();
     await inner.write(OTHER, recordBy('anon_other', OTHER), { ifMatch: null });
     await inner.write(
@@ -355,27 +405,18 @@ describe('findShareLink', () => {
       { ...recordBy('anon_owner'), links: [link('lnk_first1', TOKEN)] },
       { ifMatch: null },
     );
-    const { deps, links, listed } = lookupDeps(inner, [OTHER, DECK]);
-    // a link the CLI minted on a checkout: no entry
-    expect(await findShareLink(tokenHash(TOKEN), { fresh: true }, deps)).toMatchObject({
-      deckId: DECK,
-      linkId: 'lnk_first1',
-    });
-    expect(listed).toHaveBeenCalledTimes(1);
-    expect(await links.get(tokenHash(TOKEN))).toEqual({ deckId: DECK, linkId: 'lnk_first1' });
-    // a dangling entry (the deck id reused, the record rewritten) is not the answer
-    await links.put(tokenHash(TOKEN_2), { deckId: OTHER, linkId: 'lnk_gone00' });
-    expect(await findShareLink(tokenHash(TOKEN_2), { fresh: true }, deps)).toBeNull();
-    expect(listed).toHaveBeenCalledTimes(2);
-    // an index that fails to answer leaves the scan to decide
-    vi.spyOn(links, 'get').mockRejectedValueOnce(new Error('store unreachable'));
-    expect(await findShareLink(tokenHash(TOKEN), { fresh: true }, deps)).toMatchObject({
-      linkId: 'lnk_first1',
-    });
-    // an unknown token is null after the scan
-    expect(
-      await findShareLink(tokenHash('DDDDDDDDDDDDDDDDDDDDDD'), { fresh: true }, deps),
-    ).toBeNull();
+    const { deps, links, reads, listed } = lookupDeps(inner, [OTHER, DECK]);
+    reads.mockRejectedValueOnce(new Error('store unreachable'));
+    expect(await findShareLink(tokenHash(TOKEN), { fresh: true }, deps)).not.toBeNull();
+    expect(await links.whole?.known()).toBe(false);
+    // a record the index names and the store does not answer for is no word on the link
+    reads.mockRejectedValueOnce(new Error('store unreachable'));
+    await expect(findShareLink(tokenHash(TOKEN), { fresh: true }, deps)).rejects.toThrow();
+    delete links.whole;
+    for (let time = 2; time < 4; time += 1) {
+      expect(await findShareLink(tokenHash(UNKNOWN), { fresh: true }, deps)).toBeNull();
+      expect(listed).toHaveBeenCalledTimes(time);
+    }
   });
 });
 

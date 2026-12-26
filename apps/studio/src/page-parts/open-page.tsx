@@ -35,9 +35,9 @@ function forgetLink(): void {
 }
 
 /**
- * Trades the link's token for this browser's own grant and reads the deck as the editor's page
- * does. Null when the browser is on its way to another page: the show a Present link opens, or the
- * question a signed in person answers first.
+ * Trades the link's token for this browser's own grant and the deck as the editor's page reads it,
+ * in one answer. Null when the browser is on its way to another page: the show a Present link
+ * opens, or the question a signed in person answers first.
  */
 async function openLink(link: FollowedLink | null): Promise<Opened | null> {
   if (link === null) return { kind: 'refused', sentence: NOT_AVAILABLE };
@@ -58,7 +58,7 @@ async function openLink(link: FollowedLink | null): Promise<Opened | null> {
     window.location.replace(location);
     return null;
   }
-  const payload = await readEditorDeck({ deckId });
+  const payload = opened.deck === undefined ? await readEditorDeck({ deckId }) : opened.deck;
   forgetLink();
   replaceAddress(location);
   return payload === null ? { kind: 'no-access', deckId } : { kind: 'deck', payload };

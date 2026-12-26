@@ -9,7 +9,7 @@ import { doChannel } from '@turboslide/realtime/do';
 import type { AccessRecord, GrantRole, ShareLink } from '@turboslide/schema/access';
 import type { DeckDocument } from '@turboslide/schema/deck';
 import { memoryBlobClient } from '@turboslide/store/blob-fake';
-import { registerHostingProviders } from '@turboslide/store/hosted';
+import { blobAccessStore, registerHostingProviders } from '@turboslide/store/hosted';
 import { directorySeed } from '@turboslide/store/seed';
 
 // How access through a share link ends (docs/SPEED.md "Decks shared by link"), over the studio's
@@ -116,11 +116,14 @@ let viewer = '';
 let editor = '';
 
 async function writeRecord(change: (record: AccessRecord) => AccessRecord): Promise<void> {
-  const { accessStore, closedDeckRecord } = await import('./access');
-  const store = await accessStore();
+  const { accessStore, closedDeckRecord, linkIndex } = await import('./access');
+  const [store, index] = [await accessStore(), await linkIndex()];
   store.drop(deck);
   const held = (await store.read(deck))?.record;
-  await store.write(deck, change(held ?? closedDeckRecord(deck, '2026-12-25T10:00:00.000Z')));
+  const next = change(held ?? closedDeckRecord(deck, '2026-12-25T10:00:00.000Z'));
+  for (const { hash, id } of next.links)
+    if ((await index.get(hash)) === null) await index.put(hash, { deckId: deck, linkId: id });
+  await store.write(deck, next);
 }
 
 const revoke = (token: string) =>
@@ -352,7 +355,7 @@ describe('how access ends', () => {
 
 describe('what the opening page gets for a token', () => {
   const ORIGIN = 'https://turboslide.test';
-  type Opened = { status: number; body: Record<string, string>; cookies: string[]; text: string };
+  type Opened = { status: number; body: Record<string, unknown>; cookies: string[]; text: string };
 
   async function openAs(
     token: unknown,
@@ -377,7 +380,7 @@ describe('what the opening page gets for a token', () => {
     return {
       status: answer.status,
       text,
-      body: JSON.parse(text) as Record<string, string>,
+      body: JSON.parse(text) as Record<string, unknown>,
       cookies: answer.headers.getSetCookie(),
     };
   }
@@ -408,7 +411,11 @@ describe('what the opening page gets for a token', () => {
       [two, editor],
     ] as const) {
       expect(opened.status).toBe(200);
-      expect(opened.body).toEqual({ deckId: deck, location: `/edit/${deck}` });
+      expect(opened.body).toMatchObject({
+        deckId: deck,
+        location: `/edit/${deck}`,
+        deck: { deckId: deck, via: 'link', role: token === viewer ? 'viewer' : 'editor' },
+      });
       expect(opened.text + opened.cookies.join()).not.toContain(token);
     }
     expect(cookieOf(one)).not.toBe(cookieOf(two));
@@ -448,7 +455,10 @@ describe('what the opening page gets for a token', () => {
   });
 
   it('is the show for a viewer’s Present link and the editor for any other', async () => {
-    expect((await openAs(viewer, { present: true })).body.location).toBe(`/deck/${deck}?present=1`);
+    expect((await openAs(viewer, { present: true })).body).toEqual({
+      deckId: deck,
+      location: `/deck/${deck}?present=1`,
+    });
     expect((await openAs(editor, { present: true })).body.location).toBe(`/edit/${deck}`);
   });
 
@@ -458,11 +468,89 @@ describe('what the opening page gets for a token', () => {
       const opened = await openAs(token);
       expect(opened.status).toBe(404);
       expect(opened.body.refused).toContain('not available');
+      // the index still names the deck of a link that was turned off, and its read has begun
+      expect(Object.keys(opened.body)).toEqual(['refused']);
     }
     expect((await openAs(editor, { headers: { 'sec-fetch-site': 'cross-site' } })).status).toBe(
       403,
     );
     expect((await openAs(editor, { headers: { 'content-type': 'text/plain' } })).status).toBe(404);
+  });
+
+  it('is the deck the editor’s page would have read', async () => {
+    const opened = await openAs(viewer);
+    const { route } = await import('./next/route');
+    const { readEditorDeckJson } = await import('./write');
+    const read = route(async () => new Response(await readEditorDeckJson({ deckId: deck })));
+    const answer = await read(
+      new Request(`${ORIGIN}/api/s/write.readEditorDeck`, {
+        headers: { cookie: cookieOf(opened) },
+      }),
+      { params: Promise.resolve({}) },
+    );
+    // what each read makes anew: the room's pass, its times and the reader's replay floor
+    const lasting = (payload: unknown) => ({ ...(payload as object), room: null });
+    expect(lasting(await answer.json())).toEqual(lasting(opened.body.deck));
+  });
+
+  it.each([
+    ['is turned off', () => revoke(viewer)],
+    [
+      'is turned off on another instance',
+      async () => {
+        const store = blobAccessStore(fake);
+        const held = await store.read(deck);
+        if (held === null) throw new Error('the deck has no record');
+        await store.write(deck, { ...held.record, links: [] }, { ifMatch: held.etag });
+      },
+    ],
+    [
+      'is replaced',
+      () => writeRecord((record) => ({ ...record, links: [linkOf(newToken(), 'viewer')] })),
+    ],
+    [
+      'ends because the deck is restricted',
+      () =>
+        writeRecord((record) => ({
+          ...record,
+          links: [],
+          generalAccess: { mode: 'restricted', role: 'viewer' },
+        })),
+    ],
+    [
+      'ends because the deck is trashed',
+      () => import('./root').then(async (root) => (await root.ensureDecks()).trash(deck)),
+    ],
+    [
+      'ends because the deck is deleted',
+      () => import('./root').then(async (root) => (await root.ensureDecks()).remove(deck)),
+    ],
+  ])('is no deck when the link %s while it is being opened', async (_, end) => {
+    // the ending lands once the link was found and the deck is being read, before the grant is stored
+    let ended = false;
+    const put = fake.put.bind(fake);
+    const spy = vi.spyOn(fake, 'put').mockImplementation(async (pathname, ...rest) => {
+      if (pathname.startsWith('users/') && !ended) {
+        ended = true;
+        await end();
+      }
+      return put(pathname, ...rest);
+    });
+    const opened = await openAs(viewer);
+    spy.mockRestore();
+    expect(ended).toBe(true);
+    expect(opened.status).toBe(200);
+    expect(opened.body.deck).toBeNull();
+    expect(opened.text).not.toContain('First words');
+  });
+
+  it('is the address alone when the deck could not be read with it', async () => {
+    const write = await import('./write');
+    const spy = vi.spyOn(write, 'readEditorDeckJson').mockRejectedValue(new Error('no answer'));
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect((await openAs(viewer)).body).toEqual({ deckId: deck, location: `/edit/${deck}` });
+    spy.mockRestore();
+    quiet.mockRestore();
   });
 
   it('ends with the link for a visitor who already opened it', async () => {

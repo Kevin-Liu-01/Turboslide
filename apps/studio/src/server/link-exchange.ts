@@ -8,7 +8,7 @@ import {
   grantShareLink,
   notNavigationSentence,
 } from './auth/links';
-import type { IdentityRuntime } from './auth/identity';
+import type { IdentityRuntime, ShareLinkHit } from './auth/identity';
 import type { ExchangeDeps, ExchangeOutcome } from './auth/links';
 import { studioSessionSecret } from './auth/middleware';
 import { linkGrantSetCookie } from './auth/session';
@@ -17,6 +17,7 @@ import { deckDir, ensureDecks } from './root';
 import { keepLinkDoorLater } from './shared-copy';
 import { EXCHANGE_HEADERS } from './static-headers';
 import { inTrash } from './trash-state';
+import type { EditorDeck } from './write';
 
 /**
  * The two addresses that turn a share link's token into a grant (gslides-parity SPEC-3 0.13, 0.15,
@@ -33,10 +34,15 @@ import { inTrash } from './trash-state';
 
 type Exchanged<T extends ExchangeOutcome = ExchangeOutcome> = { outcome: T; cookies: string[] };
 
-/** Runs an exchange for the request's own identity, and names the cookies its answer sets. */
+/**
+ * Runs an exchange for the request's own identity, and names the cookies its answer sets. `reads`
+ * is told of the deck a link may open: once by the index, before anyone knows whether the link is
+ * live, and once by the lookup, before the grant is written.
+ */
 async function exchanged<T extends ExchangeOutcome>(
   request: Request,
   run: (deps: ExchangeDeps) => Promise<T>,
+  reads?: { named: (deckId: string) => void; found: (hit: ShareLinkHit) => void },
 ): Promise<Exchanged<T>> {
   const runtime = identityRuntime();
   const identity = await requestIdentity(request, runtime);
@@ -54,8 +60,16 @@ async function exchanged<T extends ExchangeOutcome>(
     identity,
     // a link to a deck in the trash does not open, and works again once the deck is restored
     lookup: async (hash, options) => {
-      const hit = await lookup(hash, options);
-      return hit !== null && (await inTrash(hit.deckId)) ? null : hit;
+      const hit = await lookup(hash, {
+        ...options,
+        named: (deckId) => {
+          inTrash(deckId).catch(() => undefined);
+          reads?.named(deckId);
+        },
+      });
+      if (hit === null || (await inTrash(hit.deckId))) return null;
+      reads?.found(hit);
+      return hit;
     },
     noteGrant: noteLinkGrant,
   });
@@ -141,8 +155,33 @@ export async function followShareLink(request: Request, token: string): Promise<
   }
 }
 
-/** What `POST /s/open` answers: where the link leads, or why it does not open. */
-export type LinkOpened = { deckId: string; location: string } | { refused: string };
+/**
+ * What `POST /s/open` answers: where the link leads, or why it does not open. `deck` is what the
+ * editor starts from, null when this person may not read it after all; it is absent when the link
+ * leads elsewhere or the read failed, and the page then asks for the deck itself.
+ */
+export type LinkOpened =
+  { deckId: string; location: string; deck?: EditorDeck | null } | { refused: string };
+
+/**
+ * The editor's deck, read while the link that names it is checked and its grant written. Who asks
+ * and whether they may read it are settled only after `admit`; without it `json` never answers.
+ */
+function deckBeside(deckId: string) {
+  let admit = () => {};
+  const admitted = new Promise<void>((resolve) => {
+    admit = resolve;
+  });
+  const json = import('./write')
+    .then(({ readEditorDeckJson }) => readEditorDeckJson({ deckId }, admitted))
+    .catch((error: unknown) => {
+      console.error(
+        `turboslide link: ${deckId} was not read with its link: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return undefined;
+    });
+  return { deckId, admit, json };
+}
 
 /** The page a signed in person's browser goes to first while its merge question is open. */
 export async function askedFirst(
@@ -163,19 +202,37 @@ export async function openShareLink(request: Request): Promise<Response> {
   const field = (name: string): unknown =>
     typeof body === 'object' && body !== null ? Reflect.get(body, name) : undefined;
   const token = field('token');
-  const { outcome, cookies } = await exchanged(request, (deps) =>
-    grantShareLink(typeof token === 'string' ? token : '', deps),
+  const present = field('present') === true;
+  // the first request of an instance checks the seed decks; the deck's reads wait on that
+  ensureDecks().catch(() => undefined);
+  let deck: ReturnType<typeof deckBeside> | undefined;
+  const { outcome, cookies } = await exchanged(
+    request,
+    (deps) => grantShareLink(typeof token === 'string' ? token : '', deps),
+    {
+      // a Present link may lead to the show, which its role decides
+      named: (deckId) => {
+        if (!present) deck = deckBeside(deckId);
+      },
+      found: (hit) => {
+        if (present && hit.role === 'viewer') deck = undefined;
+        else if (deck?.deckId !== hit.deckId) deck = deckBeside(hit.deckId);
+      },
+    },
   );
-  const say = (opened: LinkOpened, status: number) =>
-    answer(JSON.stringify(opened), status, JSON_TYPE, cookies);
+  const say = (opened: LinkOpened, status: number, read?: string) => {
+    const text = JSON.stringify(opened);
+    const whole = read === undefined ? text : `${text.slice(0, -1)},"deck":${read}}`;
+    return answer(whole, status, JSON_TYPE, cookies);
+  };
   if (outcome.kind === 'no_cookie') return say({ refused: COOKIES_NEEDED }, 403);
   if (outcome.kind === 'not_found') return say({ refused: NOT_AVAILABLE }, 404);
-  const location = landing(outcome.location, outcome.grant, field('present') === true);
+  deck?.admit();
+  const editor = landing(outcome.location, outcome.grant, present);
+  const asked = await askedFirst(identityRuntime(), request, editor);
   return say(
-    {
-      deckId: outcome.grant.deckId,
-      location: (await askedFirst(identityRuntime(), request, location)) ?? location,
-    },
+    { deckId: outcome.grant.deckId, location: asked ?? editor },
     200,
+    asked === null ? await deck?.json : undefined,
   );
 }

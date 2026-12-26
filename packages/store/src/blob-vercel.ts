@@ -245,6 +245,7 @@ export function vercelBlobClient(
         if (options?.signal?.aborted) throw options.signal.reason ?? new Error('aborted');
       }
     },
+    uncached: () => Promise.resolve(access === 'private'),
     async list(prefix, options) {
       const out: BlobEntry[] = [];
       let cursor: string | undefined;

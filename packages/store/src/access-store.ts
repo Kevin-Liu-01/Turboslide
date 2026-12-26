@@ -392,6 +392,10 @@ export async function provenGet(
   pathname: string,
   options: ProvenReadOptions = {},
 ): Promise<{ entry: BlobEntry; bytes: Uint8Array } | null> {
+  // a store without a CDN in front is asked for both at once; the body still has to prove itself,
+  // so a write between the two answers falls through to the reads below
+  const beside = (await client.uncached?.(pathname)) ? client.get(pathname) : null;
+  beside?.catch(() => undefined);
   const head = await client.head(pathname);
   if (head === null) return null;
   const wanted = head.version;
@@ -405,7 +409,8 @@ export async function provenGet(
   let copyMissing = copyOf === false;
   for (let attempt = 0; attempt < tries; attempt += 1) {
     if (attempt > 0) await sleep(options.waitMs ?? 120);
-    const got = await client.get(pathname).catch(() => null);
+    const read = attempt === 0 && beside !== null ? beside : client.get(pathname);
+    const got = await read.catch(() => null);
     if (got !== null) {
       if (proves(got.bytes)) return { entry: { ...got.entry, version: wanted }, bytes: got.bytes };
       last = got;
@@ -921,10 +926,21 @@ export type LinkIndex = {
   /** writes the entry; idempotent, so two instances indexing one link never conflict */
   put: (hash: string, entry: LinkIndexEntry) => Promise<void>;
   remove: (hash: string) => Promise<void>;
+  /**
+   * Whether the index holds every link the store's records name, so that a hash it does not know
+   * is no link. Absent on a checkout, where the CLI writes records without the index.
+   */
+  whole?: { known: () => Promise<boolean>; mark: () => Promise<void> };
 };
 
 /** Where the index lives on the Blob store and under the state folder. */
 export const LINKS_PREFIX = 'links/';
+
+/**
+ * Stored once a read of every record has indexed every link (`LinkIndex.whole`). It is outside
+ * `links/`, which a backup copies: a store put back from a backup reads its records again.
+ */
+export const LINKS_WHOLE = 'index/links.json';
 
 const HASH_PATTERN = /^sha256:([0-9a-f]{64})$/;
 
@@ -989,7 +1005,22 @@ export function fileLinkIndex(stateDir: string): LinkIndex {
 
 /** `links/<hex>.json` on the Blob store the records live on, read through `provenGet` (one body per hash, never overwritten with other bytes, so no copy); a put overwrites, so it never conflicts. */
 export function blobLinkIndex(client: BlobClient, options: ProvenReadOptions = {}): LinkIndex {
+  // nothing removes the mark, so an instance that saw it asks no more
+  let whole = false;
   return {
+    whole: {
+      async known() {
+        whole ||= (await client.head(LINKS_WHOLE)) !== null;
+        return whole;
+      },
+      async mark() {
+        await client.put(LINKS_WHOLE, new TextEncoder().encode('{}'), {
+          overwrite: true,
+          contentType: 'application/json',
+        });
+        whole = true;
+      },
+    },
     async get(hash) {
       const fetched = await provenGet(client, linkIndexKey(hash), { copyOf: false, ...options });
       return fetched === null ? null : parseLinkIndexEntry(fetched.bytes);
@@ -1008,8 +1039,16 @@ export function blobLinkIndex(client: BlobClient, options: ProvenReadOptions = {
 
 export function memoryLinkIndex(): LinkIndex & { readonly entries: Map<string, LinkIndexEntry> } {
   const entries = new Map<string, LinkIndexEntry>();
+  let whole = false;
   return {
     entries,
+    whole: {
+      known: () => Promise.resolve(whole),
+      mark: () => {
+        whole = true;
+        return Promise.resolve();
+      },
+    },
     async get(hash) {
       return entries.get(linkIndexKey(hash)) ?? null;
     },

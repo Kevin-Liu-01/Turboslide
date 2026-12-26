@@ -40,6 +40,7 @@ import type {
 } from '@turboslide/store/hosted';
 
 import type { DropBus, DropTopic } from '@turboslide/realtime/bus';
+import { eachLimit } from '@turboslide/store/seed';
 import type { VersionRecord } from '@turboslide/store/store';
 import { isDoChannel } from '@turboslide/realtime/do';
 
@@ -275,10 +276,14 @@ export async function readStoredAccess(deckId: string): Promise<StoredAccess | n
  * read per call.
  */
 export async function readStoredAccessFresh(deckId: string): Promise<StoredAccess | null> {
-  const store = await accessStore();
-  store.drop(deckId);
+  await forgetAccess(deckId);
+  return readStoredAccess(deckId);
+}
+
+/** Drops this instance's copies of who may read the deck, so the next decision reads the store. */
+export async function forgetAccess(deckId: string): Promise<void> {
+  (await accessStore()).drop(deckId);
   forgetTrashState(deckId);
-  return store.read(deckId);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -942,8 +947,8 @@ function shareConflict(current: StoredAccess | null): ConflictError {
 /**
  * Indexes the links a save mints (`links/<hex>` to the deck and link id), before the record is
  * written so the exchange on another instance never reads an indexed record without its entry.
- * A failed index write is logged and never blocks the share write: the exchange's record scan
- * covers a missing entry and heals it.
+ * A failed index write refuses the share write: a link the index does not hold does not open
+ * once the index is whole (`findShareLink`).
  */
 async function indexNewLinks(
   links: LinkIndex,
@@ -951,15 +956,8 @@ async function indexNewLinks(
   previous: AccessRecord | null,
   next: AccessRecord,
 ): Promise<void> {
-  for (const link of newLinkHashes(previous, next)) {
-    try {
-      await links.put(link.hash, { deckId, linkId: link.id });
-    } catch (error) {
-      warn(
-        `indexing link ${link.id} of ${deckId} failed: ${error instanceof Error ? error.message : String(error)}`,
-      );
-    }
-  }
+  for (const link of newLinkHashes(previous, next))
+    await links.put(link.hash, { deckId, linkId: link.id });
 }
 
 /**
@@ -1095,7 +1093,7 @@ export async function bindEmailGrants(
 export type ShareLinkLookupDeps = {
   store: Pick<CachedAccessStore, 'read' | 'drop'>;
   links: LinkIndex;
-  /** the ids of the stored decks, for the scan a miss in the index falls back to */
+  /** the ids of the stored decks, the trashed ones too, for the read of every record */
   deckIds: () => Promise<string[]>;
   now?: () => Date;
 };
@@ -1106,20 +1104,24 @@ async function defaultLookupDeps(): Promise<ShareLinkLookupDeps> {
     store,
     links,
     deckIds: async () => {
-      const { listStoredDecks } = await import('./root');
-      return (await listStoredDecks()).map((head) => head.id);
+      const { ensureDecks } = await import('./root');
+      return (await (await ensureDecks()).list({ includeTrashed: true })).map((head) => head.id);
     },
   };
 }
 
+/** How many records the read of every record asks for at once. */
+const RECORDS_AT_ONCE = 32;
+
 /**
  * The share link a token hash names, or null (`bindIdentityHooks({ findShareLink })` in start.ts):
- * the index names the deck and one record read answers, live or dead; an entry the record does
- * not know (an index written before a lost record write, a deck id reused) and a hash the index
- * never saw (a link minted by the CLI on a checkout, an entry whose write failed) fall back to
- * the scan of every stored deck's record, one read each, and a hit heals the index. With
- * `fresh`, every record is read past this instance's cache (the exchange always asks for that:
- * a mint or a revocation seconds old counts on every instance, F1).
+ * the index names the deck and one record read answers, live or dead. A hash the index does not
+ * know is no link once the index is whole, which one read of every deck's record makes it: links
+ * older than the index get their entries there, and every link made since has one before its record
+ * is stored (`indexNewLinks`). Before that, and on a checkout, where the CLI writes records without
+ * the index, a miss reads every record. With `fresh`, a record is read past this instance's cache
+ * (the exchange always asks for that: a mint or a revocation seconds old counts on every instance,
+ * F1). A record the index names that cannot be read rejects: it says nothing about the link.
  */
 export async function findShareLink(
   hash: string,
@@ -1130,26 +1132,37 @@ export async function findShareLink(
   const now = (d.now ?? (() => new Date()))();
   const readRecord = async (deckId: string): Promise<AccessRecord | null> => {
     if (options.fresh) d.store.drop(deckId);
-    const stored = await d.store.read(deckId).catch(() => null);
-    return stored?.record ?? null;
+    return (await d.store.read(deckId))?.record ?? null;
   };
   const names = (record: AccessRecord): boolean => record.links.some((link) => link.hash === hash);
-  const indexed = await d.links.get(hash).catch(() => null);
-  if (indexed !== null) {
+  // undefined: the index did not answer
+  const indexed = await d.links.get(hash).catch(() => undefined);
+  if (indexed) {
+    options.named?.(indexed.deckId);
     const record = await readRecord(indexed.deckId);
     if (record !== null && names(record)) return findLinkInRecord(record, hash, now);
   }
-  for (const deckId of await d.deckIds()) {
-    const record = await readRecord(deckId);
-    if (record === null || !names(record)) continue;
-    const hit = findLinkInRecord(record, hash, now);
-    if (hit !== null) {
-      await d.links.put(hash, { deckId: hit.deckId, linkId: hit.linkId }).catch(() => undefined);
+  const whole = d.links.whole;
+  if (indexed !== undefined && (await whole?.known().catch(() => false))) return null;
+
+  // a hash names one token: the record that holds it is the answer, live or dead
+  const holders: AccessRecord[] = [];
+  const unread: string[] = [];
+  await eachLimit(await d.deckIds(), RECORDS_AT_ONCE, async (deckId) => {
+    try {
+      const record = await readRecord(deckId);
+      if (record === null) return;
+      if (names(record)) holders.push(record);
+      for (const link of record.links)
+        if (link.revokedAt === null && (whole !== undefined || link.hash === hash))
+          await d.links.put(link.hash, { deckId, linkId: link.id });
+    } catch {
+      unread.push(deckId);
     }
-    // a hash names one token: the record that holds it is the answer, live or dead
-    return hit;
-  }
-  return null;
+  });
+  if (unread.length === 0) await whole?.mark().catch(() => undefined);
+  const [holder] = holders;
+  return holder === undefined ? null : findLinkInRecord(holder, hash, now);
 }
 
 // ---------------------------------------------------------------------------------------------

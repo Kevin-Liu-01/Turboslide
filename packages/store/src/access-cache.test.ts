@@ -316,6 +316,18 @@ describe('the link hash index (finding 34 F2)', () => {
     });
     expect(await blobLinkIndex(client).get(HASH_A)).toBeNull();
   });
+
+  it('says it is whole once marked, on every instance over the Blob store and never on a checkout', async () => {
+    const client = memoryBlobClient();
+    const [one, two] = [blobLinkIndex(client), blobLinkIndex(client)];
+    expect(await one.whole?.known()).toBe(false);
+    await two.whole?.mark();
+    expect(await one.whole?.known()).toBe(true);
+    const heads = client.calls.filter((call) => call.op === 'head').length;
+    expect(await one.whole?.known()).toBe(true);
+    expect(client.calls.filter((call) => call.op === 'head')).toHaveLength(heads);
+    expect(fileLinkIndex(tmpdir()).whole).toBeUndefined();
+  });
 });
 
 // The proven read (the focus round, docs/FOCUS.md section 5 rank 1; VERIFICATION.md pass 2
@@ -471,6 +483,52 @@ describe('the proven read (pass 2)', () => {
     });
     const got = await provenGet(dated, 'decks/x/access.json', { fetchFresh: async () => null });
     expect(new TextDecoder().decode(got?.bytes)).toBe('{"v":1}');
+  });
+
+  it('a store without a CDN is asked for the body beside its head, and the body still proves itself', async () => {
+    const client = memoryBlobClient();
+    const own: BlobClient = { ...client, uncached: () => Promise.resolve(true) };
+    const path = `decks/${DECK}/access.json`;
+    const store = blobAccessStore(own, { fetchFresh: async () => null, retries: 0 });
+    const first = await store.write(DECK, recordBy('anon_owner'), { ifMatch: null });
+    client.calls.length = 0;
+    expect((await store.read(DECK))?.etag).toBe(first.etag);
+    expect(client.calls.map((call) => `${call.op} ${call.pathname}`).sort()).toEqual([
+      `get ${path}`,
+      `head ${path}`,
+    ]);
+    // a write lands between the two answers: the body is the older record, and it is not taken
+    const minted = withLinks([link('lnk_aaaaaa', HASH_A)], 1);
+    let raced = false;
+    const racing: BlobClient = {
+      ...own,
+      head: async (pathname) => {
+        if (!raced) {
+          raced = true;
+          await blobAccessStore(client).write(DECK, minted, { ifMatch: first.etag });
+        }
+        return client.head(pathname);
+      },
+    };
+    const read = await blobAccessStore(racing, { fetchFresh: async () => null, retries: 0 }).read(
+      DECK,
+    );
+    expect(read?.record.revision).toBe(1);
+    // a path that is not there, and one whose body fails to arrive once
+    expect(await provenGet(own, 'decks/none/access.json')).toBeNull();
+    let failed = false;
+    const flaky: BlobClient = {
+      ...own,
+      get: async (pathname) => {
+        if (pathname === path && !failed) {
+          failed = true;
+          throw new Error('reset');
+        }
+        return client.get(pathname);
+      },
+    };
+    expect((await provenGet(flaky, path))?.entry.version).toBe(read?.etag);
+    expect(failed).toBe(true);
   });
 
   it('the link index and the deck index read through the same proof', async () => {

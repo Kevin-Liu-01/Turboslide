@@ -104,7 +104,14 @@ export type ShareLinkHit = { deckId: string; linkId: string; role: GrantRole };
  * on the others until it expires, and the exchange must count the mint and the revocation on
  * every instance (SPEC-3 6.4). The checkout lookup reads the record files and is fresh by nature.
  */
-export type ShareLinkLookupOptions = { fresh: boolean };
+export type ShareLinkLookupOptions = {
+  fresh: boolean;
+  /**
+   * told of the deck an index names for the hash, before the deck's record has said whether the
+   * link is live: a reader may start there, and answers nothing until the lookup does
+   */
+  named?: (deckId: string) => void;
+};
 
 export type DeckIndexView = 'owned' | 'shared' | 'recent' | 'trash' | 'all';
 

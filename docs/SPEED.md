@@ -329,7 +329,7 @@ a new browser profile on this Mac, on one blank deck's viewer link. Times are fr
 - On a repeat the first slide is 3.7 times sooner and the editor is no sooner. The first of the new
   preview's repeats still woke a function: 5,147 ms.
 - After a pause the editor waits for two calls in a row, `/s/open` (2.7 s) and `readEditorDeck`
-  (2.5 to 2.7 s). Asking for both at once is the next thing to try.
+  (2.5 to 2.7 s). Both are one call now, in the next section.
 - The CDN answered the `/s/` redirect without a function, first byte 50 to 124 ms.
 
 **Access ending on Vercel**, with blank decks removed by id. A link turned off, a link replaced, a
@@ -354,10 +354,58 @@ deck restricted, trashed and deleted:
   refuses one signed before access changed (`docs/security.md` section 15). On the live site this
   waits for the Worker deploy.
 - A link nobody knows waits 14 to 36 s for You need access, on live's code too: `findShareLink`
-  reads the record of every deck in turn (167 on the preview) when the index has no row. Not fixed.
+  reads the record of every deck in turn (167 on the preview) when the index has no row. Fixed in
+  the next section.
 
 **Not measured**: another region, a deck with pictures, and live editing over the Worker on a
 preview that the Worker can call back.
+
+## One call to open a shared deck, and dead links: 2026-12-25
+
+Built and measured on this Mac only.
+
+**The two calls are one.** `POST /s/open` answers the deck with the address, and the page asks for
+the deck itself only when that part is missing. Joining them saved nothing alone, because the time was
+in store reads that waited for each other. These now run side by side:
+
+- A record's version and its body, on a private store. The body still has to match the version, or
+  the older, slower reads decide (`provenGet`). A public store keeps the old order, because asking it
+  for a missing file leaves a cached miss behind.
+- The deck's own reads start when the link index names the deck. Nothing of them is sent unless the
+  link opens.
+- The trash check runs beside the access record, the seed check beside the link lookup, and the
+  comments' head beside the deck's records.
+
+**Who may read it is asked last.** The person, the access record and the trash stamp are read after the
+person's grant is stored, past this instance's copies. `link-doors.test.ts` ends the link while it is
+being opened: turned off here, turned off on another instance, replaced, restricted, trashed and
+deleted. None of the six answers holds the deck.
+
+**A dead link asks the index once.** The first unknown link after this goes live reads every deck's
+record, 32 at a time, writes any missing index entry, and marks the index complete
+(`index/links.json`). From then on a link the index does not know is refused without reading a
+record. Two rules keep that true: a link is refused at creation when its index entry cannot be
+written, and a pass that could not read every record does not mark the index. Backups leave the mark
+out, so a restored store reads its records once more.
+
+**Measured** in Chromium against `next start` and a stand-in for the file store that takes 80 ms per
+call, with 168 decks and a new browser profile per visit. Both builds had the same settings and took
+turns. Medians, with the lowest and highest:
+
+| Visit                              | Before                 | After                     |
+| ---------------------------------- | ---------------------- | ------------------------- |
+| Editor ready, server just started  | 3,620 (3,350 to 4,336) | 2,242 ms (2,147 to 2,355) |
+| Editor ready, repeat               | 1,173 (1,135 to 1,438) | 864 ms (843 to 1,051)     |
+| Dead link, server just started     | 37,871 ms              | 1,769 and 1,902 ms        |
+| Dead link, repeat                  | 33,097 ms              | 299 to 328 ms             |
+| The first dead link the store sees | as above               | 9,896 ms, once            |
+
+Ten visits in each editor cell, one before and up to three after for dead links. The first slide was
+not changed.
+
+**What this cannot show**: how long Vercel takes to start a function, the real store's delay, and so
+the time after an idle pause on the live site. On the preview those two calls took 2.7 s and 2.5 to
+2.7 s after ten idle minutes. A preview is needed to measure it again.
 
 ## The plan
 

@@ -9,6 +9,7 @@ import { legacyAssetKey, newAssetKey, newDeckRecord } from '@turboslide/schema/a
 import { MIGRATION_STEPS as SCHEMA_MIGRATION_STEPS } from '@turboslide/schema/actions';
 
 import { blobAccessStore } from './access-store.ts';
+import { boundedBlobClient } from './blob-store.ts';
 import type { BlobClient } from './blob-store.ts';
 import { memoryBlobClient } from './blob-fake.ts';
 import {
@@ -1485,6 +1486,31 @@ describe('the keyed twins (hardening K1#3)', () => {
     await twins.put('decks/fresh/assets/x.png', png, { overwrite: false });
     expect([...legacy.blobs.keys()]).toEqual([`d/fresh/${key}/assets/x.png`]);
     expect(documents.blobs.has(`d/fresh/${key}/assets/x.png`)).toBe(false);
+  });
+
+  it('says a path never meets the CDN only when the private store alone answers it', async () => {
+    const key = newAssetKey();
+    const uncached = (is: boolean) => ({ uncached: () => Promise.resolve(is) });
+    const legacy = { ...memoryBlobClient('https://public.local'), ...uncached(false) };
+    const documents = { ...memoryBlobClient('https://private.local'), ...uncached(true) };
+    const client = boundedBlobClient(
+      keyedTwinsClient(
+        splitBlobClient({ legacy, documents }, { ttlMs: 0 }),
+        twinKeyResolver(async () => ({ deckId: 'a', assetKey: key })),
+      ),
+    );
+    const record = 'decks/a/access.json';
+    for (const [state, own] of [
+      ['v1', false],
+      ['dual', false],
+      ['v2', true],
+    ] as const) {
+      await putLayoutRecord(documents, { state });
+      expect(await client.uncached?.(record), state).toBe(own);
+      expect(await client.uncached?.('decks/a/assets/x.png'), state).toBe(false);
+      expect(await client.uncached?.(`d/a/${key}/assets/x.png`), state).toBe(false);
+    }
+    expect(boundedBlobClient(memoryBlobClient()).uncached).toBeUndefined();
   });
 });
 

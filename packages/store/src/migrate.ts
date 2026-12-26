@@ -627,6 +627,11 @@ export function splitBlobClient(
   return {
     head: (pathname, options) => first(pathname, (client) => client.head(pathname, options)),
     get: (pathname, options) => first(pathname, (client) => client.get(pathname, options)),
+    async uncached(pathname) {
+      if (isPublicPath(pathname)) return false;
+      const from = isProducedPath(pathname) ? [documents] : await readers();
+      return !from.includes(legacy) && ((await documents.uncached?.(pathname)) ?? false);
+    },
     async list(prefix, options) {
       // inside a produced folder: the private store alone, with no read of the layout
       if (isProducedPath(prefix)) return documents.list(prefix, options);
@@ -1900,6 +1905,8 @@ export function keyedTwinsClient(
       if (found !== null) return { ...found, entry: named(found.entry, pathname) };
       return inner.get(pathname, options);
     },
+    uncached: async (pathname) =>
+      !DECK_TWIN.test(pathname) && ((await inner.uncached?.(pathname)) ?? false),
     async list(prefix, options) {
       const listing = await keyedListing(prefix);
       if (listing === null) return inner.list(prefix, options);

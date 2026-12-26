@@ -2705,9 +2705,9 @@ describe('hosted stores', () => {
       ]);
       expect(ops.filter((op) => op.startsWith('head '))).toEqual([
         'head decks/gt-brand/deck.json',
+        'head decks/gt-brand/comments/index.json',
         'head decks/gt-brand/versions/1.json',
         'head decks/gt-brand/versions/2.json',
-        'head decks/gt-brand/comments/index.json',
       ]);
       // four heads and one get, no listing: the reader's row of docs/archive/rounds/SYNC.md 4.5
       expect(ops).toHaveLength(5);

@@ -454,6 +454,26 @@ describe('what the opening page gets for a token', () => {
     expect((await seen(viewer))?.html).toContain('First words');
   });
 
+  it('counts a trash and a restore on another instance at once', async () => {
+    const decks = await (await import('./root')).ensureDecks();
+    const { inTrash } = await import('./trash-state');
+    const kept = (globalThis as unknown as { __turboslideTrash: Map<string, object> })
+      .__turboslideTrash;
+    // this instance read the deck's state just before the change, and heard nothing of it
+    const elsewhere = async (change: () => Promise<unknown>) => {
+      await settled();
+      await inTrash(deck);
+      const held = kept.get(deck);
+      await change();
+      await settled();
+      if (held !== undefined) kept.set(deck, { ...held, at: Date.now() });
+    };
+    await elsewhere(() => decks.trash(deck));
+    expect((await openAs(viewer)).status).toBe(404);
+    await elsewhere(() => decks.restore(deck));
+    expect((await openAs(viewer)).status).toBe(200);
+  });
+
   it('is the show for a viewer’s Present link and the editor for any other', async () => {
     expect((await openAs(viewer, { present: true })).body).toEqual({
       deckId: deck,

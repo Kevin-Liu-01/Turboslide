@@ -362,7 +362,7 @@ preview that the Worker can call back.
 
 ## One call to open a shared deck, and dead links: 2026-12-25
 
-Built and measured on this Mac only.
+Built on this Mac, then measured on a preview (below).
 
 **The two calls are one.** `POST /s/open` answers the deck with the address, and the page asks for
 the deck itself only when that part is missing. Joining them saved nothing alone, because the time was
@@ -405,7 +405,35 @@ not changed.
 
 **What this cannot show**: how long Vercel takes to start a function, the real store's delay, and so
 the time after an idle pause on the live site. On the preview those two calls took 2.7 s and 2.5 to
-2.7 s after ten idle minutes. A preview is needed to measure it again.
+2.7 s after ten idle minutes. The preview below measured it again.
+
+**On a preview, 2026-12-26.** One private preview of `6a738738b`, beside the preview of `e9608739e`
+from the day before, over the same store of 167 decks, with one blank deck's viewer link. In
+milliseconds from the click, medians with the lowest and highest; the two builds took turns.
+
+| Visit                              | Preview of the day before | This build              |
+| ---------------------------------- | ------------------------- | ----------------------- |
+| Editor ready, ten idle minutes, 3  | 5,312 (5,256 to 5,371)    | 3,237 (3,143 to 3,436)  |
+| Editor ready, repeat, 8            | 1,410 (1,330 to 3,631)    | 1,222 (1,026 to 3,320)  |
+| First slide, ten idle minutes, 3   | 532 (529 to 585)          | 621 (554 to 641)        |
+| First slide, repeat, 8             | 365 (321 to 504)          | 349 (278 to 466)        |
+| Dead link, ten idle minutes, 2     | 39,864 and 38,889         | 2,991 and 3,029         |
+| Dead link, repeat                  | 41,974, one visit         | 650 to 795, four visits |
+| The first dead link the store sees | as above                  | 29,679, once            |
+
+The first slide's code is the same in both. Going live makes one dead link slow once more, so the
+person who ships can open one made-up link to take that wait.
+
+**Access on that preview.** A link turned off, a link replaced, the trash, a restriction and a
+deletion each ended the early slide within 150 ms of the answer, sent no slide and no deck to a new
+visit, and closed the open tab in 8 to 20 s, though the preview's Worker still cannot pass the login
+wall. The tab fix of `readTier` therefore holds there. One request sent 145 ms after a link was
+turned off was still answered.
+
+**Found on the way.** After a restore, a link was refused for up to 3.4 s, on both previews: each
+instance remembers for 5 s that a deck is in the trash, and the link's lookup believed it. For 0.2 s
+after a trash the same memory still let a link in. The lookup now reads the trash stamp fresh, as it
+reads the access record (`link-exchange.ts`). Fixed after the build and tested on this Mac only.
 
 ## The plan
 

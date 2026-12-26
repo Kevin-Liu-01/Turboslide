@@ -16,7 +16,7 @@ import { COOKIES_NEEDED, LINK_REFUSED, NOT_AVAILABLE } from '../page-parts/link-
 import { deckDir, ensureDecks } from './root';
 import { keepLinkDoorLater } from './shared-copy';
 import { EXCHANGE_HEADERS } from './static-headers';
-import { inTrash } from './trash-state';
+import { forgetTrashState, inTrash } from './trash-state';
 import type { EditorDeck } from './write';
 
 /**
@@ -55,6 +55,13 @@ async function exchanged<T extends ExchangeOutcome>(
         dir: deckDir(head.id),
       })),
     );
+  // a trash or a restore seconds old counts on every instance, as a revocation does
+  let read = '';
+  const trashed = (deckId: string): Promise<boolean> => {
+    if (read !== deckId) forgetTrashState(deckId);
+    read = deckId;
+    return inTrash(deckId);
+  };
   const outcome = await run({
     runtime,
     identity,
@@ -63,11 +70,11 @@ async function exchanged<T extends ExchangeOutcome>(
       const hit = await lookup(hash, {
         ...options,
         named: (deckId) => {
-          inTrash(deckId).catch(() => undefined);
+          trashed(deckId).catch(() => undefined);
           reads?.named(deckId);
         },
       });
-      if (hit === null || (await inTrash(hit.deckId))) return null;
+      if (hit === null || (await trashed(hit.deckId))) return null;
       reads?.found(hit);
       return hit;
     },

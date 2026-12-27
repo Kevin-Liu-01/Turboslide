@@ -23,9 +23,10 @@ const FADE_MS = 260;
 
 /**
  * How far outside the window a chapter's editor starts loading: a little ahead of the reader, so
- * it is mostly ready on arrival while the section after it waits.
+ * it is mostly ready on arrival while the section after it waits. Under the hero's height on a
+ * 1440 by 900 and a 1920 by 1080 window, so the page at rest runs the hero's editor alone.
  */
-const LOAD_MARGIN = '40% 0px';
+const LOAD_MARGIN = '25% 0px';
 /** How far outside the window it may go before it unloads, so few editors are alive at once. */
 const DROP_MARGIN = '120% 0px';
 /**

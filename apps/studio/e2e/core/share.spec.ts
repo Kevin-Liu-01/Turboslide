@@ -2113,7 +2113,10 @@ test(title('share.name-prompt.never-mid-drag'), async ({ browser }) => {
       if (!prompt || prompt.getClientRects().length === 0)
         return { shown: false, overSheet: false };
       const pr = prompt.getBoundingClientRect();
-      const sheet = document.querySelector('.ts-stagewrap.ts-editor')?.getBoundingClientRect();
+      /* the slide itself: the stage around it reaches up to the tools */
+      const sheet = document
+        .querySelector('.ts-stagewrap.ts-editor .sheet')
+        ?.getBoundingClientRect();
       return {
         shown: true,
         overSheet: sheet
@@ -2126,20 +2129,24 @@ test(title('share.name-prompt.never-mid-drag'), async ({ browser }) => {
     });
     await b.mouse.up();
     await b.waitForTimeout(800);
-    /* a first write after the drag; the prompt then opens in the title row and never over the sheet */
+    /* a first write after the drag; the prompt then opens under the bars and never over the sheet */
     const run = await headingRun(b);
     await typeInto(b, run, ' by B');
     await b.waitForTimeout(2500);
     const after = await b.evaluate(() => {
       const prompt = document.querySelector('[data-control="dialog.namePrompt"]');
       if (!prompt || prompt.getClientRects().length === 0)
-        return { shown: false, inTitleRow: false, overSheet: false };
+        return { shown: false, underBars: false, overSheet: false };
       const pr = prompt.getBoundingClientRect();
+      /* the prompt stands right under the bars: the title row, then the tools (60 px) */
       const title = document.querySelector('.ts-title-row')?.getBoundingClientRect();
-      const sheet = document.querySelector('.ts-stagewrap.ts-editor')?.getBoundingClientRect();
+      /* the slide itself: the stage around it reaches up to the tools */
+      const sheet = document
+        .querySelector('.ts-stagewrap.ts-editor .sheet')
+        ?.getBoundingClientRect();
       return {
         shown: true,
-        inTitleRow: title ? pr.top >= title.top - 2 && pr.top <= title.bottom + 48 : false,
+        underBars: title ? pr.top >= title.bottom - 2 && pr.top <= title.bottom + 64 : false,
         overSheet: sheet
           ? pr.bottom > sheet.top + 40 &&
             pr.top < sheet.bottom &&
@@ -2150,14 +2157,14 @@ test(title('share.name-prompt.never-mid-drag'), async ({ browser }) => {
     });
     test.info().annotations.push({
       type: 'prompt',
-      description: `mid drag: shown ${midDrag.shown} over the sheet ${midDrag.overSheet}; afterwards: shown ${after.shown} in the title row ${after.inTitleRow} over the sheet ${after.overSheet}`,
+      description: `mid drag: shown ${midDrag.shown} over the sheet ${midDrag.overSheet}; afterwards: shown ${after.shown} under the bars ${after.underBars} over the sheet ${after.overSheet}`,
     });
     expect(
       midDrag.shown && midDrag.overSheet,
       'no name prompt over the sheet while the button is down',
     ).toBe(false);
     expect(after.overSheet, 'never over the sheet').toBe(false);
-    if (after.shown) expect(after.inTitleRow, 'it opens in the title row').toBe(true);
+    if (after.shown) expect(after.underBars, 'it opens right under the bars').toBe(true);
   } finally {
     await closeSecond(other, b);
   }

@@ -931,6 +931,8 @@ export function authPlateRows(): string[] {
           const google = page.locator(`[data-control="${surface.control}"]`);
           if ((await google.count()) === 0) continue;
           drawn = true;
+          /* the window opens with a scale: the sizes are read once it stands */
+          await page.waitForTimeout(800);
           const facts = await google.evaluate((el) => {
             const cs = getComputedStyle(el);
             const label = el.querySelector<HTMLElement>('.ts-auth-label');

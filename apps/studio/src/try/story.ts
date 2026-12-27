@@ -183,7 +183,7 @@ const AGENTS: AgentScript = {
             block: {
               id: 'ground',
               type: 'material',
-              alt: 'A moving pattern in the theme’s colours',
+              alt: 'A moving pattern in the theme’s colors',
               materialId: PATTERNS[0],
               pos: { x: 0, y: 0, w: 1600, h: 900, z: 0 },
             },

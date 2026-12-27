@@ -22,10 +22,10 @@ import {
 } from './special-characters-data';
 import type { SpecialCharacter, SpecialCharacterCategory } from './special-characters-data';
 
-import '../pickers/Pickers.css';
+import './SpecialCharacters.css';
 
 /**
- * Insert > Special characters (gslides-parity SPEC-2 0.36, 6.2, section 10): a category
+ * Insert > Special characters: a category
  * dropdown, a search field by name, a grid of glyphs and a Recent row. A click inserts at the
  * caret through the editor's handle (`text.insert` at the caret's offset) and keeps the dialog
  * open, announcing the character's name; with no caret the first pick creates a text box as an
@@ -135,92 +135,54 @@ export function SpecialCharactersDialog() {
     <Dialog
       title={words.title}
       onClose={shell.closeDialog}
-      width={560}
+      width={620}
       control="dialog.specialCharacters"
       className="ts-special-characters"
     >
-      <div className="ts-dialog-modes">
-        <label className="ts-dialog-field">
-          <span className="ts-dialog-field-label">Category</span>
-          <Select<SpecialCharacterCategory>
-            value={category ?? ''}
-            options={SPECIAL_CHARACTER_CATEGORIES.map((each) => ({ value: each, label: each }))}
-            label="Category"
-            control="dialog.specialCharacters.category"
-            onChange={setCategory}
-            tip={{
-              name: 'Category',
-              doc: 'Arrows, punctuation, currency, math, symbols or emoji',
-            }}
-          />
-        </label>
-        <label className="ts-dialog-field">
-          <span className="ts-dialog-field-label">{words.search}</span>
-          <input
-            type="search"
-            value={query}
-            placeholder={words.search}
-            aria-label={words.search}
-            data-control="dialog.specialCharacters.search"
-            autoComplete="off"
-            spellCheck={false}
-            {...searchTip}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              searchTip.onKeyDown(event);
-              if (event.key === 'ArrowDown') {
-                event.preventDefault();
-                grid.current?.focus();
-              }
-            }}
-          />
-        </label>
+      <div className="ts-char-tools">
+        <Select<SpecialCharacterCategory>
+          value={category ?? ''}
+          options={SPECIAL_CHARACTER_CATEGORIES.map((each) => ({ value: each, label: each }))}
+          label="Category"
+          control="dialog.specialCharacters.category"
+          onChange={setCategory}
+          tip={{
+            name: 'Category',
+            doc: 'Arrows, punctuation, currency, math, symbols or emoji',
+          }}
+        />
+        <input
+          className="pt-field"
+          type="search"
+          value={query}
+          placeholder={words.search}
+          aria-label={words.search}
+          data-control="dialog.specialCharacters.search"
+          autoComplete="off"
+          spellCheck={false}
+          {...searchTip}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            searchTip.onKeyDown(event);
+            if (event.key === 'ArrowDown') {
+              event.preventDefault();
+              grid.current?.focus();
+            }
+          }}
+        />
       </div>
-      {recent.length > 0 ? (
-        <div className="ts-dialog-field">
-          <span className="ts-dialog-field-label">{words.recent}</span>
-          <div
-            className="ts-picker-grid"
-            role="list"
-            aria-label={words.recent}
-            style={{ gridTemplateColumns: `repeat(${GRID_COLUMNS}, 40px)` }}
-          >
-            {recent.map((char) => (
-              <button
-                key={char}
-                type="button"
-                role="listitem"
-                className="ts-picker-tile"
-                aria-label={specialCharacterName(char)}
-                data-control="dialog.specialCharacters.recent"
-                onClick={() =>
-                  insert({ char, name: specialCharacterName(char), category: 'Symbols' })
-                }
-                {...tipProps({ name: specialCharacterName(char) })}
-              >
-                {char}
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : null}
       {results.length === 0 ? (
-        <p className="ts-dialog-empty">{words.empty}</p>
+        <p className="ts-dialog-empty ts-chars-empty">{words.empty}</p>
       ) : (
         <div
           ref={grid}
-          className="ts-picker-grid pt-scroll"
+          className="ts-chars pt-scroll"
           role="grid"
           aria-label="Characters"
           aria-activedescendant={
             active === undefined ? undefined : `ts-char-${active.char.codePointAt(0)}`
           }
           tabIndex={0}
-          style={{
-            gridTemplateColumns: `repeat(${GRID_COLUMNS}, 40px)`,
-            maxHeight: 280,
-            overflowY: 'auto',
-          }}
           data-control="dialog.specialCharacters.grid"
           {...gridTip}
           onKeyDown={(event) => {
@@ -247,7 +209,7 @@ export function SpecialCharactersDialog() {
               role="gridcell"
               aria-label={entry.name}
               aria-selected={at === index}
-              className={cn('ts-picker-tile', at === index && 'is-active')}
+              className={cn('ts-char', at === index && 'is-active')}
               data-control={`dialog.specialCharacters.pick.${entry.char.codePointAt(0)}`}
               {...tipProps({ name: entry.name })}
               onMouseEnter={(event) => {
@@ -264,14 +226,37 @@ export function SpecialCharactersDialog() {
           ))}
         </div>
       )}
-      <p
-        className="ts-dialog-hint"
-        role="status"
-        aria-live="polite"
-        data-control="dialog.specialCharacters.notice"
-      >
-        {notice ?? ''}
-      </p>
+      <div className="ts-dialog-field">
+        <div className="ts-char-recent-head">
+          <span className="ts-dialog-field-label">{words.recent}</span>
+          <span
+            className="ts-dialog-hint"
+            role="status"
+            aria-live="polite"
+            data-control="dialog.specialCharacters.notice"
+          >
+            {notice ?? ''}
+          </span>
+        </div>
+        <div className="ts-char-recent pt-scroll-x" role="list" aria-label={words.recent}>
+          {recent.map((char) => (
+            <button
+              key={char}
+              type="button"
+              role="listitem"
+              className="ts-char"
+              aria-label={specialCharacterName(char)}
+              data-control="dialog.specialCharacters.recent"
+              onClick={() =>
+                insert({ char, name: specialCharacterName(char), category: 'Symbols' })
+              }
+              {...tipProps({ name: specialCharacterName(char) })}
+            >
+              {char}
+            </button>
+          ))}
+        </div>
+      </div>
       {error !== null ? (
         <p className="ts-dialog-error" role="alert">
           {error}

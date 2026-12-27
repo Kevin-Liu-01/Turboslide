@@ -1,27 +1,27 @@
-/* The position control: X, Y, W, H and Z as five steppers in a two-column grid (stepper.css
-   draws the 22px buttons and the field; this sheet arranges them and adds the 12px key before
-   each), then the sheet note in 11px titanium with the off-sheet lint mark. Sits in a wide
-   inspector row, which draws the one rule (SPEC 2.2 line law). */
+/* The position box as pills: X beside Y, W beside H, then the stacking order. */
 .ts-ctl-pos {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
   min-width: 0;
 }
 
 .ts-ctl-pos-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, auto));
-  column-gap: 16px;
-  row-gap: 4px;
-  justify-content: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .ts-ctl-pos-field {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--pt-ctl-h);
+  padding: 0 4px 0 12px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
 }
 
 .ts-ctl-pos-field[data-field='z'] {
@@ -29,35 +29,24 @@
 }
 
 .ts-ctl-pos-key {
-  display: inline-block;
-  width: 14px;
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 12px;
-  color: var(--pt-titanium);
-  text-align: center;
+  margin-right: auto;
+  color: var(--pt-ink-2);
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-ctl-pos .pt-ib.ts-ctl-step {
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  justify-content: center;
-  font-family: var(--pt-display);
-  font-size: 15px;
-  line-height: 1;
-  font-weight: 400;
+  width: 24px;
 }
 
 .ts-ctl-pos-number {
-  width: 56px;
+  width: 42px;
 }
 
 .ts-ctl-pos-note {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
 }

@@ -831,12 +831,9 @@ test(title('present.presenter.sentence-case'), async () => {
   await ctl(presenter, 'presenter').waitFor({ timeout: 20_000 });
   await presenter.waitForTimeout(500);
   const facts = await presenter.evaluate(() => {
-    const probe = document.createElement('span');
-    probe.style.color = 'var(--pt-ink-2)';
-    document.body.appendChild(probe);
-    const ink2 = getComputedStyle(probe).color;
-    probe.remove();
     const root = document.querySelector('[data-control="presenter"]') ?? document.body;
+    const timer = root.querySelector('[data-control="presenter.elapsed"]');
+    const clock = root.querySelector('[data-control="presenter.clock"]');
     const labels = [...root.querySelectorAll('*')]
       .filter(
         (el) =>
@@ -849,15 +846,12 @@ test(title('present.presenter.sentence-case'), async () => {
         const cs = getComputedStyle(el);
         return {
           text: el.textContent?.trim() ?? '',
-          size: parseFloat(cs.fontSize),
-          color: cs.color,
           transform: cs.textTransform,
         };
       });
     const arrows = ['presenter.previous', 'presenter.next'].map((c) => {
       const el = document.querySelector(`[data-control="${c}"]`);
       if (!el) return null;
-      const cs = getComputedStyle(el);
       const r = el.getBoundingClientRect();
       return {
         c,
@@ -866,38 +860,36 @@ test(title('present.presenter.sentence-case'), async () => {
           el.getAttribute('data-tip') ??
           el.textContent?.trim() ??
           '',
-        color: cs.color,
         size: Math.round(r.height),
-        /* on the first slide Previous is disabled and reads the disabled token on purpose
-           (chrome.disabled.token-both-appearances); the row's ink-2 is the enabled arrow's */
-        disabled: el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true',
       };
     });
-    return { ink2, labels, arrows };
+    return {
+      timer: {
+        name: timer?.getAttribute('aria-label') ?? '',
+        text: timer?.textContent?.trim() ?? '',
+      },
+      clock: { tag: clock?.tagName ?? '', text: clock?.textContent?.trim() ?? '' },
+      labels,
+      arrows,
+    };
   });
   await presenter.close();
   await leaveShow().catch(() => undefined);
   test.info().annotations.push({ type: 'presenter', description: JSON.stringify(facts) });
-  const words = facts.labels.map((l) => l.text);
-  expect(words, 'the labels read Timer and Time').toEqual(
-    expect.arrayContaining(['Timer', 'Time']),
-  );
+  /* the figures say what they are by their form; the timer's name is there for a screen reader */
+  expect(facts.timer.name, 'the timer is named').toBe('Timer');
+  expect(facts.timer.text, 'the timer counts').toMatch(/^\d{1,2}:\d{2}(:\d{2})?$/);
+  expect(facts.clock.tag, 'the clock is a time').toBe('TIME');
+  expect(facts.clock.text, 'the clock reads a time').toMatch(/^\d{1,2}:\d{2}/);
   for (const l of facts.labels) {
     expect(l.text, 'sentence case, no capitals').toMatch(/^[A-Z][a-z]+( [a-z]+)*$/);
     expect(l.transform, 'no text-transform').not.toBe('uppercase');
-    expect(Math.abs(l.size - 12.5) < 0.3, `${l.text} at 12.5 px (${l.size})`).toBe(true);
-    expect(l.color, `${l.text} in ink-2`).toBe(facts.ink2);
   }
   for (const a of facts.arrows) {
     expect(a, 'the arrow is drawn').not.toBeNull();
     expect(a!.label, 'named Previous slide or Next slide').toMatch(/^(Previous slide|Next slide)/);
-    if (!a!.disabled) expect(a!.color, 'in ink-2').toBe(facts.ink2);
-    expect(a!.size, 'at 32 px').toBe(32);
+    expect(a!.size, 'at 40 px or more').toBeGreaterThanOrEqual(40);
   }
-  expect(
-    facts.arrows.some((a) => a !== null && !a.disabled),
-    'at least one arrow is enabled and read in ink-2',
-  ).toBe(true);
 });
 
 test(title('brand.frame.toggles'), async () => {

@@ -8,13 +8,12 @@ import { tipProps } from '../Tooltip';
 import type { SectionWrite } from './fields';
 
 /**
- * Alt text (gslides-parity SPEC-2 0.51, 2.5.6, section 5; R05 B7, Cmd+Option+Y): the description
+ * Alt text: the description
  * a screen reader reads, on every block. One `block.setAlt` on blur when the text changed: the
  * action writes the block's own `alt`, or the asset's description on a block that shows an asset
  * (two pictures of one asset share one description), and its output names where it went.
  *
- * The focus (docs/archive/rounds/POLISH.md 2.5 item 45; the polish round's fix round 2, the row
- * `images.alt.focused-empty`): the panel focuses the field marked `data-autofocus` when a row
+ * The focus: the panel focuses the field marked `data-autofocus` when a row
  * opens it at this section (FormatOptions.tsx), a call that does nothing while the field is not
  * drawn or not enabled yet. The section hands the focus to its own field once the field is drawn
  * and enabled, on the frames after it mounts and again when it becomes enabled, while nothing
@@ -104,12 +103,11 @@ export function AltTextSection({ block, asset, write }: AltTextSectionProps) {
     );
   };
   return (
-    <label className="ts-fo-alt">
-      <span className="ts-fo-field-label">{words.description}</span>
-      {/* the field the panel focuses when a row opens it on this section (docs/archive/rounds/POLISH.md item 45;
-          FormatOptions.tsx reads data-autofocus, build/b4.md R3), so the seller types at once */}
+    <>
+      {/* data-autofocus: the field the panel focuses when a row opens it on this section */}
       <textarea
         ref={field}
+        className="pt-field"
         value={draft ?? current}
         aria-label={words.description}
         data-control="formatOptions.altText.description"
@@ -123,6 +121,6 @@ export function AltTextSection({ block, asset, write }: AltTextSectionProps) {
           commit();
         }}
       />
-    </label>
+    </>
   );
 }

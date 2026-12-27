@@ -634,7 +634,7 @@ export function sessionContextTarget(input: {
  * outside every transient surface and ends the parked session in its capture phase (onDocPointerDown).
  */
 export const CHROME_TRANSIENT_SELECTOR =
-  '[role="toolbar"], .ts-tb-tail, .ts-plate-anchored, .ts-layout-plate, .ts-context-menu, .ts-menubar, .ts-menu';
+  '[role="toolbar"], .ts-tb-tail, .ts-plate-anchored, .ts-layout-plate, .ts-context-menu, .ts-menubar, .ts-menus-key, .ts-menu';
 
 /**
  * A chrome field that acts on the session's range and hands the focus back when it is done (the
@@ -2907,7 +2907,11 @@ export function InlineText({
       width: plateFrame?.width ?? width,
       height: plateFrame?.height ?? height,
       origin: plateFrame ?? { left: stage?.left ?? 0, top: stage?.top ?? 0 },
-      view: { width: window.innerWidth, height: window.innerHeight },
+      /* the stage cuts what stands past its edge, and a docked panel moves that edge in */
+      view: {
+        width: Math.min(window.innerWidth, stage?.right ?? window.innerWidth),
+        height: window.innerHeight,
+      },
     });
   };
 
@@ -2958,7 +2962,7 @@ export function InlineText({
         <div className="ts-link-pop-row">
           <input
             ref={linkField}
-            className="ts-run-link"
+            className="pt-field ts-run-link"
             type="url"
             value={linkValue}
             placeholder="https://"

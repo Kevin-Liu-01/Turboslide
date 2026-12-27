@@ -9,14 +9,13 @@ import {
 import type { Dash, LineEnd } from '@turboslide/schema/shapes';
 
 import { FORMAT } from '../menus/strings';
-import { Note, PanelButton, SelectField, SliderField } from './fields';
+import { PanelButton, SelectField, SliderField, ValueField } from './fields';
 import type { SectionWrite } from './fields';
 
 /**
- * The Line section (gslides-parity SPEC-2 2.4, section 5; R05 A10): Line kind (Line, Arrow, Elbow
- * connector, Curved connector; the path kinds read only), Line start, Line end, Weight, Dash,
- * Bend on a connector, the point count of a path kind (Edit points is round three) and Detach for
- * an attached end (0.103). Every control is one `line.set`.
+ * The Line section: the line's kind (a drawn path shows its kind and its point count), its ends,
+ * weight, dash, the bend of a connector and Detach for an attached end. Every control is one
+ * `line.set`.
  */
 export type LineSectionProps = { block: ShapeBlock; write: SectionWrite };
 
@@ -57,15 +56,13 @@ export function LineSection({ block, write }: LineSectionProps) {
     <>
       {isPath ? (
         <>
-          <div className="ts-fo-row">
-            <span className="ts-fo-field-label">{words.kind}</span>
-            <span>{PATH_LABELS[block.shape] ?? block.shape}</span>
-          </div>
-          <div className="ts-fo-row">
-            <span className="ts-fo-field-label">{words.points}</span>
-            <span data-control="formatOptions.line.points">{block.points?.length ?? 0}</span>
-            <Note>{words.pointsNote}</Note>
-          </div>
+          <ValueField label={words.kind} value={PATH_LABELS[block.shape] ?? block.shape} />
+          <ValueField
+            label={words.points}
+            value={block.points?.length ?? 0}
+            control="formatOptions.line.points"
+            doc={words.pointsNote}
+          />
         </>
       ) : (
         <SelectField<string>
@@ -126,26 +123,22 @@ export function LineSection({ block, write }: LineSectionProps) {
         />
       ) : null}
       {block.connect?.start !== undefined || block.connect?.end !== undefined ? (
-        <div className="ts-fo-row">
+        <>
           {(['start', 'end'] as const).map((which) => {
             const attached = block.connect?.[which];
             if (attached === undefined) return null;
             return (
-              <div key={which} className="ts-fo-buttons">
-                <span className="ts-fo-note">
-                  {words.attached(which === 'start' ? words.start : words.end, attached.block)}
-                </span>
-                <PanelButton
-                  label={FORMAT.detach}
-                  control={`formatOptions.line.detach.${which}`}
-                  onClick={() => set({ connect: { [which]: null } })}
-                  disabled={write.busy}
-                  doc="The end stays where it is and stops following the shape"
-                />
-              </div>
+              <PanelButton
+                key={which}
+                label={`${FORMAT.detach} ${(which === 'start' ? words.start : words.end).toLowerCase()}`}
+                control={`formatOptions.line.detach.${which}`}
+                onClick={() => set({ connect: { [which]: null } })}
+                disabled={write.busy}
+                doc={`${words.attached(which === 'start' ? words.start : words.end, attached.block)}. The end stays where it is and stops following the shape`}
+              />
             );
           })}
-        </div>
+        </>
       ) : null}
     </>
   );

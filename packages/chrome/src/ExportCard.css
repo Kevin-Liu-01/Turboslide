@@ -1,25 +1,22 @@
-/* The export card (ExportCard.tsx, docs/REBUILD.md R9): the small floating plate of tokens.css
-   (.pt-float: the frame, the 6 px corner, the ring) on paper, at the bottom right 8 px above the
-   bottom bar (or the phone's bottom toolbar) and 8 px from the right edge. A 16 px glyph, the file
-   name over the line, then the one action and the X. It fades and rises 4 px over the in duration
-   and leaves over the out duration, and takes the pointer only while on; nothing in it loops. */
 .ts-export-card {
   position: fixed;
-  right: 8px;
-  bottom: calc(var(--pt-status-h, 32px) + 8px);
+  right: 16px;
+  bottom: calc(var(--pt-status-h, 32px) + 16px);
   z-index: var(--ts-layer-toast);
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  width: min(360px, calc(100vw - 16px));
-  padding: 6px 4px 6px 12px;
+  gap: 12px;
+  width: min(400px, calc(100vw - 32px));
+  min-height: 72px;
+  padding: 14px;
+  border-radius: var(--pt-radius-lg);
   background: var(--pt-paper);
   color: var(--pt-ink);
-  font: 13px/1.4 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs) / 1.4 var(--pt-text);
   opacity: 0;
-  transform: translateY(var(--pt-rise));
+  transform: translateY(var(--pt-rise)) scale(0.97);
+  transform-origin: right bottom;
   transition:
     opacity var(--pt-dur-out) var(--pt-ease),
     transform var(--pt-dur-out) var(--pt-ease);
@@ -28,96 +25,79 @@
 
 .ts-export-card.is-on {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
   transition:
     opacity var(--pt-dur-in) var(--pt-ease),
-    transform var(--pt-dur-in) var(--pt-ease);
+    transform var(--pt-dur-spring) var(--pt-spring);
   pointer-events: auto;
 }
 
-.ts-export-card > svg {
+.ts-export-card-pic {
   flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: calc(14px * var(--ts-round));
+  background: var(--pt-ground);
+  color: var(--pt-ink);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-export-card-pic svg {
+  width: 20px;
+  height: 20px;
   fill: currentColor;
+}
+
+.ts-export-card[data-state='saved'] .ts-export-card-pic {
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
+}
+
+.ts-export-card[data-state='failed'] .ts-export-card-pic {
+  background: color-mix(in oklab, var(--pt-status-refused) 16%, var(--pt-paper));
+  color: var(--pt-status-refused);
 }
 
 .ts-export-card-text {
   flex: 1 1 auto;
   min-width: 0;
   display: grid;
+  gap: 1px;
 }
 
 .ts-export-card-name {
-  font-weight: 500;
-  white-space: nowrap;
   overflow: hidden;
+  font: inherit;
+  font-size: var(--pt-fs-lg);
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ts-export-card-line {
-  color: var(--pt-ink-2);
-  white-space: nowrap;
   overflow: hidden;
+  color: var(--pt-dim);
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
+/* a refusal is read whole */
 .ts-export-card[data-state='failed'] .ts-export-card-line {
-  color: var(--pt-ink);
+  color: var(--pt-ink-2);
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
-.ts-export-card-action,
-.ts-export-card-x {
-  appearance: none;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: var(--pt-radius-sm);
-  color: var(--pt-ink);
-  cursor: pointer;
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font: 500 13px/1 var(--pt-text);
+.ts-export-card .pt-ib {
+  flex: 0 0 auto;
 }
 
-.ts-export-card-action {
-  padding: 0 10px;
-}
-
-.ts-export-card-x {
-  width: 32px;
-  padding: 0;
-}
-
-.ts-export-card-x svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-}
-
-.ts-export-card-action:hover,
-.ts-export-card-x:hover {
-  border-color: var(--pt-edge);
-}
-
-.ts-export-card-action:focus-visible,
-.ts-export-card-x:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
-}
-
-/* the phone layout's toolbar is the bottom row (PhoneEditor.css): the card stands on it */
+/* on a phone the card stands on the bottom row */
 @media (max-width: 719px) {
   .ts-export-card {
-    bottom: calc(var(--pt-tool-h, 40px) + env(safe-area-inset-bottom, 0px) + 8px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-export-card,
-  .ts-export-card.is-on {
-    transition: none;
-    transform: none;
+    right: 12px;
+    bottom: calc(var(--pt-tool-h, 40px) + env(safe-area-inset-bottom, 0px) + 12px);
+    width: calc(100vw - 24px);
   }
 }

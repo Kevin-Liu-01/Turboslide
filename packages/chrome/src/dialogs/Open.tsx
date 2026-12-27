@@ -13,7 +13,7 @@ import { recentRowsOf, withRecent } from './recent-rows';
 import './upload.css';
 
 /**
- * File > Open (gslides-parity SPEC 2.1, 12 "Dialogs"; Cmd+O): a search field and this studio's
+ * File > Open: a search field and this studio's
  * presentations newest first (deck.list), an Upload tab that takes a Turboslide bundle (.zip),
  * and Open. A .pptx is refused with the sentence of SPEC 12. Opening navigates to /edit/<id>.
  */
@@ -22,7 +22,7 @@ export function OpenDialog() {
   const { input } = shell;
   const [tab, setTab] = useState<'presentations' | 'upload'>('presentations');
   const [query, setQuery] = useState('');
-  /* this browser's own decks first (docs/archive/rounds/POLISH.md item 75): the mirror's rows draw the moment
+  /* this browser's own decks first: the mirror's rows draw the moment
      the dialog opens; the store's listing replaces them when it lands and is marked busy until then */
   const [decks, setDecks] = useState<ReadonlyArray<DeckHeadRow> | null>(() =>
     recentRowsOf(input.recentDecks),
@@ -35,7 +35,7 @@ export function OpenDialog() {
   const [over, setOver] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  /* the zone takes a dropped file (docs/archive/rounds/POLISH.md item 88) */
+  /* the zone takes a dropped file */
   const takeFile = (picked: File | null | undefined) => {
     setError(null);
     setFile(picked ?? null);
@@ -111,7 +111,7 @@ export function OpenDialog() {
     <Dialog
       title={DIALOGS.open.title}
       onClose={shell.closeDialog}
-      width={560}
+      width={600}
       control="dialog.open"
       cancel
       actions={[
@@ -140,6 +140,7 @@ export function OpenDialog() {
       {tab === 'presentations' ? (
         <>
           <input
+            className="pt-field is-hero"
             type="search"
             value={query}
             placeholder={DIALOGS.open.search}
@@ -154,7 +155,11 @@ export function OpenDialog() {
             <ul className="ts-dialog-list is-loading" aria-busy="true" aria-label="Loading" />
           ) : null}
           {decks !== null && rows.length === 0 ? (
-            <p className="ts-dialog-empty">No presentations match</p>
+            <p className="ts-dialog-empty">
+              {decks.length === 0
+                ? 'You have no other presentations yet'
+                : 'No presentations match'}
+            </p>
           ) : null}
           {rows.length > 0 ? (
             <ul
@@ -216,7 +221,7 @@ export function OpenDialog() {
           />
           <button
             type="button"
-            className="pt-ib"
+            className="pt-ib is-soft"
             data-control="dialog.open.upload.button"
             onClick={() => fileInput.current?.click()}
             {...tipProps({
@@ -224,7 +229,7 @@ export function OpenDialog() {
               doc: 'A Turboslide bundle (.zip) from Download, or from the command line',
             })}
           >
-            <span className="pt-lb">Select a file from your device</span>
+            <span className="pt-lb">Select a File From Your Device</span>
           </button>
           {file !== null ? (
             <span className="ts-upload-file" data-control="dialog.open.upload.name">

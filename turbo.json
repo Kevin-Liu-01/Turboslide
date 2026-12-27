@@ -8,7 +8,7 @@
     },
     "@turboslide/studio#build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "public/_site/**"]
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "public/_site/**"]
     },
     "generate": {
       "outputs": ["generated/**"]

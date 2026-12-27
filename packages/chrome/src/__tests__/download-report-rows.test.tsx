@@ -7,7 +7,7 @@ import { workedDocument } from '@turboslide/schema/fixtures';
 
 import { DownloadDialog, exportReportRows } from '../dialogs/Download';
 import { DEFAULT_SETTINGS, buildMenuContext } from '../editor-shell';
-import type { ExportProgress } from '../ExportMenu';
+import type { ExportProgress } from '../export-run';
 import type { EditorShellInput } from '../editor-shell';
 import { EditorShellContext } from '../editor-shell-context';
 import type { EditorShellState } from '../editor-shell-context';

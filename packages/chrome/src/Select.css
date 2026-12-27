@@ -1,13 +1,5 @@
-/* The dropdown (Select.tsx, docs/DROPDOWNS.md 3.7). The trigger is a field: the --pt-field
-   boundary, the 6 px corner, paper, ink in Inter with tabular figures, the sprite's chevron on the
-   right; 32 px for dialogs, panels and pages (`is-field`, the old tokens.css select rule) and 22 px
-   for the inspector's rows (`is-compact`, the old inspector select). A site's own class sets its
-   width, margin, or a row height of its own. The list and its rows are the menu's (Menu.css shares
-   `.ts-dropdown-list` and `.ts-dropdown-option` with `.ts-menu` and `.ts-menu-item`); this file
-   adds the list's height cap, the tabular figures of its rows, the description row and the
-   heading row. Every class carries the `ts-dropdown` prefix: `.ts-select` is the editor's
-   selection ring (Overlay.css). Colours are tokens only, so the dropdown draws the same in every
-   theme and follows both appearances. */
+/* The dropdown (docs/redesign/WASH.md 7): a field on the control's tone whose list is the menu's
+   plate and rows (Menu.css). The system's own select is never drawn. */
 .ts-dropdown {
   display: contents;
 }
@@ -19,44 +11,44 @@
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
-  height: 32px;
-  min-height: 32px;
+  height: var(--pt-ctl-h);
+  min-height: var(--pt-ctl-h);
   margin: 0;
-  padding: 0 28px 0 10px;
-  border: 1px solid var(--pt-field);
+  padding: 0 34px 0 14px;
+  border: 0;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  background: var(--pt-tone);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
   color: var(--pt-ink);
-  font: 13px/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs)/1 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
   text-align: left;
   appearance: none;
   cursor: pointer;
 }
 
+.ts-dropdown-trigger:hover:not(:disabled, [aria-disabled='true']),
+.ts-dropdown-trigger[aria-expanded='true'] {
+  background: var(--pt-tone-2);
+}
+
 .ts-dropdown-trigger.is-compact {
-  height: 22px;
-  min-height: 22px;
+  height: 32px;
+  min-height: 32px;
   min-width: 96px;
   max-width: 220px;
-  padding: 0 24px 0 8px;
-  font-size: 12px;
+  padding: 0 28px 0 12px;
+  border-radius: var(--pt-radius);
 }
 
-.ts-dropdown-trigger:hover {
-  border-color: var(--pt-ink-2);
-}
-
-.ts-dropdown-trigger:focus-visible,
-.ts-dropdown-trigger[aria-expanded='true'] {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+.ts-dropdown-trigger:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-dropdown-trigger:disabled,
 .ts-dropdown-trigger[aria-disabled='true'] {
   color: var(--pt-disabled);
-  border-color: var(--pt-hair-soft);
   cursor: default;
 }
 
@@ -67,10 +59,6 @@
   align-items: center;
   min-width: 0;
 }
-
-/* the shown words and the sizers share one grid cell, so the cell is as wide as the widest label
-   the trigger may show (Select.tsx; the dropdown round's last visual pass, F1); a site's width or
-   the compact maximum still bounds it, and the shown words then end in an ellipsis */
 .ts-dropdown-shown,
 .ts-dropdown-sizer {
   grid-area: 1 / 1;
@@ -78,6 +66,7 @@
 }
 
 .ts-dropdown-shown {
+  line-height: 1.4;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -107,7 +96,7 @@
 }
 
 .ts-dropdown-trigger.is-placeholder .ts-dropdown-text {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-dropdown-trigger:disabled .ts-dropdown-text,
@@ -119,19 +108,19 @@
 .ts-dropdown-chevron {
   display: inline-flex;
   flex: 0 0 auto;
-  color: var(--pt-ink-2);
+  color: var(--pt-dim);
 }
 
 .ts-dropdown-chevron {
   position: absolute;
   top: 50%;
-  right: 8px;
+  right: 12px;
   transform: translateY(-50%);
   pointer-events: none;
 }
 
 .ts-dropdown-trigger.is-compact .ts-dropdown-chevron {
-  right: 5px;
+  right: 9px;
 }
 
 .ts-dropdown-trigger:disabled .ts-dropdown-chevron,
@@ -146,14 +135,9 @@
   height: 14px;
   fill: currentColor;
 }
-
-/* the list: as wide as its longest row from its trigger's width (place() writes min-width, which
-   wins over this max-width when the trigger is wider) to 320 px; ten rows tall at most with the
-   plate's padding and its 1 px border (SELECT_MAX_HEIGHT, the list is border-box), longer lists
-   scroll in the shared scrollbar (tokens.css, no rule here) */
 .ts-dropdown-list {
   min-width: 0;
-  max-height: 290px;
+  max-height: 416px;
 }
 
 .ts-dropdown-list[hidden] {
@@ -166,16 +150,16 @@
 
 .ts-dropdown-option.has-description {
   height: auto;
-  min-height: 28px;
-  padding-top: 4px;
-  padding-bottom: 4px;
+  min-height: var(--pt-row-h);
+  padding-top: 8px;
+  padding-bottom: 8px;
   row-gap: 2px;
 }
 
 .ts-dropdown-description {
   grid-column: 2 / 4;
-  color: var(--pt-titanium);
-  font-size: 12px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   line-height: 1.35;
   white-space: normal;
 }
@@ -187,16 +171,11 @@
 .ts-dropdown-heading {
   display: flex;
   align-items: center;
-  height: 24px;
-  padding: 0 12px 0 38px;
-  color: var(--pt-titanium);
-  font-size: 12px;
+  height: 32px;
+  padding: 0 12px 0 40px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
 }
-
-/* forced colours (Windows High Contrast): the system draws every boundary and outline in one
-   colour, so the 1 px focus outline over the 1 px border read as no focus at all (the keyboard
-   verifier's pass 1 on the round, finding 2). The ring stands 1 px outside the border at 2 px in
-   the system's Highlight; a disabled trigger reads GrayText. The lit row is Menu.css's. */
 @media (forced-colors: active) {
   .ts-dropdown-trigger:focus-visible,
   .ts-dropdown-trigger[aria-expanded='true'] {
@@ -211,6 +190,5 @@
   .ts-dropdown-trigger:disabled .ts-dropdown-chevron,
   .ts-dropdown-trigger[aria-disabled='true'] .ts-dropdown-chevron {
     color: GrayText;
-    border-color: GrayText;
   }
 }

@@ -69,11 +69,11 @@ const MESSAGES: Record<string, string> = {
   stackedRailPairs:
     'One rail: this element stacks two or more full-height side-border children, which is two rail pairs.',
   inlineRadius:
-    'An inline radius outside the radius ladder (docs/DESIGN.md 3.1): 0, 50%, var(--pt-radius-sm), var(--pt-radius) or var(--pt-radius-lg).',
+    'An inline corner Customize cannot turn (docs/redesign/WASH.md 3): 0, 50%, a rung of the ladder (var(--pt-radius), -sm, -md, -lg, -slide or -pill), or calc(<n>px * var(--ts-round)).',
   inlineZIndex:
     'An inline z-index off the stacking scale (docs/DESIGN.md 2.6): a value under 5, var(--ts-layer-<name>), or the Layer primitive (packages/chrome/src/Layer.ts) for a floating surface.',
   inlineShadow:
-    'An inline shadow with a blur or an offset (docs/DESIGN.md 3.4): a floating plate draws the --pt-edge frame and --pt-ring (.pt-float, .pt-window).',
+    'An inline shadow with a blur or an offset (docs/DESIGN.md 3.4): a floating surface parts from the room by its tone (.pt-float, .pt-window).',
   inlineScrollbar:
     'An inline scrollbar style (docs/DESIGN.md 6.5): every scroller draws the one scrollbar of tokens.css; only scrollbarWidth "none" hides a bar.',
   scrollbarText:

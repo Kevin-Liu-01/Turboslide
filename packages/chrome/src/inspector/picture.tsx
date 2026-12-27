@@ -12,26 +12,24 @@ import type { PictureTarget } from '../editor-shell';
 import { FORMAT, PROMPTS } from '../menus/strings';
 import { ShapePicker } from '../pickers/ShapePicker';
 import { tipProps } from '../Tooltip';
-import { ColorRow, Note, PanelButton, SelectField, SliderField, ToggleRow } from './fields';
+import {
+  ColorRow,
+  DisclosureField,
+  PanelButton,
+  SelectField,
+  SliderField,
+  ToggleRow,
+} from './fields';
 import type { SectionWrite } from './fields';
 
 /**
- * Image options and Adjustments (gslides-parity SPEC-2 0.17, 2.5, section 5; R05 B11; docs/archive/rounds/POLISH.md
- * item 40): the picture's panel in the seller's words. The name of the picture (its file's name as
- * the asset's id reads it), Replace image, Use on every slide, Crop image, Reset image, a labelled
- * Crop anchor (Top or Centre while no trim is set), Mask (a shape picker and None), the Caption
- * field, and Border (weight, dash, colour), the tail's word, on a shot and a picture object;
- * Transparency, Brightness and Contrast as sliders with a value field and Reset on a shot, a
- * picture and an icon (transparency only). Each control is one action call: `block.crop` through
- * the handle, `block.mask`, `block.resetImage`, `block.set /frame`, `block.set /crop`,
- * `block.adjust`. No generated row draws for a picture (format-sections.ts routes them away), so
- * the id, the role, the resample rule and the twins never reach the panel (audit-media item 7).
+ * Image options and Adjustments: the picture's name, its caption, Replace, Crop and Reset, the crop
+ * anchor, the mask, the border, and the three sliders. Each control is one action call. No
+ * generated row draws for a picture (format-sections.ts routes them away), so the id, the role,
+ * the resample rule and the twins never reach the panel.
  */
 
-/**
- * The words of item 40 that are not in `FORMAT.picture` yet: the request build/b4.md R4 moves
- * `border` and `name` into `packages/chrome/src/menus/strings.ts` and this table goes.
- */
+/** The words the shared table does not carry. */
 const PICTURE_WORDS = { border: 'Border', name: 'Name' } as const;
 
 /** The picture's name as a seller reads it: the asset's id with its dashes as spaces. */
@@ -44,10 +42,8 @@ export function pictureNameOfAsset(
   return words === '' ? fallback : words[0]?.toUpperCase() + words.slice(1);
 }
 /**
- * The caption of a shot (docs/archive/rounds/PRODUCT.md section 2 rank 10; the right click row Add a caption
- * writes the same field): a text field with the prompt "Add a caption", committed on Enter and on
- * blur as one `block.set /caption`; an emptied field removes the caption, so the figure draws no
- * figcaption. A picture object (the covering `picture` block) carries no caption.
+ * The caption of a shot: it commits on Enter and on blur as one `block.set /caption`, and an
+ * emptied field removes the caption.
  */
 function CaptionField({
   value,
@@ -59,9 +55,8 @@ function CaptionField({
   onCommit: (caption: string | undefined) => void;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
-  /* the draft as the handlers read it: Enter commits and blurs in one event, and the blur's
-     commit would read the draft of the render its handler was bound in and write the caption a
-     second time (the fields.tsx NumberField rule, docs/archive/rounds/RETURN.md 2.14 item 3) */
+  /* Enter commits and blurs in one event; the ref is cleared before the write, so one typed
+     caption is one write */
   const draftRef = useRef<string | null>(null);
   const tip = tipProps({
     name: 'Caption',
@@ -78,7 +73,7 @@ function CaptionField({
     onCommit(next === '' ? undefined : next);
   };
   return (
-    <label className="ts-fo-field ts-fo-caption">
+    <label className="ts-fo-field">
       <span className="ts-fo-field-label">Caption</span>
       <input
         type="text"
@@ -169,7 +164,7 @@ export function PictureSection({ block, write, uploadPicture, say }: PictureSect
     for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
     set('/frame', Object.keys(next).length === 0 ? undefined : next);
   };
-  /* Border weight None on a shot takes the hairline too (docs/archive/rounds/POLISH.md item 38): a picture
+  /* Border weight None on a shot takes the hairline too: a picture
      inserted before the round, which draws sheet.css's hairline, loses it here */
   const setWeight = (weight: number) => {
     const next: Record<string, unknown> = { ...frame };
@@ -223,9 +218,13 @@ export function PictureSection({ block, write, uploadPicture, say }: PictureSect
 
   return (
     <>
-      <div className="ts-fo-row" data-control="formatOptions.picture.name">
+      <div
+        className="ts-fo-field is-value"
+        data-control="formatOptions.picture.name"
+        {...tipProps({ name: pictureNameOfAsset(assetOf(block)) })}
+      >
         <span className="ts-fo-field-label">{PICTURE_WORDS.name}</span>
-        <span className="ts-fo-picture-name">{pictureNameOfAsset(assetOf(block))}</span>
+        <span className="ts-fo-value">{pictureNameOfAsset(assetOf(block))}</span>
       </div>
       {block.type === 'shot' ? (
         <CaptionField value={block.caption} disabled={write.busy} onCommit={setCaption} />
@@ -248,7 +247,6 @@ export function PictureSection({ block, write, uploadPicture, say }: PictureSect
           disabled={write.busy}
           doc="Another picture in the same box"
         />
-        {/* the picture as the kit's logo on every slide (docs/archive/rounds/PRODUCT.md 4.4; build/b5.md 0.4) */}
         <UseOnEverySlideButton block={block} />
         <PanelButton
           label={words.crop}
@@ -295,35 +293,30 @@ export function PictureSection({ block, write, uploadPicture, say }: PictureSect
         </div>
       ) : null}
       <div className="ts-fo-row">
-        <span className="ts-fo-field-label">{words.mask}</span>
-        <div className="ts-fo-buttons">
+        <DisclosureField
+          label={words.mask}
+          value={maskLabel}
+          control="formatOptions.picture.mask"
+          onToggle={() => setMaskOpen((on) => !on)}
+          open={maskOpen}
+          disabled={write.busy}
+          doc="Shows the picture inside a shape"
+        />
+        {block.mask !== undefined ? (
           <PanelButton
-            label={maskLabel}
-            icon="square-2-stack"
-            control="formatOptions.picture.mask"
-            onClick={() => setMaskOpen((on) => !on)}
-            pressed={maskOpen}
+            label="Remove Mask"
+            control="formatOptions.picture.mask.none"
+            onClick={() => mask(null)}
             disabled={write.busy}
-            doc="Shows the picture inside a shape"
+            doc="Shows the whole picture"
           />
-          {block.mask !== undefined ? (
-            <PanelButton
-              label={words.none}
-              control="formatOptions.picture.mask.none"
-              onClick={() => mask(null)}
-              disabled={write.busy}
-              doc="Removes the mask"
-            />
-          ) : null}
-        </div>
+        ) : null}
         {maskOpen ? (
-          /* seven tiles per row fit the 320 px panel (docs/archive/rounds/POLISH.md item 42; the plate's grid is
-             eight wide and clipped its last column here) */
           <ShapePicker
             onPick={mask}
             picked={block.mask}
             control="formatOptions.picture.mask"
-            columns={7}
+            columns={6}
             autoFocus
           />
         ) : null}
@@ -333,6 +326,7 @@ export function PictureSection({ block, write, uploadPicture, say }: PictureSect
         <div className="ts-fo-fields is-two">
           <SelectField<string>
             label={`${PICTURE_WORDS.border} ${words.weight.toLowerCase()}`}
+            short={words.weight}
             value={String(frame.weight ?? 0)}
             control="formatOptions.picture.frame.weight"
             options={[
@@ -346,6 +340,7 @@ export function PictureSection({ block, write, uploadPicture, say }: PictureSect
           />
           <SelectField<string>
             label={`${PICTURE_WORDS.border} ${words.dash.toLowerCase()}`}
+            short={words.dash}
             value={frame.dash ?? 'solid'}
             control="formatOptions.picture.frame.dash"
             options={DASHES.map((dash) => ({ value: dash, label: DASH_LABELS[dash] }))}
@@ -355,10 +350,10 @@ export function PictureSection({ block, write, uploadPicture, say }: PictureSect
             disabled={write.busy}
           />
         </div>
-        {/* a colour with no weight draws at 1 px (item 44; picture.ts frameDeclarations reads
-            weight 1 when the field is absent), so the pick shows at once */}
+        {/* a colour with no weight draws at 1 px, so the pick shows at once */}
         <ColorRow
           label={`${PICTURE_WORDS.border} ${words.color.toLowerCase()}`}
+          short={words.color}
           current={frame.color as Color | undefined}
           control="formatOptions.picture.frame.color"
           onPick={(value) => setFrame({ color: value ?? undefined })}
@@ -398,9 +393,7 @@ export function AdjustmentsSection({ block, write }: { block: Block; write: Sect
         disabled={write.busy}
         unit="%"
       />
-      {transparencyOnly ? (
-        <Note>An icon takes transparency only</Note>
-      ) : (
+      {transparencyOnly ? null : (
         <>
           <SliderField
             label={words.brightness}

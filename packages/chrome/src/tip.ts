@@ -229,8 +229,6 @@ function keyboardFocus(): boolean {
 function ensureLayer(): HTMLDivElement {
   if (layer !== null && layer.isConnected) return layer;
   const el = document.createElement('div');
-  /* the small floating plate of tokens.css: paper, the --pt-edge frame, the 6 px corner and the
-     ring (docs/DESIGN.md 3.2) */
   el.className = 'pt-tip pt-float';
   el.id = TIP_ID;
   el.setAttribute('role', 'tooltip');
@@ -326,13 +324,34 @@ function cancelPending(): void {
  * the accessible names and the tooltip audit stay.
  */
 
+/**
+ * True when the plate would only say what the control already shows: its own whole word with no
+ * key beside it, or a name of the open menus panel, whose plate would cover the name under it.
+ */
+function repeatsItself(anchor: HTMLElement, content: TipContent): boolean {
+  if (anchor.closest('.ts-menubar.is-panel') !== null) return true;
+  if (content.key !== undefined && content.key !== '') return false;
+  const shownText = anchor.textContent.trim().toLowerCase();
+  return (
+    shownText !== '' &&
+    shownText === content.name.trim().toLowerCase() &&
+    anchor.scrollWidth <= anchor.clientWidth
+  );
+}
+
 /** Shows the tooltip for an anchor now, replacing whatever is up. */
 export function showTooltip(anchor: HTMLElement, content: TipContent): void {
   cancelPending();
   if (tooltipsHidden() || !anchor.isConnected) return;
+  let says = content;
+  if (repeatsItself(anchor, content)) {
+    /* a refused button shows its reason in place of its own word */
+    if (anchor.getAttribute('aria-disabled') !== 'true' || !content.doc) return;
+    says = { name: content.doc };
+  }
   const el = ensureLayer();
   shown = { anchor, content };
-  renderContent(el, content);
+  renderContent(el, says);
   el.dataset.motion = motionReduced() ? 'none' : 'fade';
   el.hidden = false;
   /* the tooltip layer of the stacking scale, in the top layer over every other surface but the

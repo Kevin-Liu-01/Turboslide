@@ -1,145 +1,292 @@
-/* EditorShell (EditorShell.tsx, ViewerShell.tsx with `editor`): the editor's frame of
-   gslides-parity SPEC 1.1 over the viewer shell's root. The root stays .pt-viewer (Sidebar.css
-   and the chrome lint key on it) and becomes a five row, three column grid when .is-editor is
-   set: the title row (44), the menu bar (28), the toolbar (40) and the body (the filmstrip
-   column, the canvas column with the notes pane under the stage, the right panel column). The
-   bottom bar of the parity rounds left in the product round (docs/archive/rounds/PRODUCT.md section 2 rank 25;
-   audit-interface 35): its one control, the side panel toggle, sits in the title row's right
-   cluster and the stage keeps the 32 px. Compact mode (Ctrl+Shift+F) zeroes the menu bar and
-   toolbar rows; present mode zeroes every row but the body and closes every column but the
-   canvas. Lines (SPEC 1.2; docs/archive/rounds/RETURN.md 4.2, one --pt-hair line per boundary drawn once): the
-   title row and the toolbar draw their bottom edges, the filmstrip its right edge (Sidebar.css),
-   the right panel its left edge (Panel.css), the notes pane draws its own top edge with the
-   handle on it (NotesPane.css) and its slot draws none; the menu bar, the canvas and the body
-   draw no rule.
-   At or below 900 px the filmstrip is the overlay Sidebar.css draws (offset under the three top
-   rows here), the right panel floats over the canvas and the notes pane hides by default. */
+/* The editor's frame (docs/redesign/WASH.md 6): one band across the top, and below it the slide
+   strip, the stage and the inspector standing on the room with a gap between them. The places are
+   named areas, so Customize moves a part by naming the areas again and nothing else. */
 .pt-viewer.is-editor {
-  --ts-top-h: calc(var(--pt-title-h, 44px) + var(--pt-menu-h, 28px) + var(--pt-tool-h, 40px));
-  grid-template-columns: var(--pt-sb-w) minmax(0, 1fr) 0;
-  grid-template-rows: var(--pt-title-h, 44px) var(--pt-menu-h, 28px) var(--pt-tool-h, 40px) minmax(
-      0,
-      1fr
-    );
+  --ts-strip: calc(var(--pt-sb-w) + var(--pt-gap));
+  --ts-inspector: 0px;
+  --ts-menus: 0px;
+  --ts-tools: calc(var(--pt-tool-h) + var(--pt-gap));
+  /* how far down the work begins: a surface that floats over it starts here */
+  --ts-top-h: calc(var(--pt-title-h) + var(--ts-menus));
+  box-sizing: border-box;
+  padding: 0 var(--pt-gap) var(--pt-gap);
+  grid-template-columns: var(--ts-strip) minmax(0, 1fr) var(--ts-inspector);
+  grid-template-rows: var(--pt-title-h) var(--ts-menus) var(--ts-tools) minmax(0, 1fr);
+  grid-template-areas:
+    'band band band'
+    'menus menus menus'
+    'strip tools inspector'
+    'strip stage inspector';
+}
+
+:root[data-ui-menus='row'] .pt-viewer.is-editor {
+  --ts-menus: var(--pt-menu-h);
 }
 
 .pt-viewer.is-editor[data-rpanel] {
-  grid-template-columns: var(--pt-sb-w) minmax(0, 1fr) var(--pt-panel-w, 320px);
+  --ts-inspector: calc(var(--pt-panel-w) + var(--pt-gap));
+}
+
+/* the column is kept from the first paint for an inspector that opens with the editor, which it
+   does for a person who can edit */
+@media (min-width: 1200px) {
+  :root[data-boot-panel]
+    .pt-viewer.is-editor:not([data-settled], :has(> .ts-toolbar.is-view-only)) {
+    --ts-inspector: calc(var(--pt-panel-w) + var(--pt-gap));
+  }
+}
+
+/* and it is simply there, with no arrival */
+.pt-viewer.is-editor[data-rpanel-stands] > .ts-rpanel {
+  animation: none;
 }
 
 .pt-viewer.is-editor[data-sb='0'] {
-  grid-template-columns: 0 minmax(0, 1fr) 0;
+  --ts-strip: 0px;
 }
 
-.pt-viewer.is-editor[data-sb='0'][data-rpanel] {
-  grid-template-columns: 0 minmax(0, 1fr) var(--pt-panel-w, 320px);
+/* compact mode and Viewing draw no tools; the band stays, without the menus in compact */
+.pt-viewer.is-editor.is-compact,
+.pt-viewer.is-editor[data-edit-mode='viewing']:not(:has(> .ts-toolbar)) {
+  --ts-menus: 0px;
+  --ts-tools: 0px;
 }
 
-/* compact mode: the menu bar and the toolbar leave, the title row keeps the Show the menus chevron */
-.pt-viewer.is-editor.is-compact {
-  --ts-top-h: var(--pt-title-h, 44px);
-  grid-template-rows: var(--pt-title-h, 44px) 0 0 minmax(0, 1fr);
-}
-
-.pt-viewer.is-editor.is-compact > .ts-menubar,
+.pt-viewer.is-editor.is-compact > .ts-menubar:not(.is-panel),
+.pt-viewer.is-editor.is-compact > .ts-title-row .ts-menus-key,
 .pt-viewer.is-editor.is-compact > .ts-toolbar {
   display: none;
 }
 
-/* View > Mode > Viewing (docs/archive/rounds/RETURN.md 2.14 item 6; the matrix row view.mode.viewing-hides-toolbar):
-   the toolbar row leaves as Google's does, and Commenting and Editing keep it. EditorShell.tsx
-   stamps the root's data-edit-mode (SPEC-3 5.3) and draws no toolbar in Viewing; the row height
-   goes to zero here so the body moves up and --ts-top-h (the overlay filmstrip's offset) follows. */
-.pt-viewer.is-editor[data-edit-mode='viewing'] {
-  --pt-tool-h: 0px;
+.pt-viewer.is-editor > .ts-title-row {
+  grid-area: band;
 }
 
-.pt-viewer.is-editor[data-edit-mode='viewing'] > .ts-toolbar {
-  display: none;
+.pt-viewer.is-editor > .ts-menubar {
+  grid-area: menus;
 }
 
-/* a viewer's Viewing keeps the toolbar row for the tail's end alone, the View only button
-   (SPEC-3 6.3): the row height comes back and the toolbar is drawn without its head */
-.pt-viewer.is-editor[data-edit-mode='viewing']:has(> .ts-toolbar.is-view-only) {
-  --pt-tool-h: 40px;
-}
-
-.pt-viewer.is-editor[data-edit-mode='viewing'] > .ts-toolbar.is-view-only {
-  display: flex;
-}
-
-/* the filmstrip: the viewer shell's sidebar in the body row of the editor grid */
+/* the strip: a slab at the side of the stage */
 .pt-viewer.is-editor > .pt-sb {
-  grid-column: 1;
-  grid-row: 4;
+  grid-area: strip;
+  min-width: 0;
+  width: var(--pt-sb-w);
+  border-radius: var(--pt-radius-lg);
 }
 
-/* the narrow overlay sits under the top rows and reaches the window's bottom edge */
+/* on a tablet the strip opens over the stage */
 .pt-viewer.is-editor > .pt-sb.is-overlay {
+  position: absolute;
   top: var(--ts-top-h);
-  bottom: 0;
+  left: var(--pt-gap);
+  bottom: var(--pt-gap);
+  width: min(70vw, 240px);
+  box-shadow: var(--pt-lift);
 }
 
-.pt-viewer.is-editor > .pt-sb-scrim {
-  top: var(--ts-top-h);
-  bottom: 0;
-}
-
-/* the canvas column: the stage over the notes pane, no rule of its own */
+/* the canvas column: the stage over the notes */
 .pt-viewer.is-editor > .pt-main {
-  grid-column: 2;
-  grid-row: 4;
+  position: relative;
+  display: grid;
+  grid-area: stage;
+  min-width: 0;
+  min-height: 0;
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
+  background: none;
+}
+
+/* a drag that starts on the ground between the surfaces selects none of their words */
+.pt-viewer.is-editor,
+.pt-viewer.is-editor > .pt-main {
+  user-select: none;
+}
+
+.pt-viewer.is-editor > *,
+.pt-viewer.is-editor > .pt-main > * {
+  user-select: text;
 }
 
 .pt-viewer.is-editor > .pt-main > .pt-stagewrap {
   grid-row: 1;
   grid-column: 1;
+  background: none;
 }
 
-/* the notes pane slot: the pane's own height comes from B4's NotesPane. The slot draws no line:
-   the pane `.ts-notes` draws the one --pt-hair divider with the handle on it (NotesPane.css), and
-   the slot's own border-top drew a second line 1 px above it, a 2 px seam (docs/archive/rounds/RETURN.md 4.2
-   item 1; return/audit-chrome.md row 7) */
 .pt-viewer.is-editor > .pt-main > .ts-notes-slot {
   grid-row: 2;
   grid-column: 1;
   min-height: 0;
-  background: var(--pt-paper);
+  margin-top: var(--pt-gap);
 }
 
 .pt-viewer.is-editor > .pt-main > .ts-notes-slot:empty {
   display: none;
 }
 
-/* the source drawer over the stage column */
 .pt-viewer.is-editor > .pt-main > .ts-drawer {
   right: 0;
 }
 
-/* the right panel column */
+/* the inspector: the slab at the other side */
 .pt-viewer.is-editor > .ts-rpanel {
-  grid-column: 3;
-  grid-row: 4;
+  grid-area: inspector;
+  justify-self: end;
+  width: var(--pt-panel-w);
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  border-radius: var(--pt-radius-lg);
+  animation: ts-slab-in var(--pt-dur-spring) var(--pt-spring) backwards;
 }
 
 .pt-viewer.is-editor:not([data-rpanel]) > .ts-rpanel {
   display: none;
 }
 
-/* present mode: the chrome leaves, the stage is the window */
-.pt-viewer.is-editor.is-present {
-  grid-template-columns: 0 minmax(0, 1fr) 0;
-  grid-template-rows: 0 0 0 minmax(0, 1fr);
+@keyframes ts-slab-in {
+  from {
+    transform: translateX(var(--ts-slab-from, 48px));
+    opacity: 0;
+  }
+}
+
+/* Customize > Slides, Inspector and Tools: the same parts in other places */
+:root[data-ui-slides='right'] .pt-viewer.is-editor {
+  grid-template-columns: var(--ts-inspector) minmax(0, 1fr) var(--ts-strip);
+  grid-template-areas:
+    'band band band'
+    'menus menus menus'
+    'inspector tools strip'
+    'inspector stage strip';
+}
+
+@media (min-width: 720px) {
+  :root[data-ui-slides='right'] .pt-viewer.is-editor > .pt-sb {
+    justify-self: end;
+  }
+}
+
+:root[data-ui-slides='right'] .pt-viewer.is-editor > .ts-rpanel {
+  --ts-slab-from: -48px;
+  justify-self: start;
+}
+
+:root[data-ui-inspector='left']:not([data-ui-slides='right']) .pt-viewer.is-editor {
+  grid-template-columns: var(--ts-strip) var(--ts-inspector) minmax(0, 1fr);
+  grid-template-areas:
+    'band band band'
+    'menus menus menus'
+    'strip inspector tools'
+    'strip inspector stage';
+}
+
+:root[data-ui-inspector='left']:not([data-ui-slides='right']) .pt-viewer.is-editor > .ts-rpanel {
+  --ts-slab-from: -48px;
+  justify-self: start;
+}
+
+/* the slides along the bottom: a row of cards under the stage */
+@media (min-width: 721px) {
+  :root[data-ui-slides='bottom'] .pt-viewer.is-editor {
+    --ts-strip-h: 132px;
+    grid-template-columns: minmax(0, 1fr) var(--ts-inspector);
+    grid-template-rows:
+      var(--pt-title-h) var(--ts-menus) var(--ts-tools) minmax(0, 1fr)
+      calc(var(--ts-strip-h) + var(--pt-gap));
+    grid-template-areas:
+      'band band'
+      'menus menus'
+      'tools inspector'
+      'stage inspector'
+      'strip strip';
+  }
+
+  :root[data-ui-slides='bottom'][data-ui-inspector='left'] .pt-viewer.is-editor {
+    grid-template-columns: var(--ts-inspector) minmax(0, 1fr);
+    grid-template-areas:
+      'band band'
+      'menus menus'
+      'inspector tools'
+      'inspector stage'
+      'strip strip';
+  }
+
+  :root[data-ui-slides='bottom'] .pt-viewer.is-editor[data-sb='0'] {
+    --ts-strip-h: 0px;
+  }
+
+  :root[data-ui-slides='bottom'] .pt-viewer.is-editor > .pt-sb {
+    width: auto;
+    align-self: end;
+    height: var(--ts-strip-h);
+  }
+}
+
+/* the tools under the stage, all of them in one pill */
+:root[data-ui-tools='bottom'] .pt-viewer.is-editor {
+  grid-template-rows: var(--pt-title-h) var(--ts-menus) minmax(0, 1fr) var(--ts-tools);
+  grid-template-areas:
+    'band band band'
+    'menus menus menus'
+    'strip stage inspector'
+    'strip tools inspector';
+}
+
+:root[data-ui-tools='bottom'][data-ui-slides='right'] .pt-viewer.is-editor {
+  grid-template-areas:
+    'band band band'
+    'menus menus menus'
+    'inspector stage strip'
+    'inspector tools strip';
+}
+
+:root[data-ui-tools='bottom'][data-ui-inspector='left']:not([data-ui-slides='right'])
+  .pt-viewer.is-editor {
+  grid-template-areas:
+    'band band band'
+    'menus menus menus'
+    'strip inspector stage'
+    'strip inspector tools';
+}
+
+@media (min-width: 721px) {
+  :root[data-ui-tools='bottom'][data-ui-slides='bottom'] .pt-viewer.is-editor {
+    grid-template-rows:
+      var(--pt-title-h) var(--ts-menus) minmax(0, 1fr) var(--ts-tools)
+      calc(var(--ts-strip-h) + var(--pt-gap));
+    grid-template-areas:
+      'band band'
+      'menus menus'
+      'stage inspector'
+      'tools inspector'
+      'strip strip';
+  }
+
+  :root[data-ui-tools='bottom'][data-ui-slides='bottom'][data-ui-inspector='left']
+    .pt-viewer.is-editor {
+    grid-template-areas:
+      'band band'
+      'menus menus'
+      'inspector stage'
+      'inspector tools'
+      'strip strip';
+  }
+}
+
+/* the show: the frame leaves and the stage is the window */
+.pt-viewer.is-editor.is-present,
+:root:root .pt-viewer.is-editor.is-present {
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'stage';
 }
 
 .pt-viewer.is-editor.is-present > .ts-title-row,
 .pt-viewer.is-editor.is-present > .ts-menubar,
 .pt-viewer.is-editor.is-present > .ts-toolbar,
+.pt-viewer.is-editor.is-present > .pt-sb,
 .pt-viewer.is-editor.is-present > .ts-rpanel,
 .pt-viewer.is-editor.is-present > .pt-main > .ts-notes-slot {
   display: none;
@@ -149,81 +296,100 @@
   grid-template-rows: minmax(0, 1fr) 0;
 }
 
-/* the layout grid's plate: the menu primitive's dynamic submenu or the toolbar's dropdown */
+/* the layout plate: New slide with layout and Apply layout */
 .ts-layout-plate {
   position: fixed;
   z-index: var(--ts-layer-popover);
   box-sizing: border-box;
-  padding: 8px 8px 12px;
-  /* the plate is .pt-float (EditorShell.tsx LayoutPlate; docs/DESIGN.md 3.2); inside a menu's
-     dynamic plate it draws no frame of its own */
+  padding: var(--pt-pad);
   max-height: calc(100vh - 16px);
   overflow-y: auto;
-  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
 .ts-layout-plate-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 0 6px;
-  padding: 0 0 6px;
-  font: 500 12px/1 var(--pt-text);
-  color: var(--pt-titanium);
-  border-bottom: 1px solid var(--pt-hair-soft);
+  margin: 0 0 var(--pt-gap);
+  font: var(--pt-weight) var(--pt-fs-lg) / 1.2 var(--pt-display);
 }
 
-@media (max-width: 900px) {
-  .pt-viewer.is-editor,
-  .pt-viewer.is-editor[data-rpanel],
-  .pt-viewer.is-editor[data-sb='0'],
-  .pt-viewer.is-editor[data-sb='0'][data-rpanel] {
-    grid-template-columns: 0 minmax(0, 1fr) 0;
-  }
-
-  /* the right panel floats over the canvas as a sheet */
-  .pt-viewer.is-editor > .ts-rpanel {
-    position: absolute;
-    top: var(--ts-top-h);
-    right: 0;
-    bottom: 0;
-    width: min(var(--pt-panel-w, 320px), 100vw);
-    grid-column: auto;
-    grid-row: auto;
-    z-index: var(--ts-layer-docked);
-  }
-
-  /* floating over the slide, the panel needs the edge its docked form leaves to the well */
-  .pt-viewer.is-editor > .ts-rpanel .ts-panel {
-    border-left: 1px solid var(--pt-edge);
-  }
-
-  .pt-viewer.is-editor > .pt-main > .ts-notes-slot {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-layout-plate {
-    animation: none;
-  }
-}
-
-/* Round three (gslides-parity SPEC-3 0.7, 9.3): the persisted queue notice, a fixed plate over
-   the stage at the top centre beside the Following plate's slot; never a row in the grid. */
+/* unsent changes a tab found when it opened */
 .pt-viewer.is-editor > .pt-main > .pt-stagewrap > .ts-queue-plate {
   position: absolute;
-  top: 40px;
+  top: var(--pt-gap);
   left: 50%;
   z-index: 4;
   display: flex;
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
-  height: 32px;
-  padding: 0 4px 0 12px;
+  padding: 6px 6px 6px var(--pt-pad);
+  border-radius: calc(var(--pt-radius-pill) + 6px * var(--ts-round));
   transform: translateX(-50%);
-  font: 13px/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs) / 1.2 var(--pt-text);
   white-space: nowrap;
+}
+
+/* a tablet: the strip and the inspector open over the stage */
+@media (max-width: 1023px) {
+  .pt-viewer.is-editor,
+  :root:root .pt-viewer.is-editor:not(.is-present) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--pt-title-h) var(--ts-menus) var(--ts-tools) minmax(0, 1fr);
+    grid-template-areas:
+      'band'
+      'menus'
+      'tools'
+      'stage';
+  }
+
+  :root:root[data-ui-tools='bottom'] .pt-viewer.is-editor:not(.is-present) {
+    grid-template-rows: var(--pt-title-h) var(--ts-menus) minmax(0, 1fr) var(--ts-tools);
+    grid-template-areas:
+      'band'
+      'menus'
+      'stage'
+      'tools';
+  }
+
+  .pt-viewer.is-editor > .ts-rpanel {
+    position: absolute;
+    top: var(--ts-top-h);
+    right: var(--pt-gap);
+    bottom: var(--pt-gap);
+    grid-area: auto;
+    width: min(var(--pt-panel-w), calc(100vw - 2 * var(--pt-gap)));
+    z-index: var(--ts-layer-docked);
+    box-shadow: var(--pt-lift);
+  }
+
+  :root[data-ui-inspector='left'] .pt-viewer.is-editor > .ts-rpanel {
+    right: auto;
+    left: var(--pt-gap);
+  }
+}
+
+/* the server draws the strip before the width is known: no column for it here */
+@media (min-width: 720px) and (max-width: 900px) {
+  .pt-viewer.is-editor:not(.is-present) > .pt-sb:not(.is-overlay) {
+    display: none;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1023px) {
+  :root:root .pt-viewer.is-editor:not(.is-present) {
+    grid-template-columns: var(--ts-strip) minmax(0, 1fr);
+    grid-template-areas:
+      'band band'
+      'menus menus'
+      'tools tools'
+      'strip stage';
+  }
+
+  :root:root[data-ui-slides='right'] .pt-viewer.is-editor:not(.is-present) {
+    grid-template-columns: minmax(0, 1fr) var(--ts-strip);
+    grid-template-areas:
+      'band band'
+      'menus menus'
+      'tools tools'
+      'stage strip';
+  }
 }

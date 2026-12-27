@@ -7,11 +7,12 @@ import type { ContentSlide } from '@turboslide/schema/deck';
 import type { EditorOverlayView } from '@turboslide/viewer/Editor';
 import { CHART_CELL_EVENT } from '@turboslide/viewer/Editor';
 import { handlesFor } from '@turboslide/viewer/Gestures';
-import type { MeasuredBoxes } from '@turboslide/viewer/Gestures';
+import type { Box, Handle, MeasuredBoxes } from '@turboslide/viewer/Gestures';
+import { ROTATE_HANDLE_GAP_PX } from '@turboslide/viewer/rotate';
 
 import { EditorShellContext } from '../editor-shell-context';
 import type { EditorShellState } from '../editor-shell-context';
-import { FRAME_EDGE_PX, handleDoc, handleTitle, Overlay } from '../Overlay';
+import { FRAME_EDGE_PX, handleDoc, handleInRoom, handleTitle, Overlay } from '../Overlay';
 
 /* the collaboration layer reads the viewer shell and the room; the button and the event under
    test read the editor shell's openPanel alone */
@@ -100,6 +101,7 @@ function viewOf(over: Partial<EditorOverlayView> = {}): EditorOverlayView {
     groupMembers: [],
     rotation: null,
     sizeReadout: null,
+    room: null,
     widthReadout: null,
     /* the features round (docs/archive/rounds/FEATURES.md 2.1, 2.2 rank 7) */
     tableFrame: false,
@@ -218,15 +220,34 @@ describe('Overlay on a freeform slide', () => {
     expect(ring.getAttribute('role')).toBe('slider');
     expect(ring.getAttribute('aria-valuenow')).toBe('0');
     expect(ring.dataset['shape']).toBe('ring');
-    /* the box a is 200..500 by 200..300 at k 0.5: the ring sits 24 px above the top centre */
+    /* the box a is 200..500 by 200..300 at k 0.5: the ring sits above the top centre */
     expect(ring.style.left).toBe('175px');
     /* the ring's top edge is the text ring's, 5 CSS px above the block's at this scale */
-    expect(ring.style.top).toBe(`${100 - 5 - 24}px`);
+    expect(ring.style.top).toBe(`${100 - 5 - ROTATE_HANDLE_GAP_PX}px`);
     fireEvent.keyDown(ring, { key: 'ArrowRight' });
     fireEvent.keyDown(ring, { key: 'ArrowLeft', shiftKey: true });
     const calls = (view.onHandleNudge as ReturnType<typeof vi.fn>).mock.calls;
     expect(calls.map((call) => call[1])).toEqual([1, -15]);
     expect(tipShown(ring).doc).toMatch(/Shift snaps to 15 degrees/);
+  });
+
+  it('keeps the resize handles of an object that reaches past the stage inside it', () => {
+    const style = { left: 1600, top: 450 };
+    const east = { dir: 'e' } as Handle;
+    const object: Box = [40, 0, 1600, 900];
+    /* the stage shows 20 px past the slide on each side: the edge at 1640 is off it by 20 */
+    const room: Box = [-20, -20, 1640, 940];
+    expect(handleInRoom({ ...style, left: 1640 }, east, object, room, 1)).toEqual({
+      left: 1606,
+      top: 450,
+    });
+    /* an edge in sight stays where it is, and so does the handle of an object off the stage */
+    expect(handleInRoom({ ...style, left: 900 }, east, [0, 0, 900, 900], room, 1).left).toBe(900);
+    expect(handleInRoom({ ...style, left: 2400 }, east, [1700, 0, 700, 900], room, 1).left).toBe(
+      2400,
+    );
+    /* a scrolled stage has no room to keep to */
+    expect(handleInRoom({ ...style, left: 1640 }, east, object, null, 1).left).toBe(1640);
   });
 
   it('turns the ring and the handles with a rotated object and shows the angle and size readouts', () => {
@@ -440,7 +461,8 @@ describe('the table frame and the Edit data button (docs/archive/rounds/FEATURES
     const button = document.querySelector('[data-control="bar.chart.editData"]') as HTMLElement;
     expect(button.textContent).toBe('Edit data');
     expect(button.hasAttribute('title')).toBe(false);
-    expect(tipShown(button).name).toBe('Edit data');
+    /* its words are its name, so no tooltip says them again (tip.ts) */
+    expect(button.getAttribute('data-tip')).toBe('Edit data');
     fireEvent.click(button);
     expect(openPanel).toHaveBeenCalledWith('formatOptions', { section: 'chart' });
     /* the button sits under the ring's bottom left */

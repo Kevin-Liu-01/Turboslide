@@ -17,7 +17,6 @@ import type { EditorDispatch } from './dispatch';
 import type { EditorHandle, EditorSelection, PictureTarget } from './editor-shell';
 import { pseudoBlockOf, selectionGroup } from './editor-shell';
 import { Icon } from './icons';
-import type { IconName } from './icons';
 import { AltTextSection } from './inspector/alt';
 import type { SectionWrite } from './inspector/fields';
 import { TextFittingSection } from './inspector/fitting';
@@ -45,11 +44,12 @@ import { LineSection } from './inspector/line';
 import { ListSection } from './inspector/list';
 import { DitherFormatSection } from './inspector/dither';
 import { AdjustmentsSection, PictureSection } from './inspector/picture';
+import { SlideOptions } from './inspector/slide-options';
 import type { ControlContext } from './inspector/props';
 import { ShadowSection } from './inspector/shadow';
 import { ShaderSection, isShaderGround } from './inspector/shader';
 import { ShapeSection } from './inspector/shape';
-import { TextMarksSection } from './inspector/text-marks';
+import { TextMarksSection, textRowsOf } from './inspector/text-marks';
 import { groupRows, layoutForType } from './Inspector';
 import { InspectorControl } from './InspectorControl';
 import { cn } from './lib/cn';
@@ -61,18 +61,12 @@ import { tipProps } from './Tooltip';
 import './FormatOptions.css';
 
 /**
- * Format options (gslides-parity SPEC 3.9, 12 "Panels"; SPEC-2 section 5; R05 B7): the
- * Inspector regrouped at 320 px, opened on demand, one panel at a time, sections in Google's order
- * and named in Google's words. Size & rotation (Width, Height, Lock aspect ratio, Rotate as a
- * field and a dial, the two flips) and Position (From, X, Y) show for every object of every slide
- * kind and for a group over its union; Text fitting, Text, Colour, Picture, Adjustments, Drop
- * shadow, Table, Chart data, Line, Shape, List and Alt text follow as SPEC-2 section 5 lists them;
- * the round one generated rows keep drawing the fields no section covers under the block's own
- * Options. The Chart data grid and the round two Table rows are drawn by another builder's
- * components through `FormatOptionsSlots`, passed by the route. `openSection` opens the panel at a
- * section (Text fitting, Drop shadow, Alt text, Edit data from the menus). No JSON pointer, action
- * id or block id appears in a label or a tooltip; the accessible label and `data-control` stay in
- * the DOM for the window API.
+ * Format options: the panel of the selected object's properties, or of the slide when nothing is
+ * selected. Its sections stand in a fixed order, fold, and remember their folds in this browser.
+ * The Table and Chart data sections come through `FormatOptionsSlots`; the fields no section
+ * covers are generated from the schema. `openSection` opens the panel at one section. No JSON
+ * pointer, action id or block id appears in a label or a tooltip; the accessible label and
+ * `data-control` stay in the DOM for the window API.
  */
 export type ChartSectionProps = {
   block: ChartBlock;
@@ -92,11 +86,11 @@ export type TableSectionProps = {
   dispatch: EditorDispatch;
   busy: boolean;
   report: (promise: Promise<unknown>) => void;
-  /** the table's measured height in sheet px, so Distribute rows shares the box as it stands (objects/build/b2.md 2d) */
+  /** the table's measured height in sheet px, so Distribute rows shares the box as it stands */
   boxHeight?: number;
 };
 
-/** The sections another builder draws inside this panel (SPEC-2 section 5: Chart data, Table). */
+/** The sections the editor draws inside this panel: Chart data and Table. */
 export type FormatOptionsSlots = {
   chart?: (props: ChartSectionProps) => ReactNode;
   table?: (props: TableSectionProps) => ReactNode;
@@ -117,7 +111,7 @@ export type FormatOptionsProps = {
   assetUrl?: (path: string) => string;
   /** the Layout section's Change button */
   onChangeLayout?: (anchor: HTMLElement) => void;
-  /** the Shader section's Change: opens the gallery for the selected block (docs/archive/rounds/FEATURES.md 5.3) */
+  /** the Shader section's Change: opens the gallery for the selected block */
   onChangeShader?: (anchor: HTMLElement) => void;
   onClose: () => void;
   busy?: boolean;
@@ -132,7 +126,7 @@ export type FormatOptionsProps = {
   /** the section to open and scroll to when the panel opens from a menu row */
   openSection?: FormatSectionId | null;
   slots?: FormatOptionsSlots;
-  /** Tools > Advanced tools: the parked sections (Dither, Drop shadow, Table, Chart data, Shape, Alt text) draw only while on (docs/FOCUS.md 3.2) */
+  /** Tools > Advanced tools: the advanced sections draw only while on */
   advancedTools?: boolean;
 };
 
@@ -140,12 +134,7 @@ function routeSlide(spec: ControlSpec): FormatSectionId | null {
   return formatSectionOfSlideControl(spec);
 }
 
-/**
- * The collapsed sections this browser remembers (docs/archive/rounds/PRODUCT.md 3.2; audit-interface 15): the
- * panel reopens with the set a seller left, beside the shell's own `ts-editor-settings` key,
- * which keeps a fixed list of settings (editor-shell.ts readStoredSettings). A read that throws
- * (a private window, no storage) answers an empty set.
- */
+/** The folded sections this browser remembers; a read that throws answers an empty set. */
 export const FORMAT_OPTIONS_STORAGE = 'ts-editor-settings:formatOptions';
 
 /** The remembered collapsed set from a stored value: a JSON array of section ids; anything else is none. */
@@ -188,7 +177,7 @@ function storeCollapsed(closed: ReadonlySet<FormatSectionId>): void {
 }
 
 /**
- * The sections shown collapsed when the panel opens (docs/archive/rounds/PRODUCT.md 3.2): from a menu row that
+ * The sections shown collapsed when the panel opens: from a menu row that
  * names a section (Format > Text fitting) that section alone is open; from the toolbar and on a
  * reopen the remembered set stands. Pure over the ids the panel draws.
  */
@@ -217,7 +206,6 @@ function Section({
   children?: ReactNode;
 }) {
   const meta = FORMAT_SECTION_BY_ID[id];
-  const icon: IconName = meta.icon;
   const name = title ?? meta.title;
   return (
     <section className={cn('ts-panel-section', !open && 'is-closed')} data-section={id}>
@@ -226,26 +214,26 @@ function Section({
         className={cn('ts-panel-section-head', disabled && 'is-disabled')}
         aria-expanded={disabled ? undefined : open}
         aria-disabled={disabled ? true : undefined}
-        /* the head's own id: the section's body carries `formatOptions.<id>` (the Table and Chart
-           data sections' roots, inspector/table.tsx and chart.tsx), and one id on two elements
-           sent every reader of the body to the head (the walk's tables.panel.section-words read
-           the word "Table" and no group; objects round, build/b5.md) */
+        /* the head's own id: a section's body may carry `formatOptions.<id>` */
         data-control={`formatOptions.section.${id}`}
         data-section-toggle={`formatOptions.section.${id}.toggle`}
         data-status={disabled ? 'later' : 'now'}
         onClick={disabled ? undefined : onToggle}
         {...tipProps({ name, doc: meta.doc })}
       >
-        <Icon name={icon} />
         <span>{name}</span>
-        {disabled ? null : <Icon name="chevron-down" />}
+        {disabled ? null : (
+          <span className="ts-panel-chev">
+            <Icon name="chevron-down" />
+          </span>
+        )}
       </button>
       {open && !disabled ? <div className="ts-panel-section-body">{children}</div> : null}
     </section>
   );
 }
 
-/** The blocks a selection names on the slide, a fixed kind's fields included (SPEC-2 1.1). */
+/** The blocks a selection names on the slide, a fixed kind's fields included. */
 function selectedBlocksOf(
   slide: Slide,
   selection: EditorSelection | null | undefined,
@@ -323,8 +311,7 @@ export function FormatOptions({
       ?.querySelector<HTMLElement>(`[data-section="${openSection}"]`);
     if (el !== null && el !== undefined && typeof el.scrollIntoView === 'function')
       el.scrollIntoView({ block: 'start' });
-    /* a section that marks a field with `data-autofocus` (the Alt text description, docs/archive/rounds/POLISH.md
-       2.5 item 45; polish/build/b4.md R3) takes the focus there, else its head */
+    /* a section that marks a field with `data-autofocus` takes the focus there, else its head */
     const marked = el?.querySelector<HTMLElement>('[data-autofocus]');
     (marked ?? el?.querySelector<HTMLElement>('.ts-panel-section-head'))?.focus();
   }, [openSection]);
@@ -385,17 +372,27 @@ export function FormatOptions({
     );
   };
 
+  /* the block's text takes the marks and spacing rows of the Text section */
+  const textish =
+    selected !== undefined &&
+    (selected.type === 'heading' ||
+      selected.type === 'paragraph' ||
+      selected.type === 'text' ||
+      selected.type === 'box' ||
+      selected.type === 'table' ||
+      (selected.type === 'shape' && !isLineKind(selected.shape)));
+
   const context: ControlContext = {
     assets: deck.assets,
     ...(assetUrl ? { assetUrl } : {}),
     ...(lintText ? { lintText } : {}),
+    ...(textish && !many ? { typographyDrawn: textRowsOf(selected) } : {}),
   };
 
   const blockFindings = selected
     ? findings.filter((finding) => finding.blockId === selected.id)
     : [];
-  /* this slide's own findings: the deck's list carries every slide's, and the Layout row drew one
-     layout/freeform mark per freeform slide of the deck (post-deploy review) */
+  /* this slide's own findings: the deck's list carries every slide's */
   const slideFindings = findings.filter(
     (finding) => finding.blockId === undefined && finding.slideId === slide.id,
   );
@@ -405,6 +402,7 @@ export function FormatOptions({
     target: unknown,
     write: (path: string, value: unknown) => void,
     rowFindings: ReadonlyArray<Finding>,
+    heading?: string,
   ) =>
     groupRows(generated).map((row) => {
       if (row.kind === 'control') {
@@ -415,6 +413,8 @@ export function FormatOptions({
             context={context}
             disabled={busy}
             findings={rowFindings}
+            plain
+            unnamed={row.spec.kind === 'typography' || row.spec.inspector.label === heading}
             onChange={(value) => write(row.spec.path, value)}
           />
         );
@@ -459,6 +459,7 @@ export function FormatOptions({
                   context={context}
                   disabled={busy}
                   findings={rowFindings}
+                  plain
                   onChange={(value) => write(spec.path, value)}
                 />
               ))}
@@ -488,7 +489,7 @@ export function FormatOptions({
     bySlideSection.set(section, [...(bySlideSection.get(section) ?? []), spec]);
   }
 
-  /* the block's generated controls by section; the round two fields the sections draw themselves are left out */
+  /* the block's generated controls by section; the fields the sections draw themselves are left out */
   const stored =
     selected !== undefined && slideBlocks(slide).some(({ block }) => block.id === selected.id);
   const blockGenerated =
@@ -498,7 +499,6 @@ export function FormatOptions({
     for (const spec of blockGenerated.controls) {
       if (spec.kind === 'position' && spec.path === POSITION_PATH) continue;
       if (isOwnSectionPath(spec.path) && spec.path !== '/marker' && spec.path !== '/preset') {
-        /* the chart and table fields go to their slots; the rest are the sections' own */
         if (selected.type !== 'chart' && selected.type !== 'table') continue;
       }
       if (selected.type === 'plain' && (spec.path === '/marker' || spec.path === '/preset'))
@@ -535,7 +535,7 @@ export function FormatOptions({
     }
   }
 
-  /* the alt text of a block that shows an asset is the asset's description (SPEC-2 0.51) */
+  /* the alt text of a block that shows an asset is the asset's description */
   const altAsset =
     selected !== undefined && hasAltText(selected)
       ? deck.assets[blockAssetRefs(selected)[0]?.assetId ?? '']
@@ -544,14 +544,6 @@ export function FormatOptions({
   const layoutRows = bySlideSection.get('layout') ?? [];
   const slidePictureRows = bySlideSection.get('picture') ?? [];
   const isObject = selected !== undefined;
-  const textish =
-    selected !== undefined &&
-    (selected.type === 'heading' ||
-      selected.type === 'paragraph' ||
-      selected.type === 'text' ||
-      selected.type === 'box' ||
-      selected.type === 'table' ||
-      (selected.type === 'shape' && !isLineKind(selected.shape)));
 
   const sectionsFiltered = presentFormatSections(FORMAT_SECTIONS, advancedTools).filter(
     (section) => {
@@ -568,11 +560,7 @@ export function FormatOptions({
             (hasTextFitting(selected) || selected.type === 'table')
           );
         case 'text':
-          return (
-            textish ||
-            (byBlockSection.get('text')?.controls.length ?? 0) > 0 ||
-            (many && blocks.some((b) => 'typography' in b))
-          );
+          return (textish && !many) || (byBlockSection.get('text')?.controls.length ?? 0) > 0;
         case 'colour':
           return (
             (byBlockSection.get('colour')?.controls.length ?? 0) > 0 ||
@@ -589,13 +577,9 @@ export function FormatOptions({
         case 'adjustments':
           return selected !== undefined && !many && hasAdjustments(selected);
         case 'dither':
-          // the deck's two tone screen over a picture object or a shot (gslides-parity SPEC-3 10.3;
-          // the integrator at merge 2 for b5.md request 7)
           return selected !== undefined && !many && hasDither(selected);
         case 'shadow':
-          /* Drop shadow draws in the default view (docs/archive/rounds/POLISH.md 2.5 item 41; polish/build/b4.md
-             R5) for every block whose schema carries the field, and not on a table or a chart,
-             where Google has none */
+          /* a table and a chart take no shadow */
           if (!many && (selected?.type === 'table' || selected?.type === 'chart')) return false;
           return selected !== undefined && (many ? blocks.some(hasShadow) : hasShadow(selected));
         case 'table':
@@ -603,8 +587,7 @@ export function FormatOptions({
         case 'chart':
           return selected?.type === 'chart' && !many;
         case 'shader':
-          /* the features round, ship two (docs/archive/rounds/FEATURES.md 5.3): one shader block's one home, and
-             the covering picture of a placed shader ground (the fix round; inspector/shader.tsx) */
+          /* a shader block, or the covering picture of a placed shader ground */
           return !many && (selected?.type === 'material' || isShaderGround(selected, deck));
         case 'line':
           return selected?.type === 'shape' && isLineKind(selected.shape) && !many;
@@ -628,29 +611,19 @@ export function FormatOptions({
       }
     },
   );
-  /* a chart's data is what a seller opens the panel for (docs/archive/rounds/RETURN.md 2.5: "the round makes the
-     grid the first thing the panel shows for a chart"), and so is a table's Table section
-     (docs/archive/rounds/FEATURES.md 2.2 rank 13; audit-objects 22: it sat last, out of view at 900 px): the
-     leading section comes first; the sort is stable, so every other section keeps its order
-     (return/build/b5.md request 4) */
+  /* a chart's data and a table's own section come first; every other section keeps its order */
   const sectionsShown = sectionsInOrderFor(sectionsFiltered, selected);
-
-  const empty =
-    selected === undefined &&
-    sectionsShown.every((section) => section.id === 'layout' || section.id === 'picture');
 
   const renderGenerated = (id: FormatSectionId) => {
     const entry = byBlockSection.get(id);
     return selected !== undefined &&
       entry !== undefined &&
       entry.controls.length + entry.arrays.length > 0
-      ? renderRows(entry, selected, writeBlock, blockFindings)
+      ? renderRows(entry, selected, writeBlock, blockFindings, FORMAT_SECTION_BY_ID[id].title)
       : null;
   };
-  /* the generated rows of a chart and a table (the kind again, the categories and series as JSON,
-     a second Title and Legend; the table's rows and columns as JSON) repeat what the Chart data
-     and Table sections draw as controls (docs/archive/rounds/FEATURES.md 2.2 rank 11; audit-objects 16): they
-     stay behind Tools > Advanced tools for an agent's reading and never draw beside the section */
+  /* the generated rows of a chart and a table repeat what their sections draw as controls, so
+     they stay behind Tools > Advanced tools */
   const renderGeneratedAdvanced = (id: FormatSectionId) =>
     advancedTools ? renderGenerated(id) : null;
 
@@ -667,20 +640,14 @@ export function FormatOptions({
             {notice}
           </p>
         ) : null}
-        {empty && sectionsShown.length === 0 ? (
-          <p className="ts-panel-empty">{PANELS.formatOptions.empty}</p>
-        ) : null}
-        {selected === undefined && sectionsShown.length > 0 ? (
-          <p className="ts-panel-empty ts-fo-lead">{PANELS.formatOptions.empty}</p>
-        ) : null}
+        {selected === undefined ? <SlideOptions /> : null}
         {many ? (
           <p className="ts-fo-lead ts-fo-count" data-control="formatOptions.count">
             {group !== undefined ? 'Group' : `${blocks.length} objects`}
           </p>
         ) : null}
         {sectionsShown.map((section) => {
-          /* the key is passed on its own: a key inside a spread props object is a React warning
-             the console read on every open (the pictures drive of the product round) */
+          /* the key is passed on its own: React warns about a key inside a spread */
           const common = {
             id: section.id,
             open: isOpen(section.id),
@@ -748,9 +715,6 @@ export function FormatOptions({
                   {renderGenerated('text')}
                   {selected !== undefined && !many && textish ? (
                     <TextMarksSection block={selected} selection={selection} write={write} />
-                  ) : null}
-                  {many ? (
-                    <p className="ts-fo-note">Text controls apply to every member in the toolbar</p>
                   ) : null}
                 </Section>
               );
@@ -841,11 +805,7 @@ export function FormatOptions({
                 </Section>
               );
             case 'shader':
-              /* the features round, ship two (docs/archive/rounds/FEATURES.md 5.3; build/b5/integrator-hunks.md R3):
-                 the Shader section over the selected material block, or over the covering picture
-                 of a placed shader ground (the fix round, b5.md R13); the generated rows of the
-                 block stay behind Advanced tools as the chart's do, a ground's picture rows are
-                 the picture sections' */
+              /* the generated rows of a shader stay behind Advanced tools as the chart's do */
               return selected === undefined ||
                 !(selected.type === 'material' || isShaderGround(selected, deck)) ? null : (
                 <Section key={section.id} {...common}>
@@ -905,7 +865,7 @@ export function FormatOptions({
   );
 }
 
-/** Word art's outline colour and weight (SPEC-2 0.62, 2.2.16) in the Colour section. */
+/** The outline weight of word art in the Colour section. */
 function OutlineRows({ block, write }: { block: Block & { type: 'text' }; write: SectionWrite }) {
   const outline = block.outline;
   if (outline === undefined) return null;

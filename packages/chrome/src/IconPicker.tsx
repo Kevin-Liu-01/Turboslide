@@ -12,15 +12,9 @@ import { tipProps } from './Tooltip';
 import './IconPicker.css';
 
 /**
- * The picker over the theme's sprite (SPEC 6.5: "Icon becomes the sprite picker"): a filter,
- * the 8-column grid of every symbol (the 63 Heroicons plus gt-mark, drawn through
- * <use href="#i-name"> from the sprite the studio inlines once), an optional tone Seg
- * `none | ok | warn | no | info` and the note stating where icons are allowed
- * (DECK-GRAMMAR.md:40). One card serves three places: the inspector's icon control
- * (inspector/icon.tsx), the Icon primitive of the Insert menu (InsertMenu.tsx) and the palette's
- * icon prompt (Palette.tsx), so the chrome has one picker. The card holds the filter and nothing
- * else; the caller owns the value and closes the card. Every cell carries a tooltip with the
- * symbol's name.
+ * The symbols of the theme's sprite, drawn through <use href="#i-name">: a filter, the grid and an
+ * optional tone switcher. One card serves the inspector's icon field, the Insert menu and the
+ * palette's icon prompt; the caller owns the value and closes the card.
  */
 const TONES: readonly SegOption<'none' | IconColor>[] = [
   { value: 'none', label: 'none', title: 'No hue', doc: 'The icon takes the ink.' },
@@ -28,12 +22,9 @@ const TONES: readonly SegOption<'none' | IconColor>[] = [
     value: color,
     label: color,
     title: `Tone ${color}`,
-    doc: `The semantic hue ${color}, allowed on icons only (DECK-GRAMMAR.md:30).`,
+    doc: `The hue for ${color}, on icons only.`,
   })),
 ];
-
-export const ICON_PLACEMENT_NOTE =
-  'Icons sit at a rows key, at the start of a plain row, as a board state or inside a diagram, at 20 or 24 px (DECK-GRAMMAR.md:40).';
 
 /** A symbol from the sprite at 16px, fill currentColor. */
 export function Glyph({ name, size = 16 }: { name: IconName; size?: number }) {
@@ -61,18 +52,13 @@ export type IconGridProps = {
   /** the tiles' data-control prefix: `<prefix>.<name>` and `<prefix>.none` */
   tileControl?: string;
   /**
-   * mounted for the window API alone while the card is closed (docs/DROPDOWNS.md 4.4): hidden,
-   * out of the accessibility tree and the Tab order, each tile its id, its picked state and its
-   * click
+   * mounted for the window API alone while the card is closed: hidden, out of the accessibility
+   * tree and the Tab order, each tile its id, its picked state and its click
    */
   hidden?: boolean;
 };
 
-/**
- * The 8-column grid of the sprite's symbols, one tile per name, with an optional None tile. The
- * picker draws it in its card; the inspector's icon field keeps it mounted and hidden while the
- * card is closed, so set('<label>', '<name>') clicks a tile in one call.
- */
+/** The grid, one tile per symbol, with an optional None tile first. */
 export function IconGrid({
   label,
   value,
@@ -84,8 +70,7 @@ export function IconGrid({
 }: IconGridProps) {
   const tile = (name: string) => (tileControl === undefined ? undefined : `${tileControl}.${name}`);
   if (hidden) {
-    /* the window API's tiles alone: an id, the picked state and the click; no glyph, name or tip
-       (the grid's class draws `display: grid`, which would outrank the hidden attribute) */
+    /* the grid's class draws `display: grid`, which would outrank the hidden attribute */
     return (
       <div hidden>
         {onNone !== undefined ? (
@@ -121,8 +106,7 @@ export function IconGrid({
           onClick={onNone}
           {...tipProps({ name: 'None', doc: 'Removes the icon.' })}
         >
-          {/* the dashed square of an empty icon field (inspector/icon.css) */}
-          <span className="ts-ctl-icon-none" aria-hidden="true" />
+          <span className="ts-iconpicker-none" aria-hidden="true" />
         </button>
       ) : null}
       {names.map((name) => (
@@ -135,9 +119,9 @@ export function IconGrid({
           aria-label={`${label} ${name}`}
           data-control={tile(name)}
           onClick={() => onPick(name)}
-          {...tipProps({ name, doc: `Heroicons 20 solid ${name} from the theme sprite.` })}
+          {...tipProps({ name })}
         >
-          <Glyph name={name} size={20} />
+          <Glyph name={name} size={22} />
         </button>
       ))}
       {names.length === 0 ? <p className="ts-iconpicker-empty">No symbol matches.</p> : null}
@@ -160,9 +144,9 @@ export type IconPickerProps = {
   /** the card closes when the pointer presses outside it; off when the caller owns that */
   closeOnOutsidePress?: boolean;
   /**
-   * Inside a Dialog (Insert > Icon, gslides-parity SPEC 2.4): the host owns the dialog role, the
-   * title, the close button and the focus trap, so the picker draws the filter and the grid alone
-   * and every symbol carries `<control>.pick.<name>` for the window API.
+   * Inside a Dialog: the host owns the dialog role, the title, the close button and the focus
+   * trap, so the picker draws the filter and the grid alone and every symbol carries
+   * `<control>.pick.<name>` for the window API.
    */
   embedded?: boolean;
   className?: string;
@@ -197,7 +181,7 @@ export function IconPicker({
   const names = filterIcons(query);
   const filterTip = tipProps({
     name: 'Filter symbols',
-    doc: 'Type part of a Heroicons name; Enter picks the first match.',
+    doc: 'Type part of a name; Enter picks the first match.',
     key: 'Enter',
   });
 
@@ -229,7 +213,7 @@ export function IconPicker({
     >
       <div className="ts-iconpicker-tools">
         <input
-          className="ts-iconpicker-filter"
+          className="pt-field ts-iconpicker-filter"
           type="search"
           value={query}
           placeholder="Filter symbols"
@@ -264,18 +248,16 @@ export function IconPicker({
       />
       {tone ? (
         <div className="ts-iconpicker-tone">
-          <span>Tone</span>
           <Seg
             options={TONES}
             value={tone.value ?? 'none'}
             onChange={(next) => tone.onChange(next === 'none' ? undefined : next)}
             label={`${label} tone`}
-            className="is-small ts-iconpicker-tones"
+            className="ts-iconpicker-tones"
             control={control ? `${control}.color` : undefined}
           />
         </div>
       ) : null}
-      <p className="ts-iconpicker-note">{ICON_PLACEMENT_NOTE}</p>
     </div>
   );
 }

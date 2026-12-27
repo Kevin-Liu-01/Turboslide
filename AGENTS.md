@@ -38,21 +38,18 @@ and acceptance commands per milestone are in the milestone plan; the M1 acceptan
   namespaces or parameter properties, and relative imports inside those packages carry the `.ts`
   extension.
 - Plain CSS: one `tokens.css` and one small CSS file per component, no Tailwind (SPEC 3.3 item 6).
-  Since round four `packages/chrome/src/brand.css` carries the eleven `--ts-` identity tokens
-  (gslides-parity SPEC-4 1.8) and `tokens.css` keeps every `--pt-` name and value (the one
-  addition is the `--pt-select` block, recorded under the round four seams below). The design
-  round (`docs/DESIGN.md` 2 to 6) adds the stacking layers (`--ts-layer-*`), the radius ladder
-  (`--pt-radius-sm`, `--pt-radius`, `--pt-radius-lg`), the plate ring and classes (`--pt-ring`,
-  `.pt-float`, `.pt-window`, `.pt-kbd`), the numerals token (`--pt-numerals`, `.pt-num`) and the
-  one scrollbar every scroller draws; their numbers are `packages/theme/src/scale.ts`, pinned by
-  `scale.test.ts`. A floating surface enters its layer through `packages/chrome/src/Layer.ts`
-  (`useLayer`) and is placed by `packages/chrome/src/place.ts`; no file writes a z-index of 5 or
-  more, a drop shadow, a scrollbar rule or `tabular-nums` of its own (the brand lint's
-  `css/z-index`, `css/no-shadow`, `css/scrollbar` and `css/numerals`, which fail `pnpm check`
-  since DR-D1#5, as do `css/chrome-alternates` and a corner off the ladder). From DR-D1#2 the colour
-  declarations of `tokens.css` sit between `/* colors:generated:start */` and
-  `/* colors:generated:end */` and are written by `node scripts/build-colors.ts` from
-  `packages/theme/src/palette.ts`; edit the palette and regenerate, never the block by hand.
+  The interface follows `docs/redesign/WASH.md`: every surface is a tone of the slide on screen,
+  nothing is outlined, and one shadow (`--pt-lift`) lies under what floats. The colour declarations
+  of `tokens.css` sit between `/* colors:generated:start */` and `/* colors:generated:end */` and
+  are written by `node scripts/build-colors.ts` from `packages/theme/src/palette.ts`; edit the
+  palette and regenerate, never the block by hand. The layers (`--ts-layer-*`), the corners
+  (`--pt-radius-sm`, `--pt-radius`, `--pt-radius-md`, `--pt-radius-lg`, `--pt-radius-pill`), the
+  shared classes (`.pt-surface`, `.pt-float`, `.pt-window`, `.pt-field`, `.pt-seg`, `.pt-ib`,
+  `.pt-kbd`) and the numerals (`--pt-numerals`, `.pt-num`) are there too; the numbers are
+  `packages/theme/src/scale.ts`, pinned by `scale.test.ts`. A floating surface enters its layer
+  through `packages/chrome/src/Layer.ts` (`useLayer`) and is placed by `packages/chrome/src/place.ts`.
+  The brand lint holds all of this (`css/no-line`, `css/no-shadow`, `css/radius`, `css/z-index`,
+  `css/scrollbar`, `css/motion-token`, `css/numerals`) and fails `pnpm check`.
 - Every control, toolbar button, menu item, handle and chip carries the Tooltip primitive
   (`packages/chrome/src/Tooltip.tsx`, `data-tip`). The plate shows its name and its key, read from
   the shortcut registry (`packages/chrome/src/menus/keys.ts`) where the control has a chord; the

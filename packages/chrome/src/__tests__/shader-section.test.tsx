@@ -8,6 +8,7 @@ import type { PictureBlock } from '@turboslide/schema/blocks';
 import type { MaterialBlock } from '@turboslide/schema/blocks/material';
 import { WORKED_DECK } from '@turboslide/schema/fixtures';
 import type { Deck } from '@turboslide/schema/deck';
+import { stampLivePreference } from '@turboslide/viewer/live-plan';
 
 import type { EditorDispatch } from '../dispatch';
 import type { SectionWrite } from '../inspector/fields';
@@ -440,5 +441,23 @@ describe('the Shader section', () => {
       mutations: [{ op: 'block.set', path: '/anchor', value: 60000 }],
     });
     liveMs = 7251.4;
+  });
+  it('leaves the pattern moving with Play animated patterns on, until a person stops it', () => {
+    stampLivePreference('on');
+    framed.mockClear();
+    sped.mockClear();
+    const dispatch = vi.fn<EditorDispatch>(async () => ({}));
+    const { container } = render(
+      <ShaderSection block={block} deck={deck} write={writeOf(dispatch)} settings={{}} />,
+    );
+    const play = container.querySelector<HTMLButtonElement>(
+      '[data-control="formatOptions.shader.still.play"]',
+    );
+    expect(play?.getAttribute('aria-pressed')).toBe('true');
+    expect(sped).not.toHaveBeenCalled();
+    fireEvent.click(play!);
+    expect(play?.getAttribute('aria-pressed')).toBe('false');
+    expect(sped).toHaveBeenLastCalledWith('shader', 0);
+    stampLivePreference('show');
   });
 });

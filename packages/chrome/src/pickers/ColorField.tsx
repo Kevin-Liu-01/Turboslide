@@ -18,16 +18,13 @@ import { PICKERS } from '../menus/strings';
 import { tipProps } from '../Tooltip';
 
 /**
- * The free colour field of the colour plate (the Glyphfield port, wave 2 item 6, from Glyphfield's
- * src/components/ui/ColorControl.tsx and ScreenColorPicker.tsx): a saturation and brightness area,
- * a hue strip, the Hex and OKLCH fields, Pick Screen Color where the browser has the EyeDropper
- * API, and Apply. Every part changes one draft colour and nothing else; Apply, or Enter in any
- * part, hands the draft to `onApply` once, so a pick from the field is one write and one history
- * entry like a swatch's. `onDraft` hears each draft (the brand kit previews it on the sheet). The
- * draft keeps its own hue and saturation, so dragging to a grey or to black and back does not
- * lose the hue a hex cannot hold. Ids: `<control>.custom.area`, `.custom.hue`, `.custom.oklch`,
- * `.custom.screen`, `.custom.apply`, and the Hex field keeps `<control>.hex`. The colour maths is
- * the one copy in @turboslide/theme/color-space.
+ * The free colour of the colour plate: a saturation and brightness area, a hue strip, the Hex and
+ * OKLCH fields, Pick Screen Color where the browser has the EyeDropper API, and Apply. Every part
+ * changes one draft and nothing else; Apply, or Enter in any part, hands it to `onApply` once, so
+ * a pick is one write. `onDraft` hears each draft. The draft keeps its own hue and saturation, so
+ * dragging to a grey or to black and back does not lose the hue a hex cannot hold. Ids:
+ * `<control>.custom.area`, `.custom.hue`, `.custom.oklch`, `.custom.screen`, `.custom.apply`, and
+ * the Hex field is `<control>.hex`.
  */
 export type ColorFieldProps = {
   /** the colour the draft starts from, `#rrggbb` */
@@ -315,16 +312,16 @@ export function ColorField({ value, label, control, onDraft, onApply }: ColorFie
       <div className="ts-color-hex">
         <i className="ts-color-draft" aria-hidden="true" style={{ background: draft }} />
         {textField('hex')}
-        <button
-          type="button"
-          className="ts-color-action"
-          data-control={`${control}.custom.apply`}
-          {...applyTip}
-          onClick={() => apply()}
-        >
-          {words.apply}
-        </button>
       </div>
+      <button
+        type="button"
+        className="pt-ib is-solid ts-color-action is-apply"
+        data-control={`${control}.custom.apply`}
+        {...applyTip}
+        onClick={() => apply()}
+      >
+        {words.apply}
+      </button>
       <label className="ts-color-hex">
         <span>{words.oklch}</span>
         {textField('oklch')}
@@ -332,7 +329,7 @@ export function ColorField({ value, label, control, onDraft, onApply }: ColorFie
       {canSample ? (
         <button
           type="button"
-          className={cn('ts-color-action', sampling && 'is-on')}
+          className={cn('pt-ib is-soft ts-color-action', sampling && 'is-on')}
           aria-pressed={sampling}
           data-control={`${control}.custom.screen`}
           {...screenTip}

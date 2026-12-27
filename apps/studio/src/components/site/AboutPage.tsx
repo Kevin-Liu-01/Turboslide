@@ -1,6 +1,5 @@
 import { SITE } from '@turboslide/theme/brand/site';
 
-import { Frame } from './Frame';
 import { InlineCode } from './InlineCode';
 import { JsonLd } from './JsonLd';
 import { ABOUT_META } from './meta';
@@ -20,54 +19,42 @@ import viewerDarkPhone from './pictures/viewer-390-dark.webp';
 import viewerLightPhone from './pictures/viewer-390-light.webp';
 
 /**
- * The first screen's figure of /about: the editor with both agents at work (the poster /home
- * shows until its live editor is ready) on eight columns, and the viewer on a phone on the other
- * four, cut to the editor's height from its top. Both are captures of the real product
- * (scripts/site/capture.mjs). Under 1024 px they stack, the phone's capture held to a phone's
- * width.
+ * The editor with both agents at work (the picture /home shows until its live editor is ready),
+ * and the viewer on a phone over its corner. Both are captures of the real product
+ * (scripts/site/capture.mjs). On a phone they stack.
  */
 function AboutFigure() {
   const { editor, viewer } = ABOUT_FIGURE;
   return (
-    <div className="site-shots site-about-shots" role="group" aria-label={PAGES.aboutShotsName}>
-      <figure className="site-shot" data-shot="editor">
-        <Frame className="site-shot-frame">
-          <div className="site-about-editor">
-            <ThemePicture
-              light={{ wide: heroLight.src, phone: heroLightPhone.src }}
-              dark={{ wide: heroDark.src, phone: heroDarkPhone.src }}
-              wideSize={[2560, 1280]}
-              phoneSize={[716, 1120]}
-              alt={editor.alt}
-              priority
-            />
-          </div>
-        </Frame>
+    <div className="site-about-shots" role="group" aria-label={PAGES.aboutShotsName}>
+      <figure className="site-about-editor">
+        <ThemePicture
+          light={{ wide: heroLight.src, phone: heroLightPhone.src }}
+          dark={{ wide: heroDark.src, phone: heroDarkPhone.src }}
+          wideSize={[2560, 1280]}
+          phoneSize={[716, 1120]}
+          alt={editor.alt}
+          priority
+        />
       </figure>
-      <figure className="site-shot" data-shot="viewer">
-        <Frame className="site-shot-frame">
-          <div className="site-about-phone">
-            {/* the phone's capture at every width: the box is a phone's at every width */}
-            <ThemePicture
-              light={{ wide: viewerLightPhone.src, phone: viewerLightPhone.src }}
-              dark={{ wide: viewerDarkPhone.src, phone: viewerDarkPhone.src }}
-              wideSize={[780, 1120]}
-              phoneSize={[780, 1120]}
-              alt={viewer.alt}
-            />
-          </div>
-        </Frame>
+      <figure className="site-about-phone">
+        {/* the phone's capture at every width: the box is a phone's at every width */}
+        <ThemePicture
+          light={{ wide: viewerLightPhone.src, phone: viewerLightPhone.src }}
+          dark={{ wide: viewerDarkPhone.src, phone: viewerDarkPhone.src }}
+          wideSize={[780, 1120]}
+          phoneSize={[780, 1120]}
+          alt={viewer.alt}
+        />
       </figure>
     </div>
   );
 }
 
 /**
- * /about (the pages step): the head as /home draws its first screen (the h1 with "Turboslide" in
- * the accent, the lead beside New Presentation and Read the Source) over the editor and the viewer
- * (AboutFigure), then six ruled blocks: what
- * Turboslide is, why it is agent native, its principles, the source and its license, who makes
- * it, and how to reach the project (GitHub issues, with Open an Issue).
+ * /about: the head over the editor and the viewer, then what Turboslide is, why every command is
+ * an action, whose the presentations are, the source and its license, who makes it, and how to
+ * reach the project (GitHub issues, with Open an Issue).
  */
 export function AboutPage() {
   const origin = SITE.origin();
@@ -79,9 +66,11 @@ export function AboutPage() {
           publisher: KEVIN,
         })}
       />
-      <PageHead copy={ABOUT_HEAD}>
-        <AboutFigure />
-      </PageHead>
+      <div className="site-wrap">
+        <PageHead copy={ABOUT_HEAD}>
+          <AboutFigure />
+        </PageHead>
+      </div>
       {ABOUT_BLOCKS.map((block) => (
         <SiteBlock key={block.id} id={block.id} heading={block.heading} keys={block.keys}>
           {block.body.map((paragraph) => (
@@ -102,28 +91,28 @@ export function AboutPage() {
             </ul>
           )}
           {block.links === undefined ? null : (
-            <ul className="site-block-links t-small">
+            <ul className="site-more">
               {block.links.map((link) => (
                 <li key={link.href}>
                   <SiteLink
                     href={link.href}
                     external={link.external}
                     control={`site.about.${block.id}.${link.label.toLowerCase().replace(/\W+/g, '-')}`}
+                    className="pt-ib is-soft"
                   >
                     {link.label}
-                    <SiteIcon name="arrow-right" />
                   </SiteLink>
                 </li>
               ))}
             </ul>
           )}
           {block.id === 'contact' ? (
-            <p className="site-btns">
+            <p className="site-more">
               <SiteLink
                 href={ABOUT_ISSUE.href}
                 external
                 control="site.about.issue"
-                className="site-btn site-btn-ink"
+                className="pt-ib is-solid"
               >
                 <SiteIcon name="chat-bubble-left-right" />
                 {ABOUT_ISSUE.label}

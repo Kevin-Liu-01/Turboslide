@@ -97,7 +97,7 @@ export function TransitionDialog() {
     <Dialog
       title={words.title}
       onClose={shell.closeDialog}
-      width={400}
+      width={440}
       control="dialog.transition"
       cancel
       actions={[
@@ -119,58 +119,59 @@ export function TransitionDialog() {
         },
       ]}
     >
-      <DialogField label={words.transition}>
-        <Select<Choice>
-          value={choice}
-          options={[
-            { value: 'standard', label: MOTION.standard.label, description: MOTION.standard.doc },
-            ...TRANSITION_NAMES.map((name) => ({
-              value: name,
-              label: MOTION.transitions[name].label,
-              description: MOTION.transitions[name].doc,
-            })),
-          ]}
-          label={words.transition}
-          control="dialog.transition.name"
-          onChange={(value) => {
-            setChoice(value);
-            setError(null);
-          }}
-          tip={{ name: words.transition, doc: 'How the slide comes in during the show' }}
-        />
-      </DialogField>
+      <Select<Choice>
+        value={choice}
+        options={[
+          { value: 'standard', label: MOTION.standard.label, description: MOTION.standard.doc },
+          ...TRANSITION_NAMES.map((name) => ({
+            value: name,
+            label: MOTION.transitions[name].label,
+            description: MOTION.transitions[name].doc,
+          })),
+        ]}
+        label={words.transition}
+        control="dialog.transition.name"
+        onChange={(value) => {
+          setChoice(value);
+          setError(null);
+        }}
+        tip={{ name: words.transition, doc: 'How the slide comes in during the show' }}
+      />
       {timed ? (
-        <DialogField label={words.duration} doc="From 0 to 3 seconds">
-          <input
-            type="number"
-            inputMode="decimal"
-            step="0.1"
-            min={0}
-            max={MAX_SECONDS}
-            value={seconds}
-            aria-label={words.duration}
-            data-control="dialog.transition.duration"
-            onChange={(event) => {
-              setSeconds(event.target.value);
-              setError(null);
-            }}
-          />
-        </DialogField>
-      ) : null}
-      {timed && TRAVELS.has(choice) ? (
-        <DialogField label={words.from}>
-          <Select<Direction | 'default'>
-            value={from}
-            options={[
-              { value: 'default', label: 'Default' },
-              ...DIRECTIONS.map((side) => ({ value: side, label: MOTION.directions[side] })),
-            ]}
-            label={words.from}
-            control="dialog.transition.from"
-            onChange={setFrom}
-            tip={{ name: words.from, doc: 'The side the slide comes in from' }}
-          />
-        </DialogField>
+        <div className="ts-dialog-pair">
+          <DialogField label={words.duration} doc="From 0 to 3 seconds">
+            <input
+              className="pt-field"
+              type="number"
+              inputMode="decimal"
+              step="0.1"
+              min={0}
+              max={MAX_SECONDS}
+              value={seconds}
+              aria-label={words.duration}
+              data-control="dialog.transition.duration"
+              onChange={(event) => {
+                setSeconds(event.target.value);
+                setError(null);
+              }}
+            />
+          </DialogField>
+          {TRAVELS.has(choice) ? (
+            <DialogField label={words.from}>
+              <Select<Direction | 'default'>
+                value={from}
+                options={[
+                  { value: 'default', label: 'Default' },
+                  ...DIRECTIONS.map((side) => ({ value: side, label: MOTION.directions[side] })),
+                ]}
+                label={words.from}
+                control="dialog.transition.from"
+                onChange={setFrom}
+                tip={{ name: words.from, doc: 'The side the slide comes in from' }}
+              />
+            </DialogField>
+          ) : null}
+        </div>
       ) : null}
       {error !== null ? (
         <p className="ts-dialog-error" role="alert">

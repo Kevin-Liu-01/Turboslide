@@ -21,22 +21,32 @@
   display: none;
 }
 
-/* fixed: the sheet is placed by fitSheet() through inline style */
+/* fixed: the sheet is placed by fitSheet() through inline style. The room shows round it, so it has
+   no ring; its corner is the interface's, off in a show and in every render. */
+.pt-sheet-stage > .sheet:not(.is-present),
+.ts-sheet.is-picture .pt-sheet-stage > .sheet:not(.is-present) {
+  position: absolute;
+  border-color: transparent;
+  border-radius: calc(var(--pt-radius-slide) + 1px);
+  background-clip: padding-box;
+  box-shadow: none;
+}
+
 .pt-sheet-stage > .sheet {
   position: absolute;
 }
 
 /* Before the shell measures the stage (the server render, the first client commit), the fit is
-   fitSheet() in CSS: the stage box is a size container, the sheet takes round(1600 s) by
-   round(900 s) for s = min((aw - 2 pad) / 1600, (ah - 2 pad) / 900), sits centred one pixel out,
+   fitSheet() in CSS: the stage box is a size container, the sheet takes w = round(1600 s) by
+   floor(w * 9 / 16) for s = min((aw - 2 pad) / 1600, (ah - 2 pad) / 900), sits centred one pixel out,
    and the 1600 by 900 stage scales by width / 1600 (tan(atan2(a, b)) is a / b as a number). The
-   pad is 28 px, 12 px at or below 900 px wide with the sheet under the toolbar (ViewerShell's
-   NARROW_PX), and 0 while presenting, as SHEET_PAD says. The measured fit then writes the same
+   pad is 16 px, 8 px at or below 900 px wide (ViewerShell's NARROW_PX), where the editor's
+   sheet stands at the top, and 0 while presenting, as SHEET_PAD says. The measured fit then writes the same
    numbers inline, so the hand over moves nothing (sheet.test.ts pins the pair). --pt-fit-ah is
    the box height the sheet fits and centres in: the whole stage, less the show bar's row below. */
 .pt-sheet-stage[data-fit='css'] {
   container-type: size;
-  --pt-fit-pad: 28px;
+  --pt-fit-pad: 16px;
 }
 
 .pt-sheet-stage[data-fit='css'][data-present] {
@@ -50,11 +60,7 @@
     min(100cqw - var(--pt-fit-pad) * 2, (var(--pt-fit-ah) - var(--pt-fit-pad) * 2) * 16 / 9),
     1px
   );
-  --pt-fit-h: round(
-    nearest,
-    min((100cqw - var(--pt-fit-pad) * 2) * 9 / 16, var(--pt-fit-ah) - var(--pt-fit-pad) * 2),
-    1px
-  );
+  --pt-fit-h: round(down, var(--pt-fit-w) * 9 / 16, 1px);
 
   width: var(--pt-fit-w);
   height: var(--pt-fit-h);
@@ -65,16 +71,16 @@
 /* A show fits the box apps/studio's showStageSize() hands the measured fit: when the stage has a
    letterbox under a 16:9 sheet and that band, round(d / 2) for d = ah - min(aw * 9 / 16, ah), is
    1 px or more and thinner than the bar's row, the row leaves the box. The row is the present
-   bar's 40 px plate 12 px up from the edge with 4 px clear above it (present/PresentToolbar.css),
+   bar's 52 px pill 12 px up from the edge with 4 px clear above it (present/PresentToolbar.css),
    SHOW_BAR_ROW in show-stage.ts; show-stage.test.ts pins the two. In px as numbers, the band is
    at least 1 when d >= 1 and thinner than the row when d < 2 row - 1; the 0.000001 keeps a
    value that lands on a bound on the side Math.round() puts it. */
 .pt-sheet-stage[data-fit='css'][data-present] > .sheet {
-  --pt-show-row: 56px;
+  --pt-show-row: 68px;
   --pt-show-d: tan(atan2(100cqh - min(100cqw * 9 / 16, 100cqh), 1px));
   --pt-show-on: calc(
     clamp(0, round(down, var(--pt-show-d) + 0.000001, 1), 1) *
-      (1 - clamp(0, round(down, var(--pt-show-d) / 111 + 0.000001, 1), 1))
+      (1 - clamp(0, round(down, var(--pt-show-d) / 135 + 0.000001, 1), 1))
   );
   --pt-fit-ah: calc(100cqh - var(--pt-show-row) * var(--pt-show-on));
 }
@@ -85,11 +91,7 @@
 
 @media (max-width: 900px) {
   .pt-sheet-stage[data-fit='css']:not([data-present]) {
-    --pt-fit-pad: 12px;
-  }
-
-  .pt-sheet-stage[data-fit='css']:not([data-present]) > .sheet {
-    top: 12px;
+    --pt-fit-pad: 8px;
   }
 }
 
@@ -105,18 +107,18 @@
   display: block;
 }
 
-/* the paging chevrons: 32px ink-2 on paper at the sheet's edges, hover only */
+/* the paging chevrons: 40px discs at the sheet's edges, hover only */
 .pt-sheet-edge {
   position: absolute;
   top: 50%;
-  width: 32px;
-  height: 32px;
-  margin-top: -16px;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
   display: grid;
   place-items: center;
-  background: var(--pt-paper);
-  border: 1px solid var(--pt-hair);
-  color: var(--pt-ink-2);
+  border-radius: 50%;
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--pt-dur-in) var(--pt-ease);
@@ -130,11 +132,11 @@
 }
 
 .pt-sheet-edge.is-prev {
-  left: 1px;
+  left: 16px;
 }
 
 .pt-sheet-edge.is-next {
-  right: 1px;
+  right: 16px;
 }
 
 .pt-sheet-stage > .sheet:hover .pt-sheet-edge {
@@ -219,15 +221,15 @@
       calc(var(--ts-change, var(--pt-dur-view)) / 2) both;
   }
 
-  .ts-sheet > .backdrop > img[data-in='all'] {
+  .ts-sheet .backdrop > img[data-in='all'] {
     animation: pt-picture-in var(--ts-change, var(--pt-dur-view)) var(--pt-ease) both;
   }
 
-  .ts-sheet > .backdrop > img[data-in='early'] {
+  .ts-sheet .backdrop > img[data-in='early'] {
     animation: pt-picture-in calc(var(--ts-change, var(--pt-dur-view)) / 2) var(--pt-ease) both;
   }
 
-  .ts-sheet > .backdrop > img[data-out='late'] {
+  .ts-sheet .backdrop > img[data-out='late'] {
     animation: pt-slide-out calc(var(--ts-change, var(--pt-dur-view)) / 2) ease-in-out
       calc(var(--ts-change, var(--pt-dur-view)) / 2) both;
   }
@@ -240,11 +242,11 @@
 /* the backdrop holds the leaving and the arriving picture, stacked; its own ground is clear and
    each picture carries the paper under itself, so a picture fades in from the stage's surround
    and never from a block of paper (the theme's .backdrop paints paper, stage.css) */
-.ts-sheet.is-picture > .backdrop {
+.ts-sheet.is-picture .backdrop {
   background: transparent;
 }
 
-.ts-sheet > .backdrop > img {
+.ts-sheet .backdrop > img {
   position: absolute;
   inset: 0;
   background: var(--paper);

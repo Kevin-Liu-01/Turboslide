@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 
 import { entryWithPalette, materialEntry } from '@turboslide/materials/catalog';
 import type { MaterialEntry } from '@turboslide/materials/catalog';
@@ -48,70 +48,61 @@ import {
   previewShaderSpeed,
   previewShaderUniforms,
 } from '@turboslide/viewer/MaterialMount';
+import { editorPlays, pagePreference } from '@turboslide/viewer/live-plan';
+import { motionReduced } from '@turboslide/viewer/reduce-motion';
 
 import { Icon } from '../icons';
 import { cn } from '../lib/cn';
 import { DITHER } from '../menus/strings';
 import { isParked } from '../parked-controls';
 import type { ParkedSettings } from '../parked-controls';
-import { Select } from '../Select';
 import { ToolButton } from '../ToolButton';
 import { tipProps } from '../Tooltip';
-import { CheckField, NumberField, PanelButton, SelectField } from './fields';
+import {
+  CheckField,
+  HexField,
+  NumberField,
+  PanelButton,
+  SelectField,
+  sliderFill,
+  sliderUnderName,
+} from './fields';
 import type { SectionWrite } from './fields';
 
 import './shader.css';
 
 /**
- * The Shader section of Format options (docs/archive/rounds/FEATURES.md 5.3; audit-shaders 4, 5, 7, 8, 19): one
- * home for a shader block's recipe, in the panel's grammar (a label, a slider with a number field,
- * groups in Glyphfield's order). The groups: Shader (the thumbnail, the name, Change, which opens
- * the gallery); Preset (the entry's presets as tiles in sentence case, the current one pressed;
- * a change writes `/preset` and clears the control overrides); Colors (the kit's six swatches
- * with the role's sentence in the tooltip, one pressed as the ground the preset takes, then
- * Custom); Form (Strength, Detail, Frequency, Amplitude, Density); Light and texture (Brightness,
- * Grain); Orientation (Rotation, Center X, Center Y); Motion (Speed); Still (Play and Pause, the
- * time scrubber and the time in seconds, the shader design 2.2; hidden for a still pattern); Dither
- * (Two-tone and Plate in the Dither section's words); Advanced, collapsed, the raw uniforms with
- * Reset per row. Every slider previews through the stage's live mount while it is held and commits on
- * release as one `slide.update` (the controls and the resolved uniforms in one write), one undo
- * entry; nothing captures while a slider is held (the capture waits 800 ms after the last commit,
- * packages/viewer shader-frame.ts). Every slider carries one sentence in the seller's words
- * (SHADER_CONTROLS); a control the shader does not use keeps its sentence plus "not used by this
- * shader" in the tooltip and refuses the gesture through `aria-disabled` rather than `disabled`,
- * because a disabled input takes no pointer events and showed no tooltip at all (the fix round of
- * ship two, verification F.5 item 3). The ids are `formatOptions.shader.<control>` (the number
- * field) and `formatOptions.shader.<control>.slider` (the range); a control `parked-controls.ts`
- * names is not drawn while the switch is off (7.2). No id and no `paper:` name is drawn anywhere.
+ * The Shader section of Format options, the one home of a shader block's recipe: the head with
+ * Change (the gallery), the presets as tiles, the kit's colours and a custom one, the sliders by
+ * group, the still's moment, Dither and the raw values under Advanced. A slider previews through
+ * the stage's live mount while it is held and commits on release as one `slide.update`. A control
+ * the shader does not use refuses the gesture through `aria-disabled`, so its tooltip still says
+ * why. The ids are `formatOptions.shader.<control>` (the number) and `.slider` (the range); a
+ * control `parked-controls.ts` names is not drawn while the switch is off.
  *
- * The second target (the fix round of ship two, verification F.5 item 3; integrator finding 2):
- * the covering picture Change background > Shader > Place writes until the kit's background slot
- * lands (5.1), a picture block whose asset is a material frame. The Background dialog's Shader
- * options link selects it and opens this section, which reads the recipe off the asset (the
- * material, the preset the capture recorded under `ext.preset`, the uniforms, the anchor) and
- * draws the head, the Preset tiles, the Colors swatches, Still and Advanced; every write is one
- * `slide.setBackgroundMaterial`, the same write Place makes, which renders the ground again
- * through the hosted job and points the picture at the new frame. The slider groups and the
- * Dither group are not drawn for a ground: the ground record carries no controls, and the
- * picture's own Dither section is in the panel already. `shaderGroundOf` tells the panel which
- * picture blocks are a ground.
+ * The second target is the covering picture of a placed shader ground: a picture block whose asset
+ * is a material frame. The recipe is read off the asset, and every write is one
+ * `slide.setBackgroundMaterial`, which renders the ground again and points the picture at the new
+ * frame. A ground records no controls, so its slider groups and Dither are not drawn.
  */
 export type ShaderSectionProps = {
   /** A shader block, or the covering picture of a placed shader ground (`shaderGroundOf`). */
   block: MaterialBlock | PictureBlock;
   deck: Deck;
   write: SectionWrite;
-  /** The shell's settings, for the parked controls read (Tools > Advanced tools shows a parked one). */
+  /**
+   * The shell's settings, for the parked controls read (Tools > Advanced tools shows a parked
+   * one).
+   */
   settings?: ParkedSettings;
-  /** Change: opens the Shader gallery (B1's dialog) for this block; the button is hidden without it. */
+  /**
+   * Change: opens the Shader gallery (B1's dialog) for this block; the button is hidden without
+   * it.
+   */
   onChange?: (anchor: HTMLElement) => void;
 };
 
-/**
- * The words of the section (docs/archive/rounds/FEATURES.md 5.3; the group names are Glyphfield's). The seller's
- * noun is "Animated pattern" (docs/NEXT.md question 10's default; round1/build/b3a.md request 4):
- * the section title and the tooltips name it, never "shader".
- */
+/** The words of the section; a person reads "Animated pattern", never "shader". */
 export const SHADER_WORDS = {
   section: 'Animated pattern',
   change: 'Change',
@@ -152,7 +143,7 @@ export const SHADER_WORDS = {
     'The ground of this slide. A preset, a color or a value below renders it again; Change background removes it',
 } as const;
 
-/* rows of the Plate dropdown, in sentence case like the intake's (docs/DROPDOWNS.md 3.9) */
+/* rows of the Plate dropdown, in sentence case like the intake's */
 const PLATE_WORDS: Readonly<Record<MaterialPlateSide, string>> = {
   'lower-left': 'Lower left',
   'lower-right': 'Lower right',
@@ -164,7 +155,10 @@ const ID = 'formatOptions.shader';
 /** A material asset's source, the shape `packages/schema/src/assets.ts` gives it. */
 type MaterialAssetSource = Extract<Asset['source'], { kind: 'material' }>;
 
-/** The covering picture of a placed shader ground: the picture, its asset and the recipe the asset records. */
+/**
+ * The covering picture of a placed shader ground: the picture, its asset and the recipe the asset
+ * records.
+ */
 export type ShaderGround = {
   picture: PictureBlock;
   asset: Asset;
@@ -194,7 +188,10 @@ export function shaderGroundOf(
   };
 }
 
-/** True when the block is the covering picture of a placed shader ground (the panel's section filter); narrows to the picture. */
+/**
+ * True when the block is the covering picture of a placed shader ground (the panel's section
+ * filter); narrows to the picture.
+ */
 export function isShaderGround(
   block: Block | undefined,
   deck: Pick<Deck, 'assets'>,
@@ -237,9 +234,8 @@ function Group({ title, children, doc }: { title: string; children: ReactNode; d
 
 /**
  * One common control: a range that previews on the live mount while held and commits on release,
- * beside a number field that commits on Enter; the arrow keys step and Shift steps ten (5.3).
- * A control the shader does not use is drawn dim with `aria-disabled`, out of the tab order, its
- * pointer down and its keys refused, and keeps the tooltip a disabled input would lose.
+ * beside a number that commits on Enter; the arrow keys step and Shift steps ten. A control the
+ * shader does not use keeps its tooltip and refuses the pointer and the keys.
  */
 function ControlSlider({
   spec,
@@ -287,7 +283,13 @@ function ControlSlider({
     }
   };
   return (
-    <div className={cn('ts-fo-slider ts-shader-slider', off && 'is-off')}>
+    <div
+      className={cn(
+        'ts-fo-slider ts-shader-slider',
+        off && 'is-off is-disabled',
+        sliderUnderName(shown, spec.min, spec.max, spec.label.length) && 'is-under',
+      )}
+    >
       <span className="ts-fo-field-label" {...tipProps({ name: spec.label, doc })}>
         {spec.label}
       </span>
@@ -302,6 +304,7 @@ function ControlSlider({
         aria-disabled={applies ? undefined : true}
         tabIndex={applies ? undefined : -1}
         data-control={`${ID}.${spec.name}.slider`}
+        style={sliderFill(shown, spec.min, spec.max)}
         disabled={disabled}
         {...tip}
         onKeyDown={onKey}
@@ -365,7 +368,7 @@ function PresetTiles({
               type="button"
               role="radio"
               aria-checked={on}
-              className={cn('ts-shader-tile', on && 'is-on')}
+              className={cn('pt-tile ts-shader-tile', on && 'is-on')}
               data-control={`${ID}.preset.${preset.name}`}
               disabled={disabled}
               onClick={() => {
@@ -373,11 +376,13 @@ function PresetTiles({
               }}
               {...tipProps({ name: preset.label, doc: preset.doc })}
             >
-              <Still
-                src={shaderPreviewUrl(entry.id, preset.name)}
-                className="ts-shader-tile-still"
-                alt=""
-              />
+              <span className="pt-tile-pic">
+                <Still
+                  src={shaderPreviewUrl(entry.id, preset.name)}
+                  className="ts-shader-tile-still"
+                  alt=""
+                />
+              </span>
               <span className="ts-shader-tile-word">{preset.label}</span>
             </button>
           );
@@ -423,8 +428,8 @@ function ColorSwatches({
                 role="radio"
                 aria-checked={on}
                 aria-label={words.name}
-                className={cn('ts-fo-swatch', on && 'is-on')}
-                style={{ background: value }}
+                className={cn('pt-swatch ts-fo-swatch', on && 'is-on')}
+                style={{ '--swatch': value } as CSSProperties}
                 data-control={`${ID}.color.${role}`}
                 disabled={disabled}
                 onClick={() => {
@@ -435,38 +440,18 @@ function ColorSwatches({
             );
           })}
         </div>
-        <div className="ts-shader-custom">
-          <span className="ts-fo-field-label">{SHADER_WORDS.custom}</span>
-          <input
-            type="text"
-            className="ts-fo-hex"
-            value={hex}
-            placeholder="#rrggbb"
-            aria-label={`${SHADER_WORDS.colors} ${SHADER_WORDS.custom.toLowerCase()}`}
-            data-control={`${ID}.color.custom`}
-            disabled={disabled}
-            spellCheck={false}
-            autoComplete="off"
-            {...tipProps({
-              name: SHADER_WORDS.custom,
-              doc: SHADER_WORDS.customDoc,
-              key: 'Enter',
-            })}
-            onChange={(event) => setHex(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                applyCustom();
-              } else if (event.key === 'Escape') {
-                event.preventDefault();
-                event.stopPropagation();
-                setHex('');
-                event.currentTarget.blur();
-              }
-            }}
-            onBlur={applyCustom}
-          />
-        </div>
+        <HexField
+          chip={/^#[0-9a-f]{6}$/i.test(hex.trim()) ? hex.trim() : undefined}
+          value={hex}
+          placeholder="#rrggbb"
+          label={`${SHADER_WORDS.colors} ${SHADER_WORDS.custom.toLowerCase()}`}
+          control={`${ID}.color.custom`}
+          tip={{ name: SHADER_WORDS.custom, doc: SHADER_WORDS.customDoc, key: 'Enter' }}
+          disabled={disabled}
+          onChange={setHex}
+          onEnter={applyCustom}
+          onLeave={applyCustom}
+        />
       </div>
     </Group>
   );
@@ -481,7 +466,10 @@ function AdvancedGroup({
   onUniform,
 }: {
   entry: MaterialEntry;
-  /** The overrides over the preset (a block's `uniforms`; a ground's values that differ from the preset's). */
+  /**
+   * The overrides over the preset (a block's `uniforms`; a ground's values that differ from the
+   * preset's).
+   */
   uniforms: MaterialUniforms | undefined;
   /** The preset's resolved uniforms, what a row shows under no override. */
   base: MaterialUniforms;
@@ -495,39 +483,30 @@ function AdvancedGroup({
     <div className="ts-shader-group">
       <button
         type="button"
-        className="ts-shader-group-toggle"
+        className={cn('ts-shader-group-toggle', open && 'is-open')}
         aria-expanded={open}
         data-control={`${ID}.advanced`}
         onClick={() => setOpen((value) => !value)}
         {...tipProps({ name: SHADER_WORDS.advanced, doc: SHADER_WORDS.advancedDoc })}
       >
         <span className="ts-shader-group-title">{SHADER_WORDS.advanced}</span>
-        <span className={cn('ts-shader-chev', open && 'is-open')} aria-hidden="true">
-          <Icon name="chevron-down" />
-        </span>
+        <Icon name="chevron-down" />
       </button>
       {open ? (
-        <div>
+        <div className="ts-shader-uniforms">
           {entry.uniforms.map((spec) => {
             const value = shownUniform(spec);
             const overridden = uniforms?.[spec.name] !== undefined;
             const control = `${ID}.uniform.${spec.name}`;
             const label = spec.label;
+            const doc = spec.help ?? `${label} of the shader`;
             return (
               <div
                 key={spec.name}
                 className={cn('ts-shader-uniform', overridden && 'is-overridden')}
               >
-                <span
-                  className="ts-fo-field-label"
-                  {...tipProps({ name: label, doc: spec.help ?? `${label} of the shader` })}
-                >
-                  {label}
-                </span>
                 {spec.kind === 'enum' ? (
-                  <Select
-                    size="compact"
-                    className="ts-shader-select"
+                  <SelectField
                     label={label}
                     control={control}
                     value={enumName(spec, value)}
@@ -536,58 +515,62 @@ function AdvancedGroup({
                       label: option.name,
                     }))}
                     disabled={disabled}
-                    tip={{ name: label, doc: spec.help ?? `${label} of the shader` }}
+                    doc={doc}
                     onChange={(name) => onUniform(spec.name, name)}
                   />
-                ) : spec.kind === 'float' || spec.kind === 'int' ? (
-                  <input
-                    className="ts-shader-number"
-                    type="number"
-                    aria-label={label}
-                    data-control={control}
-                    value={typeof value === 'number' ? value : Number(value)}
-                    min={spec.min}
-                    max={spec.max}
-                    step={spec.step}
-                    disabled={disabled}
-                    onChange={(event) => {
-                      const n = Number(event.target.value);
-                      if (Number.isFinite(n))
-                        onUniform(spec.name, spec.kind === 'int' ? Math.round(n) : n);
-                    }}
-                  />
                 ) : (
-                  <span>
-                    {swatch(value) !== undefined ? (
-                      <span
-                        className="ts-shader-swatch"
-                        style={{ background: swatch(value) }}
-                        aria-hidden="true"
+                  <label className={cn('ts-fo-field', disabled && 'is-disabled')}>
+                    <span className="ts-fo-field-label" {...tipProps({ name: label, doc })}>
+                      {label}
+                    </span>
+                    {spec.kind === 'float' || spec.kind === 'int' ? (
+                      <input
+                        type="number"
+                        aria-label={label}
+                        data-control={control}
+                        value={typeof value === 'number' ? value : Number(value)}
+                        min={spec.min}
+                        max={spec.max}
+                        step={spec.step}
+                        disabled={disabled}
+                        onChange={(event) => {
+                          const n = Number(event.target.value);
+                          if (Number.isFinite(n))
+                            onUniform(spec.name, spec.kind === 'int' ? Math.round(n) : n);
+                        }}
                       />
-                    ) : null}
-                    <input
-                      className="ts-shader-text"
-                      type="text"
-                      aria-label={label}
-                      data-control={control}
-                      value={String(value)}
-                      disabled={disabled}
-                      onChange={(event) => onUniform(spec.name, event.target.value)}
-                    />
-                  </span>
+                    ) : (
+                      <>
+                        {swatch(value) !== undefined ? (
+                          <span
+                            className="ts-fo-hex-chip"
+                            style={{ '--swatch': swatch(value) } as CSSProperties}
+                            aria-hidden="true"
+                          />
+                        ) : null}
+                        <input
+                          className="ts-shader-text"
+                          type="text"
+                          aria-label={label}
+                          data-control={control}
+                          value={String(value)}
+                          disabled={disabled}
+                          onChange={(event) => onUniform(spec.name, event.target.value)}
+                        />
+                      </>
+                    )}
+                  </label>
                 )}
                 {overridden ? (
                   <ToolButton
                     title={SHADER_WORDS.reset}
                     doc={`Back to the preset’s ${label.toLowerCase()}`}
                     ariaLabel={`${label} reset`}
-                    icon="close"
+                    icon="arrow-uturn-left"
                     control={`${control}.reset`}
                     onClick={() => onUniform(spec.name, undefined)}
                   />
-                ) : (
-                  <span />
-                )}
+                ) : null}
               </div>
             );
           })}
@@ -606,15 +589,11 @@ export function anchorOfSeconds(seconds: number): number {
 const STILL_STEP_S = 1 / 60;
 
 /**
- * The Still group (the shader design 2.2): Play and Pause, a time scrubber from 0 to 60 s in steps
- * of 1/60 s, and the time in seconds. While the group is shown the block's live mount holds the
- * still (each new mount, after a selection or a write, is set to the anchor at speed 0) until
- * Play, which runs it from the anchor at the block's speed and writes nothing; Pause stops it and
- * writes the moment it shows as `/anchor`, one history entry. A held scrubber moves the live mount
- * and writes nothing; the release writes. While the pattern plays, the thumb and the seconds follow
- * its clock from an animation frame loop that writes the two inputs directly, so the panel does
- * not render on every frame (Glyphfield's ShaderTimeExplorer does the same). Under reduced motion
- * Play holds, as every live mount does.
+ * The Still group: Play and Pause, a time scrubber from 0 to 60 s in steps of 1/60 s, and the time
+ * in seconds. The block's live mount holds the still until Play, which runs it from the anchor at
+ * the block's speed and writes nothing; Pause and the release of the scrubber write the moment as
+ * `/anchor`. While the pattern plays, the thumb and the seconds follow its clock from an animation
+ * frame loop that writes the two inputs directly, so the panel does not render on every frame.
  */
 function StillGroup({
   blockId,
@@ -654,17 +633,33 @@ function StillGroup({
   /* a new anchor (this write landing, an undo, a collaborator) ends the draft */
   useEffect(() => setDraft(null), [anchor]);
 
-  /* hold every live mount of the block on the shown moment while it is not playing */
+  /* a mount that lands holds the shown moment. With Play animated patterns on it moves while it is
+     selected (live-plan.ts editorPlays), and the group shows it playing until a person stops it */
+  const stopped = useRef(false);
+  useEffect(() => {
+    stopped.current = false;
+  }, [blockId]);
   useEffect(() => {
     const hold = () => {
+      if (liveShaderFrame(blockId) === null) {
+        playingRef.current = false;
+        setPlaying(false);
+        return;
+      }
       if (playingRef.current) return;
+      if (!stopped.current && editorPlays(pagePreference()) && !motionReduced()) {
+        playingRef.current = true;
+        setPlaying(true);
+        return;
+      }
       if (previewShaderFrame(blockId, draftRef.current ?? anchor)) previewShaderSpeed(blockId, 0);
     };
     hold();
     return onLiveShaderChange(hold);
   }, [blockId, anchor]);
 
-  /* while playing, the thumb and the seconds follow the live clock; past 60 s it starts again at 0 */
+  /* while playing, the thumb and the seconds follow the live clock; past 60 s it starts again at 0,
+     and a hidden page follows nothing */
   useEffect(() => {
     if (!playing) return;
     let frame = 0;
@@ -678,13 +673,24 @@ function StillGroup({
         ms %= MATERIAL_ANCHOR_MAX_MS;
         previewShaderFrame(blockId, ms);
       }
-      if (range.current !== null) range.current.value = String(ms / 1000);
+      if (range.current !== null) {
+        range.current.value = String(ms / 1000);
+        range.current.style.setProperty('--hi', String(ms / MATERIAL_ANCHOR_MAX_MS));
+      }
       if (field.current !== null && document.activeElement !== field.current)
         field.current.value = (ms / 1000).toFixed(2);
       frame = requestAnimationFrame(follow);
     };
-    frame = requestAnimationFrame(follow);
-    return () => cancelAnimationFrame(frame);
+    const shownOrHidden = () => {
+      cancelAnimationFrame(frame);
+      if (!document.hidden) frame = requestAnimationFrame(follow);
+    };
+    shownOrHidden();
+    document.addEventListener('visibilitychange', shownOrHidden);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('visibilitychange', shownOrHidden);
+    };
   }, [playing, blockId]);
 
   /* the group leaves (another block, the panel closed): the mount stops where it is */
@@ -701,10 +707,12 @@ function StillGroup({
   };
   const play = () => {
     if (!previewShaderFrame(blockId, shown)) return;
+    stopped.current = false;
     previewShaderSpeed(blockId, speed);
     setPlaying(true);
   };
   const pause = () => {
+    stopped.current = true;
     setPlaying(false);
     previewShaderSpeed(blockId, 0);
     const live = liveShaderFrame(blockId);
@@ -712,6 +720,7 @@ function StillGroup({
   };
   const preview = (seconds: number) => {
     const ms = anchorOfSeconds(seconds);
+    stopped.current = true;
     if (playingRef.current) {
       setPlaying(false);
       previewShaderSpeed(blockId, 0);
@@ -740,14 +749,13 @@ function StillGroup({
     type(null);
     const seconds = Number(text);
     if (text === '' || !Number.isFinite(seconds)) return;
-    const ms = anchorOfSeconds(seconds);
-    previewShaderFrame(blockId, ms);
-    write(ms);
+    preview(seconds);
+    write(anchorOfSeconds(seconds));
   };
 
   return (
     <Group title={SHADER_WORDS.still} doc={SHADER_WORDS.timeDoc}>
-      <div className="ts-shader-still">
+      <div className="ts-shader-moment">
         <PanelButton
           label={playing ? SHADER_WORDS.pause : SHADER_WORDS.play}
           icon={playing ? 'pause' : 'play'}
@@ -757,75 +765,72 @@ function StillGroup({
           doc={playing ? SHADER_WORDS.pauseDoc : SHADER_WORDS.playDoc}
           onClick={() => (playing ? pause() : play())}
         />
-        <input
-          ref={range}
-          type="range"
-          className="ts-shader-still-range"
-          min={0}
-          max={MATERIAL_ANCHOR_MAX_MS / 1000}
-          step={STILL_STEP_S}
-          value={shown / 1000}
-          aria-label={SHADER_WORDS.time}
-          aria-valuetext={`${(shown / 1000).toFixed(2)} s`}
-          data-control={`${ID}.still.scrubber`}
-          disabled={disabled}
-          {...timeTip}
-          onKeyDown={onRangeKey}
-          onKeyUp={(event) => {
-            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') release();
-          }}
-          onChange={(event) => preview(Number(event.target.value))}
-          onPointerDown={() => document.addEventListener('pointerup', release, { once: true })}
-          onBlur={timeTip.onBlur}
-        />
-        <label className={cn('ts-fo-field ts-shader-still-time', disabled && 'is-disabled')}>
-          <span className="ts-fo-field-box">
-            <input
-              ref={field}
-              type="text"
-              inputMode="decimal"
-              value={typed ?? (shown / 1000).toFixed(2)}
-              aria-label={SHADER_WORDS.timeValue}
-              data-control={`${ID}.still.time`}
-              disabled={disabled}
-              autoComplete="off"
-              spellCheck={false}
-              {...tipProps({
-                name: SHADER_WORDS.timeValue,
-                doc: SHADER_WORDS.timeValueDoc,
-                key: 'Enter',
-              })}
-              onChange={(event) => type(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault();
-                  commitTyped();
-                  event.currentTarget.blur();
-                } else if (event.key === 'Escape') {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  type(null);
-                  event.currentTarget.blur();
-                }
-              }}
-              onBlur={commitTyped}
-            />
-            <span className="ts-fo-field-unit" aria-hidden="true">
-              s
+        <div className={cn('ts-fo-slider', disabled && 'is-disabled')}>
+          <input
+            ref={range}
+            type="range"
+            min={0}
+            max={MATERIAL_ANCHOR_MAX_MS / 1000}
+            step={STILL_STEP_S}
+            value={shown / 1000}
+            aria-label={SHADER_WORDS.time}
+            aria-valuetext={`${(shown / 1000).toFixed(2)} s`}
+            data-control={`${ID}.still.scrubber`}
+            disabled={disabled}
+            style={sliderFill(shown, 0, MATERIAL_ANCHOR_MAX_MS)}
+            {...timeTip}
+            onKeyDown={onRangeKey}
+            onKeyUp={(event) => {
+              if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') release();
+            }}
+            onChange={(event) => preview(Number(event.target.value))}
+            onPointerDown={() => document.addEventListener('pointerup', release, { once: true })}
+            onBlur={timeTip.onBlur}
+          />
+          <label className={cn('ts-fo-field', disabled && 'is-disabled')}>
+            <span className="ts-fo-field-box">
+              <input
+                ref={field}
+                type="text"
+                inputMode="decimal"
+                value={typed ?? (shown / 1000).toFixed(2)}
+                aria-label={SHADER_WORDS.timeValue}
+                data-control={`${ID}.still.time`}
+                disabled={disabled}
+                autoComplete="off"
+                spellCheck={false}
+                {...tipProps({
+                  name: SHADER_WORDS.timeValue,
+                  doc: SHADER_WORDS.timeValueDoc,
+                  key: 'Enter',
+                })}
+                onChange={(event) => type(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    commitTyped();
+                    event.currentTarget.blur();
+                  } else if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    type(null);
+                    event.currentTarget.blur();
+                  }
+                }}
+                onBlur={commitTyped}
+              />
+              <span className="ts-fo-field-unit" aria-hidden="true">
+                s
+              </span>
             </span>
-          </span>
-        </label>
+          </label>
+        </div>
       </div>
     </Group>
   );
 }
 
-/**
- * The head of the section (docs/archive/rounds/POLISH.md item 47; audit-media item 18): the still, then the name
- * and Change on one line with a gap between them, then the still line in the note's size. The
- * still line's class is the section's own: the gallery's `.ts-shader-frame` is a 16:10 plate, and
- * the line drew as a large grey box while it shared the name.
- */
+/** The head of the section: the still, the name, the still's state and Change. */
 function Head({
   entry,
   stale,
@@ -847,20 +852,9 @@ function Head({
         alt={`${entry.label} shader`}
       />
       <div className="ts-shader-head-name">
-        <div className="ts-shader-name-row">
-          <span className="ts-shader-title" {...tipProps({ name: entry.label, doc: entry.doc })}>
-            {entry.label}
-          </span>
-          {onChange !== undefined && !parked(`${ID}.change`) ? (
-            <PanelButton
-              label={SHADER_WORDS.change}
-              control={`${ID}.change`}
-              onClick={onChange}
-              disabled={busy}
-              doc={SHADER_WORDS.changeDoc}
-            />
-          ) : null}
-        </div>
+        <span className="ts-shader-title" {...tipProps({ name: entry.label, doc: entry.doc })}>
+          {entry.label}
+        </span>
         <span
           className="ts-shader-still-line"
           data-control={`${ID}.still`}
@@ -869,11 +863,23 @@ function Head({
           {stale ? SHADER_WORDS.stillPending : SHADER_WORDS.stillFresh}
         </span>
       </div>
+      {onChange !== undefined && !parked(`${ID}.change`) ? (
+        <PanelButton
+          label={SHADER_WORDS.change}
+          control={`${ID}.change`}
+          onClick={onChange}
+          disabled={busy}
+          doc={SHADER_WORDS.changeDoc}
+        />
+      ) : null}
     </div>
   );
 }
 
-/** The preset's resolved uniforms, the base a held slider previews over; null when the recipe does not resolve. */
+/**
+ * The preset's resolved uniforms, the base a held slider previews over; null when the recipe does
+ * not resolve.
+ */
 function presetBase(entry: MaterialEntry, preset: string | undefined): MaterialUniforms | null {
   try {
     return resolveRecipe(entry, { ...(preset !== undefined ? { preset } : {}) }).uniforms;
@@ -938,18 +944,15 @@ function BlockSection({
   };
   const set = (path: string, value: unknown) =>
     commitMutations(shaderSetMutations(deck, write.slideId, block, path, value));
-  /* a preset pick reaches the live mount at once (the polish round's fix round 2, the row
-     `shaders.panel.preset-tiles`: the canvas changed 514 to 750 ms after the click against the
-     500 ms bound, the time of the body's re-render and the mount's remount with a shader compile):
-     the preset's resolved uniforms go to the live handle the way a held slider's do, and the write
-     follows; the remount the write brings draws the same pixels */
+  /* the preset's uniforms go to the live handle first, as a held slider's do; the write follows and
+     its remount draws the same pixels */
   const pickPreset = (name: string) => {
     const base = presetBase(entry, name);
     if (base !== null) previewShaderUniforms(block.id, base);
     set('/preset', name);
   };
 
-  /* a held slider: the stage's live mount takes the draft, nothing is written (5.3) */
+  /* a held slider: the stage's live mount takes the draft, nothing is written */
   const preview = (name: MaterialControlName, value: number) => {
     if (name === 'speed') {
       previewShaderSpeed(block.id, value);
@@ -1088,10 +1091,9 @@ function BlockSection({
 }
 
 /**
- * The section over a placed shader ground (the header's second paragraph): the head, the Preset
- * tiles, the Colors swatches and Advanced, every write one `slide.setBackgroundMaterial` with the
- * picture's dither carried over. The still line reads "updating" while the write runs, since the
- * hosted job renders the frame before the picture moves to it.
+ * The section over a placed shader ground: the head, the presets, the colours, the still and
+ * Advanced, every write one `slide.setBackgroundMaterial` with the picture's dither carried over.
+ * The still line reads "updating" while the hosted job renders the frame.
  */
 function GroundSection({
   ground,
@@ -1122,7 +1124,10 @@ function GroundSection({
   if (parked(ID)) return null;
 
   const busy = write.busy;
-  /** One `slide.setBackgroundMaterial`, the write Place makes: the ground rendered again and the picture moved to it. */
+  /**
+   * One `slide.setBackgroundMaterial`, the write Place makes: the ground rendered again and the
+   * picture moved to it.
+   */
   const place = (next: {
     preset?: string | undefined;
     uniforms?: MaterialUniforms;

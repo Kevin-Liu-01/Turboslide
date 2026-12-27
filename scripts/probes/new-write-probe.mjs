@@ -30,6 +30,7 @@
 // so those counts are recorded, not asserted (build-4/hotfix-2.md deviation 2, a round item).
 //   node scripts/probes/new-write-probe.mjs [--base http://localhost:4351]
 import { createRequire } from 'node:module';
+import { openMenu } from './menus.mjs';
 
 // the checkout's own playwright-core, whichever worktree runs the probe (round1/build/b6.md request 9)
 const require = createRequire(import.meta.url);
@@ -110,7 +111,7 @@ const STALE = /is stale|changed in the Blob store|reload and rebase|not accepted
 const staleWords = async (page) => {
   const s = await state(page);
   const shown = await page.evaluate(() =>
-    [...document.querySelectorAll('.ts-snackbar.is-on, .ts-status')]
+    [...document.querySelectorAll('.ts-snackbar.is-on')]
       .map((el) => el.textContent ?? '')
       .join(' | '),
   );
@@ -546,7 +547,7 @@ try {
     45_000,
   );
   await settled(A);
-  await A.locator('[data-control="menubar.file"]').click();
+  await openMenu(A, 'file');
   await A.locator('[data-control="menu.file.moveToTrash"]').click();
   await A.waitForURL(/\/decks$/, { timeout: 20_000 });
   step(

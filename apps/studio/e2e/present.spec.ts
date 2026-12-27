@@ -294,7 +294,7 @@ test('Presenter view lists the unskipped slides with their notes and syncs with 
   await expect(root).toBeVisible();
   await expect(root).toHaveAttribute('data-total', String(PLAY.length));
   const counter = console.locator('[data-control="presenter.counter"]');
-  await expect(counter.locator('b')).toHaveText(`1 of ${PLAY.length}`);
+  await expect(counter).toContainText(`1 of ${PLAY.length}`);
   await expect(console.locator('[data-control="presenter.connection"]')).toHaveAttribute(
     'data-connected',
     'true',
@@ -361,7 +361,7 @@ test('Presenter view lists the unskipped slides with their notes and syncs with 
   await expect(root).toHaveAttribute('data-index', '1');
   await console.locator('body').press('ArrowRight');
   await expect(show).toHaveAttribute('data-slide-id', 'table');
-  await expect(counter.locator('b')).toHaveText(`3 of ${PLAY.length}`);
+  await expect(counter).toContainText(`3 of ${PLAY.length}`);
 
   // view.goto through the window API of either window moves both
   await page.evaluate(() => window.turboslide!.studio.invoke('view.goto', { slideId: 'links' }));

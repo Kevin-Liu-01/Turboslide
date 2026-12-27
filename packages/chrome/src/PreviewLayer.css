@@ -1,39 +1,25 @@
-/* PreviewLayer: the one card beside a hovered or focused row (directive
-   8.6). A 322px column, the window of tokens.css (.pt-window: paper, the
-   --pt-edge frame, the 8 px corner and the ring; docs/DESIGN.md 3.1): the
-   320x180 frame holding the live clone, ruled from the 32px title row under
-   it; the frame takes the card's corner less its 1px frame at the top.
-   Fixed at the viewport origin and moved with translate3d alone, so opening
-   it lays nothing out.
-
-   Motion (directive 7.4), transform and opacity only. Opening fades the
-   card in over the fast duration with the transform landing at once, so a
-   fresh card never slides in from its last place. Moving between rows
-   (.is-moving) slides the transform over the 160ms duration and never
-   touches opacity. Closing fades the card out in place. Reduced motion
-   drops all of it. Ported from Prototemplate/src/components/viewer/PreviewLayer.css. */
-
 .pt-preview {
   position: fixed;
   top: 0;
   left: 0;
   z-index: var(--ts-layer-preview);
-  width: 322px;
-  height: 214px;
+  width: 336px;
+  height: 228px;
   box-sizing: border-box;
-  padding: 0;
+  padding: 8px;
+  border-radius: calc(20px * var(--ts-round));
   font-family: var(--pt-text);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
   view-transition-name: pt-preview;
-  /* closing: the fade out, then hidden; the transform holds its last place */
+  /* closing fades out, then hides; the transform keeps its last place */
   transition:
     opacity var(--pt-dur-out) var(--pt-ease),
     visibility 0s var(--pt-dur-out);
 }
 
-/* open: the fade in; transform is not in this list, so a fresh card lands at once */
+/* transform is not in this list, so a fresh card lands at its place at once */
 .pt-preview.is-on {
   opacity: 1;
   visibility: visible;
@@ -41,53 +27,40 @@
   transition: opacity var(--pt-dur-in) var(--pt-ease);
 }
 
-/* a move between rows: one slide on the spring */
+/* a move between rows is one slide on the spring */
 .pt-preview.is-on.is-moving {
   transition:
     opacity var(--pt-dur-in) var(--pt-ease),
     transform var(--pt-dur-spring) var(--pt-spring);
 }
 
-/* the frame: 320x180 including its border; the clone fills it */
 .pt-preview-frame {
   position: relative;
   box-sizing: border-box;
   width: 320px;
   height: 180px;
-  border-bottom: 1px solid var(--pt-hair);
-  border-radius: calc(var(--pt-radius-lg) - 1px) calc(var(--pt-radius-lg) - 1px) 0 0;
-  background: var(--pt-plate);
+  border-radius: var(--pt-radius-slide);
+  background: var(--pt-tone);
   overflow: hidden;
 }
 
-/* the plate under the clone: the initial in 15px titanium, showing while there is no clone */
 .pt-preview-plate {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 15px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-xl);
 }
 
 .pt-preview-title {
-  height: 32px;
   box-sizing: border-box;
-  padding: 7px 10px 8px;
-  font-size: 12.5px;
-  line-height: 17px;
-  color: var(--pt-ink);
-  white-space: nowrap;
+  height: 32px;
+  padding: 8px 6px 0;
   overflow: hidden;
+  color: var(--pt-ink);
+  font-size: var(--pt-fs);
+  line-height: 20px;
   text-overflow: ellipsis;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pt-preview,
-  .pt-preview.is-on,
-  .pt-preview.is-on.is-moving {
-    transition: none;
-  }
+  white-space: nowrap;
 }

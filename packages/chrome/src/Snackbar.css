@@ -1,27 +1,27 @@
-/* The notice region (Snackbar.tsx, docs/REBUILD.md G7): paper text on an ink plate, the small
-   floating plate of tokens.css (.pt-float: the frame, the 6 px corner, the ring), at the bottom
-   left 8 px above the bottom bar (--pt-status-h, 32 px until tokens.css carries it) and 8 px from
-   the left edge; 40 px tall, one line, the one action as a paper text button at weight 500, the X
-   as a 32 px icon square. It fades and rises 4 px over the in duration and leaves over the out
-   duration; it takes the pointer only while on, so a leaving plate never takes a click. */
+/* The toast: an ink pill over the middle of the window with its one action inside it. */
 .ts-snackbar {
   position: fixed;
-  left: 8px;
-  bottom: calc(var(--pt-status-h, 32px) + 8px);
+  right: 0;
+  bottom: 28px;
+  left: 0;
   z-index: var(--ts-layer-toast);
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  max-width: min(560px, calc(100vw - 16px));
-  padding: 0 4px 0 14px;
+  gap: 4px;
+  min-height: 52px;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 24px));
+  margin-inline: auto;
+  padding: 6px 6px 6px 22px;
+  border-radius: calc(26px * var(--ts-round));
   background: var(--pt-ink);
-  color: var(--pt-paper);
-  font: 13px/1.4 var(--pt-text);
+  color: var(--pt-on-ink);
+  box-shadow: var(--pt-lift);
+  font: var(--pt-weight) var(--pt-fs) / 1.4 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
   opacity: 0;
-  transform: translateY(var(--pt-rise));
+  transform: translateY(24px) scale(0.94);
   transition:
     opacity var(--pt-dur-out) var(--pt-ease),
     transform var(--pt-dur-out) var(--pt-ease);
@@ -30,15 +30,16 @@
 
 .ts-snackbar.is-on {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
   transition:
     opacity var(--pt-dur-in) var(--pt-ease),
-    transform var(--pt-dur-in) var(--pt-ease);
+    transform var(--pt-dur-in) var(--pt-bounce);
   pointer-events: auto;
 }
 
 .ts-snackbar-text {
   min-width: 0;
+  padding-right: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -47,28 +48,36 @@
 .ts-snackbar-action,
 .ts-snackbar-x {
   appearance: none;
-  background: none;
-  border: 1px solid transparent;
-  /* a button inside the 6 px plate takes the chip corner */
-  border-radius: var(--pt-radius-sm);
-  color: var(--pt-paper);
-  cursor: pointer;
-  height: 32px;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font: 13px/1 var(--pt-text);
+  height: 40px;
+  border: 0;
+  border-radius: calc(20px * var(--ts-round));
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-snackbar-action {
-  padding: 0 10px;
-  margin-left: 4px;
-  font-weight: 500;
+  padding: 0 18px;
+  background: color-mix(in oklab, currentColor 18%, transparent);
 }
 
 .ts-snackbar-x {
-  width: 32px;
+  width: 40px;
   padding: 0;
+}
+
+.ts-snackbar-action:hover {
+  background: color-mix(in oklab, currentColor 28%, transparent);
+}
+
+.ts-snackbar-x:hover {
+  background: color-mix(in oklab, currentColor 14%, transparent);
 }
 
 .ts-snackbar-x svg {
@@ -77,15 +86,17 @@
   fill: currentColor;
 }
 
-.ts-snackbar-action:hover,
-.ts-snackbar-x:hover {
-  border-color: var(--pt-paper);
-}
-
 .ts-snackbar-action:focus-visible,
 .ts-snackbar-x:focus-visible {
-  outline: 1px solid var(--pt-paper);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-on-ink);
+  outline-offset: -2px;
+}
+
+/* over the phone's tools */
+@media (max-width: 720px) {
+  .ts-snackbar {
+    bottom: 84px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -4,11 +4,11 @@ import type { Browser, Frame, Locator, Page } from '@playwright/test';
 import { CARET, PEOPLE, STORY, TITLE_TEXT } from '../../../src/components/site/copy';
 import { extraHTTPHeaders, title } from '../lib';
 
-// The landing's rows of the site build (docs/SITE.md; the landing step, plan A, B and D): the
-// Workbench layout in both appearances at 1440 and 390, the two line title with its rows of
-// pointers and marks and what pressing one does in the live editor,
-// the hero's poster in a box whose size never changes, the chapters after the hero each playing
-// in a live editor, and the page's own script without an editor module. The hero
+// The landing's rows: the page in both appearances at 1440 and 390 with no border and no shadow,
+// the title with its rows of pointers and marks and what pressing one does in the live editor, the
+// hero's poster in a box whose size never changes, the chapters after the hero, each playing in a
+// live editor in the room of its slide (docs/redesign/WASH.md 2), and the page's own script
+// without an editor module. The hero
 // step's rows of the live editor are hero.ts's.
 // Every observation is through the page and the network; /home writes no store.
 
@@ -33,7 +33,7 @@ const CELLS: readonly { width: number; height: number; theme: Theme }[] = [
 ];
 
 /* the bar at a phone's narrow widths (2026-10-16: at 320 the bar's New Presentation scrolled /faq,
-   /home, /features and /about sideways by 37 px; under 390 site.css draws the lockup's T alone) */
+   /home, /features and /about sideways by 37 px; under 390 site.css draws the mark alone) */
 const NARROW_WIDTHS: readonly number[] = [320, 360, 390];
 const BAR_PAGES: readonly string[] = ['/home', '/features', '/about', '/faq', '/docs'];
 
@@ -166,7 +166,9 @@ export function rows(): void {
           root: width('.ts-site'),
           main: width('main'),
           title: width('#site-title'),
-          nav: document.querySelector('.site-bar-nav')?.getBoundingClientRect().left ?? 0,
+          nav: ((box) => (box === undefined ? 0 : box.left + box.width / 2))(
+            document.querySelector('.site-bar-nav')?.getBoundingClientRect(),
+          ),
           overlaySheet: [...document.styleSheets].some((sheet) => {
             try {
               return [...sheet.cssRules].some((rule) => /\.ts-conn-site\b/.test(rule.cssText));
@@ -193,7 +195,7 @@ export function rows(): void {
       expect(facts.root, 'the root spans the window').toBe(facts.window);
       expect(facts.main, 'main spans the window').toBe(facts.window);
       expect(facts.title, 'the title spans the column').toBeGreaterThan(facts.window / 2);
-      expect(facts.nav, 'the nav sits on the right half of the bar').toBeGreaterThan(
+      expect(facts.nav, "the nav's middle sits on the right half of the bar").toBeGreaterThan(
         facts.window / 2,
       );
     } finally {
@@ -210,12 +212,17 @@ export function rows(): void {
         const facts = await page.evaluate(() => {
           const root = document.querySelector('.ts-site') as HTMLElement;
           const bar = root.querySelector('.site-bar') as HTMLElement;
-          const radii = new Set<string>();
+          const borders = new Set<string>();
           const shadows: string[] = [];
           for (const el of root.querySelectorAll<HTMLElement>('*')) {
             const cs = getComputedStyle(el);
             if (cs.display === 'none') continue;
-            radii.add(cs.borderTopLeftRadius);
+            for (const side of ['top', 'right', 'bottom', 'left'])
+              if (
+                parseFloat(cs.getPropertyValue(`border-${side}-width`)) > 0 &&
+                !/transparent|[,/] 0\)$/.test(cs.getPropertyValue(`border-${side}-color`))
+              )
+                borders.add(`${el.tagName} ${el.className}`);
             /* a shadow with an offset or a blur: the first three lengths of any layer non zero
                (a spread alone is allowed) */
             if (cs.boxShadow !== 'none')
@@ -234,29 +241,28 @@ export function rows(): void {
             figures: root.querySelectorAll('main figure').length,
             footer: root.querySelectorAll('footer .site-foot-cols h2').length,
             wide: document.documentElement.scrollWidth - innerWidth,
-            radii: [...radii],
+            borders: [...borders],
             shadows,
           };
         });
         const label = `${cell.width} ${cell.theme}`;
         notes.push(
-          `${label}: bar ${facts.bar}, ${facts.h2.length} chapters, overflow ${facts.wide}`,
+          `${label}: bar ${facts.bar}, ${facts.h2.length} sections, overflow ${facts.wide}`,
         );
-        expect(facts.bar, `${label}: the 56 px bar`).toBe(56);
+        expect(facts.bar, `${label}: the 68 px bar`).toBe(68);
         expect(facts.marks, `${label}: the mark in the bar and the footer`).toBe(2);
         expect(facts.h1, `${label}: one h1`).toBe(1);
-        expect(facts.h2, `${label}: the story's four chapter headings`).toEqual(
-          STORY.chapters.map((chapter) => chapter.heading),
-        );
-        expect(facts.figures, `${label}: the hero's editor and one in each chapter`).toBe(
-          1 + STORY.chapters.length,
-        );
+        expect(facts.h2, `${label}: the chapters' headings and the themes'`).toEqual([
+          ...STORY.chapters.map((chapter) => chapter.heading),
+          STORY.themes.heading,
+        ]);
+        expect(
+          facts.figures,
+          `${label}: the hero's editor, one in each chapter and the themes' slide`,
+        ).toBe(2 + STORY.chapters.length);
         expect(facts.footer, `${label}: four footer columns`).toBe(4);
         expect(facts.wide, `${label}: nothing wider than the viewport`).toBeLessThanOrEqual(0);
-        expect(
-          facts.radii.filter((r) => !['0px', '4px', '6px', '8px', '50%'].includes(r)),
-          `${label}: corners on the ladder`,
-        ).toEqual([]);
+        expect(facts.borders, `${label}: nothing draws a border`).toEqual([]);
         expect(facts.shadows, `${label}: no shadow with a blur or an offset`).toEqual([]);
       } finally {
         await close();
@@ -419,21 +425,7 @@ export function rows(): void {
               ? face
               : `${face} (not loaded)`;
           });
-          /* the header as a text object (Kevin, 2026-11-12: "Build S"): the selection ring round
-             the h1 with its eight squares on its line, and Claude Code's caret after "agents" with
-             its flag under it */
-          const ring = (
-            document.querySelector('.site-sel-ring') as HTMLElement
-          ).getBoundingClientRect();
-          const box = h1.getBoundingClientRect();
-          const squares = [...document.querySelectorAll<HTMLElement>('.site-sel-h')].map((sq) => {
-            const r = sq.getBoundingClientRect();
-            const x = (r.left + r.right) / 2;
-            const y = (r.top + r.bottom) / 2;
-            const onX = Math.abs(x - ring.left - 0.5) <= 1 || Math.abs(x - ring.right + 0.5) <= 1;
-            const onY = Math.abs(y - ring.top - 0.5) <= 1 || Math.abs(y - ring.bottom + 0.5) <= 1;
-            return onX || onY;
-          });
+          /* Claude Code's caret after "agents" with its flag under it */
           const caretEl = h1.querySelector('.site-caret') as HTMLElement;
           const caret = caretEl.getBoundingClientRect();
           const flagEl = caretEl.querySelector('.site-caret-flag') as HTMLElement;
@@ -446,18 +438,6 @@ export function rows(): void {
             document.querySelector('.site-hero .t-lead') as HTMLElement
           ).getBoundingClientRect();
           const selection = {
-            encloses:
-              ring.left <= box.left - 8 &&
-              ring.right >= box.right + 8 &&
-              ring.top <= box.top - 8 &&
-              ring.bottom >= box.bottom + 8,
-            onScreen: ring.left >= 0 && ring.right <= innerWidth && ring.top >= bar.bottom,
-            squares,
-            ringColor: getComputedStyle(document.querySelector('.site-sel-ring') as HTMLElement)
-              .borderTopColor,
-            select: getComputedStyle(document.documentElement)
-              .getPropertyValue('--pt-select')
-              .trim(),
             caretAfterWord: caret.left >= agentsWord.right - 0.5 && caret.right <= firstMark.left,
             caretHidden: caretEl.getAttribute('aria-hidden') === 'true',
             flagWords: getComputedStyle(flagEl, '::after').content,
@@ -469,7 +449,16 @@ export function rows(): void {
                 flag.bottom - 1 > g.top,
             ).length,
             flagOnScreen: flag.left >= 0 && flag.right <= innerWidth,
-            leadClear: lead.top >= Math.max(flag.bottom, ring.bottom),
+            leadClear: lead.top >= flag.bottom,
+            /* the title, the lead and the two buttons stand on the window's middle line */
+            offMiddle: [
+              ...document.querySelectorAll<HTMLElement>(
+                '.site-hero .t-lead, .site-hero .site-btns, .site-covers',
+              ),
+            ].map((el) => {
+              const r = el.getBoundingClientRect();
+              return Math.round(Math.abs((r.left + r.right) / 2 - innerWidth / 2));
+            }),
           };
           return { out, starts, bare, figures, faces, selection };
         });
@@ -502,23 +491,14 @@ export function rows(): void {
           `${label}: "people" in Katagami Round, "agents" in Katagami Mono`,
         ).toEqual(['Katagami Round', 'Katagami Mono']);
         const sel = facts.selection;
-        expect(sel.encloses, `${label}: the ring stands 8 px or more off the h1`).toBe(true);
-        expect(sel.onScreen, `${label}: the ring under the bar and on the screen`).toBe(true);
-        expect(sel.squares, `${label}: eight squares on the ring`).toEqual(Array(8).fill(true));
-        const hex = (rgb: string): string =>
-          `#${(rgb.match(/\d+/g) ?? [])
-            .slice(0, 3)
-            .map((n) => Number(n).toString(16).padStart(2, '0'))
-            .join('')}`;
-        expect(hex(sel.ringColor), `${label}: the ring in the selection blue`).toBe(
-          sel.select.toLowerCase(),
-        );
         expect(sel.caretAfterWord, `${label}: the caret after "agents"`).toBe(true);
         expect(sel.caretHidden, `${label}: the caret hidden from assistive technology`).toBe(true);
         expect(sel.flagWords, `${label}: the caret's flag`).toBe(`"${CARET.flag}"`);
         expect(sel.flagCovers, `${label}: the flag covers no letter`).toBe(0);
         expect(sel.flagOnScreen, `${label}: the flag on the screen`).toBe(true);
-        expect(sel.leadClear, `${label}: the lead under the ring and the flag`).toBe(true);
+        expect(sel.leadClear, `${label}: the lead under the flag`).toBe(true);
+        for (const off of sel.offMiddle)
+          expect(off, `${label}: the hero on the middle line`).toBeLessThanOrEqual(8);
         const names = [
           ...PEOPLE.map((person) => person.name),
           'Claude Code',
@@ -611,19 +591,32 @@ export function rows(): void {
     }
   });
 
-  /* the chapters after the hero (docs/SITE.md 5, "The chapters"; Kevin, 2026-11-03): each
-     section's editor plays its chapter in the hero's deck, the hero's own editor stays at rest,
-     and a section far from the window unloads its editor */
+  /* the chapters after the hero: each section's editor plays its chapter in the hero's deck, the
+     page takes the room of the section in the middle of the window, the hero's own editor stays at
+     rest, and a section far from the window unloads its editor */
   test(title('home.story.chapters'), async ({ browser }) => {
     test.setTimeout(420_000);
     const { page, close } = await open(browser, CELLS[0] as (typeof CELLS)[number]);
     try {
-      const sections = page.locator('.site-chapter');
+      const sections = page.locator('.site-chapter:has(.site-chapter-box)');
       await expect(sections).toHaveCount(STORY.chapters.length);
       for (const [i, chapter] of STORY.chapters.entries()) {
         const section = sections.nth(i);
         await section.scrollIntoViewIfNeeded();
         await expect(section.locator('h2')).toHaveText(chapter.heading);
+        /* the page stands in this section's room, dark for the slideshow */
+        await section.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await expect
+          .poll(() =>
+            section.evaluate((el) => {
+              const site = el.closest<HTMLElement>('.ts-site');
+              return (
+                site?.style.getPropertyValue('--ts-room-slide-h') === el.dataset['roomH'] &&
+                site?.dataset['lights'] === el.dataset['roomLights']
+              );
+            }),
+          )
+          .toBe(true);
         const box = section.locator('.site-chapter-box');
         await expect(box, `${chapter.id}: its editor is ready`).toHaveAttribute(
           'data-state',
@@ -723,7 +716,7 @@ export function rows(): void {
             fetched: performance
               .getEntriesByType('resource')
               /* the pictures alone: a build also names a script chunk after the poster's module */
-              .filter((r) => /hero-(1280|358)-(light|dark)[^/]*\.webp/.test(r.name)).length,
+              .filter((r) => /hero-(1040|342)-(light|dark)[^/]*\.webp/.test(r.name)).length,
           };
         });
         await page.waitForTimeout(2_000);
@@ -735,10 +728,14 @@ export function rows(): void {
         expect(after, `${label}: the box never changes size`).toEqual(before);
         if (cell.width >= 1024) {
           expect(Math.abs((before?.width ?? 0) / (before?.height ?? 1) - 2)).toBeLessThan(0.01);
-          expect(poster.src).toContain('hero-1280');
+          expect(poster.src).toContain('hero-1040');
+          expect(
+            (before?.y ?? 0) + (before?.height ?? 0),
+            `${label}: the whole editor on the first screen`,
+          ).toBeLessThanOrEqual(cell.height);
         } else {
           expect(before?.height).toBeLessThanOrEqual(560);
-          expect(poster.src).toContain('hero-358');
+          expect(poster.src).toContain('hero-342');
         }
       } finally {
         await close();

@@ -4,18 +4,13 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { workedDocument } from '@turboslide/schema/fixtures';
-import { rampInk } from '@turboslide/effects/ramp';
 import { TILE_SIZES, markPlacement, tileMarkPath } from '@turboslide/theme/brand';
 
 import { APP_BAR_BRAND, AppBarBrand } from '../AppBarBrand';
 import type { LinkComponent, LinkSlotProps } from '../editor-shell';
 import { EditorShellContext } from '../editor-shell-context';
 import type { EditorShellState } from '../editor-shell-context';
-import { EmptyFigure, FIGURE_LABELS } from '../EmptyFigure';
 import { DEFAULT_MENU_CONTEXT } from '../menus/model';
-import { Progress, RAMP_EDGE_CELLS, rampEdgeMask, shiftOf } from '../Progress';
-import { ShellContext } from '../shell-context';
-import type { ShellState } from '../shell-context';
 import { TitleHomeLink, TitleRow } from '../TitleRow';
 import { hideTooltip } from '../Tooltip';
 import { TurboslideMark } from '../TurboslideMark';
@@ -25,8 +20,7 @@ import { TurboslideMark } from '../TurboslideMark';
 // from the one geometry module, all of them the vector, names itself alone and stays quiet beside a word; the tile carries the
 // plate, the frame and the mark; the app bar lockup and the title row render the router's Link through the slot
 // when given and a plain anchor when not, both carrying the Tooltip primitive and their
-// data-control; the empty figure is a labelled crop with a title, one sentence and one action;
-// the progress fill moves with translateX and masks its leading sixteen cells with the ramp.
+// data-control.
 
 afterEach(() => {
   hideTooltip();
@@ -127,49 +121,6 @@ describe('AppBarBrand', () => {
     expect(links[0]?.getAttribute('data-tip')).toBe('Turboslide');
     expect(links[1]?.getAttribute('href')).toBe('/home');
     expect(links[1]?.getAttribute('data-tip')).toBe('About Turboslide');
-  });
-});
-
-describe('EmptyFigure', () => {
-  it('is a labelled crop, a title, one sentence and one action', () => {
-    const { container } = render(
-      <EmptyFigure
-        figure="figure"
-        title="No presentations yet"
-        sentence="A new presentation is one click."
-        action={<button type="button">New Presentation</button>}
-      />,
-    );
-    const fig = container.querySelector('.ts-empty-fig')!;
-    expect(fig.getAttribute('role')).toBe('img');
-    expect(fig.getAttribute('aria-label')).toBe(FIGURE_LABELS.figure);
-    expect(fig.getAttribute('data-figure')).toBe('figure');
-    expect(container.querySelector('h2.ts-empty-title')?.textContent).toBe('No presentations yet');
-    expect(container.querySelector('.ts-empty-sentence')?.textContent).toBe(
-      'A new presentation is one click.',
-    );
-    expect(container.querySelector('.ts-empty-action button')).not.toBeNull();
-    expect(container.querySelector('.ts-empty-mark')).toBeNull();
-  });
-
-  it('draws the mark over the notfound twin as the page heading for Not found', () => {
-    const { container } = render(
-      <EmptyFigure
-        figure="notfound"
-        heading="h1"
-        mark={64}
-        title="Not found"
-        sentence="No page here."
-      />,
-    );
-    expect(container.querySelector('h1.ts-empty-title')?.textContent).toBe('Not found');
-    const mark = container.querySelector('.ts-empty-fig .ts-empty-mark svg.ts-mark')!;
-    expect(mark.getAttribute('width')).toBe('64');
-    expect(mark.getAttribute('aria-hidden')).toBe('true');
-    expect(container.querySelector('.ts-empty-fig')?.getAttribute('aria-label')).toBe(
-      FIGURE_LABELS.notfound,
-    );
-    expect(container.querySelector('.ts-empty-action')).toBeNull();
   });
 });
 
@@ -285,78 +236,5 @@ describe('the title row’s mark link', () => {
     expect(link.getAttribute('data-preload')).toBe('intent');
     expect(link.getAttribute('href')).toBe('/decks');
     expect(link.getAttribute('aria-label')).toBe('Turboslide home');
-  });
-});
-
-describe('Progress with the ramp edge (SPEC-4 1.9)', () => {
-  it('moves the fill with translateX from hidden to in place', () => {
-    expect(shiftOf(0)).toBe('translateX(-100%)');
-    expect(shiftOf(1)).toBe('translateX(-0%)');
-    expect(shiftOf(0.25)).toBe('translateX(-75%)');
-    expect(shiftOf(1 / 3)).toBe('translateX(-66.67%)');
-  });
-
-  it('masks the leading sixteen cells with the deck’s ramp, one cell row', () => {
-    expect(RAMP_EDGE_CELLS).toBe(16);
-    const mask = rampEdgeMask();
-    expect(mask.startsWith('url("data:image/svg+xml,')).toBe(true);
-    const svg = decodeURIComponent(mask.slice('url("data:image/svg+xml,'.length, -2));
-    expect(svg).toContain('viewBox="0 0 16 1"');
-    const lit = Array.from({ length: 16 }, (_, x) => x).filter((x) => rampInk(x, 0, 16));
-    expect(svg.match(/<rect /g)).toHaveLength(lit.length);
-    for (const x of lit) expect(svg).toContain(`<rect x="${x}" y="0" width="1" height="1"/>`);
-    expect(lit[0]).toBe(0);
-    expect(lit).not.toContain(15);
-  });
-
-  it('writes the mask and the transform on the fill', () => {
-    const shell = {
-      id: 'deck:test',
-      modes: ['slide'],
-      keys: 'paged',
-      noun: 'slide',
-      items: [
-        { id: 'a', title: 'a' },
-        { id: 'b', title: 'b' },
-      ],
-      paged: [
-        { id: 'a', title: 'a' },
-        { id: 'b', title: 'b' },
-      ],
-      mode: 'slide',
-      density: 'thumbs',
-      sidebarOpen: true,
-      sidebarShown: true,
-      panelOpen: false,
-      helpOpen: false,
-      present: false,
-      narrow: false,
-      active: 'a',
-      index: 0,
-      dir: 'next',
-      total: 2,
-      ready: true,
-      setMode: () => undefined,
-      setDensity: () => undefined,
-      setSidebar: () => undefined,
-      setPanel: () => undefined,
-      setHelp: () => undefined,
-      setPresent: () => undefined,
-      select: () => undefined,
-      step: () => undefined,
-      say: () => undefined,
-    } as unknown as ShellState;
-    const { container } = render(
-      <ShellContext value={shell}>
-        <Progress />
-      </ShellContext>,
-    );
-    const fill = container.querySelector<HTMLElement>('.pt-progress i')!;
-    expect(fill.style.transform).toBe('translateX(-50%)');
-    expect(
-      fill.style.maskImage ||
-        fill.style.getPropertyValue('mask-image') ||
-        fill.style.webkitMaskImage,
-    ).toContain('data:image/svg+xml');
   });
 });

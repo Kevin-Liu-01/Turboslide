@@ -40,10 +40,16 @@ export type ThemeButtonProps = {
   className?: string;
   /** show the `Theme` label and name the D key; defaults to true unless a className is passed */
   label?: boolean;
+  /** with `label`: the glyph alone, still named Theme and naming the key */
+  iconOnly?: boolean;
 };
 
-export function ThemeButton({ className, label = className === undefined }: ThemeButtonProps) {
-  const classes = ['pt-ib', label ? '' : 'pt-icon', className ?? ''].filter(Boolean).join(' ');
+export function ThemeButton({
+  className,
+  label = className === undefined,
+  iconOnly = !label,
+}: ThemeButtonProps) {
+  const classes = ['pt-ib', iconOnly ? 'pt-icon' : '', className ?? ''].filter(Boolean).join(' ');
   return (
     <button
       type="button"
@@ -61,7 +67,7 @@ export function ThemeButton({ className, label = className === undefined }: Them
       <span className="pt-theme-glyph is-dark" aria-hidden="true">
         ◑
       </span>
-      {label ? <span className="pt-lb">Theme</span> : null}
+      {iconOnly ? null : <span className="pt-lb">Theme</span>}
     </button>
   );
 }

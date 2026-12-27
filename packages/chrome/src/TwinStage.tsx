@@ -13,14 +13,10 @@ import { cn } from './lib/cn';
 import './TwinStage.css';
 
 /**
- * The twin view (SPEC 6.8): the stage split into two sheets at half scale,
- * light on the left and dark on the right, each its own `.ts-sheet[data-theme]`
- * root, both driven by the same document, so the grammar's rule "look at both
- * themes after every edit" is a permanent view instead of a toggle. New in
- * Turboslide (no Prototemplate source); the pane is the viewer's Stage
- * (packages/viewer/src/Stage.tsx) with the theme fixed per pane and an
- * `overlay` slot for the editor's selection ring and lint boxes, rendered
- * inside each scaled stage so they follow the sheet on both sides.
+ * The twin view: the slide in light on the left and in dark on the right, each its own
+ * `.ts-sheet[data-theme]` root over the same document. The pane is the viewer's Stage with the
+ * theme fixed and an `overlay` slot for the editor's selection ring and check boxes, drawn inside
+ * each scaled stage so they follow the sheet on both sides.
  */
 
 /** The gap between the two panes, in px. */
@@ -29,7 +25,7 @@ export const TWIN_GAP = 16;
 /** The caption row under each pane, in px; TwinStage.css fixes the grid row to it. */
 export const TWIN_LABEL_H = 24;
 
-/** Light left, dark right (SPEC 6.8). */
+/** Light left, dark right. */
 export const TWIN_THEMES: readonly Theme[] = ['light', 'dark'];
 
 export type StageBox = { width: number; height: number };
@@ -47,7 +43,7 @@ export type TwinStageProps = {
   dir: 'next' | 'prev';
   /** a click on a half of either sheet pages by one */
   onStep?: (delta: number) => void;
-  /** the editor's overlay for one pane (selection ring, lint boxes; SPEC 6.4), drawn inside the scaled stage */
+  /** the editor's overlay for one pane (selection ring, check boxes), drawn inside the scaled stage */
   overlay?: (theme: Theme) => ReactNode;
   /** the Light and Dark captions under the panes; on by default */
   labels?: boolean;
@@ -75,10 +71,9 @@ type PaneProps = {
 };
 
 /**
- * One pane: the theme's tokens root (`.ts-sheet[data-theme]`, SPEC 5.1) filling the pane's
- * stage box, the backdrop the theme's stage.css shows for a full-picture slide (head:249-254),
- * the fitted sheet with the frame, the slide and the overlay. The pane paints no ground of its
- * own: the stage's plate shows around both sheets and each sheet draws its own edge ring.
+ * One pane: the theme's tokens root filling the pane's stage box, the backdrop of a full-picture
+ * slide, the fitted sheet with the frame, the slide and the overlay. The pane paints no ground of
+ * its own.
  */
 function TwinPane({
   theme,
@@ -105,7 +100,6 @@ function TwinPane({
           className={cn('ts-twin-root ts-sheet', showsPicture(change) && 'is-picture')}
           data-theme={theme}
         >
-          <SlideBackdrop change={change} />
           <Sheet
             stageSize={paneSize}
             present={false}
@@ -114,6 +108,7 @@ function TwinPane({
             onStep={onStep}
             edges={false}
           >
+            <SlideBackdrop change={change} />
             <Frame index={index} total={total} />
             {change ? <SlideView change={change} onEntered={entered} theme={theme} /> : null}
             {overlay ? overlay(theme) : null}

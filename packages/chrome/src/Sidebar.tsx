@@ -1,4 +1,4 @@
-import type { DragEvent, KeyboardEvent, MouseEvent, ReactNode, RefObject } from 'react';
+import type { DragEvent, KeyboardEvent, MouseEvent, RefObject } from 'react';
 import {
   Fragment,
   memo,
@@ -32,7 +32,6 @@ import { SLIDE_TEMPLATES, templateTitle } from './slide-templates';
 import { Thumb } from './Thumb';
 import { ToolButton } from './ToolButton';
 import { mergeTipProps, tipProps } from './Tooltip';
-import { TurboslideMark } from './TurboslideMark';
 import { usePlate, useStart } from './usePlate';
 import { Filmstrip, makeFollow } from './Filmstrip';
 
@@ -108,9 +107,6 @@ const STORAGE_KEY = 'gt-shell-groups';
 
 /** What the arrow keys walk, in document order: headers and rows. */
 const WALK = '.pt-grp-head, .pt-orow';
-
-/** The product name in the sidebar head (Kevin, 2026-09-11: "change this to say turboslide"); the deck's name lives in the toolbar's DeckName control. */
-export const PRODUCT_NAME = 'Turboslide';
 
 /* photo for the thumbnails, queue-list for the outline (SPEC 6.2 density Seg); thumbnails are
    the default (Kevin, 2026-09-11: "the default should be images") and the choice is remembered
@@ -245,7 +241,7 @@ type RowProps = {
  * A 28px row (SPEC 6.2): the derived number in tabular figures, the kind
  * glyph from the sprite, the title trimmed to 72 characters, a lint badge at
  * severity 2 or 3 and a lease dot when another author holds the slide; 44px
- * in thumbnail density with a 64 by 36 clone in a --pt-edge frame. The row
+ * in thumbnail density with a 64 by 36 clone. The row
  * is an anchor with the slide's own hash, so a modified click keeps the
  * browser's meaning, and carries data-preview for the hover preview layer.
  * In edit mode it is draggable, shows the drop line while a row is over it
@@ -618,20 +614,14 @@ function RowMenu({ menu, sections, edit, onClose }: MenuProps) {
 }
 
 export type SidebarProps = {
-  /** the deck's title: the aside's accessible name (the head reads the product name) */
+  /** the deck's title: the aside's accessible name */
   title: string;
-  /** `85 slides`; already worded by the route */
-  count: string;
   sections: readonly ShellSection[];
   thumb: ShellThumb;
   /** the hash a row's anchor carries for an item */
   hrefFor: (item: ShellItem) => string;
   /** where ViewerShell reads the filter state for the Escape ladder */
   filter?: RefObject<SidebarFilter>;
-  /** the mark's link, back to the deck list; a plain span when absent */
-  homeHref?: string;
-  /** a node after the title: the fixture chip */
-  aside?: ReactNode;
   /** edit mode (SPEC 6.2): drag to reorder, the row menu, Alt arrows */
   edit?: SidebarEdit;
   /**
@@ -643,26 +633,17 @@ export type SidebarProps = {
 };
 
 /**
- * Column one of the shell (SPEC 6.2; Prototemplate directive 8.5). A 52px
- * head holds the mark, the product name Turboslide (Kevin, 2026-09-11; the
- * deck's own name is the toolbar's DeckName control) and the density toggle,
- * thumbnails first; a 40px filter row holds the field and the count. The list
- * fills the rest as a scroll region of collapsible groups, one per section:
- * a 24px header with the chevron, the name and its count (painted from
- * data-count), sticky at the top of the region so the section in view is
- * always named; under it, as the section's own children, the slide rows.
- * Every group is open on a first visit; the reader's folds persist under
- * gt-shell-groups:<id>. The row that is the active slide draws the 2px ink
- * bar and ink text. The list scrolls to the active row, alone, when it is
- * out of view; a deep link's first follow centers it. Typing in the filter
- * narrows every group and opens them; Enter opens the first match; Escape
- * clears; Down moves into the list; the arrows walk headers and rows, Left
- * and Right fold and unfold a header. At or below 900px an open list is an
- * overlay with a close button, and a pick closes it. With `edit` (SPEC 6.2)
- * a row drags to reorder within and across sections (one slide.move on
- * drop, the drop line drawn in ink as a state), Alt with the up and down
- * arrows moves a focused row, empty sections stay listed as drop targets,
- * and every row has its menu.
+ * The slide list: a slab at the side with the filter and the list's density at its head, and under
+ * them collapsible groups, one per section, whose headers stay at the top while their slides
+ * scroll. The slide on the stage stands on a plate of the room's colour. Every group is open on a
+ * first visit and the reader's folds persist under gt-shell-groups:<id>. The list scrolls to the
+ * active slide, alone, when it is out of view; a deep link's first follow centers it. Typing in
+ * the filter narrows every group and opens them; Enter opens the first match; Escape clears; Down
+ * moves into the list; the arrows walk headers and rows, Left and Right fold and unfold a header.
+ * At or below 900px an open list is an overlay with a close button, and a pick closes it. With
+ * `edit` a row drags to reorder within and across sections (one slide.move on drop), Alt with the
+ * up and down arrows moves a focused row, empty sections stay listed as drop targets, and every
+ * row has its menu.
  */
 export function Sidebar(props: SidebarProps) {
   const { edit } = props;
@@ -696,18 +677,7 @@ function useFilmstripSettings(edit: SidebarEdit | undefined): SidebarEdit['setti
 }
 
 /** The collapsible tree of sections and rows: the view route's list, and the editor's under Tools > Advanced > Show sections as a tree. */
-function TreeSidebar({
-  title,
-  count,
-  sections,
-  thumb,
-  hrefFor,
-  filter,
-  homeHref,
-  aside,
-  edit,
-  appearance,
-}: SidebarProps) {
+function TreeSidebar({ title, sections, thumb, hrefFor, filter, edit, appearance }: SidebarProps) {
   const shell = usePtShell();
   const chromeTheme = useTheme();
   /* the deck's own appearance: the route's (the view route) or the edited deck's (the editor's
@@ -1101,27 +1071,25 @@ function TreeSidebar({
 
   return (
     <aside
-      className={cn('pt-sb', hidden && 'is-hidden', overlay && 'is-overlay', edit && 'is-edit')}
+      className={cn(
+        'pt-sb pt-surface',
+        hidden && 'is-hidden',
+        overlay && 'is-overlay',
+        edit && 'is-edit',
+      )}
       aria-label={title}
       aria-hidden={hidden || undefined}
     >
       <div className="pt-sb-head">
-        {homeHref ? (
-          <a
-            className="pt-sb-mark"
-            href={homeHref}
-            aria-label="Every deck"
-            {...tipProps({ name: PRODUCT_NAME, doc: 'Back to the deck list.' })}
-          >
-            <TurboslideMark size={16} aria-hidden="true" />
-          </a>
-        ) : (
-          <span className="pt-sb-mark">
-            <TurboslideMark size={16} aria-hidden="true" />
-          </span>
-        )}
-        <b>{PRODUCT_NAME}</b>
-        {aside}
+        <FilterRow
+          className="pt-sb-tools"
+          value={query}
+          onChange={setQuery}
+          onKeyDown={onFilterKey}
+          placeholder="Filter"
+          label="Filter slides"
+          inputRef={inputRef}
+        />
         {thumb === 'row' ? null : (
           <Seg
             options={DENSITY_OPTIONS}
@@ -1143,16 +1111,6 @@ function TreeSidebar({
           />
         ) : null}
       </div>
-      <FilterRow
-        className="pt-sb-tools"
-        value={query}
-        onChange={setQuery}
-        onKeyDown={onFilterKey}
-        placeholder="Filter"
-        label="Filter slides"
-        count={count}
-        inputRef={inputRef}
-      />
       <nav
         ref={listRef}
         className={cn('pt-tree pt-scroll', shots && 'is-shots')}

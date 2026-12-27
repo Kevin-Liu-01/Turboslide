@@ -202,7 +202,7 @@ export const GET = route<{ slideId: string }>(async (request, params) => {
     const card = width === CARD_THUMB_WIDTH;
     if (!card && !isThumbWidth(width))
       return Response.json(
-        { error: { message: 'w must be 160, 320, 640 or 1200', status: 400 } },
+        { error: { message: 'w must be 160, 320, 640, 1280 or 1200', status: 400 } },
         { status: 400 },
       );
     // the thumbnail grant (gslides-parity SPEC-3 8.13; report 04 F6): the page's `<img>`

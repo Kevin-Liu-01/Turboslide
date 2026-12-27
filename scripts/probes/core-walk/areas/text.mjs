@@ -2837,7 +2837,10 @@ async function productRound(t) {
             document.querySelector(`[data-control="formatOptions.padding.${s}"]`) ??
             document.querySelector(`[data-control="formatOptions.textFitting.padding.${s}"]`),
         );
-        const rects = fields.map((f) => (f ? f.getBoundingClientRect() : null));
+        /* the pill holds its label and its number, so the pills make the grid */
+        const rects = fields.map((f) =>
+          f ? (f.closest('.ts-fo-field') ?? f).getBoundingClientRect() : null,
+        );
         const xs = [...new Set(rects.filter(Boolean).map((r) => Math.round(r.x / 8)))];
         const ys = [...new Set(rects.filter(Boolean).map((r) => Math.round(r.y / 8)))];
         const heads = [

@@ -2,7 +2,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { fitSheet } from '@turboslide/viewer/Sheet';
+import { SHEET_PAD, fitSheet } from '@turboslide/viewer/Sheet';
 import type { ViewerSlide } from '@turboslide/viewer/model';
 
 import { TWIN_GAP, TWIN_LABEL_H, TwinStage, twinPaneSize } from '../TwinStage';
@@ -51,7 +51,7 @@ describe('TwinStage', () => {
     }
     const pane = twinPaneSize(stageSize);
     expect(pane).toEqual({ width: (1200 - TWIN_GAP) / 2, height: 600 - TWIN_LABEL_H });
-    const fit = fitSheet({ aw: pane.width, ah: pane.height, pad: 28 });
+    const fit = fitSheet({ aw: pane.width, ah: pane.height, pad: SHEET_PAD.wide });
     const sheets = container.querySelectorAll<HTMLElement>('.pt-sheet-stage > .sheet');
     expect(sheets).toHaveLength(2);
     expect(sheets[0]?.style.width).toBe(`${fit.width}px`);

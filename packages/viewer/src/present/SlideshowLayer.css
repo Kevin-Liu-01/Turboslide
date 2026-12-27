@@ -1,9 +1,3 @@
-/* The blank slides and the laser pointer of a show (SlideshowLayer.tsx; gslides-parity SPEC 9.2).
-   The blank layer is a flat black or white sheet over the whole window; the laser is a 14 px ink
-   dot with a 2 px paper ring (docs/archive/rounds/POLISH.md 2.7 item 94: the 12 px dot read as a speck at 1440),
-   placed by transform so it follows the pointer without layout. The dot's colours are the panel
-   tokens, the same in both themes. Their z-index is local order inside the show (under 5,
-   docs/DESIGN.md 2.6): the toolbar 1, the end plate 2, the blank slide 3, the laser 4. */
 .ts-present-blank {
   position: fixed;
   inset: 0;
@@ -19,18 +13,19 @@
   background: #fff;
 }
 
+/* a dark dot with a light ring, so it reads on any slide */
 .ts-present-laser {
   position: fixed;
-  left: -7px;
-  top: -7px;
+  top: -8px;
+  left: -8px;
   z-index: 4;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: var(--pt-panel-ink, #101010);
+  background: #101010;
   box-shadow:
-    0 0 0 2px var(--pt-panel-text, rgba(255, 255, 255, 0.87)),
-    0 0 0 3px var(--pt-panel-ink, #101010);
+    0 0 0 3px #fff,
+    0 0 0 4px rgb(0 0 0 / 0.3);
   pointer-events: none;
   will-change: transform;
 }

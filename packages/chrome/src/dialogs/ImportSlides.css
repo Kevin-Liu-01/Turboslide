@@ -1,0 +1,16 @@
+/* File > Import slides, the second step: whose slides these are, and all or none of them. */
+.ts-import-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ts-import-source {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--pt-ink);
+  font-size: var(--pt-fs-lg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

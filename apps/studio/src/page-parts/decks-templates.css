@@ -1,262 +1,190 @@
-/* The template gallery, /decks/templates (docs/archive/rounds/PRODUCT.md 4.3; B5b), on /decks' bar,
-   width and faces (decks.css; the paradigms of 2026-10-30): the heading, then Your organisation and
-   Turboslide as two groups of cards with space between them and no rule. A card is the cover slide
-   as a live clone in the template's appearance in a 1 px frame, the name, the theme and the slide
-   count, and one sentence, with the card menu button at the right; the template new presentations
-   start from carries the page's one vermilion mark on its cover. Like decks.css, every rule names
-   the page's root, since a route's module stylesheet reaches every page. The ladder (docs/DESIGN.md
-   3.1): the cards and covers square, the menu button and the rename field at the 6 px control
-   corner, the default mark a chip at 4 px; the meta line counts in tabular figures. */
-
-.ts-gallery-page .ts-gallery {
-  padding: 24px 0 0;
+/* The template gallery (docs/redesign/WASH.md 6): the deck list's ground and pictures, larger, in
+   two groups. The covers are live slides, so the open button lies over them (templates-page.tsx). */
+.ts-gallery {
+  padding: 20px var(--side) 72px;
 }
 
-.ts-gallery-page .ts-gallery-group {
-  margin-top: 40px;
+.ts-gallery-group {
+  margin-top: 32px;
 }
 
-.ts-gallery-page .ts-gallery-group h2 {
+.ts-gallery-group h2 {
+  margin: 0 0 16px;
+  font-size: var(--pt-fs-xl);
+  font-weight: var(--pt-weight);
+  line-height: 1.2;
+}
+
+.ts-gallery-empty {
   margin: 0;
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 16px;
-  line-height: 24px;
-  color: var(--pt-ink-2);
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-lg);
 }
 
-/* the group with nothing saved yet: one sentence in place of the cards */
-.ts-gallery-page .ts-gallery-empty {
-  margin: 12px 0 0;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--pt-ink-2);
-}
-
-.ts-gallery-page .ts-gallery-cards {
+.ts-gallery-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 32px 24px;
-  margin: 16px 0 0;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 40px 28px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* a card: the cover, then the body; the cover's frame turns ink on hover or focus within */
-.ts-gallery-page .ts-gallery-card {
+.ts-gallery-card {
   position: relative;
-  display: grid;
+  min-width: 0;
 }
 
-.ts-gallery-page .ts-gallery-cover {
+.ts-gallery-cover {
   position: relative;
   display: block;
-  box-sizing: border-box;
-  aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-paper);
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--pt-radius-lg);
+  background: var(--pt-tone);
+  transition: transform var(--pt-dur-in) var(--pt-bounce);
 }
 
-.ts-gallery-page .ts-gallery-card:hover .ts-gallery-cover,
-.ts-gallery-page .ts-gallery-card:focus-within .ts-gallery-cover {
-  border-color: var(--pt-ink);
+.ts-gallery-cover[data-theme='light'] {
+  background: #fff;
 }
 
-.ts-gallery-page .ts-gallery-card.is-busy .ts-gallery-cover {
-  border-color: var(--pt-hair);
+.ts-gallery-cover[data-theme='dark'] {
+  background: #0c0c0c;
 }
 
-.ts-gallery-page .ts-gallery-cover[data-theme='dark'] {
-  background: #070707;
-}
-
-/* the live clone (LiveClone's `.ts-sheet.is-clone` root, its frame off) fills the cover */
-.ts-gallery-page .ts-gallery-cover > .ts-sheet,
-.ts-gallery-page .ts-gallery-cover > .ts-gallery-plate {
+.ts-gallery-cover > :is(.ts-sheet, .ts-gallery-plate) {
   position: absolute;
   inset: 0;
 }
 
-/* the plate while the cover cannot be drawn: the name in the template's appearance, in the
-   slides' face */
-.ts-gallery-page .ts-gallery-plate {
+.ts-gallery-plate {
   display: grid;
   place-items: center;
-  height: 100%;
-  padding: 16px;
-  box-sizing: border-box;
+  padding: 24px;
+  color: #111;
+  font-size: var(--pt-fs-xl);
   text-align: center;
-  font-family: var(--decks-slide);
-  font-weight: 500;
-  font-size: 14px;
-  color: var(--pt-ink-2);
 }
 
-.ts-gallery-page .ts-gallery-cover[data-theme='dark'] .ts-gallery-plate {
-  color: #f2f2f0;
+.ts-gallery-cover[data-theme='dark'] .ts-gallery-plate {
+  color: #f4f4f4;
 }
 
-/* the whole cover opens the template: one button over the cover alone (the same 16:9 box, drawn
-   from the card's top), so the clone's markup never sits inside a control and the name and the
-   menu button under the cover keep their own clicks */
-.ts-gallery-page .ts-gallery-open {
+.ts-gallery-open {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  aspect-ratio: 16 / 9;
+  inset: 0 0 auto;
   z-index: 1;
   appearance: none;
+  aspect-ratio: 16 / 9;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
-  background: transparent;
+  border-radius: var(--pt-radius-lg);
+  background: none;
   cursor: pointer;
 }
 
-.ts-gallery-page .ts-gallery-open:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -2px;
+.ts-gallery-open:focus-visible {
+  outline: 3px solid var(--pt-ink);
+  outline-offset: 4px;
 }
 
-.ts-gallery-page .ts-gallery-open:disabled {
+.ts-gallery-open:disabled {
   cursor: default;
 }
 
-/* the mark of the template new presentations start from: the page's one vermilion, a chip in
-   the cover's corner */
-.ts-gallery-page .ts-gallery-default {
+.ts-gallery-default {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: 12px;
+  left: 12px;
   z-index: 2;
-  padding: 2px 8px;
-  border-radius: var(--pt-radius-sm);
-  background: var(--decks-accent);
-  /* the paper on the accent: 5.1 to 1 in light, 6.5 to 1 in dark */
-  color: var(--pt-paper);
-  font-size: 12px;
-  line-height: 20px;
-  font-weight: 500;
   pointer-events: none;
 }
 
-.ts-gallery-page .ts-gallery-body {
+.ts-gallery-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 32px;
-  grid-template-rows: auto auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   column-gap: 8px;
-  padding: 10px 0 0;
+  padding-top: 12px;
 }
 
-.ts-gallery-page .ts-gallery-name {
-  grid-column: 1;
-  display: block;
-  width: 100%;
-  min-width: 0;
-  min-height: 28px;
-  line-height: 28px;
-  box-sizing: border-box;
+.ts-gallery-card-frame .ts-gallery-body {
+  row-gap: 8px;
+}
+
+.ts-gallery-name {
   appearance: none;
+  justify-self: start;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
   padding: 0;
+  overflow: hidden;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--pt-radius-sm);
   background: none;
   color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-lg) / 1.35 var(--pt-text);
   text-align: left;
-  text-decoration: none;
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 14px;
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.ts-gallery-page .ts-gallery-name:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-.ts-gallery-page .ts-gallery-name:focus-visible {
-  outline: 1px solid var(--pt-ink);
+.ts-gallery-name:focus-visible {
+  outline: 2px solid var(--pt-ink);
   outline-offset: 2px;
 }
 
-.ts-gallery-page .ts-gallery-meta {
+.ts-gallery-meta {
   grid-column: 1;
-  font-size: 13px;
-  line-height: 20px;
-  font-variant-numeric: var(--pt-numerals);
-  color: var(--pt-ink-2);
-  white-space: nowrap;
   overflow: hidden;
+  color: var(--pt-dim);
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* the theme's name leads the meta line in the ink of the name above it, the slide count after it
-   in the second ink (docs/DESIGN.md 9) */
-.ts-gallery-page .ts-gallery-theme {
-  color: var(--pt-ink);
-}
-
-.ts-gallery-page .ts-gallery-sentence {
-  grid-column: 1 / -1;
-  margin: 6px 0 0;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--pt-ink-2);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.ts-gallery-page .ts-gallery-more {
+.ts-gallery-more {
   grid-column: 2;
   grid-row: 1 / span 2;
-  align-self: start;
-  justify-self: end;
-  width: 32px;
-  padding: 0;
-  justify-content: center;
 }
 
-/* the in place rename: the field takes the name's row at the same height (SPEC-3 9.2 L6) */
-.ts-gallery-page .ts-gallery-rename {
-  grid-column: 1;
+.ts-gallery-sentence {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  max-width: 52ch;
+  color: var(--pt-ink-2);
+  text-wrap: pretty;
+}
+
+.ts-gallery-rename {
   margin: 0;
 }
 
-.ts-gallery-page .ts-gallery-rename input {
+.ts-gallery-rename input {
   box-sizing: border-box;
   width: 100%;
-  height: 28px;
-  padding: 0 6px;
-  border: 1px solid var(--pt-ink);
+  height: var(--pt-ctl-h);
+  padding: 0 14px;
+  border: 0;
   border-radius: var(--pt-radius);
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
   background: var(--pt-paper);
   color: var(--pt-ink);
-  font: 500 14px var(--pt-display);
+  font: var(--pt-weight) var(--pt-fs-lg) / 1 var(--pt-text);
 }
 
-.ts-gallery-page .ts-gallery-rename input:focus-visible {
-  outline: none;
-}
-
-@media (max-width: 720px) {
-  .ts-gallery-page .ts-gallery-cards {
-    grid-template-columns: minmax(0, 1fr);
+@media (hover: hover) {
+  .ts-gallery-card:hover .ts-gallery-cover {
+    transform: scale(1.02);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ts-gallery-page .ts-gallery-cover {
-    transition: none;
+@media (max-width: 640px) {
+  .ts-gallery-cards {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

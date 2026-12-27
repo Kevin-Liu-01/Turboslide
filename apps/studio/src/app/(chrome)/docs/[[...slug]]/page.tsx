@@ -8,7 +8,7 @@ import { DOCS_MISS_TITLE, docsMetadata } from '../../../../docs/paths';
 import { source } from '../../../../docs/source';
 
 /**
- * A docs page, /docs and /docs/<path> (docs/POLISH-2.md 5.2; docs/REBUILD.md 4.3 item 12): every
+ * A docs page, /docs and /docs/<path>: every
  * page of the collection is a param of `generateStaticParams`, so every page prerenders at build
  * with its body drawn on the server, and a move between pages is Next's navigation to that
  * page's prerender. The docs miss (DocsMiss.tsx) prerenders too, at DOCS_MISS_URL

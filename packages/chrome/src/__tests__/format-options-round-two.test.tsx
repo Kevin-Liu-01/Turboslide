@@ -20,6 +20,20 @@ import { chooseOption } from './choose-option';
 // a group's union with a member scale, and the section a menu row opens the panel at. Every write
 // is one action call through the dispatcher; no native title anywhere.
 
+/** What the window API's set() does to a field: the value, then input and change. */
+function commitValue(field: HTMLElement, value: string): void {
+  fireEvent.input(field, { target: { value } });
+  field.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function setByOtherName(name: string, value: string): void {
+  const field = Array.from(document.querySelectorAll<HTMLElement>('[data-control-also]')).find(
+    (element) => element.dataset.controlAlso?.split('\n').includes(name),
+  );
+  if (field === undefined) throw new Error(`no field answers to ${name}`);
+  commitValue(field, value);
+}
+
 afterEach(() => {
   hideTooltip();
   cleanup();
@@ -288,7 +302,7 @@ describe('Text fitting, Text, Line, Shape, Drop shadow, Adjustments, Alt text', 
     /* the shared dropdown, no native select (docs/DROPDOWNS.md 3) */
     const spacingField = control('formatOptions.text.lineSpacing');
     expect(spacingField.getAttribute('role')).toBe('combobox');
-    expect(spacingField.getAttribute('value')).toBe('single');
+    expect(spacingField.getAttribute('value')).toBe('default');
     expect(document.querySelector('[data-section] select')).toBeNull();
     chooseOption('formatOptions.text.lineSpacing', 'double');
     expect(dispatch).toHaveBeenLastCalledWith('text.spacing', {
@@ -297,6 +311,16 @@ describe('Text fitting, Text, Line, Shape, Drop shadow, Adjustments, Alt text', 
       line: 2,
       baseRevision: 7,
     });
+    /* the typography rows' own names still reach these fields through the window API */
+    setByOtherName('block.t.typography.spaceBefore', '16');
+    expect(dispatch).toHaveBeenLastCalledWith('text.spacing', {
+      slideId: 'cv',
+      blockIds: ['t'],
+      before: 16,
+      baseRevision: 7,
+    });
+    commitValue(control('block.t.typography.leading'), '1.06');
+    expect(JSON.stringify(dispatch.mock.lastCall)).toContain('"leading":1.06');
     chooseOption('formatOptions.text.columns', '2');
     expect(dispatch).toHaveBeenLastCalledWith('text.columns', {
       slideId: 'cv',
@@ -313,7 +337,9 @@ describe('Text fitting, Text, Line, Shape, Drop shadow, Adjustments, Alt text', 
       marks: { i: true },
       baseRevision: 7,
     });
-    expect(lineSpacingOption(undefined)).toBe('single');
+    expect(lineSpacingOption(undefined)).toBe('default');
+    expect(lineSpacingOption(1)).toBe('single');
+    expect(lineSpacingOption(1.2)).toBe('custom');
     expect(lineSpacingOption(1.15)).toBe('1.15');
     expect(lineSpacingOption(2)).toBe('double');
     expect(lineSpacingOption(1.33)).toBe('custom');

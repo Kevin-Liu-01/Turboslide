@@ -12,9 +12,7 @@ import './Panel.css';
  * The right panel's frame (gslides-parity SPEC 1.1 "Right panel", R08 B10): 320 px, one slot,
  * a title row with an X that closes it, the body as a scroll region. Themes, Format options,
  * Version history, Check slides, Change history and Pictures and materials are each drawn inside
- * one of these; one panel is open at a time and the control that opened it stays pressed. Lines:
- * the panel owns its left edge in --pt-hair (the seam with the canvas); the title row draws
- * --pt-hair-soft under itself. New in Turboslide (no Prototemplate source).
+ * one of these; one panel is open at a time and the control that opened it stays pressed.
  *
  * Closing hands the focus back to the control that opened the panel (docs/REBUILD.md R4), the way
  * a dialog does (Dialog.tsx `focusReturnTarget`): the opener while it is in the document, else the

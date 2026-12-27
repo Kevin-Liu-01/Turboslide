@@ -158,7 +158,7 @@ describe('AssetIntake', () => {
     fireEvent.change(screen.getByLabelText('asset intake: License'), {
       target: { value: 'public domain' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Add asset/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Add Asset/ }));
     expect(dispatch).toHaveBeenCalledWith('asset.add', {
       url: 'https://commons.wikimedia.org/wiki/File:Wave.jpg',
       role: 'mood',
@@ -345,16 +345,16 @@ describe('the Format options Dither section', () => {
       expect(row?.getAttribute('data-tip'), id).toBe(name);
       expect(row?.querySelector('.ts-fo-field-label')?.textContent, id).toBe(name);
     }
-    /* keyboard focus on an option names the option, not its row */
+    /* an option shows its whole word, so keyboard focus on it draws no plate, its row's included */
     const option = control('formatOptions.dither.pattern.blue64');
+    expect(option.getAttribute('data-tip')).toBe('Blue noise');
     fireEvent.focus(option);
-    expect(shownTooltipAnchor()).toBe(option);
-    hideTooltip();
+    expect(shownTooltipAnchor()).toBeNull();
     /* a click on an option shows no plate */
     fireEvent.mouseDown(option);
     fireEvent.focus(option);
     expect(shownTooltipAnchor()).toBeNull();
-    /* a rest over the row's label names the row; moving onto an option names the option */
+    /* a rest over the row's label names the row */
     vi.useFakeTimers();
     try {
       const row = control('formatOptions.dither.tone').closest('[data-tip]');
@@ -367,9 +367,6 @@ describe('the Format options Dither section', () => {
         vi.advanceTimersByTime(TIP_DELAY_MS);
       });
       expect(shownTooltipAnchor()).toBe(row);
-      const three = control('formatOptions.dither.tone.three');
-      fireEvent.mouseOut(label, { relatedTarget: three });
-      expect(shownTooltipAnchor()).toBe(three);
     } finally {
       hideTooltip();
       vi.useRealTimers();
@@ -383,7 +380,8 @@ describe('the Format options Dither section', () => {
     const rule = (selector: string) =>
       new RegExp(`(^|\\n)${selector.replace('.', '\\.')} \\{([^}]*)\\}`).exec(css)?.[2] ?? '';
     expect(rule('.ts-fo-toggles')).toMatch(/flex-wrap: wrap;/);
-    expect(rule('.ts-fo-toggle')).toMatch(/flex: none;/);
+    /* a word grows into its share of the line and never shrinks below itself */
+    expect(rule('.ts-fo-toggle')).toMatch(/flex: 1 0 auto;/);
   });
 
   it('a slider previews through the editor’s handle on every input and commits once on release', () => {

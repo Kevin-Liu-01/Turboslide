@@ -1,6 +1,8 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AccessRecord } from '@turboslide/schema/access';
@@ -53,7 +55,8 @@ type Seen = { url: string; headers: Headers };
 const pages: Seen[] = [];
 /** What happens on the server while the page is being drawn. */
 let whileDrawing: () => Promise<void> = () => Promise.resolve();
-let drawn = 'class="ts-deckview"';
+const VIEWER = `data-shell="deck:${DECK}"`;
+let drawn = VIEWER;
 
 function stubPage(): void {
   vi.stubGlobal('fetch', async (url: URL, init: { headers: Headers }) => {
@@ -135,7 +138,7 @@ beforeEach(async () => {
   vercelContext(true);
   purgeFails = false;
   whileDrawing = () => Promise.resolve();
-  drawn = 'class="ts-deckview"';
+  drawn = VIEWER;
   stubPage();
   await record(openAccess);
   pages.length = 0;
@@ -215,10 +218,27 @@ describe('the copy of a deck page', () => {
     expect(isCopy(await open())).toBe(true);
   });
 
+  it('knows the viewer by the root its shell draws', async () => {
+    const { ViewerShell } = await import('@turboslide/chrome/ViewerShell');
+    const { viewerMark } = await import('./page-copy');
+    const shell = createElement(ViewerShell, {
+      id: `deck:${DECK}`,
+      title: 'Open',
+      sections: [],
+      modes: ['slide'],
+      thumb: 'row',
+      hash: false,
+      keys: 'paged',
+      children: null,
+    });
+    expect(viewerMark(DECK)).toBe(VIEWER);
+    expect(renderToStaticMarkup(shell)).toContain(VIEWER);
+  });
+
   it('is not made when the page is not the viewer, or when this request could not delete it', async () => {
-    drawn = 'class="ts-access-page" data-deck="ts-deckview"';
+    drawn = `class="ts-access-page" data-deck="${DECK}"`;
     expect(isCopy(await open())).toBe(false);
-    drawn = 'class="ts-deckview"';
+    drawn = VIEWER;
     vercelContext(false);
     expect(isCopy(await open())).toBe(false);
   });

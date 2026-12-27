@@ -1,51 +1,60 @@
-/* Insert > Table (pickers/TableGrid.tsx): Google's hover grid as a plate inside the Insert menu
-   (gslides-parity SPEC-2 0.26, 6.2), 20 by 20 cells of 14 px. The cells inside the pointed size
-   fill with the plate colour and take the ink edge; the caption under the grid reads the size
-   ("4 x 3"). One --pt-hair frame around the grid; the cells draw --pt-hair-soft so the grid reads
-   as a grid without a rule under every row. The menu's dynamic plate (.ts-menu.is-dynamic) carries
-   the frame and the padding of the submenu. */
+/* The table size grid: cells that fill up to the pointer, and the size under them. */
 .ts-tablegrid-plate {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  padding: 8px;
 }
 
 .ts-tablegrid {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
-  gap: 1px;
-  padding: 4px;
-  border: 1px solid var(--pt-hair);
-  background: var(--pt-paper);
+  border-radius: calc(4px * var(--ts-round));
   cursor: pointer;
 }
 
 .ts-tablegrid:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 4px;
 }
 
 .ts-tablegrid-row {
   display: flex;
-  gap: 1px;
 }
 
+/* the gap between two cells belongs to them, so the pointer never leaves the grid */
 .ts-tablegrid-cell {
-  width: 14px;
-  height: 14px;
   box-sizing: border-box;
-  border: 1px solid var(--pt-hair-soft);
-  background: transparent;
+  width: 17px;
+  height: 17px;
+  padding: 1.5px;
 }
 
-.ts-tablegrid-cell.is-in {
-  border-color: var(--pt-ink);
-  background: var(--pt-plate);
+.ts-tablegrid-cell::before {
+  content: '';
+  display: block;
+  height: 100%;
+  border-radius: calc(4px * var(--ts-round));
+  background: var(--pt-tone-2);
+}
+
+.ts-tablegrid-cell.is-in::before {
+  background: var(--pt-ink);
 }
 
 .ts-tablegrid-size {
-  margin: 8px 0 0;
-  color: var(--pt-ink-2);
-  font: 13px/1 var(--pt-text);
+  margin: 12px 0 0;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1.3 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
+  text-align: center;
+}
+
+@media (forced-colors: active) {
+  .ts-tablegrid-cell::before {
+    border: 1px solid CanvasText;
+  }
+
+  .ts-tablegrid-cell.is-in::before {
+    background: Highlight;
+  }
 }

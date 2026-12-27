@@ -5,8 +5,8 @@ import { useEditorShell } from '../editor-shell-context';
 import { ACCOUNT } from '../menus/strings';
 
 /**
- * Forget this browser (gslides-parity SPEC-3 7.4; VERIFICATION-3 finding 12): the lede of
- * ACCOUNT.forgetConfirm (two sentences, docs/POLISH-2.md 4.5), Cancel and one solid Forget This
+ * Forget this browser: the lede of
+ * ACCOUNT.forgetConfirm, Cancel and one solid Forget This
  * Browser button (Title Case on a button, research-auth S11). Forget runs the route's
  * `account.forget`, which mints the new anonymous principal and its cookie on the server, clears
  * the localStorage and IndexedDB mirrors together and reloads the page as the new visitor; the

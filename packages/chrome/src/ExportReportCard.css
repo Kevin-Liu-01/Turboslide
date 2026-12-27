@@ -1,58 +1,104 @@
-/* The export report card (SPEC 8.5, 2.2): the conflict card's grammar (editor/edit-page.css
-   .ts-card): fixed under the bar, centered, 640px at most, paper with the one ink frame a dialog
-   state takes; a head with the title in the display face and the verdict in ink-2 over a --pt-hair
-   rule; the facts as a two-column list whose rows draw --pt-hair-soft under themselves (the
-   Perfect row states the claim of the flatten mode); the files as ruled rows with a Download
-   button each; the residual lines in titanium mono. */
 .ts-report {
   position: fixed;
-  left: 50%;
   top: calc(var(--pt-bar-h) + 24px);
-  transform: translateX(-50%);
-  width: min(640px, calc(100vw - 48px));
-  max-height: calc(100vh - var(--pt-bar-h) - 48px);
-  overflow: auto;
-  /* the card is tokens.css's .pt-window: the --pt-edge frame, the 8 px corner, the ring */
-  padding: 16px;
+  left: 50%;
   z-index: var(--ts-layer-dialog);
-  font: 13px/1.5 var(--pt-text);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - var(--pt-bar-h) - 48px);
+  padding: 28px;
+  overflow: auto;
+  border-radius: var(--pt-radius-lg);
+  font: var(--pt-weight) var(--pt-fs) / 1.5 var(--pt-text);
+  transform: translateX(-50%);
+  animation: ts-report-in var(--pt-dur-in) var(--pt-ease) both;
+}
+
+@keyframes ts-report-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.96);
+  }
 }
 
 .ts-report-head {
   display: grid;
   gap: 4px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--pt-hair);
 }
 
-.ts-report-head b {
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 15px;
+.ts-report-head h2 {
+  margin: 0;
+  font: var(--pt-weight) var(--pt-fs-2xl) / 1.15 var(--pt-display);
+  text-wrap: balance;
 }
 
 .ts-report-head span {
-  color: var(--pt-ink-2);
+  color: var(--pt-dim);
 }
 
-.ts-report[data-passed='false'] .ts-report-head span {
-  color: var(--pt-ink);
+.ts-report-files {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ts-report-files li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 12px 12px 12px 18px;
+  border-radius: var(--pt-radius-md);
+  background: var(--pt-tone);
+}
+
+.ts-report-name {
+  flex: 1 1 auto;
+  display: grid;
+  min-width: 0;
+}
+
+.ts-report-file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-report-bytes {
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
+  font-variant-numeric: var(--pt-numerals);
+  white-space: nowrap;
+}
+
+.ts-report-verdict {
+  margin: 12px 0 0;
+}
+
+.ts-report-verdict[data-passed='false'] {
+  color: var(--pt-status-refused);
 }
 
 .ts-report-rows {
-  margin: 4px 0 0;
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
 }
 
 .ts-report-row {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  gap: 12px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--pt-hair-soft);
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 16px;
 }
 
 .ts-report-row dt {
-  color: var(--pt-ink-2);
+  color: var(--pt-dim);
 }
 
 .ts-report-row dd {
@@ -61,80 +107,45 @@
   overflow-wrap: anywhere;
 }
 
-.ts-report-files {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-}
-
-.ts-report-files li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 36px;
-  border-bottom: 1px solid var(--pt-hair-soft);
-}
-
-.ts-report-file {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--pt-mono);
-  font-size: 12px;
-}
-
-.ts-report-bytes {
-  color: var(--pt-titanium);
-  font-variant-numeric: var(--pt-numerals);
-  white-space: nowrap;
-}
-
-.ts-report-files .pt-ib.is-text,
-.ts-report-actions .pt-ib.is-text {
-  border-color: var(--pt-hair);
-  height: 28px;
-}
-
 .ts-report-residual {
-  margin: 12px 0 0;
+  margin: 16px 0 0;
   padding: 0 0 0 16px;
-  font-family: var(--pt-mono);
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
+  font-variant-numeric: var(--pt-numerals);
 }
 
 .ts-report-actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 16px;
 }
 
-/* the gate's rows behind Advanced tools (docs/archive/rounds/POLISH.md item 80) */
-.ts-report-advanced {
-  margin-top: 12px;
-}
+/* a phone's window is a sheet from the bottom */
+@media (max-width: 719px) {
+  .ts-report {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: calc(100dvh - 48px);
+    padding: 24px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--pt-radius-lg) var(--pt-radius-lg) 0 0;
+    transform: none;
+    animation-name: ts-report-sheet-in;
+  }
 
-.ts-report-advanced summary {
-  cursor: pointer;
-  color: var(--pt-ink-2);
-  font-size: 12.5px;
-}
-
-.ts-report-verdict {
-  margin: 8px 0 0;
-  color: var(--pt-ink-2);
-}
-
-.ts-report-verdict[data-passed='false'] {
-  color: var(--pt-ink);
-}
-
-@media (max-width: 600px) {
   .ts-report-row {
-    grid-template-columns: 1fr;
-    gap: 2px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .ts-report-actions .pt-ib {
+    flex: 1 1 auto;
+  }
+}
+
+@keyframes ts-report-sheet-in {
+  from {
+    transform: translateY(100%);
   }
 }

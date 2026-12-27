@@ -17,6 +17,7 @@ import { TOKENS } from '@turboslide/theme/tokens';
 import { useTheme } from '@turboslide/viewer/theme';
 
 import { EditorShellContext } from '../editor-shell-context';
+import { cn } from '../lib/cn';
 import { tipProps } from '../Tooltip';
 import { LintMark } from './lint-mark';
 import type { ControlProps } from './props';
@@ -24,16 +25,11 @@ import type { ControlProps } from './props';
 import './palette.css';
 
 /**
- * A Color as the palette control (annotation control `color`, schema/color.ts; Kevin, 2026-09-11:
- * "selecting colors"): a swatch row of the eight theme tokens and the four semantic hues, each
- * named in its tooltip, then a custom hex field with a contrast readout against the slide's
- * ground and the color/off-palette lint mark while a hex is set (severity 2, rules.ts). Every
- * swatch here, in the colour plate, the Background dialog, Format options and the chart's series
- * paints the colour the deck's slides draw: the deck's theme under its brand kit in the deck's
- * appearance (`useDeckTokens`, render/theme-css.ts `deckTokens` and `colorHexOf`; docs/DESIGN.md
- * 7.5), and the contrast reads against that theme's paper. The swatch group carries the field's
- * label and data-control, so the window API's set(label, 'plate') clicks the swatch, and a hex
- * goes through the hex field `<id>.hex` (docs/DROPDOWNS.md 4.3).
+ * A Color as swatches and a custom field: the deck's tokens, each named in its tooltip, then the
+ * hex digits with the colour in use, its contrast against the slide's ground, and the
+ * color/off-palette lint mark while a hex is set. Every swatch paints the colour the deck's slides
+ * draw (`useDeckTokens`). The swatch group carries the field's label and data-control, so the
+ * window API's set(label, 'plate') clicks the swatch, and a hex goes through `<id>.hex`.
  */
 type Rgb = [number, number, number];
 
@@ -41,8 +37,8 @@ type Rgb = [number, number, number];
 const COMPLETE_HEX = /^#?[0-9a-f]{6}$/i;
 
 /**
- * The tokens the deck's slides draw in the deck's appearance, its theme under its brand kit
- * (docs/DESIGN.md 7.5), read from the editor's document; outside the editor (a lone control in a
+ * The tokens the deck's slides draw in the deck's appearance, its theme under its brand kit, read
+ * from the editor's document; outside the editor (a lone control in a
  * test), General Translation's sheet in the chrome's appearance.
  */
 export function useDeckTokens(): DeckTokens {
@@ -84,7 +80,9 @@ export function normalizeHex(input: string): string | null {
   return `#${rgb.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** The RGB of a color value on the deck's slides: a token from the deck's tokens, a hex as written. */
+/**
+ * The RGB of a color value on the deck's slides: a token from the deck's tokens, a hex as written.
+ */
 export function colorRgb(value: string, tokens: DeckTokens): Rgb | null {
   const hex = colorHexOf(tokens, value);
   return hex === null ? hexToRgb(value) : hexToRgb(hex);
@@ -92,8 +90,7 @@ export function colorRgb(value: string, tokens: DeckTokens): Rgb | null {
 
 /**
  * The WCAG 2.2 contrast ratio of a color against the slide's ground (the deck's paper), to one
- * decimal, through the one contrast module of the design round (packages/theme/src/contrast.ts;
- * docs/DESIGN.md 5.4); null when unknown.
+ * decimal, through the theme package's contrast module; null when unknown.
  */
 export function contrastAgainstPaper(value: string, tokens: DeckTokens): number | null {
   const rgb = colorRgb(value, tokens);
@@ -118,7 +115,7 @@ const TOKEN_DOC: Readonly<Record<ColorToken, string>> = {
   ink: 'The text color; follows the theme.',
   paper: 'The sheet ground; follows the theme.',
   'ink-2': 'Body ink, a step lighter than ink.',
-  titanium: 'The hint colour of slide numbers, prompts and credits.',
+  titanium: 'The hint color of slide numbers, prompts and credits.',
   hair: 'The 1 px rule.',
   'hair-soft': 'The soft rule between rows.',
   plate: 'The faint ground of a plate.',
@@ -126,7 +123,7 @@ const TOKEN_DOC: Readonly<Record<ColorToken, string>> = {
   green: `The semantic ok hue ${SEMANTIC_PALETTE.green}.`,
   amber: `The semantic warn hue ${SEMANTIC_PALETTE.amber}.`,
   red: `The semantic no hue ${SEMANTIC_PALETTE.red}.`,
-  blue: 'The brand kit’s Primary: links and the key colour of charts and highlights.',
+  blue: 'The brand kit’s Primary: links and the key color of charts and highlights.',
   accent:
     'The brand kit’s Accent, the second color of charts and highlights; Primary until a kit sets it.',
 };
@@ -213,7 +210,7 @@ export function PaletteControl({ spec, onChange, disabled }: ControlProps) {
         {spec.optional ? (
           <button
             type="button"
-            className={current === '' ? 'ts-ctl-swatch is-none is-on' : 'ts-ctl-swatch is-none'}
+            className={cn('pt-swatch ts-ctl-swatch is-none', current === '' && 'is-on')}
             aria-pressed={current === ''}
             aria-label={`${spec.label} none`}
             data-control={`${spec.control}.none`}
@@ -232,7 +229,7 @@ export function PaletteControl({ spec, onChange, disabled }: ControlProps) {
             <button
               key={token}
               type="button"
-              className={current === token ? 'ts-ctl-swatch is-on' : 'ts-ctl-swatch'}
+              className={cn('pt-swatch ts-ctl-swatch', current === token && 'is-on')}
               style={{ ['--swatch' as string]: swatchPaint(token, deckColors) }}
               aria-pressed={current === token}
               aria-label={`${spec.label} ${token}`}
@@ -250,14 +247,18 @@ export function PaletteControl({ spec, onChange, disabled }: ControlProps) {
         })}
       </span>
       {customAllowed ? (
-        <span className="ts-ctl-hex">
+        <span className="pt-field ts-ctl-hex" aria-invalid={hexError}>
           <i
-            className={isHex ? 'ts-ctl-swatch is-custom is-on' : 'ts-ctl-swatch is-custom'}
-            style={isHex ? { ['--swatch' as string]: current } : undefined}
+            className="ts-ctl-hex-chip"
+            style={
+              current === ''
+                ? undefined
+                : { ['--swatch' as string]: swatchPaint(current, deckColors) }
+            }
             aria-hidden="true"
           />
           <input
-            className={hexError ? 'ts-ctl-hexfield is-error' : 'ts-ctl-hexfield'}
+            aria-invalid={hexError}
             type="text"
             inputMode="text"
             spellCheck={false}
@@ -272,7 +273,7 @@ export function PaletteControl({ spec, onChange, disabled }: ControlProps) {
             onChange={(event) => {
               const typed = event.target.value;
               /* a complete six digit value commits at once, so the window API's set() on the
-                 field writes in one call (docs/DROPDOWNS.md 4.3); a shorter draft waits for
+                 field writes in one call; a shorter draft waits for
                  Enter or the blur */
               if (COMPLETE_HEX.test(typed.trim())) commitHex(typed);
               else setDraft(typed);

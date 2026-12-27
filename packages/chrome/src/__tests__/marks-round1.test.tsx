@@ -102,11 +102,11 @@ describe('no sparkle', () => {
 });
 
 describe('one product mark', () => {
-  it('draws the Turboslide mark in the view route’s sidebar head, the viewer toolbar and the filmstrip, never GtMark', () => {
-    for (const name of ['Sidebar.tsx', 'Toolbar.tsx', 'Filmstrip.tsx']) {
+  it('draws the Turboslide mark at 24 px in the viewer’s band and the editor’s title row, never GtMark', () => {
+    for (const name of ['Toolbar.tsx', 'TitleRow.tsx']) {
       const text = source(name);
       expect(text, name).not.toMatch(/GtMark/);
-      expect(text, name).toMatch(/<TurboslideMark size=\{16\}/);
+      expect(text, name).toMatch(/<TurboslideMark size=\{24\}/);
     }
   });
 });

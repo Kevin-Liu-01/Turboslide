@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
 import { setAdvancedTools } from './advanced-tools';
+import { openMenu } from './open-menu';
 
 // MILESTONES M3 acceptance, editor.spec.ts: drags the key column edge of a rows block and asserts
 // block.set /key landed on a snap value, drags the column seam and asserts /layout/ratio, edits
@@ -186,7 +187,7 @@ test("the server's HTML carries the skeleton and the robots meta, and the editor
      stage, the noindex meta because the dehydrated document is in the HTML */
   const html = await (await page.request.get(`/edit/${DECK}`)).text();
   expect(html).toContain('data-skeleton="editor"');
-  expect(html).toMatch(/<header class="ts-title-row ts-skeleton-row"/);
+  expect(html).toMatch(/<header class="ts-title-row"/);
   expect(html).not.toContain('ts-stagewrap');
   expect(html).toMatch(/<meta name="robots" content="noindex"[^>]*\/?>/);
   /* the payload rides the document: the page's network log holds no server function call for
@@ -256,8 +257,9 @@ test('a banner stands in the status row and covers neither the toolbar, nor the 
     console.log(`banner: ${JSON.stringify(facts)}`);
     expect(facts.offToolbar).toBe(true);
     expect(facts.offSheet).toBe(true);
-    /* along the window's bottom edge: one line of text, nothing under it */
-    expect(Math.abs(facts.bannerBottom - facts.viewportHeight)).toBeLessThanOrEqual(1);
+    /* a pill at the window's foot, one gap above its edge */
+    expect(facts.viewportHeight - facts.bannerBottom).toBeGreaterThanOrEqual(0);
+    expect(facts.viewportHeight - facts.bannerBottom).toBeLessThanOrEqual(13);
     expect(facts.bottomBars).toBe(0);
     /* the banner's control keeps its tooltip (AGENTS.md) */
     await expect(banner.locator('[data-control="deck.restore"]')).toHaveAttribute('data-tip', /.+/);
@@ -364,7 +366,7 @@ test('Apply in the source drawer and applySource produce identical mutation logs
   /* Tools > Advanced is parked (docs/FOCUS.md 3.2): the row is driven behind Tools > Advanced tools (b1 R12) */
   await setAdvancedTools(page, true);
   /* Tools > Advanced > Show source (gslides-parity SPEC 10.2: Cmd+/ is Keyboard shortcuts now) */
-  await page.locator('[data-control="menubar.tools"]').click();
+  await openMenu(page, 'tools');
   await page.locator('[data-menu-item="tools.advanced"]').click();
   await page.locator('[data-menu-item="tools.advanced.showSource"]').click();
   const drawer = page.locator('.ts-drawer');
@@ -390,7 +392,7 @@ test('Apply in the source drawer and applySource produce identical mutation logs
   /* Tools > Advanced is parked (docs/FOCUS.md 3.2): the row is driven behind Tools > Advanced tools (b1 R12) */
   await setAdvancedTools(page, true);
   /* Tools > Advanced > Show source (gslides-parity SPEC 10.2: Cmd+/ is Keyboard shortcuts now) */
-  await page.locator('[data-control="menubar.tools"]').click();
+  await openMenu(page, 'tools');
   await page.locator('[data-menu-item="tools.advanced"]').click();
   await page.locator('[data-menu-item="tools.advanced.showSource"]').click();
   await expect(drawer).toBeHidden();
@@ -417,7 +419,7 @@ test("the lint panel's Fix applies the fix and clears the finding", async ({ pag
      per finding with Fix; the rule id is on the row's data attribute, never in its text */
   /* Tools > Check slides is parked (docs/FOCUS.md 3.2): driven behind the switch (b1 R12) */
   await setAdvancedTools(page, true);
-  await page.locator('[data-control="menubar.tools"]').click();
+  await openMenu(page, 'tools');
   await page.locator('[data-menu-item="tools.checkSlides"]').click();
   const row = page.locator('[data-control="panel.checkSlides"] li[data-rule="copy/no-em-dash"]');
   await expect(row).toHaveCount(1);

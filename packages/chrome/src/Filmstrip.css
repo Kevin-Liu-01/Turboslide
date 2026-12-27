@@ -1,59 +1,43 @@
-/* The editor's filmstrip (gslides-parity SPEC 4.1, 4.5), moved out of Sidebar.css in round four
-   (gslides-parity SPEC-4 0.44; PP 7 row 7) with Filmstrip.tsx: the cards, the section labels, the
-   drop line, the shake and the round three card marks. The tree's rules stay in Sidebar.css. */
-
-/* ---- the filmstrip (gslides-parity SPEC 4.1, 4.5): one card per slide, the number in a 28px
-   gutter in tabular figures, the 16:9 thumbnail in a --pt-edge frame (200 by 112 in the 256px
-   column), the current card ringed in ink at 2px, other selected cards in ink at 1px, a skipped
-   card at 40 percent with the eye-slash glyph at its top right, passive 20px titanium section
-   labels, the drop line in ink between cards, a refused drop shaking for 200ms. Line law (SPEC
-   2.2): the aside owns its right edge; a frame draws its one --pt-edge line; the current ring is
-   ink as a state (the same pair every current frame in the shell uses). Colors are tokens only;
-   motion is the fast duration and the shake, both off under reduced motion. The cards carry no
-   `content-visibility: auto` since the round four fixer round (gslides-parity SPEC-4 0.41,
-   VERIFICATION-4 finding 5): with the clones windowed by the observer the off screen cards hold
-   an 8 node plate and nothing is left to skip, while a skipped card's cached layout result kept
-   every clone unmounted under it alive (2,500 detached nodes after three passes, held by
-   `blink::LayoutBlockFlow` in the heap snapshot) and unlocking a card on the way back laid the
-   clone out inside the scroll frame (steady p95 33 to 60 ms against 10 without the rule, measured
-   2026-09-14 on the dev server). ---- */
+/* The slide strip (docs/redesign/WASH.md 6): the slides themselves, on the slab. The one on the
+   stage stands on a plate of the room's colour; nothing else marks it. */
 .ts-filmstrip .ts-film {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px 12px 32px 8px;
+  gap: 6px;
+  padding: 10px 10px 24px;
   outline: none;
 }
 
 .ts-card {
   position: relative;
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  column-gap: 0;
-  align-items: start;
+  padding: 5px;
+  border-radius: calc(var(--pt-radius-slide) + 5px * var(--ts-round));
   cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-card:hover {
+  background: var(--pt-tone);
+}
+
+.ts-card.is-selected {
+  background: var(--pt-tone-3);
+}
+
+.ts-card.is-current {
+  background: var(--pt-accent-fill);
 }
 
 .ts-card:focus-visible {
   outline: none;
 }
 
-.ts-card-n {
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--pt-titanium);
-  font-variant-numeric: var(--pt-numerals);
-  text-align: left;
-  padding: 2px 0 0 2px;
-}
-
-.ts-card.is-current .ts-card-n,
-.ts-card.is-selected .ts-card-n {
-  color: var(--pt-ink);
+.ts-film:focus-visible .ts-card.is-current,
+.ts-card.is-current:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 2px;
 }
 
 .ts-card-frame {
@@ -62,55 +46,89 @@
   box-sizing: border-box;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-paper);
+  border-radius: var(--pt-radius-slide);
+  background: var(--pt-tone);
   overflow: hidden;
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-.ts-card:hover .ts-card-frame,
-.ts-card:focus-visible .ts-card-frame {
-  border-color: var(--pt-ink);
+/* the number: over the slide's corner while the pointer or the keyboard is on the card, and for
+   good once a card carries comments */
+.ts-card-n {
+  position: absolute;
+  left: 11px;
+  bottom: 11px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-display);
+  font-variant-numeric: var(--pt-numerals);
+  pointer-events: none;
 }
 
-/* One ring (docs/archive/rounds/PRODUCT.md 3.1, the filmstrip card row; audit-interface 19): a selected card's
-   frame turns ink at 1 px, the current card's frame is one 2 px ink border and no second outline
-   (the parity rounds drew a 1 px border, a gap and a 2 px outline, three rings). The frame keeps
-   its outer box (border-box), so the cards do not move. */
-.ts-card.is-selected .ts-card-frame {
-  border-color: var(--pt-ink);
+.ts-card-n > * {
+  pointer-events: auto;
 }
 
-.ts-card.is-current .ts-card-frame {
-  border: 2px solid var(--pt-ink);
+.ts-card-no,
+.ts-card-comments,
+.ts-card-marks-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: calc(11px * var(--ts-round));
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
+  font: inherit;
 }
 
-/* a skipped slide: the thumbnail at 40 percent, the glyph at the top right (SPEC 4.1) */
+.ts-card-no {
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity var(--pt-dur-tint) var(--pt-ease),
+    scale var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-card:hover .ts-card-no,
+.ts-card.is-current .ts-card-no,
+.ts-film:focus-visible .ts-card-no {
+  opacity: 1;
+  scale: 1;
+}
+
+.ts-card-comments {
+  background: var(--pt-accent-fill);
+  color: var(--pt-accent-text);
+}
+
 .ts-card.is-skipped .ts-card-frame > .ts-thumb {
-  opacity: 0.4;
+  opacity: 0.35;
 }
 
 .ts-card-skip {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 20px;
-  height: 20px;
+  inset: 0;
   display: grid;
   place-items: center;
-  background: var(--pt-paper);
-  color: var(--pt-ink-2);
-  border: 1px solid var(--pt-hair);
+  color: var(--pt-ink);
 }
 
 .ts-card-skip svg {
-  width: 14px;
-  height: 14px;
+  width: 22px;
+  height: 22px;
 }
 
-/* the empty state: one empty frame reading the prompt (SPEC 4.5) */
 .ts-card.is-empty {
   cursor: default;
+}
+
+.ts-card.is-empty:hover {
+  background: none;
 }
 
 .ts-card-empty {
@@ -120,163 +138,116 @@
   place-items: center;
   padding: 8px;
   text-align: center;
-  color: var(--pt-titanium);
-  font: 12.5px/1.4 var(--pt-text);
+  color: var(--pt-dim);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.4 var(--pt-text);
 }
 
-/* the section labels: passive 20px titanium rows between the groups (SPEC 4.1) */
 .ts-film-section {
-  height: 20px;
-  margin: 4px 0 -4px 30px;
-  color: var(--pt-titanium);
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 20px;
+  position: relative;
+  padding: 10px 8px 2px;
+  color: var(--pt-dim);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.4 var(--pt-display);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  position: relative;
 }
 
-.ts-film-section.is-drop::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 4px;
-  bottom: -7px;
-  height: 2px;
-  background: var(--pt-ink);
-}
-
-/* drag: the dragged cards fade; the drop line is 2px ink above or below the card under the pointer */
+/* moving a slide: the cards part, and a bar in the room's colour shows where it lands */
 .ts-card.is-dragging {
-  opacity: 0.4;
+  opacity: 0.35;
 }
 
-/* while a card is dragged the others make room on the spring (docs/REBUILD.md 2.4 E5): each card
-   moves to its place in the dropped order, the dragged card faded at the place it would land */
 .ts-film[data-reorder] > .ts-card {
   transition: transform var(--pt-dur-spring) var(--pt-spring);
 }
 
-.ts-card[data-drop]::after {
+.ts-card[data-drop]::after,
+.ts-film-section.is-drop::after {
   content: '';
   position: absolute;
-  left: 28px;
-  right: 0;
-  height: 2px;
-  background: var(--pt-ink);
+  left: 8px;
+  right: 8px;
+  height: 4px;
+  border-radius: calc(2px * var(--ts-round));
+  background: var(--pt-accent-fill);
   pointer-events: none;
 }
 
 .ts-card[data-drop='before']::after {
-  top: -7px;
+  top: -5px;
 }
 
-.ts-card[data-drop='after']::after {
-  bottom: -7px;
+.ts-card[data-drop='after']::after,
+.ts-film-section.is-drop::after {
+  bottom: -5px;
 }
 
-/* a refused position (the opener rule, SPEC 4.1): the card shakes over --pt-dur-in */
 .ts-card.is-refused,
 .ts-film-section.is-refused {
   animation: ts-shake var(--pt-dur-in) var(--pt-ease) both;
 }
 
 @keyframes ts-shake {
-  0%,
-  100% {
-    transform: none;
-  }
-
   25% {
-    transform: translateX(-3px);
+    transform: translateX(-4px);
   }
 
   75% {
-    transform: translateX(3px);
+    transform: translateX(4px);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ts-card-frame {
-    transition: none;
-  }
-
-  .ts-card.is-refused,
-  .ts-film-section.is-refused {
-    animation: none;
-  }
-}
-
-/* Round three (gslides-parity SPEC-3 4.3, 5.3; research 11 6.4, 8 P11): the collaborator marks
-   inside the card frame at the top right (absolute, so the card's intrinsic size holds), the +N
-   chip in 9 px tabular figures, the comment count chip under the number in the gutter (present at
-   zero as an empty box), the 12 px chip of the outline density where the lease dot was. */
-/* A box whose edges never move (the focus round, b6's fix round R1; SPEC-3 16.5 against 4.3):
-   four 16 px slots and three 2 px gaps, 70 px, packed at the right edge of the row-reverse box, so
-   a chip that arrives fills leftwards inside the box and neither the box nor an earlier chip moves.
-   Sized to its content, the box grew leftwards with every arrival and the layout shift API counted
-   each growth (presence.spec.ts:411, twenty arrivals). */
-/* Painted above the thumbnail (the realtime round, docs/REALTIME.md 2 row
-   realtime.card.chip-painted; audit-people.md defect 3): the thumbnail's live clone is
-   `position: absolute; z-index: 1` (viewer/LiveClone.tsx) and `.ts-thumb` made no stacking
-   context, so the clone painted over these marks although they come later in the frame; the chip
-   was in the DOM and nothing was at its place in the pixels (people-drive/probe-a-card-corner.png).
-   The z-index lifts the marks above the clone; Thumb.css isolates the thumbnail as the second guard. */
+/* the people on a slide */
 .ts-card-marks {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 10px;
+  right: 10px;
   z-index: 1;
-  box-sizing: border-box;
-  width: 70px;
-  height: 16px;
   display: inline-flex;
   flex-direction: row-reverse;
-  justify-content: flex-start;
   align-items: center;
   gap: 2px;
   pointer-events: none;
 }
 
-.ts-card-marks-more {
-  display: inline-flex;
+/* the strip as a row: Customize > Slides at the bottom, and every phone */
+:root[data-ui-slides='bottom'] .ts-filmstrip .ts-film {
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 500 9px/1 var(--pt-display);
-  font-variant-numeric: var(--pt-numerals);
+  padding: 0 10px;
+  overflow: auto hidden;
 }
 
-.ts-card-n {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+:root[data-ui-slides='bottom'] .ts-filmstrip .ts-card {
+  flex: 0 0 auto;
+  width: 176px;
 }
 
-.ts-card-comments {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-width: 20px;
-  height: 16px;
-  padding: 0 3px;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 500 10px/1 var(--pt-display);
-  font-variant-numeric: var(--pt-numerals);
+:root[data-ui-slides='bottom'] .ts-filmstrip .ts-film-section {
+  display: none;
 }
 
+@media (max-width: 719px) {
+  .ts-filmstrip .ts-film,
+  :root[data-ui-slides='bottom'] .ts-filmstrip .ts-film {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 8px;
+    overflow: auto hidden;
+  }
+
+  .ts-filmstrip .ts-card,
+  :root[data-ui-slides='bottom'] .ts-filmstrip .ts-card {
+    flex: 0 0 auto;
+    width: 136px;
+  }
+
+  .ts-filmstrip .ts-film-section {
+    display: none;
+  }
+}
+
+/* a slide with no comments keeps the count's place and draws nothing in it */
 .ts-card-comments.is-empty {
-  border-color: transparent;
+  visibility: hidden;
 }

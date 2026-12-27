@@ -1,14 +1,5 @@
-/* Tooltip (Tooltip.tsx): one small floating plate (.pt-float of tokens.css: paper, the --pt-edge
-   frame, the 6 px corner and the ring with no blur or offset; docs/DESIGN.md 3.2), fixed, 6 px from
-   its control, at 12.5 px in the text face; the name at weight 500 in Inter's default glyphs, the
-   key as an 18 px key chip (.pt-kbd, the 4 px corner) on --pt-hair-soft with its text in ink-2
-   (titanium read 4.27:1 there in light); the sentence is the control's accessible description
-   and is not drawn (docs/REBUILD.md section 9 decision 5). The plate sits in the
-   tooltip layer of the stacking scale (Layer.ts writes the z-index and puts it in the top layer;
-   the custom property here holds the order where the browser has no top layer), over every
-   surface but the hover preview. Motion: the fade over the fast duration when data-motion is fade;
-   Tooltip.tsx writes none under reduced motion and tokens.css zeroes the duration as well.
-   pointer-events none, so the plate never takes the hover that made it. */
+/* The tooltip: the name of a control, its shortcut and one sentence, on ink so it reads over any
+   ground. It fades; it never moves with the pointer. */
 .pt-tip {
   position: fixed;
   z-index: var(--ts-layer-tooltip);
@@ -17,8 +8,12 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 6px 8px 7px;
-  font: 12.5px/1.4 var(--pt-text);
+  padding: 9px 13px 10px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
+  box-shadow: none;
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.4 var(--pt-text);
   pointer-events: none;
 }
 
@@ -32,34 +27,28 @@
 
 .pt-tip-head {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: baseline;
+  gap: 12px;
   min-width: 0;
 }
 
 .pt-tip-name {
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 12.5px;
+  font-size: var(--pt-fs);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+/* a sentence, such as why a button is refused, takes the lines it needs */
+.pt-tip-name:only-child {
+  white-space: normal;
+  text-wrap: balance;
+}
+
 .pt-tip-key {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
   flex: 0 0 auto;
-  height: 18px;
-  padding: 0 5px;
-  background: var(--pt-hair-soft);
-  font-family: var(--pt-text);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: var(--pt-ink-2);
+  margin-left: auto;
+  color: color-mix(in oklab, currentColor 74%, transparent);
   white-space: nowrap;
 }
 

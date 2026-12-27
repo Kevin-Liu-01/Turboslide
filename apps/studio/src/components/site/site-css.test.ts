@@ -91,7 +91,8 @@ describe("the landing's stylesheet", () => {
     const panel = /\.ts-site \.site-term pre \{([^}]*)\}/.exec(
       readFileSync(join(SITE, 'site.css'), 'utf8'),
     )?.[1];
-    expect(panel).toContain('font-size: 13px');
+    expect(panel).toContain('clamp(13px,');
+    expect(panel).toContain('var(--pt-mono)');
   });
 });
 

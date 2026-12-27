@@ -49,7 +49,7 @@ describe('the button words are Title Case (pass 2 finding 6, request 7)', () => 
     const buttons: ReadonlyArray<readonly [string, string]> = [
       [DIALOGS.background.resetToTheme, 'Reset to Theme'],
       [DIALOGS.background.addToTheme, 'Add to Theme'],
-      [HOME.back, 'Recent Presentations'],
+
       [HOME.emptyTrash, 'Empty Trash'],
       [HOME.deleteForever, 'Delete Forever'],
       [DIALOGS.deleteForever.ok, 'Delete Forever'],

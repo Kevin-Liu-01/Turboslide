@@ -9,14 +9,11 @@ import type { PresentIcons, PresentTip } from './ui';
 import './PresentToolbar.css';
 
 /**
- * The present mode toolbar (gslides-parity SPEC 9.2; R04 A3): a compact bar at the bottom left
- * that appears when the pointer moves there and fades two seconds after it leaves, translucent at
- * rest and opaque under the cursor. Google's order: Previous, the slide number as a button that
- * opens the slide list, Next, then the Options menu at the right end; this round also draws the
- * laser pointer, the disabled Captions stub, Enter or exit full screen and Exit as buttons of
- * their own, as the round's plan names them. The bar is always in the tree so Tab reaches it (SPEC
- * 13.5); `shown` only changes its opacity. The parent owns every state and the two popovers; the
- * bar reports the anchors they open from.
+ * The controls of a show (gslides-parity SPEC 9.2; docs/redesign/WASH.md 6): one floating pill at
+ * the foot of the room that rises when the pointer comes near and leaves two seconds after it goes.
+ * Previous, the slide number that opens the slide list, Next; then the laser pointer, full screen,
+ * Options and Exit. The bar is always in the tree so Tab reaches it (SPEC 13.5); `shown` only draws
+ * it. The parent owns every state and the two popovers; the bar reports the anchors they open from.
  */
 export type PresentToolbarProps = {
   index: number;
@@ -53,7 +50,6 @@ function Button({
   expanded,
   haspopup,
   controls,
-  disabled,
   tip,
   onClick,
   children,
@@ -67,7 +63,6 @@ function Button({
   expanded?: boolean;
   haspopup?: 'menu' | 'listbox';
   controls?: string;
-  disabled?: boolean;
   tip: PresentTip;
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   children: ReactNode;
@@ -77,9 +72,8 @@ function Button({
     ...(doc !== undefined ? { doc } : {}),
     ...(keyLabel !== undefined ? { key: keyLabel } : {}),
   };
-  const classes = ['ts-present-btn'];
-  if (pressed) classes.push('is-on');
-  if (disabled) classes.push('is-disabled');
+  const classes = ['pt-ib pt-icon'];
+  if (pressed || expanded) classes.push('is-on');
   return (
     <button
       type="button"
@@ -90,8 +84,7 @@ function Button({
       aria-expanded={expanded}
       aria-haspopup={haspopup}
       aria-controls={controls}
-      aria-disabled={disabled ? true : undefined}
-      onClick={disabled ? undefined : onClick}
+      onClick={onClick}
       {...tip(content)}
     >
       {children}
@@ -125,7 +118,7 @@ export function PresentToolbar({
   const mod = platform === 'mac' ? 'Cmd' : 'Ctrl';
   return (
     <div
-      className={shown ? 'ts-present-bar is-shown' : 'ts-present-bar'}
+      className={shown ? 'ts-present-bar pt-float is-shown' : 'ts-present-bar pt-float'}
       role="toolbar"
       aria-label={PRESENT_TEXT.toolbar}
       data-control="present.toolbar"
@@ -143,7 +136,7 @@ export function PresentToolbar({
       </Button>
       <button
         type="button"
-        className={listOpen ? 'ts-present-count is-on' : 'ts-present-count'}
+        className={listOpen ? 'pt-ib ts-present-count is-on' : 'pt-ib ts-present-count'}
         data-control="present.counter"
         aria-haspopup="listbox"
         aria-expanded={listOpen}
@@ -165,7 +158,7 @@ export function PresentToolbar({
       >
         <PresentIcon name="next" icons={icons} />
       </Button>
-      <span className="ts-present-sep" aria-hidden="true" />
+      <span className="ts-present-gap" aria-hidden="true" />
       <Button
         control="present.laser"
         name={laser ? PRESENT_TEXT.laserOff : PRESENT_TEXT.laserOn}
@@ -186,15 +179,6 @@ export function PresentToolbar({
         <PresentIcon name={fullscreen ? 'exitFullscreen' : 'fullscreen'} icons={icons} />
       </Button>
       <Button
-        control="present.exit"
-        name={PRESENT_TEXT.exit}
-        keyLabel="Esc"
-        tip={tip}
-        onClick={onExit}
-      >
-        <PresentIcon name="exit" icons={icons} />
-      </Button>
-      <Button
         control="present.options"
         name={PRESENT_TEXT.options}
         expanded={optionsOpen}
@@ -204,6 +188,15 @@ export function PresentToolbar({
         onClick={(event) => onOptions(event.currentTarget)}
       >
         <PresentIcon name="options" icons={icons} />
+      </Button>
+      <Button
+        control="present.exit"
+        name={PRESENT_TEXT.exit}
+        keyLabel="Esc"
+        tip={tip}
+        onClick={onExit}
+      >
+        <PresentIcon name="exit" icons={icons} />
       </Button>
     </div>
   );

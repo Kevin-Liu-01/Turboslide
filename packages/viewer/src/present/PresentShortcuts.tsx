@@ -16,8 +16,7 @@ import './PresentShortcuts.css';
  * opens, Tab and Shift+Tab held inside, Esc closes; the caller returns focus to the row that
  * opened it (SPEC 13.3). Every row is real text, so a screen reader reads it (SPEC 13.10). The
  * scrim enters the `dialog` layer through the handed in Layer hook (docs/DESIGN.md 2.3), so the
- * card shows over the show and under its menus and its snackbar; the card is a `.pt-window`, the
- * 8 px window of the ladder (DESIGN.md 3.1).
+ * card shows over the show and under its menus and its snackbar.
  */
 export type PresentShortcutsProps = {
   platform: PresentPlatform;
@@ -72,7 +71,7 @@ export function PresentShortcuts({
     <div ref={scrim} className="ts-present-scrim" data-present-popover="" onClick={onClose}>
       <div
         ref={card}
-        className="ts-present-card pt-window"
+        className="ts-present-card pt-window pt-scroll"
         role="dialog"
         aria-modal="true"
         aria-labelledby="ts-present-shortcuts-title"
@@ -85,7 +84,7 @@ export function PresentShortcuts({
           <button
             ref={close}
             type="button"
-            className="ts-present-card-x"
+            className="pt-ib pt-icon"
             aria-label={PRESENT_TEXT.close}
             data-control="present.shortcuts.close"
             onClick={onClose}
@@ -94,7 +93,6 @@ export function PresentShortcuts({
             <PresentIcon name="exit" icons={icons} />
           </button>
         </div>
-        <h3>{PRESENT_TEXT.presenting}</h3>
         <table className="ts-present-keys">
           <tbody>
             {presentKeyRows(platform).map((row) => (

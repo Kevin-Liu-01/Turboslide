@@ -1,238 +1,202 @@
-/* The Assist panel (Assist.tsx; docs/archive/rounds/PRODUCT.md 6.1): the Panel frame, the first line in
-   titanium, the three starter cards as ruled rows, a log region of cards and sentences, the
-   composer at the bottom. Inter at 13 px, paper and ink, one hairline per boundary, the tokens
-   only; nothing decorative (docs/brand.md section 9, docs/grammar.md copy rules). */
+/* The assistant's panel: the slide it works on, the asks and their answers, three starters, and a
+   box to write in that stays at the panel's foot. */
 .ts-assist {
   display: flex;
   flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
   min-height: 100%;
-  font: 13px/1.45 var(--pt-text);
+  padding: 0 var(--pt-pad);
   color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1.45 var(--pt-text);
 }
 
-/* the one line under the composer (docs/archive/rounds/POLISH.md 2.9 item 118): nothing is written until an
-   accept; the provider words live in the Assist button's tooltip and the Help dialog */
-.ts-assist-note {
-  margin: 0;
-  padding: 0 16px 10px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--pt-titanium);
-  background: var(--pt-paper);
-  position: sticky;
-  bottom: 0;
-}
-
-/* the slide's label: one line, the derived title cut with an ellipsis */
+/* the slide's name: one line, cut with an ellipsis */
 .ts-assist-slide {
   margin: 0;
-  padding: 8px 16px 0;
-  font-size: 12px;
-  color: var(--pt-titanium);
   overflow: hidden;
+  color: var(--pt-ink-2);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* the starters: one ruled row each, the whole row a button, no glyph; they sit at the bottom
-   of the log area so the suggestions read beside the box (item 118) */
-.ts-assist-starters {
-  list-style: none;
-  margin: auto 0 0;
-  padding: 4px 0 0;
-  border-top: 1px solid var(--pt-hair-soft);
-}
-
-.ts-assist-starters.is-alone {
-  margin: 0;
-  border-top: 0;
-}
-
-.ts-assist-starter {
-  appearance: none;
-  display: block;
-  width: 100%;
-  padding: 10px 16px;
-  border: 0;
-  border-bottom: 1px solid var(--pt-hair-soft);
-  border-radius: 0;
-  background: none;
-  color: var(--pt-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.ts-assist-starter:hover {
-  background: var(--pt-plate);
-}
-
-.ts-assist-starter:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
-}
-
-.ts-assist-starter b {
-  display: block;
-  font-weight: 500;
-}
-
-.ts-assist-starter span {
-  display: block;
-  font-size: 12px;
-  color: var(--pt-titanium);
-}
-
-/* the log: asks, cards and sentences in order; empty, it takes no room so the starters rise to
-   the composer */
+/* ---- the asks, the answers and the sentences, in order ---- */
 .ts-assist-log {
+  display: flex;
   flex: 0 1 auto;
-  list-style: none;
+  flex-direction: column;
+  gap: 12px;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-.ts-assist-log:not(:empty) {
-  flex: 1 1 auto;
-  padding-bottom: 8px;
+.ts-assist-log:empty {
+  display: none;
 }
 
 .ts-assist-ask {
-  margin: 0;
-  padding: 10px 16px 2px;
-  color: var(--pt-ink-2);
+  align-self: flex-end;
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone-2);
+  overflow-wrap: anywhere;
 }
 
 .ts-assist-sentence {
-  margin: 0;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--pt-hair-soft);
+  overflow-wrap: anywhere;
 }
 
 .ts-assist-sentence.is-accepted {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
-/* a card: the sentence, the rows, the three buttons */
+/* one proposal: what it does, each text before and after, and the answer to it */
 .ts-assist-card {
-  margin: 8px 16px;
-  border: 1px solid var(--pt-hair);
-  background: var(--pt-paper);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
 }
 
 .ts-assist-card-sentence {
   margin: 0;
-  padding: 10px 12px;
-  font-weight: 500;
-  border-bottom: 1px solid var(--pt-hair-soft);
+  overflow-wrap: anywhere;
 }
 
 .ts-assist-card-rows {
-  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   margin: 0;
   padding: 0;
-}
-
-.ts-assist-row {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--pt-hair-soft);
+  list-style: none;
 }
 
 .ts-assist-row-head {
   margin: 0 0 4px;
-  font-size: 12px;
-  color: var(--pt-titanium);
+  color: var(--pt-ink-2);
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-assist-text {
   margin: 0;
-  padding: 0;
-  font: 12.5px/1.5 var(--pt-text);
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .ts-assist-text.is-before {
-  color: var(--pt-titanium);
+  margin-bottom: 4px;
+  color: var(--pt-dim);
   text-decoration: line-through;
-  text-decoration-color: var(--pt-hair);
 }
 
+/* a word the proposal changes */
 .ts-assist-text .is-changed {
+  padding: 1px 3px;
+  margin: 0 -3px;
+  border-radius: calc(5px * var(--ts-round));
+  background: color-mix(in oklab, var(--pt-accent) 20%, transparent);
   color: var(--pt-ink);
-  border-bottom: 1px solid var(--pt-ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .ts-assist-card-actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* ---- the starters: they rise to the box while nothing was asked ---- */
+.ts-assist-starters {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  padding: 8px 12px;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.ts-assist-card-actions .pt-ib.is-text {
-  border-color: var(--pt-hair);
+.ts-assist-starters.is-alone {
+  margin: 0;
 }
 
-/* the composer: the box and Send in one row, on a hairline */
+.ts-assist-starter {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0 14px;
+}
+
+/* ---- the box ---- */
 .ts-assist-composer {
-  flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: end;
-  padding: 10px 16px 12px;
-  border-top: 1px solid var(--pt-hair);
-  background: var(--pt-paper);
   position: sticky;
   bottom: 0;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 0 6px 6px;
+  border-radius: var(--pt-radius);
+  background: linear-gradient(var(--pt-tone), var(--pt-tone)), var(--pt-paper);
+}
+
+.ts-assist-composer:focus-within {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-assist-composer textarea {
   box-sizing: border-box;
   width: 100%;
-  min-height: 32px;
-  max-height: 120px;
-  padding: 6px 10px;
-  border: 1px solid var(--pt-hair);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  min-height: var(--pt-ctl-h);
+  max-height: 160px;
+  margin: 0;
+  padding: 10px 8px;
+  border: 0;
+  outline: none;
+  background: none;
   color: var(--pt-ink);
-  font: 13px/1.4 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs) / 1.45 var(--pt-text);
+  field-sizing: content;
   resize: none;
 }
 
-.ts-assist-composer textarea:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+.ts-assist-composer textarea::placeholder {
+  color: var(--pt-dim);
+  opacity: 1;
 }
 
-.ts-assist-composer textarea::placeholder {
-  color: var(--pt-titanium);
+.ts-assist-composer .pt-ib {
+  height: calc(var(--pt-ctl-h) - 8px);
+  border-radius: calc(var(--pt-radius) - 4px);
+}
+
+.ts-assist-note {
+  margin: 0;
+  padding-bottom: 16px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-assist-busy {
   margin: 0;
-  padding: 8px 16px;
-  font-size: 12px;
-  color: var(--pt-titanium);
+  color: var(--pt-ink-2);
 }
 
 .ts-assist-error {
   margin: 0;
-  padding: 8px 16px;
-  color: var(--pt-ink);
-  border-top: 1px solid var(--pt-hair-soft);
+  color: var(--pt-status-refused);
 }
 
-/* the disabled panel: the one sentence, the starters and the composer gone; inline, the
-   assistant's refusal in the log area with the starters and the composer kept (item 113) */
 .ts-assist-disabled {
   margin: 0;
-  padding: 16px;
-  color: var(--pt-titanium);
+  color: var(--pt-ink-2);
 }
 
-.ts-assist-disabled.is-inline {
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--pt-hair-soft);
+.ts-assist-panel > .ts-panel-body > .ts-assist-disabled {
+  padding: 0 var(--pt-pad);
 }

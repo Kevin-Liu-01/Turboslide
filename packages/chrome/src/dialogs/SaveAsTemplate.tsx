@@ -10,8 +10,10 @@ import { useEditorShell } from '../editor-shell-context';
 import { useMountEffect } from '../lib/useMountEffect';
 import { tipProps } from '../Tooltip';
 
+import './SaveAsTemplate.css';
+
 /**
- * File > Save as template (docs/archive/rounds/PRODUCT.md 4.3; audit-brand 13; judge-seller addition 4): a name
+ * File > Save as template: a name
  * prefilled with the deck's title and selected, one sentence for the gallery card, the cover slide
  * as a live clone in the deck's appearance, Save and Cancel. One `template.create { deckId, name,
  * sentence, baseRevision }` writes decks/templates/<slug of the name> from the deck with its
@@ -166,6 +168,7 @@ export function SaveAsTemplateDialog() {
       title={SAVE_AS_TEMPLATE.title}
       lead={`${slideOrder(deck).length} slide${slideOrder(deck).length === 1 ? '' : 's'} from ${deck.title}`}
       onClose={shell.closeDialog}
+      width={720}
       control="dialog.saveAsTemplate"
       cancel
       cancelLabel={SAVE_AS_TEMPLATE.cancel}
@@ -183,81 +186,81 @@ export function SaveAsTemplateDialog() {
         },
       ]}
     >
-      <DialogField label={SAVE_AS_TEMPLATE.name}>
-        <input
-          type="text"
-          value={name}
-          autoFocus
-          aria-label={SAVE_AS_TEMPLATE.name}
-          data-control="dialog.saveAsTemplate.name"
-          autoComplete="off"
-          maxLength={120}
-          {...nameTip}
-          onFocus={(event) => {
-            nameTip.onFocus(event);
-            event.currentTarget.select();
-          }}
-          onChange={(event) => setName(event.target.value)}
-        />
-      </DialogField>
-      {replaces !== null ? (
-        <p
-          className="ts-dialog-sentence"
-          role="status"
-          data-control="dialog.saveAsTemplate.replaceSentence"
+      <div className="ts-template-save">
+        <div
+          className="pt-tile-pic ts-template-cover"
+          data-control="dialog.saveAsTemplate.cover"
+          data-theme={appearance}
+          {...tipProps({ name: SAVE_AS_TEMPLATE.cover, doc: SAVE_AS_TEMPLATE.coverDoc })}
         >
-          {SAVE_AS_TEMPLATE.replace(replaces.name)}. {SAVE_AS_TEMPLATE.replaceDoc}.
-        </p>
-      ) : null}
-      {fixed !== null ? (
-        <p
-          className="ts-dialog-error"
-          role="alert"
-          data-control="dialog.saveAsTemplate.fixedSentence"
-        >
-          {SAVE_AS_TEMPLATE.turboslide(fixed.name)}
-        </p>
-      ) : null}
-      {taken !== null ? (
-        <p
-          className="ts-dialog-error"
-          role="alert"
-          data-control="dialog.saveAsTemplate.takenSentence"
-        >
-          {SAVE_AS_TEMPLATE.taken(taken.name)}
-        </p>
-      ) : null}
-      {noId ? (
-        <p className="ts-dialog-error" role="alert">
-          Use letters or digits in the name
-        </p>
-      ) : null}
-      <DialogField label={SAVE_AS_TEMPLATE.sentence} hint={SAVE_AS_TEMPLATE.sentenceHint}>
-        <input
-          type="text"
-          value={sentence}
-          aria-label={SAVE_AS_TEMPLATE.sentence}
-          data-control="dialog.saveAsTemplate.sentence"
-          autoComplete="off"
-          maxLength={400}
-          onChange={(event) => setSentence(event.target.value)}
-          {...tipProps({ name: SAVE_AS_TEMPLATE.sentence, doc: SAVE_AS_TEMPLATE.sentenceHint })}
-        />
-      </DialogField>
-      <div
-        className="ts-dialog-slides pt-scroll"
-        data-control="dialog.saveAsTemplate.cover"
-        {...tipProps({ name: SAVE_AS_TEMPLATE.cover, doc: SAVE_AS_TEMPLATE.coverDoc })}
-      >
-        <div className="ts-dialog-slide" aria-hidden="true">
-          <span className="ts-dialog-slide-frame" data-theme={appearance}>
-            {coverHtml === null ? (
-              <span>{SAVE_AS_TEMPLATE.cover}</span>
-            ) : (
-              <LiveClone html={coverHtml} theme={appearance} frame={false} />
-            )}
-          </span>
-          <span className="ts-dialog-slide-title">{SAVE_AS_TEMPLATE.cover}</span>
+          {coverHtml === null ? null : (
+            <LiveClone html={coverHtml} theme={appearance} frame={false} />
+          )}
+        </div>
+        <div className="ts-template-fields">
+          <DialogField label={SAVE_AS_TEMPLATE.name}>
+            <input
+              className="pt-field is-hero"
+              type="text"
+              value={name}
+              autoFocus
+              aria-label={SAVE_AS_TEMPLATE.name}
+              data-control="dialog.saveAsTemplate.name"
+              autoComplete="off"
+              maxLength={120}
+              {...nameTip}
+              onFocus={(event) => {
+                nameTip.onFocus(event);
+                event.currentTarget.select();
+              }}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </DialogField>
+          {replaces !== null ? (
+            <p
+              className="ts-dialog-sentence"
+              role="status"
+              data-control="dialog.saveAsTemplate.replaceSentence"
+            >
+              {SAVE_AS_TEMPLATE.replace(replaces.name)}. {SAVE_AS_TEMPLATE.replaceDoc}.
+            </p>
+          ) : null}
+          {fixed !== null ? (
+            <p
+              className="ts-dialog-error"
+              role="alert"
+              data-control="dialog.saveAsTemplate.fixedSentence"
+            >
+              {SAVE_AS_TEMPLATE.turboslide(fixed.name)}
+            </p>
+          ) : null}
+          {taken !== null ? (
+            <p
+              className="ts-dialog-error"
+              role="alert"
+              data-control="dialog.saveAsTemplate.takenSentence"
+            >
+              {SAVE_AS_TEMPLATE.taken(taken.name)}
+            </p>
+          ) : null}
+          {noId ? (
+            <p className="ts-dialog-error" role="alert">
+              Use letters or digits in the name
+            </p>
+          ) : null}
+          <DialogField label={SAVE_AS_TEMPLATE.sentence} hint={SAVE_AS_TEMPLATE.sentenceHint}>
+            <input
+              className="pt-field"
+              type="text"
+              value={sentence}
+              aria-label={SAVE_AS_TEMPLATE.sentence}
+              data-control="dialog.saveAsTemplate.sentence"
+              autoComplete="off"
+              maxLength={400}
+              onChange={(event) => setSentence(event.target.value)}
+              {...tipProps({ name: SAVE_AS_TEMPLATE.sentence, doc: SAVE_AS_TEMPLATE.sentenceHint })}
+            />
+          </DialogField>
         </div>
       </div>
       {error !== null ? (

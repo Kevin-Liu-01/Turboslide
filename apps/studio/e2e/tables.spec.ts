@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 import { setAdvancedTools } from './advanced-tools';
+import { openMenu } from './open-menu';
 
 // B5's table spec (gslides-parity SPEC-2 11.6 `tables.spec.ts`; MILESTONES-2 B5 item 5): the
 // Insert > Table hover grid inserts 4 by 3 on a blank slide; a cell range; Merge cells and
@@ -148,6 +149,12 @@ function cell(page: Page, tableId: string, row: number, column: number) {
   );
 }
 
+/** The panel opens by itself on a wide window, where the button would close it. */
+async function openFormatOptions(page: Page): Promise<void> {
+  if ((await page.locator('[data-control="panel.formatOptions"]').count()) === 0)
+    await page.locator('[data-control="toolbar.formatOptions"]').click();
+}
+
 /** The Table section of Format options when B3's slot mounts it, else null. */
 async function tableSection(page: Page) {
   const section = page.locator('[data-control="formatOptions.table"]');
@@ -164,7 +171,7 @@ test('Insert > Table opens the hover grid, the caption follows the pointer and a
   /* Insert > Table, the table tail and the Table section are parked (docs/FOCUS.md 3.2, 3.3): the
      rows are asserted behind Tools > Advanced tools, never in the default view */
   await setAdvancedTools(page, true);
-  await page.locator('[data-control="menubar.insert"]').click();
+  await openMenu(page, 'insert');
   const row = page.locator('[data-menu-item="insert.table"]');
   await expect(row).toBeVisible();
   await row.hover();
@@ -230,7 +237,7 @@ test('a cell range, Merge cells and Unmerge cells', async ({ page }) => {
     await page.mouse.up();
   }
   const section = await (async () => {
-    await page.locator('[data-control="toolbar.formatOptions"]').click();
+    await openFormatOptions(page);
     return tableSection(page);
   })();
   const merge = section?.locator('[data-control="formatOptions.table.merge"]');
@@ -309,7 +316,7 @@ test('a cell fill, Distribute rows and two rows inserted below', async ({ page }
 
   /* the cell fill: the section's swatch on the selected cell, else table.cellStyle */
   await cell(page, 'table', 2, 2).click();
-  await page.locator('[data-control="toolbar.formatOptions"]').click();
+  await openFormatOptions(page);
   let section = await tableSection(page);
   const swatch = section?.locator('[data-control="formatOptions.table.cell.fill.plate"]');
   if (swatch !== undefined && (await swatch.count()) > 0 && (await swatch.isEnabled())) {

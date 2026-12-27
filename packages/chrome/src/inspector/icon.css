@@ -1,79 +1,39 @@
-/* The icon control: a field-shaped button (the current glyph, its name, its tone; 22px in the
-   32px row, 5px from its rule) and, while open, the shared picker card (IconPicker.css) placed
-   absolutely under it, over the rows below. Lines: the button's --pt-hair box (ink while open, a
-   state); the card draws its own edge. Radius: the shell corner on the button, square elsewhere. */
 .ts-ctl-icon {
-  position: relative;
   display: inline-flex;
   align-items: center;
+  min-width: 0;
 }
 
-.ts-ctl-icon-btn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 22px;
-  min-width: 120px;
-  padding: 0 8px;
-  border: 1px solid var(--pt-hair);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 12px var(--pt-text);
-  cursor: pointer;
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
+.pt-ib.ts-ctl-icon-btn {
+  max-width: 100%;
+  height: calc(var(--pt-ctl-h) - 8px);
+  padding: 0 10px;
+  border-radius: calc(var(--pt-radius) - 4px);
 }
 
-.ts-ctl-icon-btn:hover {
-  border-color: var(--pt-ink-2);
+.pt-ib.ts-ctl-icon-btn:is(:hover, [aria-expanded='true']):not(:disabled) {
+  background: var(--pt-tone-3);
 }
 
-.ts-ctl-icon-btn:focus-visible,
-.ts-ctl-icon-btn[aria-expanded='true'] {
-  outline: none;
-  border-color: var(--pt-ink);
-}
-
-.ts-ctl-icon-btn:disabled {
-  color: var(--pt-titanium);
-  cursor: default;
-}
-
-.ts-ctl-icon-none {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  box-sizing: border-box;
-  border: 1px dashed var(--pt-hair);
+.ts-ctl-icon-btn svg {
+  fill: currentColor;
 }
 
 .ts-ctl-icon-name {
-  font-family: var(--pt-mono);
-  font-size: 12px;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ts-ctl-icon-tone {
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
 }
 
-/* the picker card under the button, over the rows below and the panel's edge: a fixed plate in
-   the popover layer, placed under the button's right edge by place() (icon.tsx IconCard), the
-   .pt-float plate of tokens.css; the picker inside draws no second frame */
-.ts-ctl-icon .ts-ctl-icon-card {
+.ts-ctl-icon-card {
   position: fixed;
   z-index: var(--ts-layer-popover);
   overflow: hidden;
-}
-
-.ts-ctl-icon-card > .ts-iconpicker {
-  border: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-ctl-icon-btn {
-    transition: none;
-  }
 }

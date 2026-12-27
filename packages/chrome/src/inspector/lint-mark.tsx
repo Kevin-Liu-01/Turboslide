@@ -6,12 +6,8 @@ import { tipProps } from '../Tooltip';
 import './lint-mark.css';
 
 /**
- * The lint mark beside a control (Kevin, 2026-09-11: the weight cap and the off-palette color
- * are "a lint mark when exceeded", not a hard block). A 16px chip in titanium (ink at severity
- * 3) with the exclamation glyph, named by the rule id, carrying a tooltip with the rule, the
- * severity word and the proposal. Semantic hues never appear in chrome (SPEC 2.2): the mark
- * reads by weight, not by color. Static, so a control can raise it from its own value before the
- * linter has run, and the Inspector raises it from the slide's findings for the control's path.
+ * The mark beside a control whose value breaks a rule: a glyph named by the rule, its severity and
+ * the proposal. A control raises it from its own value, the Inspector from the slide's findings.
  */
 export type LintMarkProps = {
   rule: string;

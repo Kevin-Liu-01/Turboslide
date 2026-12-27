@@ -1,12 +1,4 @@
-/* The twin view (SPEC 6.8): the stage split into two panes, light left and
-   dark right, each holding a .ts-sheet root of its own at half scale, both
-   fed the same document. The panes draw nothing themselves: the stage's plate
-   ground shows around the two sheets and each sheet draws its own --edge ring
-   (the theme's stage.css; `sheet` is on the line law allow list, SPEC 2.2).
-   The one caption per pane is 12.5px titanium text with no rule. The gap and
-   the caption row match TWIN_GAP and TWIN_LABEL_H in TwinStage.tsx, which
-   the fit reads. */
-
+/* The slide twice: light beside dark, each with its name under it. */
 .ts-twin {
   position: absolute;
   inset: 0;
@@ -16,6 +8,7 @@
 }
 
 .ts-twin-pane {
+  container-type: size;
   position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) 24px;
@@ -38,14 +31,23 @@
   inset: 0;
 }
 
+/* the theme's root paints its paper; here only the sheet inside it does */
+.ts-twin-root.ts-sheet {
+  background: none;
+}
+
+.ts-twin-root.is-picture {
+  overflow: hidden;
+  border-radius: var(--pt-radius-slide);
+}
+
 .ts-twin-label {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 12.5px;
-  line-height: 1;
-  color: var(--pt-titanium);
+  /* the sheet stands in the middle of the pane; its name follows it up */
+  transform: translateY(min(0px, 12px - (100cqh - 24px - 100cqw * 9 / 16) / 2));
+  color: var(--pt-ink-2);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
   user-select: none;
 }

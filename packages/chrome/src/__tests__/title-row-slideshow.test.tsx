@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { workedDocument } from '@turboslide/schema/fixtures';
 
+import { focusReturnTarget } from '../Dialog';
 import type { EditorShellInput } from '../editor-shell';
 import { EditorShell } from '../EditorShell';
 import { cn } from '../lib/cn';
@@ -274,7 +275,7 @@ describe('View > Mode > Viewing (docs/archive/rounds/RETURN.md 2.14 item 6)', ()
       'viewing',
     );
     expect(viewing.container.querySelector('[data-control="toolbar"]')).toBeNull();
-    expect(viewing.container.querySelector('.ts-menubar')).not.toBeNull();
+    expect(viewing.container.querySelector('[data-control="toolbar.menus"]')).not.toBeNull();
     cleanup();
     for (const mode of ['editing', 'commenting'] as const) {
       const { container } = render(<Harness input={input({ mode })} shell={shellState()} />);
@@ -299,5 +300,117 @@ describe('View > Mode > Viewing (docs/archive/rounds/RETURN.md 2.14 item 6)', ()
       'View only',
     );
     expect(container.querySelector('[data-control="toolbar.undo"]')).toBeNull();
+  });
+});
+
+describe("the phone's Menus key", () => {
+  it('opens the shape grid a row holds, and a pick closes the menu', () => {
+    const width = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    try {
+      const { container } = render(<Harness input={input()} shell={shellState()} />);
+      fireEvent.click(control(container, 'toolbar.menus'));
+      fireEvent.click(control(document, 'menu.menus.insert'));
+      fireEvent.click(control(document, 'menu.insert.shape'));
+      const shapes = control(document, 'menu.insert.shape.gallery');
+      expect(shapes.getAttribute('aria-haspopup')).toBe('menu');
+      fireEvent.click(shapes);
+      const tile = document.querySelector<HTMLElement>('.ts-shapes .ts-picker-grid > *');
+      expect(tile).not.toBeNull();
+      fireEvent.click(tile!);
+      expect(control(container, 'toolbar.menus').getAttribute('aria-expanded')).toBe('false');
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+    }
+  });
+});
+
+describe('the panel of menus from the keyboard', () => {
+  const row = () => (document.activeElement as HTMLElement).dataset['menuItem'] ?? '';
+  const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
+
+  it('opens on the first row, goes back to the names and into another menu', () => {
+    const { container } = render(<Harness input={input()} shell={shellState()} />);
+    const key = control(container, 'toolbar.menus');
+    key.focus();
+    fireEvent.click(key);
+    expect(row()).toMatch(/^file\./);
+    press('ArrowLeft');
+    expect(document.activeElement).toBe(control(document, 'menubar.file'));
+    press('ArrowRight');
+    expect(row()).toMatch(/^file\./);
+    press('ArrowLeft');
+    press('ArrowDown');
+    press('Enter');
+    expect(row()).toMatch(/^edit\./);
+    press('Escape');
+    expect(document.querySelector('[data-control="menubar.file"]')).toBeNull();
+    expect(document.activeElement).toBe(key);
+  });
+
+  it('gives the focus to its key when it closes from a name, and so does what a row opened', () => {
+    const { container } = render(<Harness input={input()} shell={shellState()} />);
+    const key = control(container, 'toolbar.menus');
+    key.focus();
+    fireEvent.click(key);
+    press('ArrowLeft');
+    press('Escape');
+    expect(document.querySelector('[data-control="menubar.file"]')).toBeNull();
+    expect(document.activeElement).toBe(key);
+    /* the names left with the panel, so the dialog's return finds the key */
+    expect(focusReturnTarget(null, 'file.details')).toBe(key);
+  });
+
+  it('closes when the key is pressed again, and the press is not one outside', () => {
+    const { container } = render(<Harness input={input()} shell={shellState()} />);
+    const key = control(container, 'toolbar.menus');
+    fireEvent.click(key, { detail: 1 });
+    expect(key.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.mouseDown(key);
+    expect(key.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(key, { detail: 1 });
+    expect(key.getAttribute('aria-expanded')).toBe('false');
+  });
+});
+
+describe('the inspector that stays open', () => {
+  it('leaves with the panel over it on Hide side panel, and comes back on a panel’s own close', () => {
+    const width = vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440);
+    try {
+      const { container } = render(
+        <Harness input={input({ mode: 'editing' })} shell={shellState()} />,
+      );
+      const inspector = () => document.querySelector('[data-control="panel.formatOptions"]');
+      const comments = () => document.querySelector('[data-control="panel.comments"]');
+      const button = control(container, 'title.comments');
+      fireEvent.click(button);
+      expect(comments()).not.toBeNull();
+      fireEvent.click(button);
+      expect(inspector(), 'the column returns to the inspector').not.toBeNull();
+      fireEvent.click(button);
+      fireEvent.click(control(container, 'title.sidePanel'));
+      expect(comments()).toBeNull();
+      expect(inspector()).toBeNull();
+    } finally {
+      width.mockRestore();
+    }
+  });
+
+  it('is there for a person who edits and leaves with Viewing or without the right to write', () => {
+    const width = vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440);
+    try {
+      const panel = () => document.querySelector('[data-control="panel.formatOptions"]');
+      const shell = shellState();
+      const { rerender } = render(<Harness input={input({ mode: 'editing' })} shell={shell} />);
+      expect(panel()).not.toBeNull();
+      rerender(<Harness input={input({ mode: 'viewing' })} shell={shell} />);
+      expect(panel()).toBeNull();
+      rerender(<Harness input={input({ mode: 'editing' })} shell={shell} />);
+      expect(panel()).not.toBeNull();
+      rerender(<Harness input={input({ capabilities: ['read'] })} shell={shell} />);
+      expect(panel()).toBeNull();
+    } finally {
+      width.mockRestore();
+    }
   });
 });

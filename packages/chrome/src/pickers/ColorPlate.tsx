@@ -20,23 +20,13 @@ import { ColorField } from './ColorField';
 import './Pickers.css';
 
 /**
- * The colour plate (gslides-parity SPEC 3.2 rows 8, 9, 17; SPEC-2 0.27, 4.2; docs/archive/rounds/PRODUCT.md
- * 4.1): the brand kit's six colours first (Text, Background, Captions, Hints, Primary, Accent,
- * each writing its token so the colour follows the kit; the role's name and hex in the tooltip,
- * the token id on its second line for agents), the theme tokens second, then None and the Custom
- * colour field (ColorField: a saturation and brightness area, hue, Hex, OKLCH, Pick Screen Color
- * and Apply, the Glyphfield port's wave 2 item 6), anchored under a toolbar button or a menu row
- * (Format > Borders & lines > Border color). The field starts from the colour the target draws
- * and writes once, on Apply or Enter, so every pick of the plate is one write; a custom hex stays
- * a `color/off-palette` finding of the lint. `hexOnly` draws the field alone for a value that
- * takes a hex and no token (the Brand kit panel's six roles, where the native colour well stood),
- * with `onPreview` hearing each draft. Every swatch paints the colour the deck's slides draw, the
- * deck's theme under its kit in the deck's appearance (`useDeckTokens`; docs/DESIGN.md 7.5).
- * `tones` is the older heading and paragraph form: Ink and Muted only, kept for a block whose
- * schema takes a tone and no colour. The plate is a dialog that closes on Esc (focus returns to
- * the anchor) and on a click outside; the caller writes the field the plate stands for. The
- * container is `<control>.menu` (audit-brand 11: it shared `.plate` with the plate token's
- * swatch).
+ * The colour plate: the brand kit's six colours (each writes its token, so the colour follows the
+ * kit), the theme's tokens, None, and a free colour (ColorField), under a toolbar button or a menu
+ * row. Every pick is one write. `hexOnly` draws the free colour alone for a value that takes a hex
+ * and no token, with `onPreview` hearing each draft. `tones` offers Ink and Muted only, for a block
+ * whose schema takes a tone and no colour. Every swatch paints the colour the deck's slides draw
+ * (`useDeckTokens`). The plate is a dialog that closes on Esc, with the focus back on its anchor,
+ * and on a click outside. Its container is `<control>.menu`.
  */
 export type ColorPlateProps = {
   anchor: HTMLElement;
@@ -56,7 +46,7 @@ export type ColorPlateProps = {
 
 /**
  * The hex a kit role shows: the value of its token on the deck's slides, the kit's own value when
- * it names one and the deck's theme's value when it does not (docs/DESIGN.md 7.5).
+ * it names one and the deck's theme's value when it does not.
  */
 export function kitRoleHex(tokens: DeckTokens, role: KitColor): string {
   return tokens[KIT_COLOR_TOKENS[role] as TokenName];
@@ -87,20 +77,14 @@ export function ColorPlate({
   onPreview,
 }: ColorPlateProps) {
   const root = useRef<HTMLDivElement>(null);
-  /* in the popover layer, under its anchor and kept there while it is open (docs/DESIGN.md 2.3,
-     2.4); it stands under the anchor until placed, since its first swatch takes the focus */
+  /* it stands under its anchor until placed, since its first swatch takes the focus */
   const start = useStart(anchor);
-  usePlate(root, { layer: 'popover', anchor, side: 'below', gap: 2 });
+  usePlate(root, { layer: 'popover', anchor, side: 'below', gap: 6 });
   const words = PICKERS.colors;
   const deckColors = useDeckTokens();
 
-  /* the first swatch takes the focus once, on mount (the focus round, cycle 3 fix; b3 C3-R1,
-     VERIFICATION C3-F7). It sat in the listener effect below, which re-runs whenever the caller
-     passes a fresh `onClose` (ToolbarTail's closure is new on every render of the tail, and on
-     the memory tier a checkpoint lands as a revision 2 s after the last op, so the swatch write of
-     the same plate re-rendered the tail while the hex value was typed); the re-run moved the
-     focus from the hex field to the None swatch mid word, Enter landed on that button and the
-     value never reached the shape */
+  /* the first swatch takes the focus once, on mount: a later render of the caller would move it
+     out of the hex field mid word */
   useMountEffect(() => {
     root.current
       ?.querySelector<HTMLElement>(hexOnly ? `[data-control="${control}.custom.area"]` : 'button')
@@ -159,7 +143,7 @@ export function ColorPlate({
       onKeyDown={onKey}
     >
       {kitOptions.length > 0 ? (
-        <div className="ts-color-grid ts-color-kit" role="group" aria-label="Brand kit colours">
+        <div className="ts-color-grid ts-color-kit" role="group" aria-label="Brand kit colors">
           {kitOptions.map((option) => (
             <button
               key={option.role}

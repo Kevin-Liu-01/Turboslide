@@ -1,0 +1,37 @@
+/* File > Details: the title large, then each fact as a value over its name. */
+.ts-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 20px;
+  margin: 0;
+}
+
+.ts-fact {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ts-fact:first-child {
+  grid-column: 1 / -1;
+}
+
+.ts-fact dt {
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
+}
+
+.ts-fact dd {
+  margin: 0;
+  color: var(--pt-ink);
+  font-size: var(--pt-fs-lg);
+  font-variant-numeric: var(--pt-numerals);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.ts-fact:first-child dd {
+  font-size: var(--pt-fs-xl);
+}

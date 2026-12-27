@@ -10,11 +10,10 @@ import { tipProps } from './Tooltip';
 import './EditHtmlPanel.css';
 
 /**
- * The Edit HTML panel (gslides-parity SPEC-3 0.27, 8.4): an `html` block renders inside a
- * sandboxed frame, which is opaque to the caret, so its markup and styles are edited here: two
- * plain text fields, Apply writing `block.set /html` and `/css` in one `slide.update` through the
- * dispatcher (the server sanitizes and stamps `htmlSanitized`), and the sentence saying so. The
- * panel opens from the block's right-click menu and Search the menus (`format.editHtml`).
+ * The Edit HTML panel: an `html` block renders inside a sandboxed frame, which is opaque to the
+ * caret, so its markup and styles are edited here. Apply writes `block.set /html` and `/css` in
+ * one `slide.update` through the dispatcher; the server sanitizes them. The panel opens from the
+ * block's right click menu and Search the menus (`format.editHtml`).
  */
 export type EditHtmlPanelProps = {
   slideId: string;
@@ -72,13 +71,14 @@ export function EditHtmlPanel({
         <p className="ts-panel-empty">Select an embedded block on the slide to edit its HTML</p>
       ) : (
         <div className="ts-edit-html-body">
-          <p className="ts-edit-html-note">{PANELS.editHtml.note}</p>
           <label className="ts-edit-html-field">
             <span>HTML</span>
             <textarea
+              className="pt-field pt-scroll"
               value={markup}
               spellCheck={false}
               aria-label="HTML"
+              aria-description={PANELS.editHtml.note}
               data-control="panel.editHtml.html"
               onChange={(event) => setMarkup(event.target.value)}
               {...tipProps({
@@ -90,6 +90,7 @@ export function EditHtmlPanel({
           <label className="ts-edit-html-field">
             <span>CSS</span>
             <textarea
+              className="pt-field pt-scroll"
               value={styles}
               spellCheck={false}
               aria-label="CSS"
@@ -98,21 +99,19 @@ export function EditHtmlPanel({
               {...tipProps({ name: 'CSS', doc: 'The block’s styles, scoped to the block' })}
             />
           </label>
-          <div className="ts-edit-html-actions">
-            <button
-              type="button"
-              className="pt-ib is-solid"
-              disabled={!dirty || busy}
-              data-control="panel.editHtml.apply"
-              onClick={apply}
-              {...tipProps({
-                name: PANELS.editHtml.apply,
-                doc: 'One write of the markup and the styles',
-              })}
-            >
-              <span className="pt-lb">{PANELS.editHtml.apply}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            className="pt-ib is-solid ts-edit-html-apply"
+            disabled={!dirty || busy}
+            data-control="panel.editHtml.apply"
+            onClick={apply}
+            {...tipProps({
+              name: PANELS.editHtml.apply,
+              doc: 'One write of the markup and the styles',
+            })}
+          >
+            <span className="pt-lb">{PANELS.editHtml.apply}</span>
+          </button>
         </div>
       )}
     </Panel>

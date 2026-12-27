@@ -18,6 +18,7 @@ export const ROWS: readonly string[] = [
   'home.hero.paused',
   'home.hero.reduced-motion',
   'home.hero.phone',
+  'home.hero.covers',
   'home.hero.server-features-sentence',
 ];
 
@@ -323,9 +324,7 @@ export function rows(): void {
       const frame = await live(page);
       const facts = await frame.evaluate(() => ({
         width: innerWidth,
-        menus: [...document.querySelectorAll('button')].some((b) =>
-          /Menus/.test(b.textContent ?? ''),
-        ),
+        menus: document.querySelector('[data-control="toolbar.menus"]') !== null,
         filmstrip: document.querySelector('.ts-filmstrip') !== null,
       }));
       expect(facts.width).toBeLessThan(720);
@@ -341,6 +340,66 @@ export function rows(): void {
     }
   });
 
+  /* the row of covers (2026-12-24): the same deck in other themes beside the live editor */
+  test(title('home.hero.covers'), async ({ browser }) => {
+    test.setTimeout(240_000);
+    const { page, close } = await open(browser);
+    try {
+      const frame = await live(page);
+      const cover = (theme: string) => page.locator(`[data-control="site.hero.cover.${theme}"]`);
+      const middle = page.locator('.site-cover[data-at="0"]');
+      const themeInEditor = () =>
+        frame.evaluate(() => document.documentElement.style.getPropertyValue('--ts-room-slide-h'));
+      /* the slide on the stage may tint its theme's hue by a few degrees */
+      const near = (hue: string, at: number) => hue !== '' && Math.abs(Number(hue) - at) <= 8;
+      const roomOfPage = () =>
+        page.evaluate(() =>
+          (document.querySelector('.ts-site') as HTMLElement).style.getPropertyValue(
+            '--ts-room-slide-h',
+          ),
+        );
+      await expect(middle).toHaveAttribute('data-theme', 'swiss');
+      const visible = await page.locator('.site-cover').evaluateAll(
+        (all) =>
+          all.filter((el) => {
+            const r = el.getBoundingClientRect();
+            return (
+              Number((el as HTMLElement).dataset.at) !== 0 && r.right > 0 && r.left < innerWidth
+            );
+          }).length,
+      );
+      expect(visible, 'a cover shows at each edge').toBeGreaterThanOrEqual(2);
+      const box = await page.locator('[data-hero-box]').boundingBox();
+      /* a press brings the cover to the middle: the page and the editor take its room */
+      await cover('signal').click({ position: { x: 20, y: 200 } });
+      await expect(middle).toHaveAttribute('data-theme', 'signal');
+      await expect(middle).toHaveAttribute('data-landed', '', { timeout: 10_000 });
+      await expect.poll(async () => near(await roomOfPage(), 94)).toBe(true);
+      await expect.poll(async () => near(await themeInEditor(), 94)).toBe(true);
+      /* the keyboard turns it the other way and stays on the row */
+      await page.locator('.site-cover[data-at="-1"]').focus();
+      await page.keyboard.press('ArrowLeft');
+      await expect(middle).toHaveAttribute('data-theme', 'swiss');
+      await expect(middle).toHaveAttribute('data-landed', '', { timeout: 10_000 });
+      await expect.poll(async () => near(await themeInEditor(), 29)).toBe(true);
+      await expect(page.locator('.site-cover[data-at="-1"]')).toBeFocused();
+      /* two presses in one breath end on the second */
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowRight');
+      await expect(middle).toHaveAttribute('data-theme', 'night');
+      await expect(middle).toHaveAttribute('data-landed', '', { timeout: 10_000 });
+      await expect.poll(async () => near(await themeInEditor(), 261)).toBe(true);
+      await expect.poll(async () => near(await roomOfPage(), 261)).toBe(true);
+      expect(await page.locator('[data-hero-box]').boundingBox()).toEqual(box);
+      expect(
+        await page.evaluate(() => (window as unknown as { __shifts: number[] }).__shifts.length),
+        'nothing on the page moved',
+      ).toBe(0);
+    } finally {
+      await close();
+    }
+  });
+
   test(title('home.hero.server-features-sentence'), async ({ browser }) => {
     test.setTimeout(240_000);
     const { page, close } = await open(browser);
@@ -351,10 +410,12 @@ export function rows(): void {
       );
       const tab = page.frameLocator('iframe.site-hero-frame');
       const snack = tab.locator('.ts-snackbar.is-on');
-      const file = tab
-        .getByRole('menuitem', { name: 'File' })
-        .or(tab.getByRole('button', { name: 'File', exact: true }))
-        .first();
+      /* the File menu, from the panel behind the band's Menus key */
+      const file = async (): Promise<void> => {
+        await tab.locator('[data-control="toolbar.menus"]').click();
+        const name = tab.locator('[data-control="menubar.file"]');
+        if ((await name.getAttribute('aria-expanded')) !== 'true') await name.click();
+      };
       await tab
         .getByRole('button', { name: /^Share/ })
         .first()
@@ -362,11 +423,11 @@ export function rows(): void {
       await expect(snack).toContainText('This presentation lives only in this tab.');
       await expect(snack.getByRole('button', { name: 'New Presentation' })).toBeVisible();
       await page.keyboard.press('Escape');
-      await file.click();
+      await file();
       await tab.getByText('Download', { exact: true }).first().hover();
       await tab.getByText('Microsoft PowerPoint (.pptx)').first().click();
       await expect(snack).toContainText('This presentation lives only in this tab.');
-      await file.click();
+      await file();
       await tab.getByText('Print', { exact: true }).first().click();
       await expect(snack).toContainText('This presentation lives only in this tab.');
       expect(await tab.locator('[role="dialog"]').count()).toBe(0);

@@ -22,20 +22,15 @@ import type { CommentsFilter, CommentsOrder } from './comments-model';
 import './comments.css';
 
 /**
- * The Comments panel (gslides-parity SPEC-3 5.3; research 08 section 9): the right panel opened
- * by the title row's glyph and View > Comments > Show all comments, with a For you tab, a search
- * field ("Search all comments" by text or author), the filter All, Open, Resolved, open threads by
- * last activity newest first and resolved after them, and a "Slide order" toggle for a review
- * pass. Rows are a fixed height with tabular relative times: the author's 24 px chip, the name
- * and trust word, the slide number, the first line, the reply count; an orphaned thread lists
- * under its slide with its quoted text; a resolved thread offers "Re-open". A click opens the
- * thread's card on its slide. The foot links to Notification settings, Google's position. With no
- * comment at all the panel shows the sentence and one line that names the gesture, and the tabs,
- * the search field and the filter arrive with the first comment (docs/archive/rounds/PRODUCT.md 3.2;
- * audit-interface 20: seven controls stood around one sentence).
+ * The Comments panel: the All and For you tabs, a search by text or author, the filter All, Open,
+ * Resolved, and a Slide order toggle for a review pass; open threads by last activity, newest
+ * first, resolved after them. Rows are a fixed height; an orphaned thread lists under its slide
+ * with its quoted text; a resolved thread offers Re-open. A click opens the thread's card on its
+ * slide. With no comment at all the panel names the gesture, and the controls arrive with the
+ * first comment.
  */
 
-/** The gesture line of the empty panel (3.2): the words of the Insert menu and its chord. */
+/** The gesture line of the empty panel: the words of the Insert menu and its chord. */
 export const COMMENTS_EMPTY_GESTURE =
   'Select something on a slide, then Insert > Comment (Cmd+Option+M)';
 export const COMMENTS_EMPTY_GESTURE_WIN =
@@ -124,7 +119,7 @@ export function CommentsPanel({
           </div>
           <input
             type="search"
-            className="ts-comments-search"
+            className="pt-field ts-comments-search"
             value={search}
             placeholder={COMMENTS.search}
             aria-label={COMMENTS.search}
@@ -196,7 +191,7 @@ export function CommentsPanel({
                     doc: n === null ? 'Opens the thread' : `Opens the thread on slide ${n}`,
                   })}
                 >
-                  <IdentityChip identity={thread.comment.author} size={24} />
+                  <IdentityChip identity={thread.comment.author} size={32} />
                   <span className="ts-comments-row-text">
                     <span className="ts-comments-row-head">
                       <span className="ts-comments-row-name">{nameOf(thread.comment.author)}</span>

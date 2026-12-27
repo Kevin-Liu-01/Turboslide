@@ -11,11 +11,9 @@ import { gridKey } from './grid';
 import './Pickers.css';
 
 /**
- * The bullet and numbering preset grids (gslides-parity SPEC-2 0.4, 2.2.13, 4.1; R05 B5, E3):
- * the nine bullet presets and the six numbering presets as tiles showing the preset's three level
- * forms (the glyphs, or "1. a. i."), 3 per row as Google's grid. One focusable grid with
- * `gridcell` tiles named after the preset; the arrows walk it, Enter picks, ArrowLeft on the first
- * column is left to the menu. A pick writes `text.list` through the caller.
+ * The bullet and numbering styles as tiles, each showing its three level forms. One focusable grid
+ * with `gridcell` tiles; the arrows walk it, Enter picks, ArrowLeft on the first column is left to
+ * the menu. A pick writes `text.list` through the caller.
  */
 export type PresetPickerProps = {
   family: 'bullet' | 'number';
@@ -70,7 +68,7 @@ export function PresetPicker({
         aria-label={words.grid}
         aria-activedescendant={active === undefined ? undefined : `ts-preset-${active}`}
         tabIndex={0}
-        style={{ gridTemplateColumns: `repeat(${PRESET_GRID_COLUMNS}, 96px)` }}
+        style={{ ['--cols' as string]: PRESET_GRID_COLUMNS }}
         data-control={`${prefix}.grid`}
         {...tip}
         onKeyDown={(event) => {
@@ -94,7 +92,7 @@ export function PresetPicker({
             aria-label={presetLabel(family, preset)}
             aria-selected={at === index}
             className={cn(
-              'ts-picker-tile is-wide',
+              'ts-picker-tile',
               at === index && 'is-active',
               picked === preset && 'is-picked',
             )}

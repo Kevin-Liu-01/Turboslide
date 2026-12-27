@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { hueFor } from '@turboslide/identity/hues';
+
 import type { IdentityView } from '../editor-shell';
 import { PRESENCE } from '../menus/strings';
 import {
@@ -147,8 +149,8 @@ describe('the picture', () => {
   });
 });
 
-describe('the field', () => {
-  it('is size - 4 at 24, 16, 14 and 12, with the chip padded 1 px inside its ring', () => {
+describe('the disc', () => {
+  it('holds a person’s letters at 24, 16, 14 and 12, and no pattern', () => {
     for (const size of [24, 16, 14, 12] as const) {
       cleanup();
       render(<IdentityChip identity={guest} size={size} />);
@@ -158,18 +160,21 @@ describe('the field', () => {
       expect(plate?.getAttribute('viewBox')).toBe(`0 0 ${size - 4} ${size - 4}`);
       expect(chip().getAttribute('data-size')).toBe(String(size));
       expect(chip().style.width).toBe(`${size}px`);
-      expect(plate?.querySelectorAll('rect').length ?? 0).toBeGreaterThan(0);
+      expect(plate?.querySelector('text')?.textContent).toBe('MA');
+      expect(plate?.querySelectorAll('rect')).toHaveLength(0);
     }
   });
 
-  it('draws the stripe and the presenter triangle as its own elements beside the field', () => {
+  it('takes the granted hue as the disc’s colour and draws the presenter’s triangle beside the letters', () => {
     render(<IdentityChip identity={guest} size={24} hueSlot={2} live presenter />);
-    expect(chip().querySelector('.ts-chip-stripe')).not.toBeNull();
+    expect(chip().style.getPropertyValue('--ts-hue')).toBe(hueFor(2));
+    expect(chip().classList.contains('is-live')).toBe(true);
     expect(chip().querySelector('.ts-chip-presenter')).not.toBeNull();
     expect(chip().getAttribute('data-hue')).toBe('2');
     cleanup();
     render(<IdentityChip identity={guest} size={24} />);
-    expect(chip().querySelector('.ts-chip-stripe')).toBeNull();
+    expect(chip().style.getPropertyValue('--ts-hue')).toBe('');
+    expect(chip().querySelector('.ts-chip-presenter')).toBeNull();
   });
 });
 
@@ -182,7 +187,7 @@ describe('an agent with a brand mark (docs/SITE.md D5)', () => {
     brand: 'claude-code',
   };
 
-  it('draws the brand mark in place of the agent field, inside the dashed ring, with its hue', () => {
+  it('draws the brand mark in place of the agent field, with its hue', () => {
     render(<IdentityChip identity={claude} size={24} hueSlot={6} live />);
     const element = chip();
     expect(element.classList.contains('is-agent')).toBe(true);
@@ -192,7 +197,7 @@ describe('an agent with a brand mark (docs/SITE.md D5)', () => {
     expect(mark?.getAttribute('width')).toBe('20');
     expect(mark?.getAttribute('data-brand')).toBe('claude-code');
     expect(element.querySelector('svg.ts-chip-plate')).toBeNull();
-    expect(element.querySelector('.ts-chip-stripe')).not.toBeNull();
+    expect(element.style.getPropertyValue('--ts-hue')).toBe(hueFor(6));
     expect(element.getAttribute('aria-label')).toBe('Claude Code');
   });
 

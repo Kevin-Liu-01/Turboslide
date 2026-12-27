@@ -203,6 +203,7 @@ describe('the More key', () => {
       'title.assist',
       'title.comments',
       'title.sidePanel',
+      'title.lastEdit',
       'title.presence',
       'title.inbox',
       'title.slideshow.presenterView',

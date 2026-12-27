@@ -2,10 +2,12 @@
 
 import '@turboslide/schema/jitless';
 
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 
 import { installFeel } from '@turboslide/chrome/feel';
+import { stampRoom } from '@turboslide/chrome/room';
 import { setDitherWorkerFactory } from '@turboslide/viewer/dither-factory';
+import { readTheme, writeThemeColor } from '@turboslide/viewer/theme-state';
 
 import { installErrorReporter } from '../report-errors';
 import { isMeasuredPath, stopAnalytics } from './analytics';
@@ -44,6 +46,18 @@ function routeOfPath(pathname: string): string {
 }
 
 /**
+ * The pages that stand in the room of a deck: the draft and the pages of one deck, and the deck
+ * list with its templates and its trash, which keep the list's room between them.
+ */
+function hasRoom(pathname: string): boolean {
+  if (pathname === '/new' || pathname === '/try') return true;
+  if (/^\/decks(?:\/|$)/.test(pathname)) return true;
+  return (
+    /^\/(?:edit|deck|embed)\/[^/]+/.test(pathname) || /^\/(?:present|print)\/[^/]+/.test(pathname)
+  );
+}
+
+/**
  * The root layout's client part: the error reporter under the route the address names, the kit's
  * document listeners (`@turboslide/chrome/feel`), and analytics turned off for the rest of the document after a client navigation away from the
  * measured pages (analytics.ts), so the editor's title and address never leave the browser.
@@ -55,6 +69,29 @@ export function RootEffects() {
   }, []);
   /* the press, the finish under the pointer and keyboard-only rings (docs/REBUILD.md 2.2, R4) */
   useEffect(() => installFeel(), []);
+  /* a page without a deck stands in the default room; the pages with one stamp their own
+     (docs/redesign/WASH.md 2) */
+  useLayoutEffect(() => {
+    if (!hasRoom(pathname)) stampRoom(null);
+  }, [pathname]);
+  /* the browser's own bars stand in the page's room: a deck, its slide and Customize write the root */
+  useEffect(() => {
+    let frame = 0;
+    const write = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => writeThemeColor(readTheme()));
+    };
+    const seen = new MutationObserver(write);
+    seen.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['style', 'data-theme', 'data-ui-colour'],
+    });
+    write();
+    return () => {
+      seen.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
   useEffect(() => {
     if (!isMeasuredPath(pathname)) stopAnalytics();
   }, [pathname]);

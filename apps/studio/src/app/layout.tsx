@@ -1,6 +1,7 @@
 import '@turboslide/fonts/inter.css';
 import '../components/site/fonts/katagami.css';
 import '@turboslide/chrome/tokens.css';
+import '@turboslide/chrome/kit.css';
 /* the identity tokens after the chrome tokens they read (SPEC-4 0.8) */
 import '@turboslide/chrome/brand.css';
 /* the chrome's named view transitions, held still (docs/REBUILD.md 2.4 G4) */
@@ -12,7 +13,7 @@ import type { ReactNode } from 'react';
 
 import { SITE } from '@turboslide/theme/brand/site';
 
-import katagamiTextWoff2 from '../components/site/fonts/katagami-text-core.woff2';
+import katagamiRoundWoff2 from '../components/site/fonts/katagami-round-core.woff2';
 import { JsonLd } from '../components/site/JsonLd';
 import { siteData } from '../components/site/structured-data';
 import {
@@ -68,10 +69,10 @@ function BootScript({ text }: { text: string }) {
 
 // a default export: the App Router requires one for a layout (AGENTS.md, framework exception)
 export default function RootLayout({ children }: { children: ReactNode }) {
-  /* every route draws its chrome in Katagami Text (Kevin, 2026-11-01: "make the whole turboslide
-     in katagami text") and preloads its core file; the slide routes add Inter's Latin subset in
-     their group's layout, and the routes whose first screen sets Katagami Mono or Round add those */
-  preloadFont(katagamiTextWoff2);
+  /* every route draws its interface in Katagami Round (docs/redesign/WASH.md 3) and preloads its
+     core file; the slide routes add Inter's Latin subset in their group's layout, and the docs add
+     Katagami Text and Mono */
+  preloadFont(katagamiRoundWoff2);
   return (
     // the boot script stamps data-theme before hydration, so the attribute is expected to differ
     // from the server's markup
@@ -83,7 +84,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <BootScript text={APPEARANCE_BOOT_SCRIPT} />
         {/* the saved shell geometry stamped before first paint (SPEC-3 9.2 D1, D4), beside the theme */}
         <BootScript text={SHELL_BOOT_SCRIPT} />
-        {/* one value, kept equal to --pt-paper by the next script and the toggle (SPEC-4 1.6) */}
+        {/* one value, the page's ground: the next script and RootEffects keep it (SPEC-4 1.6) */}
         <meta name="theme-color" content={SITE.themeColor.dark} />
         <BootScript text={THEME_COLOR_BOOT_SCRIPT} />
         {/* Google Analytics on the measured pages of production alone (page-parts/analytics.ts) */}

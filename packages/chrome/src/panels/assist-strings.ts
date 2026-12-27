@@ -1,22 +1,16 @@
 /**
- * The words of the Assist panel and the Tailor dialog (docs/archive/rounds/PRODUCT.md 6.1, 6.3, 6.4, section 5):
- * sentence case, plain technical English, no rule ids, no em dashes. The card's sentence is the
- * model's; every other word a seller reads here is the product's. They sit in this lane's folder
- * (build/b6.md R7); the integrator may move them under `menus/strings.ts` at the merge.
+ * The words of the Assist panel and the Tailor dialog. A card's sentence is the model's; every
+ * other word is the product's.
  */
 export const ASSIST = {
   title: 'Assist',
-  /**
-   * The one line under the composer (docs/archive/rounds/POLISH.md 2.9 item 118; audit-assist item 8: four
-   * lines of provider words stood above every control). The provider sentence is the Assist
-   * button's tooltip and the Help dialog's (6.3 "Privacy words").
-   */
+  /** the one line under the box; what goes to the provider is the Assist button's tooltip */
   firstLine: 'Nothing is written to your slides until you accept',
   firstLineRestricted:
     'This presentation is restricted, and its slide text still goes to the model provider under General Translation’s account. Nothing is written to your slides until you accept',
   provider:
     'Your slide text is sent to the assistant’s model provider under General Translation’s account to write these suggestions',
-  /** the panel on a deployment with no model (item 113): Tailor stays, the model starters and the composer leave */
+  /** the panel on a deployment with no model: Tailor stays, the model starters and the box leave */
   unconfigured:
     'The assistant is not set up on this Turboslide yet. Tailor for a customer works without it',
   offMode: 'The assistant is off on this Turboslide. Tailor for a customer works without it',
@@ -48,7 +42,7 @@ export const ASSIST = {
   viewer: 'Commenters and editors can use the assistant',
   off: 'The assistant is off on this Turboslide',
   noSlide: 'Select a slide to ask about it',
-  /** "Slide 2: Pricing"; an untitled slide reads "Slide 2" alone, where it read "Slide 2: Slide 2" */
+  /** "Slide 2: Pricing"; an untitled slide reads "Slide 2" alone */
   slideLabel: (n: number, title: string) =>
     title.trim() === '' || title.trim() === `Slide ${n}` ? `Slide ${n}` : `Slide ${n}: ${title}`,
   failed: (reason: string) => `The assistant didn’t answer: ${reason}`,
@@ -83,7 +77,7 @@ export const TAILOR = {
   done: (to: string) => `Tailored for ${to}`,
   doneNoName: 'Tailored',
   undo: 'Undo',
-  /** the snackbar after Apply (docs/archive/rounds/POLISH.md 2.9 item 116): the counts the pass made */
+  /** the snackbar after Apply: the counts the pass made */
   result: (to: string, places: number, slides: number, skipped: number) => {
     const head = to === '' ? 'Tailored' : `Tailored for ${to}`;
     const parts: string[] = [];

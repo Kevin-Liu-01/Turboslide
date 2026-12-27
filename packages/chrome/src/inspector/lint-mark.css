@@ -1,21 +1,19 @@
-/* The lint mark: a 16px square holding the 14px exclamation glyph, a status glyph in the open
-   hue at severity 1 and 2 and the refused hue at 3 (the shell's per theme hues, tokens.css
-   --pt-status-*; docs/NEXT.md 4.1.3 item 14), where it read titanium and ink; no border, no
-   ground, so it draws no line. Focusable for its tooltip. */
 .ts-lint-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
   flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: calc(7px * var(--ts-round));
   color: var(--pt-status-open);
   cursor: help;
 }
 
 .ts-lint-mark svg {
-  fill: currentColor;
   display: block;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 
 .ts-lint-mark[data-severity='3'] {
@@ -23,6 +21,5 @@
 }
 
 .ts-lint-mark:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 1px;
+  outline: 2px solid var(--pt-ink);
 }

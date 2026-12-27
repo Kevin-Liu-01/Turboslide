@@ -16,7 +16,7 @@ import { RouterLinkSlot } from './link-slot';
 import { useSearchWriter } from './search-writer';
 
 /**
- * /signin (docs/POLISH-2.md 4.3, C12 to C14, C18): the auth plate's page host. Sign In on /home,
+ * /signin: the auth plate's page host. Sign In on /home,
  * /decks and You need access is a plain link here with the page to return to (`next`), so the
  * page is a document navigation and renders on the server: the server part
  * (app/(chrome)/signin/page.tsx) reads the deployment's methods and the session once
@@ -45,7 +45,7 @@ export function SignInPage({ facts, search }: { facts: SignInFacts; search: Sign
       initial={initial}
       control="page.signIn"
       linkComponent={RouterLinkSlot}
-      figure={<MoodFigure size="page" control="signin.figure" />}
+      figure={<MoodFigure control="signin.figure" />}
       /* a document navigation, so the page it lands on reads the new session on the server */
       /* a code that signed in comes back here, so the merge question is asked before `next` */
       onSignedIn={() => window.location.assign(initial.step === 'merge' ? next : signInHref(next))}

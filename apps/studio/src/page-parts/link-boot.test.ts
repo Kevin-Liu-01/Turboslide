@@ -19,7 +19,8 @@ const ROOM = 'https://rooms.test';
 const VIEW = {
   format: LINK_VIEW_FORMAT,
   title: 'Plan',
-  html: '<div class="pt-frame"><div class="pt-sheet-stage">First words</div></div>',
+  room: { h: 48, c: 0.08 },
+  html: '<div class="pt-frame"><div class="pt-sheet-stage"><div class="backdrop"></div>First words</div></div>',
 };
 
 /** The page's own window, where an inline script runs; Vitest's `window` is Node's global. */
@@ -62,6 +63,10 @@ describe('the first script of an opening link', () => {
     expect(text(LINK_STAGE_ID)).toBe('First words');
     expect(text(LINK_SHOW_ID)).toBe('');
     expect(document.title).toBe('Plan, editor, Turboslide');
+    const { style } = document.documentElement;
+    expect(style.getPropertyValue('--ts-room-slide-h')).toBe('48');
+    expect(style.getPropertyValue('--ts-room-slide-c')).toBe('0.08');
+    expect(document.querySelector('.pt-sheet-stage > .backdrop')).not.toBeNull();
   });
 
   it('fills the page for a Present link, whichever side of the token its query is on', async () => {
@@ -72,6 +77,7 @@ describe('the first script of an opening link', () => {
       expect(location.pathname + location.search + location.hash).toBe('/open');
       expect(text(LINK_SHOW_ID)).toBe('First words');
       expect(text(LINK_STAGE_ID)).toBe('');
+      expect(document.querySelector('.pt-frame.is-present > .backdrop')).not.toBeNull();
     }
   });
 

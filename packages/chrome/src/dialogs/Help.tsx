@@ -3,10 +3,9 @@ import { useEditorShell } from '../editor-shell-context';
 import { DIALOGS } from '../menus/strings';
 import { tipProps } from '../Tooltip';
 
-/**
- * Help > Help (gslides-parity SPEC 2.10, 11.2): the ten tasks of the sales user as one line
- * how-tos, and a link to the documentation at /docs (docs/POLISH-2.md 5.8).
- */
+import './Help.css';
+
+/** Help > Help: ten tasks as one line how-tos, and a link to the guides at /docs. */
 export const HOW_TOS: ReadonlyArray<{ task: string; how: string }> = [
   {
     task: 'Open a presentation',
@@ -53,38 +52,37 @@ export function HelpDialog() {
     <Dialog
       title={DIALOGS.help.title}
       onClose={shell.closeDialog}
-      width={560}
+      width={760}
       control="dialog.help"
       actions={[
         {
           label: 'Done',
           primary: true,
+          quiet: true,
+          autoFocus: true,
           onClick: shell.closeDialog,
           control: 'dialog.help.done',
           doc: 'Closes the dialog',
         },
       ]}
     >
-      <ol className="ts-dialog-howto">
+      <ol className="ts-howto">
         {HOW_TOS.map((row) => (
           <li key={row.task}>
-            <b>{row.task}.</b> {row.how}.
+            <b>{row.task}.</b> <span>{row.how}.</span>
           </li>
         ))}
       </ol>
-      <p>
-        {/* the docs at /docs (docs/POLISH-2.md 5.8), in a new tab so the editor stays open */}
-        <a
-          href="/docs"
-          className="ts-dialog-link"
-          target="_blank"
-          rel="noopener"
-          data-control="dialog.help.docs"
-          {...tipProps({ name: 'Documentation', doc: 'Opens the guides in a new tab' })}
-        >
-          Documentation
-        </a>
-      </p>
+      <a
+        href="/docs"
+        className="pt-ib is-soft ts-howto-docs"
+        target="_blank"
+        rel="noopener"
+        data-control="dialog.help.docs"
+        {...tipProps({ name: 'Documentation', doc: 'Opens the guides in a new tab' })}
+      >
+        <span className="pt-lb">Documentation</span>
+      </a>
     </Dialog>
   );
 }

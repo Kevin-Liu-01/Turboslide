@@ -24,11 +24,7 @@ const empty: AuditResult = {
 };
 
 describe('chrome audit configuration', () => {
-  test("the allow list is the deck's five devices, the selection ring and the two ringed frames (SPEC 2.2)", () => {
-    // ts-card-frame (the filmstrip card, gslides-parity SPEC 1.1: "the current card ringed in
-    // --pt-ink at 2 px") and ts-themes-frame (the Themes panel tile, SPEC 5.7: "the current one
-    // ringed") are devices in the sense of the deck's thumb-frame and page-frame: one frame with
-    // the current item's ring drawn outside it, two parallel strokes by design.
+  test("the allow list is the deck's five devices and the selection ring (SPEC 2.2)", () => {
     expect([...CHROME_ALLOW]).toEqual([
       'sheet',
       'thumb-frame',
@@ -36,8 +32,6 @@ describe('chrome audit configuration', () => {
       'pt-tile',
       'pt-preview',
       'ts-select',
-      'ts-card-frame',
-      'ts-themes-frame',
     ]);
   });
 
@@ -46,7 +40,8 @@ describe('chrome audit configuration', () => {
        ink ground, read near an active state like ink (docs/archive/rounds/RETURN.md 4.1 rule 3) */
     expect(SHELL_CHROME.tokens.hair).toEqual(['--pt-hair', '--hair']);
     expect(SHELL_CHROME.tokens.hairOnInk).toEqual(['--pt-hair-on-ink']);
-    expect(TURBOSLIDE_CHROME.active).toContain('.ts-title-slideshow');
+    /* the interface draws no line, so its scope gives a border no hairline role to take */
+    expect(Object.keys(TURBOSLIDE_CHROME.tokens)).toEqual(['ink', 'paper', 'select', 'guide']);
     expect(TURBOSLIDE_CHROME.content).toContain('.ts-sheet');
     expect(TURBOSLIDE_CHROME.roots).toContain('.pt-viewer');
     expect(DECK_CHROME.prefix).toBeNull();

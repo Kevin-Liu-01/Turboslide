@@ -14,26 +14,18 @@ import { cn } from './lib/cn';
 import './LayoutGrid.css';
 
 /**
- * The layout grid (gslides-parity SPEC 5.2, 5.3, 5.5; R03 finding 2): the 22 layouts as 128 by
- * 72 tiles in three columns with the name under each, Google's eleven first, a labelled rule
- * reading "More layouts", the eleven GT layouts after it. Each tile is the slide the entry's `make`
- * produces for this deck, rendered through the one renderer with the live prompts, in the deck's
- * appearance, cached per appearance and deck. The current layout is ringed in ink. A picture
- * layout the deck cannot make (no starter picture) reads "Add a picture first" and asks for one.
- * One component in four places: the New slide arrow, the Layout button, Slide > Apply layout and
- * the filmstrip's Apply layout submenu (SPEC 5.1). The renderer arrives as a prop: the chrome
- * package does not depend on @turboslide/render (the route passes `renderSlide`), and without one
- * a tile shows the layout's name on the plate. New in Turboslide (no Prototemplate source).
- *
- * The product round (docs/archive/rounds/PRODUCT.md 3.4, section 2 rank 24): four columns at 1280 px and up so
- * Google's eleven show without scrolling (audit-interface 34); the GT layouts as a collapsed
- * group under a disclosure row, remembered per browser; and the layout's sentence in a caption
- * row at the bottom of the plate for the hovered or focused tile instead of a floating tooltip
- * over the neighbouring tiles (audit-interface 24). The tiles keep `data-tip` so the tooltip
- * audit finds a name on every control, and attach no tooltip handlers.
+ * The layout grid: the 22 layouts as pictures with the name under each, Google's eleven first,
+ * then a disclosure row that opens the eleven GT layouts and is remembered per browser. Each tile
+ * is the slide the entry's `make` produces for this deck, drawn through the one renderer with the
+ * live prompts in the deck's appearance. A picture layout the deck cannot make reads "Add a
+ * picture first" and asks for one. The row at the foot reads the pointed or focused layout's
+ * sentence, in place of a tooltip that would cover the neighbouring tiles; the tiles keep
+ * `data-tip` so an audit finds a name on every control. The New slide arrow, the Layout button,
+ * Slide > Apply layout and the filmstrip's submenu all draw it. The renderer arrives as a prop:
+ * without one a tile shows the layout's name.
  */
 
-/** The browser's memory of the GT group's disclosure (3.4). */
+/** The browser's memory of the GT group's disclosure. */
 export const GT_GROUP_KEY = 'ts-layout-gt-open';
 
 function readGtOpen(): boolean {
@@ -52,16 +44,15 @@ function storeGtOpen(open: boolean): void {
   }
 }
 
-/** The plate's columns: four at 1280 px and up (LayoutGrid.css), three under it. */
+/** The plate's columns (LayoutGrid.css): four from 1280 px, two under 520 px, three between. */
 export function columnsFor(width: number): number {
-  return width >= 1280 ? 4 : 3;
+  if (width >= 1280) return 4;
+  return width < 520 ? 2 : 3;
 }
 
-/** The sentence the caption row reads with no tile under the pointer. */
-export const CAPTION_REST = 'Point at a layout to read what it holds';
-
-/** Renders a slide of the deck to its HTML in a theme, with the live prompts drawn (SPEC 5.4). */
+/** Renders a slide of the deck to its HTML in a theme, with the live prompts drawn. */
 export type SlideRenderer = (slide: Slide, theme: Theme) => string;
+
 export type LayoutGridProps = {
   document: DeckDocument;
   /** the slide whose layout is ringed; none on New slide */
@@ -88,7 +79,7 @@ export type LayoutTile = {
   html: string | null | undefined;
 };
 
-/** The tiles for a deck: one render per entry, the live prompts drawn (SPEC 5.4). */
+/** The tiles for a deck: one render per entry, the live prompts drawn. */
 export function layoutTiles(
   deck: Deck,
   theme: Theme,
@@ -194,9 +185,9 @@ export function LayoutGrid({
     root.current?.querySelector<HTMLElement>(`[data-layout="${target.entry.id}"]`)?.focus();
   };
 
-  /** The caption of a tile (rank 24): the seller's sentence, or the picture it needs. */
+  /** The caption of a tile: its sentence, or the picture it needs. */
   const captionOf = (item: LayoutTile | undefined): string => {
-    if (item === undefined) return CAPTION_REST;
+    if (item === undefined) return '';
     return item.html === null
       ? `${item.entry.sentence}. ${ADD_PICTURE}: this layout carries a full picture`
       : item.entry.sentence;
@@ -213,7 +204,7 @@ export function LayoutGrid({
       <button
         key={entry.id}
         type="button"
-        className={cn('ts-layout-tile', isCurrent && 'is-current', missing && 'is-missing')}
+        className={cn('pt-tile ts-layout-tile', isCurrent && 'is-current', missing && 'is-missing')}
         role="option"
         aria-selected={isCurrent}
         aria-label={entry.label}
@@ -233,7 +224,7 @@ export function LayoutGrid({
           else onPick(entry.id);
         }}
       >
-        <span className="ts-layout-frame" aria-hidden="true">
+        <span className="pt-tile-pic ts-layout-frame" aria-hidden="true">
           {missing ? (
             <span className="ts-layout-missing">{ADD_PICTURE}</span>
           ) : html === undefined ? (
@@ -260,7 +251,7 @@ export function LayoutGrid({
       <div className="ts-layout-tiles">{tiles.google.map(tile)}</div>
       <button
         type="button"
-        className="ts-layout-rule"
+        className="pt-ib is-text is-soft ts-layout-rule"
         aria-expanded={gtOpen}
         aria-controls={`${control}-gt`}
         data-control={`${control}.gt`}

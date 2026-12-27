@@ -5,11 +5,11 @@ import { presetOf, shapeAdjustDefaults, shapeGuides } from '@turboslide/schema/s
 
 import { FORMAT } from '../menus/strings';
 import { ShapePicker } from '../pickers/ShapePicker';
-import { NumberField, PanelButton } from './fields';
+import { NumberField, DisclosureField } from './fields';
 import type { SectionWrite } from './fields';
 
 /**
- * The Shape section (gslides-parity SPEC-2 2.3.1, 2.3.2, section 5): the shape's name with a
+ * The Shape section: the shape's name with a
  * Change shape button opening the picker, and the preset's adjust values as fields named after the
  * guide (Pointer x and Pointer y on a callout, Corner on a rounded rectangle), as fractions of
  * 100000 in the definitions file's order. Every control is one `shape.set`.
@@ -44,18 +44,15 @@ export function ShapeSection({ block, write }: ShapeSectionProps) {
   return (
     <>
       <div className="ts-fo-row">
-        <span className="ts-fo-field-label">{words.shape}</span>
-        <div className="ts-fo-buttons">
-          <PanelButton
-            label={preset?.label ?? block.shape}
-            icon="square-2-stack"
-            control="formatOptions.shape.change"
-            onClick={() => setPickerOpen((on) => !on)}
-            pressed={pickerOpen}
-            disabled={write.busy}
-            doc={FORMAT.changeShape}
-          />
-        </div>
+        <DisclosureField
+          label={words.shape}
+          value={preset?.label ?? block.shape}
+          control="formatOptions.shape.change"
+          onToggle={() => setPickerOpen((on) => !on)}
+          open={pickerOpen}
+          disabled={write.busy}
+          doc={FORMAT.changeShape}
+        />
         {pickerOpen ? (
           <ShapePicker
             onPick={(shape) => {
@@ -64,6 +61,7 @@ export function ShapeSection({ block, write }: ShapeSectionProps) {
             }}
             picked={block.shape}
             control="formatOptions.shape.change"
+            columns={6}
             autoFocus
           />
         ) : null}

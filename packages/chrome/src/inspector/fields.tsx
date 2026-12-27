@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { Color } from '@turboslide/schema/color';
 import { COLOR_LABELS, COLOR_TOKENS, isHexColor } from '@turboslide/schema/color';
@@ -10,18 +10,17 @@ import { Icon } from '../icons';
 import type { IconName } from '../icons';
 import { cn } from '../lib/cn';
 import { Select } from '../Select';
+import type { SelectProps } from '../Select';
 import { tipProps } from '../Tooltip';
+import type { TipInput } from '../Tooltip';
 import { swatchPaint, useDeckTokens } from './palette';
 
 import './fields.css';
 
 /**
- * The small controls the round two Format options sections share (gslides-parity SPEC-2 section
- * 5, section 10): a number field that commits on Enter and blur, a slider with its value field, a
- * row of toggle buttons, a radio list, a dropdown, a colour row of swatches and a hex field, and the
- * write context every section receives. Every control carries the Tooltip primitive with its
- * label; no `title` attribute. Values are numbers and tokens; the sections turn them into one
- * action call each.
+ * The controls the Format options sections share: a number field, a slider with its number, a row
+ * of choices, a radio list, a dropdown, a switch, a colour row, a button, and the write context
+ * every section receives. Values are numbers and tokens; a section turns them into one action call.
  */
 export type SectionWrite = {
   slideId: string;
@@ -33,12 +32,25 @@ export type SectionWrite = {
   editor?: EditorHandle;
 };
 
-/** A number field: Enter and blur commit, Esc restores, the arrows step. */
+/** The other names the window API finds a control by, one a line (packages/agent window/controls). */
+const alsoProps = (names: ReadonlyArray<string> | undefined): { 'data-control-also'?: string } =>
+  names === undefined ? {} : { 'data-control-also': names.join('\n') };
+
+/** The most letters a name may have beside a number in half the panel's width. */
+const SHORT_NAME = 8;
+
+/**
+ * A number with its name inside the pill: Enter and blur commit, Esc restores, the arrows step.
+ * `short` is the letter drawn for a name the field keeps for a screen reader (W for Width). A long
+ * name takes the whole row of a two column grid.
+ */
 export function NumberField({
   label,
+  short,
   value,
   onCommit,
   control,
+  also,
   disabled,
   doc,
   step = 1,
@@ -47,9 +59,11 @@ export function NumberField({
   unit,
 }: {
   label: string;
+  short?: string;
   value: number | undefined;
   onCommit: (value: number) => void;
   control: string;
+  also?: ReadonlyArray<string>;
   disabled?: boolean;
   doc?: string;
   step?: number;
@@ -58,10 +72,8 @@ export function NumberField({
   unit?: string;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
-  /* the draft as the handlers read it: Enter commits and blurs in one event, and the blur's
-     commit read the draft of the render its handler was bound in, so one typed width made two
-     writes and two history entries and the first Cmd+Z restored nothing (docs/archive/rounds/RETURN.md 2.14
-     item 3; audit-formatting rows 13, 64 to 66). The ref is cleared before the write */
+  /* Enter commits and blurs in one event; the ref is cleared before the write, so the blur's
+     commit finds nothing and one typed number is one write */
   const draftRef = useRef<string | null>(null);
   const clamp = (n: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
   const commit = () => {
@@ -72,17 +84,36 @@ export function NumberField({
     setDraft(null);
     if (Number.isFinite(n) && n !== value) onCommit(clamp(n));
   };
+  /* the window API's set() writes the value and fires the DOM's change event, which commits */
+  const input = useRef<HTMLInputElement>(null);
+  const commitRef = useRef(commit);
+  commitRef.current = commit;
+  useEffect(() => {
+    const el = input.current;
+    if (el === null) return;
+    const onNativeChange = () => commitRef.current();
+    el.addEventListener('change', onNativeChange);
+    return () => el.removeEventListener('change', onNativeChange);
+  }, []);
   const tip = tipProps({ name: label, ...(doc === undefined ? {} : { doc }), key: 'Enter' });
   return (
-    <label className={cn('ts-fo-field', disabled && 'is-disabled')}>
-      <span className="ts-fo-field-label">{label}</span>
+    <label
+      className={cn(
+        'ts-fo-field',
+        short === undefined && label.length > SHORT_NAME && 'is-long',
+        disabled && 'is-disabled',
+      )}
+    >
+      <span className="ts-fo-field-label">{short ?? label}</span>
       <span className="ts-fo-field-box">
         <input
+          ref={input}
           type="text"
           inputMode="decimal"
-          value={draft ?? (value === undefined ? '' : String(value))}
+          value={draft ?? (value === undefined ? '' : String(Math.round(value * 100) / 100))}
           aria-label={label}
           data-control={control}
+          {...alsoProps(also)}
           disabled={disabled}
           autoComplete="off"
           spellCheck={false}
@@ -124,7 +155,24 @@ export function NumberField({
   );
 }
 
-/** A slider with its value field: the slider commits on release, the field on Enter. */
+/** Where a slider's fill starts and ends, 0 to 1: from the low end, or from zero when signed. */
+export function sliderFill(value: number, min: number, max: number): CSSProperties {
+  const at = (n: number) => (max > min ? Math.min(1, Math.max(0, (n - min) / (max - min))) : 0);
+  const origin = at(min < 0 && max > 0 ? 0 : min);
+  const here = at(value);
+  return { '--lo': Math.min(origin, here), '--hi': Math.max(origin, here) } as CSSProperties;
+}
+
+/** True when the thumb would stand on the slider's name, `letters` long, in a pill of the panel. */
+export function sliderUnderName(value: number, min: number, max: number, letters: number): boolean {
+  const at = max > min ? (value - min) / (max - min) : 0;
+  return at > 0.03 && at * 194 < 16 + letters * 6.6;
+}
+
+/**
+ * A slider that fills its pill, its name and its number inside: the slider commits on release and
+ * calls `onPreview` on the way, the number commits on Enter.
+ */
 export function SliderField({
   label,
   value,
@@ -132,6 +180,7 @@ export function SliderField({
   max,
   step = 1,
   onCommit,
+  onPreview,
   control,
   disabled,
   doc,
@@ -143,17 +192,15 @@ export function SliderField({
   max: number;
   step?: number;
   onCommit: (value: number) => void;
+  onPreview?: (value: number) => void;
   control: string;
   disabled?: boolean;
   doc?: string;
   unit?: string;
 }) {
   const [live, setLive] = useState<number | null>(null);
-  /* the value the pointer or the keys moved to is kept in a ref beside the state: the commit on
-     the release reads the ref, so a press that moves the thumb and releases inside one event
-     turn (a click on the track) commits what the input event set, not the state of the render
-     the handler was bound in (docs/FOCUS.md `images.options.transparency`: the slider took no
-     mouse drag and no track click while ArrowRight moved it; F-transparency, b1 R25) */
+  /* the commit on the release reads the ref: a click on the track sets the value and releases in
+     one event turn, before the state is drawn */
   const liveRef = useRef<number | null>(null);
   const update = (next: number | null) => {
     liveRef.current = next;
@@ -167,7 +214,13 @@ export function SliderField({
   const shown = live ?? value;
   const tip = tipProps({ name: label, ...(doc === undefined ? {} : { doc }) });
   return (
-    <div className={cn('ts-fo-slider', disabled && 'is-disabled')}>
+    <div
+      className={cn(
+        'ts-fo-slider',
+        disabled && 'is-disabled',
+        sliderUnderName(shown, min, max, label.length) && 'is-under',
+      )}
+    >
       <span className="ts-fo-field-label">{label}</span>
       <input
         type="range"
@@ -179,11 +232,15 @@ export function SliderField({
         aria-valuetext={`${shown}${unit ?? ''}`}
         data-control={`${control}.slider`}
         disabled={disabled}
+        style={sliderFill(shown, min, max)}
         {...tip}
-        onChange={(event) => update(Number(event.target.value))}
+        onChange={(event) => {
+          const next = Number(event.target.value);
+          update(next);
+          onPreview?.(next);
+        }}
         onPointerDown={() => {
-          /* a release outside the input (a drag that ends past the track) still commits: the
-             document sees the pointer up the input does not */
+          /* a drag that ends past the track still commits: the document sees its release */
           document.addEventListener('pointerup', commit, { once: true });
         }}
         onPointerUp={commit}
@@ -212,6 +269,8 @@ export type ToggleOption<T extends string> = {
   value: T;
   label: string;
   icon?: IconName;
+  /** letters drawn in place of the name where the sprite has no glyph for it */
+  glyph?: string;
   doc?: string;
   disabled?: boolean;
 };
@@ -237,7 +296,7 @@ export function ToggleRow<T extends string>({
   const isOn = (value: T) => (pressed instanceof Set ? pressed.has(value) : pressed === value);
   return (
     <div
-      className="ts-fo-toggles"
+      className={cn('ts-fo-toggles', mode === 'multi' && 'is-keys')}
       role={mode === 'radio' ? 'radiogroup' : 'group'}
       aria-label={label}
       data-control={control}
@@ -249,7 +308,9 @@ export function ToggleRow<T extends string>({
           role={mode === 'radio' ? 'radio' : undefined}
           aria-checked={mode === 'radio' ? isOn(option.value) : undefined}
           aria-pressed={mode === 'multi' ? isOn(option.value) : undefined}
-          aria-label={option.icon === undefined ? undefined : option.label}
+          aria-label={
+            option.icon === undefined && option.glyph === undefined ? undefined : option.label
+          }
           aria-disabled={disabled || option.disabled ? true : undefined}
           className={cn(
             'pt-ib ts-fo-toggle',
@@ -270,7 +331,7 @@ export function ToggleRow<T extends string>({
           {option.icon !== undefined ? (
             <Icon name={option.icon} />
           ) : (
-            <span className="pt-lb">{option.label}</span>
+            <span className="pt-lb">{option.glyph ?? option.label}</span>
           )}
         </button>
       ))}
@@ -278,27 +339,38 @@ export function ToggleRow<T extends string>({
   );
 }
 
-/** The shared dropdown (docs/DROPDOWNS.md 3) in the panel grammar, 30 px like the number fields. */
+/** The shared dropdown as a pill with its name inside; `short` is the name drawn. */
 export function SelectField<T extends string>({
   label,
+  short,
+  nameClass,
   value,
   options,
   onChange,
   control,
+  also,
   disabled,
   doc,
 }: {
   label: string;
+  short?: string;
+  /** a class the name also carries */
+  nameClass?: string;
   value: T;
-  options: ReadonlyArray<{ value: T; label: string }>;
+  options: SelectProps<T>['options'];
   onChange: (value: T) => void;
   control: string;
+  also?: ReadonlyArray<string>;
   disabled?: boolean;
   doc?: string;
 }) {
   return (
-    <label className={cn('ts-fo-field', disabled && 'is-disabled')}>
-      <span className="ts-fo-field-label">{label}</span>
+    <label
+      className={cn('ts-fo-field is-select', disabled && 'is-disabled')}
+      style={{ '--name': (short ?? label).length } as CSSProperties}
+      {...alsoProps(also)}
+    >
+      <span className={cn('ts-fo-field-label', nameClass)}>{short ?? label}</span>
       <Select<T>
         className="ts-fo-select"
         value={value}
@@ -313,7 +385,32 @@ export function SelectField<T extends string>({
   );
 }
 
-/** A radio list, one row per option, with a note under a disabled row. */
+/** A property nobody edits here: its name and its value in the same pill. */
+export function ValueField({
+  label,
+  value,
+  control,
+  doc,
+}: {
+  label: string;
+  value: string | number;
+  control?: string;
+  doc?: string;
+}) {
+  return (
+    <div
+      className="ts-fo-field is-value"
+      {...tipProps({ name: `${label}: ${value}`, ...(doc === undefined ? {} : { doc }) })}
+    >
+      <span className="ts-fo-field-label">{label}</span>
+      <span className="ts-fo-value" {...(control === undefined ? {} : { 'data-control': control })}>
+        {value}
+      </span>
+    </div>
+  );
+}
+
+/** A radio list, one row per option; a note says why a row is off. */
 export function RadioList<T extends string>({
   label,
   value,
@@ -363,9 +460,10 @@ export function RadioList<T extends string>({
   );
 }
 
-/** A check row. */
+/** A switch with its name; `short` is the name drawn. */
 export function CheckField({
   label,
+  short,
   checked,
   onChange,
   control,
@@ -373,6 +471,7 @@ export function CheckField({
   doc,
 }: {
   label: string;
+  short?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
   control: string;
@@ -382,23 +481,96 @@ export function CheckField({
   return (
     <label
       className={cn('ts-fo-check', disabled && 'is-disabled')}
-      {...tipProps({ name: label, ...(doc === undefined ? {} : { doc }) })}
+      {...tipProps({ name: short ?? label, ...(doc === undefined ? {} : { doc }) })}
     >
+      <span>{short ?? label}</span>
       <input
         type="checkbox"
+        className="pt-switch"
+        aria-label={short === undefined ? undefined : label}
         checked={checked}
         disabled={disabled}
         data-control={control}
         onChange={(event) => onChange(event.target.checked)}
       />
-      <span>{label}</span>
     </label>
+  );
+}
+
+/** The custom colour of a colour row: a chip of the colour in use beside its hex digits. */
+export function HexField({
+  chip,
+  value,
+  placeholder,
+  label,
+  control,
+  disabled,
+  onChange,
+  onEnter,
+  onLeave,
+  tip: words,
+}: {
+  chip: string | undefined;
+  value: string;
+  placeholder: string;
+  label: string;
+  control: string;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+  onEnter: () => void;
+  onLeave?: () => void;
+  tip?: TipInput;
+}) {
+  /* Escape leaves the field without writing what was typed */
+  const left = useRef(false);
+  const tip = tipProps(
+    words ?? { name: label, doc: 'Six hex digits; Enter applies', key: 'Enter' },
+  );
+  return (
+    <span className="pt-field ts-fo-hex">
+      <span
+        className="ts-fo-hex-chip"
+        aria-hidden="true"
+        {...(chip === undefined ? {} : { style: { '--swatch': chip } as CSSProperties })}
+      />
+      <input
+        type="text"
+        value={value}
+        placeholder={placeholder}
+        aria-label={label}
+        data-control={control}
+        disabled={disabled}
+        spellCheck={false}
+        autoComplete="off"
+        {...tip}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          tip.onKeyDown(event);
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            onEnter();
+          } else if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            if (value !== '') onChange('');
+            left.current = true;
+            event.currentTarget.blur();
+          }
+        }}
+        onBlur={(event) => {
+          tip.onBlur(event);
+          if (!left.current) onLeave?.();
+          left.current = false;
+        }}
+      />
+    </span>
   );
 }
 
 /** The palette swatches in a row with None and a hex field; `current` undefined reads None. */
 export function ColorRow({
   label,
+  short,
   current,
   onPick,
   control,
@@ -407,6 +579,7 @@ export function ColorRow({
   doc,
 }: {
   label: string;
+  short?: string;
   current: Color | undefined;
   onPick: (value: Color | null) => void;
   control: string;
@@ -416,18 +589,13 @@ export function ColorRow({
 }) {
   const [hex, setHex] = useState('');
   const deckColors = useDeckTokens();
-  const hexTip = tipProps({
-    name: `${label} custom`,
-    doc: 'Six hex digits; Enter applies',
-    key: 'Enter',
-  });
   return (
     <div className={cn('ts-fo-colors', disabled && 'is-disabled')} data-control={control}>
       <span
         className="ts-fo-field-label"
         {...tipProps({ name: label, ...(doc === undefined ? {} : { doc }) })}
       >
-        {label}
+        {short ?? label}
       </span>
       <div className="ts-fo-swatches" role="radiogroup" aria-label={label}>
         {allowNone ? (
@@ -436,7 +604,7 @@ export function ColorRow({
             role="radio"
             aria-checked={current === undefined}
             aria-label="None"
-            className={cn('ts-fo-swatch is-none', current === undefined && 'is-on')}
+            className={cn('pt-swatch ts-fo-swatch is-none', current === undefined && 'is-on')}
             data-control={`${control}.none`}
             disabled={disabled}
             onClick={() => onPick(null)}
@@ -450,8 +618,8 @@ export function ColorRow({
             role="radio"
             aria-checked={current === token}
             aria-label={COLOR_LABELS[token]}
-            className={cn('ts-fo-swatch', current === token && 'is-on')}
-            style={{ background: swatchPaint(token, deckColors) }}
+            className={cn('pt-swatch ts-fo-swatch', current === token && 'is-on')}
+            style={{ '--swatch': swatchPaint(token, deckColors) } as CSSProperties}
             data-control={`${control}.${token}`}
             disabled={disabled}
             onClick={() => onPick(token)}
@@ -459,22 +627,15 @@ export function ColorRow({
           />
         ))}
       </div>
-      <input
-        type="text"
-        className="ts-fo-hex"
+      <HexField
+        chip={current === undefined ? undefined : swatchPaint(current, deckColors)}
         value={hex}
         placeholder={current !== undefined && isHexColor(current) ? current : '#rrggbb'}
-        aria-label={`${label} custom`}
-        data-control={`${control}.hex`}
+        label={`${label} custom`}
+        control={`${control}.hex`}
         disabled={disabled}
-        spellCheck={false}
-        autoComplete="off"
-        {...hexTip}
-        onChange={(event) => setHex(event.target.value)}
-        onKeyDown={(event) => {
-          hexTip.onKeyDown(event);
-          if (event.key !== 'Enter') return;
-          event.preventDefault();
+        onChange={setHex}
+        onEnter={() => {
           const value = hex.trim().startsWith('#') ? hex.trim() : `#${hex.trim()}`;
           if (isHexColor(value)) {
             onPick(value);
@@ -486,7 +647,7 @@ export function ColorRow({
   );
 }
 
-/** A labelled row holding a control the section draws itself. */
+/** A name over a control the section draws itself. */
 export function Row({
   label,
   children,
@@ -506,6 +667,43 @@ export function Row({
       </span>
       {children}
     </div>
+  );
+}
+
+/** A property whose choices open under it: the pill names it, shows what is chosen and unfolds. */
+export function DisclosureField({
+  label,
+  value,
+  open,
+  onToggle,
+  control,
+  disabled,
+  doc,
+}: {
+  label: string;
+  value: string;
+  open: boolean;
+  onToggle: () => void;
+  control: string;
+  disabled?: boolean;
+  doc?: string;
+}) {
+  return (
+    <button
+      type="button"
+      className={cn('ts-fo-field is-disclosure', open && 'is-open', disabled && 'is-disabled')}
+      aria-expanded={open}
+      aria-disabled={disabled ? true : undefined}
+      data-control={control}
+      onClick={() => {
+        if (!disabled) onToggle();
+      }}
+      {...tipProps({ name: label, ...(doc === undefined ? {} : { doc }) })}
+    >
+      <span className="ts-fo-field-label">{label}</span>
+      <span className="ts-fo-value">{value}</span>
+      <Icon name="chevron-down" />
+    </button>
   );
 }
 

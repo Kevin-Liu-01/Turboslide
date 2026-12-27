@@ -195,10 +195,9 @@ describe('the title row slots', () => {
     const presence = right.querySelector('[data-control="title.presence"]')!;
     expect(presence.querySelectorAll('.ts-presence-slot.is-empty')).toHaveLength(4);
     expect(presence.querySelector('[data-control="presence.more"]')?.textContent).toBe('');
-    /* the own chip (the account menu's opener) and its rule are in the default view since the
+    /* the own chip (the account menu's opener) is in the default view since the
        people round (docs/archive/rounds/PEOPLE.md 3.14, default 2); the inbox plate stays parked (docs/FOCUS.md
        3.2): absent in the default view, the inbox slot kept empty for the row's geometry */
-    expect(presence.querySelector('.ts-presence-rule')).not.toBeNull();
     expect(presence.querySelector('[data-control="title.account"]')).not.toBeNull();
     expect(right.querySelector('[data-control="title.inbox"]')).toBeNull();
     expect(
@@ -207,12 +206,11 @@ describe('the title row slots', () => {
     expect(right.querySelector('.ts-title-share-slot')?.classList.contains('has-dot')).toBe(false);
   });
 
-  it('draws the own chip, its rule and the inbox plate at zero behind Tools > Advanced tools', () => {
+  it('draws the own chip and the inbox plate at zero behind Tools > Advanced tools', () => {
     localStorage.setItem(SETTINGS_STORAGE, JSON.stringify({ advancedTools: true }));
     const { container } = render(<Harness input={input()} shell={shellState()} />);
     const right = container.querySelector('.ts-title-r')!;
     const presence = right.querySelector('[data-control="title.presence"]')!;
-    expect(presence.querySelector('.ts-presence-rule')).not.toBeNull();
     expect(presence.querySelector('[data-control="title.account"]')).not.toBeNull();
     const inbox = right.querySelector('[data-control="title.inbox"]')!;
     expect(inbox.getAttribute('data-unread')).toBe('0');
@@ -450,8 +448,10 @@ describe('the title row slots', () => {
     const { container } = render(
       <Harness input={input({ presence: { others } })} shell={shellState()} />,
     );
-    const fileTitle = container.querySelector('[data-control="menubar.file"]') as HTMLElement;
-    fireEvent.click(fileTitle);
+    fireEvent.click(container.querySelector('[data-control="toolbar.menus"]') as HTMLElement, {
+      detail: 1,
+    });
+    const fileTitle = document.querySelector('[data-control="menubar.file"]') as HTMLElement;
     const fileMenu = document.getElementById('ts-menu-file');
     expect(fileMenu).not.toBeNull();
     /* a pointer opened list takes focus itself once it is placed, so the key lands in the menu */
@@ -511,8 +511,10 @@ describe('the title row slots', () => {
     const { container } = render(
       <Harness input={input({ presence: { others } })} shell={shellState()} />,
     );
-    const fileTitle = container.querySelector('[data-control="menubar.file"]') as HTMLElement;
-    fireEvent.click(fileTitle);
+    fireEvent.click(container.querySelector('[data-control="toolbar.menus"]') as HTMLElement, {
+      detail: 1,
+    });
+    const fileTitle = document.querySelector('[data-control="menubar.file"]') as HTMLElement;
     expect(document.getElementById('ts-menu-file')).not.toBeNull();
     /* focus back on the title, as a hover between titles leaves it: the shell's key.roster binding
        closes the menu and opens the roster (SPEC-3 0.42 "from any open menu") */

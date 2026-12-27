@@ -1,8 +1,7 @@
 import { Fragment } from 'react';
 
 /**
- * A heading of the site pages with its key words in the accent (Kevin, 2026-10-16: "lets have an
- * actual accent color to highlight stuff, like peoplee, and agents"): each run of `text` that is
+ * A heading of the site pages with its key words in the room's colour: each run of `text` that is
  * one of `keys`, as a whole word, is drawn in a `.site-key` span (site.css), the rest as text. The
  * heading's text is the sentence either way, so a screen reader and the structured data read it
  * unchanged.

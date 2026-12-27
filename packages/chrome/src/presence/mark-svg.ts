@@ -11,16 +11,15 @@ import {
  * docs/archive/rounds/PEOPLE.md 3.4, 3.5): the field of the package's `renderMarkBits` in field coordinates,
  * one rect per run of lit pixels, so `IdentityChip`, the builder's previews, the flags and the
  * filmstrip draw exactly what `renderMarkSvg` and `turboslide account me --avatar-png` draw
- * (mark-agreement.test.ts compares the two bit grids). The chip is a square of `size` with a 1 px
- * ring and a 1 px paper gap inside it; the field is `size - 4` wide and the chip draws it inside
- * its 1 px padding. This module computes nothing of its own: the Bayer field, the glyph grid, the
- * dither ramp and the agent field are the package's.
+ * (mark-agreement.test.ts compares the two bit grids). The chip is a disc of `size` and the field
+ * sits in its middle, `size - 4` wide. This module computes nothing of its own: the Bayer field,
+ * the glyph grid, the dither ramp and the agent field are the package's.
  */
-export type MarkSize = 24 | 16 | 14 | 12;
+export type MarkSize = 48 | 32 | 24 | 16 | 14 | 12;
 
 export type MarkCell = { x: number; y: number; w: number; h: number };
 
-/** The field size: the chip less the 1 px ring and the 1 px paper gap on each side (20, 12, 10, 8). */
+/** The field size: the chip less 2 px on each side (20, 12, 10, 8). */
 export function plateOf(size: MarkSize | number): number {
   return size - MARK_FIELD_ORIGIN * 2;
 }

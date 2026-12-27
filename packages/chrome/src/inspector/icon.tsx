@@ -12,14 +12,10 @@ import type { ControlProps } from './props';
 import './icon.css';
 
 /**
- * An Icon as the sprite picker (SPEC 6.5): the current glyph and its name on a button that opens
- * the shared IconPicker (IconPicker.tsx: the filter, every symbol of the theme's sprite, the tone
- * Seg `none | ok | warn | no | info` and the placement note, DECK-GRAMMAR.md:40). Two field
- * shapes share it: the Icon object { name, color? } and a bare IconName string (a diagram's icon,
- * the icon block's name). The field is a group named with the label and the data-control, and
- * the picker's tiles carry `<data-control>.<name>` (and `.none` on an optional field); while the
- * card is closed the tiles stay mounted and hidden, so set(label, 'x-circle') from the window API
- * clicks a tile and lands in the same onChange as a click (docs/DROPDOWNS.md 4.4).
+ * An icon field: the current glyph and its name on a button that opens the shared IconPicker. Two
+ * field shapes share it: the Icon object { name, color? } and a bare IconName string. The picker's
+ * tiles carry `<data-control>.<name>` (and `.none` on an optional field); while the card is closed
+ * the tiles stay mounted and hidden, so set(label, 'x-circle') from the window API clicks a tile.
  */
 export { Glyph } from '../IconPicker';
 
@@ -41,15 +37,11 @@ function readValue(value: unknown): IconValue {
   return {};
 }
 
-/**
- * The picker card under the button, in the popover layer of the stacking scale (docs/DESIGN.md
- * 2.3, 2.4): over the panel's rows and its edge, and on the button while the panel scrolls. Its
- * search field takes the focus as it mounts, so it stands under the button until placed.
- */
+/** The picker's card, over the panel's rows; it stands under the button until it is placed. */
 function IconCard({ anchor, children }: { anchor: HTMLElement; children: ReactNode }) {
   const card = useRef<HTMLDivElement>(null);
-  const start = useStart(anchor, 'below', 4);
-  usePlate(card, { layer: 'popover', anchor, side: 'below', align: 'end', gap: 4 });
+  const start = useStart(anchor, 'below', 8);
+  usePlate(card, { layer: 'popover', anchor, side: 'below', align: 'end', gap: 8 });
   return (
     <div ref={card} className="ts-ctl-icon-card pt-float" style={start}>
       {children}
@@ -83,7 +75,7 @@ export function IconControl({ spec, onChange, disabled }: ControlProps) {
     <span className="ts-ctl-icon" role="group" aria-label={spec.label} data-control={spec.control}>
       <button
         type="button"
-        className="ts-ctl-icon-btn"
+        className="pt-ib ts-ctl-icon-btn"
         aria-label={`${spec.label} picker`}
         aria-expanded={open}
         aria-haspopup="dialog"
@@ -92,13 +84,11 @@ export function IconControl({ spec, onChange, disabled }: ControlProps) {
         onClick={(event) => setAnchor(open ? null : event.currentTarget)}
         {...tipProps({
           name: spec.inspector.label,
-          doc:
-            spec.inspector.help ??
-            'Opens the picker over the theme sprite: 63 Heroicons plus the GT mark, with the tone.',
+          doc: spec.inspector.help ?? 'Opens the symbols',
         })}
       >
-        {value.name ? <Glyph name={value.name} /> : <span className="ts-ctl-icon-none" />}
-        <span className="ts-ctl-icon-name">{value.name ?? 'none'}</span>
+        {value.name ? <Glyph name={value.name} size={18} /> : null}
+        <span className="ts-ctl-icon-name">{value.name ?? 'None'}</span>
         {value.color ? <span className="ts-ctl-icon-tone">{value.color}</span> : null}
       </button>
       {anchor !== null ? (

@@ -10,5 +10,5 @@
   position: fixed;
   inset: 0;
   z-index: 1;
-  background: var(--pt-panel-ink, #101010);
+  background: var(--pt-ground-show, #101010);
 }

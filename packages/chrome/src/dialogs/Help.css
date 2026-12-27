@@ -1,0 +1,35 @@
+/* Help > Help: ten tasks in two columns, the task over the way to do it. */
+.ts-howto {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ts-howto li {
+  color: var(--pt-ink-2);
+  text-wrap: pretty;
+}
+
+.ts-howto b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--pt-ink);
+  font-size: var(--pt-fs-lg);
+  font-weight: inherit;
+  line-height: 1.35;
+}
+
+.ts-howto-docs {
+  align-self: flex-start;
+  text-decoration: none;
+}
+
+@media (max-width: 720px) {
+  .ts-howto {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}

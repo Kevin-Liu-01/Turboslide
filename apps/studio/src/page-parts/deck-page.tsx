@@ -9,14 +9,11 @@ import { DeckViewer } from '../components/DeckViewer';
 import { refusalSentence } from '../editor/refusal';
 import type { DeckPayload, GetDeckInput } from '../server/decks';
 import { isNoLongerPublished, validateDeckSearch } from './deck-search';
-import { DeckStrip } from './deck-strip';
 import { useDeckId, useSearch } from './navigation';
 import type { LoadRefusal } from './page-load';
 import { RouteRefused } from './refused-page';
 import { REFUSED_PAGE, isAddressRefusal } from './refused-words';
 import { useSearchWriter } from './search-writer';
-
-import './deck-page.css';
 
 /** The viewer's search params, read in the browser so a mode change writes them in place. */
 function useDeckSearch() {
@@ -26,7 +23,7 @@ function useDeckSearch() {
 
 /**
  * The viewer page's client part (formerly `DeckPage` of routes/deck.$deckId.tsx): the shell over
- * the first slide's payload, the mode written into the address in place, and the deck strip.
+ * the first slide's payload, with the mode written into the address in place.
  */
 export function DeckPage({ payload, rest }: { payload: DeckPayload; rest: GetDeckInput | null }) {
   const search = useDeckSearch();
@@ -34,22 +31,16 @@ export function DeckPage({ payload, rest }: { payload: DeckPayload; rest: GetDec
   const onModeChange = (mode: ShellMode) => {
     writeSearch({ mode: mode === 'slide' ? undefined : mode });
   };
-  /* the viewer's root (deck-page.css): every rule of the restyle names it, so /embed, which
-     renders the same DeckViewer, and the editor, which shares the shell's components, draw as
-     before; the strip is its last child, after the shell it reads */
   return (
-    <div className="ts-deckview">
-      <DeckViewer
-        payload={payload}
-        rest={rest}
-        mode={search.mode}
-        theme={search.theme}
-        present={search.present === 1}
-        agent={search.agent === 1}
-        onModeChange={onModeChange}
-      />
-      <DeckStrip deck={payload.deck} />
-    </div>
+    <DeckViewer
+      payload={payload}
+      rest={rest}
+      mode={search.mode}
+      theme={search.theme}
+      present={search.present === 1}
+      agent={search.agent === 1}
+      onModeChange={onModeChange}
+    />
   );
 }
 

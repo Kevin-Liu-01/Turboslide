@@ -13,9 +13,11 @@ import { createRunner } from './agents';
 import type { AgentHandle, Runner } from './agents';
 import {
   TRY_READY,
+  TRY_THEMED,
   framingWindow,
   isTryChapter,
   isTryPress,
+  isTryTheme,
   isTryVisible,
   topWindow,
 } from './frame';
@@ -388,9 +390,33 @@ function createTrySession(options: { win: Window; still: boolean }): TrySession 
     });
   };
 
+  /* the theme the page around the frame last heard of (`ts-try:themed`) */
+  let toldTheme = room.server.document().deck.theme;
+  /** The page's covers put the deck in a theme as the visitor, so Undo takes it back. */
+  const put = async (theme: string): Promise<void> => {
+    const deck = room.server.document().deck;
+    if (deck.theme === theme) {
+      toldTheme = theme;
+      framingWindow(win)?.postMessage({ type: TRY_THEMED, theme }, win.location.origin);
+      return;
+    }
+    const snap = visitorController?.getSnapshot();
+    if (snap === undefined) return;
+    const baseRevision = Math.max(snap.serverRevision, snap.document.deck.revision, deck.revision);
+    await visitorController?.invoke('deck.set', { path: '/theme', value: theme, baseRevision });
+  };
+  /* one after the other, so two covers pressed in one breath end on the second */
+  let turning = Promise.resolve();
+  const retheme = (theme: string): void => {
+    turning = turning.then(() => put(theme)).catch(() => undefined);
+  };
+
   const start = (): (() => void) => {
     for (const controller of controllers.values()) controller.start();
     const parent = framingWindow(win);
+    /* the editor a page frames keeps its toolbar clear (presence.css) */
+    if (new URLSearchParams(win.location.search).has('frame'))
+      win.document.documentElement.dataset.framed = '';
     const onMessage = (event: MessageEvent): void => {
       if (event.origin !== win.location.origin || event.source !== parent) return;
       if (isTryVisible(event.data)) {
@@ -398,6 +424,7 @@ function createTrySession(options: { win: Window; still: boolean }): TrySession 
         told.setOnScreen(event.data.visible);
       }
       if (isTryPress(event.data)) press(event.data.who);
+      if (isTryTheme(event.data)) retheme(event.data.theme);
       if (isTryChapter(event.data)) {
         /* a chapter's frame: the chapter pauses the hero's loop, so the opening hold never starts
            it (a started loop waits on its gate the whole time the chapter plays) */
@@ -416,6 +443,19 @@ function createTrySession(options: { win: Window; still: boolean }): TrySession 
     win.addEventListener('message', onMessage);
     win.document.addEventListener('visibilitychange', onVisibility);
     onVisibility();
+    /* every theme the deck takes, by a cover, the Theme panel, an undo or an agent: the page
+       hears it once the editor has drawn it */
+    const leaveThemes = room.channel.subscribe(deckId, (event) => {
+      if (event.type !== 'op') return;
+      win.requestAnimationFrame(() =>
+        win.requestAnimationFrame(() => {
+          const { theme } = room.server.document().deck;
+          if (theme === toldTheme) return;
+          toldTheme = theme;
+          parent?.postMessage({ type: TRY_THEMED, theme }, win.location.origin);
+        }),
+      );
+    });
     /* ready once the editor drew its filmstrip, every dithered picture drew its first frame (until
        then it shows its continuous source, dither-runtime.ts) and the visitor's roster holds both
        agents */
@@ -443,6 +483,7 @@ function createTrySession(options: { win: Window; still: boolean }): TrySession 
       void told.stop();
       void runner.stop();
       guests.stop();
+      leaveThemes();
       win.removeEventListener('message', onMessage);
       win.document.removeEventListener('visibilitychange', onVisibility);
       view.dispose();

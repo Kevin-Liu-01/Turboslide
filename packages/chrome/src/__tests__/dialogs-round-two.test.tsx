@@ -8,6 +8,7 @@ import { workedDocument } from '@turboslide/schema/fixtures';
 
 import { BackgroundDialog } from '../dialogs/Background';
 import { CustomSpacingDialog } from '../dialogs/CustomSpacing';
+import { FindReplaceDialog } from '../dialogs/FindReplace';
 import { SpecialCharactersDialog } from '../dialogs/SpecialCharacters';
 import { SPECIAL_CHARACTERS, searchSpecialCharacters } from '../dialogs/special-characters-data';
 import { WordArtBar } from '../dialogs/WordArtBar';
@@ -365,5 +366,20 @@ describe('WordArtBar', () => {
     fireEvent.keyDown(field, { key: 'Escape' });
     expect(onCancel).toHaveBeenCalled();
     noTitles();
+  });
+});
+
+describe('FindReplaceDialog', () => {
+  it('goes from the words to find to the words that replace them with one Tab', () => {
+    render(
+      <Host input={input()}>
+        <FindReplaceDialog />
+      </Host>,
+    );
+    const find = screen.getByRole('textbox', { name: 'Find' });
+    fireEvent.change(find, { target: { value: 'the' } });
+    const stops = [...document.querySelectorAll('.ts-dialog input, .ts-dialog button')];
+    const next = stops[stops.indexOf(find) + 1];
+    expect(next?.getAttribute('aria-label')).toBe('Replace with');
   });
 });

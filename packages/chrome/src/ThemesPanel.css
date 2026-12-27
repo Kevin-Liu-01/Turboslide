@@ -1,117 +1,33 @@
-/* ThemesPanel (ThemesPanel.tsx): the theme thumbnails in the right panel (gslides-parity SPEC
-   5.7). Each tile is a 16:9 --pt-edge frame around the live clone of slide 1 in one appearance,
-   the current one ringed in ink at 2 px offset; the name under it in 12 px; group heads in 12 px
-   titanium. Import theme is a disabled text button at the bottom right. Radius 0; colors are
-   tokens only. */
-.ts-themes-group {
-  padding: 12px 16px 4px;
-}
-
-.ts-themes-head {
-  margin: 0 0 8px;
-  font: 12px/1 var(--pt-text);
-  color: var(--pt-titanium);
-}
-
-.ts-themes-tiles {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.ts-themes-tile {
-  appearance: none;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--pt-ink-2);
-  font: 12px/1.3 var(--pt-text);
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-}
-
-.ts-themes-frame {
-  position: relative;
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-paper);
-  overflow: hidden;
-}
-
-.ts-themes-frame .ts-sheet.is-clone {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.ts-themes-frame[data-theme='dark'] {
-  background: #070707;
-}
-
-.ts-themes-frame[data-theme='light'] {
-  background: #ffffff;
-}
-
-.ts-themes-plate {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  color: var(--pt-titanium);
-  font: 500 14px/1 var(--pt-display);
-}
-
-.ts-themes-tile:hover .ts-themes-frame {
-  border-color: var(--pt-ink);
-}
-
-.ts-themes-tile.is-current .ts-themes-frame {
-  border-color: var(--pt-ink);
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.ts-themes-tile:focus-visible {
-  outline: none;
-}
-
-.ts-themes-tile:focus-visible .ts-themes-frame {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.ts-themes-name {
-  color: var(--pt-ink-2);
-}
-
-.ts-themes-tile.is-current .ts-themes-name {
-  color: var(--pt-ink);
-}
-
-/* The Brand kit panel (ThemesPanel.tsx; docs/archive/rounds/PRODUCT.md 4.1): nine sections under 12 px titanium
-   heads, the logo preview at 132 by 84 on the deck's appearance, six colour rows of a swatch,
-   the role and a hex field, the Font dropdowns, the footer and counter fields, the frame checks
-   with one sentence each, the lexicon and the Reset button at the foot. Tokens only; the fields,
-   dropdowns, hex fields and the words field at the control corner (--pt-radius, 6 px, DESIGN.md 3.1),
-   as the panel's buttons are. */
+/* The Theme panel: the deck's own slides in its theme, the library of themes, and the brand kit
+   over them. The fields are the inspector's (inspector/fields.css); this sheet places them and
+   draws the slide pairs, the logo and the colour rows. */
 .ts-brand-section {
-  padding: 12px 16px 8px;
-  border-bottom: 1px solid var(--pt-hair-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 var(--pt-pad) 24px;
 }
 
 .ts-brand-head {
-  margin: 0 0 8px;
-  font: 12px/1 var(--pt-text);
-  color: var(--pt-titanium);
+  margin: 0 0 4px;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1.3 var(--pt-text);
+}
+
+/* a name only a screen reader needs: the control under it says the same */
+.ts-brand-head.is-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ts-brand-section:has(> .is-unseen) {
+  position: relative;
+  padding-bottom: 16px;
 }
 
 .ts-brand-head-row {
@@ -119,292 +35,40 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
 }
 
 .ts-brand-head-row .ts-brand-head {
   margin: 0;
 }
 
-.ts-brand-switch {
-  display: inline-flex;
-  gap: 4px;
-}
-
-.ts-brand .ts-fo-button.is-small {
-  height: 24px;
-  padding: 0 8px;
-  font-size: 12px;
-}
-
-.ts-brand-logo-row {
+.ts-themes-slot {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.ts-brand-logo-preview {
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  width: 132px;
-  height: 84px;
-  flex: 0 0 auto;
-  border: 1px solid var(--pt-hair);
-  color: #8a8f98;
-}
-
-.ts-brand-logo-preview[data-theme='light'] {
-  background: #ffffff;
-}
-
-.ts-brand-logo-preview[data-theme='dark'] {
-  background: #070707;
-}
-
-.ts-brand-logo-preview.is-empty {
-  background:
-    linear-gradient(
-      to top right,
-      transparent calc(50% - 1px),
-      var(--pt-hair) 50%,
-      transparent calc(50% + 1px)
-    ),
-    var(--pt-paper);
-}
-
-.ts-brand-logo-preview img {
-  display: block;
-  max-width: 116px;
-  max-height: 68px;
-  object-fit: contain;
-}
-
-.ts-brand-logo-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.ts-brand-two {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.ts-brand-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  margin: 6px 0;
-}
-
-.ts-brand-label {
-  font-size: 12px;
-  color: var(--pt-titanium);
-}
-
-.ts-brand-input,
-.ts-brand-textarea {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 30px;
-  padding: 0 8px;
-  border: 1px solid var(--pt-hair);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 13px/1.4 var(--pt-text);
-}
-
-.ts-brand-textarea {
-  padding: 6px 8px;
-  resize: vertical;
-}
-
-/* the panel's dropdowns are the shared Select (DROPDOWNS.md 3.7) at the panel's 30 px row, as wide
-   as its fields */
-.ts-brand-field .ts-dropdown-trigger {
-  width: 100%;
-  height: 30px;
-  min-height: 30px;
-}
-
-.ts-brand-input:focus-visible,
-.ts-brand-textarea:focus-visible,
-.ts-brand-hex:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  flex: 1 1 0;
 }
 
 .ts-brand-line {
-  margin: 4px 0 6px;
-  font: 12px/1.4 var(--pt-text);
-  color: var(--pt-titanium);
-}
-
-.ts-brand-colors {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.ts-brand-color {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 96px;
-  align-items: center;
-  gap: 8px;
-}
-
-/* the role's swatch opens the colour plate's free field (pickers/ColorField.tsx), where a native
-   colour well stood (docs/DROPDOWNS.md question 1) */
-.ts-brand-swatch {
-  box-sizing: border-box;
-  display: block;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 1px solid var(--pt-hair);
-  cursor: pointer;
-}
-
-.ts-brand-swatch:disabled {
-  cursor: default;
-}
-
-.ts-brand-swatch.is-own,
-.ts-brand-swatch:focus-visible,
-.ts-brand-swatch[aria-expanded='true'] {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.ts-brand-role {
-  font: 13px/1.2 var(--pt-text);
-  color: var(--pt-ink);
-}
-
-.ts-brand-hex {
-  box-sizing: border-box;
-  width: 96px;
-  height: 26px;
-  padding: 0 6px;
-  border: 1px solid var(--pt-hair);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 12px/1 var(--pt-mono);
-}
-
-.ts-brand-font .ts-font-control {
-  width: 100%;
-  border: 1px solid var(--pt-hair);
-}
-
-.ts-brand .ts-brand-font {
-  display: flex;
-  width: 100%;
-}
-
-.ts-brand-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 6px 0 2px;
-  color: var(--pt-ink);
-  font: 13px/1.3 var(--pt-text);
-}
-
-.ts-brand-check input {
   margin: 0;
-  accent-color: var(--pt-ink);
-}
-
-/* the kit check (BrandKitCheck.tsx): one row per finding, its sentence and its Fix */
-.ts-brand-check-list {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ts-brand-finding {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  font: 12px/1.4 var(--pt-text);
-  color: var(--pt-ink);
-}
-
-.ts-brand-finding .ts-fo-button {
-  flex: none;
-}
-
-.ts-brand-foot {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 12px 16px 16px;
-}
-
-.ts-brand-reset {
-  height: 28px;
-}
-
-/* the deck's theme by name (docs/DESIGN.md 7.6 item 2) */
-.ts-theme-current-name {
-  margin: 0;
-  font: 500 14px/1.3 var(--pt-text);
-  color: var(--pt-ink);
-}
-
-/* The theme library (ThemesPanel.tsx ThemeLibrary; docs/DESIGN.md 7.6): the deck's own tile and
-   nine tiles, each two live clones at 140 by 79 side by side in a --pt-edge frame with the name
-   under them; the current theme's pair draws the layout tiles' 2 px ink border. Thumbnails keep
-   the square corner of structure (DESIGN.md 3.1). */
-.ts-theme-library {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.ts-theme-tile {
-  appearance: none;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
   color: var(--pt-ink-2);
-  font: 12px/1.3 var(--pt-text);
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.45 var(--pt-text);
 }
 
+/* the sentence under a switch starts where the switch's name does */
+.ts-fo-check + .ts-brand-line {
+  margin: 0 0 8px;
+  padding: 0 14px;
+}
+
+/* ---- the theme's two slides, side by side as one picture ---- */
 .ts-theme-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  box-sizing: border-box;
-  padding: 2px;
-  border: 2px solid transparent;
+  gap: 2px;
 }
 
 .ts-theme-clone {
   position: relative;
   display: block;
-  box-sizing: border-box;
   aspect-ratio: 16 / 9;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-plate);
   overflow: hidden;
 }
 
@@ -415,58 +79,237 @@
   height: 100%;
 }
 
-.ts-theme-tile:hover .ts-theme-clone {
-  border-color: var(--pt-ink);
-}
-
-.ts-theme-tile.is-current .ts-theme-pair {
-  border-color: var(--pt-ink);
-}
-
-.ts-theme-tile:focus-visible {
-  outline: none;
-}
-
-.ts-theme-tile:focus-visible .ts-theme-pair {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 1px;
-}
-
-.ts-theme-name {
-  color: var(--pt-ink-2);
-}
-
-.ts-theme-tile.is-current .ts-theme-name {
-  color: var(--pt-ink);
-}
-
-.ts-theme-own {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.ts-theme-own .ts-theme-pair {
-  padding: 0;
-  border: 0;
-}
-
 .ts-theme-kit-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-top: 10px;
-  font: 13px/1.3 var(--pt-text);
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.ts-theme-now {
+  min-width: 0;
+}
+
+.ts-theme-current-name {
+  margin: 0;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-lg) / 1.3 var(--pt-text);
+}
+
+.ts-theme-library {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ts-theme-tile {
+  width: 100%;
+}
+
+.ts-theme-name {
+  color: var(--pt-ink-2);
+  font-size: var(--pt-fs);
+}
+
+.ts-theme-tile:is(.is-current, :hover) .ts-theme-name {
   color: var(--pt-ink);
 }
 
+/* ---- the brand kit ---- */
 .ts-theme-kit-start {
-  padding: 16px 16px 0;
+  padding: 12px var(--pt-pad) 16px;
 }
 
 .ts-theme-kit-head {
   margin: 0;
-  font: 500 14px/1.3 var(--pt-text);
   color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-xl) / 1.2 var(--pt-display);
+}
+
+.ts-brand-logo-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* the logo stands on the paper of the deck's appearance */
+.ts-brand-logo-preview {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 120px;
+  padding: 16px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
+  color: #8a8f98;
+}
+
+.ts-brand-logo-preview[data-kind='picture'][data-theme='light'] {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pt-ink) 8%, transparent);
+}
+
+.ts-brand-logo-preview[data-kind='picture'][data-theme='dark'] {
+  background: #070707;
+}
+
+/* no logo: a stroke across the empty box */
+.ts-brand-logo-preview.is-empty {
+  background:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--pt-tone-3) calc(50% - 1px),
+      var(--pt-tone-3) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ),
+    var(--pt-tone);
+}
+
+.ts-brand-logo-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 88px;
+  object-fit: contain;
+}
+
+.ts-brand-switch {
+  flex: 0 0 auto;
+}
+
+.ts-brand-switch .ts-fo-toggle {
+  height: 26px;
+}
+
+.ts-brand-colors {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* one role: its colour, its name and its digits in one pill */
+.ts-brand-color {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  height: var(--pt-ctl-h);
+  padding: 0 14px 0 6px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-brand-color:is(:hover, :has([aria-expanded='true'])) {
+  background: var(--pt-tone-2);
+}
+
+.ts-brand-color:has(.ts-brand-hex:focus) {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
+}
+
+.ts-brand-swatch {
+  width: calc(var(--pt-ctl-h) - 12px);
+  height: calc(var(--pt-ctl-h) - 12px);
+}
+
+.ts-brand-swatch:disabled {
+  cursor: default;
+}
+
+.ts-brand-role {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--pt-ink);
+}
+
+/* the digits are quiet while they are the theme's, and in ink once the kit sets its own */
+.ts-brand-hex {
+  flex: 0 0 76px;
+  box-sizing: border-box;
+  width: 76px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--pt-dim);
+  font: var(--pt-weight) var(--pt-fs) / 1.4 var(--pt-text);
+  font-variant-numeric: var(--pt-numerals);
+  text-align: right;
+}
+
+.ts-brand-color.is-own .ts-brand-hex,
+.ts-brand-hex:focus {
+  color: var(--pt-ink);
+}
+
+/* a face: the font control fills the pill and its name lies over the left of it */
+.ts-brand-face {
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ts-brand-face:hover:not(.is-disabled) {
+  background: none;
+}
+
+.ts-brand-face > .ts-fo-field-label {
+  position: absolute;
+  left: 14px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ts-brand-face > .ts-brand-font {
+  flex: 1 1 auto;
+}
+
+.ts-brand-font .ts-font-control {
+  flex: 1 1 auto;
+  width: 100%;
+  height: var(--pt-ctl-h);
+  padding: 0 10px 0 72px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
+}
+
+.ts-brand-font .ts-font-control:is(:hover, .is-on) {
+  background: var(--pt-tone-2);
+  color: var(--pt-ink);
+}
+
+.ts-brand-font .ts-font-label {
+  flex: 1 1 auto;
+  text-align: right;
+}
+
+/* ---- the kit check: one row per finding with its one-press fix ---- */
+.ts-brand-check-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ts-brand-finding {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 8px 10px 14px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.45 var(--pt-text);
+}
+
+.ts-brand-foot {
+  padding: 0 var(--pt-pad) var(--pt-pad);
 }

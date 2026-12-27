@@ -1,149 +1,138 @@
-/* The asset control: the dropdown (Select.css draws it) over the asset card. The card shows the
-   twins side by side in 16:9 frames with the frame role (--pt-edge, the one line a picture
-   takes), the theme word under each in titanium, then the facts as a two-column list with no
-   rules of its own (the row it sits in owns the rule below). */
-.ts-ctl-asset {
+.ts-ctl-asset,
+.ts-asset-card,
+.ts-intake {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
   gap: 8px;
   width: 100%;
+  min-width: 0;
 }
 
-.ts-asset-card {
+.ts-ctl-asset-row {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-bottom: 4px;
+  align-items: center;
+  gap: 4px;
 }
 
+.ts-ctl-asset-row > .pt-ib {
+  flex: 0 0 auto;
+}
+
+.ts-ctl-asset-row .ts-ctl-asset-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ---- the chosen asset: its twins over what is known of it ---- */
 .ts-asset-twins {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
   gap: 8px;
 }
 
 .ts-asset-twin {
-  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  margin: 0;
 }
 
 .ts-asset-twin img {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   aspect-ratio: 16 / 9;
+  border-radius: var(--pt-radius-slide);
+  background: var(--pt-tone);
   object-fit: cover;
-  box-sizing: border-box;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-plate);
 }
 
-/* the neutral twin sits on paper in light and on ink in dark, as the sheet shows it */
+/* a see-through twin stands on its own theme's ground */
 .ts-asset-twin[data-theme='dark'] img {
   background: var(--pt-panel-ink);
 }
 
 .ts-asset-twin figcaption {
-  font-size: 11px;
-  color: var(--pt-titanium);
+  color: var(--pt-ink-2);
+  font-size: var(--pt-fs-sm);
+}
+
+.ts-asset-twin figcaption::first-letter {
+  text-transform: uppercase;
 }
 
 .ts-asset-facts {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 2px 10px;
-  margin: 0;
-  font-size: 12px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 4px 0 0;
+  font-size: var(--pt-fs-sm);
+  font-variant-numeric: var(--pt-numerals);
   line-height: 1.45;
 }
 
 .ts-asset-facts dt {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
 .ts-asset-facts dd {
   margin: 0;
-  color: var(--pt-ink-2);
+  color: var(--pt-ink);
   overflow-wrap: anywhere;
 }
 
-/* the dropdown and the Browse square on one line; the picker opens under them */
-.ts-ctl-asset-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* the dropdown takes the row's width beside the square; three classes, so the rule outranks the
-   compact trigger's 220 px cap whatever order the two stylesheets load in */
-.ts-ctl-asset .ts-ctl-asset-row .ts-ctl-asset-select {
-  flex: 1 1 auto;
-  max-width: none;
-}
-
-.ts-asset-mono {
-  font-family: var(--pt-mono);
-  font-size: 11.5px;
-}
-
-/* ---- the intake (M5 item 1): a dashed --pt-hair drop zone on the plate ground, then the
-   license fields as inspector rows; the zone takes ink while a drag is over it (ink is a state) ---- */
-.ts-intake {
-  display: flex;
-  flex-direction: column;
-  padding: 6px 0 8px;
-}
-
+/* ---- adding one ---- */
 .ts-intake-drop {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 96px;
-  padding: 12px;
-  margin-bottom: 4px;
-  border: 1px dashed var(--pt-hair);
-  background: var(--pt-plate);
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 140px;
+  padding: 16px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
   color: var(--pt-ink-2);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: var(--pt-fs);
+  line-height: 1.4;
   text-align: center;
   cursor: copy;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-intake-drop.is-over {
-  border-color: var(--pt-ink);
+  background: var(--pt-tone-3);
+  box-shadow: inset 0 0 0 3px var(--pt-accent-fill);
   color: var(--pt-ink);
 }
 
 .ts-intake-drop:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-intake-thumb {
   display: block;
   max-width: 100%;
   max-height: 140px;
-  box-sizing: border-box;
-  border: 1px solid var(--pt-edge);
+  border-radius: var(--pt-radius-slide);
 }
 
 .ts-intake-file {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 10px;
-  border: 1px solid var(--pt-hair);
-  border-radius: var(--pt-radius);
+  max-width: 100%;
   background: var(--pt-paper);
-  color: var(--pt-ink);
-  font-size: 12px;
-  cursor: pointer;
+}
+
+.ts-intake-file:focus-within {
+  outline: 2px solid var(--pt-ink);
+}
+
+.ts-intake-file > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ts-intake-file input {
@@ -153,40 +142,19 @@
   cursor: pointer;
 }
 
-.ts-intake-field {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 260px;
-  height: 22px;
-  padding: 0 8px;
-  border: 1px solid var(--pt-field);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 12px var(--pt-text);
-}
-
-.ts-intake-field:focus-visible {
-  outline: none;
-  border-color: var(--pt-ink);
-}
-
 .ts-intake-actions {
-  display: flex;
   align-items: center;
-  gap: 10px;
-  padding-top: 8px;
+  padding-top: 4px;
 }
 
 .ts-intake-need,
 .ts-intake-error {
   margin: 0;
-  font-size: 12px;
+  color: var(--pt-ink-2);
+  font-size: var(--pt-fs-sm);
   line-height: 1.45;
-  color: var(--pt-titanium);
 }
 
 .ts-intake-error {
-  color: var(--pt-ink);
-  padding-top: 6px;
+  color: var(--pt-status-refused);
 }

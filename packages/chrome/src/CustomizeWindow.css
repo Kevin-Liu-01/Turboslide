@@ -1,0 +1,254 @@
+/* Customize: a window beside the page, with the colour field across its top. */
+.ts-customize {
+  position: fixed;
+  top: calc(var(--pt-title-h) + var(--pt-gap));
+  right: var(--pt-gap);
+  z-index: var(--ts-layer-dialog);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 392px;
+  max-width: calc(100vw - 2 * var(--pt-gap));
+  max-height: calc(100dvh - var(--pt-title-h) - 2 * var(--pt-gap));
+  overflow: hidden;
+  outline: none;
+  font: var(--pt-weight) var(--pt-fs) / 1.3 var(--pt-text);
+  transform-origin: 90% 0;
+  animation: ts-customize-in var(--pt-dur-in) var(--pt-spring);
+}
+
+.ts-customize[data-exiting] {
+  animation: ts-customize-out var(--pt-dur-out) var(--pt-ease) forwards;
+}
+
+@keyframes ts-customize-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.96);
+  }
+}
+
+@keyframes ts-customize-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.ts-customize-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 12px 12px var(--pt-pad);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.ts-customize-head:active {
+  cursor: grabbing;
+}
+
+.ts-customize-head h2 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--pt-fs-lg);
+  font-weight: var(--pt-weight);
+}
+
+.ts-customize-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px var(--pt-pad) var(--pt-pad);
+}
+
+/* ---- the colour field ---- */
+.ts-customize-field {
+  position: relative;
+  height: 148px;
+  border-radius: var(--pt-radius-md);
+  background:
+    linear-gradient(to bottom, transparent, oklch(0.8 0 0)),
+    linear-gradient(
+      to right,
+      oklch(0.72 0.17 0),
+      oklch(0.72 0.17 30),
+      oklch(0.76 0.16 60),
+      oklch(0.82 0.16 90),
+      oklch(0.8 0.18 120),
+      oklch(0.76 0.18 150),
+      oklch(0.74 0.12 180),
+      oklch(0.74 0.12 210),
+      oklch(0.72 0.14 240),
+      oklch(0.66 0.17 270),
+      oklch(0.66 0.18 300),
+      oklch(0.7 0.18 330),
+      oklch(0.72 0.17 360)
+    );
+  cursor: crosshair;
+  touch-action: none;
+}
+
+:root[data-theme='dark'] .ts-customize-field {
+  background:
+    linear-gradient(to bottom, transparent, oklch(0.36 0 0)),
+    linear-gradient(
+      to right,
+      oklch(0.6 0.17 0),
+      oklch(0.6 0.17 30),
+      oklch(0.64 0.14 60),
+      oklch(0.68 0.14 90),
+      oklch(0.66 0.16 120),
+      oklch(0.62 0.15 150),
+      oklch(0.62 0.1 180),
+      oklch(0.62 0.1 210),
+      oklch(0.6 0.13 240),
+      oklch(0.55 0.17 270),
+      oklch(0.55 0.18 300),
+      oklch(0.58 0.18 330),
+      oklch(0.6 0.17 360)
+    );
+}
+
+.ts-customize-field[data-off] {
+  filter: grayscale(1);
+}
+
+/* the thumb stands where the room is, so it follows the slides on its own */
+.ts-customize-thumb {
+  position: absolute;
+  top: calc((1.6 - var(--ts-room-k, 1)) * 100% / 1.2);
+  left: calc(var(--ts-room-h) * 100% / 360);
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  background: oklch(0.68 var(--ts-room-c) var(--ts-room-h));
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 0 5px rgb(0 0 0 / 0.3);
+  pointer-events: none;
+}
+
+.ts-customize-field[data-off] .ts-customize-thumb {
+  opacity: 0;
+}
+
+/* the two numbers a keyboard and a screen reader move; the pointer has the field */
+.ts-customize-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ts-customize-field:has(.ts-customize-range:focus-visible) {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 3px;
+}
+
+.ts-customize-pair {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* ---- the choices ---- */
+.ts-customize .pt-seg {
+  display: flex;
+  min-width: 0;
+}
+
+.ts-customize .pt-seg .pt-ib {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.ts-customize-group {
+  display: grid;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.ts-customize-group h3 {
+  margin: 0 0 4px;
+  font-size: var(--pt-fs-lg);
+  font-weight: var(--pt-weight);
+}
+
+.ts-customize-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  min-height: var(--pt-ctl-h);
+}
+
+label.ts-customize-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  cursor: pointer;
+}
+
+.ts-customize-row > span {
+  color: var(--pt-ink-2);
+}
+
+/* ---- the toolbar's own keys ---- */
+.ts-customize-tools {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ts-customize-tools .pt-ib {
+  background: var(--pt-tone);
+  cursor: grab;
+  touch-action: none;
+}
+
+.ts-customize-tools .pt-ib[aria-pressed='false'] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--pt-tone-2);
+  color: var(--pt-dim);
+}
+
+.ts-customize-tools .pt-ib[data-held] {
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
+  cursor: grabbing;
+}
+
+/* on a phone it is a sheet under half of the page, which stays in sight above it */
+@media (width <= 720px) {
+  .ts-customize {
+    top: auto;
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    width: auto;
+    max-width: none;
+    max-height: 56dvh;
+    transform-origin: 50% 100%;
+  }
+
+  .ts-customize-head {
+    cursor: default;
+  }
+
+  .ts-customize-field {
+    height: 112px;
+  }
+
+  @keyframes ts-customize-in {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+  }
+}

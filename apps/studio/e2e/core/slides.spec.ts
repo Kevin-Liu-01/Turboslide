@@ -281,13 +281,14 @@ test(title('slides.import.tiles-in-view-first'), async () => {
   page.on('requestfinished', onDone);
   page.on('requestfailed', onFailed);
   try {
-    /* the wheel over the list, to its end over 8 s */
+    /* the wheel over the list, to its end over 5 s: faster than a late answer, so tiles leave
+       with their pictures still out */
     const box = (await list.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     const height = await list.evaluate((el) => el.scrollHeight - el.clientHeight);
     for (let i = 0; i < 40; i += 1) {
       await page.mouse.wheel(0, Math.ceil(height / 40) + 4);
-      await page.waitForTimeout(200);
+      await page.waitForTimeout(120);
     }
     await list.evaluate((el) => {
       el.scrollTop = el.scrollHeight;

@@ -23,10 +23,9 @@ import './Overlay.css';
 
 /**
  * The overlay over the stage in edit mode (SPEC 6.4; gslides-parity SPEC-2 section 6), drawn from
- * the boxes the viewer's Editor measured, in the chrome's tokens: a --pt-hair outline under the
- * pointer, the --pt-ink selection ring with a 13px chip naming the object in Google's words
- * outside it, the lint boxes of the slide while the lint layer is on (severity 3 in ink, 1 and 2
- * in titanium, the rule id in the chip), the insertion line and the outlined target slot of a
+ * the boxes the viewer's Editor measured, in the chrome's tokens: an outline under the pointer,
+ * the selection ring with a chip naming the object outside it, the lint boxes of the slide while
+ * the lint layer is on (the rule id in the chip), the insertion line and the target slot of a
  * grammar reorder, and the handles of the direct manipulation table (the seam, the plate edge and
  * grip, the key edge, the shot edge and crop area, the pair figures, the scales markers). Handles
  * are buttons, so the arrow keys nudge them (SPEC 6.4 keyboard nudges) and the window API can name
@@ -48,9 +47,7 @@ import './Overlay.css';
  * the seams are B2's handles drawn here as `h` rules). Every control carries the
  * chrome's tooltip (Tooltip.tsx tipProps); a native title is never used. Cmd Up and Cmd Down on a
  * focused move chip change the order through the view's onHandleOrder, Shift for the ends (SPEC
- * 10.1). Line law (SPEC 2.2): every rule here is 1px, the ring and an active handle draw ink as a
- * state, a resting handle draws --pt-hair, guides draw --pt-titanium, and the sheet's blocks draw
- * nothing.
+ * 10.1). The ring and the handles draw --pt-select with its white halo, so they read on any slide.
  */
 export type OverlayProps = { view: EditorOverlayView };
 
@@ -60,16 +57,18 @@ function place(box: Box, k: number): CSSProperties {
 }
 
 /** The chip's height plus its gap to the ring, in CSS pixels. */
-const CHIP_H = 18;
-const CHIP_GAP = 2;
+const CHIP_H = 24;
+const CHIP_GAP = 6;
 /**
  * The chip's clearance above the ring: the corner handle's half height plus a gap, so the chip
  * never covers the nw handle (docs/archive/rounds/POLISH.md 2.6 item 62; audit-media item 14 read "Image" over
  * the handle and the rotate stem on a picture under 161 px and on every logo).
  */
 const CHIP_CLEAR = Math.ceil(HANDLE_SQUARE / 2) + 4;
-/** A ring narrower than this many sheet px has its rotate stem under the chip's words, so the chip drops below. */
-const CHIP_BELOW_UNDER_SHEET_PX = 140;
+/** The chip's width before it is drawn: its letters at 12 px and its padding. A ring whose half is
+    narrower has the rotate handle over the words, so the chip drops below. */
+const CHIP_LETTER_W = 6.8;
+const CHIP_PAD_W = 20;
 /** The clearance a diagram label keeps from a stroke, in sheet pixels (DECK-GRAMMAR.md:45). */
 const CLEARANCE_PX = 12;
 /** The frame edge strips of an object: this many CSS pixels wide, centred on the ring (gslides-parity SPEC 10.2). */
@@ -80,9 +79,10 @@ export const FRAME_EDGE_PX = 8;
  * bottom left when the ring meets the sheet's top or is too narrow for the chip beside the
  * rotate stem (item 62).
  */
-function chipStyle(box: Box, k: number): CSSProperties {
+function chipStyle(box: Box, k: number, text: string): CSSProperties {
   const above = box[1] * k - CHIP_H - CHIP_CLEAR;
-  const narrow = box[2] < CHIP_BELOW_UNDER_SHEET_PX;
+  const chipWidth = text.length * CHIP_LETTER_W + CHIP_PAD_W;
+  const narrow = (box[2] * k) / 2 < chipWidth + ROTATE_HANDLE_PX / 2;
   return {
     left: box[0] * k,
     top: above >= 0 && !narrow ? above : (box[1] + box[3]) * k + CHIP_CLEAR,
@@ -116,8 +116,8 @@ function readoutStyle(box: Box, k: number): CSSProperties {
 }
 
 /** The height of a bar button under the ring and its gap (the Edit data button, docs/archive/rounds/FEATURES.md 2.2 rank 7). */
-const BAR_H = 22;
-const BAR_GAP = 6;
+const BAR_H = 32;
+const BAR_GAP = 10;
 
 /** A bar button sits under the ring's bottom left corner, or above its top left when the ring meets the sheet's bottom. */
 function barStyle(box: Box, k: number, sheetHeight: number): CSSProperties {
@@ -190,8 +190,8 @@ function handleStyle(handle: Handle, k: number): CSSProperties {
     return {
       left: (handle.box[0] + handle.box[2] / 2) * k,
       top: (handle.box[1] + handle.box[3] / 2) * k,
-      width: 11,
-      height: 11,
+      width: HANDLE_SQUARE,
+      height: HANDLE_SQUARE,
       transform: 'translate(-50%, -50%)',
       cursor: handle.cursor,
     };
@@ -209,6 +209,59 @@ function handleStyle(handle: Handle, k: number): CSSProperties {
     };
   }
   return { ...place(handle.box, k), cursor: handle.cursor };
+}
+
+/** The space, in CSS pixels, a resize handle keeps from the edge of the stage. */
+const HANDLE_ROOM_PX = 14;
+
+/**
+ * An object that reaches past the stage keeps its resize handles in reach: a handle whose edge is
+ * off the stage stands at the stage's edge instead. The drag reads the pointer's travel, so the
+ * object's edge moves from where it is. An object entirely off the stage keeps its handles.
+ */
+export function handleInRoom(
+  style: CSSProperties,
+  handle: Handle,
+  object: Box | null,
+  room: Box | null,
+  k: number,
+): CSSProperties {
+  if (room === null || object === null || handle.dir === undefined) return style;
+  if (typeof style.left !== 'number' || typeof style.top !== 'number') return style;
+  const within = (at: number, low: number, high: number, from: number, to: number): number => {
+    const least = low * k + HANDLE_ROOM_PX;
+    const most = high * k - HANDLE_ROOM_PX;
+    const seen = Math.min(to * k, most) - Math.max(from * k, least);
+    return seen < 2 * HANDLE_ROOM_PX ? at : Math.min(most, Math.max(least, at));
+  };
+  const [rx, ry, rw, rh] = room;
+  const [x, y, w, h] = object;
+  return {
+    ...style,
+    left: /[ew]/.test(handle.dir) ? within(style.left, rx, rx + rw, x, x + w) : style.left,
+    top: /[ns]/.test(handle.dir) ? within(style.top, ry, ry + rh, y, y + h) : style.top,
+  };
+}
+
+/** The shortest side, in CSS pixels, that holds a side pill between its two corner knobs. */
+const PILL_SIDE_PX = 52;
+
+/** True for a side handle whose side is shorter than its pill and the two corner knobs. */
+function isTight(handle: Handle, box: Box | null, k: number): boolean {
+  if (handle.kind !== 'free-resize' || box === null) return false;
+  if (handle.dir === 'n' || handle.dir === 's') return box[2] * k < PILL_SIDE_PX;
+  if (handle.dir === 'e' || handle.dir === 'w') return box[3] * k < PILL_SIDE_PX;
+  return false;
+}
+
+/** An object side shorter than this many CSS pixels has no room for a finger's reach from both ends. */
+const REACH_SIDE_PX = 72;
+
+/** The short axes of the object a resize handle belongs to: `x`, `y` or both. */
+function shortAxes(handle: Handle, box: Box | null, k: number): string | undefined {
+  if (handle.kind !== 'free-resize' || box === null) return undefined;
+  const axes = [box[2] * k < REACH_SIDE_PX ? 'x' : '', box[3] * k < REACH_SIDE_PX ? 'y' : ''];
+  return axes.filter(Boolean).join(' ') || undefined;
 }
 
 /** The Cmd key on Apple platforms, Ctrl elsewhere, for the tooltips. */
@@ -355,6 +408,10 @@ type HandleButtonProps = {
   onKey: (e: ReactKeyboardEvent<HTMLButtonElement>, handle: Handle) => void;
   /** the rotation ring is a slider: the angle in degrees */
   angle?: number;
+  /** the side this handle stands on is too short for a pill */
+  tight?: boolean;
+  /** the axes on which the object is too small for the handles to reach inward under a finger */
+  short?: string;
   children?: ReactNode;
 };
 
@@ -365,6 +422,8 @@ function HandleButton({
   onDown,
   onKey,
   angle,
+  tight,
+  short,
   children,
 }: HandleButtonProps) {
   const tip = handleTip(handle);
@@ -376,6 +435,8 @@ function HandleButton({
       data-kind={handle.kind}
       data-shape={handle.shape}
       data-dir={handle.dir}
+      data-tight={tight === true ? '' : undefined}
+      data-short={short}
       data-index={handle.index}
       data-axis={handle.axis}
       data-alt-only={handle.alt ? '' : undefined}
@@ -552,10 +613,22 @@ export function Overlay({ view }: OverlayProps) {
         handle.blockId !== undefined && 'is-selected',
         view.activeHandle === handle.id && 'is-active',
       )}
-      style={handleStyle(local ? localHandle(handle) : handle, k)}
+      style={
+        local
+          ? handleStyle(localHandle(handle), k)
+          : handleInRoom(
+              handleStyle(handle, k),
+              handle,
+              view.crop ? view.crop.frame : ringBox,
+              view.room,
+              k,
+            )
+      }
       onDown={view.onHandleDown}
       onKey={onHandleKey}
       angle={angle}
+      tight={isTight(handle, ringBox, k)}
+      short={shortAxes(handle, ringBox, k)}
     />
   );
   const readout =
@@ -681,14 +754,14 @@ export function Overlay({ view }: OverlayProps) {
           <HandleButton
             handle={chipHandle}
             className={cn('ts-select-chip', view.activeHandle === chipHandle.id && 'is-active')}
-            style={chipStyle(chipBox, k)}
+            style={chipStyle(chipBox, k, chipText)}
             onDown={view.onHandleDown}
             onKey={onHandleKey}
           >
             {chipText}
           </HandleButton>
         ) : (
-          <span className="ts-select-chip is-static" style={chipStyle(chipBox, k)}>
+          <span className="ts-select-chip is-static" style={chipStyle(chipBox, k, chipText)}>
             {chipText}
           </span>
         )
@@ -760,7 +833,10 @@ export function Overlay({ view }: OverlayProps) {
         </div>
       ) : null}
       {view.crop && ringBox ? (
-        <span className="ts-select-chip is-static is-crop" style={chipStyle(view.crop.frame, k)}>
+        <span
+          className="ts-select-chip is-static is-crop"
+          style={chipStyle(view.crop.frame, k, CANVAS.cropChip)}
+        >
           {CANVAS.cropChip}
         </span>
       ) : null}

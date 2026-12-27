@@ -1346,6 +1346,16 @@ export async function run(t) {
   await fit();
 
   // ---- the selection colour on the two appearances
+  /** The room's selection colour as the page computes it (tokens.css `--pt-select`). */
+  const selectColour = () =>
+    page.evaluate(() => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--pt-select)';
+      document.body.append(probe);
+      const colour = getComputedStyle(probe).color;
+      probe.remove();
+      return colour;
+    });
   const appearance = async (value) => {
     const s = await t.state();
     await t.invoke('deck.set', { baseRevision: s.revision, path: '/defaults/appearance', value });
@@ -1356,7 +1366,7 @@ export async function run(t) {
   await t.step(
     'arrange.selection-colour.dark',
     'select an object on the dark appearance (the /new default)',
-    'the ring and chip are #2f5ce0',
+    'the ring and chip are the selection colour of the room, `--pt-select`',
     async () => {
       const theme = (await t.state()).theme;
       if (theme !== 'dark') await appearance('dark');
@@ -1364,7 +1374,7 @@ export async function run(t) {
       await t.selectObject('a1');
       const colour = await chipColour();
       return {
-        ok: colour === 'rgb(47, 92, 224)',
+        ok: colour !== null && colour === (await selectColour()),
         observed: `theme ${(await t.state()).theme}; chip ${colour}`,
       };
     },
@@ -1372,7 +1382,7 @@ export async function run(t) {
   await t.step(
     'arrange.selection-colour.light',
     'a setup write of the light appearance, then select an object',
-    'the ring and chip are #2f5ce0',
+    'the ring and chip are the selection colour of the room, `--pt-select`',
     async () => {
       await appearance('light');
       await rehome();
@@ -1381,7 +1391,7 @@ export async function run(t) {
       await t.clearAll();
       await appearance('dark');
       return {
-        ok: colour === 'rgb(47, 92, 224)',
+        ok: colour !== null && colour === (await selectColour()),
         observed: `chip ${colour} on the light appearance; dark restored`,
       };
     },

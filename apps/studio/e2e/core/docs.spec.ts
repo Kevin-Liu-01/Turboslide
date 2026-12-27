@@ -5,19 +5,19 @@ import type { Browser, BrowserContext, Page, Request } from '@playwright/test';
 
 import { coverage, extraHTTPHeaders, title } from './lib';
 import { isCoreId } from './matrix';
+import { openMenu } from '../open-menu';
 
 // The docs at /docs (docs/POLISH-2.md 5, 6.5): the `help.docs.*` rows of lane D. A row's test is
 // declared once its id is in the matrix (each push of the lane enters its own rows), so the file
 // carries every row's driver from the first push. The pages are read from the site itself: the
-// search index lists every page in the sidebar's order, which the rows walk. Since the site build
-// (docs/SITE.md section 6) the docs draw the Workbench reference: the site's 56 px bar, the
-// navigation, the article and the on this page column, numbered sections, figures and the compact
-// footer; help.docs.page reads that layout, and the site build's docs step adds the sections,
-// figures, footer and nav-weight rows.
+// search index lists every page in the sidebar's order, which the rows walk. The docs
+// draw the site's 68 px band, the navigation, the article and the on this page column on tones with
+// no border and no shadow (docs/redesign/WASH.md); help.docs.page reads that layout, and the
+// sections, figures, footer and nav-weight rows read its parts.
 //
-// The scrollbar reading needs the bars drawn: Playwright's Chromium runs with `--hide-scrollbars`,
-// so the page row launches one Chromium of its own without that switch (the shape of
-// design-pages.ts) and reads the document's bar as `innerWidth - clientWidth`.
+// The scrollbar reading needs a browser that would draw the bars: Playwright's Chromium runs with
+// `--hide-scrollbars`, so the page row launches one Chromium of its own without that switch and
+// reads the document's bar as `innerWidth - clientWidth`.
 //
 //   PLAYWRIGHT_BASE_URL=<origin> node_modules/.bin/playwright test apps/studio/e2e/core/docs.spec.ts
 
@@ -139,6 +139,7 @@ type View = {
   footer: boolean;
   radii: { name: string; radius: string }[];
   shadows: string[];
+  borders: string[];
   scrollbar: number;
   sideScroll: boolean;
   /** how far the document runs past the window, in px (0 when it fits) */
@@ -176,23 +177,28 @@ async function viewOf(page: Page): Promise<View> {
       const element = q(selector);
       if (element !== null && shown(element)) radii.push({ name, radius: radius(element) });
     };
-    add('button 6', '[data-control="docs.copyPage"]');
-    add('search 6', '[data-control="docs.search.open"]');
-    add('new 6', '[data-control="docs.bar.new"]');
-    add('code-copy 4', '.ts-docs-code-copy');
-    add('key 4', '.ts-docs kbd.pt-kbd');
-    add('code 0', '.ts-docs-code');
-    add('callout 0', '.ts-docs-callout');
-    add('index 0', '.ts-docs-index-row');
-    add('figure 0', '.ts-docs-fig-frame');
-    add('pager 0', '.ts-docs-pager-link');
-    add('tab 0', '.ts-docs-tab');
-    add('row 0', '.ts-docs-nav-link');
-    add('toc 0', '.ts-docs-toc a');
-    /* a shadow with an offset or a blur on anything drawn */
+    add('button 20', '[data-control="docs.copyPage"]');
+    add('search 20', '[data-control="docs.search.open"]');
+    add('new 20', '[data-control="docs.bar.new"]');
+    add('code 24', '.ts-docs-code');
+    add('callout 24', '.ts-docs-callout');
+    add('figure 14', '.ts-docs-fig-frame');
+    add('pager 24', '.ts-docs-pager-link');
+    /* a border, or a shadow with an offset or a blur, on anything the docs draw */
     const shadows: string[] = [];
+    const borders: string[] = [];
     for (const element of document.querySelectorAll('*')) {
       if (element.getClientRects().length === 0) continue;
+      const style = getComputedStyle(element);
+      if (
+        element.closest('.ts-docs') !== null &&
+        ['top', 'right', 'bottom', 'left'].some(
+          (side) =>
+            parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0 &&
+            !/transparent|[,/] 0\)$/.test(style.getPropertyValue(`border-${side}-color`)),
+        )
+      )
+        borders.push(`${element.tagName} ${element.className}`);
       const value = getComputedStyle(element).boxShadow;
       if (value === 'none' || value === '') continue;
       for (const layer of value.split(/,(?![^(]*\))/)) {
@@ -244,6 +250,7 @@ async function viewOf(page: Page): Promise<View> {
       footer: shown(q('[data-control="site.foot.lockup"]')),
       radii,
       shadows,
+      borders,
       scrollbar: window.innerWidth - document.documentElement.clientWidth,
       sideScroll: side?.classList.contains('pt-scroll') ?? false,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -261,17 +268,10 @@ function sentenceCase(text: string): boolean {
   return words.slice(1).some((word) => /^[a-z]/.test(word));
 }
 
-const RADIUS_WANT: Record<string, string> = {
-  '6': '6px',
-  '8': '8px',
-  '4': '4px',
-  '0': '0px',
-};
-
 /**
- * The Workbench reference's widths (docs/SITE.md section 6): the on this page column from 1280 px,
- * the navigation beside the page from 1024 px (the Contents disclosure under it), the search field
- * with its words from 1024 px (a 32 px button under it), New Presentation in the bar over 720 px.
+ * The docs' widths: the on this page column from 1280 px, the navigation beside the page from
+ * 1024 px (the Contents disclosure under it), the search field with its words from 1024 px (a 40 px
+ * button under it), New Presentation in the bar over 720 px.
  */
 function judgeView(
   view: View,
@@ -281,21 +281,21 @@ function judgeView(
   last: boolean,
 ): string[] {
   const faults: string[] = [];
-  if (Math.round(view.bar) !== 56) faults.push(`bar ${view.bar} px`);
+  if (Math.round(view.bar) !== 68) faults.push(`bar ${view.bar} px`);
   if (!view.lockup) faults.push('no lockup');
   if (!view.theme) faults.push('no theme button');
   if (!view.documentation) faults.push('no Documentation in the bar');
   if (!view.searchPill.visible) faults.push('no search');
   if (width >= 1024) {
-    if (!view.searchPill.label || Math.round(view.searchPill.width) !== 288)
+    if (!view.searchPill.label || Math.round(view.searchPill.width) !== 320)
       faults.push(`the search field is ${view.searchPill.width} px`);
     if (!view.side || view.contents) faults.push('no navigation beside the page');
     if (JSON.stringify(view.groups) !== JSON.stringify(GROUPS))
       faults.push(`groups ${JSON.stringify(view.groups)}`);
     if (view.current === null) faults.push('no current page in the navigation');
   } else {
-    if (view.searchPill.label || Math.round(view.searchPill.width) !== 32)
-      faults.push(`search is not a 32 px button (${view.searchPill.width} px)`);
+    if (view.searchPill.label || Math.round(view.searchPill.width) !== 40)
+      faults.push(`search is not a 40 px button (${view.searchPill.width} px)`);
     if (view.side || !view.contents) faults.push('no Contents disclosure under 1024 px');
   }
   if (width > 720 && !view.newPresentation) faults.push('no New Presentation');
@@ -312,11 +312,11 @@ function judgeView(
   if (!last && !view.pager.next) faults.push('no Next');
   if (!view.footer) faults.push('no footer');
   for (const { name, radius } of view.radii) {
-    const want = RADIUS_WANT[name.split(' ')[1] ?? ''];
-    if (want !== undefined && radius !== want)
-      faults.push(`${name.split(' ')[0]} corner ${radius}`);
+    const [part, want] = name.split(' ');
+    if (radius !== `${want}px`) faults.push(`${part} corner ${radius}`);
   }
   if (view.shadows.length > 0) faults.push(`shadows ${view.shadows.slice(0, 3).join('; ')}`);
+  if (view.borders.length > 0) faults.push(`borders ${view.borders.slice(0, 3).join('; ')}`);
   if (!view.sideScroll) faults.push('the navigation is not .pt-scroll');
   if (view.overflow > 0) faults.push(`the document is ${view.overflow} px wider than the window`);
   if (view.brokenCode.length > 0) faults.push(`code over two lines: ${view.brokenCode.join(', ')}`);
@@ -357,10 +357,8 @@ row('help.docs.page', async () => {
           readings.push(
             `${width} ${appearance}: bar ${view.bar}, article ${Math.round(view.article)}, scrollbar ${view.scrollbar}, corners ${view.radii.map((r) => `${r.name}=${r.radius}`).join(' ')}`,
           );
-          if (width >= 720 && view.scrollbar !== 8)
-            faults.push(
-              `${url} at ${width}: the document's scrollbar is ${view.scrollbar} px, not the shared 8`,
-            );
+          if (view.scrollbar !== 0)
+            faults.push(`${url} at ${width}: a scrollbar of ${view.scrollbar} px is drawn`);
         }
       }
       if (width < 1024) {
@@ -476,11 +474,10 @@ row('help.docs.page', async () => {
 });
 
 /**
- * The numbered sections (docs/SITE.md section 6; plan E.4): every h2 of a page sits in a section
- * with its anchor, a link to the heading's id whose number is drawn in the gutter 16 px left of
- * the article from 1024 px and inline before the title under it; the heading's text stays its
- * title; the on this page column numbers the same h2s; a click on the number puts the heading's id
- * in the address.
+ * The sections: every h2 of a page sits in a section with its anchor, a link to the heading's id
+ * whose sign stands in the margin left of the heading while the heading has the pointer, and after
+ * the heading at 720 px and under; the heading's text stays its title; the on this page column
+ * lists the same h2s; a click on the sign puts the heading's id in the address.
  */
 row('help.docs.sections', async () => {
   const faults: string[] = [];
@@ -501,8 +498,9 @@ row('help.docs.sections', async () => {
             text: h2.textContent?.trim() ?? '',
             href: anchor?.getAttribute('href') ?? null,
             name: anchor?.getAttribute('aria-label') ?? null,
-            gap: box === undefined ? null : Math.round(head.left - box.right),
-            sameLine: box === undefined ? false : Math.abs(box.bottom - head.bottom) < 12,
+            before: box === undefined ? null : Math.round(head.left - box.right),
+            after: box === undefined ? null : Math.round(box.left - head.right),
+            sameLine: box !== undefined && box.top < head.bottom && box.bottom > head.top,
           };
         });
         const entries = document.querySelectorAll('[data-control="docs.toc"] li[data-depth="2"]');
@@ -514,11 +512,10 @@ row('help.docs.sections', async () => {
           faults.push(`${url} at ${width}: "${section.text}" anchors ${section.href}`);
         if (section.name !== `Link to ${section.text}`)
           faults.push(`${url} at ${width}: "${section.text}" anchor named ${section.name}`);
-        if (/^\d/.test(section.text)) faults.push(`${url}: the heading's text holds its number`);
-        if (width >= 1024 && section.gap !== 16)
-          faults.push(`${url} at ${width}: "${section.text}" number ${section.gap} px from it`);
-        if (width < 1024 && (!section.sameLine || (section.gap ?? -1) < 0))
-          faults.push(`${url} at ${width}: "${section.text}" number not inline before it`);
+        if (/^\d|#/.test(section.text)) faults.push(`${url}: "${section.text}" holds its sign`);
+        const gap = width > 720 ? section.before : section.after;
+        if (!section.sameLine || gap !== 0)
+          faults.push(`${url} at ${width}: "${section.text}" sign ${gap} px from it`);
       }
       if (width >= 1280 && facts.entries !== facts.sections.length)
         faults.push(`${url}: ${facts.entries} entries for ${facts.sections.length} sections`);
@@ -526,6 +523,10 @@ row('help.docs.sections', async () => {
     }
     const second = page.locator('.ts-docs-body-text a.ts-docs-anchor').nth(1);
     const href = await second.getAttribute('href');
+    if (width > 720) {
+      await page.locator('.ts-docs-body-text .ts-docs-sec').nth(1).hover();
+      await expect(second).toHaveCSS('opacity', '1');
+    }
     await second.click();
     await page.waitForFunction((want) => window.location.hash === want, href);
   }
@@ -534,10 +535,9 @@ row('help.docs.sections', async () => {
 });
 
 /**
- * The figures (plan E.5): each figure of a page draws its capture in the page's appearance alone
- * (the other appearance's file is never fetched), at its native size at most, in the square frame,
- * with alt text and "Figure N" before its caption; at 720 px and under a figure with a phone cut
- * draws it.
+ * The figures: each figure of a page draws its capture in the page's appearance alone (the other
+ * appearance's file is never fetched), at its native size at most, with alt text and its caption;
+ * at 720 px and under a figure with a phone cut draws it.
  */
 row('help.docs.figures', async () => {
   const faults: string[] = [];
@@ -573,8 +573,7 @@ row('help.docs.figures', async () => {
               natural: image?.naturalWidth ?? 0,
               alt: image?.alt ?? '',
               shown: frame?.getBoundingClientRect().width ?? 0,
-              label: element.querySelector('figcaption .t-label')?.textContent?.trim() ?? '',
-              radius: frame === null ? '' : getComputedStyle(frame).borderTopLeftRadius,
+              caption: element.querySelector('figcaption')?.textContent?.trim() ?? '',
             };
           }, appearance);
           if (facts.natural === 0) faults.push(`${url} ${facts.name}: the picture did not load`);
@@ -589,8 +588,7 @@ row('help.docs.figures', async () => {
           if (facts.shown > facts.natural / 2 + 2.5)
             faults.push(`${url} ${facts.name}: drawn ${facts.shown} px from ${facts.natural} px`);
           if (!facts.alt.endsWith('.')) faults.push(`${url} ${facts.name}: alt "${facts.alt}"`);
-          if (facts.label !== 'Figure') faults.push(`${url} ${facts.name}: label "${facts.label}"`);
-          if (facts.radius !== '0px') faults.push(`${url} ${facts.name}: corner ${facts.radius}`);
+          if (facts.caption === '') faults.push(`${url} ${facts.name}: no caption`);
         }
       }
       const other = appearance === 'light' ? '-dark.webp' : '-light.webp';
@@ -604,8 +602,8 @@ row('help.docs.figures', async () => {
 
 /**
  * The site's footer under every docs page (docs/SITE.md, the footer): the lockup with the
- * product's mark linking to /home, the four columns of links under their headings (Product,
- * Agents, Docs, Project), the maker's link and the appearance switch, under the page; an external
+ * product's mark linking to /home, the four columns of links, whose headings (Product,
+ * Agents, Docs, Project) assistive technology reads, the maker's link and the appearance switch, under the page; an external
  * link opens in a new tab.
  */
 row('help.docs.footer', async () => {
@@ -652,9 +650,9 @@ row('help.docs.footer', async () => {
 });
 
 /**
- * The current page in the navigation is drawn at weight 500 (the judge read the prototype's at
- * 700): its computed weight is 500, and its text's drawn width matches the same words set at 500
- * on the page, not at 700, so no bolder face and no synthesized weight is drawn.
+ * The current page in the navigation is drawn at the interface's one weight, 500: its computed
+ * weight is 500, and its text's drawn width matches the same words set at 500 on the page, so no
+ * bolder face and no synthesized weight is drawn.
  */
 row('help.docs.nav-weight', async () => {
   const faults: string[] = [];
@@ -684,9 +682,7 @@ row('help.docs.nav-weight', async () => {
           text: name.textContent ?? '',
           weight: style.fontWeight,
           drawn: name.getBoundingClientRect().width,
-          at400: measure('400'),
           at500: measure('500'),
-          at700: measure('700'),
         };
       });
       if (facts === null) {
@@ -694,13 +690,11 @@ row('help.docs.nav-weight', async () => {
         continue;
       }
       readings.push(
-        `${url} ${appearance} "${facts.text}": weight ${facts.weight}, ${facts.drawn.toFixed(2)} px (400 ${facts.at400.toFixed(2)}, 500 ${facts.at500.toFixed(2)}, 700 ${facts.at700.toFixed(2)})`,
+        `${url} ${appearance} "${facts.text}": weight ${facts.weight}, ${facts.drawn.toFixed(2)} px (500 ${facts.at500.toFixed(2)})`,
       );
       if (facts.weight !== '500') faults.push(`${url} ${appearance}: weight ${facts.weight}`);
       if (Math.abs(facts.drawn - facts.at500) > 0.5)
         faults.push(`${url} ${appearance}: ${facts.drawn} px, ${facts.at500} px at 500`);
-      if (Math.abs(facts.drawn - facts.at700) < 1)
-        faults.push(`${url} ${appearance}: drawn as wide as 700`);
     }
   }
   test.info().annotations.push({ type: 'measure', description: readings.join(' | ') });
@@ -858,7 +852,7 @@ row('help.docs.search', async () => {
       layer: element.closest('[data-layer]')?.getAttribute('data-layer') ?? null,
       focused: document.activeElement?.getAttribute('data-control') ?? null,
     }));
-    if (facts.radius !== '8px') faults.push(`${chord}: the window's corner ${facts.radius}`);
+    if (facts.radius !== '28px') faults.push(`${chord}: the window's corner ${facts.radius}`);
     if (facts.layer !== 'dialog') faults.push(`${chord}: the window's layer ${facts.layer}`);
     if (facts.focused !== 'docs.search.field') faults.push(`${chord}: focus on ${facts.focused}`);
     if (chord !== 'Meta+k') {
@@ -996,7 +990,7 @@ row('help.docs.copy-page', async () => {
         href: a.getAttribute('href') ?? '',
       })),
     }));
-    if (facts.radius !== '6px') faults.push(`${target}: the menu's corner ${facts.radius}`);
+    if (facts.radius !== '24px') faults.push(`${target}: the menu's corner ${facts.radius}`);
     if (facts.layer !== 'popover') faults.push(`${target}: the menu's layer ${facts.layer}`);
     const want = [
       ['View as Markdown', twin],
@@ -1120,20 +1114,22 @@ row('help.docs.links', async () => {
     if (!locs.includes(want)) faults.push(`the sitemap does not list ${want}`);
   /* Help > Help in the editor: Documentation opens /docs in a new tab */
   await page.goto('/new');
-  await page.locator('[data-control="menubar.help"]').click({ timeout: 300_000 });
+  await page.locator('[data-control="toolbar.menus"]').click({ timeout: 300_000 });
+  await openMenu(page, 'help');
   await page.locator('[data-control="menu.help.help"]').click({ timeout: 30_000 });
   const link = page.locator('[data-control="dialog.help.docs"]');
   await expect(link).toBeVisible({ timeout: 30_000 });
   const help = { href: await link.getAttribute('href'), target: await link.getAttribute('target') };
   if (help.href !== '/docs' || help.target !== '_blank')
     faults.push(`Help's Documentation ${JSON.stringify(help)}`);
-  /* the link is drawn in the dialog's ink with an underline, not the browser's link blue */
+  /* the link is one of the kit's soft buttons: the dialog's ink on a tone, no line under it */
   const ink = await link.evaluate((element) => ({
     link: getComputedStyle(element).color,
     title: getComputedStyle(document.querySelector('.ts-dialog-title') ?? element).color,
     line: getComputedStyle(element).textDecorationLine,
+    soft: element.matches('.pt-ib.is-soft'),
   }));
-  if (ink.link !== ink.title || ink.line !== 'underline')
+  if (ink.link !== ink.title || ink.line !== 'none' || !ink.soft)
     faults.push(`Help's Documentation is drawn ${JSON.stringify(ink)}`);
   const [tab] = await Promise.all([page.context().waitForEvent('page'), link.click()]);
   await tab.waitForLoadState('domcontentloaded');

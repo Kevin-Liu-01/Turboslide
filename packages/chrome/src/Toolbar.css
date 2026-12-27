@@ -1,467 +1,148 @@
-/* Toolbar: the first row of .pt-main. tokens.css owns every button state
-   (.pt-ib, .pt-icon, .is-on, .is-solid, .pt-seg, .pt-lb); this sheet owns
-   the bar, its two groups (8px gaps between and inside them, directive
-   8.8), the count control, the separators and the brand, and the label
-   collapse in four tiers. That collapse is measured, not guessed:
-   Toolbar.tsx compares the bar's content width with its box on every resize
-   and applies the tiers in turn until the bar fits. Tier one (.is-tight-1)
-   takes the words off Copy link and Fullscreen, whose glyphs are
-   conventional; tier two (.is-tight-2) takes Previous and Next, which sit
-   either side of the count; tier three (.is-tight-3) takes Theme, whose half
-   disc names itself; tier four (.is-tight-4), reached only when a route's
-   own controls still leave the bar short, takes Help, Present and the slot's
-   labeled buttons (a labeled button wrapped in an anchor span, the Export
-   menu's, counts as one of the slot's) and the status chip's words, so the
-   chip is its dot, and the Search pill drops its key chip. Tier five (.is-tight-5) exists for the editor, whose
-   bar is still short at tier four at 1280 with the list open (measured in
-   the M5 verification: the chip ran 93px under Search): the mode seg's
-   options are their icons and the Search pill is its glyph, as both read at
-   900px; the seg keeps its words at every tier below that. A labeled button
-   with no icon (.is-text) is never collapsed. The left group's controls
-   never shrink; only the brand title inside it gives way, and in the right
-   group only the deck name (DeckName.css), so nothing there is ever drawn
-   under its neighbour. At or below 900px the bar stays one 52px row: the brand and the
-   separators go, every button but the seg's text-only options is an icon
-   square, the seg is icon-only; at or below 600px Previous, Next and Copy
-   link leave too (the sheet's edges and a swipe page).
-
-   The bar draws no bottom rule: the stage's well under it separates by
-   value (docs/REBUILD.md section 9 decision 4). Ported from
-   Prototemplate/src/components/viewer/Toolbar.css without the Index button;
-   the Search pill's rules returned with the palette (M3, SPEC 6.3), and the
-   status chip (StatusChip.css) and the lint count badge are Turboslide's. */
+/* The viewer's band (Toolbar.tsx), in the editor band's places: where the reader is on the left,
+   moving through the deck in the middle, what to do with it on the right. */
 .pt-toolbar {
-  grid-row: 1;
-  height: var(--pt-toolbar-h, var(--pt-bar-h));
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
-  padding: 0 12px 0 10px;
+  gap: var(--pt-gap);
   min-width: 0;
-  color: var(--pt-ink);
-  font-family: var(--pt-text);
-  overflow: hidden;
+  padding: 0 var(--pt-gap);
 }
 
 .pt-bar-l,
+.pt-bar-c,
 .pt-bar-r {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
+  gap: 4px;
+  min-width: 0;
 }
 
-/* the left group is the one that gives: only the brand title inside it can shrink */
-.pt-bar-l {
-  flex: 0 1 auto;
-  min-width: 0;
+.pt-bar-c {
+  gap: var(--pt-gap);
+}
+
+.pt-bar-r {
+  justify-content: flex-end;
 }
 
 .pt-bar-l > .pt-ib,
-.pt-bar-l > .pt-count,
-.pt-bar-l > .pt-sep {
-  flex-shrink: 0;
-}
-
-/* the right group gives through its status slot: the deck name in it (DeckName.css) ellipsizes
-   before the left group's paging is squeezed under it (measured in the M5 integration at 1440
-   with the inspector open: the count sat under the name). While the list column is open the
-   brand is hidden and the left group keeps its width; the tiers below still collapse the labels
-   when the name is at its minimum. The slot shrinks only as far as the name can give (its 56px
-   minimum) plus the chip's box: with min-width 0 alone it shrank past the chip and the chip ran
-   under Search (measured in the M5 verification at 1280 with the list open), and a min-content
-   floor would hold the name at its full word, so Toolbar.tsx floorStatusSlot measures the floor
-   at the tier reached and writes it as the slot's inline min-width. */
-.pt-bar-r {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-
 .pt-bar-r > * {
-  flex-shrink: 0;
+  flex: 0 0 auto;
 }
 
-.pt-bar-r > .pt-bar-status {
-  flex: 0 1 auto;
-  min-width: 0;
+.pt-bar-home {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
 }
 
-/* inside the status slot only the deck name gives (the editor's DeckName button, or the viewer's
-   read-only .pt-bar-deck); the chip keeps its parts. The read-only name must be excluded here as
-   well: this rule outranks .pt-bar-deck's own flex-shrink, and with it in force the viewer's
-   title could not give at all, so at 1440 the right group ran under the centered Seg and the
-   title was cut without its ellipsis (measured on the editor depth preview, screenshot 01) */
-.pt-bar-status > *:not(.ts-deckname):not(.pt-bar-deck) {
-  flex-shrink: 0;
+.pt-bar-home .ts-mark {
+  width: var(--ts-mark, 24px);
+  height: var(--ts-mark, 24px);
 }
 
-.pt-viewer:not([data-sb='0']) .pt-bar-l {
-  flex-shrink: 0;
-}
-
-.pt-bar-slot {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* the Search pill (directive 8.3, SPEC 6.3): a field-shaped button, 176px at least, ruled in
-   --pt-hair at rest, the search glyph, the word in ink-2 and the key chip at the right end (the
-   pill's corner is --pt-radius, the shell corner this pill set; the 4px chip inside it is the
-   chip's own) */
-.pt-toolbar .pt-search-btn {
-  min-width: 176px;
-  height: 32px;
-  padding: 0 6px 0 10px;
-  justify-content: flex-start;
-  gap: 8px;
-  border-color: var(--pt-hair);
-  border-radius: var(--pt-radius);
-  color: var(--pt-titanium);
-}
-
-.pt-toolbar .pt-search-btn .pt-lb {
-  color: var(--pt-ink-2);
-}
-
-.pt-toolbar .pt-search-btn:hover {
-  color: var(--pt-ink);
-  border-color: var(--pt-ink-2);
-}
-
-/* the open palette: ink, the active state's color (the count while editing draws the same) */
-.pt-toolbar .pt-search-btn[aria-expanded='true'] {
-  color: var(--pt-ink);
-  border-color: var(--pt-ink);
-}
-
-.pt-toolbar .pt-search-btn:hover .pt-lb,
-.pt-toolbar .pt-search-btn[aria-expanded='true'] .pt-lb {
-  color: var(--pt-ink);
-}
-
-/* the key chip: 18 px tall on --pt-hair-soft, 11 px in --pt-ink-2 (titanium read 4.27:1 on this
-   ground in light), at the pill's right end */
-.pt-search-kbd {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  height: 18px;
-  padding: 0 5px;
-  background: var(--pt-hair-soft);
-  font-family: var(--pt-text);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: var(--pt-ink-2);
-  white-space: nowrap;
-}
-
-/* the status chip's slot, left of Search (SPEC 6.1) */
-.pt-bar-status {
-  display: inline-flex;
-  align-items: center;
-}
-
-/* the deck's title read only in the status slot, on a route without the DeckName control (the
-   viewer): the display face at 14.5px like the name button (DeckName.css), giving like it down to
-   56px with an ellipsis (Toolbar.tsx fitLabels counts its hidden text, floorStatusSlot its floor) */
 .pt-bar-deck {
-  display: block;
-  max-width: 260px;
-  min-width: 56px;
-  flex: 0 1 auto;
+  min-width: 0;
   padding: 0 8px;
-  color: var(--pt-ink);
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 14.5px;
-  white-space: nowrap;
   overflow: hidden;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-lg) / 1.4 var(--pt-display);
   text-overflow: ellipsis;
-}
-
-/* the lint count badge on the Lint button: 16px, tabular, a --pt-hair box; ink while findings
-   exist */
-.pt-lint-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  box-sizing: border-box;
-  border: 1px solid var(--pt-hair);
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 11px;
-  line-height: 1;
-  color: var(--pt-ink);
-  font-variant-numeric: var(--pt-numerals);
-}
-
-.pt-lint-count.is-zero {
-  color: var(--pt-titanium);
-}
-
-/* the count: a button that opens a number field, ruled at rest so it reads
-   as one (ink on hover and while editing, as every field) */
-.pt-count {
-  font-size: 13px;
-  color: var(--pt-titanium);
-  font-variant-numeric: var(--pt-numerals);
   white-space: nowrap;
-  gap: 4px;
-  border-color: var(--pt-hair);
 }
 
-.pt-count b,
-.pt-count-field {
-  color: var(--pt-ink);
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 14px;
+.pt-present-btn {
+  margin-left: 8px;
+}
+
+/* the pager: one pill with the place between the two keys */
+.pt-pager {
+  display: flex;
+  align-items: center;
+  border-radius: var(--pt-radius-pill);
+  background: var(--pt-tone);
+}
+
+.pt-count {
+  gap: 0.35em;
+  padding: 0 6px;
+  color: var(--pt-dim);
   font-variant-numeric: var(--pt-numerals);
-}
-
-.pt-count-word {
-  color: var(--pt-ink-2);
-  margin-right: 2px;
 }
 
 .pt-count.is-editing {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--pt-ink);
+  height: var(--pt-ctl-h);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
+}
+
+.pt-count b,
+.pt-count-field {
+  box-sizing: content-box;
+  min-width: calc(var(--pt-digits, 2) * 1ch);
+  color: var(--pt-ink);
+  font-weight: inherit;
+  text-align: right;
 }
 
 .pt-count-field {
-  width: 3ch;
-  height: 28px;
-  border: 0;
-  padding: 0;
-  background: none;
-  outline: none;
-  border-radius: 0;
-  text-align: right;
   appearance: none;
+  width: calc(var(--pt-digits, 2) * 1ch);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  font-variant-numeric: inherit;
 }
 
 .pt-count-field::placeholder {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
+  opacity: 1;
 }
 
-/* a separator sits in the group's 8px gaps and adds none of its own (directive 8.8) */
-.pt-sep {
-  width: 1px;
-  height: 22px;
-  background: var(--pt-hair);
-  margin: 0;
-  flex: none;
-}
-
-.pt-bar-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 6px;
-  color: var(--pt-ink);
-  min-width: 0;
-  flex: 0 1 auto;
-}
-
-/* the brand names the route only while the list column is closed (the
-   toggle, the grid, present, a narrow viewport) */
-.pt-viewer:not([data-sb='0']) .pt-bar-brand {
-  display: none;
-}
-
-.pt-bar-brand svg {
-  flex: 0 0 auto;
-}
-
-.pt-bar-brand b {
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 14.5px;
-  white-space: nowrap;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* The label collapse. The tiers are cumulative (Toolbar.tsx stamps every
-   lower tier's class along with the one it reached), so each block names
-   only what its tier adds. Tier one: Copy link and Fullscreen lose their
-   words. */
-.pt-toolbar.is-tight-1 .pt-copy .pt-lb,
-.pt-toolbar.is-tight-1 .pt-full .pt-lb {
-  display: none;
-}
-
-.pt-toolbar.is-tight-1 .pt-copy,
-.pt-toolbar.is-tight-1 .pt-full {
-  width: 32px;
-  padding: 0;
-  gap: 0;
-  justify-content: center;
-}
-
-/* Tier two: Previous and Next, either side of the count, follow. */
-.pt-toolbar.is-tight-2 .pt-prev .pt-lb,
-.pt-toolbar.is-tight-2 .pt-next .pt-lb {
-  display: none;
-}
-
-.pt-toolbar.is-tight-2 .pt-prev,
-.pt-toolbar.is-tight-2 .pt-next {
-  width: 32px;
-  padding: 0;
-  gap: 0;
-  justify-content: center;
-}
-
-/* Tier three: Theme, whose half disc names itself. */
-.pt-toolbar.is-tight-3 .pt-theme .pt-lb {
-  display: none;
-}
-
-.pt-toolbar.is-tight-3 .pt-theme {
-  width: 32px;
-  padding: 0;
-  gap: 0;
-  justify-content: center;
-}
-
-/* Tier four: Help, Present and the slot's labeled buttons (never a
-   text-only one, and a button wrapped in one anchor span, the Export
-   menu's, counts); the seg keeps its words. */
-.pt-toolbar.is-tight-4 .pt-help-btn .pt-lb,
-.pt-toolbar.is-tight-4 .pt-present-btn .pt-lb,
-.pt-toolbar.is-tight-4 .pt-bar-slot > .pt-ib:not(.is-text) .pt-lb,
-.pt-toolbar.is-tight-4 .pt-bar-slot > :not(.pt-seg) > .pt-ib:not(.is-text) .pt-lb {
-  display: none;
-}
-
-.pt-toolbar.is-tight-4 .pt-help-btn,
-.pt-toolbar.is-tight-4 .pt-present-btn,
-.pt-toolbar.is-tight-4 .pt-bar-slot > .pt-ib:not(.is-text),
-.pt-toolbar.is-tight-4 .pt-bar-slot > :not(.pt-seg) > .pt-ib:not(.is-text) {
-  width: 32px;
-  padding: 0;
-  gap: 0;
-  justify-content: center;
-}
-
-/* tier four narrows the pill too: the key chip leaves (the title still names the key), the
-   glyph and the word stay */
-.pt-toolbar.is-tight-4 .pt-search-btn {
-  min-width: 84px;
-}
-
-.pt-toolbar.is-tight-4 .pt-search-kbd {
-  display: none;
-}
-
-/* and the status chip (StatusChip.css) is its dot: the state stays readable by the dot's ink,
-   titanium, pulse or ring, and by the chip's title and accessible name, while the words return
-   with room. Set here with the other tiers so the collapse order reads in one place. */
-.pt-toolbar.is-tight-4 .pt-bar-status .ts-status .ts-status-main {
-  display: none;
-}
-
-.pt-toolbar.is-tight-4 .pt-bar-status .pt-ib.ts-status {
-  width: 32px;
-  padding: 0;
-  gap: 0;
-  justify-content: center;
-}
-
-/* Tier five: the mode seg's options are their icons and the Search pill is
-   its glyph, the 900px reading (the rules below); the slot's Edit | View seg
-   is text-only and keeps its words. */
-.pt-toolbar.is-tight-5 .pt-bar-r > .pt-seg .pt-ib:not(.is-text) .pt-lb,
-.pt-toolbar.is-tight-5 .pt-search-btn .pt-lb,
-.pt-toolbar.is-tight-5 .pt-search-kbd {
-  display: none;
-}
-
-.pt-toolbar.is-tight-5 .pt-bar-r > .pt-seg .pt-ib:not(.is-text) {
-  width: auto;
-  padding: 0 8px;
-}
-
-.pt-toolbar.is-tight-5 .pt-search-btn {
-  min-width: 32px;
-  width: 32px;
-  padding: 0;
-  gap: 0;
-  justify-content: center;
-}
-
-/* narrow: one 52px row. The brand and the separators go, every button but
-   a text-only seg option is an icon square, the seg is icon-only, the
-   search is a glyph (directive 8.3), the count keeps its numbers. */
-@media (max-width: 900px) {
+/* the name gives first, then Present is its glyph */
+@media (max-width: 1100px) {
   .pt-toolbar {
-    gap: 8px;
-    padding: 0 8px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
   }
 
-  .pt-bar-l,
-  .pt-bar-r {
-    gap: 4px;
-  }
-
-  .pt-toolbar .pt-sep,
-  .pt-toolbar .hide-sm,
-  .pt-toolbar .pt-bar-brand {
-    display: none;
-  }
-
-  .pt-toolbar .pt-ib:not(.is-text) .pt-lb {
-    display: none;
-  }
-
-  .pt-toolbar .pt-ib:not(.is-text):not(.pt-count) {
-    width: 32px;
+  .pt-present-btn {
+    width: var(--pt-ctl-h);
+    margin-left: 4px;
     padding: 0;
-    gap: 0;
-    justify-content: center;
   }
 
-  .pt-toolbar .pt-search-btn {
-    min-width: 32px;
-  }
-
-  .pt-toolbar .pt-search-kbd {
-    display: none;
-  }
-
-  .pt-toolbar .pt-seg .pt-ib:not(.is-text) {
-    width: auto;
-    padding: 0 8px;
-  }
-
-  .pt-toolbar .pt-ib.pt-count {
-    padding: 0 6px;
-    gap: 4px;
+  .pt-present-btn .pt-lb {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
-/* a phone: Previous, Next and Copy link leave (the sheet's edges and a
-   swipe page, the count still jumps, the address bar shares), the count
-   drops its word and a route's slot keeps only its seg */
-@media (max-width: 600px) {
-  .pt-toolbar .pt-prev,
-  .pt-toolbar .pt-next,
-  .pt-toolbar .pt-copy,
-  .pt-toolbar .pt-count-word,
-  .pt-toolbar .pt-bar-slot > .pt-ib {
+/* a phone: the middle group stands over the deck's line, where the thumb is */
+@media (max-width: 719px) {
+  .pt-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .pt-bar-c {
+    position: fixed;
+    right: var(--pt-gap);
+    bottom: 36px;
+    left: var(--pt-gap);
+    z-index: 1;
+    justify-content: space-between;
+    height: 56px;
+  }
+
+  /* a phone's browser has no fullscreen of its own; Present covers it */
+  .pt-toolbar .pt-full {
     display: none;
   }
 }

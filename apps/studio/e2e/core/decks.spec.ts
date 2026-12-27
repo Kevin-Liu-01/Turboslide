@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, BrowserContext, Page } from '@playwright/test';
 
+import { SITE } from '@turboslide/theme/brand/site';
+
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -39,6 +41,7 @@ import {
   waitEditor,
 } from './lib';
 import { pagesR1f } from './pages-r1f';
+import { openMenu } from '../open-menu';
 
 // Decks and the home surfaces, the spec rows (docs/FOCUS.md 2.1, 6.4 `decks.*` with the driver
 // core/decks.spec.ts): /home and its calls to action, the root redirect, the /decks list, its
@@ -202,11 +205,11 @@ test(title('decks.root.redirect'), async () => {
 
 test(title('decks.list.read'), async () => {
   await gotoDecks();
-  await expect(ctl(page, 'home.blank')).toContainText('Blank presentation');
+  await expect(ctl(page, 'home.blank')).toContainText('New Presentation');
   await expect(ctl(page, 'home.template.gt-brand')).toContainText('GT brand deck');
   /* the polish round (docs/archive/rounds/POLISH.md 2.7 item 75, B5): the Recent row is gone; this browser's
      decks are the first cards with the line "Opened just now" */
-  /* Round 1 (docs/NEXT.md 4.1.3 item 10): the ruled rows are the default view */
+  /* the covers are the default view, the rows and the grid the other two (docs/redesign/WASH.md) */
   const listed = page.locator('[data-control="home.rows"], [data-control="home.cards"]').first();
   await expect(listed).toBeVisible();
   await expect(ctl(page, `home.card.${deck}`)).toBeVisible();
@@ -508,7 +511,7 @@ test(title('decks.file.make-a-copy'), async () => {
 /** Turns Tools > Advanced tools on when a menubar row is absent; answers whether it switched. */
 async function reachMenuRow(p: Page, menuId: string, ...rowIds: string[]): Promise<boolean> {
   const present = async () => {
-    await ctl(p, `menubar.${menuId}`).click();
+    await openMenu(p, menuId);
     await p.locator(`#ts-menu-${menuId}`).waitFor({ timeout: 8000 });
     for (let i = 0; i < rowIds.length - 1; i += 1) {
       const row = ctl(p, `menu.${rowIds[i]}`);
@@ -1079,22 +1082,23 @@ test(title('decks.trash.delete-forever-enter'), async () => {
   await ctl(page, `trash.delete.${other}`).click();
   await expect(page.locator('[data-control="trash.confirm"][role="alertdialog"]')).toBeVisible();
   /* ConfirmDialog (the Glyphfield port, PLAN.md wave 1 item 6): Cancel holds the focus on open,
-     so the Delete Forever tooltip names no key (docs/FOCUS.md rank 29) and Enter keeps the deck */
+     so Enter keeps the deck and Delete Forever names no key (docs/FOCUS.md rank 29): the button
+     says its own name, so it draws no tooltip at all */
   await expect
     .poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-control') ?? ''))
     .toBe('trash.confirm.cancel');
   await ctl(page, 'trash.confirm.ok').hover();
-  const tip = page.locator('#pt-tip:not([hidden])');
-  await tip.waitFor({ timeout: 5000 });
-  const tipText = (await tip.textContent()) ?? '';
-  const tipKeys = await tip.locator('kbd').count();
+  await page.waitForTimeout(900);
+  const tips = await page.locator('#pt-tip:not([hidden])').count();
+  const label = (await ctl(page, 'trash.confirm.ok').textContent()) ?? '';
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-control="trash.confirm"]')).toHaveCount(0, { timeout: 5000 });
   test.info().annotations.push({
     type: 'confirm',
-    description: `the Delete Forever tooltip "${tipText}" with ${tipKeys} key chip(s); Enter on open closed the confirm`,
+    description: `"${label}" draws ${tips} tooltip(s); Enter on open closed the confirm`,
   });
-  expect(tipKeys, 'the Delete Forever tooltip names no key').toBe(0);
+  expect(label.trim(), 'the button names no key').toBe('Delete Forever');
+  expect(tips, 'no tooltip repeats the button').toBe(0);
   await expect(ctl(page, `trash.card.${other}`), 'Enter on open keeps the deck').toBeVisible();
   expect(await statusOf(page, `/edit/${other}`)).toBe(200);
 });
@@ -1418,9 +1422,14 @@ test(title('decks.card.thumbnail-slide-1'), async () => {
   await gotoDecks();
   const plate = await page.evaluate((id) => {
     const card = document.querySelector(`[data-control="home.card.${id}"]`);
-    const el = card?.querySelector('.ts-hm-card-plate');
-    if (!el) return null;
-    const cs = getComputedStyle(el);
+    /* the picture's place is the paper; the plate on it carries the title until the picture loads */
+    const thumb = card?.querySelector('.ts-hm-card-thumb');
+    const el = thumb?.querySelector('.ts-hm-card-plate');
+    if (!thumb || !el || thumb.hasAttribute('data-loaded')) return null;
+    const cs = {
+      backgroundColor: getComputedStyle(thumb).backgroundColor,
+      color: getComputedStyle(el).color,
+    };
     const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(cs.backgroundColor);
     const lum = m ? (Number(m[1]) + Number(m[2]) + Number(m[3])) / 3 : null;
     return {
@@ -1487,8 +1496,7 @@ test(title('decks.card.edited-relative-time'), async () => {
     type: 'card',
     description: `when "${facts.when}"; list row ${rowHeight} px`,
   });
-  /* Round 1 (docs/NEXT.md 4.1.3 item 10): the ruled rows carry the 64 by 36 thumbnail */
-  expect(rowHeight, "the list view's rows are 56 px").toBe(56);
+  expect(rowHeight, "the list view's rows are 68 px").toBe(68);
 });
 
 test(title('decks.card.more-glyph'), async () => {
@@ -1517,7 +1525,8 @@ test(title('decks.trash.button-heights'), async () => {
       return el ? Math.round(el.getBoundingClientRect().height) : null;
     };
     const del = document.querySelector(`[data-control="trash.delete.${id}"]`);
-    const solid = [...document.querySelectorAll('.is-solid, .pt-ib.is-solid')].filter(
+    /* the band above the page keeps its one filled button, New Presentation */
+    const solid = [...document.querySelectorAll('.ts-trash .is-solid')].filter(
       (el) => el.getClientRects().length > 0,
     );
     return {
@@ -1530,8 +1539,8 @@ test(title('decks.trash.button-heights'), async () => {
   }, deck);
   await restoreFromTrash(deck);
   test.info().annotations.push({ type: 'trash', description: JSON.stringify(facts) });
-  expect(facts.restore, 'Restore is 32 px').toBe(32);
-  expect(facts.remove, 'Delete forever is 32 px').toBe(32);
+  expect(facts.restore, 'Restore is 40 px').toBe(40);
+  expect(facts.remove, 'Delete forever is 40 px').toBe(40);
   expect(facts.removeColor, 'Delete forever is in ink').toBe(ink);
   expect(facts.removeGlyph, 'with its glyph').toBe(true);
   /* docs/archive/rounds/POLISH.md 2.7 item 97: Empty trash is a text button like Restore and Delete forever
@@ -1566,7 +1575,7 @@ test(title('decks.trash.confirm-dialog-chrome'), async () => {
   await restoreFromTrash(deck);
   test.info().annotations.push({ type: 'dialog', description: JSON.stringify(facts) });
   expect(facts.title ?? '', 'the title names the delete').toMatch(/^Delete .* forever\?$/);
-  expect(facts.titleSize, 'the title is 18 px').toBe(18);
+  expect(facts.titleSize, 'the title is 20 px').toBe(20);
   expect(facts.lead.join(' '), 'the lead line').toMatch(/This cannot be undone/);
 });
 
@@ -1592,7 +1601,7 @@ test(title('decks.new.skeleton-one-frame'), async ({ browser }) => {
         const sk = document.querySelector('.ts-skeleton');
         if (sk && w.__skeleton.first === null) {
           w.__skeleton.first = performance.now();
-          w.__skeleton.frames = sk.querySelectorAll('.ts-skeleton-card').length;
+          w.__skeleton.frames = sk.querySelectorAll('.ts-skeleton-frame').length;
           w.__skeleton.canvases = sk.querySelectorAll('canvas, img').length;
         }
         if (!sk && w.__skeleton.first !== null && w.__skeleton.gone === null) {
@@ -1707,7 +1716,7 @@ test(title('decks.notfound.sentence-case'), async () => {
     'Your Presentations',
     'About Turboslide',
   ]);
-  for (const f of facts) expect(f.h, `${f.c} is 40 px`).toBe(40);
+  for (const f of facts) expect(f.h, `${f.c} is 52 px`).toBe(52);
 });
 
 test(title('templates.gallery.page'), async () => {
@@ -1771,6 +1780,7 @@ test(title('templates.gallery.page'), async () => {
   await page.waitForURL(/\/decks\/templates/, { timeout: 20_000 });
   await openEditor(page, deck);
   /* the row opens the gallery in a new tab since the product round (decks.file.template-gallery) */
+  await reachMenuRow(page, 'file', 'file.new', 'file.new.templateGallery');
   const opened = context.waitForEvent('page', { timeout: 20_000 });
   await menuPath(page, 'file', 'file.new', 'file.new.templateGallery');
   const tab = await opened;
@@ -1782,26 +1792,12 @@ test(title('templates.gallery.page'), async () => {
 
 test(title('templates.gallery.strip-and-link'), async () => {
   await gotoDecks();
-  const facts = await page.evaluate(() => {
-    /* the strip is a list: Blank's card sits in its own item (decks.index.tsx) */
-    const blank = document.querySelector('[data-control="home.blank"]');
-    const strip = blank?.closest('ul') ?? blank?.parentElement ?? null;
-    const cards = [...(strip?.querySelectorAll('[data-control^="home."]') ?? [])]
-      .filter((el) =>
-        /^home\.(blank|template\.[^.]+|gt-brand)$/.test(el.getAttribute('data-control') ?? ''),
-      )
-      .map((el) => el.getAttribute('data-control') ?? '');
-    const link = document.querySelector('[data-control="home.gallery"]');
-    return { cards, link: link?.getAttribute('href') ?? null };
-  });
-  test.info().annotations.push({ type: 'strip', description: JSON.stringify(facts) });
-  expect(facts.cards[0], 'Blank comes first').toBe('home.blank');
-  expect(
-    facts.cards.slice(1).every((c) => c.startsWith('home.template.')),
-    "then the organisation's templates as home.template.<id>",
-  ).toBe(true);
-  expect(facts.cards.length, 'at least one template after Blank').toBeGreaterThan(1);
-  expect(facts.link, 'the Template gallery link points at the page').toMatch(/\/decks\/templates$/);
+  /* the ways to start: New Presentation in the band, the GT brand deck under the list, and the
+     Templates place for the rest (decks-band.tsx, decks-page.tsx) */
+  await expect(ctl(page, 'home.blank')).toHaveAttribute('href', '/new');
+  await expect(ctl(page, 'home.template.gt-brand')).toBeVisible();
+  await expect(ctl(page, 'home.gallery')).toHaveText('Templates');
+  await expect(ctl(page, 'home.gallery')).toHaveAttribute('href', '/decks/templates');
 });
 
 test(title('chrome.appearance.first-visit-follows-os'), async ({ browser }) => {
@@ -2293,18 +2289,13 @@ test(title('decks.home.phone'), async ({ browser }) => {
 test(title('decks.list.ruled-rows'), async () => {
   test.setTimeout(120_000);
   await gotoDecks();
+  /* the covers are the default (docs/redesign/WASH.md 6) and the list is one press away */
+  await ctl(page, 'home.view.list').click();
+  await page.locator('[data-control="home.rows"]').waitFor({ timeout: 15_000 });
   const facts = await page.evaluate((id) => {
     const rows = document.querySelector('[data-control="home.rows"]');
     const row = document.querySelector<HTMLElement>(`tr[data-control="home.card.${id}"]`);
     const thumb = row?.querySelector<HTMLElement>('.ts-row-thumb') ?? null;
-    const edge = (() => {
-      const probe = document.createElement('div');
-      probe.style.color = 'var(--pt-edge)';
-      document.body.append(probe);
-      const value = getComputedStyle(probe).color;
-      probe.remove();
-      return value;
-    })();
     const box = thumb?.getBoundingClientRect();
     const tcs = thumb ? getComputedStyle(thumb) : null;
     const cells = row ? [...row.querySelectorAll('td')] : [];
@@ -2328,18 +2319,17 @@ test(title('decks.list.ruled-rows'), async () => {
       cards: document.querySelector('[data-control="home.cards"]') !== null,
       row: row?.tagName.toLowerCase() ?? null,
       thumb: box ? { width: Math.round(box.width), height: Math.round(box.height) } : null,
-      thumbBorder: tcs ? `${tcs.borderTopWidth} ${tcs.borderTopStyle} ${tcs.borderTopColor}` : null,
-      edge,
+      thumbBorder: tcs?.borderTopWidth ?? null,
       thumbImg: thumb?.querySelector('img')?.getAttribute('src') ?? null,
       framed,
-      rule: rule ? `${rule.borderBottomWidth} ${rule.borderBottomStyle}` : null,
+      rule: rule?.borderBottomWidth ?? null,
       hatches,
       rails,
       offered: signIn !== null,
       signIn: signIn
         ? {
             text: (signIn.textContent ?? '').trim(),
-            border: scs?.borderTopColor ?? '',
+            border: scs?.borderTopWidth ?? '',
             background: scs?.backgroundColor ?? '',
             tag: signIn.tagName.toLowerCase(),
           }
@@ -2353,20 +2343,20 @@ test(title('decks.list.ruled-rows'), async () => {
     (await page.locator('.ts-appbar-end').getAttribute('data-sign-in')) === 'offered';
   test.info().annotations.push({
     type: 'rows',
-    description: `rows ${facts.list}, cards ${facts.cards}; the deck's entry a ${facts.row}; thumbnail ${JSON.stringify(facts.thumb)} ${facts.thumbBorder} (edge ${facts.edge}), src ${facts.thumbImg}; a box around the row ${facts.framed}; the row's rule ${facts.rule}; hatches ${facts.hatches}, rails ${facts.rails}; sign in offered by the deployment ${offered}, drawn ${JSON.stringify(facts.signIn)}`,
+    description: `rows ${facts.list}, cards ${facts.cards}; the deck's entry a ${facts.row}; thumbnail ${JSON.stringify(facts.thumb)} ${facts.thumbBorder}, src ${facts.thumbImg}; a box around the row ${facts.framed}; the row's rule ${facts.rule}; hatches ${facts.hatches}, rails ${facts.rails}; sign in offered by the deployment ${offered}, drawn ${JSON.stringify(facts.signIn)}`,
   });
-  expect(facts.list, 'the list draws as rows by default').toBe(true);
-  expect(facts.cards, 'no card grid by default').toBe(false);
+  expect(facts.list, 'the list view draws rows').toBe(true);
+  expect(facts.cards, 'no card grid beside them').toBe(false);
   expect(facts.row, "the deck's entry is a row").toBe('tr');
-  expect(facts.thumb, 'a 64 by 36 thumbnail').toEqual({ width: 64, height: 36 });
-  expect(facts.thumbBorder, 'framed in the edge role').toBe(`1px solid ${facts.edge}`);
-  expect(facts.framed, 'the row is ruled, not boxed').toBe(false);
-  expect(facts.rule, 'the row owns its line').toBe('1px solid');
+  expect(facts.thumb, 'an 80 by 45 thumbnail').toEqual({ width: 80, height: 45 });
+  expect(facts.thumbBorder, 'the thumbnail draws no line').toBe('0px');
+  expect(facts.framed, 'the row is not boxed').toBe(false);
+  expect(facts.rule, 'the row draws no line').toBe('0px');
   expect(facts.hatches, 'no hatch strip').toBe(0);
   expect(facts.rails, 'no rails').toBe(0);
   if (offered) {
     expect(facts.signIn?.text, 'Sign In as text in the bar').toBe('Sign In');
-    expect(facts.signIn?.border, 'no frame around Sign In').toBe('rgba(0, 0, 0, 0)');
+    expect(facts.signIn?.border, 'no frame around Sign In').toBe('0px');
   } else {
     /* a deployment without a method draws no Sign In (docs/NEXT.md 3.2 H4's rule) */
     expect(facts.signIn, 'no Sign In without a method').toBeNull();
@@ -2686,7 +2676,7 @@ test(title('decks.card.title-ellipsis'), async () => {
   await gotoDecks();
   const onList = await page.evaluate((id) => {
     const el = document.querySelector(
-      `[data-control="home.title.${id}"] .ts-hm-card-title-text, [data-control="home.title.${id}"]`,
+      `[data-control="home.title.${id}"] .ts-hm-card-title-text`,
     ) as HTMLElement | null;
     if (!el) return null;
     const cs = getComputedStyle(el);
@@ -2701,8 +2691,7 @@ test(title('decks.card.title-ellipsis'), async () => {
   await gotoTrash();
   const inTrash = await page.evaluate((id) => {
     const card = document.querySelector(`[data-control="trash.card.${id}"]`);
-    const el = (card?.querySelector('.ts-hm-card-title-text, .ts-hm-card-title, .ts-trash-title') ??
-      null) as HTMLElement | null;
+    const el = (card?.querySelector('.ts-hm-card-title-text') ?? null) as HTMLElement | null;
     if (!el) return null;
     const cs = getComputedStyle(el);
     return {
@@ -2856,10 +2845,7 @@ test(title('decks.back.list-restored'), async () => {
     .catch(() => false);
   const ms = Date.now() - t0;
   const frames = await page.evaluate(
-    () =>
-      document.querySelectorAll(
-        '[data-control="home.pending"], .ts-hm-card.is-pending, .ts-hm-skeleton',
-      ).length,
+    () => document.querySelectorAll('[data-control="home.pending"], .ts-hm-card-frame').length,
   );
   test.info().annotations.push({
     type: 'back',
@@ -3365,8 +3351,10 @@ test(title('decks.manifest.paper'), async () => {
     description: `${answer.status()} ${answer.headers()['content-type'] ?? ''}: background_color ${body.background_color}, theme_color ${body.theme_color}, start_url ${body.start_url}`,
   });
   expect(answer.status(), 'the manifest answers').toBe(200);
-  expect(body.background_color, 'background_color is the paper').toBe('#ffffff');
-  expect(body.theme_color, 'theme_color is the paper').toBe('#ffffff');
+  expect(body.background_color, "background_color is the room's ground").toBe(
+    SITE.themeColor.light,
+  );
+  expect(body.theme_color, "theme_color is the room's ground").toBe(SITE.themeColor.light);
 });
 
 /* lane C of the Round 1 follow-up: its rows live in pages-r1f.ts */

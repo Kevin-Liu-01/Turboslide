@@ -40,6 +40,7 @@ import {
 import { chooseOption } from './choose-option';
 import { coreTitle, isCoreId } from './core/matrix';
 import { contextAt, guardWords, plateFaults, readPlate, ringFault } from './core/auth-plate';
+import { openMenu } from './open-menu';
 
 // MILESTONES-3 B3 acceptance, accounts.spec.ts (gslides-parity SPEC-3 16.3): the identity
 // surfaces of round three against the builder's dev server on 4332, started from apps/studio
@@ -491,7 +492,7 @@ test.describe('the chrome surfaces of section 7 (B6 days 3 to 6, B2 day 4)', () 
           (window.turboslide!.studio.describe().state as { settings?: Record<string, unknown> })
             .settings?.['advancedTools'] === true,
       );
-    await page.locator('[data-control="menubar.tools"]').click();
+    await openMenu(page, 'tools');
     await page.locator('[data-control="menu.tools.advancedTools"]').click();
     await expect.poll(advancedTools, { timeout: 5000 }).toBe(true);
     if ((await page.locator('#ts-menu-tools').count()) > 0) await page.keyboard.press('Escape');
@@ -589,7 +590,7 @@ async function advancedToolsOn(p: Page): Promise<boolean> {
 async function setAdvancedTools(p: Page, on: boolean): Promise<void> {
   if ((await advancedToolsOn(p)) === on) return;
   await p.keyboard.press('Escape');
-  await p.locator('[data-control="menubar.tools"]').click();
+  await openMenu(p, 'tools');
   const item = p.locator('[data-control="menu.tools.advancedTools"]');
   await item.waitFor({ timeout: 5000 }).catch(() => undefined);
   if ((await item.count()) === 0) {
@@ -822,7 +823,19 @@ async function inviteByEmail(
 async function openRoster(p: Page): Promise<void> {
   await p.keyboard.press('Escape');
   await ctl(p, 'presence.more').click();
-  await p.locator('#ts-menu-roster').waitFor({ timeout: 6000 });
+  const roster = p.locator('#ts-menu-roster');
+  await roster.waitFor({ timeout: 6000 });
+  /* the plate grows from its key; its sizes are read once it stands */
+  await expect
+    .poll(() =>
+      roster.evaluate(
+        (el) =>
+          (el.closest('[data-place]') ?? el)
+            .getAnimations()
+            .filter((a) => a.playState === 'running').length,
+      ),
+    )
+    .toBe(0);
 }
 /** Version history through the Last edit words; answers the panel's history list. */
 async function openHistory(p: Page): Promise<Locator | null> {
@@ -2106,7 +2119,7 @@ async function windowBand(p: Page): Promise<number> {
 }
 
 /**
- * The open dialog's box, rounded: 400 px wide and as tall as its content since the Round 1
+ * The open dialog's box, rounded: 440 px wide and as tall as its content since the Round 1
  * follow-up (lane C item 1; SPEC-3 7.3 named one 400 by 320 box, which left an empty band of about
  * 150 px under Continue with Google where Google is the only method).
  */
@@ -2172,14 +2185,14 @@ test.describe('the realtime round: the Google sign in rows (docs/REALTIME.md 4.4
     /* the e2e mail mode is capture: the email field and Continue are present */
     await expect(ctl(A, 'dialog.signIn.email')).toHaveCount(1);
     await expect(ctl(A, 'dialog.signIn.continue')).toHaveCount(1);
-    /* the window of the auth plate (polish two, P2-A#4): 400 px wide and as tall as its content */
+    /* the window of the auth plate (polish two, P2-A#4): 440 px wide and as tall as its content */
     const box = await dialogBox(A);
     const band = await windowBand(A);
-    expect(box.width).toBe(400);
+    expect(box.width).toBe(440);
     expect(
       band,
-      `at most 24 px under the last box (${band} px, ${box.height} px tall)`,
-    ).toBeLessThanOrEqual(25);
+      `at most 28 px under the last box (${band} px, ${box.height} px tall)`,
+    ).toBeLessThanOrEqual(29);
     await A.keyboard.press('Escape');
     await expect(ctl(A, 'dialog.signIn')).toHaveCount(0);
   });
@@ -2277,8 +2290,8 @@ test.describe('the realtime round: the Google sign in rows (docs/REALTIME.md 4.4
       /* the title, the lede, Continue with Google and the foot sentence: no band under them */
       const box = await dialogBox(page);
       const band = await windowBand(page);
-      expect(box.width).toBe(400);
-      expect(band, `at most 24 px under the last box (${band} px)`).toBeLessThanOrEqual(25);
+      expect(box.width).toBe(440);
+      expect(band, `at most 28 px under the last box (${band} px)`).toBeLessThanOrEqual(29);
       await page.keyboard.press('Escape');
     } finally {
       await context.close();

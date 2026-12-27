@@ -10,7 +10,7 @@ import { IconPicker } from '../IconPicker';
 import { DIALOGS } from '../menus/strings';
 
 /**
- * Insert > Icon (gslides-parity SPEC 2.4, a Turboslide row): the theme's symbol picker
+ * Insert > Icon: the theme's symbol picker
  * (IconPicker.tsx, the one card the inspector and the palette use, embedded) in a dialog; a
  * symbol inserts an `icon` block of that name at 24 px through one `block.insert` into the
  * current slot. The symbols carry `dialog.insertIcon.pick.<name>` for the window API; the tone
@@ -46,13 +46,7 @@ export function InsertIconDialog() {
   };
 
   return (
-    <Dialog
-      title={words.title}
-      lead={words.lead}
-      onClose={shell.closeDialog}
-      width={420}
-      control="dialog.insertIcon"
-    >
+    <Dialog title={words.title} onClose={shell.closeDialog} width={560} control="dialog.insertIcon">
       <IconPicker
         label={words.title}
         onPick={pick}

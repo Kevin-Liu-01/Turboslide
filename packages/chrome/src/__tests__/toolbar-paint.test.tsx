@@ -195,7 +195,9 @@ describe('the toolbar tail fold measure', () => {
     );
     try {
       const { container, rerender } = render(<Harness input={input()} />);
-      expect(container.querySelectorAll('.ts-tb-tail > [data-slot]').length).toBeGreaterThan(0);
+      expect(
+        container.querySelectorAll('.ts-tb-tail > .ts-tb-pill > [data-slot]').length,
+      ).toBeGreaterThan(0);
       reads = 0;
       /* a new input with the same controls: the editor's render on a keystroke */
       rerender(<Harness input={input({ revision: 413 })} />);

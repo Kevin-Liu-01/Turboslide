@@ -1,6 +1,7 @@
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { useRef, useState, useSyncExternalStore } from 'react';
 
+import { arrangeTools, useLook } from './customize';
 import { ZOOM_LADDER, clampZoomPercent, effectiveZoomPercent, zoomStepFrom } from './editor-shell';
 import { useEditorShell } from './editor-shell-context';
 import { Icon } from './icons';
@@ -18,8 +19,8 @@ import './EditorToolbar.css';
 /**
  * The toolbar's fixed head (gslides-parity SPEC 3.1 rows 1 to 7; R02 section 4.1): Search the
  * menus, New slide with its layout arrow (the one split button of the toolbar), Undo, Redo,
- * Print, Paint format and the Zoom box, then the first divider. Every control is drawn from
- * `TOOLBAR_HEAD` of the menu model by `ToolbarButton`, which the tail shares: a 32 px ToolButton
+ * Print, Paint format and the Zoom box. Every control is drawn from
+ * `TOOLBAR_HEAD` of the menu model by `ToolbarButton`, which the tail shares: the ToolButton
  * grammar, the tooltip reading the label and the key and nothing else, a stub as `aria-disabled`
  * with the stub sentence, a control whose predicate says no as `aria-disabled` with its reason.
  * The head never collapses (SPEC 1.3).
@@ -82,6 +83,7 @@ export function ToolbarButton({
         'pt-ib ts-tb',
         !isText && !children && 'pt-icon',
         isText && 'is-text',
+        isText && control.icon !== undefined && 'has-phone-glyph',
         pressed && 'is-on',
         !enabled && 'is-disabled',
         chevron && 'has-chevron',
@@ -112,7 +114,9 @@ export function ToolbarButton({
           <span className="ts-tb-glyph" aria-hidden="true">
             T
           </span>
-        ) : control.icon !== undefined && !isText ? (
+        ) : control.icon !== undefined ? (
+          /* beside a word the glyph is the phone's, where the word would push the row off the
+             screen (EditorToolbar.css) */
           <Icon name={control.icon} />
         ) : null)}
       {isText ? <span className="pt-lb">{label}</span> : null}
@@ -121,7 +125,7 @@ export function ToolbarButton({
   );
 }
 
-/** The 1 px divider between toolbar groups (SPEC 1.1: two --pt-hair dividers 20 px tall). */
+/** The space between two groups of tools. */
 export function ToolbarDivider() {
   return <span className="ts-tb-sep" aria-hidden="true" />;
 }
@@ -280,7 +284,8 @@ export function ToolbarHead() {
     () => false,
   );
   /* a parked control leaves the head while Tools > Advanced tools is off (docs/FOCUS.md 3.1, 3.3) */
-  const controls = presentControls(TOOLBAR_HEAD, shell.menuContext);
+  const look = useLook();
+  const controls = arrangeTools(presentControls(TOOLBAR_HEAD, shell.menuContext), look);
   return (
     <div className="ts-tb-head" data-control="toolbar.head">
       {controls.map((control) => {

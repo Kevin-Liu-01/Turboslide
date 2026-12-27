@@ -1,14 +1,10 @@
-/* Dialog (Dialog.tsx): a centred paper card over the scrim (gslides-parity SPEC 13.3; R08 B9).
-   The card keeps the frame weight (--pt-edge) because it floats over a scrim, where the hairline
-   would vanish (SPEC 2.2, the help card's rule); rows inside it are ruled in --pt-hair-soft and
-   the actions row draws --pt-hair above itself. 13 px Katagami Text, 24 px padding; the card is
-   tokens.css's .pt-window (the design round, docs/DESIGN.md 3.2: paper, the --pt-edge frame, the 8
-   px corner, the ring), fields and controls with a box take the 6 px corner, the checkbox 4 px, no
-   shadow; the scrim fades over the toast duration and the card rises 8 px over the enter duration;
-   off under reduced motion. The product round (docs/archive/rounds/PRODUCT.md 3.1): every field is
-   ruled in --pt-field (3:1), every control's focus ring is the one inset ring of tokens.css, the X
-   takes the plate ground on hover, a checked box draws a check and not a dash, and every dropdown
-   is the shared Select (Select.css, docs/DROPDOWNS.md). Colors are tokens only. */
+/* The window every dialog is (docs/redesign/WASH.md 6): a large title, room inside, the choices
+   at the bottom right with one ink button. On a phone it is a sheet from the bottom edge. */
+.ts-dialog-scrim,
+.ts-dialog-float {
+  --ts-dialog-pad: 28px;
+}
+
 .ts-dialog-scrim {
   position: fixed;
   inset: 0;
@@ -19,12 +15,10 @@
   animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
-/* the floating form (Dialog.tsx `modal={false}`): no scrim, the card at the bottom right above
-   the status bar, the page behind it live; the name prompt of SPEC-3 7.2 is the one user */
 .ts-dialog-float {
   position: fixed;
-  right: 16px;
-  bottom: calc(var(--pt-status-h, 32px) + 16px);
+  right: var(--pt-gap);
+  bottom: calc(var(--pt-status-h) + var(--pt-gap));
   z-index: var(--ts-layer-dialog);
   display: grid;
   pointer-events: none;
@@ -36,28 +30,26 @@
 
 .ts-dialog {
   box-sizing: border-box;
-  max-height: calc(100vh - 32px);
   display: flex;
   flex-direction: column;
-  font: 13px/1.45 var(--pt-text);
+  width: min(var(--ts-dialog-w, 480px), calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  font: var(--pt-weight) var(--pt-fs) / 1.5 var(--pt-text);
+  text-align: left;
   outline: none;
-  animation: ts-dialog-in var(--pt-dur-in) var(--pt-ease) both;
+  overflow: hidden;
+  animation:
+    ts-dialog-in var(--pt-dur-in) var(--pt-bounce) both,
+    pt-fade-in var(--pt-dur-out) var(--pt-ease) both;
 }
 
 @keyframes ts-dialog-in {
   from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
+    transform: scale(0.93);
   }
 }
 
-/* the exit copy of a dialog that closed (Layer.ts): the scrim fades and the card sinks 4 px over
-   the leave duration, the enter reversed and shorter */
+/* the copy a closed dialog leaves (Layer.ts) */
 .ts-dialog-scrim[data-exiting],
 .ts-dialog-float[data-exiting] {
   animation: pt-fade-out var(--pt-dur-out) var(--pt-ease) both;
@@ -70,26 +62,36 @@
 
 @keyframes ts-dialog-out {
   to {
-    transform: translateY(4px);
+    transform: scale(0.96);
   }
 }
 
+/* ---- the title, the body, the choices ---- */
 .ts-dialog-head {
+  flex: 0 0 auto;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding: 20px 16px 0 24px;
+  gap: 16px;
+  padding: var(--ts-dialog-pad) var(--ts-dialog-pad) 0;
 }
 
 .ts-dialog-title {
+  min-width: 0;
   margin: 0;
-  font: 500 18px/1.25 var(--pt-display);
   color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-2xl) / 1.15 var(--pt-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-/* an address in the title (Dialog.tsx titleWords) moves to the next line whole; one longer than
-   the line wraps inside its box */
+.ts-dialog.is-small .ts-dialog-title {
+  font-size: var(--pt-fs-xl);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* an address in the title moves to the next line whole; one longer than the line wraps */
 .ts-dialog-address {
   display: inline-block;
   max-width: 100%;
@@ -97,144 +99,157 @@
 }
 
 .ts-dialog-x {
-  appearance: none;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: var(--pt-radius);
-  width: 32px;
-  height: 32px;
-  margin: -6px -4px 0 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  flex: 0 0 auto;
+  margin: -8px -10px -8px 0;
   color: var(--pt-ink-2);
-  cursor: pointer;
-}
-
-.ts-dialog-x svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-}
-
-.ts-dialog-x:hover {
-  color: var(--pt-ink);
-  background: var(--pt-plate);
-  border-color: var(--pt-hair);
-}
-
-/* the one focus rule (3.1; audit-interface 38): 1 px ink, inset, as on every control with a box */
-.ts-dialog-x:focus-visible,
-.ts-dialog-btn:focus-visible,
-.ts-dialog-tab:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
 }
 
 .ts-dialog-lead {
-  margin: 6px 24px 0;
+  margin: 8px var(--ts-dialog-pad) 0;
   color: var(--pt-ink-2);
+  text-wrap: pretty;
 }
 
 .ts-dialog-body {
-  padding: 16px 24px 20px;
-  overflow-y: auto;
-  min-height: 0;
+  flex: 0 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
+  min-height: 0;
+  padding: 20px var(--ts-dialog-pad) var(--ts-dialog-pad);
+}
+
+.ts-dialog-body > * {
+  flex-shrink: 0;
 }
 
 .ts-dialog-body p {
   margin: 0;
   color: var(--pt-ink-2);
+  text-wrap: pretty;
 }
 
 .ts-dialog-actions {
+  flex: 0 0 auto;
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--pt-hair);
+  padding: 0 var(--ts-dialog-pad) var(--ts-dialog-pad);
 }
 
-.ts-dialog-btn.is-text {
-  border-color: var(--pt-hair);
+.ts-dialog-actions .pt-ib.pt-ib {
+  padding-inline: 18px;
 }
 
-/* fields: the label over the control, the control a 32 px ruled box */
+/* the reason the confirming button waits */
+.ts-dialog-footnote {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* ---- fields ---- */
 .ts-dialog-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
-.ts-dialog-field-label {
-  font-size: 12px;
-  color: var(--pt-titanium);
-}
-
+.ts-dialog-field-label,
 .ts-dialog-hint {
-  font-size: 12px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
+  line-height: 1.4;
 }
 
-.ts-dialog input[type='text'],
-.ts-dialog input[type='search'],
-.ts-dialog input[type='url'],
-.ts-dialog input[type='email'],
-.ts-dialog input[type='number'],
-.ts-dialog textarea {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--pt-field);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 13px/1.4 var(--pt-text);
-}
-
-/* a dropdown's trigger fills its field row as the select did (Select.css, docs/DROPDOWNS.md 3.7) */
-.ts-dialog .ts-dropdown-trigger {
+.ts-dialog .ts-dropdown-trigger:not(.is-compact) {
   width: 100%;
 }
 
-.ts-dialog input:disabled,
-.ts-dialog textarea:disabled {
-  color: var(--pt-disabled);
-  border-color: var(--pt-hair-soft);
-}
-
-/* a read only field (the Share dialog's address): the field's boundary, the text in ink-2, no caret */
-.ts-dialog input[readonly] {
+.ts-dialog .pt-field[readonly] {
   color: var(--pt-ink-2);
-  cursor: default;
 }
 
-.ts-dialog textarea {
-  padding: 8px 10px;
-  resize: vertical;
+/* two fields side by side */
+.ts-dialog-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
-.ts-dialog input:focus-visible,
-.ts-dialog textarea:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+/* the name of a part of a window */
+.ts-dialog-part {
+  margin: 0;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-lg) / 1.3 var(--pt-text);
 }
 
-/* a check row: the native input stays in the tree, clipped; the 16 px box fills ink when on */
+/* the one field a window is about: an address, a search, a name */
+.pt-field.is-hero {
+  height: calc(var(--pt-ctl-h) + 12px);
+  padding-inline: 18px;
+  border-radius: calc(20px * var(--ts-round));
+  font-size: var(--pt-fs-lg);
+}
+
+.ts-dialog .pt-field:has(> svg) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ts-dialog .pt-field > svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.ts-dialog .pt-field > input::placeholder {
+  color: var(--pt-dim);
+  opacity: 1;
+}
+
+/* the cross that clears a search */
+.ts-dialog input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-left: 12px;
+  background: var(--pt-ink-2);
+  clip-path: polygon(
+    0 12%,
+    12% 0,
+    50% 38%,
+    88% 0,
+    100% 12%,
+    62% 50%,
+    100% 88%,
+    88% 100%,
+    50% 62%,
+    12% 100%,
+    0 88%,
+    38% 50%
+  );
+  cursor: pointer;
+}
+
+/* ---- a check, a switch, a radio: the native input lies over its row, unseen ---- */
 .ts-dialog-check,
 .ts-dialog-radio {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 28px;
+  color: var(--pt-ink);
   cursor: pointer;
-  color: var(--pt-ink-2);
 }
 
 .ts-dialog-check.is-disabled {
@@ -242,188 +257,161 @@
   cursor: default;
 }
 
-.ts-dialog-check input,
+.ts-dialog-check input:not(.pt-switch),
 .ts-dialog-radio input {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
 }
 
-.ts-dialog-check-box,
-.ts-dialog-radio-dot {
-  flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
-  box-sizing: border-box;
-  border: 1px solid var(--pt-edge);
-  border-radius: var(--pt-radius-sm);
-  background: var(--pt-paper);
-  /* the drawn box and dot sit over the native input that carries data-control; a click aimed at
-     the input's box must reach the input, not the drawing (return/build/b5.md request 11) */
+/* a click anywhere on the row reaches the input, not the drawing */
+.ts-dialog .pt-check-box {
   pointer-events: none;
 }
 
-.ts-dialog-radio-dot {
-  border-radius: 50%;
+.ts-dialog-check-words {
+  min-width: 0;
 }
 
-/* the checked box (3.1, the check row; audit-interface 23): an ink fill with the check the menus
-   draw, a 5 by 9 corner turned 45 degrees in paper; the 6 by 2 px bar read as indeterminate */
-.ts-dialog-check-box {
-  position: relative;
+.ts-dialog-check.is-switch {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  min-height: var(--pt-ctl-h);
 }
 
-.ts-dialog-check input:checked + .ts-dialog-check-box {
-  background: var(--pt-ink);
-  border-color: var(--pt-ink);
-}
-
-.ts-dialog-check input:checked + .ts-dialog-check-box::after {
-  content: '';
-  position: absolute;
-  left: 4px;
-  top: 0.5px;
-  width: 4px;
-  height: 9px;
-  border-right: 1.5px solid var(--pt-paper);
-  border-bottom: 1.5px solid var(--pt-paper);
-  transform: rotate(45deg);
-}
-
-.ts-dialog-radio input:checked + .ts-dialog-radio-dot {
-  border-color: var(--pt-ink);
-  background: radial-gradient(circle, var(--pt-ink) 0 4px, var(--pt-paper) 4.5px);
-}
-
-.ts-dialog-check input:focus-visible + .ts-dialog-check-box,
-.ts-dialog-radio input:focus-visible + .ts-dialog-radio-dot {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
-}
-
+/* radios stand as rows, the chosen one on a tone */
 .ts-dialog-radios {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
-
-/* tabs: a ruled row, the current tab underlined in ink */
-.ts-dialog-tabs {
-  display: flex;
   gap: 4px;
-  border-bottom: 1px solid var(--pt-hair);
+  margin-inline: -14px;
 }
 
+.ts-dialog-radio {
+  min-height: calc(var(--pt-ctl-h) + 8px);
+  padding-inline: 14px;
+  border-radius: var(--pt-radius);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-dialog-radio:hover {
+  background: var(--pt-tone);
+}
+
+.ts-dialog-radio:has(input:checked) {
+  background: var(--pt-tone-2);
+}
+
+/* ---- tabs ---- */
+.ts-dialog-tabs {
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+/* a tab on its own, for a panel that draws its tab row itself */
 .ts-dialog-tab {
   appearance: none;
-  background: none;
+  height: var(--pt-ctl-h);
+  padding: 0 14px;
   border: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  padding: 6px 12px 8px;
+  border-radius: var(--pt-radius-pill);
+  background: none;
   color: var(--pt-ink-2);
-  font: 13px/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
   cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-dialog-tab:hover {
+  background: var(--pt-tone);
 }
 
 .ts-dialog-tab.is-on {
+  background: var(--pt-tone-2);
   color: var(--pt-ink);
-  border-bottom-color: var(--pt-ink);
 }
 
-/* a list of rows inside a dialog (decks, slides, links): 36 px rows ruled in --pt-hair-soft */
+.ts-dialog-tab:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
+}
+
+/* ---- a list of rows; the words line up with the title and the tone reaches past them ---- */
 .ts-dialog-list {
-  margin: 0;
+  max-height: min(400px, 48vh);
+  margin: 0 -14px;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--pt-hair);
-  max-height: 320px;
-  overflow-y: auto;
 }
 
-/* a list that waits for its rows keeps the height its rows will take, so the card never grows
-   when they arrive (docs/archive/rounds/POLISH.md 2.6 item 64; audit-chrome item 11: Open and Import slides
-   opened short with "Loading…" and jumped); the frame rows are the home page's */
 .ts-dialog-list.is-loading {
   min-height: 240px;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0 35px,
-    var(--pt-hair-soft) 35px 36px
-  );
-}
-
-/* a check row inside a list keeps to one line: the label ellipsises instead of wrapping around
-   its box (item 116; audit-assist item 19) */
-.ts-dialog-list .ts-dialog-check {
-  padding: 0 12px;
-  min-height: 36px;
-}
-
-.ts-dialog-list .ts-dialog-check > span:last-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .ts-dialog-row {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 36px;
-  padding: 0 12px;
-  border-bottom: 1px solid var(--pt-hair-soft);
+  min-height: calc(var(--pt-ctl-h) + 8px);
+  padding: 0 14px;
+  border-radius: var(--pt-radius);
   color: var(--pt-ink);
 }
 
-.ts-dialog-row:last-child {
-  border-bottom: 0;
-}
-
 .ts-dialog-row.is-button {
-  width: 100%;
   appearance: none;
-  background: none;
-  border-left: 0;
-  border-right: 0;
-  border-top: 0;
-  border-radius: 0;
+  width: 100%;
+  min-height: calc(var(--pt-ctl-h) + 20px);
+  margin: 0;
+  padding: 0 20px;
+  border: 0;
+  border-radius: calc(20px * var(--ts-round));
+  background: var(--pt-tone);
   font: inherit;
+  font-size: var(--pt-fs-lg);
   text-align: left;
   cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-.ts-dialog-row.is-button:hover,
-.ts-dialog-row.is-on {
-  background: var(--pt-plate);
+.ts-dialog-list:has(> li > .is-button) {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.ts-dialog-row.is-button:hover:not(:disabled) {
+  background: var(--pt-tone-2);
+}
+
+.ts-dialog-row.is-on,
+.ts-dialog-row[aria-selected='true'] {
+  background: var(--pt-tone-2);
+}
+
+.ts-dialog-row.is-button.is-on,
+.ts-dialog-row.is-button.is-on:hover:not(:disabled) {
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
+}
+
+.ts-dialog-row.is-button.is-on .ts-dialog-row-meta {
+  color: inherit;
 }
 
 .ts-dialog-row.is-button:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
-/* a row that opens a second stage (the Share dialog's More row): the label, then a chevron */
-.ts-dialog-row.is-more {
-  justify-content: space-between;
-  color: var(--pt-ink-2);
-}
-
-.ts-dialog-row.is-more svg {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-  transition: transform var(--pt-dur-in) var(--pt-ease);
-}
-
-.ts-dialog-row.is-more[aria-expanded='true'] svg {
-  transform: rotate(180deg);
+.ts-dialog-row.is-button:disabled {
+  color: var(--pt-disabled);
+  cursor: default;
 }
 
 .ts-dialog-row-title {
@@ -436,349 +424,306 @@
 
 .ts-dialog-row-meta {
   flex: 0 0 auto;
-  color: var(--pt-titanium);
-  font-size: 12px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
 }
 
-.ts-dialog-empty {
-  color: var(--pt-titanium);
+.ts-dialog-list .ts-dialog-check {
+  min-height: var(--pt-ctl-h);
+  padding: 0 14px;
+  border-radius: var(--pt-radius);
 }
 
-/* a code line with its Copy button (Share, Publish, Agent access) */
+.ts-dialog-list .ts-dialog-check:hover {
+  background: var(--pt-tone);
+}
+
+.ts-dialog-list .ts-dialog-check-words {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-dialog-empty {
+  color: var(--pt-dim);
+}
+
+/* ---- words: what a value does, a refusal, a run in progress ---- */
+.ts-dialog-sentence,
+.ts-dialog-progress {
+  margin: 0;
+  color: var(--pt-ink-2);
+}
+
+.ts-dialog-body .ts-dialog-error,
+.ts-dialog-body .ts-dialog-error-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  color: var(--pt-ink);
+}
+
+.ts-dialog-body .ts-dialog-error-row:empty {
+  display: none;
+}
+
+.ts-dialog-error::before,
+.ts-dialog-error-row:not(:empty)::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pt-status-refused);
+}
+
+/* ---- text to copy, with its button inside the field ---- */
 .ts-dialog-code {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px;
+  border-radius: calc(20px * var(--ts-round));
+  background: var(--pt-tone);
+}
+
+.ts-dialog-code code,
+.ts-dialog-code textarea {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.6 var(--pt-mono);
 }
 
 .ts-dialog-code code {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 6px 10px;
-  border: 1px solid var(--pt-field);
-  font: 12px/1.5 var(--pt-mono);
-  color: var(--pt-ink-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .ts-dialog-code textarea {
-  min-height: 72px;
-  font: 12px/1.5 var(--pt-mono);
+  min-height: 84px;
+  padding-block: 6px;
+  resize: none;
+  outline: none;
 }
 
-.ts-dialog-progress {
-  color: var(--pt-ink-2);
+.ts-dialog-code:has(textarea) {
+  align-items: flex-end;
 }
 
-/* the disclosure (More options) */
-.ts-dialog details {
-  border-top: 1px solid var(--pt-hair-soft);
-  padding-top: 8px;
+.ts-dialog-code:has(textarea:focus) {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
-.ts-dialog summary {
-  cursor: pointer;
+/* ---- a disclosure ---- */
+:is(.ts-dialog, .ts-report) summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--pt-ctl-h);
+  margin-left: -14px;
+  padding: 0 14px;
+  border-radius: var(--pt-radius-pill);
   color: var(--pt-ink-2);
   list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-.ts-dialog summary::-webkit-details-marker {
+:is(.ts-dialog, .ts-report) summary::-webkit-details-marker {
   display: none;
 }
 
-.ts-dialog summary svg {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-  transition: transform var(--pt-dur-in) var(--pt-ease);
+:is(.ts-dialog, .ts-report) summary:hover {
+  background: var(--pt-tone);
 }
 
-.ts-dialog details[open] summary svg {
+:is(.ts-dialog, .ts-report) summary:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
+}
+
+:is(.ts-dialog, .ts-report) summary svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  transition: transform var(--pt-dur-in) var(--pt-spring);
+}
+
+:is(.ts-dialog, .ts-report) details[open] summary svg {
   transform: rotate(180deg);
 }
 
 .ts-dialog details > div {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-top: 10px;
+  gap: 16px;
+  padding-top: 12px;
 }
 
-/* the segmented Perfect | Editable text pair of Download with one sentence under each */
+/* ---- a choice of two or more with a sentence each ---- */
 .ts-dialog-modes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
 }
 
 .ts-dialog-mode {
   appearance: none;
-  text-align: left;
-  padding: 10px 12px;
-  border: 1px solid var(--pt-field);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: calc(20px * var(--ts-round));
+  background: var(--pt-tone);
   color: var(--pt-ink-2);
-  font: 13px/1.4 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.45 var(--pt-text);
+  text-align: left;
   cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-dialog-mode b {
-  display: block;
   color: var(--pt-ink);
-  font-weight: 500;
-  margin-bottom: 2px;
+  font-size: var(--pt-fs-lg);
+  font-weight: inherit;
+}
+
+.ts-dialog-mode:hover:not(:disabled) {
+  background: var(--pt-tone-2);
 }
 
 .ts-dialog-mode.is-on {
-  border-color: var(--pt-ink);
+  box-shadow: var(--pt-chosen);
 }
 
 .ts-dialog-mode:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -4px;
 }
 
-/* the ten how-tos of Help */
-.ts-dialog-howto {
-  margin: 0;
-  padding: 0 0 0 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: var(--pt-ink-2);
-}
-
-.ts-dialog-howto b {
-  color: var(--pt-ink);
-  font-weight: 500;
-}
-
-/* a link in a dialog's text: the ink with a 1 px underline, visited or not (the docs' links) */
-.ts-dialog-link {
-  color: var(--pt-ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--pt-edge);
-}
-
-.ts-dialog-link:hover {
-  text-decoration-color: var(--pt-ink);
-}
-
-.ts-dialog-link:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-/* the facts table of Details */
-.ts-dialog-facts {
+/* ---- pictures to press: slides, pictures of the deck ---- */
+.ts-dialog-slides,
+.ts-dialog-tiles {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 6px 16px;
-  margin: 0;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 20px 16px;
+  max-height: min(420px, 50vh);
+  /* room for the ring of a chosen picture */
+  margin: 0 -8px;
+  padding: 8px;
 }
 
-.ts-dialog-facts dt {
-  color: var(--pt-titanium);
-}
-
-.ts-dialog-facts dd {
-  margin: 0;
-  color: var(--pt-ink);
-}
-
-/* the slide thumbnails of Import slides */
-.ts-dialog-slides {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  max-height: 320px;
-  overflow-y: auto;
-}
-
-.ts-dialog-slide {
-  position: relative;
-  appearance: none;
-  padding: 0;
-  border: 1px solid var(--pt-hair);
-  border-radius: 0;
-  background: var(--pt-plate);
-  cursor: pointer;
-  text-align: left;
-  color: var(--pt-ink-2);
-  font: 12px/1.3 var(--pt-text);
-}
-
-.ts-dialog-slide.is-on {
-  border-color: var(--pt-ink);
-}
-
-.ts-dialog-slide:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
-}
-
-.ts-dialog-slide-frame {
+.ts-dialog-slide .pt-tile-pic,
+.ts-dialog-tile .pt-tile-pic {
   aspect-ratio: 16 / 9;
-  background: var(--pt-paper);
-  border-bottom: 1px solid var(--pt-hair-soft);
-  display: grid;
-  place-items: center;
-  color: var(--pt-titanium);
-  font-variant-numeric: var(--pt-numerals);
 }
 
-.ts-dialog-slide-frame img {
+.ts-dialog-slide .pt-tile-pic img,
+.ts-dialog-tile .pt-tile-pic img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
 }
 
-.ts-dialog-slide-title {
+/* a picture still waiting for its turn draws no frame of its own */
+.ts-dialog-slide .pt-tile-pic img:not([src]) {
+  visibility: hidden;
+}
+
+.ts-dialog-slide-title,
+.ts-dialog-tile-name {
+  order: 2;
   display: block;
-  padding: 4px 6px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* one sentence under a control that states what the chosen value does (the Share dialog's access
-   sentence, the Download dialog's table sentence): ink-2, the body size */
-.ts-dialog-sentence {
-  margin: 0;
-  color: var(--pt-ink-2);
-  font: 13px/1.45 var(--pt-text);
+.ts-dialog-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-/* the sentence a dialog shows when its write is refused (Slide numbers, the Insert pickers) */
-.ts-dialog-error {
-  margin: 8px 0 0;
-  color: var(--pt-ink);
-  font: 13px/1.4 var(--pt-text);
-}
-
-/* Insert > Icon (dialogs/InsertIcon.tsx): the symbol picker fills the dialog's body; the dialog
-   draws the frame, so the card's own edge and fade leave */
+/* the icon picker drawn as the window's own content */
 .ts-dialog .ts-iconpicker.is-embedded {
   width: 100%;
-  border: 0;
   animation: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ts-dialog-scrim,
-  .ts-dialog-float,
-  .ts-dialog {
-    animation: none;
+@media (min-width: 721px) {
+  :root[data-ui-size='compact'] :is(.ts-dialog-scrim, .ts-dialog-float) {
+    --ts-dialog-pad: 22px;
   }
 }
 
-/* the Find and replace count line ("1 of 2", docs/archive/rounds/PRODUCT.md section 5): a status line in ink-2 */
-.ts-dialog-count {
-  margin: -4px 0 8px;
-  color: var(--pt-ink-2);
-  font-size: 12.5px;
-  font-variant-numeric: var(--pt-numerals);
+/* ---- the sheet of a phone ---- */
+@media (max-width: 720px) {
+  .ts-dialog-scrim,
+  .ts-dialog-float {
+    --ts-dialog-pad: 20px;
+  }
+
+  .ts-dialog-scrim {
+    place-items: end stretch;
+  }
+
+  .ts-dialog-scrim > .ts-dialog {
+    width: 100%;
+    max-height: calc(100dvh - 40px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-radius: var(--pt-radius-lg) var(--pt-radius-lg) 0 0;
+    animation: ts-dialog-sheet-in var(--pt-dur-spring) var(--pt-spring) both;
+  }
+
+  .ts-dialog-scrim[data-exiting] > .ts-dialog {
+    animation: ts-dialog-sheet-out var(--pt-dur-out) var(--pt-ease) both;
+  }
+
+  .ts-dialog-actions {
+    flex-wrap: wrap;
+  }
+
+  .ts-dialog-actions .pt-ib {
+    flex: 1 1 auto;
+    height: 48px;
+    border-radius: calc(24px * var(--ts-round));
+  }
+
+  .ts-dialog-footnote {
+    flex-basis: 100%;
+  }
+
+  .ts-dialog-tabs .pt-ib {
+    padding-inline: 10px;
+    font-size: var(--pt-fs-sm);
+  }
 }
 
-/* Tailor for a customer's Find the logo slot (dialogs/Tailor.tsx; docs/archive/rounds/FEATURES.md 4.5): the
-   two halves of the mark side by side at 48 px (docs/archive/rounds/POLISH.md 2.9 item 116: the stacked pair
-   stood 170 px tall beside a floating button), the button under them, the stored sentence last */
-.ts-tailor-find {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  justify-items: start;
+@keyframes ts-dialog-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
 }
 
-.ts-tailor-find .ts-logo-pair {
-  flex-direction: row;
-  width: auto;
-  order: -1;
-}
-
-.ts-tailor-find .ts-logo-half {
-  width: 72px;
-  height: 48px;
-}
-
-.ts-tailor-find .ts-dialog-hint {
-  grid-column: 1 / -1;
-}
-
-/* a grid of picture tiles (the Background dialog's pictures, docs/archive/rounds/POLISH.md 2.6 item 56): three
-   across, the picture at 16 by 9 in a hairline, the name on one line with an ellipsis */
-.ts-dialog-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  max-height: 260px;
-  overflow-y: auto;
-}
-
-.ts-dialog-tile {
-  appearance: none;
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--pt-ink-2);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.ts-dialog-tile-thumb {
-  display: block;
-  aspect-ratio: 16 / 9;
-  box-sizing: border-box;
-  border: 1px solid var(--pt-hair);
-  background: var(--pt-plate);
-  overflow: hidden;
-}
-
-.ts-dialog-tile-thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ts-dialog-tile:hover .ts-dialog-tile-thumb,
-.ts-dialog-tile:focus-visible .ts-dialog-tile-thumb {
-  border-color: var(--pt-ink);
-}
-
-.ts-dialog-tile:focus-visible {
-  outline: none;
-}
-
-.ts-dialog-tile-name {
-  display: block;
-  order: 2;
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* the sentence under the buttons: the reason the primary action waits (Dialog.tsx `footnote`) */
-.ts-dialog-footnote {
-  margin: 8px 0 0;
-  color: var(--pt-titanium);
-  font-size: 12px;
-  line-height: 1.4;
+@keyframes ts-dialog-sheet-out {
+  to {
+    transform: translateY(24px);
+  }
 }

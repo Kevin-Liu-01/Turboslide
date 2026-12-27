@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
 import { setAdvancedTools } from './advanced-tools';
+import { openMenu } from './open-menu';
 
 // The canvas walk (gslides-parity SPEC-2 11.8, MILESTONES-2 B4 item 12; Kevin's directive of
 // 2026-09-12: "we must, must must be able to drag and move around ANYTHING"). On a scratch copy of
@@ -627,7 +628,7 @@ test('step 5: the photograph is dragged, resized, cropped and sent to back, and 
   expect(cropped?.trim?.left).toBeGreaterThan(0);
   /* a text box inserted over it, then Send to back keeps the photograph at the bottom */
   const logBeforeInsert = (await versions(page)).length;
-  await page.locator('[data-control="menubar.insert"]').click();
+  await openMenu(page, 'insert');
   await page.locator('[data-menu-item="insert.textBox"]').click();
   const sheet = page.locator('.ts-stagewrap.ts-editor .ts-stage');
   const sheetBox = await sheet.boundingBox();
@@ -675,7 +676,7 @@ test('step 6: rulers, guides, zoom to 1600 and pan', async ({ page }) => {
      Advanced tools, never in the default view */
   await setAdvancedTools(page, true);
   /* View > Show ruler draws two rulers whose numerals count 14 and 8 */
-  await page.locator('[data-control="menubar.view"]').click();
+  await openMenu(page, 'view');
   await page.locator('[data-menu-item="view.showRuler"]').click();
   const rulers = page.locator('.ts-overlay .ts-ruler');
   const wired = (await rulers.count()) === 2;
@@ -694,7 +695,7 @@ test('step 6: rulers, guides, zoom to 1600 and pan', async ({ page }) => {
     page,
     'deck.info',
   );
-  await page.locator('[data-control="menubar.view"]').click();
+  await openMenu(page, 'view');
   await page.locator('[data-menu-item="view.guides"]').click();
   await page.locator('[data-menu-item="view.guides.addVertical"]').click();
   await expect
@@ -707,7 +708,7 @@ test('step 6: rulers, guides, zoom to 1600 and pan', async ({ page }) => {
     .toEqual([800]);
   await settled(page);
   if (wired) {
-    await page.locator('[data-control="menubar.view"]').click();
+    await openMenu(page, 'view');
     await page.locator('[data-menu-item="view.guides"]').click();
     await page.locator('[data-menu-item="view.guides.show"]').click();
     const guide = page.locator('.ts-overlay [data-control="guide.x.800"]');

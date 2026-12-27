@@ -10,13 +10,9 @@ import { participantsOnSlide } from './presence-model';
 
 /**
  * The filmstrip's collaborator marks and comment count (gslides-parity SPEC-3 4.3, 5.3; research
- * 11 6.4, 8 P11): in thumbnail density, 16 px chips inside the card frame at the top right, inset
- * 4 px, stacking leftwards at 2 px gaps, at most three then a 16 px `+N` chip in 9 px tabular
- * figures, with the live stripe and the halo over a picture thumbnail; in outline density one
- * 12 px chip in the marks span where the round one lease dot was, with a `+N` numeral. The count
- * chip sits to the left of the thumbnail in tabular figures with a two digit width, present at
- * zero as an empty box. The outline chip is a real 12 px size with an 8 px field (docs/archive/rounds/PEOPLE.md
- * 3.4), not a 14 px chip scaled by a rule. Every mark is absolute inside the frame, so the card's
+ * 11 6.4, 8 P11): in thumbnail density, small chips inside the card at the top right, stacking
+ * leftwards, at most three then a `+N` chip, with the halo over a picture thumbnail; in outline
+ * density one chip in the marks span with a `+N` numeral. Every mark is absolute inside the card, so its
  * `contain-intrinsic-size` is unchanged. Without the editor shell (the view route) nothing draws.
  * The marks paint above the thumbnail since the realtime round (Filmstrip.css `.ts-card-marks`
  * z-index, Thumb.css isolation; audit-people.md defect 3 read the chip in the DOM and nothing in

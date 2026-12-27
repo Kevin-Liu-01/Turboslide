@@ -16,17 +16,13 @@ import { tipProps } from './Tooltip';
 import './Palette.css';
 
 /**
- * The command palette (SPEC 6.3), Prototemplate's Search.tsx grown: a card over a scrim with the
- * 34px field and a count, the results as ruled rows grouped under 12.5px titanium labels, the
- * arrows, Enter and Escape, every slide row carrying data-preview for the hover preview layer.
- * The five groups and the `>` `#` `+` prefixes are palette-data.ts; this component only draws the
- * entries it is given and runs the chosen one: an action through the dispatcher, a prompt entry
- * after one field (a version note), an icon entry after the sprite picker (the Icon primitive), a
- * view toggle through its callback. The palette holds no state but the query, the active row
- * and the prompt. Every row carries the tooltip with its title, its hint and its key.
- *
- * Opening from a key: useShellKeys calls the shell's openSearch (ViewerShell's `onSearch`), which
- * the route wires to `open`; the trigger pill lives in the Toolbar (Toolbar.tsx `onSearch`).
+ * The command palette: a window that is one large field over its results. The groups
+ * and the `>` `#` `+` prefixes are palette-data.ts; this component draws the entries it is given
+ * and runs the chosen one: an action through the dispatcher, a prompt entry after one field (a
+ * version note), an icon entry after the sprite picker, a view toggle through its callback. It
+ * holds no state but the query, the active row and the prompt. Every row carries the tooltip with
+ * its title, its hint and its key. The active row alone stands on a tone; the pointer and the
+ * arrows move it.
  */
 export type PaletteProps = {
   open: boolean;
@@ -57,7 +53,7 @@ function isPlainClick(event: ReactMouseEvent): boolean {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
-/** The tooltip sentence of a row without a hint of its own, by group (no action id, SPEC 12). */
+/** The tooltip sentence of a row without a hint of its own, by group. */
 function rowDoc(row: PaletteEntry): string {
   switch (row.group) {
     case 'slides':
@@ -100,7 +96,7 @@ export function Palette({
   const [wasOpen, setWasOpen] = useState(open);
   const card = useRef<HTMLDivElement>(null);
   /* the search card and its scrim in the dialog layer of the stacking scale, in the browser's top
-     layer (docs/DESIGN.md 2.2, 2.3); on close they leave an exit copy that fades out (Layer.ts,
+     layer; on close they leave an exit copy that fades out (Layer.ts,
      Palette.css) */
   const scrim = useRef<HTMLDivElement>(null);
   useLayer(scrim, { layer: 'dialog', open, exit: true });
@@ -320,7 +316,9 @@ export function Palette({
                 enterKeyHint="go"
               />
             </label>
-            <span className="pt-search-count">{paletteCount(rows.length)}</span>
+            <span className="pt-search-hidden" role="status">
+              {paletteCount(rows.length)}
+            </span>
           </div>
         )}
         {iconPick ? (
@@ -333,11 +331,7 @@ export function Palette({
               onClose={() => setIconPick(null)}
             />
           </div>
-        ) : prompt ? (
-          <p className="pt-search-empty">
-            Type the {prompt.run.label.toLowerCase()} and press Enter. Escape returns to the list.
-          </p>
-        ) : (
+        ) : prompt ? null : (
           <div
             id="pt-search-list"
             className="pt-search-list pt-scroll"
@@ -346,7 +340,7 @@ export function Palette({
           >
             {groups.map((group) => (
               <div className="pt-search-group" key={group.group.id} data-group={group.group.id}>
-                <h4>
+                <h4 className={groups.length === 1 ? 'pt-search-hidden' : undefined}>
                   {group.group.label}
                   {group.group.prefix ? (
                     <kbd className="pt-kbd" aria-hidden="true">
@@ -386,10 +380,12 @@ export function Palette({
                       <span className="pt-search-ic">
                         <Icon name={row.icon} />
                       </span>
-                      <span className="pt-search-t">{row.title}</span>
-                      {row.keys ? <kbd className="pt-search-keys pt-kbd">{row.keys}</kbd> : null}
+                      <span className="pt-search-t">
+                        {row.title}
+                        {row.hint ? <span className="pt-search-hint">{row.hint}</span> : null}
+                      </span>
+                      {row.keys ? <kbd className="pt-kbd">{row.keys}</kbd> : null}
                       <span className="pt-search-m">{row.meta}</span>
-                      {row.hint ? <span className="pt-search-hint">{row.hint}</span> : null}
                     </div>
                   );
                 })}
@@ -398,17 +394,6 @@ export function Palette({
             {rows.length === 0 ? <p className="pt-search-empty">Nothing matches</p> : null}
           </div>
         )}
-        <p className="pt-search-foot" aria-hidden="true">
-          <span>Up and down arrows move</span>
-          <span>Enter runs</span>
-          <span>Escape closes</span>
-          {shownGroups === undefined ? (
-            <span className="pt-search-foot-prefixes">
-              <kbd className="pt-kbd">#</kbd> slides <kbd className="pt-kbd">+</kbd> insert{' '}
-              <kbd className="pt-kbd">&gt;</kbd> actions
-            </span>
-          ) : null}
-        </p>
       </div>
     </div>
   );

@@ -5,8 +5,8 @@ import { SHEET_H, SHEET_W } from './model';
 
 import './Sheet.css';
 
-/** The plate left around the sheet: 28px, 12px at or below 900px, 0 in present mode (SPEC 5.5; tail.html fit). */
-export const SHEET_PAD = { wide: 28, narrow: 12, present: 0 } as const;
+/** The plate left around the sheet: 16px, 8px at or below 900px, 0 in present mode (SPEC 5.5; tail.html fit). */
+export const SHEET_PAD = { wide: 16, narrow: 8, present: 0 } as const;
 
 /** A touch has to travel this far to count as a swipe (tail.html touchend). */
 const SWIPE_PX = 40;
@@ -39,13 +39,14 @@ export type SheetZoom = number | 'fit';
  * Sheet.tsx fitSheet). The 1600 by 900 stage scales to the space left after
  * the pad and the sheet is centered in it; `left` and `top` place the
  * sheet's border box one pixel out so the border sits around, not over, the
- * scaled content. Pure, so the sheet can compute it in render from the stage
+ * scaled content. The height is the scaled stage's, cut to a whole pixel, so the row a slide covers
+ * in part is never drawn (it showed the paper under the slide as a light line). Pure, so the sheet can compute it in render from the stage
  * size the shell publishes, and the CLI's sheet command can reuse it.
  */
 export function fitSheet({ aw, ah, w = SHEET_W, h = SHEET_H, pad }: SheetFitInput): SheetFit {
   const s = Math.max(0.05, Math.min((aw - pad * 2) / w, (ah - pad * 2) / h));
   const width = Math.round(w * s);
-  const height = Math.round(h * s);
+  const height = Math.floor((width * h) / w);
   return {
     scale: width / w,
     width,
@@ -66,7 +67,7 @@ export function fitSheetAt(input: SheetFitInput & { zoom: SheetZoom }): SheetFit
   const { aw, ah, w = SHEET_W, h = SHEET_H, pad } = input;
   const scale = Math.max(0.05, input.zoom);
   const width = Math.round(w * scale);
-  const height = Math.round(h * scale);
+  const height = Math.floor((width * h) / w);
   return {
     scale: width / w,
     width,
@@ -82,7 +83,7 @@ export type SheetProps = {
   /** the editor's zoom (gslides-parity SPEC 7.2.16); the fit when absent */
   zoom?: SheetZoom;
   present: boolean;
-  /** window.innerWidth at or below 900: a 12px pad, the sheet under the toolbar */
+  /** window.innerWidth at or below 900: the narrow pad */
   narrow: boolean;
   /** which way the last move went; the slide change animation reads it */
   dir: 'next' | 'prev';
@@ -132,9 +133,7 @@ export function Sheet({
   const sheet = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
   const pad = present ? SHEET_PAD.present : narrow ? SHEET_PAD.narrow : SHEET_PAD.wide;
-  const fitted = fitSheetAt({ aw: stageSize.width, ah: stageSize.height, pad, zoom });
-  /* on a narrow viewport the sheet sits under the toolbar instead of centered, so the plate below it can hold the title */
-  const fit: SheetFit = narrow && !present && zoom === 'fit' ? { ...fitted, top: pad } : fitted;
+  const fit: SheetFit = fitSheetAt({ aw: stageSize.width, ah: stageSize.height, pad, zoom });
   /* a zoomed sheet larger than the stage: the stage scrolls to the rest (Editor.css [data-zoom]) */
   const zoomed = zoom !== 'fit';
   /* before the shell has measured the stage (the server render and the first client commit) the

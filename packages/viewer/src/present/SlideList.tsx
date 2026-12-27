@@ -27,15 +27,15 @@ export type SlideListProps = {
   theme: Theme;
   /** the accessible name of the list */
   label?: string;
-  /** below the counter button of the console, or above the toolbar of the show */
+  /** `up`: pinned over the show's bar in the popover layer; `down`: in place over the console's pager */
   placement: 'up' | 'down';
   onSelect: (index: number) => void;
   onClose: () => void;
   id?: string;
   /**
    * the chrome's `useLayer`: the show's list (`up`) enters the popover layer through it, so it
-   * paints over the show and every surface under that layer; the console's list (`down`) hangs
-   * under its button in its DOM place and never takes it
+   * paints over the show and every surface under that layer; the console's list (`down`) stands
+   * over its pager in its DOM place and never takes it
    */
   layer?: PresentLayer;
 };

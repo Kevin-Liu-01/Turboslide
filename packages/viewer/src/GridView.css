@@ -1,99 +1,102 @@
-/* The grid (SPEC 5.5): every slide at once as live clones over the stage, a
-   paper scroll region with an auto-fill grid of 300px minimum tiles and
-   section labels spanning every column. The tile classes (.pt-thumb,
-   .pt-thumb-frame, .pt-sec-label) are Prototemplate's (Sidebar.css and
-   GridView.css, PORTED_FROM.json), kept so scripts/lint-lines.mjs's allow
-   list (thumb-frame) still names the active frame's two strokes. The frame
-   draws the frame role (--pt-edge); ink appears only on the hovered and the
-   active frame (SPEC 2.2 line law). */
-
+/* Every slide at once, standing on the room (docs/redesign/WASH.md 6): the reader's picker and the
+   editor's sorter. A slide's plate is the strip's: a tone under the pointer, the room's colour
+   behind the one on the stage. */
 .pt-grid {
   position: absolute;
   inset: 0;
-  background: var(--pt-paper);
   z-index: 2;
 }
 
 .pt-grid .pt-thumbs {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 26px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   align-content: start;
-  padding: 22px 34px 56px;
-  overflow: visible;
+  gap: 14px 10px;
+  padding: 4px var(--pt-gap) 48px;
 }
 
-/* section labels span every column over a rule; the grid's own 26px gap is
-   the whole break, so the label carries no margin or padding of its own */
+.pt-grid.is-edit .pt-thumbs {
+  grid-template-columns: repeat(auto-fill, minmax(var(--pt-grid-tile, 300px), 1fr));
+}
+
 .pt-grid .pt-thumbs > .pt-sec-label {
   grid-column: 1 / -1;
   margin: 0;
-  padding: 8px 0 0;
-  line-height: 1;
-  border-top: 1px solid var(--pt-hair);
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 13.5px;
+  padding: 24px 8px 0;
   color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-xl) / 1.3 var(--pt-display);
 }
 
 .pt-grid .pt-thumbs > .pt-sec-label:first-child {
-  border-top: 0;
   padding-top: 0;
 }
 
-/* a frame item: the number column, then the frame and its title. The 3px
-   pad (and the matching negative margin) keeps the active frame's offset
-   outline inside the tile's box. A 300px column holds a 272px frame at 16:9
-   plus its title. The tiles carry no `content-visibility: auto` since the
-   round four fixer round: the clones are windowed by the observer
-   (gslides-parity SPEC-4 0.41; useNearWindow in GridView.tsx), so an off
-   screen tile holds its frame and number alone, and a skipped tile's cached
-   layout result kept the clone unmounted under it alive (Filmstrip.css
-   records the measurement). */
 .pt-thumb {
+  position: relative;
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr);
-  gap: 8px;
-  align-items: start;
-  padding: 3px 3px 3px 0;
-  margin: -3px -3px -3px 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 6px;
+  padding: 8px 8px 0;
+  border-radius: calc(var(--pt-radius-slide) + 8px * var(--ts-round));
   cursor: pointer;
-}
-
-.pt-thumb:focus-visible {
-  outline: none;
-}
-
-.pt-thumb .n {
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 12.5px;
-  color: var(--pt-titanium);
-  font-variant-numeric: var(--pt-numerals);
-  text-align: right;
-  padding-top: 3px;
-}
-
-.pt-thumb.is-active .n {
-  color: var(--pt-ink);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .pt-thumb-body {
-  min-width: 0;
+  display: contents;
+}
+
+.pt-thumb:hover {
+  background: var(--pt-tone);
+}
+
+.pt-thumb.is-selected {
+  background: var(--pt-tone-3);
+}
+
+.pt-thumb.is-active {
+  background: var(--pt-accent-fill);
+}
+
+.pt-thumb:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 2px;
 }
 
 .pt-thumb-frame {
   position: relative;
-  width: 100%;
+  grid-row: 1;
+  grid-column: 1 / -1;
   aspect-ratio: 16 / 9;
-  border: 1px solid var(--pt-edge);
+  border-radius: var(--pt-radius-slide);
+  background: var(--pt-tone);
   overflow: hidden;
-  background: var(--pt-paper);
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-/* the static capture (M3 item 5): hidden until decoded, then over the clone in one cut */
+.pt-thumb .n,
+.pt-thumb-title {
+  grid-row: 2;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--pt-fs);
+  line-height: 36px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pt-thumb .n {
+  padding-left: 6px;
+  color: var(--pt-dim);
+  font-variant-numeric: var(--pt-numerals);
+}
+
+.pt-thumb.is-active .n,
+.pt-thumb.is-active .pt-thumb-title {
+  color: var(--pt-accent-text);
+}
+
+/* the static capture: hidden until decoded, then over the clone in one cut */
 .pt-thumb-shot {
   position: absolute;
   inset: 0;
@@ -110,129 +113,56 @@
   visibility: visible;
 }
 
-.pt-thumb:hover .pt-thumb-frame,
-.pt-thumb:focus-visible .pt-thumb-frame {
-  border-color: var(--pt-ink);
-}
-
-.pt-thumb.is-active .pt-thumb-frame {
-  border-color: var(--pt-ink);
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.pt-thumb-title {
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--pt-ink-2);
-  margin-top: 7px;
-}
-
-.pt-thumb.is-active .pt-thumb-title {
-  color: var(--pt-ink);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pt-thumb-frame {
-    transition: none;
-  }
-}
-
-/* ---- the editor's grid (gslides-parity SPEC 4.4) ---- */
-
-/* the tile width is the page's setting: 200, 300 or 400 px (GRID_TILE_SIZES) */
-.pt-grid.is-edit .pt-thumbs {
-  grid-template-columns: repeat(auto-fill, minmax(var(--pt-grid-tile, 300px), 1fr));
-}
-
-/* the selected cards ring in ink; the current card is one of them */
-.pt-grid.is-edit .pt-thumb.is-selected .pt-thumb-frame {
-  border-color: var(--pt-ink);
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.pt-grid.is-edit .pt-thumb:not(.is-selected).is-active .pt-thumb-frame {
-  outline: none;
-}
-
-/* a skipped slide: 40 percent with the eye-slash glyph at the top right (SPEC 4.1) */
 .pt-thumb.is-skipped .pt-thumb-frame > .ts-sheet,
 .pt-thumb.is-skipped .pt-thumb-frame > .pt-thumb-shot {
-  opacity: 0.4;
+  opacity: 0.35;
 }
 
 .pt-thumb-skip {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 20px;
-  height: 20px;
+  inset: 0;
   display: grid;
   place-items: center;
-  background: var(--pt-paper);
-  color: var(--pt-ink-2);
-  border: 1px solid var(--pt-hair);
+  color: var(--pt-ink);
 }
 
 .pt-thumb-skip svg {
-  width: 14px;
-  height: 14px;
+  width: 28px;
+  height: 28px;
 }
 
-/* drag: the dragged tiles fade; the drop line is 2px ink at the left or right edge of the tile
-   under the pointer (ink as a state, SPEC 2.2) */
+/* moving slides: a bar in the room's colour shows where they land */
 .pt-thumb.is-dragging {
-  opacity: 0.4;
+  opacity: 0.35;
 }
 
 .pt-thumb[data-drop]::after {
   content: '';
   position: absolute;
-  top: 3px;
-  bottom: 3px;
-  width: 2px;
-  background: var(--pt-ink);
+  top: 8px;
+  bottom: 36px;
+  width: 4px;
+  border-radius: calc(2px * var(--ts-round));
+  background: var(--pt-accent-fill);
   pointer-events: none;
 }
 
-.pt-grid.is-edit .pt-thumb {
-  position: relative;
-}
-
 .pt-thumb[data-drop='before']::after {
-  left: -14px;
+  left: -7px;
 }
 
 .pt-thumb[data-drop='after']::after {
-  right: -14px;
+  right: -7px;
 }
 
-/* the minus and plus at the bottom left (R02 section 5): a 32px paper bar with the shell's icon
-   buttons, pinned over the region's corner; a small plate at the 6 px corner of docs/DESIGN.md
-   3.1, its buttons at that corner less the 1 px frame */
 .pt-grid-size {
   position: sticky;
   bottom: 12px;
-  left: 12px;
-  display: inline-flex;
-  align-items: center;
-  width: max-content;
-  margin: 0 0 12px 12px;
-  background: var(--pt-paper);
-  border: 1px solid var(--pt-hair);
-  border-radius: var(--pt-radius);
   z-index: 1;
-}
-
-.pt-grid-size .pt-ib {
-  width: 30px;
-  height: 30px;
-  border-radius: calc(var(--pt-radius) - 1px);
-}
-
-.pt-grid-size .pt-ib:disabled {
-  color: var(--pt-titanium);
-  cursor: default;
-  opacity: 0.5;
+  display: flex;
+  width: max-content;
+  margin: 0 auto;
+  border-radius: var(--pt-radius-pill);
+  background: var(--pt-paper);
+  box-shadow: var(--pt-lift);
 }

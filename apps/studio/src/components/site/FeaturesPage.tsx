@@ -5,22 +5,20 @@ import { InlineCode } from './InlineCode';
 import { JsonLd } from './JsonLd';
 import { FEATURES_META } from './meta';
 import { PageHead } from './PageHead';
-import { PageShots } from './PageShots';
 import { FEATURES_HEAD, FEATURES_SHOTS, FEATURE_COUNTS, FEATURE_GROUPS, PAGES } from './pages-copy';
 import { ProductCrop } from './ProductCrop';
+import { ShotFigure } from './ShotFigure';
 import { SiteBlock } from './SiteBlock';
 import { SiteIcon } from './SiteIcon';
 import { SiteLink } from './SiteLink';
 import { softwareData, webPageData } from './structured-data';
 
 /**
- * /features (the pages step): the head as /home draws its first screen (the h1 with "people" and
- * "agents" in the accent over New Presentation and Read the Documentation), then the
- * first screen's figure, the Theme panel and File > Download a person uses beside the commands an
- * agent runs, each shot linked to its group, then the counts read from facts.ts. Then one ruled
- * block per group (make, present, share and work together, export, agents, run it
- * yourself), each with a crop of the product or a code panel and one sentence per feature linked
- * to its chapter of the documentation.
+ * /features: the head with the product three ways, each over the link to its block, and the counts
+ * read from facts.ts, then a block per group (make, present,
+ * share, export, agents, run it yourself), each with the product or its commands and one sentence
+ * per feature, whose name links to its chapter of the documentation. Each group has a room of its
+ * own, so the page changes colour from one to the next.
  */
 export function FeaturesPage() {
   const origin = SITE.origin();
@@ -34,23 +32,37 @@ export function FeaturesPage() {
           ),
         })}
       />
-      <PageHead copy={FEATURES_HEAD}>
-        <PageShots shots={FEATURES_SHOTS} name={PAGES.shotsName} control="site.features.shot" />
-        <dl className="site-counts" aria-label={PAGES.countsName}>
-          {FEATURE_COUNTS.map((count) => (
-            <div key={count.id}>
-              <dt className="t-label">{count.label}</dt>
-              <dd>
-                <SiteLink href={count.href} control={`site.features.count.${count.id}`}>
-                  {count.value}
-                </SiteLink>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </PageHead>
+      <div className="site-wrap">
+        <PageHead copy={FEATURES_HEAD}>
+          <div className="site-shots" role="group" aria-label={PAGES.shotsName}>
+            {FEATURES_SHOTS.map((shot, i) => (
+              <div key={shot.id} className="site-shot" data-kind={shot.kind}>
+                <ShotFigure shot={shot} control="site.features.shot" priority={i === 0} />
+              </div>
+            ))}
+          </div>
+          <dl className="site-counts" aria-label={PAGES.countsName}>
+            {FEATURE_COUNTS.map((count) => (
+              <div key={count.id}>
+                <dt>{count.label}</dt>
+                <dd>
+                  <SiteLink href={count.href} control={`site.features.count.${count.id}`}>
+                    {count.value}
+                  </SiteLink>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </PageHead>
+      </div>
       {FEATURE_GROUPS.map((group) => (
-        <SiteBlock key={group.id} id={group.id} heading={group.heading} keys={group.keys}>
+        <SiteBlock
+          key={group.id}
+          id={group.id}
+          heading={group.heading}
+          keys={group.keys}
+          room={group.room}
+        >
           {group.figure.kind === 'crop' ? (
             <ProductCrop name={group.figure.name} alt={group.figure.alt} />
           ) : (
@@ -73,10 +85,14 @@ export function FeaturesPage() {
               </li>
             ))}
           </ul>
-          <p className="site-block-more t-small">
-            <SiteLink href={group.docs.href} control={`site.features.${group.id}.docs`}>
-              {PAGES.docsLink}: {group.docs.label}
-              <SiteIcon name="arrow-right" />
+          <p className="site-more">
+            <SiteLink
+              href={group.docs.href}
+              control={`site.features.${group.id}.docs`}
+              className="pt-ib is-soft"
+            >
+              <SiteIcon name="book-open" />
+              {group.docs.label}
             </SiteLink>
           </p>
         </SiteBlock>

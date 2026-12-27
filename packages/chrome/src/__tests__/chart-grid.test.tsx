@@ -7,7 +7,6 @@ import { CHART_CELL_EVENT } from '@turboslide/viewer/Editor';
 
 import { ChartSection, chartFormatSlot } from '../inspector/chart';
 import { forbiddenWordsIn } from '../menus/strings';
-import { TIP_DELAY_MS, hideTooltip } from '../Tooltip';
 import { chooseOption } from './choose-option';
 
 // The Chart data section (gslides-parity SPEC-2 section 5 "Chart data", section 10, 11.5
@@ -207,21 +206,12 @@ describe('ChartSection', () => {
     const add = document.querySelector(
       '[data-control="formatOptions.chart.addSeries"]',
     ) as HTMLButtonElement;
-    hideTooltip();
-    vi.useFakeTimers();
-    fireEvent.mouseMove(document.body);
-    fireEvent.mouseEnter(add);
-    act(() => {
-      vi.advanceTimersByTime(TIP_DELAY_MS);
-    });
-    vi.useRealTimers();
-    const plate = document.getElementById('pt-tip');
-    expect(plate?.hidden).toBe(false);
-    expect(plate?.querySelector('.pt-tip-name')?.textContent).toBe('Add series');
+    /* the button shows its whole name, so its tooltip draws no plate; the reason is its
+       accessible description */
+    expect(add.getAttribute('data-tip')).toBe('Add Series');
     expect(add.closest('[data-tip]')?.getAttribute('aria-description')).toBe(
       'A pie chart draws one series; change the chart type for more',
     );
-    fireEvent.mouseLeave(add);
     /* Add category is not refused on a pie */
     expect(
       document

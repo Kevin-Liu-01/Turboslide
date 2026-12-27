@@ -10,9 +10,8 @@ import { tipProps } from '../Tooltip';
 import './Pickers.css';
 
 /**
- * The dash list (gslides-parity SPEC-2 0.13, 2.3.3, 4.2): Google's six dashes as rows, each with
- * a 64 px sample drawn with the shape table's `dashArray` at 2 px and the label; a `listbox` of
- * `option` rows the arrows walk, Enter picks. The caller writes the block's dash (`dashPlan`).
+ * The six dashes as rows, each a sample drawn with the shape table's `dashArray` beside its name:
+ * a `listbox` the arrows walk; Enter picks. The caller writes the block's dash.
  */
 export type DashListProps = {
   onPick: (dash: Dash) => void;
@@ -83,9 +82,6 @@ export function DashList({ onPick, picked, autoFocus = false, control = 'dash' }
             onPick(dash);
           }}
         >
-          <span className="ts-picker-check" aria-hidden="true">
-            ✓
-          </span>
           <svg viewBox="0 0 64 4" width={64} height={4} aria-hidden="true">
             <line
               x1={0}

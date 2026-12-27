@@ -3,6 +3,8 @@
 // error. The switch's own rows are core/surface.spec.ts; `surface.cleanup` is the finally
 // block's row (index.mjs `cleanup`).
 
+import { menuIds } from '../../menus.mjs';
+
 export const NAME = 'surface';
 export const IDS = ['surface.menus.open-close-escape'];
 
@@ -14,11 +16,7 @@ export async function run(t) {
     'open every menu of the bar and close it with Escape',
     'each shows rows, Escape removes it, no console error',
     async () => {
-      const menus = await page.evaluate(() =>
-        [...document.querySelectorAll('[data-control^="menubar."]')]
-          .filter((el) => el.tagName.toLowerCase() === 'button' && el.getClientRects().length > 0)
-          .map((el) => el.getAttribute('data-control').replace('menubar.', '')),
-      );
+      const menus = await menuIds(page);
       const facts = [];
       let ok = menus.length >= 8;
       for (const id of menus) {

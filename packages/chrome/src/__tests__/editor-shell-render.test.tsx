@@ -17,6 +17,7 @@ import { stampPreferences } from '../chrome-preferences';
 import { RETIRED_KEYS_STORAGE, SETTINGS_STORAGE } from '../editor-shell';
 import type { EditorShellInput } from '../editor-shell';
 import { EditorShell } from '../EditorShell';
+import { resetLook, setLook } from '../customize';
 import { cn } from '../lib/cn';
 import { MENUS, TOOLBAR_HEAD, TOOLBAR_TAIL_DEFAULT } from '../menus/model';
 import { FORBIDDEN_DEFAULT_VIEW_WORDS, SNACKBARS, forbiddenWordsIn } from '../menus/strings';
@@ -26,11 +27,11 @@ import { useSnackbar } from '../Snackbar';
 import { TIP_ID, hideTooltip, resetTooltipTiming } from '../Tooltip';
 
 // The editor shell rendered in its default state (gslides-parity SPEC 11.1, 12, 13, 14.2): the
-// title row, the menu bar with the ten menus, the toolbar in the order of 3.1, the side panel toggle;
+// title row, the panel with the ten menus, the toolbar in the order of 3.1, the side panel toggle;
 // no engineering word in the default view's text or tooltips; no action id or JSON pointer in a
-// tooltip; the File menu opens, closes on Esc and returns focus; Ctrl+Shift+F is compact mode and
+// tooltip; the File menu opens from the Menus key, closes on Esc and returns focus; Ctrl+Shift+F is compact mode and
 // Esc restores it; Cmd+/ opens the shortcuts dialog; a retired letter shows its sentence once and
-// changes nothing; File > Details opens its dialog; Format options opens the empty panel.
+// changes nothing; File > Details opens its dialog; Format options opens on the slide's options.
 
 const doc = workedDocument();
 const SLIDE = 'content-rule';
@@ -104,9 +105,20 @@ function withShellCss(): void {
   document.head.appendChild(style);
 }
 
-/** Opens a bar menu and clicks the row (through its submenu rows, in order). */
+/** Opens the menus from the band's Menus key and picks a menu's name; answers the name. */
+function openMenu(container: HTMLElement, menu: string): HTMLElement {
+  const nameOf = () => document.querySelector<HTMLElement>(`[data-control="menubar.${menu}"]`);
+  if (nameOf() === null)
+    fireEvent.click(container.querySelector('[data-control="toolbar.menus"]') as HTMLElement);
+  const name = nameOf();
+  if (name === null) throw new Error(`no menu ${menu}`);
+  if (name.getAttribute('aria-expanded') !== 'true') fireEvent.click(name);
+  return name;
+}
+
+/** Opens a menu and clicks the row (through its submenu rows, in order). */
 function clickMenuPath(container: HTMLElement, menu: string, ...ids: string[]): void {
-  fireEvent.click(container.querySelector(`[data-control="menubar.${menu}"]`) as HTMLElement);
+  openMenu(container, menu);
   for (const id of ids) {
     const row = document.querySelector(`[data-menu-item="${id}"]`);
     if (!(row instanceof HTMLElement)) throw new Error(`no row ${id}`);
@@ -161,6 +173,7 @@ beforeEach(() => {
 afterEach(async () => {
   hideTooltip();
   cleanup();
+  resetLook();
   document.head.querySelector('[data-test-css]')?.remove();
   /* useMountEffect defers its cleanup by one task, so the unmounted shell's keydown listener
      would otherwise still see the next test's first key */
@@ -203,7 +216,7 @@ describe('Tools > Preferences: Match the system, Reduce motion and Show tooltips
       localStorage.setItem(SETTINGS_STORAGE, JSON.stringify({ reduceMotion: true }));
       const { container } = render(<Harness input={input()} shell={shellState()} />);
       expect(document.documentElement.hasAttribute('data-reduce-motion')).toBe(true);
-      fireEvent.click(container.querySelector('[data-control="menubar.tools"]') as HTMLElement);
+      openMenu(container, 'tools');
       fireEvent.click(
         document.querySelector('[data-menu-item="tools.preferences"]') as HTMLElement,
       );
@@ -262,9 +275,7 @@ describe('Tools > Preferences: Match the system, Reduce motion and Show tooltips
       const first = render(<Harness input={input()} shell={shellState()} />);
       expect(document.documentElement.hasAttribute('data-motion')).toBe(false);
       expect(document.documentElement.hasAttribute('data-reduce-motion')).toBe(false);
-      fireEvent.click(
-        first.container.querySelector('[data-control="menubar.file"]') as HTMLElement,
-      );
+      openMenu(first.container, 'file');
       const menu = document.querySelector<HTMLElement>('[role="menu"]');
       expect(menu).not.toBeNull();
       expect(getComputedStyle(menu as HTMLElement).animationPlayState).not.toBe('paused');
@@ -346,7 +357,7 @@ describe('Tools > Preferences: Match the system, Reduce motion and Show tooltips
       expect(localStorage.getItem('ts-chrome-appearance')).toBeNull();
       expect(localStorage.getItem('gt-theme')).toBeNull();
       expect(localStorage.getItem('gt-deck-theme')).toBeNull();
-      fireEvent.click(container.querySelector('[data-control="menubar.tools"]') as HTMLElement);
+      openMenu(container, 'tools');
       fireEvent.click(
         document.querySelector('[data-menu-item="tools.preferences"]') as HTMLElement,
       );
@@ -373,7 +384,7 @@ describe('Tools > Preferences: Match the system, Reduce motion and Show tooltips
         window.dispatchEvent(new StorageEvent('storage', { key: SETTINGS_STORAGE }));
       });
       expect(document.documentElement.hasAttribute('data-reduce-motion')).toBe(true);
-      fireEvent.click(container.querySelector('[data-control="menubar.tools"]') as HTMLElement);
+      openMenu(container, 'tools');
       fireEvent.click(
         document.querySelector('[data-menu-item="tools.preferences"]') as HTMLElement,
       );
@@ -453,7 +464,9 @@ describe('the editor shell in its default state', () => {
     expect(screen.getByText('All changes saved')).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Slideshow/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Share' })).toBeTruthy();
-    const titles = [...container.querySelectorAll('[role="menubar"] [role="menuitem"]')].map(
+    expect(container.querySelector('[role="menubar"]'), 'the menus wait for their key').toBeNull();
+    openMenu(container, 'file');
+    const titles = [...document.querySelectorAll('[role="menubar"] [role="menuitem"]')].map(
       (el) => el.textContent,
     );
     /* the Extensions menu's rows are all parked, so the bar draws nine menus with the switch off
@@ -505,7 +518,9 @@ describe('the editor shell in its default state', () => {
   it('draws the Later controls and rows behind Tools > Advanced tools, remembered per browser (docs/FOCUS.md 3.1)', () => {
     localStorage.setItem(SETTINGS_STORAGE, JSON.stringify({ advancedTools: true }));
     const { container } = render(<Harness input={input()} shell={shellState()} />);
-    const titles = [...container.querySelectorAll('[role="menubar"] [role="menuitem"]')].map(
+    expect(container.querySelector('[role="menubar"]'), 'the menus wait for their key').toBeNull();
+    openMenu(container, 'file');
+    const titles = [...document.querySelectorAll('[role="menubar"] [role="menuitem"]')].map(
       (el) => el.textContent,
     );
     expect(titles).toEqual(MENUS.map((menu) => menu.label));
@@ -525,15 +540,14 @@ describe('the editor shell in its default state', () => {
     /* no bottom bar with the switch on either (rank 25); Grid view stays a View menu row */
     expect(container.querySelector('[data-control="bottombar"]')).toBeNull();
     /* SPEC-3 13.3: Email is present with Email collaborators as its Later row */
-    const file = container.querySelector('[data-control="menubar.file"]') as HTMLElement;
-    fireEvent.click(file);
+    openMenu(container, 'file');
     const menu = screen.getByRole('menu', { name: 'File menu' });
     expect(menu.querySelector('[data-menu-item="file.email"]')?.getAttribute('aria-disabled')).toBe(
       'true',
     );
     fireEvent.keyDown(menu, { key: 'Escape' });
     /* the switch is a check row of the Tools menu, checked while on */
-    fireEvent.click(container.querySelector('[data-control="menubar.tools"]') as HTMLElement);
+    openMenu(container, 'tools');
     const tools = screen.getByRole('menu', { name: 'Tools menu' });
     const row = tools.querySelector('[data-menu-item="tools.advancedTools"]');
     expect(row?.getAttribute('role')).toBe('menuitemcheckbox');
@@ -555,8 +569,7 @@ describe('the editor shell in its default state', () => {
 
   it('opens the File menu, keeps its words clean, closes on Esc with the focus off the title (docs/archive/rounds/PRODUCT.md section 2 rank 29)', () => {
     const { container } = render(<Harness input={input()} shell={shellState()} />);
-    const file = container.querySelector('[data-control="menubar.file"]') as HTMLElement;
-    fireEvent.click(file);
+    const file = openMenu(container, 'file');
     const menu = screen.getByRole('menu', { name: 'File menu' });
     /* docs/archive/rounds/POLISH.md 2.6 item 74: Make a copy draws as its one visible row, Entire presentation */
     expect(menu.querySelector('[data-menu-item="file.makeCopy.entire"]')).not.toBeNull();
@@ -578,14 +591,16 @@ describe('the editor shell in its default state', () => {
     /* a menu the pointer opened returns the focus to the stage, not to its title, so no ring stays
        on the menu bar (rank 29; audit-seller 31); the harness has no stage, so the body takes it */
     expect(document.activeElement).not.toBe(file);
-    expect(file.getAttribute('aria-expanded')).toBe('false');
+    expect(
+      container.querySelector('[data-control="toolbar.menus"]')?.getAttribute('aria-expanded'),
+    ).toBe('false');
   });
 
   it('runs File > Details from the menu and the dialog names the presentation', async () => {
     /* Details is parked (docs/FOCUS.md 3.2): the row runs behind the switch */
     localStorage.setItem(SETTINGS_STORAGE, JSON.stringify({ advancedTools: true }));
     const { container } = render(<Harness input={input()} shell={shellState()} />);
-    fireEvent.click(container.querySelector('[data-control="menubar.file"]') as HTMLElement);
+    openMenu(container, 'file');
     fireEvent.click(document.querySelector('[data-menu-item="file.details"]') as HTMLElement);
     /* the dialogs load on first open (gslides-parity SPEC-4 0.44, lib/lazyDialog.ts) */
     const dialog = await screen.findByRole('dialog', { name: 'Details' });
@@ -741,17 +756,18 @@ describe('the editor shell in its default state', () => {
     );
   });
 
-  it('Format options opens the empty panel and the title row toggle closes it', () => {
+  it('Format options opens on the slide’s own options with nothing selected, and the title row toggle closes it', () => {
     /* the Theme button is parked (docs/FOCUS.md 3.3): asserted behind the switch */
     localStorage.setItem(SETTINGS_STORAGE, JSON.stringify({ advancedTools: true }));
     const { container } = render(<Harness input={input()} shell={shellState()} />);
-    fireEvent.click(container.querySelector('[data-control="menubar.format"]') as HTMLElement);
+    openMenu(container, 'format');
     fireEvent.click(
       document.querySelector('[data-menu-item="format.formatOptions"]') as HTMLElement,
     );
     const panel = container.querySelector('[data-control="panel.formatOptions"]');
     expect(panel).not.toBeNull();
-    expect(panel?.textContent).toContain('Select something on the slide to see its options');
+    for (const part of ['Theme', 'Background', 'Transition', 'Layout'])
+      expect(panel?.textContent, part).toContain(part);
     const toggle = container.querySelector('[data-control="title.sidePanel"]') as HTMLElement;
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(toggle);
@@ -1024,6 +1040,8 @@ describe('the Insert menu, compact mode and the title row', () => {
     withShellCss();
     /* View > Full screen is parked (docs/FOCUS.md 3.2): asserted behind the switch */
     localStorage.setItem(SETTINGS_STORAGE, JSON.stringify({ advancedTools: true }));
+    /* Customize > Menus > In a row, so the bar stands to be hidden */
+    setLook({ menus: 'row' });
     const { container } = render(<Harness input={input()} shell={shellState()} />);
     const root = container.querySelector('.pt-viewer') as HTMLElement;
     const menubar = container.querySelector('.ts-menubar') as HTMLElement;

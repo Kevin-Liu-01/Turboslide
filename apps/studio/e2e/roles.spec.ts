@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
+import { openMenu } from './open-menu';
 
 // The roles a link grants and the editor honours (docs/FOCUS.md 2.7 and section 5 rank 1; the
 // orchestrator's ruling 2), the focus round's B6 lane. One scratch deck from /new, created by
@@ -197,7 +198,7 @@ async function teardown(page: Page, deckId: string): Promise<void> {
     await page.goto(`/edit/${deckId}`);
     await editorReady(page);
     await settled(page);
-    await page.locator('[data-control="menubar.file"]').click();
+    await openMenu(page, 'file');
     await page.locator('[data-control="menu.file.moveToTrash"]').click();
     await page.waitForURL(/\/decks$/, { timeout: 20_000 });
     await page.goto('/decks/trash');
@@ -471,7 +472,7 @@ test('share.stranger-cannot-edit: a browser with no link cannot edit the deck', 
 });
 
 test('share.file-menu-share-with-others: File > Share > Share with others opens the Share dialog', async () => {
-  await ownerPage.locator('[data-control="menubar.file"]').click();
+  await openMenu(ownerPage, 'file');
   await ownerPage.locator('[data-menu-item="file.share"]').hover();
   await ownerPage.locator('[data-menu-item="file.share.withOthers"]').click();
   const dialog = ownerPage.locator('[data-control="dialog.share"]');
@@ -514,7 +515,10 @@ test('decks.access.paint: the You need access page paints clean in a browser tha
       } catch {
         // a browser without the pseudo class: the animations alone decide
       }
-      return document.getAnimations().every((animation) => animation.playState !== 'running');
+      return document
+        .getAnimations()
+        .filter((animation) => animation.timeline === document.timeline)
+        .every((animation) => animation.playState !== 'running');
     },
     null,
     { timeout: 10_000 },
@@ -534,7 +538,6 @@ test('decks.access.paint: the You need access page paints clean in a browser tha
         theme: document.documentElement.getAttribute('data-theme'),
         background: style?.backgroundColor ?? null,
         zIndex: style?.zIndex ?? null,
-        figures: document.querySelectorAll('.ts-empty-fig').length,
         notfound: document.querySelectorAll('[data-control="notfound"]').length,
         pointerEvents: style?.pointerEvents ?? null,
         ancestors: (() => {
@@ -561,7 +564,6 @@ test('decks.access.paint: the You need access page paints clean in a browser tha
   );
   expect(facts.background).not.toBe('rgba(0, 0, 0, 0)');
   expect(facts.zIndex).toBe('2');
-  expect(facts.figures).toBe(0);
   /* the sign in sentence, then Sign In: a link to the sign in page that comes back to this
      presentation (docs/POLISH-2.md 4.3, P2-A#4) */
   await expect(page.locator('[data-control="access.signin.link"]')).toHaveAttribute(

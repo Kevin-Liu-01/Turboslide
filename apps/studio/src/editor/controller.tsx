@@ -173,7 +173,7 @@ import type {
 } from '@turboslide/cli/store-actions';
 import { brandGet, brandResetPlan, brandSetPlan, fontList } from '@turboslide/cli/brand-actions';
 import type { BrandResetInput, BrandSetInput } from '@turboslide/cli/brand-actions';
-import type { ExportMenuInput, ExportProgress } from '@turboslide/chrome/ExportMenu';
+import type { ExportOptions, ExportProgress } from '@turboslide/chrome/export-run';
 import { downloadFromPage } from '@turboslide/chrome/download';
 import type { PageDownload } from '@turboslide/chrome/download';
 import type {
@@ -923,7 +923,7 @@ async function runSyncExport(
 }
 
 /** The menu's shape of an export.run input, for the report card's title (defaults as the action's). */
-function menuInputOf(input: ExportRunInput): ExportMenuInput {
+function menuInputOf(input: ExportRunInput): ExportOptions {
   return {
     format: 'pptx',
     mode: input.mode ?? 'flatten',

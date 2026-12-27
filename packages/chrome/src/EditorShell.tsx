@@ -5,6 +5,7 @@ import {
   startTransition,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -14,17 +15,12 @@ import { emptyTable, tableBoxHeight } from '@turboslide/schema/blocks/table';
 import type { LayoutId } from '@turboslide/schema/layouts';
 import { layoutEntry } from '@turboslide/schema/layouts';
 import type { ShapeCategory } from '@turboslide/schema/shapes';
-import {
-  applyTheme,
-  applyThemeToTree,
-  DECK_THEME_KEY,
-  readTheme,
-  THEME_KEY,
-  writeThemeColor,
-} from '@turboslide/viewer/theme';
+import { applyTheme, readTheme } from '@turboslide/viewer/theme';
 import type { Theme } from '@turboslide/viewer/theme';
 
 import { ActivityPanel } from './activity/ActivityPanel';
+import { chooseAppearance, readAppearance, showTheme, systemTheme } from './appearance';
+import type { Appearance } from './appearance';
 import { useOnEverySlidePlan } from './brand/UseOnEverySlide';
 import { anchorAtSelection, canvasOrder, stepThread } from './comments/comments-model';
 import { CommentsPanel } from './comments/CommentsPanel';
@@ -33,7 +29,6 @@ import { WordArtBar } from './dialogs/WordArtBar';
 import { DOWNLOAD_WORDS, downloadFromPage, fileNameOf } from './download';
 import { isValidatorRefusal, validatorSentence } from './error-text';
 import {
-  APPEARANCE_STORAGE,
   DEFAULT_SETTINGS,
   LAST_LAYOUT_STORAGE,
   PANEL_SECTION_OF,
@@ -92,7 +87,6 @@ import type { FormatSectionId } from './inspector/format-sections';
 import { LayoutGrid } from './LayoutGrid';
 import { LintPanel } from './LintPanel';
 import { MenuBar } from './MenuBar';
-import { MenusKey } from './MenusKey';
 import { detectPlatform } from './menus/keys';
 import type { KeyBinding } from './menus/keys';
 import { evaluate, findItem, isEnabled, itemById, resolveEffect } from './menus/model';
@@ -136,6 +130,7 @@ import { previousOf } from './versions-model';
 import { lazyDialog, preloadDialogs, preloadWhenIdle } from './lib/lazyDialog';
 import { useMountEffect } from './lib/useMountEffect';
 import { leaveLandingMotion, settingsChanged, stampPreferences } from './chrome-preferences';
+import { inspectorStays } from './customize';
 import { hideTooltip } from './Tooltip';
 import type { Version } from '@turboslide/schema/mutations';
 
@@ -245,6 +240,10 @@ const PlaybackDialog = lazyDialog(() => import('./dialogs/Playback').then((m) =>
 const SpecialCharactersDialog = lazyDialog(() =>
   import('./dialogs/SpecialCharacters').then((m) => m.SpecialCharactersDialog),
 );
+/* View > Customize (docs/redesign/WASH.md 8) */
+const CustomizeWindow = lazyDialog(() =>
+  import('./CustomizeWindow').then((m) => m.CustomizeWindow),
+);
 const DiagramPanel = lazyDialog(() => import('./DiagramPanel').then((m) => m.DiagramPanel));
 const EditHtmlPanel = lazyDialog(() => import('./EditHtmlPanel').then((m) => m.EditHtmlPanel));
 const ShortcutsDialog = lazyDialog(() =>
@@ -267,6 +266,7 @@ const LAZY_DIALOGS = [
   AgentAccessDialog,
   AvatarBuilderDialog,
   BackgroundDialog,
+  CustomizeWindow,
   CustomSpacingDialog,
   DetailsDialog,
   DownloadDialog,
@@ -335,14 +335,6 @@ function store(key: string, value: string): void {
   }
 }
 
-function forget(key: string): void {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // private mode: nothing was stored
-  }
-}
-
 /**
  * Tools > Preferences > Reduce motion and Show tooltips on the page (the Glyphfield port, PLAN.md
  * wave 1 item 7): the root's attributes (chrome-preferences.ts; the root's boot script stamps them
@@ -352,44 +344,6 @@ function forget(key: string): void {
 function applyChromePreferences(settings: ShellSettings): void {
   stampPreferences(settings);
   if (settings.showTooltips === false) hideTooltip();
-}
-
-/**
- * The chrome appearance: light, dark or match (SPEC 1.4) once the person picked one, else
- * `system`, the operating system's appearance, which nothing stores (the design round,
- * docs/DESIGN.md 9 and question 6; research-surfaces 7: a dark system met light chrome on /new
- * because the editor stored gt-theme=light about 3.5 s after the load, and /home and /decks then
- * opened light). A stored gt-theme is the reader's (or a test's) explicit choice. Match follows
- * the deck only when picked (B4's R18, docs/archive/rounds/POLISH.md item 49: as a default it
- * turned the chrome dark with the Brand kit's Dark tile).
- */
-type Appearance = 'light' | 'dark' | 'match' | 'system';
-
-function readAppearance(): Appearance {
-  const saved = load(APPEARANCE_STORAGE);
-  if (saved === 'light' || saved === 'dark' || saved === 'match') return saved;
-  const theme = load('gt-theme');
-  return theme === 'light' || theme === 'dark' ? theme : 'system';
-}
-
-/** The operating system's appearance, light when the browser cannot say. */
-function systemTheme(): Theme {
-  try {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  } catch {
-    return 'light';
-  }
-}
-
-/**
- * Draws a theme on the document without storing it (applyTheme stores gt-theme): the system's
- * appearance before the person picks one, so /home and /decks keep following the system too.
- */
-function showTheme(theme: Theme): void {
-  if (readTheme() === theme) return;
-  document.documentElement.dataset.theme = theme;
-  writeThemeColor(theme);
-  applyThemeToTree(document, theme);
 }
 
 /** The sessionStorage key the home page reads for the editor's Move to trash (-recent.ts TRASHED_KEY). */
@@ -477,8 +431,14 @@ export function EditorShell({
   const [panelSection, setPanelSection] = useState<FormatSectionId | null>(null);
   const lastPanel = useRef<PanelId>('formatOptions');
   const [dialog, setDialog] = useState<DialogRequest | null>(null);
+  const [customizing, setCustomizing] = useState(false);
   const [layoutGrid, setLayoutGrid] = useState<LayoutGridRequest | null>(null);
   const [menuOpen, setMenuOpen] = useState<MenuId | null>(null);
+  const [menuByKey, setMenuByKey] = useState(false);
+  const openMenu = useCallback((id: MenuId | null, byKey = false) => {
+    setMenuByKey(byKey);
+    setMenuOpen(id);
+  }, []);
   /* the File menu's open warms the store's listing the Open and Import slides dialogs draw
      (EditorRoot listDecks keeps the one call for a while; docs/archive/rounds/POLISH.md item 75): the rows are
      there when the dialog opens instead of the listing's seconds later */
@@ -603,8 +563,14 @@ export function EditorShell({
   useEffect(() => {
     const root = stageRef.current?.closest<HTMLElement>('.pt-viewer');
     if (!root) return;
-    if (panel === null) root.removeAttribute('data-rpanel');
-    else root.setAttribute('data-rpanel', panel);
+    if (panel === null) {
+      root.removeAttribute('data-rpanel');
+      root.removeAttribute('data-rpanel-stands');
+      return;
+    }
+    root.setAttribute('data-rpanel', panel);
+    /* a panel that opens with the editor stands there already; one opened later slides in */
+    if (!root.hasAttribute('data-settled')) root.setAttribute('data-rpanel-stands', '');
   }, [panel, stageRef]);
 
   /* View > Mode on the root, so the stage and the stylesheet read it (SPEC-3 5.3, 6.3) */
@@ -721,12 +687,26 @@ export function EditorShell({
     [snackbar],
   );
 
+  /* Customize > Inspector > Always open: on a wide window the inspector is there with the editor.
+     Its column is kept from the first paint (`data-boot-panel`), so the stage is measured once */
+  /* and it is for a person who edits: Viewing, Commenting and a role that cannot write have none */
+  const inspects = canWrite && modeOf(input) === 'editing';
+  const inspectsRef = useRef(inspects);
+  inspectsRef.current = inspects;
+  useLayoutEffect(() => {
+    if (!inspects) setPanel((open) => (open === 'formatOptions' ? null : open));
+    else if (inspectorStays() && !inspectorShut.current)
+      setPanel((open) => open ?? 'formatOptions');
+  }, [inspects]);
+
+  /* the settings as the last change left them, so two changes in one task build on each other */
+  const settingsNow = useRef(settings);
+  settingsNow.current = settings;
   const setSetting = useCallback((setting: MenuSetting, value: boolean | string) => {
-    setSettings((prev) => {
-      const next = { ...prev, [setting]: value };
-      store(SETTINGS_STORAGE, writeStoredSettings(next));
-      return next;
-    });
+    const next = { ...settingsNow.current, [setting]: value };
+    settingsNow.current = next;
+    store(SETTINGS_STORAGE, writeStoredSettings(next));
+    setSettings(next);
   }, []);
 
   const onCompactRef = useRef(onCompactChange);
@@ -739,13 +719,22 @@ export function EditorShell({
 
   const openPanel = useCallback((id: PanelId, options?: { section?: FormatSectionId }) => {
     lastPanel.current = id;
+    if (id === 'formatOptions') inspectorShut.current = false;
     switchPanel(id, () => {
       setPanel(id);
       setPanelSection(options?.section ?? null);
     });
   }, []);
-  const closePanel = useCallback(() => {
-    setPanel(null);
+  /* the inspector comes back when another panel closes, unless the person put it away; the title
+     row's toggle (`whole`) puts the column away, the inspector with it */
+  const inspectorShut = useRef(false);
+  const closePanel = useCallback((whole?: boolean) => {
+    setPanel((open) => {
+      if (whole === true || open === 'formatOptions') inspectorShut.current = true;
+      else if (open !== null && inspectsRef.current && inspectorStays() && !inspectorShut.current)
+        return 'formatOptions';
+      return null;
+    });
     setPanelSection(null);
   }, []);
   const reopenPanel = useCallback(() => {
@@ -758,6 +747,11 @@ export function EditorShell({
       const id = typeof request === 'string' ? request : request.id;
       const tab = inputRef.current.tabOnly;
       setMenuOpen(null);
+      /* Customize stands beside the slide, and a dialog may open over it */
+      if (id === 'customize') {
+        setCustomizing((open) => !open);
+        return;
+      }
       /* a dialog that needs the server answers the tab's sentence instead (docs/SITE.md D10) */
       if (tab !== undefined && tab.dialogs.includes(id)) {
         snackbar.show(tab.sentence, tab.action);
@@ -789,21 +783,9 @@ export function EditorShell({
     else window.location.assign(target);
   }, []);
 
-  const setAppearance = useCallback((value: 'light' | 'dark' | 'match' | 'system') => {
+  const setAppearance = useCallback((value: Appearance) => {
     setAppearanceState(value);
-    if (value === 'system') {
-      /* Match the system (the Glyphfield port, PLAN.md wave 1 item 7) forgets the stored choice,
-         the chrome's own and the theme's dual key, so the system branch above and the root's boot
-         script follow the operating system again */
-      forget(APPEARANCE_STORAGE);
-      forget(THEME_KEY);
-      forget(DECK_THEME_KEY);
-      showTheme(systemTheme());
-      return;
-    }
-    store(APPEARANCE_STORAGE, value);
-    const theme: Theme = value === 'match' ? appearanceOf(inputRef.current.document.deck) : value;
-    applyTheme(theme);
+    chooseAppearance(value, appearanceOf(inputRef.current.document.deck));
   }, []);
 
   /** The facts the plans read: the shell's input plus the Regroup memory and the guide under the pointer. */
@@ -1124,7 +1106,7 @@ export function EditorShell({
         case 'toggleSidePanel':
           /* the title row's toggle (docs/archive/rounds/PRODUCT.md section 2 rank 25): the last panel back, or the open one closed */
           if (panel === null) reopenPanel();
-          else closePanel();
+          else closePanel(true);
           return;
         case 'useOnEverySlide': {
           /* the picture as the kit's logo on the title slide and in every footer (docs/archive/rounds/PRODUCT.md 4.4) */
@@ -1412,9 +1394,8 @@ export function EditorShell({
           return;
         case 'reduceMotion':
         case 'showTooltips': {
-          const on = !(effectiveSettings[setting] === true);
-          setSetting(setting, on);
-          applyChromePreferences({ ...effectiveSettings, [setting]: on });
+          setSetting(setting, !(settingsNow.current[setting] === true));
+          applyChromePreferences(settingsNow.current);
           return;
         }
         /* the root's stamps follow at once, so the editor and a show in this tab hold or move
@@ -1423,7 +1404,7 @@ export function EditorShell({
         case 'playShaders': {
           const next = typeof value === 'string' ? value : 'show';
           setSetting(setting, next);
-          applyChromePreferences({ ...effectiveSettings, playShaders: next });
+          applyChromePreferences(settingsNow.current);
           return;
         }
         default: {
@@ -1894,7 +1875,7 @@ export function EditorShell({
       setCompact(false);
       return true;
     }
-    if (panel !== null) {
+    if (panel !== null && !(panel === 'formatOptions' && inspectorStays())) {
       closePanel();
       return true;
     }
@@ -2090,7 +2071,8 @@ export function EditorShell({
       pickLayout,
       renderDynamicSubmenu,
       menuOpen,
-      setMenuOpen,
+      setMenuOpen: openMenu,
+      menuByKey,
       compact,
       setCompact,
       toolFinderOpen,
@@ -2132,6 +2114,8 @@ export function EditorShell({
       pickLayout,
       renderDynamicSubmenu,
       menuOpen,
+      menuByKey,
+      openMenu,
       compact,
       setCompact,
       toolFinderOpen,
@@ -2672,9 +2656,6 @@ export function EditorShell({
         ) : null
       ) : (
         <div className="ts-toolbar" role="toolbar" aria-label="Toolbar" data-control="toolbar">
-          {/* the phone editor's one Menus key, drawn under 720 px where the menu bar row leaves
-              (NEXT.md 4.1.3 item 18; PhoneEditor.css) */}
-          <MenusKey />
           <ToolbarHead />
           <ToolbarTail />
         </div>
@@ -2746,7 +2727,7 @@ export function EditorShell({
         ) : null}
         {input.drawer}
       </section>
-      <div className="ts-rpanel">
+      <div className="ts-rpanel pt-surface">
         {/* the Suspense sits outside the boundary the panel id keys: a switch to a lazy panel is a
             transition (switchPanel), and React keeps the shown panel only in a boundary that was
             already mounted; a boundary mounted with the new key drew its empty fallback at once */}
@@ -2774,6 +2755,34 @@ export function EditorShell({
       >
         <Suspense fallback={null}>{dialogNode}</Suspense>
       </PanelBoundary>
+      {customizing ? (
+        <PanelBoundary
+          place="dialog"
+          control="customize.broken"
+          onError={input.onPanelError}
+          onClose={() => setCustomizing(false)}
+        >
+          <Suspense fallback={null}>
+            <CustomizeWindow.Component
+              onClose={() => setCustomizing(false)}
+              appearance={appearance}
+              onAppearance={setAppearance}
+              canMatch
+              reduceMotion={effectiveSettings.reduceMotion === true}
+              showTooltips={effectiveSettings.showTooltips !== false}
+              onPreference={(key, on) => {
+                if (on !== (settingsNow.current[key] === true)) runToggle(key, undefined);
+              }}
+              parts={{
+                slides: shell.sidebarOpen,
+                onSlides: shell.setSidebar,
+                notes: speakerNotes,
+                onNotes: (on) => setSetting('speakerNotes', on),
+              }}
+            />
+          </Suspense>
+        </PanelBoundary>
+      ) : null}
       <ToolFinder
         open={toolFinderOpen}
         document={input.document}

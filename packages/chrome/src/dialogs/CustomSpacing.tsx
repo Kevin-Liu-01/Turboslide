@@ -8,8 +8,7 @@ import { useEditorShell } from '../editor-shell-context';
 import { DIALOGS } from '../menus/strings';
 
 /**
- * Format > Line & paragraph spacing > Custom spacing (gslides-parity SPEC-2 0.20, 4.1, 12
- * "Dialogs"): Line spacing as a factor, Paragraph spacing Before and After in px, Apply. One
+ * Format > Line & paragraph spacing > Custom spacing: Line spacing as a factor, Paragraph spacing Before and After in px, Apply. One
  * `text.spacing` on the selected text block; Google's dialog has the same three fields.
  */
 export function CustomSpacingDialog() {
@@ -77,6 +76,7 @@ export function CustomSpacingDialog() {
   ) => (
     <DialogField label={label} doc={doc}>
       <input
+        className="pt-field"
         type="number"
         inputMode="decimal"
         step={step}
@@ -122,23 +122,27 @@ export function CustomSpacingDialog() {
         'A factor of the type size: 1 is single, 2 is double',
         '0.05',
       )}
-      <p className="ts-dialog-lead">{words.paragraphSpacing}</p>
-      {field(
-        words.before,
-        before,
-        setBefore,
-        'dialog.customSpacing.before',
-        'Space above every paragraph but the first',
-        '1',
-      )}
-      {field(
-        words.after,
-        after,
-        setAfter,
-        'dialog.customSpacing.after',
-        'Space under every paragraph but the last',
-        '1',
-      )}
+      <div className="ts-dialog-field" role="group" aria-label={words.paragraphSpacing}>
+        <span className="ts-dialog-field-label">{words.paragraphSpacing}</span>
+        <div className="ts-dialog-pair">
+          {field(
+            words.before,
+            before,
+            setBefore,
+            'dialog.customSpacing.before',
+            'Space above every paragraph but the first',
+            '1',
+          )}
+          {field(
+            words.after,
+            after,
+            setAfter,
+            'dialog.customSpacing.after',
+            'Space under every paragraph but the last',
+            '1',
+          )}
+        </div>
+      </div>
       {error !== null ? (
         <p className="ts-dialog-error" role="alert">
           {error}

@@ -426,7 +426,7 @@ async function cleanup(t) {
       await t.pollUntil(t.state, (s) => s.sync?.connected === true, 30_000);
       await t.settled();
       await t.press('Escape', 2);
-      await t.clickControl('menubar.file');
+      await t.openMenu('file');
       await page.locator('[data-control="menu.file.moveToTrash"]').waitFor({ timeout: 8000 });
       await t.clickControl('menu.file.moveToTrash');
       await page.waitForURL(/\/decks(\?.*)?$/, { timeout: 20_000 });

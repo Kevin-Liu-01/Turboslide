@@ -1,13 +1,11 @@
 import { Dialog } from '../Dialog';
 import type { PictureTarget } from '../editor-shell';
 import { useEditorShell } from '../editor-shell-context';
-import { cn } from '../lib/cn';
 import { DIALOGS } from '../menus/strings';
 import { tipProps } from '../Tooltip';
 
 /**
- * Insert > Image > From this presentation and Replace image > From this presentation
- * (gslides-parity SPEC 2.4, 2.5): the deck's pictures as tiles; a click places the chosen one
+ * Insert > Image > From this presentation and Replace image > From this presentation: the deck's pictures as tiles; a click places the chosen one
  * where the target says (a new shot block, the selected block's asset, or the slide's picture).
  */
 export function FromThisPresentationDialog({ target }: { target?: PictureTarget }) {
@@ -70,12 +68,12 @@ export function FromThisPresentationDialog({ target }: { target?: PictureTarget 
               type="button"
               role="option"
               aria-selected={false}
-              className={cn('ts-dialog-slide')}
+              className="pt-tile ts-dialog-slide"
               data-control={`dialog.fromThisPresentation.${asset.id}`}
               onClick={() => pick(asset.id)}
               {...tipProps({ name: asset.alt, doc: `${asset.size[0]} by ${asset.size[1]} px` })}
             >
-              <span className="ts-dialog-slide-frame">
+              <span className="pt-tile-pic">
                 {twin !== undefined ? (
                   <img src={assetUrl(twin)} alt="" loading="lazy" />
                 ) : (

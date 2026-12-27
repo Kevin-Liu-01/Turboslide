@@ -684,8 +684,9 @@ export async function run(t) {
     async () => {
       await t.clearAll();
       const r = await t.reachRow('slide', 'slide.changeTheme');
+      /* with Advanced tools on the bar may fold Theme into More, which clickControl opens */
       const visible = await t.visible('toolbar.theme');
-      if (!visible)
+      if (!visible && !(await t.visible('toolbar.more')))
         return {
           ok: false,
           observed: `no Theme button on the toolbar (Change theme reachable ${r.present})`,
@@ -1059,6 +1060,8 @@ async function featuresRound(t) {
         );
       }
       const sentence = /Every digit takes the same width, so numbers line up in a column/;
+      /* an enabled row says it in the tooltip; a disabled one draws its reason under the label */
+      inter.tip = `${inter.tip} ${(await t.hoverControl('formatOptions.typography.numerals')) ?? ''}`;
       const before = await blockOf(boxes.inter);
       const rev0 = (await t.state()).revision;
       await t.clickControl('formatOptions.typography.numerals');

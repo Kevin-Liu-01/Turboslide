@@ -71,17 +71,15 @@ describe('the filmstrip card marks', () => {
     expect(marks.children[0]?.classList.contains('ts-chip')).toBe(true);
   });
 
-  it('sit in a fixed box of four 16 px slots packed at the right edge, so no arrival moves the box or a chip', () => {
+  it('pack at the card’s right edge out of the flow, so no arrival moves the card or a chip', () => {
     const css = readFileSync(join(HERE, '..', 'Filmstrip.css'), 'utf8');
     const rule = css.slice(
       css.indexOf('.ts-card-marks {'),
       css.indexOf('}', css.indexOf('.ts-card-marks {')),
     );
-    expect(rule).toContain('width: 70px');
-    expect(rule).toContain('height: 16px');
+    expect(rule).toContain('position: absolute');
+    expect(rule).toContain('right: 10px');
     expect(rule).toContain('flex-direction: row-reverse');
-    expect(rule).toContain('justify-content: flex-start');
-    expect(rule).toContain('right: 4px');
   });
 
   it('paint above the thumbnail: the marks carry a z-index and the thumbnail is its own stacking context (audit-people.md defect 3)', () => {

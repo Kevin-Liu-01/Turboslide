@@ -7,6 +7,7 @@ import { expect, request, test } from '@playwright/test';
 import type { Browser, BrowserContext, Download, Locator, Page } from '@playwright/test';
 
 import { coreTitle, rowsOfSpec } from './matrix';
+import { openMenu } from '../open-menu';
 
 // The shared library of the core specs (docs/FOCUS.md 6.1). The rules a core spec keeps so that
 // it runs against production as written: no deck seeded from disk or a fixture, no environment
@@ -284,7 +285,7 @@ export async function rightClickBlock(page: Page, blockId: string): Promise<void
 
 /** Opens a menubar menu, hovers the parents and clicks the last row. */
 export async function menuPath(page: Page, menuId: string, ...rowIds: string[]): Promise<void> {
-  await ctl(page, `menubar.${menuId}`).click();
+  await openMenu(page, menuId);
   await page.locator(`#ts-menu-${menuId}`).waitFor({ timeout: 8000 });
   for (let i = 0; i < rowIds.length - 1; i += 1) {
     await ctl(page, `menu.${rowIds[i]}`).hover();
@@ -632,7 +633,7 @@ async function teardownAtWidth(page: Page, deckId: string): Promise<void> {
     if (status === 404) return;
     await openEditor(page, deckId);
     await page.keyboard.press('Escape');
-    await ctl(page, 'menubar.file').click();
+    await openMenu(page, 'file');
     await page.locator('[data-control="menu.file.moveToTrash"]').waitFor({ timeout: 8000 });
     await ctl(page, 'menu.file.moveToTrash').click();
     await page.waitForURL(/\/decks/, { timeout: 20_000 });
@@ -1102,7 +1103,7 @@ export async function openShaderGallery(
   page: Page,
 ): Promise<{ open: boolean; switched: boolean; material: boolean }> {
   const present = async (): Promise<'shader' | 'material' | null> => {
-    await ctl(page, 'menubar.insert').click();
+    await openMenu(page, 'insert');
     await page.locator('#ts-menu-insert').waitFor({ timeout: 8000 });
     const shader = await ctl(page, 'menu.insert.shader')
       .isVisible()
@@ -1599,10 +1600,10 @@ export async function sliderFacts(
         ? el
         : el.querySelector<HTMLInputElement>('input[type="range"]'));
     const number =
-      el instanceof HTMLInputElement && el.type === 'number'
+      el instanceof HTMLInputElement && el.type !== 'range'
         ? el
-        : (el.querySelector<HTMLInputElement>('input[type="number"]') ??
-          el.parentElement?.querySelector<HTMLInputElement>('input[type="number"]') ??
+        : (el.querySelector<HTMLInputElement>('input:not([type="range"])') ??
+          el.parentElement?.querySelector<HTMLInputElement>('input:not([type="range"])') ??
           null);
     return {
       range: range !== null,
@@ -1626,10 +1627,12 @@ export async function setSliderNumber(
   value: number,
 ): Promise<number | null> {
   const root = ctl(page, control);
-  const own = (await root.getAttribute('type').catch(() => null)) === 'number';
-  let field = own ? root : root.locator('input[type="number"]').first();
+  const own = await root
+    .evaluate((el) => el instanceof HTMLInputElement && el.type !== 'range')
+    .catch(() => false);
+  let field = own ? root : root.locator('input:not([type="range"])').first();
   if (!own && (await field.count()) === 0)
-    field = root.locator('xpath=..').locator('input[type="number"]').first();
+    field = root.locator('xpath=..').locator('input:not([type="range"])').first();
   if ((await field.count()) > 0) {
     await field.click();
     await page.keyboard.press('Meta+a');

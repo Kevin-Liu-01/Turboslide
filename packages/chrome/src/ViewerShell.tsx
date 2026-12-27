@@ -12,11 +12,11 @@ import { EditorShell } from './EditorShell';
 import type { EditorShellInput } from './editor-shell';
 import { tabSnack } from './tab-only';
 import { HelpCard } from './HelpCard';
+import { DeckStrip } from './DeckStrip';
 import { cn } from './lib/cn';
 import { useMountEffect } from './lib/useMountEffect';
 import { PreviewLayer } from './PreviewLayer';
 import type { PreviewSubject } from './PreviewLayer';
-import { Progress } from './Progress';
 import { ShellContext, StageContext } from './shell-context';
 import type { ShellDir, ShellState, ShellTransition, StageSize, StageState } from './shell-context';
 import { flattenShellItems, pagedShellItems, resolveShellKeys } from './shell-data';
@@ -94,8 +94,6 @@ export type ViewerShellProps = {
   /** storage namespace: gt-shell-mode:<id>; also body[data-shell] */
   id: string;
   title: string;
-  /** already worded: `85 slides` */
-  count: string;
   sections: readonly ShellSection[];
   /** the item to open when the hash names none; defaults to the first item */
   active?: string;
@@ -121,28 +119,14 @@ export type ViewerShellProps = {
   keys: ShellKeysProp;
   /** the word in the digit toast and the help rows; `slide` unless the route says otherwise */
   noun?: string;
-  /** the route's own words for the mode seg */
-  modeLabels?: Partial<Record<ShellMode, string>>;
-  /** the sidebar mark's link, back to the deck list */
+  /** where the viewer's mark goes, back to the deck list */
   homeHref?: string;
-  /** a node after the sidebar title: the fixture chip */
-  headAside?: ReactNode;
   /**
    * The deck's own appearance (docs/NEXT.md 4.1.3 item 15): the sidebar's cards draw it whatever
    * the chrome's theme, as the stage does; the chrome's theme when absent
    */
   appearance?: 'light' | 'dark';
-  /**
-   * The editor's additions (SPEC 6.1, M3). `onSearch` opens the palette from the toolbar's
-   * Search pill and Cmd K (the shell's `search` flag follows it); `searchOpen` draws the pill's
-   * ink frame; `toolbarStatus` is the status chip left of Search; `panel` is the inspector,
-   * docked in the main region's second column under the toolbar's rule; `drawer` is the source
-   * drawer, over the stage; `sidebarEdit` turns the tree's drag reorder and row menu on.
-   */
-  onSearch?: () => void;
-  searchOpen?: boolean;
-  toolbarStatus?: ReactNode;
-  panel?: ReactNode;
+  /** the editor's own: the source drawer over the stage, and the tree's drag and row menu */
   drawer?: ReactNode;
   sidebarEdit?: SidebarEdit;
   /**
@@ -150,8 +134,7 @@ export type ViewerShellProps = {
    * the menu bar, the toolbar, the right panel and the bottom bar of EditorShell.tsx around the
    * stage and the filmstrip, runs the editor key map instead of the reading keys, and replaces
    * the toast with the snackbar and the help card with the shortcuts dialog. Without it the shell
-   * is the viewer of /deck/:deckId, unchanged. `toolbarSlot`, `toolbarStatus`, `panel` and
-   * `onSearch` are ignored while `editor` is set.
+   * is the viewer of /deck/:deckId. `toolbarSlot` is ignored while `editor` is set.
    */
   editor?: EditorShellInput;
   /** the stage content */
@@ -188,7 +171,6 @@ function isDensity(value: string | null): value is ShellDensity {
 export function ViewerShell({
   id,
   title,
-  count,
   sections,
   active: initialActive,
   modes,
@@ -201,14 +183,8 @@ export function ViewerShell({
   toolbarSlot,
   keys,
   noun = 'slide',
-  modeLabels,
   homeHref,
-  headAside,
   appearance,
-  onSearch,
-  searchOpen = false,
-  toolbarStatus,
-  panel,
   drawer,
   sidebarEdit,
   editor,
@@ -285,8 +261,6 @@ export function ViewerShell({
   onSelectRef.current = onSelect;
   const onModeRef = useRef(onModeChange);
   onModeRef.current = onModeChange;
-  const onSearchRef = useRef(onSearch);
-  onSearchRef.current = onSearch;
   const modesRef = useRef(modes);
   modesRef.current = modes;
   const modeRef = useRef(mode);
@@ -479,7 +453,12 @@ export function ViewerShell({
     if (initialMode && modesRef.current.includes(initialMode)) {
       setModeState(initialMode);
       modeRef.current = initialMode;
-    } else if (savedMode && modesRef.current.some((m) => m === savedMode)) {
+    } else if (
+      savedMode &&
+      modesRef.current.some((m) => m === savedMode) &&
+      /* a page that opens as the show has a sheet to draw, which the grid does not */
+      !(presentRef.current && savedMode === 'grid')
+    ) {
       setModeState(savedMode as ShellMode);
       modeRef.current = savedMode as ShellMode;
     } else if (!savedMode && window.innerWidth <= PHONE_PX && modesRef.current.includes('book')) {
@@ -605,7 +584,6 @@ export function ViewerShell({
       dir,
       total,
       ready: booted,
-      search: onSearch !== undefined,
       setMode,
       setDensity,
       setSidebar,
@@ -638,7 +616,6 @@ export function ViewerShell({
       dir,
       total,
       booted,
-      onSearch,
       sayNow,
     ],
   );
@@ -661,8 +638,6 @@ export function ViewerShell({
       filter.current.clear();
       return true;
     },
-    /* Cmd K opens the palette when the route offers one (SPEC 6.3) */
-    openSearch: () => onSearchRef.current?.(),
   });
 
   const overlayOpen = narrow && sidebarShown;
@@ -683,13 +658,10 @@ export function ViewerShell({
   const sidebarNode = (
     <Sidebar
       title={title}
-      count={count}
       sections={sections}
       thumb={thumb}
       hrefFor={hrefFor}
       filter={filter}
-      homeHref={homeHref}
-      aside={headAside}
       edit={sidebarEdit}
       {...(appearance === undefined ? {} : { appearance })}
     />
@@ -739,7 +711,7 @@ export function ViewerShell({
               {children}
             </EditorShell>
           </div>
-          <PreviewLayer resolve={resolvePreview} />
+          <PreviewLayer resolve={resolvePreview} appearance={appearance} />
         </StageContext>
       </ShellContext>
     );
@@ -773,30 +745,17 @@ export function ViewerShell({
               onClick={() => setSidebar(false)}
             />
           ) : null}
+          <Toolbar title={title} homeHref={homeHref} slot={toolbarSlot} />
           {sidebarNode}
-          <section className="pt-main" data-panel={panel ? '' : undefined}>
-            <Toolbar
-              title={title}
-              slot={toolbarSlot}
-              modeLabels={modeLabels}
-              onSearch={onSearch}
-              searchOpen={searchOpen}
-              status={toolbarStatus}
-            />
-            <div ref={stageRef} className="pt-stagewrap">
-              {children}
-            </div>
-            <Progress />
-            {/* the source drawer, over the stage and the progress track (SPEC 6.6) */}
-            {drawer}
-            {/* the inspector, in the second column under the toolbar's rule (SPEC 6.1, 6.5) */}
-            {panel}
-          </section>
+          <div ref={stageRef} className="pt-stagewrap">
+            {children}
+          </div>
+          <DeckStrip sections={sections} />
         </div>
         <HelpCard />
         <Snackbar />
         {/* the one preview layer (directive 8.6): every data-preview under the shell opens its clone here */}
-        <PreviewLayer resolve={resolvePreview} />
+        <PreviewLayer resolve={resolvePreview} appearance={appearance} />
       </StageContext>
     </ShellContext>
   );

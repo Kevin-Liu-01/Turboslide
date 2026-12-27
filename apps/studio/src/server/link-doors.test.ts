@@ -217,7 +217,7 @@ describe('what a link shows', () => {
     const view = await seen(viewer);
     expect(view?.html).toContain('First words');
     expect(await seen(editor)).toEqual(view);
-    expect(Object.keys(view ?? {}).sort()).toEqual(['format', 'html', 'title']);
+    expect(Object.keys(view ?? {}).sort()).toEqual(['format', 'html', 'room', 'title']);
   });
 
   it('is nothing for an expired link, a link nobody made and a deck without links', async () => {

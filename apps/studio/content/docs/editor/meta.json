@@ -1,5 +1,5 @@
 {
   "title": "The editor",
   "defaultOpen": true,
-  "pages": ["slides", "objects", "advanced-tools"]
+  "pages": ["slides", "objects", "customize", "advanced-tools"]
 }

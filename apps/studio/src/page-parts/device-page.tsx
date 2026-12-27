@@ -54,7 +54,7 @@ export function DevicePage({ facts, code }: { facts: DeviceFacts; code: string }
       actions={{ ...pageActions(methods, next), decideDevice }}
       initial={facts.signedIn ? { step: 'device' } : { step: 'methods' }}
       linkComponent={RouterLinkSlot}
-      figure={<MoodFigure size="page" control="device.figure" />}
+      figure={<MoodFigure control="device.figure" />}
       deviceCode={code}
       deviceEmail={facts.address ?? ''}
       deviceRequest={facts.request}

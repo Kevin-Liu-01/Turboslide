@@ -45,7 +45,6 @@ export type PresentIconName =
   | 'previous'
   | 'next'
   | 'laser'
-  | 'captions'
   | 'fullscreen'
   | 'exitFullscreen'
   | 'exit'
@@ -60,7 +59,6 @@ const GLYPHS: Readonly<Record<PresentIconName, string>> = {
   previous: '‹',
   next: '›',
   laser: '●',
-  captions: 'CC',
   fullscreen: '⤢',
   exitFullscreen: '⤡',
   exit: '×',

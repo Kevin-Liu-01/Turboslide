@@ -1,0 +1,33 @@
+/* File > Share > Publish to web: whether it is out, and the one button that changes that. */
+.ts-publish-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+  box-sizing: border-box;
+  padding: 14px 16px 14px 20px;
+  border-radius: var(--pt-radius-md);
+  background: var(--pt-tone);
+}
+
+.ts-publish-word {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--pt-ink);
+  text-wrap: pretty;
+}
+
+.ts-publish-word::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pt-tone-3);
+}
+
+.ts-publish-state[data-published] .ts-publish-word::before {
+  background: var(--pt-status-done);
+}

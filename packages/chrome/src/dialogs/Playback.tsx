@@ -57,7 +57,7 @@ export function PlaybackDialog() {
     <Dialog
       title={DIALOGS.playback.title}
       onClose={shell.closeDialog}
-      width={400}
+      width={440}
       control="dialog.playback"
       cancel
       actions={[

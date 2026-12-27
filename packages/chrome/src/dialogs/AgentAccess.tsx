@@ -1,14 +1,14 @@
-import { connectCommands } from '../ConnectCard';
+import { connectCommands } from '../connect-commands';
 import { Dialog } from '../Dialog';
 import { useEditorShell } from '../editor-shell-context';
 import { DIALOGS, SNACKBARS } from '../menus/strings';
 import { tipProps } from '../Tooltip';
 
 /**
- * Extensions > Agent access (gslides-parity SPEC 2.9, 12 "Dialogs"): the MCP address, the API
+ * Extensions > Agent access: the MCP address, the API
  * address, the push and pull commands with this deployment's origin, a Copy button each, and the
  * sentence "Agents need a token, which this dialog never shows". The Connect card of /decks lives here
- * now. The one dialog allowed the words agent and MCP (SPEC 12).
+ * now. The one dialog allowed the words agent and MCP.
  */
 export function agentAddresses(origin: string, deckId: string, tokenRequired: boolean) {
   const commands = connectCommands(origin, deckId, tokenRequired);
@@ -45,6 +45,7 @@ export function AgentAccessDialog() {
         {
           label: 'Done',
           primary: true,
+          quiet: true,
           onClick: shell.closeDialog,
           control: 'dialog.agentAccess.done',
           doc: 'Closes the dialog',
@@ -59,7 +60,7 @@ export function AgentAccessDialog() {
             <code data-control={`dialog.agentAccess.${row.id}`}>{row.value}</code>
             <button
               type="button"
-              className="pt-ib is-text"
+              className="pt-ib is-text is-soft"
               data-control={`dialog.agentAccess.${row.id}.copy`}
               onClick={() => copy(row.value)}
               {...tipProps({

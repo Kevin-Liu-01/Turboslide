@@ -845,8 +845,9 @@ export async function run(t) {
       if (!f?.ring) return { ok: false, observed: 'no ring on the selected table' };
       const k = await t.kOf();
       const sheet = await t.sheetRect();
-      /* the ring's top edge, a third along; the overlay's frame edge strip sits on the line */
-      const at = { x: sheet.x + (f.ring.x + f.ring.w * 0.33) * k, y: sheet.y + f.ring.y * k };
+      /* the ring's top edge, a quarter along and clear of the column seams; the overlay's frame
+         edge strip sits on the line */
+      const at = { x: sheet.x + (f.ring.x + f.ring.w * 0.25) * k, y: sheet.y + f.ring.y * k };
       const opened = await t.rightClickAt(at.x, at.y);
       const frameRows = opened ? (await t.contextRows()).map((r) => r.id) : [];
       await t.press('Escape');

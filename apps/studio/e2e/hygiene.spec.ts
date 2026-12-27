@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 import { setAdvancedTools } from './advanced-tools';
+import { openMenu } from './open-menu';
 
 // The hygiene items of the Google Slides parity round two (gslides-parity SPEC-2 8.6, 0.28 to
 // 0.30, 0.61; MILESTONES-2 B6 item 6): Help > Help Turboslide improve opens the repository's
@@ -130,7 +131,7 @@ test('Help > Help Turboslide improve opens the repository’s issue page in a ne
   await openEditor(page);
   /* Help > Help Turboslide improve is parked (docs/FOCUS.md 3.2): asserted behind the switch */
   await setAdvancedTools(page, true);
-  await control(page, 'menubar.help').click();
+  await openMenu(page, 'help');
   const row = menuItem(page, 'help.improve');
   await expect(row).toBeVisible();
   await expect(row).toHaveText(/Help Turboslide improve/);
@@ -207,7 +208,7 @@ test('Edit > Select all with the filmstrip focused selects every card, and Edit 
     'data-active',
     'breaks',
   );
-  await control(page, 'menubar.edit').click();
+  await openMenu(page, 'edit');
   await expect(menuItem(page, 'edit.selectAll')).not.toHaveAttribute('aria-disabled', 'true');
   await menuItem(page, 'edit.selectAll').click();
   await expect
@@ -219,7 +220,7 @@ test('Edit > Select all with the filmstrip focused selects every card, and Edit 
   await card(page, before[1]!).click();
   await card(page, before[2]!).click({ modifiers: ['Shift'] });
   await expect(page.locator('.ts-filmstrip .ts-card[aria-selected="true"]')).toHaveCount(2);
-  await control(page, 'menubar.edit').click();
+  await openMenu(page, 'edit');
   await menuItem(page, 'edit.cut').click();
   await expect
     .poll(async () => (await rows(page)).map((row) => row.id), { timeout: 20_000 })
@@ -230,7 +231,7 @@ test('Edit > Select all with the filmstrip focused selects every card, and Edit 
     .toMatch(/^turboslide:v1:.*"kind":"slides"/);
   await allChangesSaved(page);
   /* Undo stays on Cmd+Z and in the Edit menu: both slides come back */
-  await control(page, 'menubar.edit').click();
+  await openMenu(page, 'edit');
   await expect(menuItem(page, 'edit.undo')).not.toHaveAttribute('aria-disabled', 'true');
   await menuItem(page, 'edit.undo').click();
   await expect
@@ -245,7 +246,7 @@ test('Edit > Select none clears a block selection (SPEC-2 0.61)', async ({ page 
   const heading = page.locator('.ts-stagewrap.ts-editor .pt-slide [data-run="h/text"]');
   await heading.click();
   await expect.poll(() => state(page).then((s) => s.blockId)).toBe('h');
-  await control(page, 'menubar.edit').click();
+  await openMenu(page, 'edit');
   const row = menuItem(page, 'edit.selectNone');
   await expect(row).toBeVisible();
   await expect(row).not.toHaveAttribute('aria-disabled', 'true');

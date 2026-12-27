@@ -7,7 +7,7 @@
  * kind for the row glyph (SPEC 6.2).
  */
 
-/** Light and dark captures for a ThumbShot or a book page (M3, the render worker's thumbnails). */
+/** Light and dark captures for a book page (M3, the render worker's thumbnails). */
 export type ShellShot = { light: string; dark?: string };
 
 export type ShellItem = {
@@ -92,9 +92,4 @@ export function resolveShellKeys(keys: ShellKeysProp, mode: ShellMode): ShellKey
 /** The id an item previews under. Written to data-preview for the preview layer. */
 export function previewId(item: ShellItem): string {
   return item.id;
-}
-
-/** `1` becomes `01`; `52` stays `52`. Used for counts, thumbs and pages. */
-export function pad2(n: number): string {
-  return n < 10 ? `0${n}` : String(n);
 }

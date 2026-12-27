@@ -1,252 +1,523 @@
-/* The shared controls of the round two Format options sections (inspector/fields.tsx;
-   gslides-parity SPEC-2 section 5). Two-up and four-up number fields, a slider with its field,
-   toggle rows of 28 px squares, radio lists, swatch rows, panel buttons. One --pt-hair frame per
-   field, ink as the pressed state, titanium for the labels and notes. Radius 0; tokens only. */
-.ts-fo-field-box {
+/* The controls every inspector section is made of. A property is one pill at the control height
+   with its name on the left and its value on the right; a slider fills its own pill; choices share
+   a track; colours are a row of swatches over one custom field. */
+
+/* ---- a number, a word or a list of words with its name inside the pill ---- */
+.ts-fo-field {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
-}
-
-.ts-fo-field-box input {
-  min-width: 0;
-}
-
-.ts-fo-field-unit {
-  color: var(--pt-titanium);
-  font-size: 11px;
-}
-
-.ts-fo-fields.is-four {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.ts-fo-fields.is-two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.ts-fo-slider {
-  display: grid;
-  grid-template-columns: 1fr 72px;
-  align-items: end;
   gap: 8px;
-  margin: 6px 0;
-}
-
-.ts-fo-slider > .ts-fo-field-label {
-  grid-column: 1 / -1;
-}
-
-.ts-fo-slider input[type='range'] {
-  width: 100%;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--pt-ink);
-}
-
-.ts-fo-slider .ts-fo-field > .ts-fo-field-label {
-  display: none;
-}
-
-/* a row of worded options wraps rather than squeezing its words (the dither Pattern row's five,
-   the Glyphfield port's wave 2.4): each option keeps its own width */
-.ts-fo-toggles {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 4px 0;
-}
-
-.ts-fo-toggle {
-  flex: none;
-  height: 28px;
-  min-width: 28px;
-  padding: 0 8px;
-  border: 1px solid var(--pt-hair);
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--pt-ctl-h);
+  padding: 0 14px;
   border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
+  background: var(--pt-tone);
+  cursor: text;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-.ts-fo-toggle.pt-icon {
-  width: 28px;
-  padding: 0;
+.ts-fo-field:hover:not(.is-disabled) {
+  background: var(--pt-tone-2);
 }
 
-.ts-fo-toggle.is-on {
-  border-color: var(--pt-ink);
-  background: var(--pt-plate);
+.ts-fo-field:focus-within {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
-.ts-fo-toggle.is-disabled {
-  color: var(--pt-titanium);
-  border-color: var(--pt-hair-soft);
+.ts-fo-field.is-disabled {
   cursor: default;
 }
 
-.ts-fo-radios {
+.ts-fo-field-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pt-ink-2);
+  font-size: var(--pt-fs-sm);
+  line-height: 1.3;
+}
+
+.ts-fo-field-box {
+  flex: 1 1 34px;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  height: 100%;
+}
+
+.ts-fo-field > :is(input[type='text'], input[type='number']) {
+  flex: 1 1 44px;
+  width: 44px;
+}
+
+.ts-fo-field-box input[type='text'] {
+  width: 100%;
+}
+
+.ts-fo-field :is(input[type='text'], input[type='number']) {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1.4 var(--pt-text);
+  font-variant-numeric: var(--pt-numerals);
+  text-align: right;
+}
+
+.ts-fo-field input::placeholder {
+  color: var(--pt-dim);
+  opacity: 1;
+}
+
+.ts-fo-field.is-disabled input {
+  color: var(--pt-disabled);
+}
+
+.ts-fo-field-unit {
+  flex: 0 0 auto;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
+}
+
+/* the dropdown is the whole pill; its name lies over the left of it, and --name is the name's
+   length in letters */
+.ts-fo-field.is-select {
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ts-fo-field.is-select:focus-within {
+  outline: none;
+}
+
+.ts-fo-field.is-select > .ts-fo-field-label {
+  position: absolute;
+  left: 14px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ts-fo-field .ts-fo-select {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  line-height: 1.4;
+  padding-left: calc(24px + var(--name, 6) * 0.58 * var(--pt-fs-sm));
+}
+
+.ts-fo-field .ts-fo-select .ts-dropdown-shown {
+  justify-content: flex-end;
+}
+
+.ts-fo-field.is-value,
+.ts-fo-field.is-value:hover {
+  background: var(--pt-tone);
+  cursor: default;
+}
+
+.ts-fo-value {
+  min-width: 0;
+  margin-left: auto;
+  padding-left: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pt-ink);
+  font-variant-numeric: var(--pt-numerals);
+}
+
+/* a pill that unfolds its choices under it */
+.ts-fo-field.is-disclosure {
+  appearance: none;
+  width: 100%;
+  margin: 0;
+  padding-right: 10px;
+  border: 0;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1.3 var(--pt-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ts-fo-field.is-disclosure.is-open {
+  background: var(--pt-tone-2);
+}
+
+.ts-fo-field.is-disclosure.is-disabled .ts-fo-value {
+  color: var(--pt-disabled);
+}
+
+.ts-fo-field.is-disclosure svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  color: var(--pt-dim);
+  transition: transform var(--pt-dur-in) var(--pt-spring);
+}
+
+.ts-fo-field.is-disclosure.is-open svg {
+  transform: rotate(180deg);
+}
+
+.ts-fo-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ts-fo-fields > :is(.is-long, .ts-fo-slider, .ts-fo-toggles, .ts-fo-check, .is-select) {
+  grid-column: 1 / -1;
+}
+
+/* ---- the slider: the pill fills from its low end, or from the middle of a signed range ---- */
+.ts-fo-slider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--pt-ctl-h);
+  overflow: hidden;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
+}
+
+.ts-fo-slider:focus-within {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
+}
+
+.ts-fo-slider > .ts-fo-field-label {
+  position: absolute;
+  left: 14px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ts-fo-slider > input[type='range'] {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border-radius: 0;
+  outline: none;
+  cursor: ew-resize;
+}
+
+.ts-fo-slider > input[type='range']:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.ts-fo-slider > input[type='range']::-webkit-slider-runnable-track {
+  height: 100%;
+  border-radius: 0;
+  background: linear-gradient(
+    to right,
+    transparent calc(2px + var(--lo, 0) * (100% - 4px)),
+    var(--fill, var(--pt-tone-3)) calc(2px + var(--lo, 0) * (100% - 4px)),
+    var(--fill, var(--pt-tone-3)) calc(2px + var(--hi, 0) * (100% - 4px)),
+    transparent calc(2px + var(--hi, 0) * (100% - 4px))
+  );
+}
+
+.ts-fo-slider > input[type='range']::-moz-range-track {
+  height: 100%;
+  border-radius: 0;
+  background: linear-gradient(
+    to right,
+    transparent calc(2px + var(--lo, 0) * (100% - 4px)),
+    var(--fill, var(--pt-tone-3)) calc(2px + var(--lo, 0) * (100% - 4px)),
+    var(--fill, var(--pt-tone-3)) calc(2px + var(--hi, 0) * (100% - 4px)),
+    transparent calc(2px + var(--hi, 0) * (100% - 4px))
+  );
+}
+
+.ts-fo-slider > input[type='range']::-webkit-slider-thumb {
+  width: 4px;
+  height: 18px;
+  margin-top: calc((var(--pt-ctl-h) - 18px) / 2);
+  border-radius: calc(2px * var(--ts-round));
+  background: var(--pt-dim);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-fo-slider > input[type='range']::-moz-range-thumb {
+  width: 4px;
+  height: 18px;
+  border-radius: calc(2px * var(--ts-round));
+  background: var(--pt-dim);
+}
+
+/* the thumb gives way to the name until the pointer or the focus is on the slider */
+.ts-fo-slider.is-under:not(:hover, :focus-within) > input[type='range']::-webkit-slider-thumb {
+  background: transparent;
+}
+
+.ts-fo-slider.is-under:not(:hover, :focus-within) > input[type='range']::-moz-range-thumb {
+  background: transparent;
+}
+
+.ts-fo-slider:is(:hover, :focus-within):not(.is-disabled)
+  > input[type='range']::-webkit-slider-thumb {
+  background: var(--pt-ink);
+}
+
+.ts-fo-slider.is-disabled {
+  --fill: var(--pt-tone);
+}
+
+.ts-fo-slider > .ts-fo-field {
+  flex: 0 0 62px;
+  padding: 0 14px 0 4px;
+  border-radius: 0;
+  background: none;
+}
+
+.ts-fo-slider > .ts-fo-field:focus-within {
+  outline: none;
+}
+
+.ts-fo-slider > .ts-fo-field > .ts-fo-field-label {
+  display: none;
+}
+
+/* ---- one of a few: equal parts of a track, the chosen one in ink. A row with more words than
+   the panel is wide wraps, and every word stays whole ---- */
+.ts-fo-toggles {
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
-  margin: 4px 0;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
+}
+
+.ts-fo-toggle {
+  flex: 1 0 auto;
+  justify-content: center;
+  height: calc(var(--pt-ctl-h) - 8px);
+  min-width: 32px;
+  padding: 0 8px;
+  border-radius: calc(var(--pt-radius) - 4px);
+  font-size: var(--pt-fs-sm);
+}
+
+.ts-fo-toggle.is-on,
+.ts-fo-toggle.is-on:hover:not(:disabled) {
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
+}
+
+.ts-fo-toggle.is-disabled {
+  color: var(--pt-disabled);
+  cursor: default;
+}
+
+/* several at once: separate keys */
+.ts-fo-toggles.is-keys {
+  gap: 8px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.ts-fo-toggles.is-keys .ts-fo-toggle {
+  flex: 1 1 36px;
+  height: var(--pt-ctl-h);
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
+}
+
+.ts-fo-toggles.is-keys .ts-fo-toggle:hover:not(.is-on, .is-disabled) {
+  background: var(--pt-tone-2);
+}
+
+.ts-fo-toggles.is-keys .ts-fo-toggle.is-on {
+  background: var(--pt-ink);
+}
+
+.ts-fo-keys {
+  display: flex;
+  gap: 8px;
+}
+
+.ts-fo-keys > .ts-fo-toggles {
+  flex: 1 1 0;
+}
+
+.ts-fo-keys > .ts-fo-toggles:has(> :nth-child(2)) {
+  flex: 2 1 8px;
+}
+
+/* ---- a list of choices that need their words ---- */
+.ts-fo-radios {
+  padding: 4px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
 }
 
 .ts-fo-radio {
   display: grid;
-  grid-template-columns: 16px 1fr;
-  column-gap: 8px;
+  grid-template-columns: 20px minmax(0, 1fr);
   align-items: center;
+  gap: 0 10px;
+  min-height: calc(var(--pt-ctl-h) - 4px);
+  padding: 0 10px;
+  border-radius: calc(var(--pt-radius) - 4px);
   color: var(--pt-ink);
+  cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-fo-radio:hover:not(.is-disabled) {
+  background: var(--pt-tone-2);
 }
 
 .ts-fo-radio.is-disabled {
-  color: var(--pt-titanium);
-}
-
-.ts-fo-radio input {
-  margin: 0;
-  accent-color: var(--pt-ink);
+  color: var(--pt-disabled);
+  cursor: default;
 }
 
 .ts-fo-radio .ts-fo-note {
   grid-column: 2;
-  margin: 0;
+  padding-bottom: 8px;
 }
 
+/* ---- on or off ---- */
 .ts-fo-check {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 6px 0;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: var(--pt-ctl-h);
+  padding: 0 8px 0 14px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
   color: var(--pt-ink);
+  font-size: var(--pt-fs);
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-.ts-fo-check input {
-  margin: 0;
-  accent-color: var(--pt-ink);
+.ts-fo-check:hover:not(.is-disabled) {
+  background: var(--pt-tone-2);
 }
 
+.ts-fo-check.is-disabled {
+  color: var(--pt-disabled);
+  cursor: default;
+}
+
+/* ---- colours: seven to a row over the custom field ---- */
 .ts-fo-colors {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin: 6px 0;
+  gap: 10px;
+  padding: 4px 0;
 }
 
 .ts-fo-swatches {
   display: grid;
-  grid-template-columns: repeat(7, 24px);
-  gap: 4px;
-}
-
-.ts-fo-swatch {
-  box-sizing: border-box;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid var(--pt-hair);
-  cursor: pointer;
-}
-
-.ts-fo-swatch.is-none {
-  background:
-    linear-gradient(
-      to top right,
-      transparent calc(50% - 1px),
-      var(--pt-ink) 50%,
-      transparent calc(50% + 1px)
-    ),
-    var(--pt-paper);
-}
-
-.ts-fo-swatch.is-on {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
+  grid-template-columns: repeat(7, 28px);
+  justify-content: space-between;
+  gap: 10px 0;
 }
 
 .ts-fo-hex {
-  box-sizing: border-box;
-  width: 120px;
-  height: 26px;
-  padding: 0 6px;
-  border: 1px solid var(--pt-field);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 12px/1 var(--pt-mono);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
+.ts-fo-hex > input {
+  width: 100%;
+}
+
+/* the colour in use, beside its digits */
+.ts-fo-hex-chip {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: calc(6px * var(--ts-round));
+  background: var(--swatch, var(--pt-tone-3));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pt-ink) 14%, transparent);
+}
+
+/* ---- a name over a control that is a picture, a row of swatches or a set of keys ---- */
 .ts-fo-row {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin: 6px 0;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ts-fo-shadow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ts-fo-row + .ts-fo-row {
+  margin-top: 4px;
 }
 
 .ts-fo-note {
-  margin: 2px 0 0;
-  color: var(--pt-titanium);
-  font-size: 12px;
+  margin: 0;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   line-height: 1.4;
 }
 
-.ts-fo-button {
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--pt-hair);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-}
-
-.ts-fo-button.is-on {
-  border-color: var(--pt-ink);
-  background: var(--pt-plate);
-}
-
-.ts-fo-button.is-disabled {
-  color: var(--pt-titanium);
-  border-color: var(--pt-hair-soft);
-  cursor: default;
-}
-
+/* ---- actions: they share the row ---- */
 .ts-fo-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 6px 0;
-}
-
-.ts-fo-dial {
-  display: inline-flex;
-  align-items: center;
   gap: 8px;
 }
 
-.ts-fo-dial input[type='range'] {
-  width: 96px;
-  accent-color: var(--pt-ink);
+.ts-fo-button {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 0 14px;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
 }
 
-/* the shared dropdown (Select.css draws it) fills its field at the 30 px of the number fields
-   beside it (docs/DROPDOWNS.md C6) */
-.ts-fo-field .ts-fo-select {
-  width: 100%;
-  height: 30px;
-  min-height: 30px;
+.ts-fo-button:hover:not(.is-on, .is-solid, .is-disabled, :disabled) {
+  background: var(--pt-tone-2);
 }
 
-.ts-fo-levels {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.ts-fo-button.is-small {
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--pt-radius);
+  font-size: var(--pt-fs-sm);
 }
 
-.ts-fo-level {
-  display: grid;
-  grid-template-columns: 1fr 72px;
-  align-items: center;
-  gap: 8px;
-  color: var(--pt-ink);
-  font-size: 12px;
+.ts-fo-button:is(.is-on, .is-solid) {
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
+}
+
+.ts-fo-button:is(.is-disabled, :disabled) {
+  color: var(--pt-disabled);
+  cursor: default;
 }

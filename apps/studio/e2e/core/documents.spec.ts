@@ -379,6 +379,8 @@ test(title('versions.title-row.last-edit-inline'), async () => {
   });
   await settled(page);
   await page.waitForTimeout(2500);
+  /* the words are a choice of Customize */
+  await page.evaluate(() => localStorage.setItem('ts-look', JSON.stringify({ lastEdit: 'words' })));
   for (const width of [1440, 1280]) {
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 800 });
     await openEditor(page, deck);
@@ -418,6 +420,7 @@ test(title('versions.title-row.last-edit-inline'), async () => {
       failures.push(`${width}: the words are not inline`);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => localStorage.removeItem('ts-look'));
   test.info().annotations.push({ type: 'last edit', description: out.join('; ') });
   expect(failures).toEqual([]);
 });
@@ -450,9 +453,7 @@ test(title('comments.marker.one-per-anchor'), async () => {
     const sr = sheet?.getBoundingClientRect();
     const k = sr ? sr.width / 1600 : 1;
     const els = [
-      ...document.querySelectorAll(
-        '[data-control="comment.marker"], .ts-comment-marker, .ts-comment-marker-btn',
-      ),
+      ...document.querySelectorAll('[data-control="comment.marker"], .ts-comment-marker'),
     ].filter((el) => el.getClientRects().length > 0);
     const tiles = [
       ...document.querySelectorAll('.ts-overlay [class*="comment"], .ts-collab [class*="comment"]'),

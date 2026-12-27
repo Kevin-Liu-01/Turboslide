@@ -378,9 +378,11 @@ describe('Tooltip', () => {
             Text box
           </button>
         </div>
-        <button type="button" {...tipProps({ name: 'Outside', doc: 'A control.' })}>
-          Outside
-        </button>
+        <button
+          type="button"
+          aria-label="Outside"
+          {...tipProps({ name: 'Outside', doc: 'A control.' })}
+        />
       </>,
     );
     const row = screen.getByRole('menuitem', { name: 'Text box' });
@@ -398,5 +400,38 @@ describe('Tooltip', () => {
   it('spreads onto any element through tipProps', () => {
     render(<span {...tipProps({ name: 'Mark', doc: 'A mark.' })}>x</span>);
     expect(document.querySelector('[data-tip="Mark"]')).not.toBeNull();
+  });
+});
+
+describe('a tooltip that would repeat its button', () => {
+  it('says why a refused button is refused, and nothing when it would only repeat the button', () => {
+    const { rerender } = render(
+      <ToolButton
+        label="Add Series"
+        title="Add series"
+        doc="A new column"
+        onClick={() => undefined}
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Add Series' });
+    moveTo(10, 10);
+    fireEvent.mouseEnter(button);
+    act(() => void vi.advanceTimersByTime(TIP_DELAY_MS));
+    expect(layer()?.hidden ?? true).toBe(true);
+    fireEvent.mouseLeave(button);
+    rerender(
+      <ToolButton
+        label="Add Series"
+        title="Add series"
+        doc="A pie chart draws one series"
+        ariaDisabled
+        onClick={() => undefined}
+      />,
+    );
+    moveTo(12, 12);
+    fireEvent.mouseEnter(button);
+    act(() => void vi.advanceTimersByTime(TIP_DELAY_MS));
+    expect(layer()?.hidden).toBe(false);
+    expect(layer()?.textContent).toBe('A pie chart draws one series');
   });
 });

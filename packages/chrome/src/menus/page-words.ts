@@ -5,6 +5,17 @@
  * auth words behind it (hardening HR-PC#2, PERF-9).
  */
 
+/** The first sentence of every stub tooltip (SPEC "How to read this specification", Later). */
+export const STUB_PREFIX = 'Not available in Turboslide yet';
+
+/**
+ * The tooltip sentence of a Later item: the prefix, then one clause saying what would make it
+ * available. `reason` is the clause without a trailing period.
+ */
+export function stubClause(reason: string): string {
+  return `${STUB_PREFIX}. ${reason}`;
+}
+
 /** The title row (SPEC 12 "Title row"; SPEC-3 4.2, 15 add the fifth save phrase and the slots). */
 export const TITLE_ROW = {
   untitled: 'Untitled presentation',
@@ -36,11 +47,9 @@ export const HOME = {
   blank: 'Blank presentation',
   gtBrand: 'GT brand deck',
   gallery: 'Template gallery',
-  /* the list's heading and the page title; the button back to the list is `back` */
+  /* the list's heading and the page title */
   recent: 'Recent presentations',
-  /* the trash's and the gallery's button back to the list: Title Case, as every button is
-     (DECK-GRAMMAR 22; design round pass 2 finding 6, request 7) */
-  back: 'Recent Presentations',
+
   search: 'Search presentations',
   opened: (ago: string) => `Opened ${ago}`,
   edited: (date: string) => `Edited ${date}`,
@@ -60,4 +69,7 @@ export const HOME = {
   deleteForeverRefused: (reason: string) => `Delete forever: ${reason}`,
   emptyTrash: 'Empty Trash',
   inTrash: 'This presentation is in the trash · Restore',
+  /* the message after a presentation is moved to the trash, and its button */
+  movedToTrash: 'Moved to trash',
+  undo: 'Undo',
 } as const;

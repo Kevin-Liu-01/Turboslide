@@ -1,9 +1,5 @@
-import { inflateSync } from 'node:zlib';
-
 import { chromium, expect, test } from '@playwright/test';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
-
-import { contrastRatio, parseColor } from '@turboslide/theme/contrast';
 
 import { LAYERS } from '@turboslide/theme/scale';
 
@@ -24,6 +20,7 @@ import {
 } from './lib';
 import { chooseOption } from '../choose-option';
 import { isCoreId } from './matrix';
+import { openMenu } from '../open-menu';
 
 // Lane D2's rows of the design round in core/chrome.spec.ts (docs/DESIGN.md 10.2, 11): the
 // editor's floating surfaces in their layers of the stacking scale (the browser's top layer
@@ -110,11 +107,10 @@ async function nameBar(page: Page, run: string): Promise<void> {
   await bar.waitFor({ timeout: 10_000 });
 }
 
-/** The facts of a plate: its box, corner, frame colour, ring and layer. */
+/** The facts of a plate: its box, corner, frame, shadow and layer. */
 type PlateFacts = {
   box: { left: number; top: number; right: number; bottom: number };
   radius: string;
-  border: string;
   borderWidth: string;
   shadow: string;
   layer: string | null;
@@ -128,18 +124,16 @@ async function plateFacts(page: Page, selector: string) {
     if (!el) return null;
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
-    /* what --pt-edge and --pt-ring compute to where the plate sits */
+    /* what --pt-lift computes to where the plate sits */
     const probe = document.createElement('div');
     probe.style.cssText =
-      'position:fixed;left:-50px;top:-50px;width:10px;height:10px;border:1px solid var(--pt-edge);box-shadow:var(--pt-ring)';
+      'position:fixed;left:-50px;top:-50px;width:10px;height:10px;box-shadow:var(--pt-lift)';
     el.parentElement?.append(probe);
-    const want = getComputedStyle(probe);
-    const tokens = { edge: want.borderTopColor, ring: want.boxShadow };
+    const tokens = { lift: getComputedStyle(probe).boxShadow };
     probe.remove();
     const facts: PlateFacts = {
       box: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
       radius: cs.borderTopLeftRadius,
-      border: cs.borderTopColor,
       borderWidth: cs.borderTopWidth,
       shadow: cs.boxShadow,
       layer: el.dataset.layer ?? null,
@@ -226,6 +220,12 @@ async function fresh(person: Person): Promise<Page> {
 }
 
 /** Opens the Share dialog, passing the first Share's name question with Skip. */
+/** The panel opens by itself on a wide window, where the button would close it. */
+async function openFormatOptions(page: Page): Promise<void> {
+  if ((await ctl(page, 'panel.formatOptions').count()) === 0)
+    await ctl(page, 'toolbar.formatOptions').click();
+}
+
 async function openShare(page: Page): Promise<void> {
   await ctl(page, 'share.open').click();
   const skip = ctl(page, 'dialog.namePrompt.skip');
@@ -264,22 +264,21 @@ async function topAt(page: Page, x: number, y: number) {
 // DR-D2#2: the walk of the editor's surfaces at one width and appearance, read once and shared by
 // the corner and plate rows (docs/DESIGN.md 3.1 to 3.4).
 
-/** One element's corner, frame and shadow, with the tokens resolved where it sits. */
+/** One element's corner, frame and shadow, with the lift resolved where it sits. */
 type SurfaceFacts = {
   name: string;
   radius: string;
-  border: string;
+  /** the corner is half the element's height or more */
+  pill: boolean;
   borderWidth: string;
   shadow: string;
-  edge: string;
-  ring: string;
+  lift: string;
 };
 
 type Walk = {
   combo: string;
   floating: SurfaceFacts[];
   windows: SurfaceFacts[];
-  chips: SurfaceFacts[];
   controls: SurfaceFacts[];
   checkboxes: SurfaceFacts[];
   structure: SurfaceFacts[];
@@ -303,17 +302,15 @@ async function surface(page: Page, name: string, selector: string): Promise<Surf
       const cs = getComputedStyle(el);
       const probe = document.createElement('div');
       probe.style.cssText =
-        'position:fixed;left:-50px;top:-50px;width:10px;height:10px;border:1px solid var(--pt-edge);box-shadow:var(--pt-ring)';
+        'position:fixed;left:-50px;top:-50px;width:10px;height:10px;box-shadow:var(--pt-lift)';
       (el.parentElement ?? document.body).append(probe);
-      const want = getComputedStyle(probe);
       const facts = {
         name: label as string,
         radius: cs.borderTopLeftRadius,
-        border: cs.borderTopColor,
+        pill: Number.parseFloat(cs.borderTopLeftRadius) >= el.offsetHeight / 2 - 1,
         borderWidth: cs.borderTopWidth,
         shadow: cs.boxShadow,
-        edge: want.borderTopColor,
-        ring: want.boxShadow,
+        lift: getComputedStyle(probe).boxShadow,
       };
       probe.remove();
       return facts;
@@ -322,13 +319,19 @@ async function surface(page: Page, name: string, selector: string): Promise<Surf
   );
 }
 
-/** Every element of the page whose box-shadow has a blur or an offset on a layer that is not inset. */
+/** Every element of the page whose shadow has a blur or an offset and is not the one lift. */
 async function blurredShadows(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const out: string[] = [];
     for (const el of document.querySelectorAll<HTMLElement>('body *')) {
       const value = getComputedStyle(el).boxShadow;
       if (value === 'none' || value === '') continue;
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;width:0;height:0;box-shadow:var(--pt-lift)';
+      (el.parentElement ?? document.body).append(probe);
+      const lift = getComputedStyle(probe).boxShadow;
+      probe.remove();
+      if (value === lift) continue;
       /* the layers, split at the commas outside a colour's parentheses */
       const layers: string[] = [];
       let depth = 0;
@@ -378,7 +381,6 @@ async function walkOf(browser: Browser, width: number, appearance: Appearance): 
       combo,
       floating: [],
       windows: [],
-      chips: [],
       controls: [],
       checkboxes: [],
       structure: [],
@@ -400,7 +402,6 @@ async function walkOf(browser: Browser, width: number, appearance: Appearance): 
     await take(walk.controls, 'a toolbar button', '[data-control="toolbar.undo"]');
     await take(walk.controls, 'the font size field', '.ts-tb-size-field');
     await take(walk.structure, 'the title row', '.ts-title-row');
-    if (!phone) await take(walk.structure, 'the menu bar', '.ts-menubar');
     await take(walk.structure, 'the filmstrip column', '.pt-sb');
     await take(walk.structure, 'a thumbnail', '.ts-thumb');
     await take(walk.structure, 'the sheet', '.ts-stagewrap.ts-editor .pt-slide:not(.is-leaving)');
@@ -418,11 +419,11 @@ async function walkOf(browser: Browser, width: number, appearance: Appearance): 
         .waitFor({ timeout: 8000 })
         .catch(() => undefined);
       await take(walk.floating, 'the tooltip', '#pt-tip');
-      await take(walk.chips, "the tooltip's key", '#pt-tip .pt-tip-key');
       await page.mouse.move(5, 300);
     }
     /* a menu and its submenu */
-    await ctl(page, phone ? 'toolbar.menus' : 'menubar.insert').click();
+    if (phone) await ctl(page, 'toolbar.menus').click();
+    else await openMenu(page, 'insert');
     await page.locator('.ts-menu').first().waitFor({ timeout: 8000 });
     await page.waitForTimeout(300);
     await take(walk.floating, 'a menu', '.ts-menu');
@@ -514,7 +515,7 @@ async function walkOf(browser: Browser, width: number, appearance: Appearance): 
     await heading.click();
     await page.waitForTimeout(300);
     if (await visible('toolbar.formatOptions')) {
-      await ctl(page, 'toolbar.formatOptions').click();
+      await openFormatOptions(page);
       await page
         .locator('.ts-panel')
         .first()
@@ -524,7 +525,7 @@ async function walkOf(browser: Browser, width: number, appearance: Appearance): 
       await take(walk.structure, 'a docked panel', '.ts-panel');
     } else walk.absent.push('Format options (its button folds at this width)');
     await closeAll(page);
-    /* the search card, its key chips and the hover preview of a slide row; under 440 px the
+    /* the search card and the hover preview of a slide row; under 440 px the
        toolbar drops its Search button (EditorToolbar.css), so the card opens from Help > Search
        the menus, the same tool finder (keys.ts SHARED_CHORDS), through the Menus key on a phone */
     if (await visible('toolbar.search')) await ctl(page, 'toolbar.search').click();
@@ -537,7 +538,6 @@ async function walkOf(browser: Browser, width: number, appearance: Appearance): 
     await take(walk.windows, 'the search card', '.pt-search-card');
     await page.keyboard.type('#');
     await page.waitForTimeout(400);
-    await take(walk.chips, "the search card's key chip", '.pt-search .pt-kbd');
     const slideRow = page.locator('.pt-search [data-preview]').first();
     if (!phone && (await slideRow.count()) > 0) {
       const rb = await slideRow.boundingBox();
@@ -572,19 +572,6 @@ async function walkOf(browser: Browser, width: number, appearance: Appearance): 
     await page.locator('[data-control="snackbar"].is-on').waitFor({ timeout: 10_000 });
     await take(walk.floating, 'the snackbar', '[data-control="snackbar"]');
     await closeShare(page);
-    /* the shortcuts dialog's key chips */
-    await page.keyboard.press('Meta+/');
-    if (
-      await page
-        .locator('.ts-shortcuts')
-        .first()
-        .waitFor({ timeout: 6000 })
-        .then(() => true)
-        .catch(() => false)
-    ) {
-      await take(walk.chips, "the shortcuts dialog's key chip", '.ts-shortcuts .pt-kbd');
-      await closeAll(page);
-    } else walk.absent.push('the shortcuts dialog (Cmd+/ did not open it)');
     return walk;
   })();
   walks.set(combo, run);
@@ -604,11 +591,9 @@ function line(list: SurfaceFacts[]): string {
 }
 
 // ---------------------------------------------------------------------------------------------
-// DR-D2#3: the scrollbar read from the pixels. Playwright's Chromium runs with
-// `--hide-scrollbars`, so these rows launch one Chromium of their own without it (research-scroll
-// 2, the D5 rows' way) and read a scroller's vertical gutter as offsetWidth - clientWidth less its
-// borders, then its thumb from a screenshot of the gutter: the columns of the longest run that
-// differs from the track, its colour against the track.
+// Playwright's Chromium runs with `--hide-scrollbars`, so the scroll rows launch one Chromium of
+// their own without it (research-scroll 2, the D5 rows' way): a bar the interface forgot to hide
+// takes a gutter there, read as offsetWidth - clientWidth less the borders.
 
 let bars: Browser | null = null;
 const barPeople: Person[] = [];
@@ -657,176 +642,32 @@ async function barPerson(
   return person;
 }
 
-/** What a gutter strip's pixels say: the thumb's width and colour and the track's colour. */
-type Strip = { thumb: number; thumbColor: string; track: string; ratio: number; rows: number };
+/** One scroller: the bar it draws, whether its content overflows, and whether it scrolls. */
+type BarReading = { name: string; gutter: number; overflows: boolean; scrolls: boolean };
 
-/**
- * The pixels of a PNG screenshot (8 bit RGB or RGBA, not interlaced: what Chromium writes),
- * decoded here with zlib, so the reading needs no image library and no work in the page.
- */
-function decodePng(bytes: Buffer): {
-  width: number;
-  height: number;
-  rgb: (x: number, y: number) => number[];
-} {
-  const width = bytes.readUInt32BE(16);
-  const height = bytes.readUInt32BE(20);
-  const colorType = bytes[25] ?? 6;
-  const channels = colorType === 6 ? 4 : 3;
-  const idat: Buffer[] = [];
-  for (let at = 8; at < bytes.length;) {
-    const length = bytes.readUInt32BE(at);
-    const type = bytes.toString('latin1', at + 4, at + 8);
-    if (type === 'IDAT') idat.push(bytes.subarray(at + 8, at + 8 + length));
-    at += 12 + length;
-  }
-  const raw = inflateSync(Buffer.concat(idat));
-  const stride = width * channels;
-  const out = Buffer.alloc(height * stride);
-  for (let y = 0; y < height; y += 1) {
-    const filter = raw[y * (stride + 1)] ?? 0;
-    for (let i = 0; i < stride; i += 1) {
-      const x = raw[y * (stride + 1) + 1 + i] ?? 0;
-      const a = i >= channels ? (out[y * stride + i - channels] ?? 0) : 0;
-      const b = y > 0 ? (out[(y - 1) * stride + i] ?? 0) : 0;
-      const c = i >= channels && y > 0 ? (out[(y - 1) * stride + i - channels] ?? 0) : 0;
-      let v = x;
-      if (filter === 1) v = x + a;
-      else if (filter === 2) v = x + b;
-      else if (filter === 3) v = x + Math.floor((a + b) / 2);
-      else if (filter === 4) {
-        const p = a + b - c;
-        const pa = Math.abs(p - a);
-        const pb = Math.abs(p - b);
-        const pc = Math.abs(p - c);
-        v = x + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c);
-      }
-      out[y * stride + i] = v & 255;
-    }
-  }
-  return {
-    width,
-    height,
-    rgb: (x, y) => {
-      const i = y * stride + x * channels;
-      return [out[i] ?? 0, out[i + 1] ?? 0, out[i + 2] ?? 0];
-    },
-  };
-}
-
-/** Reads a vertical gutter strip of `width` px at `x` from `top` to `bottom` in the viewport. */
-async function stripOf(
-  page: Page,
-  box: { x: number; top: number; bottom: number; width: number },
-): Promise<(Strip & { mid: number }) | null> {
-  const height = Math.max(1, Math.floor(box.bottom - box.top));
-  const shot = await page.screenshot({
-    clip: { x: box.x, y: box.top, width: box.width, height },
-  });
-  const png = decodePng(shot);
-  const same = (a: number[], b: number[]) =>
-    Math.abs((a[0] ?? 0) - (b[0] ?? 0)) +
-      Math.abs((a[1] ?? 0) - (b[1] ?? 0)) +
-      Math.abs((a[2] ?? 0) - (b[2] ?? 0)) <
-    12;
-  const track = png.rgb(0, Math.floor(png.height / 2));
-  /* per column, the longest run of pixels that differ from the track */
-  const runs: { len: number; mid: number; x: number }[] = [];
-  for (let x = 0; x < png.width; x += 1) {
-    let best = 0;
-    let bestMid = 0;
-    let len = 0;
-    for (let y = 0; y < png.height; y += 1) {
-      if (!same(png.rgb(x, y), track)) {
-        len += 1;
-        if (len > best) {
-          best = len;
-          bestMid = y - Math.floor(len / 2);
-        }
-      } else len = 0;
-    }
-    runs.push({ len: best, mid: bestMid, x });
-  }
-  const trackCss = `rgb(${track.join(', ')})`;
-  const longest = Math.max(...runs.map((r) => r.len));
-  if (longest < 16)
-    return { thumb: 0, thumbColor: '', track: trackCss, ratio: 0, rows: longest, mid: 0 };
-  const cols = runs.filter((r) => r.len >= longest * 0.6);
-  const middle = cols[Math.floor(cols.length / 2)] ?? cols[0];
-  const color = png.rgb(middle?.x ?? 0, middle?.mid ?? 0);
-  const thumbColor = `rgb(${color.join(', ')})`;
-  const a = parseColor(thumbColor);
-  const b = parseColor(trackCss);
-  return {
-    thumb: cols.length,
-    thumbColor,
-    track: trackCss,
-    ratio: a && b ? contrastRatio(a, b) : 0,
-    rows: longest,
-    mid: middle?.mid ?? 0,
-  };
-}
-
-type BarReading = {
-  name: string;
-  gutter: number;
-  overflows: boolean;
-  rest: (Strip & { mid: number }) | null;
-  hover: (Strip & { mid: number }) | null;
-};
-
-/** One scroller's vertical bar: its gutter, its thumb at rest and under the pointer. */
 async function barOf(page: Page, name: string, selector: string): Promise<BarReading | null> {
   const el = page.locator(selector).first();
   if ((await el.count()) === 0 || !(await el.isVisible())) return null;
-  const geo = await el.evaluate((node) => {
-    const cs = getComputedStyle(node);
-    const r = node.getBoundingClientRect();
-    const bl = Number.parseFloat(cs.borderLeftWidth) || 0;
-    const br = Number.parseFloat(cs.borderRightWidth) || 0;
-    const bt = Number.parseFloat(cs.borderTopWidth) || 0;
-    const bb = Number.parseFloat(cs.borderBottomWidth) || 0;
+  const facts = await el.evaluate((node) => {
     const h = node as HTMLElement;
+    const cs = getComputedStyle(h);
+    const lines =
+      (Number.parseFloat(cs.borderLeftWidth) || 0) + (Number.parseFloat(cs.borderRightWidth) || 0);
+    const from = h.scrollTop;
+    h.scrollTop = from > 0 ? 0 : 40;
+    const scrolls = h.scrollTop !== from;
+    h.scrollTop = from;
     return {
-      gutter: Math.round(h.offsetWidth - h.clientWidth - bl - br),
+      gutter: Math.round(h.offsetWidth - h.clientWidth - lines),
       overflows: h.scrollHeight > h.clientHeight + 1,
-      right: r.right - br,
-      top: r.top + bt,
-      bottom: r.bottom - bb,
+      scrolls,
     };
   });
-  const reading: BarReading = {
-    name,
-    gutter: geo.gutter,
-    overflows: geo.overflows,
-    rest: null,
-    hover: null,
-  };
-  if (!geo.overflows || geo.gutter < 4) return reading;
-  const box = {
-    x: Math.round(geo.right - geo.gutter),
-    top: Math.round(geo.top),
-    bottom: Math.round(geo.bottom),
-    width: geo.gutter,
-  };
-  await page.mouse.move(5, 5);
-  await page.waitForTimeout(200);
-  reading.rest = await stripOf(page, box);
-  const mid = reading.rest?.mid;
-  if (reading.rest && reading.rest.thumb > 0 && mid !== undefined) {
-    /* into the gutter from its right, so the pointer crosses no row of a menu on its way (a row
-       under a moving pointer takes the focus and scrolls the list) */
-    await page.mouse.move(box.x + box.width + 24, box.top + mid);
-    await page.mouse.move(box.x + box.width / 2, box.top + mid, { steps: 3 });
-    await page.waitForTimeout(250);
-    reading.hover = await stripOf(page, box);
-    await page.mouse.move(5, 5);
-  }
-  return reading;
+  return { name, ...facts };
 }
 
 function barLine(r: BarReading): string {
-  return `${r.name}: gutter ${r.gutter}, ${r.overflows ? 'scrolls' : 'does not scroll'}${r.rest ? `, thumb ${r.rest.thumb} px ${r.rest.thumbColor} on ${r.rest.track} ${r.rest.ratio.toFixed(2)}:1` : ''}${r.hover ? `, under the pointer ${r.hover.thumb} px` : ''}`;
+  return `${r.name}: bar ${r.gutter} px, ${r.scrolls ? 'scrolls' : 'does not scroll'}`;
 }
 
 export function chromeSurfaces(): string[] {
@@ -870,9 +711,9 @@ export function chromeSurfaces(): string[] {
     expect(failures, 'every deck of the D2 rows is torn down').toEqual([]);
   });
 
-  /* DESIGN.md 2.5 (Kevin's screenshot 1): the name prompt bar 4 px under the title row, so it and
+  /* DESIGN.md 2.5 (Kevin's screenshot 1): the name prompt bar starts under the title row, so it and
      the presence slot's tooltip share no edge line; moved over the bar, the tooltip is the first
-     element at the overlap; both plates draw the 6 px corner, the --pt-edge frame and the ring */
+     element at the overlap; both plates are lifted off the page and neither draws a line */
   row('chrome.layers.tooltip-over-bar', async ({ browser }) => {
     test.setTimeout(300_000);
     const readings: string[] = [];
@@ -893,28 +734,31 @@ export function chromeSurfaces(): string[] {
       const b = bar!.facts;
       const shared = sharedEdges(t.box, b.box);
       readings.push(
-        `${appearance}: row bottom ${row}, bar ${Math.round(b.box.left)},${b.box.top} to ${Math.round(b.box.right)},${b.box.bottom} (${b.radius}, ${b.border} ${b.borderWidth}, ${b.shadow}, layer ${b.layer}, top layer ${b.open}); tooltip ${Math.round(t.box.left)},${t.box.top} to ${Math.round(t.box.right)},${t.box.bottom} (${t.radius}, ${t.border}, layer ${t.layer}, top layer ${t.open}); shared edges ${shared.join(', ') || 'none'}`,
+        `${appearance}: row bottom ${row}, bar ${Math.round(b.box.left)},${b.box.top} to ${Math.round(b.box.right)},${b.box.bottom} (${b.radius}, ${b.borderWidth}, ${b.shadow}, layer ${b.layer}, top layer ${b.open}); tooltip ${Math.round(t.box.left)},${t.box.top} to ${Math.round(t.box.right)},${t.box.bottom} (${t.radius}, layer ${t.layer}, top layer ${t.open}); shared edges ${shared.join(', ') || 'none'}`,
       );
       expect(
         b.box.top - (row as number),
-        `${appearance}: the bar 4 px under the row`,
-      ).toBeGreaterThanOrEqual(3.5);
+        `${appearance}: the bar under the row`,
+      ).toBeGreaterThanOrEqual(-0.5);
       expect(shared, `${appearance}: no shared edge line`).toEqual([]);
       for (const [name, f, want] of [
         ['bar', b, bar!.tokens],
         ['tooltip', t, tip!.tokens],
       ] as const) {
-        expect(f.radius, `${appearance}: the ${name}'s corner`).toBe('6px');
-        expect(f.borderWidth, `${appearance}: the ${name}'s frame`).toBe('1px');
-        expect(f.border, `${appearance}: the ${name}'s frame is --pt-edge`).toBe(want.edge);
-        expect(f.shadow, `${appearance}: the ${name}'s ring`).toBe(want.ring);
+        expect(f.borderWidth, `${appearance}: the ${name} draws no line`).toBe('0px');
+        /* the bar is paper and takes the lift; the tooltip is ink, which reads over any ground */
+        expect(f.shadow, `${appearance}: the ${name}'s shadow`).toBe(
+          name === 'bar' ? want.lift : 'none',
+        );
       }
-      /* the tooltip moved 120 px right, over the bar, with its pointer events on for the hit test */
+      /* the tooltip moved over the bar's left end, with its pointer events on for the hit test */
       const forced = await page.evaluate(() => {
         const el = document.querySelector<HTMLElement>('#pt-tip');
         const plate = document.querySelector<HTMLElement>('.ts-title-name-plate');
         if (!el || !plate) return null;
-        el.style.left = `${Math.round(el.getBoundingClientRect().left + 120)}px`;
+        const over = plate.getBoundingClientRect();
+        el.style.left = `${Math.round(over.left)}px`;
+        el.style.top = `${Math.round(over.top)}px`;
         el.style.pointerEvents = 'auto';
         const t2 = el.getBoundingClientRect();
         const p = plate.getBoundingClientRect();
@@ -988,7 +832,11 @@ export function chromeSurfaces(): string[] {
     test.setTimeout(300_000);
     const page = await fresh(await personIn(browser, 'light'));
     await openShare(page);
-    const trigger = page.locator('[data-control="dialog.share"] [role="combobox"]').first();
+    /* the invite field's own role shows once an address is typed, so the first drawn one */
+    const trigger = page
+      .locator('[data-control="dialog.share"] [role="combobox"]')
+      .and(page.locator(':not([data-control="dialog.share.inviteRole"])'))
+      .first();
     await trigger.waitFor({ timeout: 10_000 });
     const control = (await trigger.getAttribute('data-control')) ?? '';
     const before = (await trigger.getAttribute('value')) ?? '';
@@ -1103,7 +951,7 @@ export function chromeSurfaces(): string[] {
     await check('the tooltip', '#pt-tip', 'tooltip');
     await page.mouse.move(700, 600);
     /* a menu and its submenu */
-    await ctl(page, 'menubar.insert').click();
+    await openMenu(page, 'insert');
     await page.locator('#ts-menu-insert').waitFor({ timeout: 8000 });
     await check('the Insert menu', '#ts-menu-insert', 'popover');
     const subRow = page.locator('#ts-menu-insert .ts-menu-item[aria-haspopup="menu"]').first();
@@ -1246,9 +1094,12 @@ export function chromeSurfaces(): string[] {
       Math.abs((before!.anchor ?? 0) - (after!.anchor ?? 0)),
       'the panel scrolled',
     ).toBeGreaterThan(100);
+    const gap = (at: { top: number; anchor: number }) => at.top - at.anchor;
+    expect(gap(after!), 'the plate hangs just under its anchor').toBeGreaterThanOrEqual(0);
+    expect(gap(after!), 'the plate hangs just under its anchor').toBeLessThanOrEqual(8);
     expect(
-      Math.abs(after!.top - after!.anchor),
-      "the plate's top on its anchor's bottom",
+      Math.abs(gap(after!) - gap(before!)),
+      'the plate moved with its anchor',
     ).toBeLessThanOrEqual(2);
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
@@ -1281,18 +1132,17 @@ export function chromeSurfaces(): string[] {
       expect(inside![side], `8 px to spare on the ${side}`).toBeGreaterThanOrEqual(8);
   });
 
-  /* DESIGN.md 3.1: the small floating plates at the 6 px corner and every key chip at 4 px */
+  /* WASH.md 3: every floating plate takes a corner of the ladder, and none is square */
   row('chrome.radius.floating', async ({ browser }) => {
     test.setTimeout(900_000);
     const readings: string[] = [];
     const failures: string[] = [];
     for (const [width, appearance] of COMBOS) {
       const walk = await walkOf(browser, width, appearance);
-      readings.push(`${walk.combo}: ${line(walk.floating)}; chips ${line(walk.chips)}`);
+      readings.push(`${walk.combo}: ${line(walk.floating)}`);
       for (const f of walk.floating)
-        if (f.radius !== '6px') failures.push(`${walk.combo}: ${f.name} ${f.radius}`);
-      for (const f of walk.chips)
-        if (f.radius !== '4px') failures.push(`${walk.combo}: ${f.name} ${f.radius}`);
+        if (!f.pill && Number.parseFloat(f.radius) < 16)
+          failures.push(`${walk.combo}: ${f.name} ${f.radius}`);
       /* a phone folds the account plate, the layout plate and the toolbar's pickers */
       const least = width < 720 ? 5 : 9;
       if (walk.floating.length < least)
@@ -1302,7 +1152,7 @@ export function chromeSurfaces(): string[] {
     expect(failures).toEqual([]);
   });
 
-  /* DESIGN.md 3.1: the windows at 8 px */
+  /* WASH.md 3: the windows */
   row('chrome.radius.windows', async ({ browser }) => {
     test.setTimeout(900_000);
     const readings: string[] = [];
@@ -1311,7 +1161,7 @@ export function chromeSurfaces(): string[] {
       const walk = await walkOf(browser, width, appearance);
       readings.push(`${walk.combo}: ${line(walk.windows)}`);
       for (const f of walk.windows)
-        if (f.radius !== '8px') failures.push(`${walk.combo}: ${f.name} ${f.radius}`);
+        if (Number.parseFloat(f.radius) < 20) failures.push(`${walk.combo}: ${f.name} ${f.radius}`);
       if (walk.windows.length < 2)
         failures.push(`${walk.combo}: ${walk.windows.length} windows read`);
     }
@@ -1319,8 +1169,8 @@ export function chromeSurfaces(): string[] {
     expect(failures).toEqual([]);
   });
 
-  /* DESIGN.md 3.1: Share, Slideshow, the buttons, fields, selects and segmented controls at 6 px,
-     the checkbox at 4 px */
+  /* WASH.md 3: Share, Slideshow, the buttons, fields, selects and segmented controls are pills;
+     the checkbox is round cornered at its own size */
   row('chrome.radius.controls', async ({ browser }) => {
     test.setTimeout(900_000);
     const readings: string[] = [];
@@ -1328,10 +1178,17 @@ export function chromeSurfaces(): string[] {
     for (const [width, appearance] of COMBOS) {
       const walk = await walkOf(browser, width, appearance);
       readings.push(`${walk.combo}: ${line(walk.controls)}; checkboxes ${line(walk.checkboxes)}`);
-      for (const f of walk.controls)
-        if (f.radius !== '6px') failures.push(`${walk.combo}: ${f.name} ${f.radius}`);
+      /* a button is a pill, a field or a dropdown takes the 16 px corner, and the size field is
+         the bare middle of its pill */
+      for (const f of walk.controls) {
+        const field = f.name.startsWith("the dialog's") && f.radius === '16px';
+        if (!f.pill && !field && f.name !== 'the font size field')
+          failures.push(`${walk.combo}: ${f.name} ${f.radius}`);
+      }
       for (const f of walk.checkboxes)
-        if (f.radius !== '4px') failures.push(`${walk.combo}: ${f.name} ${f.radius}`);
+        if (Number.parseFloat(f.radius) < 4) failures.push(`${walk.combo}: ${f.name} ${f.radius}`);
+      for (const f of [...walk.controls, ...walk.checkboxes])
+        if (f.borderWidth !== '0px') failures.push(`${walk.combo}: ${f.name} draws a line`);
       for (const name of ['Share', 'Slideshow'])
         if (!walk.controls.some((f) => f.name === name)) failures.push(`${walk.combo}: no ${name}`);
     }
@@ -1339,7 +1196,8 @@ export function chromeSurfaces(): string[] {
     expect(failures).toEqual([]);
   });
 
-  /* DESIGN.md 3.1: structure, the sheet, thumbnails, blocks, the selection and identity chips square */
+  /* WASH.md 3 and 6: the band runs edge to edge and a block on the slide keeps the slide's own
+     corners, so both are square; nothing of the structure draws a line */
   row('chrome.radius.structure-square', async ({ browser }) => {
     test.setTimeout(900_000);
     const readings: string[] = [];
@@ -1347,17 +1205,20 @@ export function chromeSurfaces(): string[] {
     for (const [width, appearance] of COMBOS) {
       const walk = await walkOf(browser, width, appearance);
       readings.push(`${walk.combo}: ${line(walk.structure)}`);
-      for (const f of walk.structure)
-        if (f.radius !== '0px') failures.push(`${walk.combo}: ${f.name} ${f.radius}`);
+      for (const f of walk.structure) {
+        if (['the title row', 'a block on the slide'].includes(f.name) && f.radius !== '0px')
+          failures.push(`${walk.combo}: ${f.name} ${f.radius}`);
+        if (f.name !== 'a block on the slide' && f.borderWidth !== '0px')
+          failures.push(`${walk.combo}: ${f.name} draws a line of ${f.borderWidth}`);
+      }
       if (walk.structure.length < 7) failures.push(`${walk.combo}: ${walk.structure.length} read`);
     }
     test.info().annotations.push({ type: 'radius', description: readings.join('; ') });
     expect(failures).toEqual([]);
   });
 
-  /* DESIGN.md 3.4: every floating plate and window draws the --pt-edge frame and the ring; no
-     element draws a shadow with a blur or an offset (an inset line drawn inside a box, the table
-     seams, is a rule and not a shadow, the brand lint's reading) */
+  /* WASH.md 2: every floating plate and window is lifted by the one shadow and draws no line; no
+     other element of the editor draws a shadow */
   row('chrome.plates.separation', async ({ browser }) => {
     test.setTimeout(900_000);
     const readings: string[] = [];
@@ -1365,24 +1226,23 @@ export function chromeSurfaces(): string[] {
     for (const [width, appearance] of COMBOS) {
       const walk = await walkOf(browser, width, appearance);
       for (const f of [...walk.floating, ...walk.windows]) {
-        if (f.borderWidth !== '1px' || f.border !== f.edge)
-          failures.push(
-            `${walk.combo}: ${f.name} frame ${f.borderWidth} ${f.border} (want ${f.edge})`,
-          );
-        if (f.shadow !== f.ring) failures.push(`${walk.combo}: ${f.name} ring ${f.shadow}`);
+        if (f.borderWidth !== '0px')
+          failures.push(`${walk.combo}: ${f.name} draws a line of ${f.borderWidth}`);
+        /* the tooltip is ink, which reads over any ground without a lift */
+        if (f.shadow !== (f.name === 'the tooltip' ? 'none' : f.lift))
+          failures.push(`${walk.combo}: ${f.name} shadow ${f.shadow}`);
       }
       const shadows = [...new Set(walk.shadows)];
       for (const each of shadows) failures.push(`${walk.combo}: ${each}`);
       readings.push(
-        `${walk.combo}: ${walk.floating.length + walk.windows.length} plates with frame and ring; shadows with a blur or an offset ${shadows.length}; not drawn at this width: ${walk.absent.join(', ') || 'none'}`,
+        `${walk.combo}: ${walk.floating.length + walk.windows.length} lifted plates; other shadows ${shadows.length}; not drawn at this width: ${walk.absent.join(', ') || 'none'}`,
       );
     }
     test.info().annotations.push({ type: 'plates', description: readings.join('; ') });
     expect(failures).toEqual([]);
   });
 
-  /* DESIGN.md 6.1 to 6.3: every scroller of the editor draws the one bar: an 8 px gutter, a 4 px
-     thumb at 3:1 or more on its track, 6 px under the pointer; no 15 px platform bar */
+  /* WASH.md 3: no scroller of the editor draws a bar, and each one still scrolls */
   row('chrome.scroll.default-everywhere', async ({ browser: _browser, baseURL }) => {
     test.setTimeout(600_000);
     const readings: string[] = [];
@@ -1394,22 +1254,13 @@ export function chromeSurfaces(): string[] {
         return;
       }
       readings.push(barLine(r));
-      if (r.gutter !== 8) failures.push(`${name}: gutter ${r.gutter}`);
-      if (!r.overflows) {
-        if (mustScroll) failures.push(`${name} does not scroll`);
-        return;
-      }
-      if (!r.rest || r.rest.thumb !== 4)
-        failures.push(`${name}: thumb at rest ${r.rest?.thumb ?? 'unread'} px`);
-      if (!r.rest || r.rest.ratio < 3)
-        failures.push(`${name}: thumb ${r.rest?.ratio.toFixed(2) ?? 'unread'}:1`);
-      if (!r.hover || r.hover.thumb !== 6)
-        failures.push(`${name}: thumb under the pointer ${r.hover?.thumb ?? 'unread'} px`);
+      if (r.gutter !== 0) failures.push(`${name}: a bar of ${r.gutter} px`);
+      if (mustScroll && !r.scrolls) failures.push(`${name} does not scroll`);
     };
     for (const appearance of ['light', 'dark'] as const) {
       const { page } = await barPerson(baseURL, 1440, 900, appearance);
-      /* the filmstrip: seven more slides make it scroll */
-      for (let i = 0; i < 7; i += 1) {
+      /* the filmstrip: ten more slides make it scroll */
+      for (let i = 0; i < 10; i += 1) {
         await ctl(page, 'toolbar.newSlide').click();
         await page.waitForTimeout(250);
       }
@@ -1438,7 +1289,7 @@ export function chromeSurfaces(): string[] {
         .first();
       await heading.click();
       await page.waitForTimeout(300);
-      await ctl(page, 'toolbar.formatOptions').click();
+      await openFormatOptions(page);
       await page.locator('.ts-panel').first().waitFor({ timeout: 10_000 });
       judge(
         await barOf(page, `${appearance} Format options`, '.ts-panel .ts-panel-body'),
@@ -1456,7 +1307,7 @@ export function chromeSurfaces(): string[] {
       /* a menu in a 360 px tall window */
       await page.setViewportSize({ width: 1440, height: 360 });
       await page.waitForTimeout(300);
-      await ctl(page, 'menubar.insert').click();
+      await openMenu(page, 'insert');
       await page.locator('#ts-menu-insert').waitFor({ timeout: 8000 });
       await page.waitForTimeout(300);
       judge(
@@ -1474,88 +1325,47 @@ export function chromeSurfaces(): string[] {
           .waitFor({ timeout: 6000 })
           .then(() => true)
           .catch(() => false)
-      ) {
-        const r = await barOf(
-          page,
+      )
+        judge(
+          await barOf(
+            page,
+            `${appearance} the Import slides list`,
+            '[role="dialog"] .ts-dialog-list:not(.is-loading)',
+          ),
           `${appearance} the Import slides list`,
-          '[role="dialog"] .ts-dialog-list:not(.is-loading)',
+          false,
         );
-        if (r) readings.push(barLine(r));
-        if (r && r.gutter === 15)
-          failures.push(`${appearance} the Import slides list draws a 15 px bar`);
-      } else readings.push(`${appearance} the Import slides list: no list on this server`);
+      else readings.push(`${appearance} the Import slides list: no list on this server`);
       await page.keyboard.press('Escape');
     }
     test.info().annotations.push({ type: 'scroll', description: readings.join('; ') });
     expect(failures).toEqual([]);
   });
 
-  /* DESIGN.md 6.2, 6.4: at 200 % the stage's bars draw their track in the chrome's paper, the thumb
-     reads 3:1 over a dark slide in light chrome, and the notes handle sits under the seam */
+  /* WASH.md 3: at 200 % the stage scrolls both ways and draws no bar */
   row('chrome.scroll.stage-track', async ({ baseURL }) => {
     test.setTimeout(300_000);
     const { page } = await barPerson(baseURL, 1440, 900, 'light');
-    /* the slides dark, the chrome light: Slide > Change theme (the toolbar's Theme button folds
-       while the title the first write typed is still selected) */
-    await menuPath(page, 'slide', 'slide.changeTheme');
-    await ctl(page, 'panel.brand.appearance.dark').click({ timeout: 15_000 });
-    await settled(page);
-    await ctl(page, 'panel.brand.close')
-      .click({ timeout: 3000 })
-      .catch(() => undefined);
     await menuPath(page, 'view', 'view.zoom', 'view.zoom.200');
     await page.waitForTimeout(800);
     const facts = await page.evaluate(() => {
       const stage = document.querySelector<HTMLElement>('.ts-editor .pt-sheet-stage[data-zoom]');
-      const handle = document.querySelector('.ts-notes-handle');
       if (!stage) return null;
-      const r = stage.getBoundingClientRect();
-      const h = handle?.getBoundingClientRect();
-      const gutterY = stage.offsetHeight - stage.clientHeight;
-      const gutterX = stage.offsetWidth - stage.clientWidth;
+      const at = { left: stage.scrollLeft, top: stage.scrollTop };
+      stage.scrollBy({ left: 80, top: 80, behavior: 'instant' });
       return {
-        chrome: document.documentElement.dataset.theme,
-        gutterX,
-        gutterY,
-        right: r.right,
-        top: r.top,
-        bottom: r.bottom,
-        left: r.left,
-        handle: h ? { top: h.top, bottom: h.bottom, left: h.left, right: h.right } : null,
-        bar: { top: r.bottom - gutterY, bottom: r.bottom, left: r.left, right: r.right - gutterX },
-        paper: getComputedStyle(document.documentElement).getPropertyValue('--pt-paper').trim(),
+        gutterX: stage.offsetWidth - stage.clientWidth,
+        gutterY: stage.offsetHeight - stage.clientHeight,
+        moved: [stage.scrollLeft - at.left, stage.scrollTop - at.top],
       };
     });
+    test.info().annotations.push({ type: 'scroll', description: JSON.stringify(facts) });
     expect(facts, 'the stage at 200 %').not.toBeNull();
-    const f = facts!;
-    /* the vertical bar's strip at the stage's right edge */
-    const strip = await stripOf(page, {
-      x: Math.round(f.right - f.gutterX),
-      top: Math.round(f.top),
-      bottom: Math.round(f.bottom - f.gutterY),
-      width: f.gutterX,
-    });
-    const paper = parseColor(f.paper);
-    const track = strip ? parseColor(strip.track) : null;
-    const trackIsPaper =
-      paper !== null &&
-      track !== null &&
-      Math.abs(paper.r - track.r) + Math.abs(paper.g - track.g) + Math.abs(paper.b - track.b) < 12;
-    const overlap =
-      f.handle !== null &&
-      f.handle.bottom > f.bar.top + 0.5 &&
-      f.handle.top < f.bar.bottom - 0.5 &&
-      f.handle.right > f.bar.left &&
-      f.handle.left < f.bar.right;
-    test.info().annotations.push({
-      type: 'scroll',
-      description: `chrome ${f.chrome}; gutters ${f.gutterX} by ${f.gutterY}; track ${strip?.track} (paper ${f.paper}); thumb ${strip?.thumb} px ${strip?.thumbColor} ${strip?.ratio.toFixed(2)}:1; the horizontal bar ${Math.round(f.bar.top)} to ${Math.round(f.bar.bottom)}, the notes handle ${f.handle ? `${Math.round(f.handle.top)} to ${Math.round(f.handle.bottom)}` : 'absent'}`,
-    });
-    expect(f.chrome).toBe('light');
-    expect(f.gutterX, 'the stage scrolls at 200 %').toBe(8);
-    expect(trackIsPaper, "the track is the chrome's paper").toBe(true);
-    expect(strip?.ratio ?? 0, 'the thumb at 3:1 or more').toBeGreaterThanOrEqual(3);
-    expect(overlap, 'the notes handle covers no part of the horizontal bar').toBe(false);
+    expect([facts!.gutterX, facts!.gutterY], 'no bar').toEqual([0, 0]);
+    expect(
+      facts!.moved.every((n) => Math.abs(n) >= 40),
+      `the stage scrolls both ways (${facts!.moved.join(', ')})`,
+    ).toBe(true);
   });
 
   /* DESIGN.md 4.5: the editor's numbers in tabular figures */
@@ -1568,7 +1378,7 @@ export function chromeSurfaces(): string[] {
       .first();
     await heading.click();
     await page.waitForTimeout(300);
-    await ctl(page, 'toolbar.formatOptions').click();
+    await openFormatOptions(page);
     await page.locator('.ts-panel .ts-fo-field input').first().waitFor({ timeout: 10_000 });
     const facts = await page.evaluate(() => {
       const read = (name: string, sel: string) => {
@@ -1678,7 +1488,7 @@ export function chromeSurfaces(): string[] {
   row('chrome.type.default-glyphs', async ({ browser }) => {
     test.setTimeout(300_000);
     const page = await fresh(await personIn(browser, 'light'));
-    await ctl(page, 'menubar.insert').click();
+    await openMenu(page, 'insert');
     await page.locator('#ts-menu-insert').waitFor({ timeout: 8000 });
     const chrome = await page.evaluate(() => {
       const out: string[] = [];

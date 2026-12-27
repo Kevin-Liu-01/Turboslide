@@ -24,6 +24,7 @@ import {
   title,
   waitEditor,
 } from './lib';
+import { openMenu } from '../open-menu';
 
 // The two browser spec of the realtime round (docs/REALTIME.md section 2, the rows whose driver is
 // core/realtime.spec.ts; 5.1 R5; 5.4 the gates). A and B are two browsers of two people on one
@@ -1416,7 +1417,7 @@ test(title('realtime.follow.for-everyone'), async ({ browser }) => {
           .then(() => true)
           .catch(() => false);
         if (!clicked) {
-          await ctl(A, 'menubar.file').click({ timeout: 5000 });
+          await openMenu(A, 'file');
           await A.locator('#ts-menu-file').waitFor({ timeout: 8000 });
           await ctl(A, 'menu.file.versionHistory').hover({ timeout: 5000 });
           await ctl(A, 'menu.file.versionHistory.see').click({ timeout: 8000 });
@@ -1628,7 +1629,7 @@ test(title('realtime.reconnect.loses-nothing'), async ({ browser }) => {
 
 /** The id of the second Live pointers row on this build: `others` (REALTIME.md 5.2) or today's `collaborators`. */
 async function othersRowId(p: Page): Promise<string | null> {
-  await ctl(p, 'menubar.view').click();
+  await openMenu(p, 'view');
   await p.locator('#ts-menu-view').waitFor({ timeout: 8000 });
   const parent = ctl(p, 'menu.view.livePointers');
   if ((await parent.count()) === 0) {

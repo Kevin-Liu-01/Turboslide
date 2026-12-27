@@ -208,7 +208,7 @@ describe('Inspector', () => {
     const list = document.getElementById(counter.getAttribute('aria-controls') ?? '');
     expect(
       Array.from(list?.querySelectorAll('[role="option"]') ?? []).map((row) => row.textContent),
-    ).toEqual(['None', 'on', 'off']);
+    ).toEqual(['None', 'On', 'Off']);
     chooseOption('slide.counter', 'off');
     expect(dispatch).toHaveBeenCalledTimes(1);
     expect(dispatch).toHaveBeenLastCalledWith('slide.update', {

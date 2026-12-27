@@ -4,10 +4,9 @@ import type { ControlProps } from './props';
 import './check.css';
 
 /**
- * A boolean as a check row (SPEC 6.5). Two field shapes share it: z.boolean() (tight, links,
- * border, centerTick) writes true and, when optional, removes the field on uncheck; a
- * z.literal(true).optional() flag (ext, no, marker, marks) can only be present or absent, so
- * uncheck removes it too. The input is native, so the window API's set(label, boolean) clicks it.
+ * A boolean as a switch. Two field shapes share it: z.boolean() writes true and, when optional,
+ * removes the field when it goes off; a z.literal(true).optional() flag is present or absent. The
+ * input is native, so the window API's set(label, boolean) clicks it.
  */
 export function CheckControl({ spec, onChange, disabled }: ControlProps) {
   const literal = spec.schema.def.type === 'literal';
@@ -27,6 +26,7 @@ export function CheckControl({ spec, onChange, disabled }: ControlProps) {
     >
       <input
         type="checkbox"
+        className="pt-switch"
         aria-label={spec.label}
         data-control={spec.control}
         checked={checked}
@@ -37,10 +37,6 @@ export function CheckControl({ spec, onChange, disabled }: ControlProps) {
           else onChange(literal || spec.optional ? undefined : false);
         }}
       />
-      <span className="ts-ctl-check-box" aria-hidden="true" />
-      <span className="ts-ctl-check-word" aria-hidden="true">
-        {checked ? 'on' : 'off'}
-      </span>
     </label>
   );
 }

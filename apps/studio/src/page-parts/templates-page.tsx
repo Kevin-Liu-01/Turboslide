@@ -1,11 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
 import { Suspense, useLayoutEffect, useRef, useState } from 'react';
 
-import { AppBarBrand } from '@turboslide/chrome/AppBarBrand';
 import { Dialog } from '@turboslide/chrome/Dialog';
 /* the base glyphs alone, without the editor's set (hardening HR-PC#2) */
 import { Icon } from '@turboslide/chrome/icons-base';
@@ -22,7 +20,7 @@ import { LiveClone } from '@turboslide/viewer/LiveClone';
 
 import { useMountEffect } from '../components/useMountEffect';
 import { useStreamedList } from './deck-card-parts';
-import { RouterLinkSlot } from './link-slot';
+import { DecksBand } from './decks-band';
 import { recordDeckOpened } from './recent';
 import {
   createFromTemplate,
@@ -79,7 +77,6 @@ const TEMPLATES = {
   /** the card's meta line as one sentence, for the tooltip: "Simple theme, 1 slide" */
   themed: (theme: string, n: number) => `${theme} theme, ${n} slide${n === 1 ? '' : 's'}`,
   opening: 'Opening',
-  back: HOME.back,
   deleteTitle: (name: string) => `Delete the template ${name}?`,
   deleteSentence: 'Presentations made from it stay as they are. This cannot be undone.',
   deleteOk: 'Delete',
@@ -153,23 +150,9 @@ export function GalleryPage({ gallery }: { gallery: Promise<TemplateGallery> }) 
       className="ts-home ts-home-page ts-decks-page ts-gallery-page"
       data-control={TEMPLATE_CONTROLS.page}
     >
-      <header className="ts-appbar">
-        <div className="ts-decks-wrap ts-appbar-row">
-          <AppBarBrand linkComponent={RouterLinkSlot} homeTo="/decks" aboutTo="/home" />
-          <nav className="ts-appbar-nav" aria-label="Presentations">
-            <Link
-              href="/decks"
-              className="pt-ib is-text ts-appbar-link"
-              data-control="templates.back"
-              {...tipProps({ name: TEMPLATES.back, doc: 'Back to your presentations.' })}
-            >
-              <span className="pt-lb">{TEMPLATES.back}</span>
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <DecksBand place="templates" />
 
-      <section className="ts-gallery ts-decks-wrap" aria-labelledby="ts-gallery-heading">
+      <section className="ts-gallery" aria-labelledby="ts-gallery-heading">
         <h1 id="ts-gallery-heading">{TEMPLATES.title}</h1>
         <Suspense fallback={<GalleryFrame />}>
           <GalleryBody gallery={gallery} page={page} />
@@ -496,7 +479,7 @@ function GalleryCard({
           <LiveClone html={card.coverHtml} theme={card.coverAppearance} frame={false} />
         )}
         {card.isDefault ? (
-          <span className="ts-gallery-default" data-control={`${base}.default`}>
+          <span className="pt-chip is-accent ts-gallery-default" data-control={`${base}.default`}>
             {TEMPLATES.usedForNew}
           </span>
         ) : null}

@@ -19,9 +19,7 @@ import './Rulers.css';
  * tick every eighth of an inch, a numeral every whole inch (0 to 13 across, 0 to 7 down), the
  * selection's extent shaded, the pointer's position as a hairline on both, and a drag out of a
  * ruler that creates a guide at the drop (`onRulerDown`, the Editor writes deck.guides). Drawn
- * inside the overlay layer just outside the sheet's box, in CSS pixels, in the chrome's tokens:
- * hair ticks and titanium numerals, the shaded extent in the hair token at low alpha, the hairline
- * in ink. Each ruler is a focusable region named for the reader; the tick math is the viewer's
+ * inside the overlay layer just outside the sheet's box, in CSS pixels. Each ruler is a focusable region named for the reader; the tick math is the viewer's
  * rulers-model.ts and rulers.test.tsx pins the counts.
  */
 export type RulersProps = {

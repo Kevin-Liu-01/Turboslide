@@ -13,13 +13,11 @@ import type { ControlProps } from './props';
 import './position.css';
 
 /**
- * The Position box as one control (annotation control `position`, schema/position.ts; Kevin,
- * 2026-09-11: "be able to drag stuff around in each slide"): X, Y, W, H and Z as steppers in a
- * two by two grid plus the stacking row, in sheet pixels on the 1600 by 900 sheet. The minus and
- * plus buttons move by the 8 px grid; a typed box is snapped by freeform.ts snapPosition, which
- * takes the nearest rail, plate edge or column seam within 6 px and the grid otherwise, so the
- * inspector and the stage's drag agree on where a box lands. Every change writes the whole
- * object in one block.set. A box that leaves the sheet shows the freeform/off-sheet lint mark.
+ * The Position box as one control: X, Y, W, H and Z in sheet pixels on the 1600 by 900 sheet. The
+ * minus and plus buttons move by the 8 px grid; a typed box is snapped by freeform.ts
+ * snapPosition, so the inspector and the stage's drag agree on where a box lands. Every change
+ * writes the whole object in one block.set. A box that leaves the sheet shows the
+ * freeform/off-sheet lint mark.
  */
 type Key = 'x' | 'y' | 'w' | 'h' | 'z';
 
@@ -84,9 +82,7 @@ function Field({
   const control = `${spec.control}.${field.key}`;
 
   /* the value the last commit wrote, until the document carries it: the change event fires on
-     Enter and again on the blur before the write has landed, and the second commit compared the
-     typed value with the old `value` and wrote it again, so X, Y and Rotate made two history
-     entries per typed value (docs/archive/rounds/RETURN.md 2.14 item 3; audit-formatting rows 65, 66) */
+     Enter and again on the blur after it, and one typed value is one write */
   const written = useRef<number | undefined | null>(null);
   if (written.current !== null && written.current === value) written.current = null;
   const commit = (raw: string) => {
@@ -148,7 +144,7 @@ function Field({
         disabled={disabled}
         onClick={() => onCommit((value ?? 0) - step)}
       >
-        <span aria-hidden="true">−</span>
+        <span aria-hidden="true">–</span>
       </ToolButton>
       <input
         ref={input}

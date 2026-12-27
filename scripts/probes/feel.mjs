@@ -85,6 +85,8 @@ import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { openMenu } from './menus.mjs';
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 // scripts/probes/feel.mjs sits two levels under the repository root
 const ROOT = resolve(HERE, '..', '..');
@@ -1474,7 +1476,7 @@ function linkList(scratch) {
     },
     { id: 'decks->new', from: 'decks', sel: '[data-control="home.blank"]', to: ROUTES.new },
     { id: 'decks->trash', from: 'decks', sel: '[data-control="home.trash"]', to: ROUTES.trash },
-    { id: 'trash->decks', from: 'trash', sel: '[data-control="trash.back"]', to: ROUTES.decks },
+    { id: 'trash->decks', from: 'trash', sel: '[data-control="appbar.home"]', to: ROUTES.decks },
   ];
   if (scratch) {
     list.push({
@@ -1507,6 +1509,14 @@ const routeOf = (r) => (typeof r === 'string' ? ROUTES[r] : r);
 
 async function clickToFrame(page, width, link, opts = {}) {
   const to = routeOf(link.to);
+  /* a cover beside the middle one comes forward on its first tap, so it is brought there first */
+  const dock = page.locator(link.sel.replace('home.open.', 'home.dock.'));
+  if (link.sel.includes('home.open.') && (await dock.isVisible().catch(() => false))) {
+    if ((await dock.getAttribute('aria-current')) !== 'true') {
+      await dock.click();
+      await sleep(700);
+    }
+  }
   const token = await page.evaluate(() => {
     window.__feelToken = Math.random();
     try {
@@ -1778,7 +1788,7 @@ async function removeScratch(scratch) {
         await waitReady(page, 'editor', W);
         await dismissPrompts(page);
         await settledState(page);
-        await page.locator('[data-control="menubar.file"]').click();
+        await openMenu(page, 'file');
         await page.locator('[data-control="menu.file.moveToTrash"]').click();
         await page.waitForURL(/\/decks$/, { timeout: 30_000 });
         await page.goto(`${BASE}/decks/trash`, { waitUntil: 'commit', timeout: 120_000 });
@@ -2509,14 +2519,19 @@ async function e2Select(page, width, run) {
 }
 
 async function e3Menus(page, width, run) {
-  const file = page.locator('[data-control="menubar.file"]');
-  const edit = page.locator('[data-control="menubar.edit"]');
-  if (!(await file.isVisible().catch(() => false))) {
-    notMeasured('E3', width, run, 'menu bar', 'no visible menu bar at this width');
+  /* the Menus key opens the panel with File open in the same press; the other names are then in
+     the panel, so Edit's box is read once with it open */
+  const key = page.locator('[data-control="toolbar.menus"]');
+  if (page.viewportSize().width < 720 || !(await key.isVisible().catch(() => false))) {
+    notMeasured('E3', width, run, 'menus', 'a phone opens its menus as rows of one menu');
     return;
   }
-  const fb = await file.boundingBox();
-  const eb = await edit.boundingBox();
+  const fb = await key.boundingBox();
+  await openMenu(page, 'file');
+  await sleep(400);
+  const eb = await page.locator('[data-control="menubar.edit"]').boundingBox();
+  await page.keyboard.press('Escape');
+  await sleep(400);
   const openPred = () => {
     window.__feel.pred = () => {
       const m = document.getElementById('ts-menu-file');
@@ -2601,7 +2616,7 @@ async function e3Menus(page, width, run) {
     details: click,
   });
   record('E3', width, run, {
-    case: 'moving across the bar switches menus in the next frame',
+    case: 'moving to another name switches menus in the next frame',
     value: hv.n === 0 ? null : hv.shownInNextFrame / hv.n,
     unit: 'fraction',
     target: 1,
@@ -2623,16 +2638,32 @@ async function e3Menus(page, width, run) {
 
 /** G8: the keyboard walk of every menu of the bar and of the toolbar's dropdowns, with no mouse. */
 async function g8Walk(page, width, run) {
-  const visibleBar = await page
-    .locator('[data-control="menubar.file"]')
-    .isVisible()
-    .catch(() => false);
-  if (!visibleBar) {
-    notMeasured('G8', width, run, 'menu bar keyboard walk', 'no visible menu bar at this width');
+  const key = page.locator('[data-control="toolbar.menus"]');
+  if (page.viewportSize().width < 720 || !(await key.isVisible().catch(() => false))) {
+    notMeasured(
+      'G8',
+      width,
+      run,
+      'menus keyboard walk',
+      'a phone opens its menus as rows of one menu',
+    );
     return;
   }
   await clearSelection(page);
-  await page.evaluate(() => document.querySelector('[data-control="menubar.file"]').focus());
+  /* the pointer E3 left over a name would open that name's rows under the keyboard's walk */
+  await page.mouse.move(2, page.viewportSize().height - 2);
+  /* the walk of the names: Enter on the Menus key opens the panel, Left from the first row goes
+     back to the names, the arrows walk them and Enter opens one */
+  const toNames = async (id) => {
+    await key.focus();
+    await page.keyboard.press('Enter');
+    await sleep(250);
+    await page.evaluate(
+      (menuId) => document.querySelector(`[data-control="menubar.${menuId}"]`)?.focus(),
+      id,
+    );
+  };
+  await toNames('file');
   const menus = [];
   const active = () =>
     page.evaluate(() => {
@@ -2656,7 +2687,8 @@ async function g8Walk(page, width, run) {
       break;
     }
     const id = at.control.slice('menubar.'.length);
-    await page.keyboard.press('Enter');
+    /* the panel shows a name's rows beside it as the focus stands there; Right goes into them */
+    await page.keyboard.press('ArrowRight');
     await sleep(300);
     const info = await page.evaluate((menuId) => {
       const root = document.getElementById(`ts-menu-${menuId}`);
@@ -2679,7 +2711,7 @@ async function g8Walk(page, width, run) {
       };
     }, id);
     if (!info) {
-      menus.push({ id, error: 'Enter did not open the menu' });
+      menus.push({ id, error: 'Right did not reach the rows' });
       break;
     }
     maxOpen = Math.max(maxOpen, info.openMenus);
@@ -2701,7 +2733,7 @@ async function g8Walk(page, width, run) {
       installPred: (menuId) => {
         window.__feel.pred = () =>
           !document.getElementById(`ts-menu-${menuId}`) &&
-          document.activeElement === document.querySelector(`[data-control="menubar.${menuId}"]`);
+          document.activeElement === document.querySelector('[data-control="toolbar.menus"]');
       },
       predArg: id,
       act: () => page.keyboard.press('Escape'),
@@ -2729,12 +2761,10 @@ async function g8Walk(page, width, run) {
     if (stillOpen) {
       await page.keyboard.press('Escape');
       await sleep(150);
-      await page.evaluate(
-        (menuId) => document.querySelector(`[data-control="menubar.${menuId}"]`)?.focus(),
-        id,
-      );
     }
-    await page.keyboard.press('ArrowRight');
+    if (m === titles.length - 1) break;
+    await toNames(id);
+    await page.keyboard.press('ArrowDown');
     await sleep(120);
   }
   // the toolbar's dropdowns: Enter or ArrowDown opens, Escape returns focus to the trigger
@@ -3012,7 +3042,6 @@ async function g6Plates(page, width, run, where) {
               sel: '.ts-toolbar button[data-control^="toolbar."]',
               container: '.ts-toolbar',
             },
-            { name: 'menu bar', sel: '.ts-menubar-title', container: '.ts-menubar' },
           ];
   for (const group of groups) {
     const out =
@@ -3042,7 +3071,7 @@ async function g6Plates(page, width, run, where) {
   }
   if (where === 'editor toolbar and menu bar') {
     // menu rows: File opened from the keyboard, the pointer walks its first rows
-    await page.evaluate(() => document.querySelector('[data-control="menubar.file"]')?.focus());
+    await page.locator('[data-control="toolbar.menus"]').focus();
     await page.keyboard.press('Enter');
     await sleep(300);
     const out = await hoverGroup(page, {
@@ -3083,7 +3112,16 @@ async function e4Layout(page, width, run) {
           (b) => b.getClientRects().length > 0,
         )
       : [];
-    const tops = [...new Set(controls.map((b) => Math.round(b.getBoundingClientRect().top / 4)))];
+    /* the tools for the deck stand in the band and the tools for the slide in their own row */
+    const inBand = document.querySelector('.ts-title-row')?.getBoundingClientRect().bottom ?? 0;
+    const tops = [
+      ...new Set(
+        controls
+          .map((b) => b.getBoundingClientRect().top)
+          .filter((top) => top >= inBand)
+          .map((top) => Math.round(top / 4)),
+      ),
+    ];
     const film = document.querySelector('.ts-film') ?? document.querySelector('.ts-filmstrip');
     const fr = film ? film.getBoundingClientRect() : null;
     const stage = document.querySelector('.pt-stagewrap');
@@ -3501,7 +3539,7 @@ async function rowsOnDecks(width, run, loads) {
       const shell = await p.evaluate(() => ({
         appBar: Boolean(document.querySelector('.ts-appbar')),
         search: Boolean(document.querySelector('[data-control="home.search"]')),
-        startBand: Boolean(document.querySelector('.ts-strip')),
+        startBand: Boolean(document.querySelector('[data-control="home.new"]')),
         listFrame: Boolean(document.querySelector('.ts-recent')),
         cards: document.querySelectorAll('[data-control^="home.open."]').length,
       }));

@@ -1,35 +1,41 @@
-/* TitleRow (TitleRow.tsx): the first of the editor's rows (gslides-parity SPEC 1.1, 1.2), 44 px
-   (--pt-title-h), full width, with no rule under it: the title row, the menu bar and the toolbar
-   are one paper header over the well (docs/REBUILD.md section 9 decision 4). Left group: the Turboslide mark at --ts-mark in its 32 px link box
-   (SPEC-4 1.10), the title as a 13.5 px display button (a field over the same box while
-   renaming), the save words in titanium with the cloud glyph, the clock. Right group (RETURN.md
-   4.3): the presence slot, the comments glyph as a toggle, the Slideshow split button as one
-   control (the one solid button of the row, RETURN.md 4.1) and Share ruled in --pt-hair, every
-   control --pt-ctl-h tall, 8 px gaps and a 12 px inset. The split button carries the chrome's one
-   8 px corner with its label first (DESIGN.md 430; docs/NEXT.md 4.1.2); every other box is
-   square, Share and the name plate included (NEXT.md 4.1.3 item 14); colors are tokens only. */
+/* The band across the top of the editor (docs/redesign/WASH.md 6): the mark, the menus and the
+   name on the left, people and the ways out on the right, on the room itself with no ground of its
+   own. The tools stand between them (EditorToolbar.css). Every slot on the right has its width from
+   the first paint, so a person who joins or a notice that lands moves nothing. */
 .ts-title-row {
-  grid-column: 1 / -1;
-  grid-row: 1;
   box-sizing: border-box;
-  height: var(--pt-title-h, 44px);
+  height: var(--pt-title-h);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 0 12px 0 10px;
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 13px/1 var(--pt-text);
+  gap: 12px;
   min-width: 0;
-  overflow: hidden;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
+}
+
+/* the width of the general tools, and the room the right end takes, which they leave to it */
+.pt-viewer.is-editor {
+  --ts-head-w: 354px;
+  --ts-inbox-r: 0px;
+  --ts-band-r: calc(678px + 190px * (var(--ts-text) - 1) + var(--ts-inbox-r));
+}
+
+/* the bell stands among them while Advanced tools is on */
+.pt-viewer.is-editor[data-advanced-tools] {
+  --ts-inbox-r: calc(var(--pt-inbox-w) + 4px);
+}
+
+:root[data-ui-size='compact'] .pt-viewer.is-editor {
+  --ts-head-w: 306px;
+  --ts-band-r: calc(614px + 180px * (var(--ts-text) - 1) + var(--ts-inbox-r));
 }
 
 .ts-title-l,
 .ts-title-r {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -41,215 +47,250 @@
   flex: 0 0 auto;
 }
 
-/* the 32 px box never shrinks, so the mark stays on the pixels of EditorSkeleton and /decks */
+/* beside the tools the left end stops where they begin */
+@media (min-width: 1200px) {
+  .ts-title-l {
+    max-width: calc(
+      min(50% - var(--ts-head-w) / 2, 100% - var(--ts-band-r) - var(--ts-head-w)) - 16px
+    );
+  }
+}
+
 .ts-title-home {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: var(--pt-ctl-h);
+  height: var(--pt-ctl-h);
+  border-radius: var(--pt-radius-pill);
   color: var(--pt-ink);
-  border: 1px solid transparent;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-/* the Turboslide mark at --ts-mark: the 24 px placement of docs/brand.md section 3, the vector
-   at a 16 px cap with its horizontal edges on whole rows */
 .ts-title-home .ts-mark {
   width: var(--ts-mark, 24px);
   height: var(--ts-mark, 24px);
 }
 
 .ts-title-home:hover {
-  background: var(--pt-plate);
-  border-color: var(--pt-hair);
+  background: var(--pt-tone);
 }
 
-.ts-title-home:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+.ts-title-home:focus-visible,
+.ts-title-name:focus-visible,
+.ts-title-field:focus-visible,
+.ts-title-save:focus-visible,
+.ts-title-inbox:focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
-/* the title: a button in the display face, a field over the same box while renaming */
+/* a phone has no row of menus (PhoneEditor.css), so the key stays there */
+@media (min-width: 720px) {
+  :root[data-ui-menus='row'] .ts-menus-key {
+    display: none;
+  }
+}
+
+/* the name: text until it is pressed, then a field over the same box */
 .ts-title-name,
 .ts-title-field {
   box-sizing: border-box;
-  height: 32px;
-  min-width: 96px;
+  flex: 0 1 auto;
+  height: var(--pt-ctl-h);
+  min-width: 72px;
   max-width: 360px;
-  padding: 0 8px;
-  border: 1px solid transparent;
-  border-radius: var(--pt-radius);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--pt-radius-pill);
   background: none;
   color: var(--pt-ink);
-  font: 500 14px/1 var(--pt-display);
+  font: var(--pt-weight) var(--pt-fs-lg) / var(--pt-ctl-h) var(--pt-display);
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-title-name {
   appearance: none;
   cursor: text;
-  flex: 0 1 auto;
-  /* the name keeps 96 px at every width (NEXT.md 4.1.3 item 13; audit-brand-surfaces rank 3: at
-     390 px it read "U" in 18 px); the row folds its right group under 480 px so it fits */
-  min-width: 96px;
 }
 
 .ts-title-name:hover {
-  border-color: var(--pt-hair);
-}
-
-/* the name as text for a role without rename (SPEC-3 13.4): the button's box, no affordance */
-.ts-title-name.is-readonly {
-  display: inline-flex;
-  align-items: center;
-  cursor: default;
-}
-
-.ts-title-name.is-readonly:hover {
-  border-color: transparent;
-}
-
-.ts-title-name:focus-visible,
-.ts-title-field:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  background: var(--pt-tone);
 }
 
 .ts-title-field {
   width: 280px;
-  border-color: var(--pt-hair);
+  background: var(--pt-tone-3);
 }
 
-/* the save words: the cloud glyph and a sentence in titanium; the pending states read in ink-2 */
+.ts-title-name.is-readonly {
+  cursor: default;
+}
+
+.ts-title-name.is-readonly:hover {
+  background: none;
+}
+
+/* the save state and the last edit: quiet, in cells of a fixed width */
 .ts-title-save {
   appearance: none;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: var(--pt-radius);
-  height: 32px;
-  padding: 0 8px;
+  position: relative;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  color: var(--pt-titanium);
-  font: 12.5px/1 var(--pt-text);
+  min-width: var(--pt-ctl-h);
+  height: var(--pt-ctl-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--pt-radius-pill);
+  background: none;
+  color: var(--pt-dim);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
   white-space: nowrap;
   cursor: default;
 }
 
 .ts-title-save svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   fill: currentColor;
 }
 
-.ts-title-save.is-busy {
-  color: var(--pt-ink-2);
+.ts-title-save.is-busy,
+.ts-title-save.is-offline {
+  color: var(--pt-ink);
 }
 
-/* a fresh draft before its first edit: the cell holds its width and shows nothing (rank 30) */
 .ts-title-save.is-untouched {
   visibility: hidden;
 }
 
-.ts-title-save:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+/* The words are read out as they change and are on the tooltip. They are drawn only while the
+   cloud alone would hide something a person must know: offline, or trying again. */
+.ts-title-save-words {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ts-title-save[data-state='offline'],
+.ts-title-save[data-state='conflict'],
+.ts-title-save[data-state='reconnecting'] {
+  padding: 0 12px;
+  background: var(--pt-tone);
+}
+
+.ts-title-save[data-state='offline'] .ts-title-save-words,
+.ts-title-save[data-state='conflict'] .ts-title-save-words,
+.ts-title-save[data-state='reconnecting'] .ts-title-save-words {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
 }
 
 .ts-title-clock {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
 }
 
-/* the Last edit words beside the clock (docs/archive/rounds/POLISH.md item 92), hidden under 1280 px */
+/* the clock alone, until Customize asks for the time beside it and the window has the room */
 .ts-title-clock-words {
-  color: var(--pt-titanium);
-  font-size: 12.5px;
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 240px;
-  padding-right: 6px;
-}
-
-.ts-title-clock-words:empty {
   display: none;
 }
 
-@media (max-width: 1279px) {
-  .ts-title-clock-words {
-    display: none;
+@media (min-width: 1280px) {
+  :root[data-ui-edited='words'] .ts-title-clock-words:not(:empty) {
+    display: block;
+    max-width: 200px;
+    padding-right: 8px;
+    overflow: hidden;
+    color: var(--pt-dim);
+    font: var(--pt-weight) var(--pt-fs-sm) / 1.4 var(--pt-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  :root[data-ui-edited='words'] .ts-title-clock-slot > .ts-title-dot {
+    right: auto;
+    left: 25px;
   }
 }
 
-.ts-title-comments,
-.ts-title-panel {
-  color: var(--pt-titanium);
+.ts-title-clock-slot,
+.ts-title-share-slot {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
 }
 
-.ts-title-comments[aria-pressed='true'],
-.ts-title-panel[aria-pressed='true'] {
-  color: var(--pt-ink);
+/* something changed since this tab opened */
+.ts-title-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pt-accent-fill);
+  opacity: 0;
+  scale: 0.4;
+  pointer-events: none;
+  transition:
+    opacity var(--pt-dur-in) var(--pt-ease),
+    scale var(--pt-dur-in) var(--pt-bounce);
 }
 
-/* The Slideshow split button as one control (docs/archive/rounds/RETURN.md 4.1; return/audit-chrome.md 5a): the
-   wrapper owns the box: the one outline and the one ink ground, the control corner of the design
-   round's ladder (docs/DESIGN.md 3.1, question 2: 6 px like Share; it was the chrome's one 8 px
-   corner) on the outer corners only, --pt-ctl-h tall. The two halves
-   are transparent inside it, 30 px in the 32 px box, no corners and no border of their own, the
-   word before the play glyph (DESIGN.md 430: the label first; NEXT.md 4.1.3 item 14), where it
-   stood after the glyph as Google draws it. The selectors carry `.pt-ib.is-solid` so they outrank
-   ToolButton.css's `.pt-ib.is-solid` rules (0,2,0) without touching that sheet: the audit found
-   those rules winning over the plain class names here, so each half kept four 8 px corners, the
-   row reversed and the divider computed in ink on ink (audit-chrome rows 9 to 11). The chevron
-   half adds its own class to the chain so its border-left outranks the `border: 0` below; that
-   one inner divider is --pt-hair-on-ink, the hairline that reads over ink in both appearances
-   (RETURN.md 4.2 item 3). A hover shades the half under the pointer in --pt-plate-on-ink and
-   inverts nothing; the open chevron reads --pt-plate-on-ink-open; the focus ring sits inside the
-   focused half in paper. */
+.ts-title-share-slot > .ts-title-dot {
+  top: 0;
+  right: 2px;
+}
+
+.has-dot > .ts-title-dot {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Slideshow: the one filled control of the screen, with its options at its end */
 .ts-title-slideshow {
-  box-sizing: border-box;
+  flex: 0 0 auto;
+  order: 2;
   display: inline-flex;
   align-items: stretch;
-  height: var(--pt-ctl-h, 32px);
-  border: 1px solid var(--pt-ink);
-  border-radius: var(--pt-radius);
+  height: var(--pt-ctl-h);
+  border-radius: var(--pt-radius-pill);
   background: var(--pt-ink);
-  color: var(--pt-paper);
-  overflow: hidden;
+  color: var(--pt-on-ink);
 }
 
 .ts-title-slideshow > .pt-ib.is-solid {
-  box-sizing: border-box;
-  height: 30px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  flex-direction: row-reverse;
-  gap: 6px;
-  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+  background: none;
 }
 
 .ts-title-slideshow > .pt-ib.is-solid.ts-title-present {
-  padding: 0 10px 0 12px;
+  gap: 6px;
+  padding: 0 6px 0 14px;
+}
+
+.ts-title-slideshow > .pt-ib.is-solid.ts-title-present svg {
+  width: 16px;
+  height: 16px;
 }
 
 .ts-title-slideshow > .pt-ib.is-solid.ts-title-present-arrow {
-  width: 28px;
-  padding: 0;
-  justify-content: center;
-  border-left: 1px solid var(--pt-hair-on-ink);
-}
-
-.ts-title-slideshow > .pt-ib.is-solid svg {
-  width: 12px;
-  height: 12px;
+  width: 32px;
+  padding: 0 6px 0 0;
 }
 
 .ts-title-slideshow > .pt-ib.is-solid.ts-title-present-arrow svg {
@@ -257,270 +298,149 @@
   height: 14px;
 }
 
-.ts-title-slideshow > .pt-ib.is-solid:hover {
-  background: var(--pt-plate-on-ink);
-  color: inherit;
-}
-
-.ts-title-slideshow > .pt-ib.is-solid.ts-title-present-arrow[aria-expanded='true'] {
-  background: var(--pt-plate-on-ink-open);
+.ts-title-slideshow > .pt-ib.is-solid:hover,
+.ts-title-slideshow > .pt-ib.is-solid[aria-expanded='true'] {
+  background: color-mix(in oklab, var(--pt-on-ink) 16%, transparent);
 }
 
 .ts-title-slideshow > .pt-ib.is-solid:focus-visible {
-  outline: 1px solid var(--pt-paper);
-  outline-offset: -3px;
+  outline: 2px solid var(--pt-on-ink);
+  outline-offset: -4px;
 }
 
-/* Share: the outline button beside the split button, on the same height and the same 6 px
-   control corner (docs/DESIGN.md 3.1, question 2; Kevin's screenshot 1 showed a square Share beside
-   a rounded Slideshow) */
+.ts-title-share-slot {
+  order: 1;
+  margin: 0 4px;
+}
+
 .ts-title-share {
-  box-sizing: border-box;
-  height: var(--pt-ctl-h, 32px);
-  border-color: var(--pt-hair);
-  border-radius: var(--pt-radius);
   gap: 6px;
+  background: var(--pt-tone);
+}
+
+.ts-title-share:hover {
+  background: var(--pt-tone-2);
 }
 
 .ts-title-share svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
-@media (max-width: 900px) {
-  .ts-title-save span,
-  .ts-title-present .pt-lb,
-  .ts-title-share .pt-lb {
-    display: none;
-  }
-
-  /* the word leaves and the label half is a 28 px square beside the 28 px chevron: a 58 px control */
-  .ts-title-slideshow > .pt-ib.is-solid.ts-title-present {
-    padding: 0 8px;
-  }
-
-  .ts-title-share {
-    width: 32px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .ts-title-name,
-  .ts-title-field {
-    max-width: 160px;
-  }
+.ts-title-signin,
+.ts-title-more,
+.ts-title-showmenus {
+  order: 3;
 }
 
-/* Round three (gslides-parity SPEC-3 4.2, 0.43, 9.3): the fixed slots of the right group. The
-   presence slot is its own grid (presence/presence.css); the comments slot is a 32 px box that
-   stays whether its control is present or not; the inbox slot collapses while its plate is parked
-   (below); the Last edit clock and the Share button carry a 6 px dot as an absolute badge inside
-   their box, so a request or a change moves nothing. The save words live in one cell wide enough
-   for the six phrases. */
+/* the slots */
 .ts-title-slot {
+  flex: 0 0 var(--pt-ctl-h);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: var(--pt-ctl-h, 32px);
+  width: var(--pt-ctl-h);
+  height: var(--pt-ctl-h);
 }
 
 .ts-title-inbox-slot {
-  flex-basis: var(--pt-inbox-w, 60px);
-  width: var(--pt-inbox-w, 60px);
+  flex-basis: var(--pt-inbox-w);
+  width: var(--pt-inbox-w);
 }
 
-/* the inbox slot collapses while the plate is parked (docs/archive/rounds/RETURN.md 4.3, 2.16; question 9 of
-   section 9): the first paint rule of SPEC-3 0.43 guards a plate that can appear, and a parked
-   plate cannot, so the comments glyph sits 8 px from the Slideshow button; the 60 px slot returns
-   with the plate when `title.inbox` is present again */
-.ts-title-inbox-slot.is-empty {
+.ts-title-inbox-slot.is-empty,
+.ts-title-assist-slot:empty {
   display: none;
 }
 
-/* the inbox plate: the glyph, a 4 px gap, a 24 px count cell for two tabular digits */
-.ts-title-inbox {
-  appearance: none;
-  display: inline-grid;
-  grid-template-columns: 32px 24px;
-  column-gap: 4px;
-  align-items: center;
-  box-sizing: border-box;
-  width: var(--pt-inbox-w, 60px);
-  height: 32px;
-  margin: 0;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--pt-radius);
-  background: none;
-  color: var(--pt-titanium);
-  cursor: pointer;
-}
-
-.ts-title-inbox:hover {
-  border-color: var(--pt-hair);
-  color: var(--pt-ink);
-}
-
-.ts-title-inbox.is-on {
-  color: var(--pt-ink);
-}
-
-.ts-title-inbox:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
-}
-
-.ts-title-inbox svg {
-  width: 16px;
-  height: 16px;
-  margin: 0 auto;
-  fill: currentColor;
-}
-
-.ts-title-inbox-count {
-  display: inline-block;
-  box-sizing: border-box;
-  min-width: 24px;
-  height: 16px;
-  padding: 0 3px;
-  font: 500 11px/16px var(--pt-display);
-  font-variant-numeric: var(--pt-numerals);
-  text-align: center;
-  color: var(--pt-ink);
-}
-
-.ts-title-inbox.has-unread .ts-title-inbox-count {
-  background: var(--pt-ink);
-  color: var(--pt-paper);
-}
-
-/* the dot slots: the clock and Share carry an absolute 6 px ink dot, drawn only in the has-dot state */
-.ts-title-clock-slot,
-.ts-title-share-slot {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.ts-title-dot {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 6px;
-  height: 6px;
-  background: var(--pt-ink);
-  outline: 1px solid var(--pt-paper);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--pt-dur-in) var(--pt-ease);
-}
-
-.has-dot > .ts-title-dot {
-  opacity: 1;
-}
-
-/* the save words: one cell for the five phrases; the longest sets the width */
-.ts-title-save-words {
-  display: inline-grid;
-  text-align: left;
-  white-space: nowrap;
-}
-
-/* the live phrase and the hidden longest phrase (a pseudo element, so the words stay the only
-   text) share one cell, so the cell is as wide as the longest and nothing to its right moves
-   when the phrase changes (05 rule 4; VERIFICATION-3 finding 26: the Last edit clock moved with
-   the words) */
-.ts-title-save-live,
-.ts-title-save-words::after {
-  grid-area: 1 / 1;
-}
-
-.ts-title-save-words::after {
-  content: attr(data-longest);
-  visibility: hidden;
-}
-
-.ts-title-save.is-offline {
-  color: var(--pt-ink-2);
-}
-
-.ts-title-name.is-readonly {
-  cursor: default;
-}
-
-.ts-title-name.is-readonly:hover {
-  border-color: transparent;
-}
-
-@media (max-width: 900px) {
-  .ts-title-save-words {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-title-dot {
-    transition: none;
-  }
-}
-
-/* The Assist button (docs/archive/rounds/PRODUCT.md 6.1): the sparkle glyph with the word in one quiet button
-   between the presence slot and the comments glyph, where Google draws Ask Gemini; its slot is
-   as wide as the word, titanium at rest and ink while the panel is open like the comments glyph;
-   the slot collapses when the entry is absent (a reader). */
 .ts-title-assist-slot {
   flex-basis: auto;
   width: auto;
 }
 
-.ts-title-assist-slot:empty {
+.ts-title-inbox {
+  appearance: none;
+  display: inline-grid;
+  grid-template-columns: var(--pt-ctl-h) 1fr;
+  align-items: center;
+  box-sizing: border-box;
+  width: var(--pt-inbox-w);
+  height: var(--pt-ctl-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--pt-radius-pill);
+  background: none;
+  color: var(--pt-ink);
+  cursor: pointer;
+}
+
+/* with nothing unread the bell is a round key in the same slot, which keeps its width */
+.ts-title-inbox:not(.has-unread) {
+  grid-template-columns: 1fr;
+  width: var(--pt-ctl-h);
+}
+
+.ts-title-inbox:not(.has-unread) .ts-title-inbox-count {
   display: none;
 }
 
-.ts-title-assist {
-  color: var(--pt-titanium);
+.ts-title-inbox:hover {
+  background: var(--pt-tone);
 }
 
-.ts-title-assist[aria-pressed='true'] {
-  color: var(--pt-ink);
+.ts-title-inbox.is-on {
+  background: var(--pt-tone-3);
 }
 
-/* ---- the name prompt as a plate under the row (docs/archive/rounds/POLISH.md 2.8 item 103; NEXT.md 4.1.3
-   item 13) ----
-   The route's prompt on the first write or at the join floats under the title row's right end,
-   in the menu bar's band (the menu titles sit at the left), never over the sheet. It left the
-   row's right cluster, where its 300 px squeezed the deck name to one letter at 1440 px
-   (audit-brand-surfaces rank 4). The design round (docs/DESIGN.md 2.5; Kevin's screenshot 1 of
-   2026-10-05): it sits 4 px under the title row, so it never shares the row's bottom line with a
-   tooltip, which starts on that line; it is a small floating plate (.pt-float: paper, the
-   --pt-edge frame, the 6 px corner and the ring), in the bar layer of the stacking scale, under
-   every dialog, menu, toast and tooltip (NamePrompt.tsx puts it in the top layer), so a tooltip
-   of the title row paints over it with its own unbroken ring. Fixed, so the row's own
-   `overflow: hidden` does not clip it. The question is the field's placeholder. */
+.ts-title-inbox svg {
+  width: var(--pt-ic);
+  height: var(--pt-ic);
+  margin: 0 auto;
+  fill: currentColor;
+}
+
+.ts-title-inbox-count {
+  justify-self: start;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: calc(10px * var(--ts-round));
+  font: var(--pt-weight) var(--pt-fs-sm) / 20px var(--pt-display);
+  font-variant-numeric: var(--pt-numerals);
+  text-align: center;
+}
+
+.ts-title-inbox.has-unread .ts-title-inbox-count {
+  background: var(--pt-accent-fill);
+  color: var(--pt-accent-text);
+}
+
+.pt-ib.ts-title-more {
+  display: none;
+}
+
+/* the name prompt: a plate at the stage's top right, asked for on a first write; the tools above it
+   stay in reach (on a phone they stand at the bottom) */
 .ts-title-name-plate {
   position: fixed;
-  top: calc(var(--pt-title-h, 44px) + 4px);
-  right: 12px;
+  top: calc(var(--ts-top-h, var(--pt-title-h)) + var(--ts-tools, 0px));
+  right: var(--pt-gap);
   z-index: var(--ts-layer-bar);
   display: inline-flex;
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
-  /* the desktop menu band's height, never the band itself: the phone layout sets --pt-menu-h to
-     0, which left the bar with no box and its field drawn over the title row at 390 */
-  height: 28px;
-  max-width: calc(100vw - 24px);
+  max-width: calc(100vw - 2 * var(--pt-gap));
   margin: 0;
-  padding: 0 2px 0 10px;
+  padding: 8px 8px 8px var(--pt-pad);
+  border-radius: calc(var(--pt-radius-pill) + 8px * var(--ts-round));
 }
 
-/* a phone has no menu band: the bar sits 4 px under the toolbar row, at the stage's top, so the
-   toolbar's controls stay in reach while it is open */
-@media (max-width: 719px) {
-  .ts-title-name-plate {
-    top: calc(var(--pt-title-h, 44px) + var(--pt-tool-h, 40px) + 4px);
+/* beside an inspector docked on the right, so its head stays free */
+@media (min-width: 1024px) {
+  :root:not([data-ui-inspector='left']) .ts-title-name-plate {
+    right: calc(var(--pt-gap) + var(--ts-inspector, 0px));
   }
 }
 
@@ -528,56 +448,41 @@
   box-sizing: border-box;
   width: 200px;
   min-width: 0;
-  height: 22px;
-  padding: 0 4px;
+  height: var(--pt-ctl-h);
+  padding: 0 14px;
   border: 0;
-  border-bottom: 1px solid var(--pt-hair);
-  border-radius: 0;
-  background: none;
-  font: 13px/1 var(--pt-text);
+  border-radius: var(--pt-radius-pill);
+  background: var(--pt-tone);
   color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
 }
 
 .ts-title-name-plate-field:focus-visible {
-  outline: none;
-  border-bottom-color: var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
-.ts-title-name-plate-field[aria-invalid='true'] {
-  border-bottom-color: var(--pt-ink);
-}
-
-/* a button inside the 6 px plate takes the chip corner, its plate's corner less the inset */
-.ts-title-name-plate-continue {
-  height: 22px;
-  padding: 0 10px;
-  border-radius: var(--pt-radius-sm);
+.ts-title-name-plate .ts-name-prompt-signin {
+  align-self: center;
+  padding: 0 6px;
 }
 
 .ts-title-name-plate-close {
-  width: 22px;
-  height: 22px;
+  width: var(--pt-ctl-h);
   padding: 0;
-  font: 16px/1 var(--pt-text);
-  color: var(--pt-ink-2);
 }
 
-/* the server's refusal sentence (reserved, already in use, the shape rule) hangs under the plate
-   in its own small plate, so the row keeps its height and the sentence is read where the field
-   is; empty it takes no room (the plate is fixed, so it is the sentence's containing block) */
 .ts-title-name-plate-error {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 8px);
   left: 0;
   z-index: 3;
   display: none;
-  padding: 4px 8px;
-  border: 1px solid var(--pt-edge);
+  padding: 10px 14px;
   border-radius: var(--pt-radius);
   background: var(--pt-paper);
-  box-shadow: var(--pt-ring);
-  font: 12px/1.2 var(--pt-text);
-  color: var(--pt-ink);
+  box-shadow: var(--pt-lift);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.2 var(--pt-text);
   white-space: nowrap;
 }
 
@@ -585,82 +490,66 @@
   display: block;
 }
 
-@media (max-width: 1180px) {
-  .ts-title-name-plate-field {
-    width: 150px;
+/* a small laptop: the two filled words become their glyphs, and stay as the keys' spoken names */
+@media (max-width: 1359px) {
+  .pt-viewer.is-editor {
+    --ts-band-r: calc(550px + 90px * (var(--ts-text) - 1) + var(--ts-inbox-r));
   }
-}
 
-/* ---- Round 1 of the next program (docs/NEXT.md 4.1.3 item 13) ---- */
+  :root[data-ui-size='compact'] .pt-viewer.is-editor {
+    --ts-band-r: calc(494px + 80px * (var(--ts-text) - 1) + var(--ts-inbox-r));
+  }
 
-/* One status phrase (audit-clutter 81; brand C rule 7): from 1280 px up, where the Last edit words
-   are drawn, the save words leave the screen while the cell reads All changes saved, so the row
-   shows "Last edit just now" alone; Saving, the retry word, Offline and Reconnecting show as they
-   did, since `data-state` is then not `saved`. The words stay in the cell, clipped, for the live
-   region and the walk's readers. Under 1280 px the Last edit words are hidden and the save words
-   are the one phrase. */
-@media (min-width: 1280px) {
-  .ts-title-row:has(.ts-title-clock-words:not(:empty))
-    .ts-title-save[data-state='saved']
-    .ts-title-save-live {
+  .ts-title-share .pt-lb,
+  .ts-title-present .pt-lb {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
-    white-space: nowrap;
   }
 
-  .ts-title-row:has(.ts-title-clock-words:not(:empty))
-    .ts-title-save[data-state='saved']
-    .ts-title-save-words::after {
-    display: none;
+  .pt-ib.ts-title-share {
+    width: var(--pt-ctl-h);
+    padding: 0;
+  }
+
+  .ts-title-name,
+  .ts-title-field {
+    max-width: 200px;
   }
 }
 
-.ts-title-save {
-  position: relative;
-}
-
-/* Sign In as text after Share (NEXT.md 4.1.2, B's graft): a quiet text button in ink, the
-   share's height, no frame until hover; its box keeps the row's 12 px inset as Share's did */
-.pt-ib.is-text.ts-title-signin {
-  height: var(--pt-ctl-h, 32px);
-  padding: 0 8px;
-  border-color: transparent;
-  color: var(--pt-ink);
-  white-space: nowrap;
-}
-
-/* the More key, drawn under 480 px alone */
-.pt-ib.ts-title-more {
-  display: none;
-  color: var(--pt-ink-2);
-}
-
-/* Under 480 px (NEXT.md 4.1.3 item 13; audit-brand-surfaces proposal 3): the row keeps the mark,
-   the deck name at 96 px or more, the clock and the save glyph on the left, and Slideshow as a
-   32 px key, Share as a 32 px key and More on the right. The presence slot, Assist, the comments
-   and side panel glyphs, the inbox, Sign In and the Slideshow arrow fold into More, whose rows run
-   what each did (TitleRow.tsx `titleMoreItems`). The name takes what the row leaves, up to the
-   900 px block's 160 px. The phone editor moves the first five to the 720 px block below. */
-/* The phone editor (NEXT.md 4.1.3 item 18; PhoneEditor.css): under 720 px Assist, the comments
-   and side panel glyphs, the presence slot and the inbox fold into More, so the row holds the
-   name, Slideshow, Share, Sign In and More */
 @media (max-width: 719px) {
+  .ts-title-name-plate {
+    top: var(--pt-title-h);
+  }
+}
+
+@media (max-width: 799px) {
   .ts-title-r > .ts-presence,
-  .ts-title-r > .ts-title-slot {
+  .ts-title-r > .ts-title-slot,
+  .ts-title-l > .ts-title-clock-slot {
     display: none;
   }
 
   .pt-ib.ts-title-more {
     display: inline-flex;
   }
+
+  .ts-title-name-plate-field {
+    width: 140px;
+  }
 }
 
 @media (max-width: 479px) {
   .ts-title-row {
-    padding: 0 8px 0 6px;
+    gap: 4px;
+  }
+
+  .ts-title-l,
+  .ts-title-r {
+    gap: 2px;
   }
 
   .ts-title-r > .pt-ib.ts-title-signin,
@@ -669,12 +558,19 @@
   }
 
   .ts-title-slideshow > .pt-ib.is-solid.ts-title-present {
-    width: 30px;
+    width: var(--pt-ctl-h);
     padding: 0;
-    justify-content: center;
+  }
+}
+
+/* on the narrowest phones the name gives way, so the save state keeps clear of Share */
+@media (max-width: 359px) {
+  .ts-title-name {
+    min-width: 28px;
   }
 
-  .ts-title-name-plate-field {
-    width: 120px;
+  /* the site's live editor stands under the site's own mark (try/session.ts) */
+  html[data-framed] .ts-title-home {
+    display: none;
   }
 }

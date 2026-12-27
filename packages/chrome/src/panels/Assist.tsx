@@ -18,17 +18,12 @@ import { cardControl, markChangedWords, rowControl, rowTexts } from './assist-mo
 import './Assist.css';
 
 /**
- * The Assist panel (docs/archive/rounds/PRODUCT.md 6.1; audit-assist 2, 3, 4, 10): the right panel's frame with
- * the first line naming where the text goes, three starter cards when a slide is selected (Tailor
- * for a customer opens the deterministic dialog of section 5 and calls no model; Make it shorter
- * and Write speaker notes call `assist.propose`), a `role="log"` region of asks, cards and
- * sentences, and a composer at the bottom with Enter to send and Shift Enter for a new line. A
- * card is one proposal: the sentence in the seller's words, the before and after with the changed
- * words marked, Accept, Dismiss and Change the ask. Accept runs `assist.accept` through the
- * editor's dispatch, which commits one write labelled "Assist: <sentence>" (one undo step; the
- * controller's handler) and the snackbar reads the sentence with Undo. The frame follows the round
- * five branch's `panels/Chat.tsx`, read and rebuilt. A viewer sees the panel disabled with one
- * sentence; the kill switch's 503 turns the panel into its sentence.
+ * The Assist panel: the slide the asks are about, a `role="log"` region of asks, proposals and
+ * sentences, three starters (Tailor for a customer opens its dialog and calls no model; the other
+ * two call `assist.propose`) and a box where Enter sends and Shift Enter starts a new line. A card
+ * is one proposal with its changed words marked; Accept runs `assist.accept` through the editor's
+ * dispatch, one write and one undo step. A caller who cannot write reads one sentence, and a 503
+ * turns the starters' answer into the server's own sentence.
  */
 export type AssistPanelProps = {
   document: DeckDocument;
@@ -37,14 +32,13 @@ export type AssistPanelProps = {
   dispatch: EditorDispatch;
   /** the caller may write: editors; a commenter or a viewer reads the disabled sentence */
   canWrite: boolean;
-  /** the deck's general access is restricted: the first line says so (6.3) */
+  /** the deck's general access is restricted: the first line says so */
   restricted?: boolean;
   /** the phrase Search the menus handed over ("Ask the assistant: <phrase>") */
   initialPrompt?: string;
   /**
-   * What the deployment's assistant can do (docs/archive/rounds/POLISH.md 2.9 item 113): with `unconfigured` or
-   * `off` the panel draws Tailor for a customer and one sentence, no model starter and no
-   * composer; `model` and `fixture` draw the starters and the box, which stay after every answer.
+   * What the deployment's assistant can do: with `unconfigured` or `off` the panel draws Tailor
+   * for a customer and one sentence, no model starter and no box; `model` and `fixture` draw both.
    * Absent reads as `model`.
    */
   mode?: AssistMode;
@@ -91,9 +85,7 @@ export function AssistPanel({
   const log = useRef<HTMLUListElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
 
-  /* the box takes the focus once the panel is on screen (docs/archive/rounds/POLISH.md 2.9 item 118; audit-assist
-     item 17: Enter after the Ask row sent nothing because the focus stayed on the body): after a
-     tick, since the panel's frame places itself before its fields can take focus */
+  /* the box takes the focus once the panel is on screen, a tick after the frame places itself */
   useEffect(() => {
     if (initialPrompt !== undefined && initialPrompt !== '') setDraft(initialPrompt);
     const timer = window.setTimeout(() => box.current?.focus(), 0);
@@ -199,8 +191,7 @@ export function AssistPanel({
       </Panel>
     );
   }
-  /* a deployment without a model (item 113): Tailor for a customer and one sentence, since Tailor
-     calls no model; the finder offers no Ask row either */
+  /* a deployment without a model keeps Tailor, which calls none */
   if (mode === 'unconfigured' || mode === 'off') {
     return (
       <Panel
@@ -214,15 +205,12 @@ export function AssistPanel({
             <li>
               <button
                 type="button"
-                className="ts-assist-starter"
+                className="pt-ib is-text is-soft ts-assist-starter"
                 data-control="panel.assist.starter.tailor"
                 onClick={onTailor}
                 {...tipProps({ name: ASSIST.starters.tailor, doc: ASSIST.starters.tailorDoc })}
               >
-                <span>
-                  <b>{ASSIST.starters.tailor}</b>
-                  <span>{ASSIST.starters.tailorDoc}</span>
-                </span>
+                <span className="pt-lb">{ASSIST.starters.tailor}</span>
               </button>
             </li>
           </ul>
@@ -241,21 +229,18 @@ export function AssistPanel({
       <li>
         <button
           type="button"
-          className="ts-assist-starter"
+          className="pt-ib is-text is-soft ts-assist-starter"
           data-control="panel.assist.starter.tailor"
           onClick={onTailor}
           {...tipProps({ name: ASSIST.starters.tailor, doc: ASSIST.starters.tailorDoc })}
         >
-          <span>
-            <b>{ASSIST.starters.tailor}</b>
-            <span>{ASSIST.starters.tailorDoc}</span>
-          </span>
+          <span className="pt-lb">{ASSIST.starters.tailor}</span>
         </button>
       </li>
       <li>
         <button
           type="button"
-          className="ts-assist-starter"
+          className="pt-ib is-text is-soft ts-assist-starter"
           data-control="panel.assist.starter.shorter"
           disabled={busy}
           onClick={() => propose('shorter', '')}
@@ -264,25 +249,19 @@ export function AssistPanel({
             doc: ASSIST.starters.shorterDoc,
           })}
         >
-          <span>
-            <b>{ASSIST.starters.shorter}</b>
-            <span>{ASSIST.starters.shorterDoc}</span>
-          </span>
+          <span className="pt-lb">{ASSIST.starters.shorter}</span>
         </button>
       </li>
       <li>
         <button
           type="button"
-          className="ts-assist-starter"
+          className="pt-ib is-text is-soft ts-assist-starter"
           data-control="panel.assist.starter.notes"
           disabled={busy}
           onClick={() => propose('notes', '')}
           {...tipProps({ name: ASSIST.starters.notes, doc: ASSIST.starters.notesDoc })}
         >
-          <span>
-            <b>{ASSIST.starters.notes}</b>
-            <span>{ASSIST.starters.notesDoc}</span>
-          </span>
+          <span className="pt-lb">{ASSIST.starters.notes}</span>
         </button>
       </li>
     </ul>
@@ -409,9 +388,6 @@ export function AssistPanel({
             {off}
           </p>
         ) : null}
-        {/* the starters stay after every answer (docs/archive/rounds/POLISH.md 2.9 item 113; VERIFICATION.md
-            "Polish round, pass 1" finding 13: after Make it shorter the panel drew none until it
-            was reopened), at the bottom of the log area (item 118) */}
         {slide !== undefined ? starters : null}
         {busy ? (
           <p className="ts-assist-busy" role="status" data-control="panel.assist.busy">
@@ -446,7 +422,7 @@ export function AssistPanel({
           />
           <button
             type="button"
-            className="pt-ib is-text"
+            className={cn('pt-ib is-text', draft.trim() !== '' && 'is-solid')}
             disabled={busy || draft.trim() === '' || slide === undefined}
             data-control="panel.assist.send"
             onClick={submit}

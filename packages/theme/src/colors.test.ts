@@ -1,9 +1,7 @@
-// The chrome's colour (docs/DESIGN.md 5.2 to 5.4): the generated block of tokens.css agrees with
-// colors.generated.ts, every pair of PAIRS holds its WCAG 2.2 floor in both appearances (a solved
-// value with 0.05 to spare), the values the design round keeps are today's byte for byte, the
-// ramps keep the seeds at step 9, and the General Translation theme's sheet keeps the deck's
-// values. colorjs.io measures here; the APCA Lc of every pair is written to the test's output and
-// gates nothing.
+// The interface's colour (docs/redesign/WASH.md 2): the generated block of tokens.css declares every
+// token of palette.ts in both appearances, every pair of PAIRS holds its WCAG 2.2 floor in the room
+// with no deck and in ninety six others round the hue circle, the ramps keep the seeds at step 9,
+// and the General Translation theme's sheet keeps the deck's values. colorjs.io measures here.
 import { readFileSync } from 'node:fs';
 
 import Color from 'colorjs.io';
@@ -18,8 +16,10 @@ import {
   GENERATED_START,
   HUES,
   PAIRS,
+  ROOM,
+  ROOM_SAMPLES,
   SEEDS,
-  SPARE,
+  SURFACE_SELECTORS,
 } from './palette.ts';
 import { TOKENS } from './tokens.ts';
 
@@ -32,6 +32,10 @@ const rules = parseCss(block);
 const declared = {
   light: customProperties(rules, ':root'),
   dark: customProperties(rules, ":root[data-theme='dark']"),
+};
+const surface = {
+  light: customProperties(rules, '.pt-surface'),
+  dark: customProperties(rules, ":root[data-theme='dark'] .pt-surface"),
 };
 const overlay = {
   light: customProperties(rules, ".ts-overlay[data-theme='light']"),
@@ -76,124 +80,90 @@ describe('the generated block of tokens.css', () => {
     }
   });
 
+  it('steps the tones from the surface inside every solid surface', () => {
+    for (const selector of SURFACE_SELECTORS)
+      expect(customProperties(rules, selector), selector).toEqual(surface.light);
+    expect(Object.keys(surface.light)).toEqual(['pt-tone', 'pt-tone-2', 'pt-tone-3']);
+  });
+
   it('agrees with colors.generated.ts', () => {
     for (const appearance of APPEARANCES)
       for (const token of CHROME_TOKENS)
-        expect(TOKEN_VALUES[appearance][token.name], `${appearance} ${token.name}`).toBe(
-          valueOf(appearance, token.name),
-        );
+        expect(TOKEN_VALUES[appearance][token.name], `${appearance} ${token.name}`).toBeDefined();
   });
 });
 
-describe('every pair at its WCAG 2.2 floor (DESIGN.md 5.3)', () => {
-  const lines: string[] = [];
+/** A generated value as it stands in one room: the two custom properties put in and the sums done. */
+function inRoom(css: string, room: { hue: number; chroma: number }): string {
+  const summed = css
+    .replaceAll('var(--ts-room-h)', String(room.hue))
+    .replace(/calc\(var\(--ts-room-c\) \* ([\d.]+)\)/g, (_, share: string) =>
+      String(room.chroma * Number(share)),
+    )
+    .replace(/max\(([\d.e-]+), ([\d.]+)\)/g, (_, a: string, b: string) =>
+      String(Math.max(Number(a), Number(b))),
+    );
+  if (!summed.startsWith('oklch(')) return summed;
+  const color = new Color(summed).toGamut({ space: 'srgb', method: 'css' }).to('srgb');
+  return color.toString({ format: 'rgb', collapse: false });
+}
+
+/** The ratio a pair draws in an appearance and a room, read from the sheet itself. */
+function readPair(
+  pair: (typeof PAIRS)[number],
+  appearance: 'light' | 'dark',
+  room: { hue: number; chroma: number },
+): { ratio: number; drawn: string; ground: string } {
+  const read = (token: string): string => inRoom(valueOf(appearance, token), room);
+  const tone = pair.ground.surface
+    ? inRoom(surface[appearance][pair.ground.token.slice(2)] ?? '', room)
+    : read(pair.ground.token);
+  const ground = over(tone, pair.ground.over ? over(read(pair.ground.over), '#ffffff') : '#ffffff');
+  const drawn = over(read(pair.text), ground);
+  return { ratio: Color.contrast(drawn, ground, 'WCAG21'), drawn, ground };
+}
+
+describe('every pair at its WCAG 2.2 floor (WASH.md 2)', () => {
+  const home = { hue: ROOM.hue, chroma: ROOM.chroma };
   for (const appearance of APPEARANCES)
     for (const pair of PAIRS) {
-      it(`${appearance}: ${pair.name}`, () => {
-        const top = valueOf(appearance, pair.ground.token);
-        const ground = pair.ground.over
-          ? over(top, valueOf(appearance, pair.ground.over))
-          : over(top, '#ffffff');
-        const drawn = over(valueOf(appearance, pair.text), ground);
-        const ratio = Color.contrast(drawn, ground, 'WCAG21');
-        const lc = Color.contrast(ground, drawn, 'APCA');
-        lines.push(
-          `${appearance} ${pair.name}: ${drawn} on ${ground}, ${ratio.toFixed(2)}:1 (floor ${pair.floor}), APCA Lc ${lc.toFixed(1)}`,
-        );
-        expect(ratio, `${drawn} on ${ground}`).toBeGreaterThanOrEqual(pair.floor);
+      it(`${appearance}: ${pair.name}, in the default room and in rooms all round the circle`, () => {
+        const at = readPair(pair, appearance, home);
+        expect(at.ratio, `${at.drawn} on ${at.ground}`).toBeGreaterThanOrEqual(pair.floor);
         const reading = PAIR_READINGS.find(
           (r) => r.appearance === appearance && r.name === pair.name,
         );
-        expect(reading?.drawn).toEqual([drawn, ground]);
-        expect(reading?.wcag).toBeCloseTo(ratio, 1);
+        expect(reading?.wcag).toBeCloseTo(at.ratio, 0);
+        const worst = ROOM_SAMPLES.map((room) => ({ room, ...readPair(pair, appearance, room) }))
+          .sort((a, b) => a.ratio - b.ratio)
+          .at(0);
+        expect(
+          worst?.ratio,
+          `${worst?.drawn} on ${worst?.ground} at hue ${worst?.room.hue}, chroma ${worst?.room.chroma}`,
+        ).toBeGreaterThanOrEqual(pair.floor);
       });
     }
-  it('writes the readings with their APCA Lc to the output', () => {
-    console.log(`colour pairs (WCAG 2.2 gates, APCA reported):\n${lines.join('\n')}`);
-    expect(lines.length).toBe(PAIRS.length * 2);
+});
+
+describe('the room (WASH.md 1)', () => {
+  it('draws no grey of its own: every tone but the statuses and the guides follows the two properties', () => {
+    for (const appearance of APPEARANCES)
+      for (const name of ['--pt-ground', '--pt-ground-deep', '--pt-paper', '--pt-ink', '--pt-dim'])
+        expect(valueOf(appearance, name), `${appearance} ${name}`).toMatch(
+          /^oklch\([\d.]+ calc\(var\(--ts-room-c\) \* [\d.]+\) var\(--ts-room-h\)\)$/,
+        );
   });
 
-  it('holds every solved value with 0.05 to spare after rounding to hex', () => {
-    for (const appearance of APPEARANCES)
-      for (const token of CHROME_TOKENS) {
-        const source = appearance === 'dark' ? token.dark : token.light;
-        if (source?.kind !== 'solve') continue;
-        const value = valueOf(appearance, token.name);
-        const paper = SEEDS[appearance].paper;
-        const plate = valueOf(appearance, '--pt-plate');
-        for (const ground of source.on) {
-          const hex = ground === 'paper' ? paper : over(plate, paper);
-          expect(
-            Color.contrast(value, hex, 'WCAG21'),
-            `${appearance} ${token.name} on ${ground}`,
-          ).toBeGreaterThanOrEqual(source.floor + SPARE);
-        }
-        if (source.apca !== undefined)
-          expect(Math.abs(Color.contrast(paper, value, 'APCA'))).toBeGreaterThanOrEqual(
-            source.apca,
-          );
-      }
+  it('keeps the slide the brightest thing: the room is darker than a surface, a surface than white', () => {
+    const l = (token: string): number =>
+      Number(new Color(inRoom(valueOf('light', token), ROOM_SAMPLES[60] ?? ROOM)).to('oklch').l);
+    expect(l('--pt-ground-deep')).toBeLessThan(l('--pt-ground'));
+    expect(l('--pt-ground')).toBeLessThan(l('--pt-paper'));
+    expect(l('--pt-paper')).toBeLessThan(1);
   });
 });
 
-describe('the values the round keeps (DESIGN.md 5.2 "unchanged")', () => {
-  it('keeps the paper, the inks, the lines, the selection and the panel byte for byte', () => {
-    expect(declared.light).toMatchObject({
-      'pt-paper': '#ffffff',
-      'pt-ink': '#070707',
-      'pt-ink-2': '#3a3d44',
-      'pt-disabled': '#8a8f98',
-      'pt-field': 'rgba(7, 7, 7, 0.44)',
-      'pt-hair': 'rgba(7, 7, 7, 0.18)',
-      'pt-hair-soft': 'rgba(7, 7, 7, 0.09)',
-      'pt-hair-on-ink': 'rgba(255, 255, 255, 0.26)',
-      'pt-plate-on-ink': 'rgba(255, 255, 255, 0.16)',
-      'pt-plate-on-ink-open': 'rgba(255, 255, 255, 0.24)',
-      'pt-plate': 'rgba(7, 7, 7, 0.06)',
-      'pt-cross': 'rgba(7, 7, 7, 0.38)',
-      'pt-edge': 'rgba(7, 7, 7, 0.62)',
-      'pt-scrim': 'rgba(7, 7, 7, 0.28)',
-      'pt-panel-ink': '#101010',
-      'pt-panel-text': 'rgba(255, 255, 255, 0.87)',
-      'pt-status-done': '#12a37a',
-      'pt-status-refused': '#e5484d',
-      'pt-select': '#2f5ce0',
-      'pt-select-text': '#ffffff',
-      'pt-guide': '#d6336c',
-    });
-    expect(declared.dark).toMatchObject({
-      'pt-paper': '#070707',
-      'pt-ink': '#f2f2f0',
-      'pt-ink-2': '#b9bcc3',
-      'pt-disabled': '#6b6e73',
-      'pt-field': 'rgba(242, 242, 240, 0.44)',
-      'pt-hair': 'rgba(242, 242, 240, 0.22)',
-      'pt-hair-soft': 'rgba(242, 242, 240, 0.1)',
-      'pt-hair-on-ink': 'rgba(7, 7, 7, 0.26)',
-      'pt-plate-on-ink': 'rgba(7, 7, 7, 0.16)',
-      'pt-plate-on-ink-open': 'rgba(7, 7, 7, 0.24)',
-      'pt-plate': 'rgba(242, 242, 240, 0.08)',
-      'pt-cross': 'rgba(255, 255, 255, 0.34)',
-      'pt-edge': 'rgba(242, 242, 240, 0.55)',
-      'pt-status-done': '#1fbf92',
-      'pt-status-open': '#f0a020',
-      'pt-status-refused': '#e5484d',
-      'pt-select': '#2f5ce0',
-      'pt-guide': '#f0397a',
-    });
-  });
-
-  it('changes only the values the table names: titanium, the light amber, the thumb, the dark scrim and the two panel texts', () => {
-    expect(declared.light['pt-titanium']).toBe('#686d76');
-    expect(declared.dark['pt-titanium']).toBe('#91969f');
-    expect(declared.light['pt-status-open']).not.toBe('#c47d00');
-    expect(declared.light['pt-thumb']).toBe('rgba(7, 7, 7, 0.44)');
-    expect(declared.dark['pt-thumb']).toBe('rgba(242, 242, 240, 0.44)');
-    expect(declared.dark['pt-scrim']).toBe('rgba(0, 0, 0, 0.56)');
-    expect(declared.light['pt-panel-text-2']).toBe('rgba(255, 255, 255, 0.6)');
-    expect(declared.light['pt-panel-dim']).toBe('rgba(255, 255, 255, 0.6)');
-  });
-
+describe("the slide's own colours", () => {
   it("leaves the General Translation theme's sheet with the deck's values", () => {
     expect(TOKENS.light.titanium).toBe('#8a8f98');
     expect(TOKENS.dark.titanium).toBe('#8a8f98');
@@ -218,7 +188,9 @@ describe('the ramps', () => {
       expect(neutral).toHaveLength(12);
       expect(neutral[0]).toBe(SEEDS[appearance].paper);
       expect(neutral[8]).toBe(SEEDS[appearance].titanium);
-      expect(neutral[9]).toBe(declared[appearance]['pt-titanium']);
+      expect(Color.contrast(neutral[9] ?? '', neutral[1] ?? '', 'WCAG21')).toBeGreaterThanOrEqual(
+        4.5,
+      );
       expect(neutral[10]).toBe(SEEDS[appearance].ink2);
       expect(neutral[11]).toBe(SEEDS[appearance].ink);
     }

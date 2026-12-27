@@ -5,12 +5,14 @@
 // (apps/studio/src/page-parts/open-page.tsx). The shapes both sides name are here. No `node:`.
 
 /** The version of a view's markup. A page draws no view of another version. */
-export const LINK_VIEW_FORMAT = 1;
+export const LINK_VIEW_FORMAT = 2;
 
 /** What every holder of a live link may see of the deck before the server answers. */
 export type LinkView = {
   format: typeof LINK_VIEW_FORMAT;
   title: string;
+  /** the hue and the chroma the interface takes from the slide (docs/redesign/WASH.md 2) */
+  room: { h: number; c: number };
   /** the first shown slide in its sheet, as the editor's stage draws it */
   html: string;
 };

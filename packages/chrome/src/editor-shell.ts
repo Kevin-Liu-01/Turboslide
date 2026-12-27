@@ -54,7 +54,7 @@ import type { EditorDispatch } from './dispatch';
 import type { DitherWorkerLike } from './inspector/dither';
 import type { ControlContext } from './inspector/props';
 import type { ArtifactRun, ExportDownload } from './ExportReportCard';
-import type { ExportCapabilities, ExportProgress } from './ExportMenu';
+import type { ExportCapabilities, ExportProgress } from './export-run';
 import type {
   BlockFamily,
   CommentsDisplay,
@@ -71,7 +71,6 @@ import { SNACKBARS } from './menus/strings';
 import type { TailKind } from './menus/toolbar-tails';
 import { freeBlockId } from './palette-data';
 import type { PaletteEntry } from './palette-data';
-import type { SaveState } from './StatusChip';
 import {
   cellsInRange,
   cellsWithAlign,
@@ -92,6 +91,9 @@ import {
  * steps and the shell still renders every row with the fields it has. Pure apart from the
  * types: no React, no DOM, so `editor-shell.test.ts` runs in Node.
  */
+
+/** What the deck's save is doing, as the title row and `describe().state` read it. */
+export type SaveState = 'saved' | 'unsaved' | 'saving' | 'conflict' | 'offline';
 
 /** The marks of the caret's run (SPEC-2 2.2.1 to 2.2.6): the schema's own type. */
 export type { RunMarks };
@@ -1076,6 +1078,8 @@ export const DIALOG_IDS = [
   'logo',
   /* Slide > Transition (HTML-SLIDES-DESIGN 2.5) */
   'transition',
+  /* View > Customize (docs/redesign/WASH.md 8): a window beside the slide, not over it */
+  'customize',
 ] as const;
 export type DialogId = (typeof DIALOG_IDS)[number];
 
@@ -1106,6 +1110,8 @@ export function dialogIdOf(title: string, itemId?: string): DialogId | null {
       return 'logo';
     case 'Transition':
       return 'transition';
+    case 'Customize':
+      return 'customize';
     case 'Slide numbers':
       return 'slideNumbers';
     case 'Playback':
@@ -3479,9 +3485,6 @@ export function readLastLayout(value: string | null): LayoutId | null {
 
 /** The storage key of the last layout picked for New slide (SPEC 5.3). */
 export const LAST_LAYOUT_STORAGE = 'ts-last-layout';
-
-/** The storage key of the chrome appearance (SPEC 1.4): light, dark or match. */
-export const APPEARANCE_STORAGE = 'ts-chrome-appearance';
 
 /** The storage key of the per browser toggles (snap to grid, show ids, spellcheck, sections). */
 export const SETTINGS_STORAGE = 'ts-editor-settings';

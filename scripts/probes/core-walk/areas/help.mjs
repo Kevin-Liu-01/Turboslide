@@ -25,9 +25,7 @@ export async function run(t) {
     async () => {
       await t.menuPath('help', 'help.help');
       await t.waitControl('dialog.help', 8000);
-      const howTos = await t.count(
-        '[data-control="dialog.help"] ol li, [data-control="dialog.help"] .ts-dialog-howto li',
-      );
+      const howTos = await t.count('[data-control="dialog.help"] ol li');
       await t.clickControl('dialog.help.done');
       const gone = await t.waitGone('[data-control="dialog.help"]', 4000);
       return { ok: howTos >= 5 && gone, observed: `how-tos ${howTos}; closed ${gone}` };

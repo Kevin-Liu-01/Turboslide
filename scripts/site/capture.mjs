@@ -9,8 +9,8 @@
 //   node scripts/site/capture.mjs --base http://localhost:4870 [--only hero|viewer|figures]
 //        [--hero /edit/<deck>] [--out <dir>]
 //
-// The hero: the editor at the hero box's size, 1280 by 640 (the box at 1440) and 358 by 560 (the
-// phone's box), device scale 2, in both appearances, after its first frame. `--hero` names the
+// The hero: the editor at the hero box's size, 1040 by 520 (the box at 1440 by 900) and 342 by 560
+// (the phone's box), and for /about 1280 by 640 and 358 by 560, device scale 2, in both appearances, after its first frame. `--hero` names the
 // page: the hero step's `/try?frame=1&still=1` by default, or a stored deck's share link
 // (`/s/<token>`, which signs the browser in to the deck and opens `/edit/<id>`). A tmp store's
 // notice ("Edits on this copy of Turboslide are lost when it restarts.") is a dev server's alone
@@ -24,6 +24,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { openMenu } from '../probes/menus.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const require = createRequire(join(ROOT, 'package.json'));
@@ -102,15 +103,13 @@ async function settle(tab) {
 
 /** Hides the tmp store's notice, which a deployment never draws. */
 async function hideDevNotice(tab) {
-  await tab.evaluate(() => {
-    for (const el of document.querySelectorAll('body *'))
-      if (el.childElementCount === 0 && /lost when it restarts/.test(el.textContent ?? ''))
-        (el.parentElement ?? el).style.visibility = 'hidden';
-  });
+  await tab.addStyleTag({ content: '.ts-banner[data-state="hosting"] { visibility: hidden }' });
 }
 
 async function hero(browser) {
   const sizes = [
+    { name: '1040', width: 1040, height: 520, mobile: false },
+    { name: '342', width: 342, height: 560, mobile: true },
     { name: '1280', width: 1280, height: 640, mobile: false },
     { name: '358', width: 358, height: 560, mobile: true },
   ];
@@ -167,8 +166,8 @@ async function viewer(browser) {
  * (the hero's stand-in client, the Swiss theme, five slides), so the browser owns a stored deck
  * and the title row, the Share dialog and the download menu answer as they do for its owner. A
  * figure with a `phone` crop gets a narrower cut of the same capture for 720 px and under. `open`
- * puts the window in the state the figure shows; `clip` is the crop in CSS pixels, or a selector
- * whose box is the crop; `leader` names one control whose centre the figure's leader points at,
+ * puts the window in the state the figure shows; `clip` is the crop in CSS pixels, a selector
+ * whose box is the crop, or a function of the page that measures it; `leader` names one control whose centre the figure's leader points at,
  * measured as a share of each crop's width and written to the manifest with the sizes.
  */
 const FIGURE_SLIDES = [
@@ -320,20 +319,48 @@ async function figuresDeck(browser) {
   return { edit, deckId: edit.replace(/^\/edit\//, ''), state };
 }
 
+/** The union of the drawn boxes a selector matches, grown by `pad`, inside the 1440 by 900 window. */
+const around = (selector, pad) => async (tab) => {
+  const boxes = await tab.evaluate(
+    (query) =>
+      [...document.querySelectorAll(query)]
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.height > 0)
+        .map((r) => [r.left, r.top, r.right, r.bottom]),
+    selector,
+  );
+  if (boxes.length === 0) throw new Error(`nothing drawn matches ${selector}`);
+  const x = Math.max(0, Math.min(...boxes.map((b) => b[0])) - pad);
+  const y = Math.max(0, Math.min(...boxes.map((b) => b[1])) - pad);
+  return {
+    x,
+    y,
+    width: Math.min(1440, Math.max(...boxes.map((b) => b[2])) + pad) - x,
+    height: Math.min(900, Math.max(...boxes.map((b) => b[3])) + pad) - y,
+  };
+};
+
+/** The band from one control's left edge, less `pad`, to the window's right edge, `height` high. */
+const rightOf = (control, pad, height) => async (tab) => {
+  const box = await tab.locator(`[data-control="${control}"]`).first().boundingBox();
+  const x = Math.round(box.x - pad);
+  return { x, y: 0, width: 1440 - x, height };
+};
+
 const FIGURES = [
   {
     name: 'editor-top',
     page: 'edit',
-    clip: { x: 0, y: 0, width: 755, height: 112 },
-    phone: { x: 0, y: 0, width: 340, height: 112 },
+    clip: { x: 0, y: 0, width: 755, height: 116 },
+    phone: { x: 0, y: 0, width: 290, height: 68 },
   },
   {
     name: 'title-row-share',
     page: 'edit',
     /* a leader under the figure points at Share; its place is measured, never typed */
     leader: { label: 'Share', control: 'share.open' },
-    clip: { x: 986, y: 0, width: 454, height: 44 },
-    phone: { x: 1136, y: 0, width: 304, height: 44 },
+    clip: { x: 1016, y: 0, width: 424, height: 68 },
+    phone: rightOf('share.open', 12, 68),
   },
   {
     name: 'share-dialog',
@@ -349,12 +376,12 @@ const FIGURES = [
     name: 'file-download',
     page: 'edit',
     open: async (tab) => {
-      await tab.locator('[data-control="menubar.file"]').click();
+      await openMenu(tab, 'file');
       await tab.locator('[data-control="menu.file.download"]').hover();
       await tab.locator('[data-control="menu.file.download.pptx"]').waitFor({ timeout: 30_000 });
       await tab.waitForTimeout(600);
     },
-    clip: { x: 0, y: 65, width: 488, height: 389 },
+    clip: around('[role="menu"], [data-control="menubar.file"]', 16),
   },
   {
     name: 'themes-panel',
@@ -364,12 +391,12 @@ const FIGURES = [
       await tab.locator('[data-control="panel.brand"]').waitFor({ timeout: 30_000 });
       await tab.waitForTimeout(1_000);
     },
-    clip: { x: 1120, y: 112, width: 320, height: 416 },
+    clip: { x: 1120, y: 56, width: 320, height: 416 },
   },
   {
     name: 'viewer-bar',
     page: 'viewer',
-    clip: { x: 806, y: 0, width: 634, height: 52 },
+    clip: { x: 722, y: 0, width: 718, height: 68 },
   },
 ];
 
@@ -396,16 +423,22 @@ async function figures(browser) {
       await hideDevNotice(tab);
       await tab.mouse.move(1439, 899);
       if (figure.open !== undefined) await figure.open(tab);
-      const clip =
-        typeof figure.clip === 'string'
-          ? await tab.locator(figure.clip).first().boundingBox()
-          : figure.clip;
-      const box = {
-        x: Math.round(clip.x),
-        y: Math.round(clip.y),
-        width: Math.round(clip.width),
-        height: Math.round(clip.height),
+      const boxOf = async (clip) => {
+        const at =
+          typeof clip === 'string'
+            ? await tab.locator(clip).first().boundingBox()
+            : typeof clip === 'function'
+              ? await clip(tab)
+              : clip;
+        return {
+          x: Math.round(at.x),
+          y: Math.round(at.y),
+          width: Math.round(at.width),
+          height: Math.round(at.height),
+        };
       };
+      const box = await boxOf(figure.clip);
+      const phone = figure.phone === undefined ? undefined : await boxOf(figure.phone);
       const png = await tab.screenshot({ type: 'png' });
       const crop = (rect) => ({
         left: rect.x * 2,
@@ -425,16 +458,16 @@ async function figures(browser) {
         manifest[figure.name].leader = {
           label: figure.leader.label,
           at: share(box),
-          ...(figure.phone === undefined ? {} : { phoneAt: share(figure.phone) }),
+          ...(phone === undefined ? {} : { phoneAt: share(phone) }),
         };
       }
-      if (figure.phone !== undefined) {
+      if (phone !== undefined) {
         await writeWebp(
           png,
           join(FIGURES_OUT, `${figure.name}-390-${appearance}.webp`),
-          crop(figure.phone),
+          crop(phone),
         );
-        manifest[figure.name].phone = { width: figure.phone.width, height: figure.phone.height };
+        manifest[figure.name].phone = { width: phone.width, height: phone.height };
       }
       await tab.keyboard.press('Escape');
       await tab.keyboard.press('Escape');

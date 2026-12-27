@@ -2,12 +2,10 @@ import { ConfirmDialog } from '../ConfirmDialog';
 import { DIALOGS } from '../menus/dialog-words';
 
 /**
- * Delete forever (gslides-parity SPEC 6.4, 12 "Dialogs"; docs/archive/rounds/PRODUCT.md 3.3): the
+ * Delete forever: the
  * chrome's ConfirmDialog with the 18 px title "Delete <title> forever?" and the lead "This cannot
  * be undone.", one sentence naming what goes, Cancel and the solid Delete Forever. Cancel holds the
- * focus on open, so Enter and Esc keep the deck and the Delete Forever tooltip names no key
- * (docs/FOCUS.md rank 29; the Glyphfield port, PLAN.md wave 1 item 6, Kevin's answer to its
- * question 5: Cancel, as Glyphfield). Presentational: the trash page runs `deck.remove` in
+ * focus on open, so Enter and Esc keep the deck and the Delete Forever tooltip names no key. Presentational: the trash page runs `deck.remove` in
  * `onConfirm` for one deck or for every deck in the trash (`count`); the editor never reaches it.
  * Exported for /decks/trash.
  */

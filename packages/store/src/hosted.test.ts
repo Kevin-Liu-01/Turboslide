@@ -1286,6 +1286,9 @@ describe('hosted stores', () => {
         expect(gt).toEqual({
           appearance: WORKED_DECK.defaults?.appearance ?? WORKED_DECK.brand?.appearance ?? 'dark',
           firstSlide: WORKED_DECK.sections[0]?.slideIds[0] ?? null,
+          // the four slides under the first in a pile (docs/redesign/WASH.md 4), and the theme's id
+          nextSlides: WORKED_DECK.sections.flatMap((section) => section.slideIds).slice(1, 5),
+          theme: WORKED_DECK.theme,
         });
         // the new deck's facts are its stored manifest's (the appearance the template gave it, docs/archive/rounds/PRODUCT.md 4.1)
         const stored = JSON.parse(

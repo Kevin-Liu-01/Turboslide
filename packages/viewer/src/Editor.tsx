@@ -490,6 +490,9 @@ export type EditorOverlayView = {
   sizeReadout: { w: number; h: number } | null;
   /** the moved column's width while a table's column seam is down, in sheet pixels (docs/archive/rounds/RETURN.md 2.4 fix 5) */
   widthReadout: number | null;
+  /** the part of the sheet's plane on screen while the slide is fitted, in sheet pixels; null while
+      it scrolls. The resize handles of an object that reaches past it stay inside it */
+  room: Box | null;
   /** the rulers (SPEC-2 6.1 row 29); null while View > Show ruler is off */
   rulers: RulersView | null;
   /** the deck's guides while View > Guides > Show guides is on */
@@ -3158,9 +3161,7 @@ export function Editor({
 
   /* the zoom centre: the stage scrolls the named sheet point under its centre (SPEC-2 0.81) */
   const pad = present ? SHEET_PAD.present : narrow ? SHEET_PAD.narrow : SHEET_PAD.wide;
-  const fitted = fitSheetAt({ aw: stageSize.width, ah: stageSize.height, pad, zoom });
-  /* the same placement Sheet makes: under the toolbar on a narrow viewport */
-  const fit = narrow && !present && zoom === 'fit' ? { ...fitted, top: pad } : fitted;
+  const fit = fitSheetAt({ aw: stageSize.width, ah: stageSize.height, pad, zoom });
   const k = fit.scale;
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -8008,6 +8009,10 @@ export function Editor({
     rotation: readout?.kind === 'angle' ? readout.value : null,
     sizeReadout: readout?.kind === 'size' ? { w: readout.w, h: readout.h } : null,
     widthReadout: readout?.kind === 'width' ? readout.value : null,
+    room:
+      zoom === 'fit'
+        ? [-fit.left / k, -fit.top / k, stageSize.width / k, stageSize.height / k]
+        : null,
     rulers: showRuler
       ? {
           on: true,
@@ -8099,9 +8104,6 @@ export function Editor({
         onContextMenu={onContextMenuEvent}
         onPointerLeave={() => setPointer(null)}
       >
-        <div className="backdrop" aria-hidden="true">
-          {backdrop ? <img src={backdrop} alt="" /> : null}
-        </div>
         <Sheet
           stageSize={stageSize}
           zoom={zoom}
@@ -8113,6 +8115,10 @@ export function Editor({
           onScroll={takeScroll}
           transitionName={deckTransitionName(deckIdRef.current)}
         >
+          {/* a full picture fills its slide and nothing round it */}
+          <div className="backdrop" aria-hidden="true">
+            {backdrop ? <img src={backdrop} alt="" /> : null}
+          </div>
           {/* the counter follows the deck's Slide numbers (Insert > Slide numbers: on, off, skip
               title slides) the way the show, the PDF and the PowerPoint do through the render's
               slideCounter; the Frame drew it on every slide before (docs/archive/rounds/RETURN.md section 5

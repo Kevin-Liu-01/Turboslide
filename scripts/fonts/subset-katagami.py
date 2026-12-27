@@ -38,10 +38,9 @@ characters. Each unicode-range is read from the cut font's cmap. The metric matc
 faces (Katagami Text Fallback and Katagami Round Fallback over Arial, Katagami Mono Fallback over
 Menlo) come first in the block, so no fallback rule sits between a face's two files.
 
-Katagami Round draws one word, the title's "people" at weight 500 (site.css `.t-display`), so its
-cut is the core file alone with the axis pinned at 500: 15,468 bytes where the whole axis is
-36,152 (Katagami 2.0), preloaded on /home. Another weight of it would be synthesized, so a
-stylesheet that sets one reruns this script with that weight added.
+Katagami Round is the interface's face since 2026-12-24 (docs/redesign/WASH.md 3), at weight 500
+alone: the core file is about 15 KB where the whole axis is 36, and every route preloads it.
+Katagami Text sets the docs' long reading and is not preloaded elsewhere.
 
 A character the release lacks falls through the stack to the system's face, as it did under
 Inter, whose Latin subset lacks the same ones: the half discs of the theme button, the midline
@@ -60,7 +59,9 @@ the release files of https://katagami.kevinliu.studio/fonts/ (SIL OFL 1.1; the R
   curl -O https://katagami.kevinliu.studio/fonts/KatagamiRound.woff2
   .turboslide/venv/bin/python scripts/fonts/subset-katagami.py --src <folder with the three files>
 
-`--check` cuts again in memory and exits 1 when a committed file or the block differs.
+`--only round` cuts the named faces and keeps the committed files, rules and records of the rest,
+for a release that changed one member. `--check` cuts again in memory and exits 1 when a committed
+file or the block differs.
 """
 
 from __future__ import annotations
@@ -82,12 +83,13 @@ OUT = ROOT / 'apps/studio/src/components/site/fonts'
 CSS = OUT / 'katagami.css'
 SOURCE_URL = 'https://katagami.kevinliu.studio/fonts/'
 
-# each face's wght range and files: the interface faces keep the whole axis in a core and an
-# extended file; Katagami Round draws the title's one word at 500 and needs the core alone
+# each face's wght range and files. The interface is set in Katagami Round at 500 and nothing else
+# (docs/redesign/WASH.md 3), so that face is pinned there and declared for every weight: a sheet
+# that asks for another weight gets the drawn 500, never a synthesized one
 FACES = {
     'text': {'file': 'KatagamiText.woff2', 'family': 'Katagami Text', 'weights': (100, 900), 'parts': ('ext', 'core')},
     'mono': {'file': 'KatagamiMono.woff2', 'family': 'Katagami Mono', 'weights': (100, 700), 'parts': ('ext', 'core')},
-    'round': {'file': 'KatagamiRound.woff2', 'family': 'Katagami Round', 'weights': (500, 500), 'parts': ('core',)},
+    'round': {'file': 'KatagamiRound.woff2', 'family': 'Katagami Round', 'weights': (500, 500), 'parts': ('ext', 'core'), 'declared': '100 900'},
 }
 FEATURES = ['calt', 'ccmp', 'locl', 'kern', 'mark', 'mkmk', 'case', 'tnum', 'zero']
 
@@ -252,8 +254,7 @@ def wrap_range(unicode_range: str) -> str:
     return '  unicode-range:\n' + '\n'.join(lines) + '\n'
 
 
-def face_rule(family: str, file: str, unicode_range: str, weights: tuple[int, int]) -> str:
-    weight = str(weights[0]) if weights[0] == weights[1] else f'{weights[0]} {weights[1]}'
+def face_rule(family: str, file: str, unicode_range: str, weight: str) -> str:
     return (
         '@font-face {\n'
         f"  font-family: '{family}';\n"
@@ -266,7 +267,23 @@ def face_rule(family: str, file: str, unicode_range: str, weights: tuple[int, in
     )
 
 
-def build(src: Path) -> tuple[dict[str, bytes], str, dict]:
+def declared_weight(spec: dict) -> str:
+    low, high = spec['weights']
+    return spec.get('declared') or (str(low) if low == high else f'{low} {high}')
+
+
+def kept(key: str) -> tuple[str, list[str], dict]:
+    """A face as committed: its fallback rule, its rules and its record."""
+    family = FACES[key]['family']
+    text = CSS.read_text(encoding='utf-8')
+    rules = [f'@font-face {{{body}}}\n' for body in re.findall(r'@font-face \{(.*?)\}\n', text, re.S)]
+    mine = [rule for rule in rules if f"font-family: '{family}';" in rule]
+    fallback = next(rule for rule in rules if f"font-family: '{family} Fallback';" in rule)
+    record = json.loads((OUT / 'katagami.json').read_text(encoding='utf-8'))
+    return fallback, mine, record['faces'][key]
+
+
+def build(src: Path, only: set[str]) -> tuple[dict[str, bytes], str, dict]:
     wanted = interface_characters()
     for a, b in KEEP_BLOCKS:
         wanted.update(range(a, b + 1))
@@ -275,6 +292,12 @@ def build(src: Path) -> tuple[dict[str, bytes], str, dict]:
     record: dict = {'source': SOURCE_URL, 'features': FEATURES, 'faces': {}}
     fallbacks: list[str] = []
     for key, spec in FACES.items():
+        if key not in only:
+            fallback, mine, face = kept(key)
+            fallbacks.append(fallback)
+            rules.extend(mine)
+            record['faces'][key] = face
+            continue
         raw = (src / spec['file']).read_bytes()
         source = TTFont(io.BytesIO(raw))
         covered = set(source.getBestCmap())
@@ -299,7 +322,7 @@ def build(src: Path) -> tuple[dict[str, bytes], str, dict]:
             files[name] = data
             drawn = sorted(set(TTFont(io.BytesIO(data)).getBestCmap()) & set(codepoints))
             unicode_range = ranges(drawn)
-            rules.append(face_rule(spec['family'], name, unicode_range, spec['weights']))
+            rules.append(face_rule(spec['family'], name, unicode_range, declared_weight(spec)))
             face_record['files'][name] = {
                 'bytes': len(data),
                 'sha256': hashlib.sha256(data).hexdigest(),
@@ -319,8 +342,9 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument('--src', type=Path, required=True)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--only', nargs='+', choices=sorted(FACES), default=sorted(FACES))
     args = parser.parse_args()
-    files, block, record = build(args.src)
+    files, block, record = build(args.src, set(args.only))
     record_text = json.dumps(record, indent=2) + '\n'
     css = CSS.read_text(encoding='utf-8') if CSS.exists() else ''
     next_css = block

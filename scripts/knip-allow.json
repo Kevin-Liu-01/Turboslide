@@ -397,7 +397,6 @@
     "exports packages/chrome/src/font-picker-model.ts GOOGLE_FONTS_COMMIT",
     "exports packages/chrome/src/inbox/inbox-model.ts actorsWords",
     "exports packages/chrome/src/inbox/inbox-model.ts unreadOf",
-    "exports packages/chrome/src/inspector/fields.tsx Row",
     "exports packages/chrome/src/inspector/geometry.tsx boxOf",
     "exports packages/chrome/src/inspector/geometry.tsx unionOf",
     "exports packages/chrome/src/inspector/icon.tsx Glyph",

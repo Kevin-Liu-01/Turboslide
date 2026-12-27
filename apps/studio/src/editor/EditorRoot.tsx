@@ -7,7 +7,7 @@ import {
   registerStudioAutomation,
   studioAutomationForOwner,
 } from '@turboslide/agent/window/registry';
-import type { ExportCapabilities } from '@turboslide/chrome/ExportMenu';
+import type { ExportCapabilities } from '@turboslide/chrome/export-run';
 import { ContextMenu, contextMenuLabel } from '@turboslide/chrome/ContextMenu';
 import { errorCallbackURL, holdSignInError } from '@turboslide/chrome/auth/auth-model';
 import type { EditorDispatch } from '@turboslide/chrome/dispatch';
@@ -30,6 +30,7 @@ import type {
   IdentityView,
   PictureTarget,
   PresenceParticipant,
+  SaveState,
   ShellSettings,
 } from '@turboslide/chrome/editor-shell';
 import { useEditorShell } from '@turboslide/chrome/editor-shell-context';
@@ -54,7 +55,6 @@ import { usePtShell, usePtStage } from '@turboslide/chrome/shell-context';
 import type { ShellItem, ShellMode, ShellSection } from '@turboslide/chrome/shell-data';
 import { SourceDrawer } from '@turboslide/chrome/SourceDrawer';
 import type { SourceOwnerApi } from '@turboslide/chrome/SourceDrawer';
-import type { SaveState } from '@turboslide/chrome/StatusChip';
 import { TwinStage } from '@turboslide/chrome/TwinStage';
 import { ViewerShell } from '@turboslide/chrome/ViewerShell';
 import { labelFor } from '@turboslide/identity/labels';
@@ -91,7 +91,7 @@ import type { EditorTool } from '@turboslide/viewer/Gestures';
 import type { CaretInfo } from '@turboslide/viewer/InlineText';
 import { GRID_DEFAULT_TILE, GridView } from '@turboslide/viewer/GridView';
 import type { GridTileSize } from '@turboslide/viewer/GridView';
-import { pad2, trimTitle } from '@turboslide/viewer/model';
+import { trimTitle } from '@turboslide/viewer/model';
 import type { ViewerDeck } from '@turboslide/viewer/model';
 import { currentPlayIndex, playList, stepPlayIndex } from '@turboslide/viewer/present/presentModel';
 import type { Selection as StageSelection } from '@turboslide/viewer/Selection';
@@ -109,6 +109,8 @@ import type { PresentHost } from '../components/presentActions';
 import { Slideshow } from '../components/Slideshow';
 import { showStageSize } from '../components/show-stage';
 import { useMountEffect } from '../components/useMountEffect';
+import { useRoom } from '../components/useRoom';
+import { coverRoom, roomOfSlide } from '../page-parts/slide-room';
 import { rememberLinkUrl } from '@turboslide/chrome/dialogs/share-links';
 import type { DeckCreatedDetail, EditorDeck, EditorIdentity } from '../server/write';
 import { reportRouteError } from '../report-errors';
@@ -304,7 +306,7 @@ function toSections(
       return [
         {
           id: slide.id,
-          n: pad2(slide.n),
+          n: String(slide.n),
           title: trimTitle(slide.title),
           kind: slide.kind,
           html: slide.html,
@@ -505,6 +507,7 @@ function openFactsOf(document: EditorDeck['document']): DeckOpenFacts {
     firstSlide: slideIds[0] ?? null,
     revision: document.deck.revision,
     slides: slideIds.length,
+    room: coverRoom(document.deck, document.slides),
   };
 }
 
@@ -723,6 +726,15 @@ export function EditorRoot({
   const deckId = snap.deckId;
   const assetBase = backend.assetBase(deckId);
   const slide = snap.document.slides[snap.activeSlide];
+  /* the window stands in the room of the slide on the stage (docs/redesign/WASH.md 2) */
+  const cover = coverRoom(deck, snap.document.slides);
+  useRoom(deckId, roomOfSlide(deck, slide), cover);
+  /* the deck list draws the deck in its cover's room, so a new background moves the record too */
+  const { h: coverH, c: coverC } = cover;
+  useEffect(() => {
+    if (!draft && backend.recordsRecent)
+      updateDeckFacts(deckId, { room: { h: coverH, c: coverC } });
+  }, [backend, draft, deckId, coverH, coverC]);
   /* the revision every chrome write bases on: the one the controller reports and checks against
      (`reportedRevision`, SPEC-3 3.10), never the document's alone. On the blob tier an ops POST
      answer moves the confirmed revision at once while the document's moves with the checkpoint
@@ -1976,7 +1988,6 @@ export function EditorRoot({
       <ViewerShell
         id={`edit:${deckId}`}
         title={deck.title}
-        count={`${viewerDeck.slides.length} slides`}
         sections={sections}
         modes={MODES}
         /* the URL carries the view (SPEC 6.1): without ?mode the editor opens on the slide, at
@@ -1992,7 +2003,6 @@ export function EditorRoot({
            render, and every move of a show rendered the whole editor twice before its first
            frame (the slide motion round). The effect stays for the moves that skip `select`. */
         onSelect={(id) => controller.setActiveSlide(id)}
-        homeHref="/decks"
         sidebarEdit={sidebarEdit}
         editor={editorInput}
       >
@@ -2370,7 +2380,6 @@ function EditorStage({
             shell.setMode('slide');
             shell.select(id);
           }}
-          lead={`${viewerDeck.slides.length} slides in ${viewerDeck.sections.length} sections.`}
           meta={[
             { key: 'Sections', value: String(viewerDeck.sections.length) },
             { key: 'Slides', value: String(viewerDeck.slides.length) },
@@ -2631,7 +2640,7 @@ function RejectCard({
                   void navigator.clipboard?.writeText(notice.text).catch(() => undefined);
                 }}
               >
-                <span className="pt-lb">Copy text</span>
+                <span className="pt-lb">Copy Text</span>
               </button>
             ) : null}
             <button

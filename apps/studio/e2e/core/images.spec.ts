@@ -26,6 +26,7 @@ import {
   svgFixture,
   pictureImg,
 } from './lib';
+import { openMenu } from '../open-menu';
 
 // Pictures, the spec rows (docs/FOCUS.md 2.4, section 5 ranks 5 and 6, 6.4 `images.*` with the
 // driver core/images.spec.ts): the routes that bring a file into the editor, which the probe
@@ -733,7 +734,7 @@ test(title('images.insert.by-url'), async () => {
   const address = `${origin}/apple-touch-icon.png`;
   /* the row may still be parked on this build (FOCUS.md 3.2): with the switch on it draws */
   const present = async () => {
-    await ctl(page, 'menubar.insert').click();
+    await openMenu(page, 'insert');
     await page.locator('#ts-menu-insert').waitFor({ timeout: 8000 });
     await ctl(page, 'menu.insert.image').hover();
     await page.waitForTimeout(350);
@@ -893,7 +894,7 @@ test(title('images.insert.no-external-banner'), async () => {
   });
   await check('By URL', async () => {
     const reach = async () => {
-      await ctl(page, 'menubar.insert').click();
+      await openMenu(page, 'insert');
       await page.locator('#ts-menu-insert').waitFor({ timeout: 8000 });
       await ctl(page, 'menu.insert.image').hover();
       await page.waitForTimeout(350);
@@ -992,7 +993,7 @@ test(title('images.byurl.preview-contained'), async () => {
   await openEditor(page, deck);
   const origin = new URL(page.url()).origin;
   const reach = async () => {
-    await ctl(page, 'menubar.insert').click();
+    await openMenu(page, 'insert');
     await page.locator('#ts-menu-insert').waitFor({ timeout: 8000 });
     await ctl(page, 'menu.insert.image').hover();
     await page.waitForTimeout(350);
@@ -1066,7 +1067,7 @@ test(title('images.polish.natural-size'), async () => {
   await openEditor(page, deck);
   const origin = new URL(page.url()).origin;
   const reach = async () => {
-    await ctl(page, 'menubar.insert').click();
+    await openMenu(page, 'insert');
     await page.locator('#ts-menu-insert').waitFor({ timeout: 8000 });
     await ctl(page, 'menu.insert.image').hover();
     await page.waitForTimeout(350);

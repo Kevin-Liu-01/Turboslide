@@ -1,12 +1,15 @@
-/* The marquee rectangle (Marquee.tsx), drawn inside the overlay layer in CSS pixels. Line law
-   (SPEC 2.2): one 1px rule; no fill, so the sheet under it stays legible. It never takes the
-   pointer. The colour is --pt-select since round four (gslides-parity round four, the
-   orchestrator's ruling 1; Kevin's directive d): a marquee is an active gesture and reads on a
-   white slide and on a dark photograph alike, where the ink rule of the earlier rounds blended
-   into a dark picture. */
+/* the box a drag on empty slide draws round what it will select */
 .ts-marquee {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--pt-select);
+  border-radius: calc(4px * var(--ts-round));
+  background: color-mix(in oklab, var(--pt-select) 14%, transparent);
+  box-shadow: var(--ts-ring);
   pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .ts-marquee {
+    outline: 2px solid Highlight;
+  }
 }

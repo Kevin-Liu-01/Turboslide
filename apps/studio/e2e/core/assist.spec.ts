@@ -24,6 +24,7 @@ import {
   agentHeaders,
   snackbarText,
 } from './lib';
+import { openMenu } from '../open-menu';
 
 // The assist panel, the spec rows (docs/archive/rounds/PRODUCT.md section 6, 8.1 `assist.rewrite.card-accept-
 // undo`, `assist.notes.draft`, `assist.free-ask.fallback-sentence`, `assist.mark.chip-and-history`
@@ -473,7 +474,7 @@ test(title('assist.tailor.one-pass'), async () => {
   });
   void s0;
   const reach = async (): Promise<boolean> => {
-    await ctl(page, 'menubar.tools').click();
+    await openMenu(page, 'tools');
     await page.locator('#ts-menu-tools').waitFor({ timeout: 8000 });
     const there = await ctl(page, 'menu.tools.tailor')
       .isVisible()
@@ -746,7 +747,7 @@ test(title('assist.polish.agent-sweep'), async () => {
   } else notes.push('assist.propose: no bearer for this origin');
   /* Tools lists Developer under Advanced tools; View > Appearance carries a doc sentence */
   await menuPath(page, 'tools', 'tools.advancedTools').catch(() => undefined);
-  await ctl(page, 'menubar.tools').click();
+  await openMenu(page, 'tools');
   await page.locator('#ts-menu-tools').waitFor({ timeout: 8000 });
   const advancedRow = page.locator('[data-control="menu.tools.advanced"]').first();
   const advancedLabel = (await advancedRow.textContent({ timeout: 3000 }).catch(() => '')) ?? '';
@@ -758,7 +759,7 @@ test(title('assist.polish.agent-sweep'), async () => {
   /* Run an action opens the palette's actions section */
   await menuPath(page, 'tools', 'tools.advancedTools').catch(() => undefined);
   const runRow = await (async () => {
-    await ctl(page, 'menubar.tools').click();
+    await openMenu(page, 'tools');
     await page.locator('#ts-menu-tools').waitFor({ timeout: 8000 });
     await ctl(page, 'menu.tools.advanced')
       .hover({ timeout: 3000 })
@@ -796,7 +797,7 @@ test(title('assist.polish.agent-sweep'), async () => {
     failures.push(`Run an action opened the palette on "${paletteSection}"`);
   /* the Save as template hint has no <title> token; one asset count; the CLI's plural rule are the unit tests' */
   const saveRow = await (async () => {
-    await ctl(page, 'menubar.file').click();
+    await openMenu(page, 'file');
     await page.locator('#ts-menu-file').waitFor({ timeout: 8000 });
     const there = await ctl(page, 'menu.file.saveAsTemplate')
       .isVisible()

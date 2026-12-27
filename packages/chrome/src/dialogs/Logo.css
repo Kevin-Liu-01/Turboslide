@@ -1,144 +1,98 @@
-/* Insert > Logo (dialogs/Logo.tsx; docs/archive/rounds/FEATURES.md 4.3, 4.6): the search field over
-   three groups of 96 px tiles, each tile the mark drawn twice on a paper half and an ink half whose
-   grounds are the kit's two Background colours (set inline, so the dark appearance keeps both
-   halves), the title under it in 12 px, and the foot with the check, the licence row and the source
-   sentence. Katagami Text, hairline tile borders in --pt-hair, the pointed or selected tile in ink,
-   radius 0, no other decoration (docs/brand.md; the Icon dialog's grid is the precedent). Five
-   tiles fit the 640 px card's 592 px body at 1440 and at 1280 (5 by 96 plus 4 by 8 is 512). Tokens
-   only. */
+/* Insert > Logo: one search, then every mark on the deck's paper and on its ink. */
 .ts-logo {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   min-height: 0;
 }
 
-.ts-logo-search {
-  box-sizing: border-box;
-  width: 100%;
-}
-
-/* the groups scroll together under the field in a box of one height, so the dialog keeps its size
-   from open whatever a search answers (docs/archive/rounds/POLISH.md item 39: it grew from 525 to 727 px when
-   results arrived); the foot stays in view; the room at the bottom keeps the last row's titles
-   whole when the box scrolls to its end */
+/* one height for every answer, so a search moves nothing under it */
 .ts-logo-groups {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  align-content: flex-start;
-  gap: 14px;
-  height: 348px;
-  overflow-y: auto;
-  padding: 0 2px 10px 0;
+  gap: 24px;
+  height: min(420px, 40vh);
+  margin: 0 -8px;
+  padding: 8px;
 }
 
 .ts-logo-group {
   display: flex;
   flex-direction: column;
   flex: 0 0 auto;
-  gap: 6px;
+  gap: 12px;
 }
 
-/* the group labels in sentence case, the dialog's own words (item 46; the picker title's capitals
-   are the shape picker's) */
 .ts-logo-group > .ts-picker-title {
-  font-size: 12px;
-  letter-spacing: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--pt-dim);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.4 var(--pt-text);
   text-transform: none;
 }
 
+/* five to a row: an arrow up or down moves by five */
 .ts-logo-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, 96px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: start;
-  gap: 8px;
+  gap: 20px 16px;
   outline: none;
 }
 
 .ts-logo-tile {
-  appearance: none;
-  box-sizing: border-box;
-  width: 96px;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--pt-hair);
-  border-radius: 0;
-  background: none;
-  color: var(--pt-ink);
-  font: 12px/1.3 var(--pt-text);
   text-align: center;
-  cursor: pointer;
 }
 
-.ts-logo-tile:hover {
-  border-color: var(--pt-edge);
-}
-
-/* the selected tile: an ink ring, the one the arrows move and Enter inserts */
-.ts-logo-tile.is-active,
-.ts-logo-tile:focus-visible {
-  border-color: var(--pt-ink);
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
-}
-
-/* the pair outside a tile (the Tailor dialog's Find button): the two halves in a hairline frame */
-.ts-logo-pair {
+.ts-logo-pic {
   display: flex;
   flex-direction: column;
-  width: 96px;
-  border: 1px solid var(--pt-hair);
+  border-radius: var(--pt-radius);
+  overflow: hidden;
 }
 
-/* a half: 96 by 60, its ground set inline from the kit; the mark centred at up to 56 px */
+/* the ground of each half is set inline from the deck */
 .ts-logo-half {
   box-sizing: border-box;
-  height: 60px;
   display: grid;
   place-items: center;
+  height: 64px;
   overflow: hidden;
 }
 
 .ts-logo-mark {
   display: block;
-  max-width: 88px;
-  max-height: 56px;
   width: auto;
+  max-width: 88px;
   height: auto;
+  max-height: 40px;
   object-fit: contain;
 }
 
-/* a mono mark tinted with the kit's text colour: the file is the mask, the colour the fill */
+/* a mono mark tinted with the deck's text colour: the file is the mask, the colour the fill */
 .ts-logo-mark.is-tinted {
-  width: 56px;
-  height: 56px;
+  width: 40px;
+  height: 40px;
   background-color: var(--ts-logo-tint, currentColor);
   -webkit-mask: var(--ts-logo-mask) center / contain no-repeat;
   mask: var(--ts-logo-mask) center / contain no-repeat;
 }
 
-/* the GT mark of the default kit, in the half's text colour */
 .ts-logo-glyph {
   display: block;
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   fill: currentColor;
 }
 
-/* a half with no readable variant: the default drawn small on a hairline plate with the line */
+/* a mark that reads on neither ground, with the line that says so */
 .ts-logo-plate {
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  width: 84px;
-  padding: 3px 4px;
-  border: 1px solid var(--pt-hair);
-  font: 10.5px/1.2 var(--pt-text);
+  gap: 4px;
+  font: var(--pt-weight) var(--pt-fs-sm) / 1.2 var(--pt-text);
 }
 
 .ts-logo-mark.is-small {
@@ -147,98 +101,79 @@
 }
 
 .ts-logo-plate-line {
-  display: block;
   white-space: nowrap;
 }
 
-/* the title whole on up to two lines (item 46: "General Tra..." was cut at one) */
+/* the title whole on up to two lines */
 .ts-logo-title {
   display: -webkit-box;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 5px 6px 6px;
-  border-top: 1px solid var(--pt-hair-soft);
-  color: var(--pt-ink);
   overflow: hidden;
   overflow-wrap: anywhere;
+  line-height: 1.35;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
 
-/* the sentinel a scroll to the end of the results crosses to ask for the next twenty */
+/* a scroll to here asks for the next twenty */
 .ts-logo-more {
   height: 1px;
 }
 
-.ts-logo-status,
-.ts-logo-empty {
-  margin: 0;
-  color: var(--pt-ink-2);
-}
-
 .ts-logo-empty {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   align-items: flex-start;
+  gap: 8px;
 }
 
 .ts-logo-empty .pt-ib {
-  align-self: flex-start;
+  margin-top: 8px;
 }
 
-/* the foot: the check with its sentence, the licence row, the source sentence */
+/* the two switches, then whose mark it is and where it comes from */
 .ts-logo-foot {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-top: 10px;
-  border-top: 1px solid var(--pt-hair-soft);
 }
 
-.ts-logo-foot .ts-dialog-check {
-  min-height: 24px;
-}
-
-.ts-logo-check-line {
-  margin: -4px 0 0 26px;
-  color: var(--pt-titanium);
-  font-size: 12px;
-}
-
-.ts-logo-licence,
-.ts-logo-source {
-  margin: 0;
-  color: var(--pt-ink-2);
-  font-size: 12.5px;
+.ts-dialog-body .ts-logo-check-line,
+.ts-dialog-body .ts-logo-licence,
+.ts-dialog-body .ts-logo-source {
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   line-height: 1.45;
 }
 
-/* the licence row's line is reserved while no mark is selected (item 39) */
+.ts-logo-check-line {
+  max-width: 60ch;
+}
+
+/* the line is there before a mark is selected */
 .ts-logo-licence {
-  min-height: calc(12.5px * 1.45);
+  min-height: 1.45em;
+  margin-top: 8px;
 }
 
-.ts-logo-licence a,
-.ts-logo-source a {
-  color: var(--pt-ink-2);
+/* two lines from the start: the date of the logos arrives with the first search */
+.ts-logo-source {
+  min-height: 2.9em;
+}
+
+.ts-logo-foot a {
+  color: inherit;
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 3px;
 }
 
-.ts-logo-licence a:hover,
-.ts-logo-source a:hover {
+.ts-logo-foot a:hover {
   color: var(--pt-ink);
 }
 
-/* the More disclosure of the foot: the cloud collections switch */
-.ts-logo details {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.ts-logo details > div {
-  padding-top: 6px;
+@media (max-width: 720px) {
+  .ts-logo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

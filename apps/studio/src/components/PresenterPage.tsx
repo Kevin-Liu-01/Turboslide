@@ -31,10 +31,10 @@ import type { Theme } from '@turboslide/viewer/theme';
 
 import type { EditorDeck } from '../server/write';
 import { PRESENTER_ICONS } from './presenter-icons';
+import { coverRoom, roomOfSlide } from '../page-parts/slide-room';
 import { useMountEffect } from './useMountEffect';
+import { useRoom } from './useRoom';
 import { useStudioSession } from './useStudioSession';
-
-import './PresenterPage.css';
 
 /**
  * Presenter view's page (gslides-parity SPEC 9.3; MILESTONES B6 item 3; docs/spec/SPEC.md 6.10),
@@ -164,6 +164,13 @@ export function PresenterPage({
   live.current = { play, index, step: clock.step, connected, revision: document.deck.revision };
 
   useMountEffect(() => installThemeBridge());
+
+  const shown = play[index];
+  useRoom(
+    deckId,
+    roomOfSlide(document.deck, shown === undefined ? undefined : document.slides[shown.id]),
+    coverRoom(document.deck, document.slides),
+  );
 
   /* follow the audience window: its state on hello and on every move, and its own goto */
   const follow = useCallback((slideId: string, step?: number, steps?: number) => {

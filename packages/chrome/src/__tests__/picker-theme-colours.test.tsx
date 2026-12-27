@@ -109,7 +109,8 @@ function inputOf(document: DeckDocument, commit?: EditorShellInput['commit']): E
 
 /** A swatch's inline paint as `#rrggbb` (jsdom writes a hex background as rgb()). */
 function paintOf(el: Element | null): string {
-  const raw = (el as HTMLElement | null)?.style.background ?? '';
+  const style = (el as HTMLElement | null)?.style;
+  const raw = style?.background || (style?.getPropertyValue('--swatch') ?? '');
   const rgb = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(raw);
   if (rgb === null) return raw.toLowerCase();
   return `#${[rgb[1], rgb[2], rgb[3]].map((c) => Number(c).toString(16).padStart(2, '0')).join('')}`;

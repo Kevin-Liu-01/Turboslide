@@ -11,6 +11,7 @@ import {
 import { forbiddenWordsIn } from '@turboslide/chrome/menus/strings';
 
 import { ctl, menuPath, openEditor, state, title } from './lib';
+import { menuIds, openMenu } from '../open-menu';
 
 // Lane B3a's rows of Round 1 in core/chrome.spec.ts (docs/NEXT.md 4.1.3 items 20 to 22, 4.1.5):
 // the cuts of the clutter audit read in the menu bar a person opens, and the words of the default
@@ -42,7 +43,7 @@ async function rowsOf(page: Page, menuElementId: string): Promise<Row[] | null> 
 /** Opens a menubar menu and answers its first level rows. */
 async function openMenuRows(page: Page, menuId: string): Promise<Row[]> {
   await page.keyboard.press('Escape');
-  await ctl(page, `menubar.${menuId}`).click();
+  await openMenu(page, menuId);
   await page.locator(`#ts-menu-${menuId}`).waitFor({ timeout: 8000 });
   await page.waitForTimeout(250);
   return (await rowsOf(page, `ts-menu-${menuId}`)) ?? [];
@@ -205,13 +206,8 @@ export function chromeMenus(person: () => { page: Page; deck: string }): string[
         if (opened) await readLevel(childId, depth + 1);
       }
     };
-    const menuIds = await page.evaluate(() =>
-      [...document.querySelectorAll('[data-control^="menubar."]')]
-        .filter((el) => el.tagName.toLowerCase() === 'button' && el.getClientRects().length > 0)
-        .map((el) => (el.getAttribute('data-control') ?? '').replace('menubar.', '')),
-    );
     let slide: Row[] = [];
-    for (const id of menuIds) {
+    for (const id of await menuIds(page)) {
       const top = await openMenuRows(page, id);
       if (id === 'slide') slide = top;
       await readLevel(`ts-menu-${id}`, 0);

@@ -1,94 +1,89 @@
-/* The slide list of a show and of the presenter console (SlideList.tsx; gslides-parity SPEC 9.2,
-   9.3). A .pt-float plate (tokens.css: paper, the edge frame, the ring, the 6 px corner of
-   docs/DESIGN.md 3.1), 320 px wide, at most 60 percent of the viewport tall and scrolling inside
-   on the shared scrollbar (.pt-scroll); one 56 px row per slide with the number in tabular
-   figures, a 16:9 live thumbnail 96 px wide and the title on one line. The rows stay square; the
-   4 px padding above and below keeps them clear of the plate's corners. The current slide carries
-   the ink ring; the focused row takes the plate ground. .is-up sits above the show's toolbar at
-   the bottom left and takes the popover layer (DESIGN.md 2.2: SlideList.tsx pins it to the
-   viewport where this sheet placed it, then the handed in Layer hook puts it in the top layer);
-   .is-down hangs under the console's counter button in its DOM place. */
+/* The slides a show can jump to: a floating list of pictures with their numbers and names. */
 .ts-slide-list {
   position: absolute;
   z-index: var(--ts-layer-popover);
   box-sizing: border-box;
-  width: 320px;
-  max-height: min(60vh, 520px);
-  padding: 4px 0;
-  font: 13px/1.3 var(--pt-text);
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  max-height: min(60vh, 560px);
+  padding: 8px;
   outline: none;
-  animation: ts-present-fade-in var(--pt-dur-in) var(--pt-ease) both;
+  font: var(--pt-weight) var(--pt-fs) / 1.35 var(--pt-text);
+  animation: ts-slide-list-in var(--pt-dur-spring) var(--pt-spring) both;
 }
 
 .ts-slide-list.is-up {
-  left: 12px;
-  bottom: 60px;
+  bottom: 76px;
+  left: max(12px, calc(50% - 180px));
+  transform-origin: 50% 100%;
 }
 
 .ts-slide-list.is-down {
-  left: 0;
-  top: calc(100% + 4px);
+  bottom: calc(100% + 8px);
+  left: 50%;
+  max-height: min(48vh, 440px);
+  margin-left: max(-180px, calc(12px - 50vw));
+  transform-origin: 50% 100%;
 }
 
 .ts-slide-list-item {
   display: grid;
-  grid-template-columns: 28px 96px minmax(0, 1fr);
+  grid-template-columns: 24px 112px minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
-  height: 56px;
-  padding: 0 10px 0 8px;
-  cursor: pointer;
+  gap: 12px;
+  height: 75px;
+  padding: 0 12px 0 6px;
+  border-radius: var(--pt-radius);
   outline: none;
+  cursor: pointer;
 }
 
 .ts-slide-list-item:hover,
 .ts-slide-list-item:focus {
-  background: var(--pt-plate);
+  background: var(--pt-tone);
+}
+
+.ts-slide-list-item.is-current {
+  background: var(--pt-accent-fill);
+  color: var(--pt-accent-text);
 }
 
 .ts-slide-list-item:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-slide-list-n {
-  color: var(--pt-titanium);
-  font-variant-numeric: var(--pt-numerals);
+  opacity: 0.75;
   text-align: right;
 }
 
 .ts-slide-list-frame {
   position: relative;
   display: block;
-  width: 96px;
-  height: 54px;
-  border: 1px solid var(--pt-hair);
-  background: var(--pt-paper);
+  width: 112px;
+  height: 63px;
+  border-radius: calc(var(--pt-radius) - 6px);
+  background: var(--pt-tone);
   overflow: hidden;
-}
-
-.ts-slide-list-item.is-current .ts-slide-list-frame {
-  border-color: var(--pt-ink);
-  box-shadow: 0 0 0 1px var(--pt-ink);
 }
 
 .ts-slide-list-title {
   min-width: 0;
   overflow: hidden;
-  white-space: nowrap;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.ts-slide-list-item.is-current .ts-slide-list-title {
-  font-weight: 500;
-}
-
-@keyframes ts-present-fade-in {
+@keyframes ts-slide-list-in {
   from {
     opacity: 0;
+    transform: translateY(8px) scale(0.96);
   }
+}
 
-  to {
-    opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  .ts-slide-list {
+    animation: none;
   }
 }

@@ -39,6 +39,7 @@ import { shareRound1 } from './share-round1';
 import { shareChromeRows } from './b3b-dialogs';
 import { designSignIn } from './design-pages';
 import { authPlateRows } from './auth-plate';
+import { menuIds, openMenu } from '../open-menu';
 
 // Share and collaboration, the spec rows (docs/FOCUS.md 2.7, section 5 rank 1, 6.4 `share.*`,
 // `collab.*`, `comments.reaches-second-browser` and `versions.restore` with the driver
@@ -435,7 +436,7 @@ test(title('share.edit-link-lands-editor'), async ({ browser }) => {
     await editor.goto(links.edit);
     await editor.waitForURL(new RegExp(`/edit/${deck}`), { timeout: 20_000 });
     await waitEditor(editor);
-    await expect(ctl(editor, 'menubar')).toBeVisible();
+    expect(await menuIds(editor)).toContain('edit');
     await expect(editor.locator('.pt-viewer:not(.ts-skeleton)').first()).toHaveAttribute(
       'data-edit-mode',
       'editing',
@@ -497,7 +498,7 @@ async function cannotEdit(p: Page, id: string): Promise<{ ok: boolean; why: stri
     .locator('.pt-viewer:not(.ts-skeleton)')
     .first()
     .getAttribute('data-edit-mode');
-  const editMenu = await ctl(p, 'menubar.edit').count();
+  const editMenu = (await menuIds(p)).filter((menu) => menu === 'edit').length;
   const write = await p.request.post(`/api/actions/deck.rename?deck=${id}`, {
     data: { name: 'x', baseRevision: 1 },
   });
@@ -1030,7 +1031,7 @@ test(title('versions.restore'), async ({ browser }) => {
 /** Turns Tools > Advanced tools on in a page when a menubar row is absent; answers whether it did. */
 async function reachMenuRow(p: Page, menuId: string, ...rowIds: string[]): Promise<boolean> {
   const present = async () => {
-    await ctl(p, `menubar.${menuId}`).click();
+    await openMenu(p, menuId);
     await p.locator(`#ts-menu-${menuId}`).waitFor({ timeout: 8000 });
     for (let i = 0; i < rowIds.length - 1; i += 1) {
       const row = ctl(p, `menu.${rowIds[i]}`);
@@ -1174,7 +1175,7 @@ test(title('collab.roster.go-to-slide'), async ({ browser }) => {
 
 /** The id of the second Live pointers row on this build: `others` (docs/REALTIME.md 5.2) or today's `collaborators`. */
 async function othersPointerRow(p: Page): Promise<string> {
-  await ctl(p, 'menubar.view').click();
+  await openMenu(p, 'view');
   await p.locator('#ts-menu-view').waitFor({ timeout: 8000 });
   const parent = ctl(p, 'menu.view.livePointers');
   let id = 'view.livePointers.collaborators';
@@ -1792,27 +1793,10 @@ test(title('assist.viewer.disabled'), async ({ browser }) => {
     await visitor.waitForURL(pastTheLink, { timeout: 30_000 });
     await visitor.waitForSelector('.pt-viewer', { timeout: 30_000 });
     await visitor.waitForTimeout(600);
-    const button = ctl(visitor, 'title.assist');
-    if ((await button.count()) > 0) await button.click().catch(() => undefined);
-    const sentence = await visitor
-      .locator('[data-control="panel.assist.viewer"], [data-control="panel.assist"]')
-      .first()
-      .textContent({ timeout: 8000 })
-      .catch(() => null);
-    const disabled = await visitor.evaluate(() => {
-      const el = document.querySelector(
-        '[data-control="panel.assist.prompt"], [data-control="panel.assist.send"]',
-      );
-      return el ? el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true' : null;
-    });
-    test.info().annotations.push({
-      type: 'viewer',
-      description: `sentence "${sentence ?? 'none'}"; prompt disabled ${disabled}`,
-    });
-    expect(sentence ?? '', 'the viewer sees the disabled panel with its sentence').toMatch(
-      /Commenters and editors can use the assistant/,
-    );
-    if (disabled !== null) expect(disabled, 'the prompt is disabled').toBe(true);
+    expect(await ctl(visitor, 'title.assist').count(), 'a reader has no Assist button').toBe(0);
+    await visitor.keyboard.press('ControlOrMeta+j');
+    await visitor.waitForTimeout(400);
+    expect(await ctl(visitor, 'panel.assist').count(), 'the key opens no panel').toBe(0);
   } finally {
     await closeSecond(other, visitor);
   }
@@ -2520,7 +2504,7 @@ async function nameSelf(p: Page, name: string): Promise<{ named: boolean; route:
   let route = 'title.account';
   let switched = false;
   if ((await ctl(p, 'title.account').count()) === 0) {
-    await p.locator('[data-control="menubar.tools"]').click();
+    await openMenu(p, 'tools');
     await p.locator('[data-control="menu.tools.advancedTools"]').click();
     await expect.poll(() => advancedToolsOn(p), { timeout: 5000 }).toBe(true);
     if ((await p.locator('#ts-menu-tools').count()) > 0) await p.keyboard.press('Escape');
@@ -2742,25 +2726,25 @@ test(title('collab.caret-hue-matches-chip'), async ({ browser }) => {
     const facts = await page.evaluate((id) => {
       const caret = document.querySelector(`.ts-remote-caret[data-client="${id}"]`);
       const chip = document.querySelector(`[data-control="presence.chip.${id}"] .ts-chip`);
-      const stripe = chip?.querySelector('.ts-chip-stripe') ?? null;
       return {
         caret: caret ? getComputedStyle(caret).backgroundColor : null,
         hue: chip?.getAttribute('data-hue') ?? null,
-        stripe: stripe ? getComputedStyle(stripe).backgroundColor : null,
+        /* the disc draws a darker step of this colour, so its letters read */
+        disc: chip ? getComputedStyle(chip).getPropertyValue('--ts-hue').trim() : null,
       };
     }, guest);
     const entry = (await peopleRows(page)).others.find((r) => r.clientId === guest);
     const slot = entry?.mark?.hue?.slot ?? null;
     test.info().annotations.push({
       type: 'hue',
-      description: `data-hue ${facts.hue}, the roster entry's mark.hue.slot ${slot} (${entry?.mark?.hue?.hex ?? 'no hex'}); caret ${facts.caret}; stripe ${facts.stripe}`,
+      description: `data-hue ${facts.hue}, the roster entry's mark.hue.slot ${slot} (${entry?.mark?.hue?.hex ?? 'no hex'}); caret ${facts.caret}; the disc's hue ${facts.disc}`,
     });
     expect(facts.hue, "B's chip carries data-hue").not.toBeNull();
     const hue = Number(facts.hue);
     expect(hue, "data-hue equals the roster entry's hueSlot plus one").toBe(slot);
     const hex = hueFor(hue);
     expect(facts.caret, "the caret's background is hueFor(hue)").toBe(rgbOfHex(hex));
-    expect(facts.stripe, "the chip's stripe is the same hex").toBe(rgbOfHex(hex));
+    expect(facts.disc?.toLowerCase(), "the chip's disc is the same hue").toBe(hex.toLowerCase());
     await second.keyboard.press('Escape');
     await settled(second);
   } finally {
@@ -2918,7 +2902,6 @@ test(title('realtime.departed-guest.name-stable'), async ({ browser }) => {
   test.setTimeout(300_000);
   await openEditor(page, deck);
   const first = (await slideOrder(page))[0]!;
-  const before = ((await state(page)).comments?.threads ?? []).length;
   /* the Cloudflare phase (R4-R5b): B joins through the second app instance when a run names one */
   const { context: other, page: second } = await secondEditor(browser, SHARE_B_BASE);
   let guestPrincipal = '';
@@ -2927,6 +2910,8 @@ test(title('realtime.departed-guest.name-stable'), async ({ browser }) => {
     const named = await nameSecond(second, 'Imani Okafor');
     expect(named, 'the second browser typed a name').toBe(true);
     guestPrincipal = (await peopleRows(second)).self?.principalId ?? '';
+    /* the threads load after the editor paints, so they are counted once the name is in */
+    const before = ((await state(second)).comments?.threads ?? []).length;
     await clickCard(second, first);
     await second.keyboard.press('Escape');
     await second.keyboard.press('Meta+Alt+m');
@@ -3018,7 +3003,7 @@ test(title('accounts.no-dead-method'), async () => {
   await page.keyboard.press('Escape');
   let switched = false;
   if ((await ctl(page, 'title.account').count()) === 0) {
-    await page.locator('[data-control="menubar.tools"]').click();
+    await openMenu(page, 'tools');
     await page.locator('[data-control="menu.tools.advancedTools"]').click();
     await expect.poll(() => advancedToolsOn(page), { timeout: 5000 }).toBe(true);
     if ((await page.locator('#ts-menu-tools').count()) > 0) await page.keyboard.press('Escape');

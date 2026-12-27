@@ -20,6 +20,7 @@ import { BULLET_PRESETS, NUMBER_PRESETS, marksOfRange, plainLength } from '@turb
 import { TYPE_LADDER } from '@turboslide/schema/typography';
 import { SESSION_PARK_ATTRIBUTE } from '@turboslide/viewer/InlineText';
 
+import { arrangeTools, useLook } from './customize';
 import {
   dashPlan,
   factsOf,
@@ -115,11 +116,14 @@ export const NEVER_FOLDS: ReadonlySet<string> = new Set(['toolbar.formatOptions'
 
 const FOLD_LAST = 6;
 
-/** The 4 px gap of the toolbar row (EditorToolbar.css), between every pair of slots. */
-export const TAIL_GAP_PX = 4;
+/** The gap between two slots of the pill (EditorToolbar.css). */
+export const TAIL_GAP_PX = 2;
 
-/** The width of the More button, a 32 px icon square. */
-export const MORE_BUTTON_PX = 32;
+/** The width of the More button at the Comfortable size. */
+export const MORE_BUTTON_PX = 40;
+
+/** The pill's own ends (EditorToolbar.css). */
+const PILL_PAD_PX = 8;
 
 /**
  * Which controls fold into More so the rest fit `available` px (the tail's room after the pointer
@@ -337,18 +341,24 @@ export function ToolbarTail() {
      27): a reader at /edit and Commenting mode get no write control, since every tail control
      writes; the tail's end (the pointer toggle, Hide the menus) and the head's view controls stay */
   const canEdit = tailEditable(menuContext);
+  const look = useLook();
   const controls = canEdit
-    ? withPresentArrows(
-        presentControls(tailFor(kind), menuContext).length > 0 || kind === 'default'
-          ? presentControls(tailFor(kind), menuContext)
-          : presentControls(tailFor('default'), menuContext),
-        menuContext,
+    ? arrangeTools(
+        withPresentArrows(
+          presentControls(tailFor(kind), menuContext).length > 0 || kind === 'default'
+            ? presentControls(tailFor(kind), menuContext)
+            : presentControls(tailFor('default'), menuContext),
+          menuContext,
+        ),
+        look,
       )
     : [];
   const [plate, setPlate] = useState<{ anchor: HTMLElement; plate: Plate } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreButton = useRef<HTMLButtonElement>(null);
+  /* the tail is as wide as the stage and holds a pill as wide as its controls */
   const tailRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
   /* the fold (3.4): the ids in More, measured against the bar; the widths every control had while
      visible, so a folded control is never measured at zero and a resize can unfold it */
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
@@ -376,7 +386,7 @@ export function ToolbarTail() {
     if (typeof ResizeObserver !== 'undefined') {
       observer.current = new ResizeObserver(bump);
       observer.current.observe(el);
-      observeChildren(el);
+      if (pillRef.current) observeChildren(pillRef.current);
     }
     window.addEventListener('resize', bump);
     return () => {
@@ -393,9 +403,10 @@ export function ToolbarTail() {
      bar once per keystroke, and each measure read every slot's layout */
   useLayoutEffect(() => {
     const el = tailRef.current;
-    if (!el) return;
-    observeChildren(el);
-    const slots = [...el.querySelectorAll<HTMLElement>(':scope > [data-slot]')];
+    const pill = pillRef.current;
+    if (!el || !pill) return;
+    observeChildren(pill);
+    const slots = [...pill.querySelectorAll<HTMLElement>(':scope > [data-slot]')];
     let unknown = false;
     for (const slot of slots) {
       const id = slot.dataset.slot ?? '';
@@ -407,9 +418,11 @@ export function ToolbarTail() {
       if (folded.size > 0) setFolded(new Set());
       return;
     }
-    const end = [...el.querySelectorAll<HTMLElement>(':scope > .ts-tb-end, :scope > .ts-tb-hide')];
+    const end = [
+      ...pill.querySelectorAll<HTMLElement>(':scope > .ts-tb-end, :scope > .ts-tb-hide'),
+    ];
     const endWidth = end.reduce((sum, each) => sum + each.offsetWidth + TAIL_GAP_PX, 0);
-    const available = el.clientWidth - endWidth;
+    const available = el.clientWidth - PILL_PAD_PX - endWidth;
     const ids = controlIds === '' ? [] : controlIds.split('|');
     const plan = foldPlan(
       ids.map((id) => ({ id, width: widths.current.get(id) ?? 0 })),
@@ -1133,220 +1146,225 @@ export function ToolbarTail() {
       data-tail={kind}
       data-folded={folded.size}
     >
-      {controls.map((control, index) => {
-        const key = `${control.control}-${index}`;
-        const isFolded = folded.has(control.control);
-        const slotClass = cn('ts-tb-slot', isFolded && 'is-folded');
-        if (control.op === 'fontSize')
-          return (
-            <span
-              key={key}
-              className={slotClass}
-              data-slot={control.control}
-              aria-hidden={isFolded ? true : undefined}
-            >
-              <FontSizeField
-                control={control}
-                block={sizeBlock}
-                runSize={selectedRunSize(sizeBlock, input.selection)}
-              />
-            </span>
-          );
-        /* the Font dropdown in Google's position, left of the size field (docs/archive/rounds/PRODUCT.md 4.2;
+      <div ref={pillRef} className="ts-tb-pill">
+        {controls.map((control, index) => {
+          const key = `${control.control}-${index}`;
+          const isFolded = folded.has(control.control);
+          const slotClass = cn('ts-tb-slot', isFolded && 'is-folded');
+          if (control.op === 'fontSize')
+            return (
+              <span
+                key={key}
+                className={slotClass}
+                data-slot={control.control}
+                aria-hidden={isFolded ? true : undefined}
+              >
+                <FontSizeField
+                  control={control}
+                  block={sizeBlock}
+                  runSize={selectedRunSize(sizeBlock, input.selection)}
+                />
+              </span>
+            );
+          /* the Font dropdown in Google's position, left of the size field (docs/archive/rounds/PRODUCT.md 4.2;
            FontPicker.tsx); the read only family while the catalog is parked (3.4) */
-        if (control.op === 'font')
-          return (
-            <span
-              key={key}
-              className={slotClass}
-              data-slot={control.control}
-              aria-hidden={isFolded ? true : undefined}
-            >
-              <FontField control={control} block={block} readOnly={control.readOnly === true} />
-            </span>
-          );
-        const divider =
-          control.dividerBefore === true && index > 0 ? (
-            <ToolbarDivider key={`${key}-sep`} />
-          ) : null;
-        /* a button whose plan refuses reads disabled with the plan's sentence in its tooltip
+          if (control.op === 'font')
+            return (
+              <span
+                key={key}
+                className={slotClass}
+                data-slot={control.control}
+                aria-hidden={isFolded ? true : undefined}
+              >
+                <FontField control={control} block={block} readOnly={control.readOnly === true} />
+              </span>
+            );
+          const divider =
+            control.dividerBefore === true && index > 0 ? (
+              <ToolbarDivider key={`${key}-sep`} />
+            ) : null;
+          /* a button whose plan refuses reads disabled with the plan's sentence in its tooltip
            (docs/archive/rounds/POLISH.md 2.3 item 18; audit-chrome item 17: Bulleted list drew enabled on a
            heading and answered with a snackbar); the plans are pure, so the read is cheap */
-        const refusal = refusalOf(control);
-        const drawn: TailControl =
-          refusal === null ? control : { ...control, enabled: 'never', disabledReason: refusal };
-        const pressed =
-          control.op === 'formatOptions'
-            ? shell.panel === 'formatOptions'
-            : control.control === 'toolbar.theme'
-              ? shell.panel === 'themes'
-              : control.control === 'toolbar.layout'
-                ? shell.layoutGrid?.purpose === 'apply'
-                : plate?.plate.control.control === control.control
-                  ? true
-                  : markPressed(control);
-        /* Crop image and the two list buttons: the button and its arrow are two controls
+          const refusal = refusalOf(control);
+          const drawn: TailControl =
+            refusal === null ? control : { ...control, enabled: 'never', disabledReason: refusal };
+          const pressed =
+            control.op === 'formatOptions'
+              ? shell.panel === 'formatOptions'
+              : control.control === 'toolbar.theme'
+                ? shell.panel === 'themes'
+                : control.control === 'toolbar.layout'
+                  ? shell.layoutGrid?.purpose === 'apply'
+                  : plate?.plate.control.control === control.control
+                    ? true
+                    : markPressed(control);
+          /* Crop image and the two list buttons: the button and its arrow are two controls
              (SPEC-2 4.2; docs/FOCUS.md rank 9) */
-        if (
-          (control.op === 'crop' ||
-            listButtonOf(control) !== null ||
-            control.control === 'toolbar.insertLine' ||
-            (control.control === 'toolbar.insertShape' && input.onDrawTool !== undefined) ||
-            (control.control === 'toolbar.insertImage' && input.uploadPicture !== undefined)) &&
-          control.arrow !== undefined
-        ) {
-          const arrowItem = itemById(control.arrow);
-          /* the vector round (docs/archive/rounds/VECTOR.md 4.4; vector/build/b3.md R2): the Crop button is
+          if (
+            (control.op === 'crop' ||
+              listButtonOf(control) !== null ||
+              control.control === 'toolbar.insertLine' ||
+              (control.control === 'toolbar.insertShape' && input.onDrawTool !== undefined) ||
+              (control.control === 'toolbar.insertImage' && input.uploadPicture !== undefined)) &&
+            control.arrow !== undefined
+          ) {
+            const arrowItem = itemById(control.arrow);
+            /* the vector round (docs/archive/rounds/VECTOR.md 4.4; vector/build/b3.md R2): the Crop button is
              disabled with the sentence on an svg picture, the way the menu row is; the Mask arrow
              beside it stays live, since a mask clips the vector as it clips a raster */
-          const cropRefused = control.op === 'crop' && vectorPictureSelected(menuContext);
-          const mainControl: TailControl = cropRefused
-            ? { ...control, enabled: 'never', disabledReason: FORMAT.picture.svgCrop }
-            : control;
+            const cropRefused = control.op === 'crop' && vectorPictureSelected(menuContext);
+            const mainControl: TailControl = cropRefused
+              ? { ...control, enabled: 'never', disabledReason: FORMAT.picture.svgCrop }
+              : control;
+            return (
+              <span
+                key={key}
+                className={cn(slotClass, 'ts-tb-split')}
+                data-slot={control.control}
+                aria-hidden={isFolded ? true : undefined}
+              >
+                {divider}
+                <ToolbarButton
+                  control={mainControl}
+                  onClick={(anchor) => onControl(control, anchor)}
+                  className="ts-tb-split-main"
+                />
+                <button
+                  type="button"
+                  className="pt-ib pt-icon ts-tb ts-tb-split-arrow"
+                  aria-label={arrowItem.label}
+                  aria-haspopup="menu"
+                  aria-expanded={plate?.plate.control.control === `${control.control}.arrow`}
+                  data-control={`${control.control}.arrow`}
+                  data-menu-item={arrowItem.id}
+                  onClick={(event) =>
+                    openPlate(
+                      { ...control, control: `${control.control}.arrow`, op: undefined },
+                      event.currentTarget,
+                    )
+                  }
+                  {...tipProps({
+                    name: arrowItem.label,
+                    doc:
+                      arrowItem.doc ??
+                      (control.op === 'crop'
+                        ? 'Shows the picture inside a shape'
+                        : control.control === 'toolbar.insertLine'
+                          ? 'Line or arrow'
+                          : control.control === 'toolbar.insertShape'
+                            ? 'Shapes, arrows, callouts and equation symbols'
+                            : control.control === 'toolbar.insertImage'
+                              ? 'Upload from computer, By URL or a picture of this presentation'
+                              : 'Another style'),
+                  })}
+                >
+                  <Icon name="chevron-down" />
+                </button>
+              </span>
+            );
+          }
           return (
             <span
               key={key}
-              className={cn(slotClass, 'ts-tb-split')}
+              className={slotClass}
               data-slot={control.control}
               aria-hidden={isFolded ? true : undefined}
             >
               {divider}
               <ToolbarButton
-                control={mainControl}
+                control={drawn}
                 onClick={(anchor) => onControl(control, anchor)}
-                className="ts-tb-split-main"
+                pressed={pressed}
+                chevron={control.dropdown === true || control.arrow !== undefined}
+                {...(control.op === 'align' ? { value: alignState().horizontal ?? 'left' } : {})}
               />
-              <button
-                type="button"
-                className="pt-ib pt-icon ts-tb ts-tb-split-arrow"
-                aria-label={arrowItem.label}
-                aria-haspopup="menu"
-                aria-expanded={plate?.plate.control.control === `${control.control}.arrow`}
-                data-control={`${control.control}.arrow`}
-                data-menu-item={arrowItem.id}
-                onClick={(event) =>
-                  openPlate(
-                    { ...control, control: `${control.control}.arrow`, op: undefined },
-                    event.currentTarget,
-                  )
-                }
-                {...tipProps({
-                  name: arrowItem.label,
-                  doc:
-                    arrowItem.doc ??
-                    (control.op === 'crop'
-                      ? 'Shows the picture inside a shape'
-                      : control.control === 'toolbar.insertLine'
-                        ? 'Line or arrow'
-                        : control.control === 'toolbar.insertShape'
-                          ? 'Shapes, arrows, callouts and equation symbols'
-                          : control.control === 'toolbar.insertImage'
-                            ? 'Upload from computer, By URL or a picture of this presentation'
-                            : 'Another style'),
-                })}
-              >
-                <Icon name="chevron-down" />
-              </button>
             </span>
           );
-        }
-        return (
-          <span
-            key={key}
-            className={slotClass}
-            data-slot={control.control}
-            aria-hidden={isFolded ? true : undefined}
-          >
-            {divider}
-            <ToolbarButton
-              control={drawn}
-              onClick={(anchor) => onControl(control, anchor)}
-              pressed={pressed}
-              chevron={control.dropdown === true || control.arrow !== undefined}
-              {...(control.op === 'align' ? { value: alignState().horizontal ?? 'left' } : {})}
-            />
+        })}
+        {folded.size > 0 ? (
+          <span className="ts-tb-slot ts-tb-more-slot">
+            <button
+              ref={moreButton}
+              type="button"
+              className="pt-ib pt-icon ts-tb"
+              aria-label="More"
+              aria-haspopup="menu"
+              aria-expanded={moreOpen}
+              data-control="toolbar.more"
+              data-count={folded.size}
+              onClick={() => setMoreOpen((on) => !on)}
+              {...tipProps({
+                name: 'More',
+                doc: `${folded.size === 1 ? 'One more tool' : `${folded.size} more tools`} that did not fit the bar`,
+              })}
+            >
+              <Icon name="ellipsis-horizontal" />
+            </button>
+            {moreOpen && moreButton.current ? (
+              <Menu
+                items={moreItems}
+                context={menuContext}
+                label="More"
+                anchor={{ kind: 'element', element: moreButton.current }}
+                placement="below"
+                returnFocusTo={moreButton.current}
+                onSelect={(chosen) => {
+                  const control = controls.find(
+                    (each) => `toolbar.more.${each.control}` === chosen.id,
+                  );
+                  if (control !== undefined && moreButton.current)
+                    onControl(control, moreButton.current);
+                }}
+                onClose={() => setMoreOpen(false)}
+                id="ts-menu-toolbar-more"
+              />
+            ) : null}
           </span>
-        );
-      })}
-      {folded.size > 0 ? (
-        <span className="ts-tb-slot ts-tb-more-slot">
-          <button
-            ref={moreButton}
-            type="button"
-            className="pt-ib pt-icon ts-tb"
-            aria-label="More"
-            aria-haspopup="menu"
-            aria-expanded={moreOpen}
-            data-control="toolbar.more"
-            data-count={folded.size}
-            onClick={() => setMoreOpen((on) => !on)}
-            {...tipProps({
-              name: 'More',
-              doc: `${folded.size === 1 ? 'One more tool' : `${folded.size} more tools`} that did not fit the bar`,
-            })}
-          >
-            <Icon name="ellipsis-horizontal" />
-          </button>
-          {moreOpen && moreButton.current ? (
-            <Menu
-              items={moreItems}
-              context={menuContext}
-              label="More"
-              anchor={{ kind: 'element', element: moreButton.current }}
-              placement="below"
-              returnFocusTo={moreButton.current}
-              onSelect={(chosen) => {
-                const control = controls.find(
-                  (each) => `toolbar.more.${each.control}` === chosen.id,
-                );
-                if (control !== undefined && moreButton.current)
-                  onControl(control, moreButton.current);
-              }}
-              onClose={() => setMoreOpen(false)}
-              id="ts-menu-toolbar-more"
-            />
-          ) : null}
-        </span>
-      ) : null}
-      <span className="ts-tb-spring" aria-hidden="true" />
-      {/* the tail's end (SPEC-3 4.4, 6.3, 13.2): the pointer toggle for editors, the View only
+        ) : null}
+        {/* the tail's end (SPEC-3 4.4, 6.3, 13.2): the pointer toggle for editors, the View only
           button for a viewer on the editor route; each present only when its predicate says so */}
-      {presentControls(TOOLBAR_TAIL_END, menuContext).map((control) => {
-        if (control.control === 'toolbar.pointer') {
-          const on = input.presence?.pointerMine ?? shell.settings.pointerMine === true;
+        {presentControls(TOOLBAR_TAIL_END, menuContext).map((control) => {
+          if (control.control === 'toolbar.pointer') {
+            const on = input.presence?.pointerMine ?? shell.settings.pointerMine === true;
+            return (
+              <span
+                key={control.control}
+                className="ts-tb-slot ts-tb-end"
+                data-control="toolbar.end"
+              >
+                <ToolbarButton
+                  control={{
+                    ...control,
+                    label: on ? PRESENCE.showingMyPointer : PRESENCE.showMyPointer,
+                  }}
+                  pressed={on}
+                  onClick={() => {
+                    if (input.presence?.onPointer) input.presence.onPointer(!on);
+                    else shell.setSetting('pointerMine', !on);
+                  }}
+                />
+              </span>
+            );
+          }
           return (
             <span key={control.control} className="ts-tb-slot ts-tb-end" data-control="toolbar.end">
               <ToolbarButton
-                control={{
-                  ...control,
-                  label: on ? PRESENCE.showingMyPointer : PRESENCE.showMyPointer,
-                }}
-                pressed={on}
-                onClick={() => {
-                  if (input.presence?.onPointer) input.presence.onPointer(!on);
-                  else shell.setSetting('pointerMine', !on);
-                }}
+                control={control}
+                onClick={() => shell.openDialog({ id: 'requestAccess', role: 'editor' })}
               />
             </span>
           );
-        }
-        return (
-          <span key={control.control} className="ts-tb-slot ts-tb-end" data-control="toolbar.end">
-            <ToolbarButton
-              control={control}
-              onClick={() => shell.openDialog({ id: 'requestAccess', role: 'editor' })}
-            />
-          </span>
-        );
-      })}
-      {/* Hide the menus is parked with View > Full screen (docs/FOCUS.md 3.2, 3.3) */}
-      {isPresent(hide, menuContext) ? (
-        <ToolbarButton
-          control={hideControl}
-          className="ts-tb-hide"
-          onClick={() => shell.setCompact(true)}
-        />
-      ) : null}
+        })}
+        {/* Hide the menus is parked with View > Full screen (docs/FOCUS.md 3.2, 3.3) */}
+        {isPresent(hide, menuContext) && !look.hiddenTools.includes(HIDE_MENUS_CONTROL) ? (
+          <ToolbarButton
+            control={hideControl}
+            className="ts-tb-hide"
+            onClick={() => shell.setCompact(true)}
+          />
+        ) : null}
+      </div>
       {plate !== null ? (
         plate.plate.kind === 'menu' ? (
           <Menu

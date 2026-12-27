@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Dialog } from '../Dialog';
 import { useEditorShell } from '../editor-shell-context';
 import { HoldButton } from '../FocusHold';
+import { Icon } from '../icons-base';
 import { useLayer } from '../Layer';
 import { ACCOUNT } from '../menus/strings';
 import { tipProps } from '../Tooltip';
@@ -10,7 +11,7 @@ import { tipProps } from '../Tooltip';
 import './accounts.css';
 
 /**
- * The display name prompt (gslides-parity SPEC-3 0.18, 7.2; research 11 8 P6): a 360 by 168
+ * The display name prompt: a 360 by 168
  * box, "How should others see you?", one field prefilled with the label, Continue and a Sign in
  * link. It fires on the first edit, comment or lease from a principal without a chosen name,
  * never on open; the route says when. Declining keeps the label. The server's refusal sentences
@@ -19,16 +20,15 @@ import './accounts.css';
  *
  * The box floats at the bottom right with no scrim and takes no focus (Dialog `modal={false}`):
  * it opens after a typing burst, and a modal card there took the caret and blocked the menu bar
- * for the person typing (VERIFICATION-3 finding 8; the round two suites met it as a 30 s timeout
- * on every menu click). Recorded as a deviation from 7.2's "over the scrim" in build-3/integrator.md.
+ * for the person typing. Recorded as a deviation from 7.2's "over the scrim" in build-3/integrator.md.
  * Opened on purpose from the own chip's Change name row it is the shell's dialog (`modal`): the
- * scrim, the focus trap and Esc, as SPEC-3 15 asks of a dialog a person opened (finding 36).
+ * scrim, the focus trap and Esc, as SPEC-3 15 asks of a dialog a person opened.
  */
 export type NamePromptDialogProps = {
   modal?: boolean;
   /**
    * The words of the prompt when another surface opens it: the first Share on a browser with no
-   * name asks "Your name, shown to collaborators" (docs/archive/rounds/PRODUCT.md section 2 rank 4), and hands
+   * name asks "Your name, shown to collaborators", and hands
    * the result to `onDone` instead of closing the shell's dialog, since the Share dialog stands
    * behind it.
    */
@@ -38,8 +38,7 @@ export type NamePromptDialogProps = {
 
 /**
  * The prompt's state and writes, shared by the dialog and the title row's plate: the field opens
- * empty unless the person chose a name (docs/archive/rounds/POLISH.md 2.6 item 63; audit-chrome item 10 read
- * "studio", the write path's default author, filled in and selected on a fresh browser): a
+ * empty unless the person chose a name: a
  * prefilled value the route hands over, else the principal's chosen name, never the generated
  * label or the default author, with "Your name" as the placeholder. `close(named)` tells the
  * route the prompt is done and hands `onDone` the outcome, else closes the shell's dialog.
@@ -83,15 +82,12 @@ function useNamePrompt(onDone: ((named: boolean) => void) | undefined) {
 }
 
 /**
- * The prompt as a plate in the title row (docs/archive/rounds/POLISH.md 2.8 item 103; the row
- * `share.name-prompt.never-mid-drag`): what the route opens on the first write, or at the join,
- * when nobody asked for it. It sits in the row's right cluster before the collaborators, 32 px
- * tall inside the 44 px row, so it is never over the sheet and never over the toolbar: the
+ * The prompt as a plate in the title row: what the route opens on the first write, or at the join,
+ * when nobody asked for it. It floats under the row's right end, clear of the sheet: the
  * floating card at the bottom right it replaces stood over the stage while the seller worked
  * (the polish round's collaboration audit, item 6). It takes no focus of its own: a person typing
  * keeps the caret, and a click in the field brings the caret here. Enter keeps the name, the
- * cross keeps the generated label. The field's placeholder is "Your name" (docs/archive/rounds/POLISH.md 2.6
- * item 63; the row `share.name-prompt.empty-field`) and the question is the group's label, so
+ * cross keeps the generated label. The field's placeholder is "Your name" and the question is the group's label, so
  * the plate stays about 340 px wide and the deck's name beside it keeps its room at 1440 (a label
  * before the field cut the title to one letter in the fix round 3's first read; the question as
  * the placeholder read against item 63 at the ship step's third attempt). The controls carry the
@@ -102,8 +98,7 @@ export function NamePromptPlate() {
   const { shell, account, name, setName, error, setError, busy, close, submit, tip } =
     useNamePrompt(undefined);
   /* the bar layer of the stacking scale, in the browser's top layer: under every dialog, menu,
-     toast and tooltip, so a tooltip of the title row paints over it with its own ring
-     (docs/DESIGN.md 2.2, 2.5; chrome.layers.tooltip-over-bar) */
+     toast and tooltip, so a tooltip of the title row paints over it with its own ring */
   const plate = useRef<HTMLFormElement>(null);
   useLayer(plate, { layer: 'bar' });
   return (
@@ -155,7 +150,7 @@ export function NamePromptPlate() {
       {account?.signInAvailable === true && account.signedIn !== true ? (
         <button
           type="button"
-          className="ts-name-prompt-signin"
+          className="pt-link ts-name-prompt-signin"
           data-control="dialog.namePrompt.signIn"
           onClick={() => {
             account.onNamePrompt?.(false);
@@ -168,13 +163,13 @@ export function NamePromptPlate() {
       ) : null}
       <button
         type="button"
-        className="pt-ib is-quiet ts-title-name-plate-close"
+        className="pt-ib pt-icon ts-title-name-plate-close"
         data-control="dialog.namePrompt.close"
         aria-label="Not now"
         onClick={() => close(false)}
         {...tipProps({ name: 'Not now', doc: 'Keeps the generated label for now', key: 'Esc' })}
       >
-        <span aria-hidden="true">×</span>
+        <Icon name="close" />
       </button>
       <span
         className="ts-title-name-plate-error"
@@ -195,7 +190,7 @@ export function NamePromptDialog({ modal = false, title, onDone }: NamePromptDia
     <Dialog
       title={title ?? ACCOUNT.namePrompt.title}
       onClose={() => close(false)}
-      width={360}
+      width={420}
       control="dialog.namePrompt"
       className="ts-name-prompt"
       modal={modal}
@@ -220,45 +215,43 @@ export function NamePromptDialog({ modal = false, title, onDone }: NamePromptDia
         },
       ]}
     >
-      <div className="ts-name-prompt-row">
-        <input
-          type="text"
-          className="ts-name-prompt-field"
-          value={name}
-          maxLength={80}
-          placeholder="Your name"
-          aria-label={ACCOUNT.namePrompt.name}
-          data-control="dialog.namePrompt.name"
-          autoComplete="nickname"
-          spellCheck={false}
-          {...tip}
-          onFocus={(event) => {
-            tip.onFocus(event);
-            event.currentTarget.select();
+      <input
+        type="text"
+        className="pt-field is-hero"
+        value={name}
+        maxLength={80}
+        placeholder="Your name"
+        aria-label={ACCOUNT.namePrompt.name}
+        data-control="dialog.namePrompt.name"
+        autoComplete="nickname"
+        spellCheck={false}
+        {...tip}
+        onFocus={(event) => {
+          tip.onFocus(event);
+          event.currentTarget.select();
+        }}
+        onChange={(event) => {
+          setName(event.target.value);
+          setError(null);
+        }}
+      />
+      {account?.signInAvailable === true && account.signedIn !== true ? (
+        <button
+          type="button"
+          className="pt-link ts-name-prompt-signin"
+          data-control="dialog.namePrompt.signIn"
+          onClick={() => {
+            account.onNamePrompt?.(false);
+            shell.openDialog('signIn');
           }}
-          onChange={(event) => {
-            setName(event.target.value);
-            setError(null);
-          }}
-        />
-        {account?.signInAvailable === true && account.signedIn !== true ? (
-          <button
-            type="button"
-            className="ts-name-prompt-signin"
-            data-control="dialog.namePrompt.signIn"
-            onClick={() => {
-              account.onNamePrompt?.(false);
-              shell.openDialog('signIn');
-            }}
-            {...tipProps({
-              name: ACCOUNT.namePrompt.signIn,
-              doc: 'Keep your name across browsers',
-            })}
-          >
-            {ACCOUNT.namePrompt.signIn}
-          </button>
-        ) : null}
-      </div>
+          {...tipProps({
+            name: ACCOUNT.namePrompt.signIn,
+            doc: 'Keep your name across browsers',
+          })}
+        >
+          {ACCOUNT.namePrompt.signIn}
+        </button>
+      ) : null}
       <p className="ts-dialog-error-row" role="alert" data-control="dialog.namePrompt.error">
         {error ?? ''}
       </p>

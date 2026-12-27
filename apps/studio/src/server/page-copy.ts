@@ -21,10 +21,11 @@ import { copyHeaders, mayShare } from './shared-copy';
  */
 
 /**
- * The viewer's root (page-parts/deck-page.tsx), which the page writes only for a deck it could
- * read. A deck id cannot hold the quote or the equals sign, so no address can write it.
+ * The viewer's root as the shell writes it (packages/chrome/src/ViewerShell.tsx, under the id
+ * components/DeckViewer.tsx gives it), which the page has only for a deck it could read. A deck id
+ * cannot hold the quote or the equals sign, so no address can write it.
  */
-const VIEWER_MARK = 'class="ts-deckview"';
+export const viewerMark = (deckId: string): string => `data-shell="deck:${deckId}"`;
 
 /**
  * The hash sources of the scripts Next wrote into a page for this request. Each one carries the
@@ -90,7 +91,8 @@ async function sharedDeckPage(
     }),
   );
   const html = await page.text();
-  if (page.status !== 200 || !html.includes(VIEWER_MARK) || !(await mayShare(deckId))) return null;
+  if (page.status !== 200 || !html.includes(viewerMark(deckId)) || !(await mayShare(deckId)))
+    return null;
   return copyOf(request, url, page, html, {
     deckId,
     hashes: [...new Set([...shell, ...noncedScriptHashes(html, nonce)])],

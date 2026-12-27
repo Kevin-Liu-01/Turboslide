@@ -7,14 +7,12 @@ import type { ControlProps } from './props';
 import './text.css';
 
 /**
- * A string or a Text as a textarea (SPEC 6.5: Text becomes a textarea in the inline markup with
- * a live copy lint). A `text` field is one line of markup: it grows with its content, Enter
- * commits and a line break is never inserted (a Text has none, SPEC 4.2). A `textarea` field
- * (notes, panel code, css, html) takes line breaks; Cmd Enter or Ctrl Enter commits. Both
- * commit on blur and restore the field on Escape. The copy lint runs on every keystroke through
- * context.lintText and its messages sit under the field in titanium; the field keeps its
- * value whatever the lint says (the linter flags, the designer decides). Clearing an optional
- * field removes it.
+ * A string or a Text as a textarea. A `text` field is one line of the inline markup: it grows with
+ * its content, Enter commits and a line break is never inserted. A `textarea` field (notes, panel
+ * code, css, html) takes line breaks; Cmd Enter or Ctrl Enter commits. Both commit on blur and
+ * restore the field on Escape. The copy lint runs on every keystroke through context.lintText and
+ * its messages sit under the field, which keeps its value whatever the lint says. Clearing an
+ * optional field removes it.
  */
 export function TextControl({ spec, onChange, context, disabled }: ControlProps) {
   const multiline = spec.kind === 'textarea';
@@ -29,7 +27,7 @@ export function TextControl({ spec, onChange, context, disabled }: ControlProps)
     const el = field.current;
     if (!el) return;
     el.style.height = '0px';
-    el.style.height = `${Math.max(el.scrollHeight, 28)}px`;
+    el.style.height = `${el.scrollHeight}px`;
   }, [shown, multiline]);
 
   const commit = () => {
@@ -73,7 +71,7 @@ export function TextControl({ spec, onChange, context, disabled }: ControlProps)
     <span className={multiline ? 'ts-ctl-text is-multiline' : 'ts-ctl-text'}>
       <textarea
         ref={field}
-        className="ts-ctl-textarea"
+        className="pt-field ts-ctl-textarea"
         rows={1}
         aria-label={spec.label}
         data-control={spec.control}

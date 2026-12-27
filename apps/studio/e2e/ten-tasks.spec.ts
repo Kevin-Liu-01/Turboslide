@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { openMenu } from './open-menu';
 
 // The ten tasks of the sales user (gslides-parity SPEC 11.2, the Here column; SPEC 14.3
 // ten-tasks.spec): each task is driven the way the table describes it and the spec counts the
@@ -257,6 +258,9 @@ test('task 1: open the right deck from the home page in one click', async ({ pag
   const k = counter(page);
   await page.goto('/decks');
   await page.locator('.ts-home-page[data-hydrated]').waitFor({ timeout: 30_000 });
+  /* the grid, a view the page remembers, opens any deck in one click; among covers a deck beside
+     the middle one comes to the middle first */
+  await control(page, 'home.view.grid').click();
   await k.click(control(page, `home.open.${DECK}`));
   await expect(page).toHaveURL(new RegExp(`/edit/${DECK}`));
   await editorReady(page);
@@ -269,7 +273,8 @@ test('task 2: make a copy for a prospect and name it in three clicks and one key
 }) => {
   const k = counter(page);
   await openEditor(page);
-  await k.click(control(page, 'menubar.file'));
+  /* the Menus key opens the menus with File's rows showing */
+  await k.click(control(page, 'toolbar.menus'));
   await k.click(menuItem(page, 'file.makeCopy'));
   await k.click(menuItem(page, 'file.makeCopy.entire'));
   const name = control(page, 'dialog.makeCopy.name');
@@ -574,7 +579,8 @@ test('task 10: send a link or a PDF', async ({ page, context }) => {
   await page.keyboard.press('Escape');
   await expect(control(page, 'dialog.share')).toHaveCount(0);
   /* File > Download > PDF Document opens the Download dialog; its Download button is the fourth click */
-  await k.click(control(page, 'menubar.file'));
+  /* the Menus key opens the menus with File's rows showing */
+  await k.click(control(page, 'toolbar.menus'));
   await k.click(menuItem(page, 'file.download'));
   await k.click(menuItem(page, 'file.download.pdf'));
   await expect(control(page, 'dialog.download.pdf')).toBeVisible();
@@ -615,7 +621,7 @@ test('the current slide follows a removal: Delete slide, and Undo after New slid
   const before = (await rows(page)).map((row) => row.id);
   /* Slide > Delete slide from the menu bar: the slide after it becomes current, and the current
      slide is one slide.get answers */
-  await control(page, 'menubar.slide').click();
+  await openMenu(page, 'slide');
   await menuItem(page, 'slide.deleteSlide').click();
   const afterDelete = before.filter((id) => id !== 'numbered');
   await expect
@@ -669,7 +675,7 @@ test('the current slide follows a removal: Delete slide, and Undo after New slid
     'data-active',
     'numbered',
   );
-  await control(page, 'menubar.slide').click();
+  await openMenu(page, 'slide');
   await menuItem(page, 'slide.duplicateSlide').click();
   await expect
     .poll(async () => (await rows(page)).length, { timeout: 20_000 })
@@ -706,14 +712,14 @@ test('Edit > Copy, Paste and Cut from the menu bar act on the selected slide car
     'data-active',
     'links',
   );
-  await control(page, 'menubar.edit').click();
+  await openMenu(page, 'edit');
   await expect(menuItem(page, 'edit.copy')).not.toHaveAttribute('aria-disabled', 'true');
   await menuItem(page, 'edit.copy').click();
   await expect
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toMatch(/^turboslide:v1:.*"kind":"slides"/);
   /* Paste is enabled once something was copied and inserts the copy after the selected card */
-  await control(page, 'menubar.edit').click();
+  await openMenu(page, 'edit');
   await expect(menuItem(page, 'edit.paste')).not.toHaveAttribute('aria-disabled', 'true');
   await menuItem(page, 'edit.paste').click();
   await expect
@@ -728,7 +734,7 @@ test('Edit > Copy, Paste and Cut from the menu bar act on the selected slide car
      took its place is current */
   await card(page, copy).click();
   await expect(page.locator('.pt-viewer:not(.ts-skeleton)')).toHaveAttribute('data-active', copy);
-  await control(page, 'menubar.edit').click();
+  await openMenu(page, 'edit');
   await menuItem(page, 'edit.cut').click();
   await expect
     .poll(async () => (await rows(page)).map((row) => row.id), { timeout: 20_000 })

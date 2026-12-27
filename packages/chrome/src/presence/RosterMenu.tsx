@@ -22,10 +22,10 @@ import type { ViewerFacts } from './presence-model';
 
 /**
  * The roster menu (gslides-parity SPEC-3 4.5, 0.41, 0.42; research 11 6.2, 8 P12): the `+N`
- * chip and Shift+Tab from any open menu open it; one 32 px row per participant in a fixed 240 px
- * width and a ten row scroll region: the chip, the name and trust word, the role word, "slide 12",
+ * chip and Shift+Tab from any open menu open it; one row per participant in a ten row scroll
+ * region: the chip, the name and trust word, the role word, "slide 12",
  * and Follow or "Go to slide 12" (the one time jump offered where Follow is refused, 4.4); the own
- * row reads "(you)" and opens the own chip's menu; then a divider and "Join chat", present and
+ * row reads "(you)" and opens the own chip's menu; then "Join chat", present and
  * disabled with its clause. Enter on a row jumps to that person's slide (01 G5). It is the
  * Collaborators list of 4.9: the menu's accessible name says so.
  *
@@ -176,7 +176,7 @@ export function RosterMenu({
           >
             <IdentityChip
               identity={participant}
-              size={24}
+              size={32}
               hueSlot={participant.hue ?? null}
               live
               self={self}

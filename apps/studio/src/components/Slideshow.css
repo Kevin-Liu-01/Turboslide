@@ -1,11 +1,3 @@
-/* The slideshow surface (Slideshow.tsx; gslides-parity SPEC 9.2): a layer over the whole stage
-   box that lets the pointer through to the sheet (a click on the slide advances) and holds the
-   toolbar, the slide list, the options menu, the blank slides, the laser and the snackbar. While
-   the laser is on the pointer itself is hidden over the stage and the blank slide. The snackbar
-   moves up above the toolbar's row here; the bottom bar it usually clears is not on screen. The
-   show takes the show layer of the scale (docs/DESIGN.md 2.2), over the editor's docked surfaces
-   and its name prompt bar and under every dialog, menu, toast and tooltip; inside it the order is
-   local (under 5): the toolbar 1, the end plate 2, the blank slide 3, the laser 4. */
 .ts-slideshow {
   position: absolute;
   inset: 0;
@@ -15,6 +7,11 @@
 
 .ts-slideshow > * {
   pointer-events: auto;
+}
+
+/* the hidden bar takes no pointer, so a click there still moves the show */
+.ts-slideshow > .ts-present-bar:not(.is-shown, :focus-within) {
+  pointer-events: none;
 }
 
 .ts-slideshow > .ts-menu-root {
@@ -30,72 +27,43 @@
   cursor: none;
 }
 
-/* the snackbar inside the show takes the bar's tokens (PresentToolbar.css): the surround of a
-   show is the same near black in both appearances, and the chrome's ink plate is paper in dark
-   chrome, which painted a light block above the bar (docs/archive/rounds/PRODUCT.md section 2 rank 23;
-   audit-seller 25); an off snackbar paints nothing at all */
+/* the show's notice is the paper of its bar and stands over it: the shell's own, beside the
+   viewer, is the one a show from the editor or the viewer speaks through */
+.pt-viewer.is-present ~ .ts-snackbar,
 .ts-slideshow .ts-snackbar {
-  bottom: 64px;
-  left: 12px;
-  background: var(--pt-panel-ink, #101010);
-  color: var(--pt-panel-text, rgba(255, 255, 255, 0.87));
-  outline-color: color-mix(in srgb, var(--pt-panel-text, #fff) 28%, transparent);
+  bottom: 76px;
+  background: var(--pt-paper);
+  color: var(--pt-ink);
 }
 
 .ts-slideshow .ts-snackbar:not(.is-on) {
   visibility: hidden;
 }
 
-/* no dead control on the bar (docs/archive/rounds/POLISH.md item 93): the Captions button leaves until
-   captions exist; the toolbar's own file drops it on the integrator's request (build/b5.md R4) */
-.ts-slideshow [data-control='present.captions'] {
-  display: none;
-}
-
-/* the laser reads (item 94): a 14 px ink dot with a paper ring, over the layer's 12 px rule. It
-   passes the pointer through here, where `.ts-slideshow > *` would win by bundle order alone: the
-   layer's own `pointer-events: none` has the same weight, and Turbopack orders the two files the
-   other way from Vite, so the dot under the pointer took the toolbar's clicks
-   (docs/rebuild/lane-1.md) */
-.ts-slideshow .ts-present-laser {
-  pointer-events: none;
-  left: -7px;
-  top: -7px;
-  width: 14px;
-  height: 14px;
-  background: var(--pt-panel-ink, #101010);
-  box-shadow:
-    0 0 0 2px var(--pt-panel-text, rgba(255, 255, 255, 0.92)),
-    0 0 0 3px var(--pt-panel-ink, #101010);
-}
-
-/* the end plate (item 98; audit-pages item 34): past the last slide the show draws its end over
-   the sheet; a click or the next key leaves, the previous key returns to the last slide */
+/* after the last slide: the room, and the way out */
 .ts-present-end {
   position: absolute;
   inset: 0;
   z-index: 2;
   display: grid;
-  place-items: center;
-  background: var(--pt-panel-ink, #101010);
-  color: var(--pt-panel-text, rgba(255, 255, 255, 0.87));
-  font: 500 18px/1.4 var(--pt-display);
-  cursor: pointer;
-}
-
-.ts-present-end small {
-  display: block;
-  margin-top: 8px;
-  font: 400 13px/1.4 var(--pt-text);
-  color: var(--pt-panel-text-2);
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+  background: var(--pt-ground-show);
+  color: var(--pt-panel-text);
+  font: var(--pt-weight) clamp(28px, 4vw, 56px) / 1.1 var(--pt-display);
   text-align: center;
+  cursor: pointer;
+  animation: pt-fade-in var(--pt-dur-view) var(--pt-ease) both;
 }
 
-.ts-slideshow .ts-snackbar-action,
-.ts-slideshow .ts-snackbar-x {
-  color: inherit;
+.ts-present-end .pt-ib {
+  background: var(--pt-panel-text);
+  color: var(--pt-panel-ink);
 }
 
-/* the bar clears the sheet on a short viewport (docs/archive/rounds/POLISH.md item 98; audit-pages item 44):
-   show-stage.ts takes the bar's row off the stage box the sheet fits, since the shell measures
-   the box's clientHeight and a padding rule here would leave the fit as it was */
+@media (prefers-reduced-motion: reduce) {
+  .ts-present-end {
+    animation: none;
+  }
+}

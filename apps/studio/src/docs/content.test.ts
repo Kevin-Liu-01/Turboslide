@@ -21,6 +21,7 @@ const FIGURE_DIR = fileURLToPath(new URL('../../public/docs/figures', import.met
 const SITE_PATHS = new Set([
   '/new',
   '/decks',
+  '/decks/stack',
   '/home',
   '/device',
   '/mcp',

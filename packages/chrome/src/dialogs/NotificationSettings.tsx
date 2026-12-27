@@ -6,7 +6,7 @@ import type { NotificationLevel } from '../editor-shell';
 import { INBOX } from '../menus/strings';
 
 /**
- * Notification settings (gslides-parity SPEC-3 5.5; Google's per file dialog under Tools):
+ * Notification settings:
  * "All comments", "Comments for you", "None" as three radios, adopted verbatim; the email switch
  * for a signed in grant holder; the owner's switch letting commenters read the Activity panel.
  * One `notification.settings` write on Save through the route's handler.
@@ -44,7 +44,7 @@ export function NotificationSettingsDialog() {
     <Dialog
       title={INBOX.settings}
       onClose={shell.closeDialog}
-      width={400}
+      width={440}
       control="dialog.notificationSettings"
       cancel
       actions={[
@@ -58,7 +58,6 @@ export function NotificationSettingsDialog() {
         },
       ]}
     >
-      <p className="ts-dialog-field-label">Comments</p>
       <DialogRadio<NotificationLevel>
         name="Comments"
         value={level}
@@ -76,6 +75,7 @@ export function NotificationSettingsDialog() {
       />
       {signedIn ? (
         <DialogCheck
+          asSwitch
           label={INBOX.emailToo}
           checked={email}
           onChange={setEmail}
@@ -85,6 +85,7 @@ export function NotificationSettingsDialog() {
       ) : null}
       {owner ? (
         <DialogCheck
+          asSwitch
           label={INBOX.activityForCommenters}
           checked={commenters}
           onChange={setCommenters}

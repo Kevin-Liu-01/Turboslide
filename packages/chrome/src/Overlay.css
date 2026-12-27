@@ -1,53 +1,64 @@
-/* The stage overlay in edit mode (SPEC 6.4; SPEC 2.2 junction table). Everything here is placed
-   in CSS pixels by Overlay.tsx from sheet boxes times k, so a rule is 1px at every stage scale.
-   Colors are the chrome tokens only. Line law: the selection surfaces read --pt-select since
-   round four (gslides-parity round four, the orchestrator's ruling 1 over SPEC-4 0.3; Kevin's
-   directive d: "canvas boxes turn blue so they don't blend in with the background"): the hover
-   outline, the selection ring (.is-selected, allowed as `ts-select` in the audit), the eight
-   resize squares and the rotation handle, the crop frame and its handles, the group box and the
-   selection chip, because an ink ring on a dark photograph and a hair ring on a white slide both
-   disappeared. The chrome lint accepts the token on these elements (packages/lint/src/chrome.ts,
-   the `select` role). The slide-level handles (the seam, the plate) stay silent at rest and take
-   the token while active; the drop line is ink while a drag is on. The lint boxes follow SPEC
-   2.2: ink for severity 3, titanium for 1 and 2, with a 13px chip naming the rule. The chip and
-   the lint chip are filled labels, not lines. Motion: the hover outline fades over the fast
-   duration and nothing else animates; the reduced motion block turns that off. */
+/* What stands on the slide while a person works (docs/redesign/WASH.md 6): the ring, the handles,
+   the chip, the crop, the drop line and the table's own controls. Overlay.tsx places every box in
+   CSS pixels, so a line is the same weight at every zoom. The selection takes the room's hue and
+   carries a white halo, so it reads on a white slide, on a dark photograph and on a slide of its
+   own hue. Only the hover ring fades; everything else follows the pointer at once. */
+
+:root {
+  --ts-ring: 0 0 0 2px var(--pt-select), 0 0 0 3px var(--pt-select-halo);
+}
 
 .ts-hover {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--pt-select);
+  border-radius: calc(3px * var(--ts-round));
+  box-shadow: var(--ts-ring);
+  opacity: 0.55;
   pointer-events: none;
-  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
+  animation: ts-hover-in var(--pt-dur-tint) var(--pt-ease) both;
 }
 
-/* the ring: the selection colour as a state, never in the sheet's markup */
+@keyframes ts-hover-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .ts-select {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--pt-select);
+  border-radius: calc(3px * var(--ts-round));
+  box-shadow: var(--ts-ring);
   pointer-events: none;
 }
 
-/* the chip naming `type · id`, outside the ring; as a button it is the block's drag handle. Paper
-   text on the selection colour holds 4.5:1 in both appearances (tokens.css) */
+/* the others of a multi-selection stand back from the box round them all */
+.ts-select.is-extra {
+  opacity: 0.6;
+}
+
+/* ---- the chip: the object's name, and its drag surface ---- */
 .ts-select-chip {
   position: absolute;
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  height: 18px;
+  height: 24px;
   margin: 0;
-  padding: 0 6px;
+  padding: 0 10px;
   border: 0;
-  border-radius: 0;
+  border-radius: calc(12px * var(--ts-round));
   background: var(--pt-select);
   color: var(--pt-select-text);
-  font: 500 13px/1 var(--pt-text);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
   white-space: nowrap;
   pointer-events: auto;
   cursor: grab;
   appearance: none;
+}
+
+.ts-select-chip[data-kind='free-move'] {
+  cursor: move;
 }
 
 .ts-select-chip.is-static {
@@ -59,33 +70,39 @@
 }
 
 .ts-select-chip:focus-visible {
-  outline: 1px solid var(--pt-paper);
-  outline-offset: -2px;
+  outline: 2px solid var(--pt-select-halo);
+  outline-offset: -4px;
 }
 
-/* lint boxes: titanium for severity 1 and 2, ink for 3 */
+/* ---- a finding of Check slides on its object: dim for advice, ink for a fault ---- */
 .ts-lint-box {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--pt-titanium);
+  border-radius: calc(3px * var(--ts-round));
+  box-shadow:
+    0 0 0 2px var(--pt-dim),
+    0 0 0 3px var(--pt-select-halo);
   pointer-events: none;
 }
 
 .ts-lint-box[data-severity='3'] {
-  border-color: var(--pt-ink);
+  box-shadow:
+    0 0 0 2px var(--pt-ink),
+    0 0 0 3px var(--pt-select-halo);
 }
 
 .ts-lint-box-chip {
   position: absolute;
-  left: -1px;
-  bottom: 100%;
+  left: -2px;
+  bottom: calc(100% + 6px);
   display: inline-flex;
   align-items: center;
-  height: 16px;
-  padding: 0 5px;
-  background: var(--pt-titanium);
-  color: var(--pt-paper);
-  font: 13px/1 var(--pt-text);
+  height: 22px;
+  padding: 0 9px;
+  border-radius: calc(11px * var(--ts-round));
+  background: var(--pt-dim);
+  color: var(--pt-on-ink);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
   white-space: nowrap;
 }
 
@@ -93,22 +110,37 @@
   background: var(--pt-ink);
 }
 
-/* the insertion line of a block drag */
+/* ---- where a dragged block lands ---- */
 .ts-drop {
   position: absolute;
   height: 0;
-  border-top: 1px solid var(--pt-ink);
   pointer-events: none;
 }
 
-/* handles: transparent hit boxes that draw one rule or one square through ::before */
+.ts-drop::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
+  border-radius: calc(2px * var(--ts-round));
+  background: var(--pt-select);
+  box-shadow: 0 0 0 1px var(--pt-select-halo);
+}
+
+.ts-drop-slot {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: calc(6px * var(--ts-round));
+  background: color-mix(in oklab, var(--pt-select) 14%, transparent);
+  pointer-events: none;
+}
+
+/* ---- handles: a clear hit box that draws one mark in its middle ---- */
 .ts-handle {
   position: absolute;
   box-sizing: border-box;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
   background: none;
   appearance: none;
   pointer-events: auto;
@@ -122,26 +154,80 @@
   pointer-events: none;
 }
 
-/* a vertical edge: a 1px rule down the middle of the hit box */
+/* a finger's reach is wider than the mark */
+@media (pointer: coarse) {
+  .ts-handle::after {
+    content: '';
+    position: absolute;
+    inset: -14px;
+  }
+
+  /* on a small object the reach goes outward alone, so the middle still takes a tap for the text */
+  .ts-handle[data-short~='y'][data-dir^='n']::after {
+    bottom: 0;
+  }
+
+  .ts-handle[data-short~='y'][data-dir^='s']::after {
+    top: 0;
+  }
+
+  .ts-handle[data-short~='x'][data-dir$='w']::after {
+    right: 0;
+  }
+
+  .ts-handle[data-short~='x'][data-dir$='e']::after {
+    left: 0;
+  }
+}
+
+/* a seam or an edge: a bar down the middle of the hit box, seen once the pointer finds it */
 .ts-handle[data-shape='v']::before {
   left: 50%;
   top: 0;
   bottom: 0;
-  width: 1px;
-  margin-left: -0.5px;
-  background: var(--pt-hair);
+  width: 4px;
+  margin-left: -2px;
+  border-radius: calc(2px * var(--ts-round));
+  background: var(--pt-select);
+  box-shadow: 0 0 0 1px var(--pt-select-halo);
 }
 
-/* a grip: the deck's 11px square on paper with a hairline; it sits above the rotation stem and
-   the ring so nothing draws through its paper (Kevin, 2026-09-24: the top centre square) */
+.ts-handle[data-shape='h']::before,
+.ts-handle[data-shape='v'][data-axis='y']::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  bottom: auto;
+  width: auto;
+  height: 4px;
+  margin: -2px 0 0;
+  border-radius: calc(2px * var(--ts-round));
+  background: var(--pt-select);
+  box-shadow: 0 0 0 1px var(--pt-select-halo);
+}
+
+/* a selected block's own edges show at half strength until the pointer is on them */
+.ts-handle[data-shape='v']:not(.is-active):not(:hover):not(:focus-visible)::before,
+.ts-handle[data-shape='h']:not(.is-active):not(:hover):not(:focus-visible)::before {
+  opacity: 0;
+}
+
+/* a grip: a round knob */
 .ts-handle[data-shape='square'] {
   z-index: 2;
 }
 
 .ts-handle[data-shape='square']::before {
   inset: 0;
-  border: 1px solid var(--pt-hair);
-  background: var(--pt-paper);
+  border-radius: calc(6px * var(--ts-round));
+  background: var(--pt-select-halo);
+  box-shadow: 0 0 0 2px var(--pt-select);
+}
+
+.ts-handle[data-shape='square']:hover::before,
+.ts-handle[data-shape='square'].is-active::before {
+  background: var(--pt-select);
+  box-shadow: 0 0 0 2px var(--pt-select-halo);
 }
 
 /* an area (a crop, a pair figure) has a cursor and no drawing */
@@ -149,17 +235,9 @@
   display: none;
 }
 
-/* the slide-level handles (the seam, the plate) are silent until the pointer finds them */
+/* the slide's own handles (the seam, the plate) are silent until the pointer finds them */
 .ts-handle:not(.is-selected):not(.is-active):not(:hover):not(:focus-visible)::before {
   display: none;
-}
-
-.ts-handle.is-active[data-shape='v']::before {
-  background: var(--pt-select);
-}
-
-.ts-handle.is-active[data-shape='square']::before {
-  border-color: var(--pt-select);
 }
 
 .ts-handle.is-active {
@@ -167,14 +245,95 @@
 }
 
 .ts-handle:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 3px;
+  border-radius: calc(8px * var(--ts-round));
 }
 
-/* diagram labels and markers (SPEC 6.4 Alt-drag, M5): the handles take the pointer only while the
-   overlay root carries data-alt; a label area draws a hair outline while Alt is held so the
-   draggable labels show, and the clearance ring is hair until a stroke or marker comes within
-   12px, then ink as a state */
+/* the eight of an object: knobs on the corners, pills along the sides */
+.ts-handle[data-kind='free-resize'][data-dir='n']::before,
+.ts-handle[data-kind='free-resize'][data-dir='s']::before,
+.ts-handle[data-kind='crop-edge'][data-dir='n']::before,
+.ts-handle[data-kind='crop-edge'][data-dir='s']::before {
+  inset: 50% auto auto 50%;
+  width: 22px;
+  height: 8px;
+  margin: -4px 0 0 -11px;
+  border-radius: calc(4px * var(--ts-round));
+}
+
+.ts-handle[data-kind='free-resize'][data-dir='e']::before,
+.ts-handle[data-kind='free-resize'][data-dir='w']::before,
+.ts-handle[data-kind='crop-edge'][data-dir='e']::before,
+.ts-handle[data-kind='crop-edge'][data-dir='w']::before {
+  inset: 50% auto auto 50%;
+  width: 8px;
+  height: 22px;
+  margin: -11px 0 0 -4px;
+  border-radius: calc(4px * var(--ts-round));
+}
+
+/* a side too short for its pill keeps a knob */
+.ts-handle[data-kind='free-resize'][data-tight]::before {
+  inset: 2px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 50%;
+}
+
+/* the ends of a line */
+.ts-handle[data-kind='line-end']::before {
+  inset: 0;
+  border-radius: 50%;
+  background: var(--pt-select-halo);
+  box-shadow: 0 0 0 2px var(--pt-select);
+}
+
+.ts-handle[data-kind='line-end'].is-active::before,
+.ts-handle[data-kind='line-end']:hover::before {
+  background: var(--pt-select);
+  box-shadow: 0 0 0 2px var(--pt-select-halo);
+}
+
+/* the turn: a larger knob that carries its arrow, standing free above the ring */
+.ts-handle[data-kind='free-rotate'] {
+  z-index: 1;
+}
+
+.ts-handle[data-kind='free-rotate']::before {
+  inset: 0;
+  border-radius: 50%;
+  background: var(--pt-select-halo);
+  box-shadow: 0 0 0 2px var(--pt-select);
+}
+
+.ts-handle[data-kind='free-rotate']::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: var(--pt-select);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 6a4 4 0 1 1-1.3-3'/%3E%3Cpath d='M9.4.9v2.4H7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  pointer-events: none;
+}
+
+.ts-handle[data-kind='free-rotate'].is-active::before,
+.ts-handle[data-kind='free-rotate']:hover::before {
+  background: var(--pt-select);
+  box-shadow: 0 0 0 2px var(--pt-select-halo);
+}
+
+.ts-handle[data-kind='free-rotate'].is-active::after,
+.ts-handle[data-kind='free-rotate']:hover::after {
+  background: var(--pt-select-text);
+}
+
+.ts-handle[data-kind='free-rotate'].is-active {
+  cursor: grabbing;
+}
+
+/* a diagram's labels and markers take the pointer while Alt is held */
 .ts-handle[data-alt-only] {
   pointer-events: none;
 }
@@ -186,7 +345,8 @@
 .ts-overlay[data-alt] .ts-handle[data-kind='dia-label']::before {
   display: block;
   inset: 0;
-  border: 1px solid var(--pt-hair);
+  border-radius: calc(4px * var(--ts-round));
+  background: color-mix(in oklab, var(--pt-select) 18%, transparent);
 }
 
 .ts-overlay[data-alt] .ts-handle[data-kind='dia-marker']::before,
@@ -194,70 +354,30 @@
   display: block;
 }
 
+/* the room a label needs round it: it fills once something stands inside it */
 .ts-clearance {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--pt-hair);
+  border-radius: calc(4px * var(--ts-round));
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--pt-select) 45%, transparent);
   pointer-events: none;
 }
 
 .ts-clearance.is-short {
-  border-color: var(--pt-ink);
+  background: color-mix(in oklab, var(--pt-guide) 18%, transparent);
+  box-shadow: 0 0 0 2px var(--pt-guide);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ts-hover {
-    animation: none;
-  }
-}
-
-/* ---- this round: drag targets, multi-selection, freeform handles, guides, the arrange bar ---- */
-
-/* the slot a block drag would land in: structural hair around the whole slot, under the ink
-   drop line, so the reader sees where the block goes before the line says where in it */
-.ts-drop-slot {
-  position: absolute;
-  box-sizing: border-box;
-  border: 1px solid var(--pt-hair);
-  pointer-events: none;
-}
-
-/* every other block of a multi-selection draws the same ring as the anchor */
-.ts-select.is-extra {
-  border-color: var(--pt-select);
-}
-
-/* the box around a multi-selection (ruling 1: the group box takes the selection colour) */
+/* ---- the box round several objects, and a group ---- */
 .ts-group {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--pt-select);
+  border-radius: calc(4px * var(--ts-round));
+  box-shadow: var(--ts-ring);
   pointer-events: none;
 }
 
-/* a positioned block's chip moves it anywhere: the move cursor names the gesture */
-.ts-select-chip[data-kind='free-move'] {
-  cursor: move;
-}
-
-/* the eight resize squares of a positioned block: the deck's 11px square on paper with a ring in
-   the selection colour, filled with it while dragged or under the pointer (ruling 1); the cursor
-   comes from the handle through its inline style */
-.ts-handle[data-kind='free-resize']::before {
-  inset: 0;
-  border: 1px solid var(--pt-select);
-  background: var(--pt-paper);
-}
-
-.ts-handle[data-kind='free-resize'].is-active::before,
-.ts-handle[data-kind='free-resize']:hover::before {
-  border-color: var(--pt-select);
-  background: var(--pt-select);
-}
-
-/* the frame of a positioned block is its drag surface (gslides-parity SPEC 10.2): four 8px edge
-   strips centred on the ring take the pointer with the move cursor and draw nothing, so the ring
-   stays the one line */
+/* an object's edge is its drag surface */
 .ts-frame-edge {
   position: absolute;
   box-sizing: border-box;
@@ -266,10 +386,6 @@
   touch-action: none;
 }
 
-/* ---- the canvas (gslides-parity SPEC-2 section 6) ---- */
-
-/* the turning layer of a rotated or flipped object: the ring, the frame edges and the handles turn
-   with it, drawn from pos (SPEC-2 1.5); the layer itself takes no pointer, its children do */
 .ts-turn {
   position: absolute;
   pointer-events: none;
@@ -279,123 +395,64 @@
   position: absolute;
 }
 
-/* the rotation ring: a 12px ring on paper with a rule in the selection colour, filled while
-   dragged or hovered, joined to the top centre square by a 1px line in the same colour drawn
-   through ::after (SPEC-2 6.1 row 11; ruling 1). The ring's centre sits ROTATE_HANDLE_GAP_PX (24)
-   above the object's top, so its bottom edge is 18 px above it and the square's top edge 5.5 px
-   above it: the stem is 13.5 px, meets the square's border, and the square, drawn above it,
-   hides the overlap; nothing draws inside the square (Kevin, 2026-09-24). */
-.ts-handle[data-kind='free-rotate'] {
-  z-index: 1;
-}
-
-.ts-handle[data-kind='free-rotate']::before {
-  inset: 0;
-  border: 1px solid var(--pt-select);
-  border-radius: 50%;
-  background: var(--pt-paper);
-}
-
-.ts-handle[data-kind='free-rotate']::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 1px;
-  height: 13.5px;
-  margin-left: -0.5px;
-  background: var(--pt-select);
-  pointer-events: none;
-}
-
-.ts-handle[data-kind='free-rotate'].is-active::before,
-.ts-handle[data-kind='free-rotate']:hover::before {
-  border-color: var(--pt-select);
-  background: var(--pt-select);
-}
-
-.ts-handle[data-kind='free-rotate'].is-active {
-  cursor: grabbing;
-}
-
-/* a line's end handles: the deck's square in the selection colour, filled while dragged */
-.ts-handle[data-kind='line-end']::before {
-  inset: 0;
-  border: 1px solid var(--pt-select);
-  background: var(--pt-paper);
-}
-
-.ts-handle[data-kind='line-end'].is-active::before,
-.ts-handle[data-kind='line-end']:hover::before {
-  border-color: var(--pt-select);
-  background: var(--pt-select);
-}
-
-/* crop mode (SPEC-2 6.1 row 19): the picture's full extent dimmed under a hair outline, the frame
-   and the eight handles in the selection colour (ruling 1), the handles filled with it as Google
-   fills its black squares */
-/* the picture's full extent as a hairline, the cut part dimmed by the strips beside the frame
-   (docs/archive/rounds/POLISH.md 2.5 item 50: the dim covered the kept part too) */
+/* ---- the crop ---- */
 .ts-crop-full {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--pt-hair);
-  background: none;
   pointer-events: none;
 }
 
 .ts-crop-dim {
   position: absolute;
   box-sizing: border-box;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.5);
   pointer-events: none;
 }
 
 .ts-crop-frame {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--pt-select);
+  box-shadow: var(--ts-ring);
   pointer-events: none;
 }
 
 .ts-handle[data-kind='crop-edge']::before {
   inset: 0;
-  border: 1px solid var(--pt-paper);
+  border-radius: calc(5px * var(--ts-round));
   background: var(--pt-select);
+  box-shadow: 0 0 0 1.5px var(--pt-select-halo);
 }
 
-/* the readouts (SPEC-2 0.86): the size while a resize is down, the angle while a rotation is down */
+/* ---- what a drag reads out, and a button under the ring ---- */
 .ts-readout {
   position: absolute;
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  height: 18px;
-  padding: 0 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: calc(12px * var(--ts-round));
   background: var(--pt-ink);
-  color: var(--pt-paper);
-  font: 500 13px/1 var(--pt-text);
+  color: var(--pt-on-ink);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
   white-space: nowrap;
   pointer-events: none;
 }
 
-/* a bar button under the selected object's ring (the Edit data button of a chart, docs/archive/rounds/FEATURES.md
-   2.2 rank 7): a 22 px paper button with a hairline, in the chrome's face, that takes the pointer
-   and draws no second ring */
 .ts-bar-btn {
   position: absolute;
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  height: 22px;
+  height: 32px;
   margin: 0;
-  padding: 0 8px;
-  border: 1px solid var(--pt-hair);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 500 13px/1 var(--pt-text);
+  padding: 0 14px;
+  border: 0;
+  border-radius: calc(16px * var(--ts-round));
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
   white-space: nowrap;
   pointer-events: auto;
   cursor: pointer;
@@ -403,34 +460,27 @@
 }
 
 .ts-bar-btn:hover {
-  border-color: var(--pt-ink);
+  background: var(--pt-ink-2);
 }
 
 .ts-bar-btn:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 2px;
 }
 
-/* a group's union ring: hair, named for the reader (role="group") */
-.ts-group.is-group {
-  pointer-events: none;
-}
-
-/* a connection site: a 6px ring in ink on paper (SPEC-2 6.2); never `.ts-site`, the class of the
-   site's root, which this sheet would collapse to a dot on /home once the editor has loaded */
+/* ---- drawing: the sites a connector joins, and the path under the pen ---- */
 .ts-conn-site {
   position: absolute;
   box-sizing: border-box;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px 0 0 -3.5px;
-  border: 1px solid var(--pt-ink);
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
   border-radius: 50%;
-  background: var(--pt-paper);
+  background: var(--pt-select-halo);
+  box-shadow: 0 0 0 2px var(--pt-select);
   pointer-events: none;
 }
 
-/* the path a Curve or Polyline tool is placing: a hair polyline through the points, ink dots */
 .ts-draw-path {
   position: absolute;
   inset: 0;
@@ -441,91 +491,68 @@
 }
 
 .ts-draw-path polyline {
-  stroke: var(--pt-hair);
-  stroke-width: 1;
+  stroke: var(--pt-select);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
 .ts-draw-path circle {
-  fill: var(--pt-ink);
+  fill: var(--pt-select);
 }
 
-/* ---- the table's own controls (docs/archive/rounds/OBJECTS.md 3.3 items 1 and 4; TableOverlay.tsx) ---- */
-
-/* the layer of the table's controls fills the overlay and takes no pointer; its controls do */
+/* ---- a table's own controls (TableOverlay.tsx) ---- */
 .ts-table-tools {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-/* the open cell's ring: a 1 px ink rule on the cell's grid area, inside the table's ring */
 .ts-cell-ring {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid var(--pt-ink);
+  border-radius: calc(3px * var(--ts-round));
+  background: color-mix(in oklab, var(--pt-select) 10%, transparent);
+  box-shadow: inset 0 0 0 2px var(--pt-select);
   pointer-events: none;
 }
 
-/* a table's row seam (B2's handle: the `v` kind on the y axis, table-seam.ts; or a `h` shape): a
-   1 px rule across the middle of the hit box, as the column seam's rule stands down it; silent at
-   rest as the slide-level handles are */
-.ts-handle[data-shape='h']::before,
-.ts-handle[data-shape='v'][data-axis='y']::before {
-  left: 0;
-  right: 0;
-  top: 50%;
-  bottom: auto;
-  width: auto;
-  height: 1px;
-  margin-left: 0;
-  margin-top: -0.5px;
-  background: var(--pt-hair);
-}
-
-.ts-handle.is-active[data-shape='h']::before,
-.ts-handle.is-active[data-shape='v'][data-axis='y']::before {
-  background: var(--pt-select);
-}
-
-/* the head bands above the columns and left of the rows: nothing at rest, the plate tone under
-   the pointer or the keyboard, a hairline around an open menu's head; above the frame edges so a
-   click in the band selects the column or row */
 .ts-table-head {
   position: absolute;
   z-index: 1;
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  border: 1px solid transparent;
-  border-radius: 0;
-  background: none;
+  border: 0;
+  border-radius: calc(5px * var(--ts-round));
+  background: color-mix(in oklab, var(--pt-select) 30%, transparent);
+  /* a gap between two heads, inside the box the hit test reads */
+  background-clip: content-box;
   appearance: none;
   pointer-events: auto;
   cursor: pointer;
   touch-action: none;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-.ts-table-head:hover,
+.ts-table-head:hover {
+  background-color: color-mix(in oklab, var(--pt-select) 60%, transparent);
+}
+
 .ts-table-head:focus-visible,
 .ts-table-head.is-open {
-  border-color: var(--pt-hair);
-  background: var(--pt-plate);
+  background-color: var(--pt-select);
 }
 
-/* the head's keyboard focus draws the band's plate look through TableOverlay.css (B2, the polish
-   round); no outline here (polish/build/b2.md R7) */
 .ts-table-head:focus-visible {
-  outline: none;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 1px;
 }
 
 .ts-table-head:disabled {
   cursor: default;
 }
 
-/* the "+" beside the right or under the bottom edge: a 16 px paper circle with a hairline and
-   the sprite's plus in ink, centred ADD_CENTRE_PX outside the edge at the pointer along it
-   (TableOverlay.tsx), so the edge itself stays the seam's, the frame edge strip's and the
-   squares'; ink ground under the pointer */
 .ts-table-add {
   position: absolute;
   z-index: 3;
@@ -533,32 +560,61 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--pt-ink);
+  border: 0;
   border-radius: 50%;
-  background: var(--pt-paper);
-  color: var(--pt-ink);
+  background: var(--pt-select);
+  color: var(--pt-select-text);
+  box-shadow: 0 0 0 2px var(--pt-select-halo);
   transform: translate(-50%, -50%);
   pointer-events: auto;
   cursor: pointer;
   appearance: none;
   touch-action: none;
+  transition: scale var(--pt-dur-in) var(--pt-bounce);
 }
 
-.ts-table-add:hover,
-.ts-table-add:focus-visible {
-  background: var(--pt-ink);
-  color: var(--pt-paper);
+.ts-table-add:hover {
+  scale: 1.15;
 }
 
 .ts-table-add:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 3px;
 }
 
 .ts-table-add svg {
   display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-hover {
+    animation: none;
+  }
+
+  .ts-table-add {
+    transition: none;
+  }
+}
+
+/* shadows are not drawn in forced colours, so each ring is an outline there */
+@media (forced-colors: active) {
+  .ts-select,
+  .ts-group,
+  .ts-crop-frame,
+  .ts-hover,
+  .ts-lint-box,
+  .ts-cell-ring {
+    outline: 2px solid Highlight;
+  }
+
+  .ts-handle::before,
+  .ts-conn-site,
+  .ts-drop::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
 }

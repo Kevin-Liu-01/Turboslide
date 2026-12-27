@@ -24,7 +24,6 @@ import type { ShellItem, ShellSection } from './shell-data';
 import { Thumb } from './Thumb';
 import { ToolButton } from './ToolButton';
 import { tipProps } from './Tooltip';
-import { TurboslideMark } from './TurboslideMark';
 import type { FilmstripHandle, SidebarEdit, SidebarProps } from './Sidebar';
 
 import './Filmstrip.css';
@@ -249,6 +248,14 @@ export function roomShifts(
 /** How long a dropped order holds while its write lands; a refused write lets the cards go back. */
 const ROOM_HOLD_MS = 1_000;
 
+/* how far past the list a carried card still drops on it: the gutter round the strip and its pad */
+const DROP_REACH = 24;
+
+/* what a drag handler reads, from React's event and from the document's alike */
+type StripDrag = Pick<globalThis.DragEvent, 'clientX' | 'clientY' | 'target' | 'dataTransfer'> & {
+  preventDefault: () => void;
+};
+
 type FilmMenu = {
   ids: string[];
   x: number;
@@ -409,10 +416,9 @@ function sameCard(prev: FilmCardProps, next: FilmCardProps): boolean {
 }
 
 /**
- * One card (SPEC 4.1): the number in a 28 px gutter in tabular figures, the 16:9 thumbnail in a
- * --pt-edge frame, the current card ringed in ink at 2 px, a skipped card at 40 percent with the
- * eye-slash glyph; the title is the tooltip. No title under the card, no kind glyph, no lint
- * badge, no lease dot, no row menu. The thumbnail is clone first and capture never (gslides-parity
+ * One card (SPEC 4.1): the 16:9 thumbnail, the current card on an accent plate, a skipped card
+ * faded with the eye-slash glyph, the number over the slide's corner while the pointer or the
+ * keyboard is on it; the title is the tooltip. The thumbnail is clone first and capture never (gslides-parity
  * SPEC-4 0.30, reversing SPEC 5.5 for the editor on R04's measurements): the renderer's HTML for
  * the slide at the local commit, so an edit shows on its card at the next frame and the card asks
  * the render route for nothing; the clone mounts while the shared window says the card is near
@@ -502,7 +508,7 @@ const FilmCard = memo(function FilmCardBase({
       {...tip}
     >
       <span className="ts-card-n">
-        {n}
+        <span className="ts-card-no">{n}</span>
         <CommentCountChip slideId={item.id} />
       </span>
       <span className="ts-card-frame">
@@ -557,8 +563,6 @@ function firstNear(
 export function Filmstrip({
   title,
   sections,
-  homeHref,
-  aside,
   edit,
 }: Omit<SidebarProps, 'edit'> & { edit: SidebarEdit }) {
   const shell = usePtShell();
@@ -1022,20 +1026,20 @@ export function Filmstrip({
   /* a card that moves under a still pointer becomes the drop target with a dragenter and no
      dragover (HTML's drag and drop processing model), so the list cancels dragenter too: without
      it Chromium refused the drop at release (docs/rebuild/lane-4.md, E5) */
-  const onDragEnterList = (event: DragEvent<HTMLElement>) => {
+  const onDragEnterList = (event: StripDrag) => {
     if (!dragging || !slots) return;
     if (event.target instanceof Element && event.target.closest('.ts-film-section')) return;
     event.preventDefault();
-    event.dataTransfer.dropEffect = 'move';
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
   };
   /* the drop is read from the pointer against the places measured at the start (FilmSlots), on
      the list, so a card moving out from under a still pointer does not move the drop */
-  const onDragOverList = (event: DragEvent<HTMLElement>) => {
+  const onDragOverList = (event: StripDrag) => {
     const list = listRef.current;
     if (!dragging || !slots || !list) return;
     if (event.target instanceof Element && event.target.closest('.ts-film-section')) return;
     event.preventDefault();
-    event.dataTransfer.dropEffect = 'move';
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
     const box = list.getBoundingClientRect();
     const pos =
       slots.axis === 'y'
@@ -1056,9 +1060,10 @@ export function Filmstrip({
     if (!drop || !('sectionId' in drop) || drop.sectionId !== section.id)
       setDrop({ sectionId: section.id });
   };
-  const onDrop = (event: DragEvent<HTMLElement>) => {
+  const onDrop = (event: StripDrag) => {
     event.preventDefault();
-    const ids = dragging ?? event.dataTransfer.getData('text/plain').split(',').filter(Boolean);
+    const ids =
+      dragging ?? (event.dataTransfer?.getData('text/plain') ?? '').split(',').filter(Boolean);
     const at = drop;
     const held = preview;
     setDragging(null);
@@ -1073,6 +1078,43 @@ export function Filmstrip({
     setDrop(null);
     if (!pendingRef.current) setSlots(null);
   };
+  /* the strip floats with a gutter round it, and a card carried to the window's edge is over the
+     gutter and not over the list: the ground within DROP_REACH of the list takes the drag the
+     way the list does, so the order the strip shows is the order a release writes */
+  const reach = useRef({ enter: onDragEnterList, over: onDragOverList, drop: onDrop });
+  reach.current = { enter: onDragEnterList, over: onDragOverList, drop: onDrop };
+  const carrying = dragging !== null && slots !== null;
+  useEffect(() => {
+    if (!carrying) return;
+    const near = (event: globalThis.DragEvent): boolean => {
+      const list = listRef.current;
+      if (!list || (event.target instanceof Node && list.contains(event.target))) return false;
+      const box = list.getBoundingClientRect();
+      return (
+        event.clientX >= box.left - DROP_REACH &&
+        event.clientX <= box.right + DROP_REACH &&
+        event.clientY >= box.top - DROP_REACH &&
+        event.clientY <= box.bottom + DROP_REACH
+      );
+    };
+    const enter = (event: globalThis.DragEvent) => {
+      if (near(event)) reach.current.enter(event);
+    };
+    const over = (event: globalThis.DragEvent) => {
+      if (near(event)) reach.current.over(event);
+    };
+    const release = (event: globalThis.DragEvent) => {
+      if (near(event)) reach.current.drop(event);
+    };
+    document.addEventListener('dragenter', enter);
+    document.addEventListener('dragover', over);
+    document.addEventListener('drop', release);
+    return () => {
+      document.removeEventListener('dragenter', enter);
+      document.removeEventListener('dragover', over);
+      document.removeEventListener('drop', release);
+    };
+  }, [carrying]);
 
   /* the write landed (the strip's order is the held one) or was refused: the places go */
   const orderKey = order.join(',');
@@ -1291,27 +1333,16 @@ export function Filmstrip({
 
   return (
     <aside
-      className={cn('pt-sb ts-filmstrip is-edit', hidden && 'is-hidden', overlay && 'is-overlay')}
+      className={cn(
+        'pt-sb pt-surface ts-filmstrip is-edit',
+        hidden && 'is-hidden',
+        overlay && 'is-overlay',
+      )}
       aria-label={title}
       aria-hidden={hidden || undefined}
     >
       {overlay ? (
         <div className="pt-sb-head">
-          {homeHref ? (
-            <a
-              className="pt-sb-mark"
-              href={homeHref}
-              aria-label="Every presentation"
-              {...tipProps({ name: 'Turboslide', doc: 'Every presentation on this Turboslide.' })}
-            >
-              <TurboslideMark size={16} aria-hidden="true" />
-            </a>
-          ) : (
-            <span className="pt-sb-mark">
-              <TurboslideMark size={16} aria-hidden="true" />
-            </span>
-          )}
-          {aside}
           <ToolButton
             icon="close"
             title="Close the list (Esc)"

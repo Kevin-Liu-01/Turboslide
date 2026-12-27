@@ -7,7 +7,7 @@ import type { ControlSpec } from './inspector/generate';
 import { AssetControl } from './inspector/asset';
 import { CheckControl } from './inspector/check';
 import { IconControl } from './inspector/icon';
-import { JsonControl } from './inspector/json';
+import { JsonControl, pickOf } from './inspector/json';
 import { LintMark } from './inspector/lint-mark';
 import { PaletteControl } from './inspector/palette';
 import { PositionControl } from './inspector/position';
@@ -24,15 +24,11 @@ import { tipProps } from './Tooltip';
 import './InspectorControl.css';
 
 /**
- * One 32px ruled row of the inspector (SPEC 6.5): the property's icon and label at the left, the
- * control the spec's kind names at the right, the lint marks of the findings that name the
- * property, and the validation note under them when a value did not parse. The label carries the
- * tooltip: the property's name, the annotation's help sentence and the JSON pointer. The row
- * validates every value against the field's Zod schema before it reports it, so a control emits
- * only values the reducer will accept, and the Inspector turns the report into one block.set or
- * slide.set write. Rows draw --pt-hair-soft under themselves; the section body removes it from
- * the last one (SPEC 2.2 line law). The three kinds of the freeform round (color, typography,
- * position) take the wide row with their sub-rows under the label.
+ * One property of the inspector: its name, the control its kind names, the lint marks of the
+ * findings that name it, and the validation note when a value did not parse. A short value sits in
+ * one pill with its name; text, colours and structures take the row under the name. The row
+ * validates every value against the field's schema before it reports it, so a control emits only
+ * values the reducer accepts.
  */
 export type InspectorControlProps = {
   spec: ControlSpec;
@@ -42,8 +38,10 @@ export type InspectorControlProps = {
   disabled?: boolean;
   /** the findings of the row's owner (the block or the slide); the ones naming this path show as marks */
   findings?: ReadonlyArray<Finding>;
-  /** the row draws no glyph before its label (the dither section's compact rows) */
+  /** the row draws no glyph before its label (Format options) */
   plain?: boolean;
+  /** a section or the control's own parts already name the row: its name is for a screen reader */
+  unnamed?: boolean;
 };
 
 /** `list: Key 1` reads `Key 1` in the row; the full label stays on the control. */
@@ -52,7 +50,7 @@ export function rowLabel(spec: ControlSpec): string {
 }
 
 function shown(value: unknown): string {
-  if (value === undefined) return 'none';
+  if (value === undefined) return 'None';
   if (typeof value === 'string') return value;
   return JSON.stringify(value);
 }
@@ -78,6 +76,7 @@ const WIDE_KINDS: ReadonlySet<ControlSpec['kind']> = new Set([
   'color',
   'typography',
   'position',
+  'seg',
 ]);
 
 export function InspectorControl({
@@ -87,8 +86,10 @@ export function InspectorControl({
   disabled,
   findings,
   plain = false,
+  unnamed = false,
 }: InspectorControlProps) {
   const [error, setError] = useState<string | null>(null);
+  const [custom, setCustom] = useState(false);
 
   const change = (value: unknown) => {
     if (value === undefined) {
@@ -146,7 +147,7 @@ export function InspectorControl({
       control = <PositionControl {...props} />;
       break;
     case 'json':
-      control = <JsonControl {...props} />;
+      control = <JsonControl {...props} custom={custom} onCustom={setCustom} />;
       break;
     case 'readonly':
       control = (
@@ -157,14 +158,26 @@ export function InspectorControl({
       break;
   }
 
-  const wide = WIDE_KINDS.has(spec.kind);
+  /* a structure on one of its common forms is a dropdown in the row, as an enum is */
+  const formed =
+    spec.kind === 'json' &&
+    spec.options !== undefined &&
+    !custom &&
+    pickOf(spec.value, spec.options) !== 'custom';
+  const wide = WIDE_KINDS.has(spec.kind) && !formed;
   const marks = findingsForPath(findings, spec.path);
   const label = rowLabel(spec);
   const doc = spec.inspector.help ?? `${label} of the ${spec.label.split(':')[0] ?? 'object'}.`;
 
   return (
     <div
-      className={cn('ts-insp-row', `is-${spec.kind}`, wide && 'is-wide', plain && 'is-plain')}
+      className={cn(
+        'ts-insp-row',
+        `is-${spec.kind}`,
+        wide && 'is-wide',
+        plain && 'is-plain',
+        unnamed && marks.length === 0 && 'is-unnamed',
+      )}
       data-path={spec.path}
     >
       <span

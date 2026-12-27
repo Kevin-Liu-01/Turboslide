@@ -1,131 +1,100 @@
-/* The You need access page (gslides-parity SPEC-3 6.5, 9.3; docs/archive/rounds/PRODUCT.md 3.3): the links a
-   stranger can use first (Your presentations, New presentation), then the request form where the
-   deployment has someone to ask, the email field decided on the server, the sign in form in a
-   fixed height region. Fields are ruled in --pt-field (3.1). The design round (docs/DESIGN.md 3.1,
-   4.2): the buttons, the dropdown and the fields at the 6 px control corner, Inter's default
-   glyphs.
-   The page paints on its own ground and above whatever else the document holds (docs/FOCUS.md
-   section 5 rank 26, `decks.access.paint`: in one browser the light figure of another page was
-   drawn over the form and the sign in line), so the form reads whatever the appearance and
-   whatever the router leaves behind it. */
-.ts-access {
-  position: relative;
-  z-index: 2;
-  isolation: isolate;
-  box-sizing: border-box;
-  max-width: 480px;
-  margin: 10vh auto 0;
-  padding: 24px;
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 13px/1.45 var(--pt-text);
+/* You need access, in the room of the page that mounts it. */
+.ts-access > :not(.ts-access-title) {
+  max-width: 560px;
 }
 
 .ts-access-title {
-  margin: 0 0 8px;
-  font: 500 20px/1.2 var(--pt-display);
+  margin: 0;
+  font: var(--pt-weight) clamp(44px, 5.6vw, 88px) / 0.98 var(--pt-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .ts-access-sentence {
-  margin: 0 0 16px;
-  color: var(--pt-ink-2);
-}
-
-/* the links above the form: the solid button and the outline button, 40 px like the hero's */
-.ts-access-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 20px;
-}
-
-.ts-access-links .pt-ib {
-  height: 40px;
-  text-decoration: none;
-}
-
-.ts-access-links .pt-ib:not(.is-solid) {
-  border-color: var(--pt-hair);
-}
-
-/* the request form under its own rule */
-.ts-access-form {
-  padding-top: 16px;
-  border-top: 1px solid var(--pt-hair-soft);
-}
-
-.ts-access-form-head {
-  margin: 0 0 4px;
-  font: 500 13px/1.4 var(--pt-display);
+  margin: 20px 0 0;
+  font-size: var(--pt-fs-xl);
+  line-height: 1.4;
+  text-wrap: pretty;
 }
 
 .ts-access-cookies {
-  margin: 0 0 12px;
-  color: var(--pt-ink-2);
+  margin: 24px 0 0;
+}
+
+.ts-access-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 28px 0 0;
+}
+
+.ts-access-links .pt-ib {
+  height: 48px;
+  border-radius: calc(24px * var(--ts-round));
+  padding: 0 20px;
+  text-decoration: none;
 }
 
 .ts-access-form {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  margin-top: 48px;
+}
+
+.ts-access-form-head {
+  margin: 0 0 6px;
+  font-size: var(--pt-fs-xl);
+  line-height: 1.2;
 }
 
 .ts-access-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--pt-ink-2);
+  display: block;
 }
 
-.ts-access-field input,
-.ts-access-field textarea {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 32px;
-  padding: 6px 9px;
-  border: 1px solid var(--pt-field);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 13px/1.3 var(--pt-text);
-}
-
-/* the role is the shared dropdown (DROPDOWNS.md 3.7), as wide as the form's other fields */
+.ts-access-field input.pt-field,
 .ts-access-field .ts-dropdown-trigger {
   width: 100%;
+  height: 52px;
+  padding-inline: 18px;
+  font-size: var(--pt-fs-lg);
 }
 
-.ts-access-field input:focus-visible,
-.ts-access-field textarea:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+.ts-access-field textarea.pt-field {
+  display: block;
+  min-height: 104px;
+  padding: 14px 18px;
+  font-size: var(--pt-fs-lg);
 }
 
 .ts-access-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  min-height: 32px;
+  gap: 12px 20px;
+  margin-top: 6px;
+}
+
+.ts-access-actions .pt-ib {
+  height: 52px;
+  border-radius: calc(26px * var(--ts-round));
+  padding: 0 24px;
+  font-size: var(--pt-fs-lg);
 }
 
 .ts-access-answer {
   margin: 0;
-  min-height: 20px;
-  color: var(--pt-ink-2);
+  min-height: 24px;
 }
 
 .ts-access-signin {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid var(--pt-hair-soft);
+  margin-top: 40px;
 }
 
-.ts-access-invited {
-  margin: 0 0 8px;
+.ts-access-signin p {
+  margin: 0;
 }
 
-/* the sign in form's fixed region, whatever the route renders */
-.ts-access-signin-form {
-  min-height: 120px;
+.ts-access-signin .ts-access-links {
+  margin-top: 14px;
 }

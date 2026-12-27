@@ -6,6 +6,7 @@ import { createLiveAdapter } from '@turboslide/agent/window/adapter';
 import type { StudioAdapter } from '@turboslide/agent/window/adapter';
 import { registerStudioAutomation, viewerActionIds } from '@turboslide/agent/window/registry';
 import type { ShellItem, ShellMode, ShellSection } from '@turboslide/chrome/shell-data';
+import { DEFAULT_ROOM } from '@turboslide/chrome/room';
 import { tipProps } from '@turboslide/chrome/Tooltip';
 import type { ShellState } from '@turboslide/chrome/shell-context';
 import { usePtShell, usePtStage } from '@turboslide/chrome/shell-context';
@@ -13,7 +14,7 @@ import { ViewerShell } from '@turboslide/chrome/ViewerShell';
 import type { ActionId } from '@turboslide/schema/actions';
 import { BookView } from '@turboslide/viewer/BookView';
 import { GridView } from '@turboslide/viewer/GridView';
-import { pad2, trimTitle } from '@turboslide/viewer/model';
+import { trimTitle } from '@turboslide/viewer/model';
 import type { ViewerDeck } from '@turboslide/viewer/model';
 import { currentPlayIndex, playList, stepPlayIndex } from '@turboslide/viewer/present/presentModel';
 import { slidesAhead } from '@turboslide/viewer/slide-ahead';
@@ -29,6 +30,7 @@ import { deferredSlidesOf, mergeDeferredSlides } from './deferred-slides';
 import { Slideshow } from './Slideshow';
 import type { SlideshowState } from './Slideshow';
 import { useMountEffect } from './useMountEffect';
+import { useRoom } from './useRoom';
 import { useSlideClock } from './useSlideClock';
 import { useStudioSession } from './useStudioSession';
 
@@ -91,7 +93,7 @@ function toSections(deck: ViewerDeck): readonly ShellSection[] {
       return [
         {
           id: slide.id,
-          n: pad2(slide.n),
+          n: String(slide.n),
           title: trimTitle(slide.title),
           kind: slide.kind,
           html: slide.html,
@@ -196,7 +198,6 @@ export function DeckViewer({
       <ViewerShell
         id={`deck:${deck.id}`}
         title={deck.title}
-        count={`${deck.slides.length} slides`}
         sections={sections}
         modes={MODES}
         initialMode={mode}
@@ -212,7 +213,7 @@ export function DeckViewer({
           <>
             {deck.fallback ? (
               <span
-                className="ts-word-chip"
+                className="pt-chip"
                 {...tipProps({
                   name: 'Fixture',
                   doc: `decks/${deck.fallback} stands in for decks/${deck.id}`,
@@ -277,6 +278,8 @@ function StageBridge({
   const { stageSize } = usePtStage();
   const themeNow = slideTheme;
   const slide = deck.slides.find((entry) => entry.id === shell.active) ?? deck.slides[0];
+  const cover = deck.room ?? DEFAULT_ROOM;
+  useRoom(deck.id, slide?.room ?? cover, cover);
   /* the show runs over the unskipped slides (gslides-parity SPEC 9.2); the audience payload
      already leaves skipped slides out, and a flag the loader keeps is read as well */
   const play = useMemo(() => playList(deck.slides), [deck.slides]);
@@ -410,7 +413,6 @@ function StageBridge({
             shell.setMode('slide');
             shell.select(id);
           }}
-          lead={`${deck.slides.length} ${deck.slides.length === 1 ? 'slide' : 'slides'} in ${deck.sections.length} ${deck.sections.length === 1 ? 'section' : 'sections'}. Read it top to bottom, or click a page to open it as a slide.`}
           meta={[
             { key: 'Sections', value: String(deck.sections.length) },
             { key: 'Slides', value: String(deck.slides.length) },

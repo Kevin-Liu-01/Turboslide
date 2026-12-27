@@ -15,7 +15,7 @@ import { RouterLinkSlot } from './link-slot';
 import { useSearch } from './navigation';
 
 /**
- * The auth plate's gallery (docs/POLISH-2.md 4.6, C19): every state of 4.4 in the page host and
+ * The auth plate's gallery: every state of 4.4 in the page host and
  * the window host, with stub methods per state and stub exchanges that resolve after 400 ms and
  * never call /api/auth (Prototemplate's plate gallery works the same way). A dropdown of every state
  * at the top left; `?chrome=0` hides it for pictures. Local only: the server part
@@ -171,7 +171,7 @@ export function AuthGallery() {
           purpose={purpose}
           control={purpose === 'device' ? 'device' : 'page.signIn'}
           linkComponent={RouterLinkSlot}
-          figure={<MoodFigure size="page" control="signin.figure" />}
+          figure={<MoodFigure control="signin.figure" />}
           {...(entry.deviceCode === undefined ? {} : { deviceCode: entry.deviceCode })}
           deviceEmail={ADDRESS}
         />

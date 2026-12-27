@@ -8,15 +8,19 @@ import type { ControlProps } from './props';
 import './stepper.css';
 
 /**
- * A number as a stepper (SPEC 6.5): with a snap annotation the minus and plus buttons walk the
- * set (the key widths 90 to 300, the measures 32 and 56), without one they step by one. The
- * field between them is a native number input carrying the label and data-control. A typed value
- * commits on the DOM's change event, which the browser fires on Enter or on blur after an edit
- * and which the window API's set() dispatches after writing the value (SPEC 7.4), so a typed
- * value and an agent's value land in the one onChange; clearing an optional field removes it.
- * The listener is native because React's onChange cannot tell change from input.
+ * A number with its minus and plus: with a snap annotation the buttons walk the set, without one
+ * they step by one. The field between them is a native number input that carries the label and
+ * data-control. A typed value commits on the DOM's change event, which the browser fires on Enter
+ * or on blur after an edit and which the window API's set() dispatches, so a typed value and an
+ * agent's value land in one onChange; clearing an optional field removes it. The listener is
+ * native because React's onChange cannot tell change from input.
  */
-export function StepperControl({ spec, onChange, disabled }: ControlProps) {
+export function StepperControl({
+  spec,
+  onChange,
+  disabled,
+  unit,
+}: ControlProps & { unit?: string }) {
   const options = (spec.options ?? []).filter(
     (option): option is number => typeof option === 'number',
   );
@@ -44,10 +48,7 @@ export function StepperControl({ spec, onChange, disabled }: ControlProps) {
   };
 
   /* the value the last commit wrote, until the document carries it: the browser fires the change
-     event on Enter and again on the blur that follows it before the write has landed, and the
-     second commit compared the typed value with the old `current` and wrote it a second time, so
-     one typed value made two history entries (docs/archive/rounds/RETURN.md 2.14 item 3; audit-formatting rows
-     12, 13, 64 to 66). One history entry per changed value. */
+     event on Enter and again on the blur after it, and one typed value is one write */
   const written = useRef<number | undefined | null>(null);
   if (written.current !== null && written.current === current) written.current = null;
   const commit = (raw: string) => {
@@ -101,8 +102,6 @@ export function StepperControl({ spec, onChange, disabled }: ControlProps) {
         : 'Type a value; Enter commits, up and down arrows step by one.'),
     key: 'Enter',
   });
-  const atFirst = options.length > 0 && current !== undefined && current <= Math.min(...options);
-  const atLast = options.length > 0 && current !== undefined && current >= Math.max(...options);
 
   return (
     <span className="ts-ctl-stepper">
@@ -114,7 +113,8 @@ export function StepperControl({ spec, onChange, disabled }: ControlProps) {
         onClick={() => step(-1)}
         control={`${spec.control}.down`}
       >
-        <span aria-hidden="true">−</span>
+        {/* an en dash: the minus sign is in the face's second file, which this alone would fetch */}
+        <span aria-hidden="true">–</span>
       </ToolButton>
       <input
         ref={input}
@@ -124,7 +124,7 @@ export function StepperControl({ spec, onChange, disabled }: ControlProps) {
         aria-label={spec.label}
         data-control={spec.control}
         value={shown}
-        placeholder={spec.optional ? 'none' : undefined}
+        placeholder={spec.optional ? 'None' : undefined}
         disabled={disabled}
         {...fieldTip}
         onChange={(event) => setDraft(event.target.value)}
@@ -133,6 +133,11 @@ export function StepperControl({ spec, onChange, disabled }: ControlProps) {
           onKey(event);
         }}
       />
+      {unit !== undefined && shown !== '' ? (
+        <span className="ts-ctl-unit" aria-hidden="true">
+          {unit}
+        </span>
+      ) : null}
       <ToolButton
         title={`${spec.inspector.label} up`}
         doc={options.length > 0 ? 'The next value of the set.' : 'One more.'}
@@ -143,11 +148,6 @@ export function StepperControl({ spec, onChange, disabled }: ControlProps) {
       >
         <span aria-hidden="true">+</span>
       </ToolButton>
-      {options.length > 0 ? (
-        <span className="ts-ctl-snap" aria-hidden="true">
-          {atFirst ? 'first' : atLast ? 'last' : `of ${options.length}`}
-        </span>
-      ) : null}
     </span>
   );
 }

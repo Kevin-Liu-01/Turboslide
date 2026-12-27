@@ -1,41 +1,8 @@
-/* SidebarFilter: the filter row and its field. A 1px --pt-hair border that
-   turns ink on focus (the field state the line law allows in ink), paper
-   ground, ink text, titanium placeholder, no native search styling, and the
-   shell corner (--pt-radius, the Search pill's 6px) at both sizes. Two custom
-   properties size it: --pt-filter-h (34px) and --pt-filter-fs (13.5px); the
-   sidebar sets its own 30px and 13px in Sidebar.css. One rule per field,
-   drawn once by the field: the input and the clear button inside it draw no
-   border and no ground, so the corner is one stroke. Colors are tokens only.
-   Ported from Prototemplate/src/components/viewer/SidebarFilter.css. */
-
-.pt-filter-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
+/* The list's filter: the kit's field with the glyph before the words and the clear key after. */
 .pt-filter {
-  --pt-filter-h: 34px;
-  --pt-filter-fs: 13.5px;
-  flex: 1 1 auto;
-  min-width: 0;
   display: flex;
   align-items: center;
-  height: var(--pt-filter-h);
-  padding: 0 4px 0 9px;
-  border: 1px solid var(--pt-hair);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-titanium);
-  transition:
-    border-color var(--pt-dur-tint) var(--pt-ease),
-    color var(--pt-dur-tint) var(--pt-ease);
-}
-
-.pt-filter:focus-within {
-  border-color: var(--pt-ink);
-  color: var(--pt-ink);
+  padding: 0 4px 0 12px;
 }
 
 .pt-filter-field {
@@ -44,91 +11,71 @@
   height: 100%;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   cursor: text;
 }
 
 .pt-filter-field > svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex: 0 0 auto;
   fill: currentColor;
+  color: var(--pt-dim);
 }
 
 .pt-filter input {
+  appearance: none;
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
   height: 100%;
-  border: 0;
-  background: none;
-  color: var(--pt-ink);
-  font: var(--pt-filter-fs) var(--pt-text);
-  padding: 0;
   margin: 0;
-  border-radius: 0;
+  padding: 0;
+  border: 0;
   outline: none;
-  -webkit-appearance: none;
-  appearance: none;
+  background: none;
+  color: inherit;
+  font: inherit;
 }
 
 .pt-filter input::placeholder {
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
+  opacity: 1;
 }
 
 .pt-filter input::-webkit-search-cancel-button,
 .pt-filter input::-webkit-search-decoration {
-  -webkit-appearance: none;
   display: none;
 }
 
-/* the clear button, present only while the field holds text */
 .pt-filter-clear {
   appearance: none;
-  background: none;
-  border: 0;
-  border-radius: var(--pt-radius-sm);
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
   margin: 0;
   padding: 0;
-  width: 22px;
-  height: 22px;
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--pt-titanium);
+  border: 0;
+  border-radius: var(--pt-radius-pill);
+  background: none;
+  color: var(--pt-dim);
   cursor: pointer;
-  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .pt-filter-clear svg {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   fill: currentColor;
 }
 
 .pt-filter-clear:hover {
+  background: var(--pt-tone-2);
   color: var(--pt-ink);
 }
 
 .pt-filter-clear:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
-}
-
-/* the count at the right end of the row */
-.pt-filter-count {
-  flex: 0 0 auto;
-  font-size: 12px;
-  line-height: 1;
-  color: var(--pt-titanium);
-  font-variant-numeric: var(--pt-numerals);
-  white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pt-filter,
-  .pt-filter-clear {
-    transition: none;
-  }
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }

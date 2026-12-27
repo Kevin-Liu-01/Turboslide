@@ -8,7 +8,7 @@
 
 /** The class names (SPEC-3 "The seams every builder types against", the renderer's DOM). */
 export const COLLAB_CLASSES = {
-  /** A remote caret's or pointer's name flag, 120 by 18, ellipsized (11 6.5). */
+  /** A remote caret's or pointer's name flag, 120 by 24, ellipsized (11 6.5). */
   flag: 'ts-flag',
   /** The "being edited by" outline at a block's box edge (11 6.7). */
   remoteOutline: 'ts-remote-outline',
@@ -20,7 +20,7 @@ export const COLLAB_CLASSES = {
   commentMarker: 'ts-comment-marker',
   /** The count chip beside a marker, 16 high, at least 20 wide, tabular figures. */
   commentCount: 'ts-comment-count',
-  /** The presence slot in the title row, reserved at 184 px from first paint (11 6.2). */
+  /** The presence slot in the title row, reserved at 176 px from first paint. */
   presence: 'ts-presence',
 } as const;
 
@@ -28,7 +28,7 @@ export type CollabClass = (typeof COLLAB_CLASSES)[keyof typeof COLLAB_CLASSES];
 
 /** The fixed boxes, in CSS pixels at 1x. */
 export const COLLAB_GEOMETRY = {
-  flag: { width: 120, height: 18 },
+  flag: { width: 120, height: 24 },
   pointer: {
     width: 12,
     height: 16,
@@ -39,25 +39,25 @@ export const COLLAB_GEOMETRY = {
     /** The flag's top left from the tip. */
     flagOffset: { x: 14, y: 16 },
   },
-  following: { width: 240, height: 24, top: 8 },
-  commentMarker: { size: 20 },
-  commentCount: { minWidth: 20, height: 16 },
+  following: { width: 280, height: 40, top: 12 },
+  commentMarker: { size: 28 },
+  commentCount: { minWidth: 20, height: 20 },
   /** The chip sizes: the title row and cards, the filmstrip and version list, the flags. */
-  chip: { row: 24, list: 16, flag: 14 },
+  chip: { row: 32, list: 16, flag: 16 },
   presence: {
-    width: 184,
-    height: 32,
+    width: 176,
+    height: 40,
     /**
-     * The slot's tracks: four other chips at 24 with 4 px gaps, a 4 px gap, the `+N` chip at 32,
-     * an 8 px gap, the 1 px hair rule, a 7 px gap, the own chip at 24 (11 6.2). The sum is 184.
+     * The slot's tracks: four people at 32 px, each over the one before by 6, then the `+N` key
+     * and the person themself. The sum is 176, there from the first paint.
      */
-    tracks: [24, 4, 24, 4, 24, 4, 24, 4, 32, 8, 1, 7, 24],
+    tracks: [28, 26, 26, 32, 32, 32],
   },
   /** The two ring halo over a picture: 1 px ink inside, 1 px paper outside, never themed. */
   halo: { inner: '#070707', outer: '#ffffff' },
 } as const;
 
-/** The custom properties stage.css declares for the chrome to read. */
+/** The custom properties presence.css declares for the chrome to read. */
 export const COLLAB_TOKENS = {
   haloInner: '--ts-halo-in',
   haloOuter: '--ts-halo-out',

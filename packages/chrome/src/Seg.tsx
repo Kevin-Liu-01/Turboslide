@@ -7,29 +7,11 @@ import { ToolButton } from './ToolButton';
 import './Seg.css';
 
 /**
- * The segmented control, ported from Prototemplate/src/components/viewer/Seg.tsx
- * (SPEC 2.2: role group, one shared indicator span moved with translateX and
- * scaleX, the active option's text in paper). A ruled group of ToolButtons
- * with one active option, generic over its value type so it serves the view
- * modes, the sidebar's density toggle, the editor's Edit | View pair (SPEC
- * 6.3), the Export menu's options and the inspector's enum controls. A click
- * on the active option is a no-op by default: in a menu or an inspector a
- * repeated click is a confirmation, not a request for the first option
- * (measured in the M5 verification: confirming Native and Light in the Export
- * menu exported flatten in both themes). The ported return to the first option
- * on a click of the active non-first one is the `toggle` prop, which the view
- * mode seg and the density seg pass. A click lets go of focus afterwards: the
- * reader's attention moves to the stage, and a focus ring left on the clicked
- * option would read as a second selection.
- *
- * The active fill is one indicator shared by every option (directive 7.4):
- * an absolutely positioned span under the buttons, moved with a transform
- * (translateX for its place, scaleX for its width, so nothing lays out
- * while it slides) over the slide duration. Its geometry is measured from
- * the active option in a layout effect, so the first paint already shows it
- * in place, and re-measured whenever the group's box changes (the toolbar's
- * label collapse, a font load). Until the first measurement the active
- * option fills itself (tokens.css, the :not(.has-ind) rule).
+ * The switcher: a group of buttons with one chosen option, generic over its value. A click on the
+ * chosen option changes nothing, unless `toggle` is set: there it returns to the first option.
+ * A click lets go of focus afterwards, so no focus ring reads as a second selection. The fill is
+ * one thumb shared by every option, cut to the chosen one with clip-path from a layout effect and
+ * measured again whenever the group's box changes; until then the chosen option fills itself.
  */
 export type SegOption<T extends string> = {
   value: T;
@@ -60,8 +42,8 @@ export type SegProps<T extends string> = {
   toggle?: boolean;
 };
 
-/** Where the indicator sits: its left edge and its width, in CSS pixels inside the group's border. */
-type Indicator = { x: number; w: number };
+/** The thumb's distance from the group's left and right edges, in CSS pixels. */
+type Indicator = { x: number; r: number };
 
 function letGo(): void {
   const focused = document.activeElement;
@@ -72,7 +54,7 @@ function letGo(): void {
 function measure(group: HTMLElement): Indicator | null {
   const on = group.querySelector<HTMLElement>('.pt-ib.is-on');
   if (!on) return null;
-  return { x: on.offsetLeft, w: on.offsetWidth };
+  return { x: on.offsetLeft, r: group.clientWidth - on.offsetLeft - on.offsetWidth };
 }
 
 export function Seg<T extends string>({
@@ -99,7 +81,7 @@ export function Seg<T extends string>({
     const group = root.current;
     if (!group) return;
     const next = measure(group);
-    setInd((prev) => (prev && next && prev.x === next.x && prev.w === next.w ? prev : next));
+    setInd((prev) => (prev && next && prev.x === next.x && prev.r === next.r ? prev : next));
   };
 
   /* before paint, on every change of the active option or the option set */
@@ -124,7 +106,7 @@ export function Seg<T extends string>({
         <span
           className="pt-seg-ind"
           aria-hidden="true"
-          style={{ transform: `translateX(${ind.x}px) scaleX(${ind.w})` }}
+          style={{ clipPath: `inset(3px ${ind.r}px 3px ${ind.x}px round var(--pt-seg-r))` }}
         />
       ) : null}
       {options.map((option) => (

@@ -8,15 +8,12 @@ import { tipProps } from './Tooltip';
 import './ExportCard.css';
 
 /**
- * The export card (docs/REBUILD.md 2.4 R9, E8): a download lives in one card at the bottom right
- * that names the file and counts its pages. While the file is made the card reads the progress
- * sentence ("Preparing your PDF, slide 3 of 6") and never a percentage, so it never claims a file
- * that does not exist yet; once the file is saved it reads the page count with Details, and it
- * leaves 10 s later unless the pointer rests on it or the focus is in it. A refused download reads
- * its one sentence and stays until it is dismissed or replaced, as an error notice does
- * (notice.ts). It enters and leaves on the in and out durations and
- * holds no looping motion. The store is module state, so the card outlives the Download dialog
- * that starts the job (dialogs/Download.tsx closes itself when the file is saved).
+ * The export card at the bottom right: one download, its file name and one line. The line is the
+ * progress sentence while the file is made ("Preparing your PDF, slide 3 of 6", never a
+ * percentage), then the page count with Details. A saved file's card leaves after
+ * EXPORT_CARD_HOLD_MS unless the pointer or the focus is on it; a refusal stays until it is
+ * dismissed or replaced. The store is module state, so the card outlives the Download dialog that
+ * starts the job.
  */
 export type ExportJob = {
   /** the file the job makes: gt-brand.pptx, or both names of a light and dark run */
@@ -29,7 +26,7 @@ export type ExportJob = {
   action?: NoticeAction;
 };
 
-/** How long a saved file's card stays while nothing holds it (R9: 10 s); a refusal stays. */
+/** How long a saved file's card stays while nothing holds it. */
 export const EXPORT_CARD_HOLD_MS = 10_000;
 
 let job: ExportJob | null = null;
@@ -76,6 +73,12 @@ export function exportCardLine(current: ExportJob): string {
   return `Saved, ${current.pages} page${current.pages === 1 ? '' : 's'}`;
 }
 
+const STATE_ICON = {
+  running: 'arrow-down-tray',
+  saved: 'check',
+  failed: 'exclamation',
+} as const;
+
 export function ExportCard() {
   const current = useSyncExternalStore(subscribe, readJob, readNone);
   const plate = useRef<HTMLDivElement>(null);
@@ -113,7 +116,9 @@ export function ExportCard() {
     >
       {current === null ? null : (
         <>
-          <Icon name={current.state === 'failed' ? 'exclamation' : 'arrow-down-tray'} />
+          <span className="ts-export-card-pic">
+            <Icon name={STATE_ICON[current.state]} />
+          </span>
           <span className="ts-export-card-text">
             <b className="ts-export-card-name" data-control="export.card.name">
               {current.name}
@@ -125,7 +130,7 @@ export function ExportCard() {
           {current.state === 'saved' && current.action !== undefined ? (
             <button
               type="button"
-              className="ts-export-card-action"
+              className="pt-ib is-text is-soft"
               data-control="export.card.action"
               key={serial}
               onClick={() => {
@@ -140,7 +145,7 @@ export function ExportCard() {
           {current.state === 'running' ? null : (
             <button
               type="button"
-              className="ts-export-card-x"
+              className="pt-ib pt-icon"
               aria-label="Dismiss"
               data-control="export.card.dismiss"
               onClick={clearExportJob}

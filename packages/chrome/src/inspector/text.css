@@ -1,71 +1,30 @@
-/* The text control: a textarea in the shell's field box (--pt-hair at rest, ink while focused,
-   the shell corner), Inter at 12.5px, growing with its text (text.tsx sets the height); a
-   multiline field caps at 12 lines and scrolls inside. The copy lint's messages sit under it
-   in 11.5px titanium, one per line. */
+/* A text property: a field as tall as its words, and what the copy lint says under it. */
 .ts-ctl-text {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
+  gap: 6px;
   width: 100%;
   min-width: 0;
 }
 
-.ts-ctl-textarea {
-  display: block;
-  width: 100%;
-  min-height: 28px;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 5px 9px;
-  border: 1px solid var(--pt-field);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 12.5px/1.4 var(--pt-text);
-  resize: none;
+textarea.pt-field.ts-ctl-textarea {
+  min-height: var(--pt-ctl-h);
+  padding: calc((var(--pt-ctl-h) - 1.4 * var(--pt-fs)) / 2) 14px;
   overflow: hidden;
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-/* the multiline field holds slide text, set in the chrome's Inter; monospace is the code panel's
-   alone (DECK-GRAMMAR 31; B5's css/mono-outside-code finding) */
-.ts-ctl-text.is-multiline .ts-ctl-textarea {
-  font-family: var(--pt-text);
-  font-size: 12px;
-  max-height: calc(12 * 1.4 * 12px + 10px);
+.ts-ctl-text.is-multiline textarea.pt-field.ts-ctl-textarea {
+  max-height: 260px;
   overflow: auto;
+  scrollbar-width: none;
   white-space: pre;
-}
-
-.ts-ctl-textarea::placeholder {
-  color: var(--pt-titanium);
-}
-
-.ts-ctl-textarea:hover {
-  border-color: var(--pt-ink-2);
-}
-
-.ts-ctl-textarea:focus-visible {
-  outline: none;
-  border-color: var(--pt-ink);
-}
-
-.ts-ctl-textarea:disabled {
-  color: var(--pt-titanium);
 }
 
 .ts-ctl-lint {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 11.5px;
+  color: var(--pt-ink-2);
+  font-size: var(--pt-fs-sm);
   line-height: 1.4;
-  color: var(--pt-titanium);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-ctl-textarea {
-    transition: none;
-  }
 }

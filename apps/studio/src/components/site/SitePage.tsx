@@ -2,32 +2,39 @@ import Head from 'next/head';
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
 
+import { roomStyle } from '@turboslide/chrome/room';
+import type { Room } from '@turboslide/chrome/room';
+
 import { useMountEffect } from '../useMountEffect';
 import { attachFaq } from './faq-shots';
 import { siteHead } from './meta';
 import type { PageMeta } from './meta';
+import { attachRooms } from './rooms';
 import { SiteBar } from './SiteBar';
 import { SiteFooter } from './SiteFooter';
 
 export type SitePageName = 'home' | 'features' | 'faq' | 'about';
 
 /**
- * A site page's document body and head (docs/REBUILD.md 4.3 item 18; docs/SITE.md D13): the root
- * `.ts-site` with `data-page`, the bar, the page and the footer, and in the head the page's title,
- * description, Open Graph lines and canonical address at the public origin (meta.ts siteHead), with the
- * faces its first screen sets beyond Katagami Text, which pages/_document.tsx preloads for every
- * site page.
+ * A site page's document body and head: the root `.ts-site` with `data-page`, the band, the page
+ * and the footer, and in the head the page's title, description, Open Graph lines and canonical
+ * address at the public origin (meta.ts siteHead), with the faces its first screen sets beyond
+ * Katagami Round, which pages/_document.tsx preloads for every site page.
+ *
+ * The root stands in the room of the page's first slide (`room`), drawn by the server, so the
+ * first paint has its colour; attachRooms (rooms.ts) changes it as the page scrolls.
  *
  * A built page ships no React (`unstable_runtimeJS: false`), so the site script
  * (components/site/site-entry.ts) attaches every behaviour to this markup and stamps
  * `data-hydrated`. `next dev` always hydrates a Pages Router page and loads no site script
  * (pages/_document.tsx), so there the components attach themselves on mount as they do on /docs
- * and Not found, and this root adds what only the site script does otherwise: /faq's answers and
- * shots, then `data-hydrated`.
+ * and Not found, and this root adds what only the site script does otherwise: the rooms, /faq's
+ * answers and shots, then `data-hydrated`.
  */
 export function SitePage({
   page,
   meta,
+  room,
   fonts = [],
   top = false,
   head,
@@ -35,9 +42,11 @@ export function SitePage({
 }: {
   page: SitePageName;
   meta: PageMeta;
-  /** the woff2 addresses the page's first screen sets beyond Katagami Text */
+  /** the room of the page's first slide */
+  room: Room;
+  /** the woff2 addresses the page's first screen sets beyond Katagami Round */
   fonts?: readonly string[];
-  /** the footer's Back to top link, on the long page */
+  /** the footer's mark goes back to the top, on the long page */
   top?: boolean;
   /** more head elements */
   head?: ReactNode;
@@ -47,9 +56,11 @@ export function SitePage({
   useMountEffect(() => {
     const node = root.current;
     if (node === null) return undefined;
-    const stop = attachFaq(node);
+    const stops = [attachRooms(node), attachFaq(node)];
     node.setAttribute('data-hydrated', '');
-    return stop;
+    return () => {
+      for (const stop of stops) stop();
+    };
   });
   const tags = siteHead(meta);
   return (
@@ -73,7 +84,14 @@ export function SitePage({
         ))}
         {head}
       </Head>
-      <div ref={root} id="top" className="ts-site" data-page={page}>
+      <div
+        ref={root}
+        id="top"
+        className="ts-site"
+        data-page={page}
+        data-room=""
+        style={roomStyle(room)}
+      >
         <SiteBar />
         {children}
         <SiteFooter top={top} />

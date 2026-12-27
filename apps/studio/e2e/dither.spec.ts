@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { expect, test as base } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
+import { openMenu } from './open-menu';
 
 // The block level dither end to end (gslides-parity SPEC-3 10.10 `dither.spec.ts`; MILESTONES-3 B5
 // item 6): on a fresh presentation, Change background, Upload from computer with the Rosetta
@@ -108,7 +109,7 @@ async function awaitPersisted(page: Page, before: number): Promise<void> {
 }
 
 async function openBackgroundDialog(page: Page): Promise<void> {
-  await page.click('[data-control="menubar.slide"]');
+  await openMenu(page, 'slide');
   await page.click('[data-menu-item="slide.changeBackground"]');
   await page.waitForSelector('[data-control="dialog.background"]', { timeout: 10_000 });
 }
@@ -122,7 +123,7 @@ async function setAdvancedTools(page: Page, on: boolean): Promise<void> {
           .settings?.['advancedTools'] === true,
     );
   if ((await read()) === on) return;
-  await page.locator('[data-control="menubar.tools"]').click();
+  await openMenu(page, 'tools');
   await page.locator('[data-control="menu.tools.advancedTools"]').click();
   await expect.poll(read, { timeout: 5000 }).toBe(on);
   if ((await page.locator('#ts-menu-tools').count()) > 0) await page.keyboard.press('Escape');
@@ -225,10 +226,10 @@ test.describe.serial('the dither pipeline in the editor', () => {
     await installFrameLog(page);
     await openBackgroundDialog(page);
     await expect(page.locator('[data-control="dialog.background.picture"]')).toBeVisible();
-    // the thumbnail is a fixed 96 by 54 box before and after the file decodes (9.3)
+    // the thumbnail is a fixed 112 by 63 box before and after the file decodes (9.3)
     const thumb = page.locator('.ts-dialog-bg-thumb');
-    await expect(thumb).toHaveCSS('width', '96px');
-    await expect(thumb).toHaveCSS('height', '54px');
+    await expect(thumb).toHaveCSS('width', '112px');
+    await expect(thumb).toHaveCSS('height', '63px');
     // the DialogCheck's styled box covers its input: the label around it takes the click
     const beforeToggle = await revisionOf(page);
     await page.locator('[data-control="dialog.background.dither"]').locator('xpath=..').click();

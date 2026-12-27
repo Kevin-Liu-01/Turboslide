@@ -1,321 +1,287 @@
-/* The editor's toolbar row (ToolbarHead.tsx, ToolbarTail.tsx; gslides-parity SPEC 1.1, 3):
-   40 px (--pt-tool-h), 32 px controls in the shell's .pt-ib grammar, 4 px gaps, two 1 px
-   --pt-hair dividers 20 px tall (after Zoom and after Insert comment), and no bottom rule: the
-   stage's well under it separates by value (docs/REBUILD.md section 9 decision 4). The head never
-   collapses;
-   the tail measures itself against the bar on every selection change and folds the controls
-   that do not fit into the More button, at any window width (docs/archive/rounds/PRODUCT.md 3.4; the fixed
-   fold at 1100 px left with the product round), so nothing is ever cut at the bar's edge and
-   nothing wraps (overflow hidden, white-space nowrap). Text buttons (Background, Layout, Theme,
-   Transition, Format options) keep their words at every width. Radius 0; colors are tokens only. */
+/* The tools (docs/redesign/WASH.md 6). The general ones (search, a new slide, undo, zoom) stand in
+   the band; the ones that insert or format stand in a pill over the stage, which keeps its row
+   whether or not something is selected, so a selection moves nothing. On a tablet, and with
+   Customize > Tools at the bottom, both share one pill. */
 .ts-toolbar {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  box-sizing: border-box;
-  height: var(--pt-tool-h, 40px);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 8px;
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 13px/1 var(--pt-text);
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  /* the row is the container its steps read (docs/REBUILD.md 2.4 E4, 2.5 R7) */
-  container: ts-toolbar / inline-size;
+  display: contents;
 }
 
 .ts-tb-head,
-.ts-tb-tail {
+.ts-tb-pill {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
+  box-sizing: border-box;
+  height: var(--pt-tool-h);
+  padding: 0 4px;
+  border-radius: calc(var(--pt-radius-pill) + 4px * var(--ts-round));
+  background: var(--pt-tone);
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
+  white-space: nowrap;
+}
+
+/* The head sits in the band's middle, or as near to it as the slots at the right end allow. Those
+   slots have fixed widths, so the place is known before anything loads. */
+.ts-tb-head {
+  grid-area: band;
+  align-self: center;
+  justify-self: start;
+  z-index: 1;
+  margin-left: min(
+    calc(50% - var(--ts-head-w) / 2),
+    calc(100% - var(--ts-band-r) - var(--ts-head-w))
+  );
+}
+
+.ts-tb-tail {
+  grid-area: tools;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
   min-width: 0;
 }
 
-.ts-tb-head {
-  flex: 0 0 auto;
+.ts-tb-pill:empty {
+  visibility: hidden;
 }
 
-.ts-tb-tail {
-  flex: 1 1 auto;
-}
-
-.ts-tb-slot {
+.ts-tb-slot,
+.ts-tb-split {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
-.ts-tb-spring {
-  flex: 1 1 auto;
+.ts-tb-slot.is-folded {
+  display: none;
 }
 
-/* a vertical divider inside the row (docs/archive/rounds/RETURN.md 4.2 item 2): --pt-hair like the row
-   boundaries, 1 px wide, a fixed 20 px in the 40 px row, `margin: 0 4px` in the 4 px gap row so
-   each neighbour has 8 px of air; --pt-hair-soft was proposed and not adopted (its composite is
-   under the lighter hairline's 1.51:1) */
+/* a group begins: space, never a line */
 .ts-tb-sep {
-  display: inline-block;
-  width: 1px;
-  height: 20px;
-  margin: 0 4px;
-  background: var(--pt-hair);
   flex: 0 0 auto;
+  width: 8px;
 }
 
-/* a toolbar control: the shell button with 6 px of padding on a text button and a chevron slot */
+.ts-tb-head > .ts-tb-sep:last-child {
+  display: none;
+}
+
 .ts-tb.is-text {
-  padding: 0 8px;
+  padding: 0 12px;
   gap: 4px;
 }
 
 .ts-tb.has-chevron.pt-icon {
   width: auto;
-  padding: 0 4px 0 6px;
-  gap: 2px;
+  padding: 0 8px 0 10px;
+  gap: 3px;
 }
 
-.ts-tb.has-chevron > svg:last-child {
-  width: 12px;
-  height: 12px;
-}
-
-/* a tail control the fold put into More (docs/archive/rounds/PRODUCT.md 3.4): out of the layout and out of the
-   accessibility tree; the More button lists it with its label */
-.ts-tb-slot.is-folded {
-  display: none;
-}
-
-/* the New slide split button: the plus and its arrow share one frame on hover */
-.ts-tb-split {
-  display: inline-flex;
-  align-items: center;
-}
-
-.ts-tb-split-arrow {
-  width: 20px;
-  margin-left: -4px;
-}
-
+.ts-tb.has-chevron > svg:last-child,
 .ts-tb-split-arrow svg {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
+  opacity: 0.62;
 }
 
-/* the Zoom box: a 56 px field reading Fit or the percentage, with its arrow */
+.ts-tb-split {
+  gap: 0;
+}
+
+.ts-tb-split-arrow.pt-ib.pt-icon {
+  width: 22px;
+  margin-left: -6px;
+}
+
+/* the zoom: a figure and its list */
 .ts-tb-zoom {
   position: relative;
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  border: 1px solid transparent;
+  height: var(--pt-ctl-h);
+  border-radius: var(--pt-radius-pill);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-.ts-tb-zoom:hover,
-.ts-tb-zoom:focus-within {
-  border-color: var(--pt-field);
+.ts-tb-zoom:hover {
+  background: var(--pt-tone-2);
 }
 
-/* as wide as its longest word, "100%" and "200%", plus the padding, so "Fit" leaves no gap before
-   the arrow (docs/archive/rounds/POLISH.md 2.6 item 74; audit-chrome item 51) */
-.ts-tb-zoom-field {
+.ts-tb-zoom-field,
+.ts-tb-size-field {
   box-sizing: border-box;
-  width: 44px;
-  height: 30px;
-  padding: 0 6px;
+  height: var(--pt-ctl-h);
   border: 0;
-  border-radius: 0;
   background: none;
-  color: var(--pt-ink-2);
-  font: 13px/1 var(--pt-text);
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
   font-variant-numeric: var(--pt-numerals);
-  text-align: left;
 }
 
-.ts-tb-zoom-field:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+.ts-tb-zoom-field {
+  width: 52px;
+  padding: 0 0 0 12px;
+  text-align: right;
 }
 
 .ts-tb-zoom-arrow {
   appearance: none;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  width: 20px;
-  height: 30px;
-  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--pt-ink-2);
+  width: 26px;
+  height: var(--pt-ctl-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pt-ink);
   cursor: pointer;
 }
 
 .ts-tb-zoom-arrow svg {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   fill: currentColor;
+  opacity: 0.62;
 }
 
-.ts-tb-zoom-arrow:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+.ts-tb-zoom:focus-within {
+  background: var(--pt-tone-3);
 }
 
-/* the Font size field between its minus and plus */
+.ts-tb-zoom-field:focus-visible,
+.ts-tb-size-field:focus-visible {
+  outline: none;
+}
+
+.ts-tb-zoom:has(:focus-visible),
+.ts-tb-size:has(input:focus-visible) {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
+}
+
+/* the font size between its minus and plus */
 .ts-tb-size {
   display: inline-flex;
   align-items: center;
+  height: var(--pt-ctl-h);
+  border-radius: var(--pt-radius-pill);
+  background: var(--pt-tone);
 }
 
-.ts-tb-size-step {
-  width: 24px;
+.ts-tb-size:focus-within {
+  background: var(--pt-tone-3);
+}
+
+.ts-tb-size-step.pt-ib {
+  width: 28px;
+  padding: 0;
 }
 
 .ts-tb-size-field {
-  box-sizing: border-box;
-  width: 36px;
-  height: 30px;
-  padding: 0 4px;
-  border: 1px solid var(--pt-field);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 13px/1 var(--pt-text);
-  font-variant-numeric: var(--pt-numerals);
+  width: 40px;
+  padding: 0;
   text-align: center;
 }
 
 .ts-tb-size.is-disabled .ts-tb-size-field {
   color: var(--pt-disabled);
-  border-color: var(--pt-hair-soft);
 }
 
-.ts-tb-size-field:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
-}
-
-/* the colour plate under a swatch control: a 6 by 3 grid of 20 px swatches, then the hex field */
-.ts-tb-swatches {
-  position: fixed;
-  z-index: var(--ts-layer-popover);
-  box-sizing: border-box;
-  width: 196px;
-  padding: 10px;
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  /* a plate that floats takes the frame weight, the plate corner and the ring (docs/DESIGN.md 3.2) */
-  border: 1px solid var(--pt-edge);
-  border-radius: var(--pt-radius);
-  box-shadow: var(--pt-ring);
-  font: 12px/1.3 var(--pt-text);
-  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
-}
-
-.ts-tb-swatch-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 20px);
-  gap: 6px;
-}
-
-.ts-tb-swatch {
-  appearance: none;
-  box-sizing: border-box;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 1px solid var(--pt-edge);
-  border-radius: 0;
-  cursor: pointer;
-}
-
-.ts-tb-swatch.is-none {
-  background:
-    linear-gradient(
-      to top right,
-      transparent calc(50% - 0.5px),
-      var(--pt-edge) 50%,
-      transparent calc(50% + 0.5px)
-    ),
-    var(--pt-paper);
-}
-
-.ts-tb-swatch.is-on {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.ts-tb-swatch:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
-}
-
-.ts-tb-hex {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  color: var(--pt-titanium);
-}
-
-.ts-tb-hex input {
-  flex: 1 1 auto;
-  min-width: 0;
-  box-sizing: border-box;
-  height: 26px;
-  padding: 0 6px;
-  border: 1px solid var(--pt-field);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 12px/1 var(--pt-mono);
-}
-
-.ts-tb-hex input:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-tb-swatches {
-    animation: none;
-  }
-}
-
-/* the Text box glyph: a capital T in the display face (SPEC 3.1 row 9) */
+/* a control drawn as a letter */
 .ts-tb-glyph {
-  font: 500 15px/1 var(--pt-display);
+  font: var(--pt-weight) calc(var(--pt-ic) * 0.95) / 1 var(--pt-display);
 }
 
-/* The head steps down with the row, never wrapping or scrolling (docs/REBUILD.md 2.4 E4; Recordly's
-   header steps, 2.5 R7). The tail folds into More by measure (ToolbarTail.tsx foldPlan) and the
-   head gives it room by container width, the window's width aside: under 600 px Print and Paint
-   format leave (File > Print and Format > Paint format keep them), under 440 px Search leaves (Help
-   > Search the menus) and the Menus key drops its word, the zoom field narrowest. */
-@container ts-toolbar (max-width: 599px) {
-  .ts-tb-head > [data-control='toolbar.print'],
-  .ts-tb-head > [data-control='toolbar.paintFormat'] {
-    display: none;
+/* one pill for both parts */
+@media (min-width: 1200px) {
+  :root[data-ui-tools='bottom'] .ts-toolbar {
+    grid-area: tools;
+    align-self: end;
+    justify-self: stretch;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  :root[data-ui-tools='bottom'] .ts-tb-head {
+    margin: 0;
+    flex: 0 0 auto;
+  }
+
+  :root[data-ui-tools='bottom'] .ts-tb-tail {
+    flex: 1 1 auto;
+    justify-content: flex-start;
   }
 }
 
-@container ts-toolbar (max-width: 439px) {
+@media (max-width: 1199px) {
+  .ts-toolbar {
+    grid-area: tools;
+    align-self: start;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: var(--pt-tool-h);
+    border-radius: calc(var(--pt-radius-pill) + 4px * var(--ts-round));
+    background: var(--pt-tone);
+  }
+
+  :root[data-ui-tools='bottom'] .ts-toolbar {
+    align-self: end;
+  }
+
+  .ts-tb-head,
+  .ts-tb-pill {
+    background: none;
+  }
+
+  .ts-tb-head {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+
+  .ts-tb-tail {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+  }
+
+  .ts-toolbar.is-view-only {
+    background: none;
+  }
+}
+
+@media (max-width: 719px) {
+  .ts-tb-head > [data-control='toolbar.print'],
+  .ts-tb-head > [data-control='toolbar.paintFormat'],
+  .ts-tb-head > .ts-tb-zoom,
   .ts-tb-head > [data-control='toolbar.search'] {
     display: none;
   }
+}
 
-  .ts-toolbar .pt-ib.ts-menus-key {
-    width: 32px;
+/* a word with a glyph of its own: the word, and on a phone the glyph */
+.ts-tb.has-phone-glyph > svg:first-child {
+  display: none;
+}
+
+@media (max-width: 479px) {
+  .ts-tb.has-phone-glyph {
+    width: var(--pt-ctl-h);
     padding: 0;
-    justify-content: center;
   }
 
-  .ts-toolbar .pt-ib.ts-menus-key > .pt-lb {
-    display: none;
+  .ts-tb.has-phone-glyph > svg:first-child {
+    display: block;
+  }
+
+  .ts-tb.has-phone-glyph > .pt-lb {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

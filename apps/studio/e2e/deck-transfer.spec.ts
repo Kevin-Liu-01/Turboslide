@@ -16,6 +16,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 import { setAdvancedTools } from './advanced-tools';
+import { openMenu } from './open-menu';
 
 // Deck transfer in the studio's pages (docs/deck-transfer.md; gslides-parity SPEC 6.5): the home
 // card menu's Download downloads `<id>-r<revision>.zip` through the bundle route with a ticket from
@@ -105,6 +106,8 @@ function seedFromBlank(id: string): void {
 
 test('Download on a home card downloads the deck as a zip', async ({ page }) => {
   await openDecks(page);
+  /* the grid puts every card's More key in reach; covers give it to the middle deck */
+  await page.locator('[data-control="home.view.grid"]').click();
   const card = page.locator(`[data-control="home.card.${DECK}"]`);
   await expect(card).toBeVisible();
   await page.locator(`[data-control="home.more.${DECK}"]`).click();
@@ -253,11 +256,8 @@ test('File > Download > More formats > Turboslide file (.zip) downloads the deck
   /* File > Download > Turboslide bundle is parked (docs/FOCUS.md 3.2, `file.download.zip`): the row
      is asserted behind Tools > Advanced tools, never in the default view */
   await setAdvancedTools(page, true);
-  // the menu bar of gslides-parity SPEC 2.1: File, then the Download submenu, then the bundle row
-  await page
-    .getByRole('menubar')
-    .getByRole('menuitem', { name: 'File' })
-    .click({ timeout: 30_000 });
+  // File, then the Download submenu, then the bundle row
+  await openMenu(page, 'file', 30_000);
   const downloadRow = page.locator('[data-menu-item="file.download"]');
   await expect(downloadRow).toBeVisible();
   await downloadRow.click();

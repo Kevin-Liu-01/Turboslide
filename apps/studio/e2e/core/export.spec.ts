@@ -56,6 +56,7 @@ import { shapeAdjustDefaults, textInset } from '@turboslide/schema/shapes';
 import { chooseOption } from '../choose-option';
 import { canvasR1f } from './canvas-r1f';
 import { themeRecord } from '@turboslide/theme/themes';
+import { openMenu } from '../open-menu';
 
 // Download and print, the file rows (docs/FOCUS.md 2.8, 6.4 `export.*`, `images.export.*` and
 // `shapes.export.*` with the driver core/export.spec.ts): the PDF and the PowerPoint files
@@ -313,6 +314,8 @@ async function check(page: Page, control: string): Promise<void> {
   const box = ctl(page, control);
   const input = box.locator('input').first();
   const target = (await input.count()) > 0 ? input : box;
+  /* the dialog unfolds More options: a trial click waits until the box stands still */
+  await box.click({ trial: true });
   if (!(await target.isChecked().catch(() => false))) await target.click({ force: true });
 }
 /**
@@ -739,7 +742,7 @@ function downloadPath(rowId: string): string[] {
 
 /** Turns Tools > Advanced tools on when a File > Download row is still parked on this build. */
 async function reachDownloadRow(page: Page, rowId: string): Promise<boolean> {
-  await ctl(page, 'menubar.file').click();
+  await openMenu(page, 'file');
   await page.locator('#ts-menu-file').waitFor({ timeout: 8000 });
   await ctl(page, 'menu.file.download').hover();
   await page.locator('[data-control="menu.file.download.pdf"]').waitFor({ timeout: 6000 });
@@ -1092,7 +1095,7 @@ async function downloadWithWords(p: Page, start: () => Promise<void>, timeout = 
 }
 /** Whether File > Download > More formats has the Download options row on this build (Round 1, docs/NEXT.md 4.1.3 item 20). */
 async function hasOptionsRow(p: Page): Promise<boolean> {
-  await ctl(p, 'menubar.file').click();
+  await openMenu(p, 'file');
   await p.locator('#ts-menu-file').waitFor({ timeout: 8000 });
   await ctl(p, 'menu.file.download').hover();
   await p.waitForTimeout(400);
@@ -1479,7 +1482,7 @@ test(title('export.download.large-deck-pptx'), async () => {
             .isVisible()
             .catch(() => false))
         )
-          await more.click();
+          await more.locator('summary').click();
         /* the Embed fonts box the row's title names; the Fonts dropdown above it is left as it is */
         await check(page, 'dialog.download.embedFonts');
         await ctl(page, 'dialog.download.ok').click();
@@ -3373,23 +3376,21 @@ test(title('export.print.opens'), async () => {
       document.querySelector('[data-control="print.pages"]')?.getAttribute('data-count') ?? 0,
     ),
   }));
-  /* the checked box is the chrome's DialogCheck (docs/archive/rounds/POLISH.md 2.7 item 83; audit-pages item
-     39): the native input is clipped to a point (Dialog.css `.ts-dialog-check input`) and the
-     drawn `.ts-dialog-check-box` beside it takes the ink ground with a tick its `::after` draws
-     once checked. The row checks the box through its label, reads the drawing, and unchecks it
-     before the download. The ship's run of record read the clipped input as a drawn native
-     control twice (the polish fix round 3, B6) */
+  /* the checked box is the chrome's DialogCheck: the native input lies over the row, clear
+     (Dialog.css `.ts-dialog-check input`), and the drawn `.ts-dialog-check-box` beside it takes
+     the ink ground with a tick its `::after` grows once checked. The row checks the box through
+     its label, reads the drawing, and unchecks it before the download */
   const tick = await (async () => {
     const input = page.locator('input[data-control="print.skipped"]').first();
     if ((await input.count()) === 0) return null;
     const label = input.locator('xpath=ancestor::label[1]');
     await label.click({ timeout: 5000 });
-    await page.waitForTimeout(250);
-    const read = await label.evaluate((el) => {
+    const read = await label.evaluate(async (el) => {
+      await new Promise(requestAnimationFrame);
+      await Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished));
       const inp = el.querySelector('input');
       const box = el.querySelector('.ts-dialog-check-box');
       const after = box ? getComputedStyle(box, '::after') : null;
-      const r = inp?.getBoundingClientRect() ?? null;
       return {
         checked: inp?.checked ?? null,
         box: box !== null,
@@ -3397,14 +3398,10 @@ test(title('export.print.opens'), async () => {
         tick:
           after !== null &&
           after.content !== 'none' &&
-          parseFloat(after.borderRightWidth) > 0 &&
+          after.clipPath !== 'none' &&
+          after.scale === '1' &&
           parseFloat(after.height) > 0,
-        nativeHidden:
-          inp !== null &&
-          r !== null &&
-          r.width <= 1 &&
-          r.height <= 1 &&
-          getComputedStyle(inp).clip !== 'auto',
+        nativeHidden: inp !== null && getComputedStyle(inp).opacity === '0',
       };
     });
     await label.click({ timeout: 5000 });
@@ -3429,7 +3426,7 @@ test(title('export.print.opens'), async () => {
   expect(tick, "the print bar draws the chrome's check row").not.toBeNull();
   expect(tick!.checked, 'the box checks on a click').toBe(true);
   expect(tick!.box && tick!.tick, "the checked box shows the chrome's tick").toBe(true);
-  expect(tick!.nativeHidden, 'the native control is clipped away').toBe(true);
+  expect(tick!.nativeHidden, 'the native control is not drawn').toBe(true);
   expect(enabled, 'Download as PDF stays enabled after one file').toBe(true);
 });
 

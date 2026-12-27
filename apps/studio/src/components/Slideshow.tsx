@@ -101,17 +101,17 @@ export type SlideshowProps = {
 
 type Popover = 'list' | 'options' | 'shortcuts' | null;
 
-/** How long the toolbar stays after the pointer leaves its corner (SPEC 9.2). */
+/** How long the toolbar stays after the pointer leaves its band (SPEC 9.2). */
 const BAR_FADE_MS = 2000;
 /**
  * How long the bar shows on entry and after a pointer move anywhere over the show (docs/archive/rounds/PRODUCT.md
  * 3.1.1; audit-interface 13): about three seconds, as Google's does, so a presenter who has never
- * used the show learns where the controls are; the corner below keeps it up while the pointer is
+ * used the show learns where the controls are; the band below keeps it up while the pointer is
  * there.
  */
 export const BAR_ENTRY_MS = 3000;
-/** The corner of the stage that shows the toolbar: this far up from the bottom and in from the left. */
-const BAR_ZONE = { height: 120, width: 560 };
+/** The band at the foot of the stage that holds the bar up while the pointer is in it. */
+const BAR_ZONE_PX = 120;
 /** How long typed digits wait for Enter. */
 const DIGIT_HOLD_MS = 1500;
 
@@ -121,7 +121,7 @@ const OPTIONS_ID = 'ts-slideshow-options';
 const ICONS: PresentIcons = {
   previous: <Icon name="prev" />,
   next: <Icon name="next" />,
-  captions: <Icon name="chat" />,
+
   fullscreen: <Icon name="fullscreen" />,
   exitFullscreen: <Icon name="exit-fullscreen" />,
   exit: <Icon name="close" />,
@@ -568,9 +568,7 @@ export function Slideshow({
         laserFrame = window.requestAnimationFrame(placeLaser);
       const box = root.current?.getBoundingClientRect();
       if (!box) return;
-      const inZone =
-        event.clientY >= box.bottom - BAR_ZONE.height && event.clientX <= box.left + BAR_ZONE.width;
-      if (inZone) showBar();
+      if (event.clientY >= box.bottom - BAR_ZONE_PX) showBar();
       else if (!barHover.current) glanceBar();
     };
     const onKeyUp = (event: KeyboardEvent) => gate.release(event.key);
@@ -880,10 +878,8 @@ export function Slideshow({
           aria-label={PRESENT_TEXT.endOfShow}
           onClick={exit}
         >
-          <span>
-            {PRESENT_TEXT.endOfShow}
-            <small>Click to leave the slideshow</small>
-          </span>
+          {PRESENT_TEXT.endOfShow}
+          <span className="pt-ib is-solid">{PRESENT_TEXT.exit}</span>
         </div>
       ) : null}
       {blank !== null ? <BlankLayer blank={blank} onDismiss={() => setBlank(null)} /> : null}

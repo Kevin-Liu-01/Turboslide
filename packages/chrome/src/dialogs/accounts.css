@@ -1,145 +1,83 @@
-/* The account dialogs (gslides-parity SPEC-3 7.2 to 7.6, 9.3; research 11 8 P6 to P9): fixed
-   boxes for every state (the name prompt 360 by 168, the profile and the avatar builder 560 by
-   640), a reserved 20 px error row (the sign in window is the auth plate's since polish two,
-   packages/chrome/src/auth/auth.css), the
-   preview strip's eight fixed boxes from first paint, the session list at 40 px rows with a three
-   row minimum. Monochrome, but for the sign in providers' own marks. The design round (docs/DESIGN.md
-   3.1, 4.5; DR-D5#2b): the dialogs are the chrome's 8 px windows, the fields and the method buttons
-   take the 6 px control corner on the field boundary, the session list's times are tabular. */
-
-/* the reserved error row: one line that speaks without moving anything */
-.ts-dialog-error-row {
-  box-sizing: border-box;
-  min-height: 20px;
-  margin: 4px 0 0;
-  color: var(--pt-ink-2);
-  font-size: 12px;
-  line-height: 20px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ts-dialog-error-row:empty::before {
-  content: '\00a0';
-}
-
-/* ---- the name prompt: 360 by 168 ---- */
-.ts-name-prompt {
-  height: 168px;
-}
-
-.ts-name-prompt .ts-dialog-body {
-  padding-top: 4px;
-}
-
-.ts-name-prompt-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: center;
-}
-
-.ts-name-prompt-field {
-  box-sizing: border-box;
-  height: 32px;
-  padding: 0 9px;
-  border: 1px solid var(--pt-field);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 13px/1 var(--pt-text);
-}
-
-.ts-name-prompt-field:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
-}
-
+/* The name prompt, the profile and the avatar builder. */
 .ts-name-prompt-signin {
   appearance: none;
+  align-self: flex-start;
   margin: 0;
-  padding: 0 4px;
+  padding: 0;
   border: 0;
   background: none;
-  color: var(--pt-ink);
-  font: 13px/1 var(--pt-text);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  font: inherit;
   cursor: pointer;
 }
 
-/* ---- the profile and the avatar builder: 560 by 640 ---- */
-.ts-profile {
-  height: 640px;
-}
-
-/* the builder: the tabs, the strip (two rows of 24, 32, 64 and 128), the 292 px panel that holds
-   the Picture tab's 256 px crop box, and the error row, in one fixed box; the dialog's own
-   max-height scrolls the body on a short screen (docs/archive/rounds/PEOPLE.md 4.1; build/b3.md) */
-.ts-avatar-builder {
-  height: 800px;
-}
-
-.ts-profile .ts-dialog-body,
-.ts-avatar-builder .ts-dialog-body {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
+/* ---- the profile: who you are, then where you are signed in ---- */
 .ts-profile-head {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
-  gap: 10px;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--pt-hair-soft);
+  gap: 16px 20px;
 }
 
-.ts-profile-sentence {
-  color: var(--pt-ink-2);
-  font-size: 12px;
+.ts-profile-head .ts-dialog-row-actions {
+  grid-column: 1 / -1;
+}
+
+/* the 48 px mark drawn at 72 */
+.ts-profile-head > :first-child {
+  zoom: 1.5;
+}
+
+.ts-profile-who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ts-profile-name {
+  color: var(--pt-ink);
+  font-size: var(--pt-fs-xl);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.ts-dialog-body .ts-profile-sentence {
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
 }
 
 .ts-profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin-top: 12px;
-}
-
-.ts-profile-section-foot {
-  margin: 6px 0 0;
 }
 
 .ts-profile-section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 28px;
-  font-weight: 500;
+  gap: 16px;
+  min-height: var(--pt-ctl-h);
 }
 
 .ts-profile-rows {
+  max-height: 240px;
   margin: 0;
   padding: 0;
   list-style: none;
-  min-height: 120px;
-  max-height: 200px;
-  border: 1px solid var(--pt-hair-soft);
 }
 
 .ts-profile-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 8px;
+  display: flex;
   align-items: center;
-  height: 40px;
-  padding: 0 10px;
-  border-bottom: 1px solid var(--pt-hair-soft);
-  contain-intrinsic-size: auto 40px;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
 }
 
-.ts-profile-row:last-child {
-  border-bottom: 0;
+.ts-profile-row .pt-ib {
+  margin-right: -12px;
 }
 
 .ts-profile-row-text {
@@ -148,105 +86,103 @@
   min-width: 0;
 }
 
-.ts-profile-row-main {
-  white-space: nowrap;
+.ts-profile-row-main,
+.ts-profile-row-meta {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-profile-row-main {
+  color: var(--pt-ink);
 }
 
 .ts-profile-row-meta {
-  color: var(--pt-ink-2);
-  font-size: 11px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .ts-profile-empty {
-  margin: 0;
-  padding: 12px 10px;
-  color: var(--pt-titanium);
-  height: 40px;
-  box-sizing: border-box;
+  color: var(--pt-dim);
 }
 
-.ts-profile-danger {
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--pt-hair-soft);
+.ts-profile-danger .pt-ib {
+  margin-left: -12px;
 }
 
-/* the avatar builder's preview strip: eight fixed boxes, 24, 32, 64 and 128 in light and dark,
-   from first paint (research 11 8 P8 named 256 for the largest; two rows of 256 never fit the
-   dialog with the panel under them, so the panel was unreachable on every tab; 128 keeps the
-   pattern legible and the Picture tab's 256 px box shows the picture itself) */
+/* ---- the avatar builder: the mark at its four sizes on both papers ---- */
 .ts-avatar-strip {
-  flex: 0 0 auto;
   display: grid;
-  grid-template-columns: 24px 32px 64px 128px;
-  grid-template-rows: 128px 128px;
-  gap: 8px 12px;
-  align-items: center;
-  justify-items: center;
-  padding: 8px;
-  border: 1px solid var(--pt-hair-soft);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ts-avatar-strip .ts-avatar-plate {
+  position: static;
+  display: grid;
+  grid-template: 'large mid mid' 1fr 'large small tiny' auto / 128px auto auto;
+  align-items: end;
+  justify-content: center;
+  gap: 12px 10px;
+  padding: 24px 16px;
+  border-radius: var(--pt-radius-md);
+  background: var(--pt-ground);
+  color: var(--pt-ink);
+}
+
+/* on the light plate the mark takes its light fill in the dark theme too */
+.ts-avatar-plate[data-theme='light'] .ts-chip.is-self:not([style*='--ts-hue']) {
+  --ts-chip-fill: color-mix(in oklab, var(--pt-ink-2) 78%, #000);
 }
 
 .ts-avatar-cell {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  background: var(--pt-paper);
+  display: inline-grid;
+  place-items: center;
 }
 
-.ts-avatar-cell.is-dark {
-  --pt-paper: #070707;
-  --pt-ink: #f2f2f0;
-  --pt-edge: rgba(242, 242, 240, 0.55);
-  --pt-plate: rgba(242, 242, 240, 0.05);
-  background: #070707;
+.ts-avatar-cell[data-size='128'] {
+  grid-area: large;
+  margin-right: 8px;
 }
 
+.ts-avatar-cell[data-size='64'] {
+  grid-area: mid;
+}
+
+.ts-avatar-cell[data-size='32'] {
+  grid-area: small;
+}
+
+.ts-avatar-cell[data-size='24'] {
+  grid-area: tiny;
+}
+
+/* one height for the four tabs, so the plates above hold still */
 .ts-avatar-panel {
-  flex: 0 0 auto;
-  box-sizing: border-box;
-  height: 292px;
-  overflow: hidden;
+  min-height: 256px;
 }
 
-/* the Picture tab (docs/archive/rounds/PEOPLE.md 4.1): the 256 px crop box on the left, the control and the
-   three sentences on the right, inside the 320 px panel */
 .ts-avatar-picture {
   display: grid;
   grid-template-columns: 256px minmax(0, 1fr);
-  gap: 8px 16px;
-  align-items: start;
-}
-
-.ts-avatar-picture-box {
-  display: flex;
-  flex-direction: column;
+  gap: 24px;
 }
 
 .ts-avatar-picture-side {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: 12px;
   min-width: 0;
 }
 
-/* the box is the crop: the decoded picture drawn on the canvas at its scale and offset, moved by a
-   pointer drag or the arrow keys; --pt-plate shows before a file is chosen */
 .ts-avatar-crop {
   display: block;
-  box-sizing: content-box;
   width: 256px;
   height: 256px;
-  margin: 8px 0 0;
-  border: 1px solid var(--pt-edge);
-  background: var(--pt-plate);
+  border-radius: var(--pt-radius-md);
+  background: var(--pt-tone);
   touch-action: none;
   user-select: none;
 }
@@ -260,19 +196,23 @@
 }
 
 .ts-avatar-crop:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 2px;
 }
 
-.ts-avatar-sentence {
-  margin: 12px 0 0;
-  color: var(--pt-ink-2);
+.ts-dialog-body .ts-avatar-sentence {
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
+  line-height: 1.5;
 }
 
 .ts-avatar-picture-box .ts-avatar-sentence {
   margin-top: 8px;
 }
 
-.ts-avatar-picture-side .ts-avatar-sentence {
-  margin-top: 12px;
+@media (max-width: 720px) {
+  .ts-avatar-strip,
+  .ts-avatar-picture {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

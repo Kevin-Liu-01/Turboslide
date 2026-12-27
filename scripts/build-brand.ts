@@ -1997,9 +1997,10 @@ async function check(): Promise<void> {
   };
   if (webmanifest.start_url !== '/home')
     fail(`manifest.webmanifest start_url is ${webmanifest.start_url}`);
-  if (webmanifest.background_color !== '#ffffff' || webmanifest.theme_color !== '#ffffff')
+  const ground = SITE.themeColor.light;
+  if (webmanifest.background_color !== ground || webmanifest.theme_color !== ground)
     fail(
-      `manifest.webmanifest colours are ${webmanifest.background_color} and ${webmanifest.theme_color}, not the paper #ffffff (docs/NEXT.md 4.1.3 item 3)`,
+      `manifest.webmanifest colours are ${webmanifest.background_color} and ${webmanifest.theme_color}, not the ground ${ground} (docs/redesign/WASH.md 2)`,
     );
   for (const icon of webmanifest.icons ?? [])
     if (icon.purpose !== undefined && icon.purpose.includes(' '))

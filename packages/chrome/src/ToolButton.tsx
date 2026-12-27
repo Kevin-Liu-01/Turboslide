@@ -37,15 +37,13 @@ export type ToolButtonProps = {
   /** aria-pressed plus .is-on; leave undefined for buttons that do not toggle */
   pressed?: boolean;
   /**
-   * aria-pressed without the ink frame: for a toggle whose state is already
-   * visible elsewhere (the list toggle, while the list is the state), so the
-   * frame stays reserved for transient toggles like Help.
+   * aria-pressed without the chosen tone: for a toggle whose state is already
+   * visible elsewhere (the list toggle, while the list is the state).
    */
   quiet?: boolean;
   /** .is-solid, the one filled call to action */
   solid?: boolean;
-  /** .hide-sm: hidden at or below 900px */
-  hideSm?: boolean;
+
   /** accessible name; icon squares default to the title without its key */
   ariaLabel?: string;
   className?: string;
@@ -78,7 +76,7 @@ export function ToolButton({
   pressed,
   quiet = false,
   solid = false,
-  hideSm = false,
+
   ariaLabel,
   className,
   control,
@@ -95,7 +93,7 @@ export function ToolButton({
     pressed && !quiet ? 'is-on' : '',
     ariaDisabled ? 'is-disabled' : '',
     solid ? 'is-solid' : '',
-    hideSm ? 'hide-sm' : '',
+
     className ?? '',
   ]
     .filter(Boolean)

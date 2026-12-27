@@ -1,9 +1,8 @@
 // The identity's parity test (gslides-parity SPEC-4 0.8, 0.10, 6.4; docs/NEXT.md 4.1.2 and 4.1.3
 // items 1 to 3 and 7): brand.css and brand.ts agree on the sixteen tokens the way tokens.test.ts
 // pins the sheet; the mark's geometry is pinned (the five rectangles, the committed path and its
-// sha256, the CLI banner's 16 px rows, the hinted rows, the placements, the tile, all vector); the selection colour holds
-// its contrast and is what the selection surfaces read; EmptyFigure.css names the twins site.ts
-// exports; the README head carries the lockup, the www link and no row id; the counts of
+// sha256, the CLI banner's 16 px rows, the hinted rows, the placements, the tile, all vector); the canvas draws in the two
+// selection tokens; the README head carries the lockup, the www link and no row id; the counts of
 // facts.json (written by `build-brand.ts --facts`) equal the tree, and the twins the build captured
 // hold the theme palette with their ink fractions summing to one (0.12).
 import { createHash } from 'node:crypto';
@@ -38,7 +37,6 @@ import {
   ROWS16,
   ROWS16_PATH,
   ROWS16_PATH_SHA256,
-  SELECTION_COLORS,
   SKEW,
   TILE_COLORS,
   TILE_SIZES,
@@ -59,6 +57,7 @@ import {
   tileMarkPath,
   tileVectorQuads,
 } from './brand.ts';
+import { TOKEN_VALUES } from './colors.generated.ts';
 import { customProperties, declarationsOf, parseCss } from './css.ts';
 import { TOKENS } from './tokens.ts';
 
@@ -67,7 +66,6 @@ const read = (relative: string): string => readFileSync(new URL(relative, import
 const brandCss = parseCss(read('../../chrome/src/brand.css'));
 const tokensCss = parseCss(read('../../chrome/src/tokens.css'));
 const overlayCss = parseCss(read('../../chrome/src/Overlay.css'));
-const emptyCss = parseCss(read('../../chrome/src/EmptyFigure.css'));
 const marqueeCss = parseCss(read('../../viewer/src/Marquee.css'));
 const guidesCss = parseCss(read('../../viewer/src/Guides.css'));
 
@@ -92,24 +90,25 @@ describe('brand.css agrees with BRAND_TOKENS', () => {
       expect(declared[token.slice(2)], token).toBe(value);
   });
 
-  it("points the chrome's three face tokens at Katagami on :root and declares no other --pt- token", () => {
-    /* Kevin, 2026-10-31: "also use more katagami everywhere"; 2026-11-01: "make the whole
-       turboslide in katagami text"; tokens.css keeps its Inter stacks and brand.css, linked after
-       it on every route, replaces the three values */
+  it('sets the four face tokens on Katagami and declares no other --pt- token', () => {
+    /* docs/redesign/WASH.md 3: Round for the interface, Text for long reading, Mono for code */
     const declared = rootTokens(brandCss, ':root');
-    const text = "'Katagami Text', 'Katagami Text Fallback', 'Helvetica Neue', Arial, sans-serif";
-    expect(
-      Object.keys(declared)
-        .filter((name) => !name.startsWith('ts-'))
-        .sort(),
-    ).toEqual(['pt-display', 'pt-mono', 'pt-text']);
-    expect(declared['pt-text']).toBe(text);
-    expect(declared['pt-display']).toBe(text);
+    const stack = (face: string): string =>
+      `'Katagami ${face}', 'Katagami ${face} Fallback', 'Helvetica Neue', Arial, sans-serif`;
+    expect(Object.keys(declared).filter((name) => !name.startsWith('ts-'))).toEqual([
+      'pt-display',
+      'pt-text',
+      'pt-read',
+      'pt-mono',
+    ]);
+    expect(declared['pt-text']).toBe(stack('Round'));
+    expect(declared['pt-display']).toBe(stack('Round'));
+    expect(declared['pt-read']).toBe(stack('Text'));
     expect(declared['pt-mono']).toBe(
       "'Katagami Mono', 'Katagami Mono Fallback', ui-monospace, Menlo, monospace",
     );
-    for (const token of ['pt-text', 'pt-display', 'pt-mono'])
-      expect(rootTokens(tokensCss, ':root')[token], token).toBeDefined();
+    for (const token of ['pt-text', 'pt-display', 'pt-read', 'pt-mono'])
+      expect(rootTokens(tokensCss, ':root')[token], token).toBeUndefined();
   });
 
   it('redeclares the narrow values in one media block at 720 px and nothing else', () => {
@@ -160,11 +159,10 @@ describe('brand.css agrees with BRAND_TOKENS', () => {
     expect(brandCss).not.toContain('ts-tile-frame');
   });
 
-  it("sets the lockup at the 22 px word beside the 24 px mark box, a 7 px gap and the face's own spacing", () => {
+  it("sets the lockup's word beside the 24 px mark box, a 7 px gap and the face's own spacing", () => {
     expect(declarationsOf(brandCss, '.ts-brand-lockup').gap).toBe('7px');
     const word = declarationsOf(brandCss, '.ts-brand-lockup-word');
-    expect(word['font-size']).toBe('22px');
-    expect(word['font-weight']).toBe('500');
+    expect(word.font).toBe('var(--pt-weight) 22px / 1 var(--pt-display)');
     /* no tracking below the face's own since 2026-10-31 (the paradigms: no negative spacing) */
     expect(word['letter-spacing']).toBeUndefined();
     /* the chrome draws its face's default glyphs (docs/DESIGN.md 4.2, DR-D2#3): the lockup's word
@@ -173,14 +171,14 @@ describe('brand.css agrees with BRAND_TOKENS', () => {
     expect(declarationsOf(brandCss, '.ts-brand-lockup-mark').width).toBe('24px');
     expect(declarationsOf(brandCss, '.ts-brand-lockup-mark').height).toBe('24px');
     expect(declarationsOf(brandCss, '.ts-brand-lockup-word').height).toBe('24px');
-    /* the gap's arithmetic in Katagami Text 500 (brand.css, read from KatagamiText.woff2 2.0):
-       half the cap (1490 of 2048 units) less the T's left bearing (77 units; no optical size axis)
-       less the square's 0.23 px right of the mark's ink, 6.95 px drawn as 7 */
+    /* the gap's arithmetic in Katagami Round 500 (brand.css, read from katagami-round-core.woff2):
+       half the cap (1490 of 2048 units) less the T's left bearing (87 units)
+       less the square's 0.23 px right of the mark's ink, 6.84 px drawn as 7 */
     const cap = (1490 / 2048) * 22;
     const placement = markPlacement(24);
     const inkRight = Math.max(...quadXs(markQuadsAt(24, placement.cap, placement.top)));
-    const gap = cap / 2 - (77 / 2048) * 22 - (24 - inkRight);
-    expect(gap).toBeCloseTo(6.95, 1);
+    const gap = cap / 2 - (87 / 2048) * 22 - (24 - inkRight);
+    expect(gap).toBeCloseTo(6.84, 1);
     expect(Math.round(gap)).toBe(7);
     expect(Math.round(cap)).toBe(placement.cap);
     /* the baseline under a line height of 1 on the typo ascender and descender (1984, 494), in
@@ -429,150 +427,34 @@ describe('contrast (SPEC-4 1.12)', () => {
   });
 });
 
-describe('the selection colour (the orchestrator’s ruling 1; Kevin’s directive d)', () => {
-  const light = rootTokens(tokensCss, ':root');
-  const dark = rootTokens(tokensCss, ":root[data-theme='dark']");
+describe('the canvas (docs/redesign/WASH.md 4)', () => {
+  const ring = declarationsOf(overlayCss, ':root')['--ts-ring'] ?? '';
+  const select = 'var(--pt-select)';
+  const halo = 'var(--pt-select-halo)';
 
-  /* the effective value in an appearance: the dark block's own declaration, else the :root one it inherits */
-  const inDark = (name: string): string | undefined => dark[name] ?? light[name];
-
-  it('is declared in tokens.css for both appearances with the values brand.ts records', () => {
-    /* GT blue in both appearances with white chip text (docs/NEXT.md question 3; B3b's push 10) */
-    expect(SELECTION_COLORS.light.select).toBe('#2f5ce0');
-    expect(SELECTION_COLORS.dark.select).toBe('#2f5ce0');
-    expect(SELECTION_COLORS.light.text).toBe('#ffffff');
-    expect(SELECTION_COLORS.dark.text).toBe('#ffffff');
-    expect(light['pt-select']).toBe(SELECTION_COLORS.light.select);
-    expect(light['pt-select-text']).toBe(SELECTION_COLORS.light.text);
-    expect(light['pt-guide']).toBe(SELECTION_COLORS.light.guide);
-    expect(inDark('pt-select')).toBe(SELECTION_COLORS.dark.select);
-    expect(inDark('pt-select-text')).toBe(SELECTION_COLORS.dark.text);
-    expect(inDark('pt-guide')).toBe(SELECTION_COLORS.dark.guide);
+  it('rings a box in the selection colour with the white halo outside it, so it reads on any slide', () => {
+    expect(ring).toBe(`0 0 0 2px ${select}, 0 0 0 3px ${halo}`);
+    for (const selector of ['.ts-select', '.ts-crop-frame'])
+      expect(declarationsOf(overlayCss, selector)['box-shadow'], selector).toBe('var(--ts-ring)');
+    expect(declarationsOf(marqueeCss, '.ts-marquee')['box-shadow']).toBe('var(--ts-ring)');
   });
 
-  it('holds 3:1 against both the paper and the ink of its appearance, and 4.5:1 under the chip text', () => {
-    for (const theme of ['light', 'dark'] as const) {
-      const { select, text, guide } = SELECTION_COLORS[theme];
-      const { paper, ink } = TOKENS[theme];
-      expect(contrastRatio(select, paper), `${theme} select on paper`).toBeGreaterThanOrEqual(3);
-      expect(contrastRatio(select, ink), `${theme} select on ink`).toBeGreaterThanOrEqual(3);
-      expect(contrastRatio(guide, paper), `${theme} guide on paper`).toBeGreaterThanOrEqual(3);
-      expect(contrastRatio(guide, ink), `${theme} guide on ink`).toBeGreaterThanOrEqual(3);
-      /* the chip: --pt-select-text on the selection colour (SC 1.4.3 for 13 px text) */
-      expect(contrastRatio(text, select), `${theme} chip text`).toBeGreaterThanOrEqual(4.5);
-    }
-    /* the numbers tokens.css states beside the values */
-    expect(contrastRatio('#2f5ce0', '#ffffff')).toBeCloseTo(5.63, 2);
-    expect(contrastRatio('#2f5ce0', '#070707')).toBeCloseTo(3.58, 2);
-    expect(contrastRatio('#2f5ce0', '#f2f2f0')).toBeCloseTo(5.03, 2);
-    expect(contrastRatio('#d6336c', '#ffffff')).toBeCloseTo(4.62, 2);
-    expect(contrastRatio('#d6336c', '#070707')).toBeCloseTo(4.36, 2);
-    expect(contrastRatio('#f0397a', '#070707')).toBeCloseTo(5.34, 2);
-    expect(contrastRatio('#f0397a', '#ffffff')).toBeCloseTo(3.77, 2);
-  });
-
-  it('is what the selection ring, the handles, the marquee, the hover outline, the crop frame, the group box and the chip resolve to', () => {
-    const select = 'var(--pt-select)';
-    expect(declarationsOf(overlayCss, '.ts-select').border).toBe(`1px solid ${select}`);
-    expect(declarationsOf(overlayCss, '.ts-select.is-extra')['border-color']).toBe(select);
-    expect(declarationsOf(overlayCss, '.ts-hover').border).toBe(`1px solid ${select}`);
-    expect(declarationsOf(overlayCss, '.ts-group').border).toBe(`1px solid ${select}`);
+  it('draws the chip, the bars, the squares and the turn handle from the same two tokens', () => {
     expect(declarationsOf(overlayCss, '.ts-select-chip').background).toBe(select);
     expect(declarationsOf(overlayCss, '.ts-select-chip').color).toBe('var(--pt-select-text)');
-    expect(declarationsOf(overlayCss, ".ts-handle[data-kind='free-resize']::before").border).toBe(
-      `1px solid ${select}`,
-    );
-    expect(
-      declarationsOf(overlayCss, ".ts-handle[data-kind='free-resize'].is-active::before")
-        .background,
-    ).toBe(select);
-    expect(declarationsOf(overlayCss, ".ts-handle[data-kind='free-rotate']::before").border).toBe(
-      `1px solid ${select}`,
-    );
-    expect(
-      declarationsOf(overlayCss, ".ts-handle[data-kind='free-rotate']::after").background,
-    ).toBe(select);
-    expect(declarationsOf(overlayCss, ".ts-handle[data-kind='line-end']::before").border).toBe(
-      `1px solid ${select}`,
-    );
-    expect(declarationsOf(overlayCss, '.ts-crop-frame').border).toBe(`1px solid ${select}`);
+    const square = declarationsOf(overlayCss, ".ts-handle[data-shape='square']::before");
+    expect(square.background).toBe(halo);
+    expect(square['box-shadow']).toBe(`0 0 0 2px ${select}`);
+    const turn = declarationsOf(overlayCss, ".ts-handle[data-kind='free-rotate']::before");
+    expect(turn.background).toBe(halo);
+    expect(turn['box-shadow']).toBe(`0 0 0 2px ${select}`);
     expect(declarationsOf(overlayCss, ".ts-handle[data-kind='crop-edge']::before").background).toBe(
       select,
     );
-    expect(
-      declarationsOf(overlayCss, ".ts-handle.is-active[data-shape='square']::before")[
-        'border-color'
-      ],
-    ).toBe(select);
-    expect(declarationsOf(marqueeCss, '.ts-marquee').border).toBe(`1px solid ${select}`);
-    expect(declarationsOf(guidesCss, '.ts-guide').background).toBe('var(--pt-guide)');
-    /* the drop line, the readout and the lint boxes stay ink and titanium */
-    expect(declarationsOf(overlayCss, '.ts-drop')['border-top']).toBe('1px solid var(--pt-ink)');
-    expect(declarationsOf(overlayCss, '.ts-readout').background).toBe('var(--pt-ink)');
-    expect(declarationsOf(overlayCss, '.ts-lint-box').border).toBe('1px solid var(--pt-titanium)');
   });
 
-  it('leaves every other --pt- token of tokens.css with its name and value (SPEC-4 0.9)', () => {
-    for (const name of [
-      'paper',
-      'ink',
-      'ink-2',
-      'titanium',
-      'hair',
-      'hair-soft',
-      'plate',
-      'edge',
-    ] as const) {
-      /* the chrome's titanium is solved since the design round (docs/DESIGN.md 5.2, DR-D1#2;
-         scripts/build-colors.ts): 4.5 to 1 on the paper and on the hover ground in light, where
-         the product round's #6f747d read 4.12 to 1 on a hovered menu row, and lifted to APCA Lc 45
-         in dark (question 11); the sheet's titanium of tokens.ts is the deck grammar's and stays */
-      if (name === 'titanium') expect(light[`pt-${name}`]).toBe('#686d76');
-      else if (name === 'plate') expect(light[`pt-${name}`]).toBe('rgba(7, 7, 7, 0.06)');
-      else expect(light[`pt-${name}`]).toBe(TOKENS.light[name]);
-      /* the hover ground reads a step darker in both appearances since the product round (3.1) */
-      if (name === 'plate') expect(dark[`pt-${name}`]).toBe('rgba(242, 242, 240, 0.08)');
-      else if (name === 'titanium') expect(dark[`pt-${name}`]).toBe('#91969f');
-      else expect(dark[`pt-${name}`]).toBe(TOKENS.dark[name]);
-    }
-    /* the dark remap gains exactly the names below and nothing else that is not a colour of
-       tokens.ts: the two of round four (the selection colour and the guide), and the three of the
-       return round (docs/archive/rounds/RETURN.md 4.1, 4.2 item 3): the line and the two grounds drawn over the
-       solid ink of the Slideshow split button, each a paper tint over ink with no colour */
-    expect(
-      Object.keys(dark).filter((name) => !TOKENS.dark[name.slice(3) as keyof typeof TOKENS.dark]),
-    ).toEqual([
-      /* the product round's two state tokens (docs/archive/rounds/PRODUCT.md 3.1): the disabled ink and the field boundary */
-      'pt-disabled',
-      'pt-field',
-      'pt-hair-on-ink',
-      'pt-plate-on-ink',
-      'pt-plate-on-ink-open',
-      /* the dark scrim of the design round (docs/DESIGN.md 5.2, DR-D1#2): black at 0.56 */
-      'pt-scrim',
-      /* the status hues per theme (docs/NEXT.md 4.1.3 item 14; Round 1 push B3b#10) */
-      'pt-status-done',
-      'pt-status-open',
-      'pt-status-refused',
-      'pt-select',
-      'pt-guide',
-    ]);
-    for (const name of [
-      'pt-hair-on-ink',
-      'pt-plate-on-ink',
-      'pt-plate-on-ink-open',
-      'pt-select',
-      'pt-guide',
-    ])
-      expect(Object.keys(light), name).toContain(name);
-    /* the paper tints over ink (RETURN.md 1 rule 6): white over the light ink, the dark paper over
-       the dark ink, at the alphas the token file's comment measures */
-    expect(light['pt-hair-on-ink']).toBe('rgba(255, 255, 255, 0.26)');
-    expect(dark['pt-hair-on-ink']).toBe('rgba(7, 7, 7, 0.26)');
-    expect(light['pt-plate-on-ink']).toBe('rgba(255, 255, 255, 0.16)');
-    expect(dark['pt-plate-on-ink']).toBe('rgba(7, 7, 7, 0.16)');
-    expect(light['pt-plate-on-ink-open']).toBe('rgba(255, 255, 255, 0.24)');
-    expect(dark['pt-plate-on-ink-open']).toBe('rgba(7, 7, 7, 0.24)');
+  it('keeps the snap guides in their own colour', () => {
+    expect(declarationsOf(guidesCss, '.ts-guide').background).toBe('var(--pt-guide)');
   });
 });
 
@@ -589,9 +471,11 @@ describe('site.ts (SPEC-4 1.4, 1.6)', () => {
     );
     expect(SITE.manifest.start_url).toBe('/home');
     expect(SITE.manifest.description).toBe(SITE.description);
-    /* the paper colours (docs/NEXT.md 4.1.3 item 3; the row decks.manifest.paper) */
-    expect(SITE.manifest.theme_color).toBe('#ffffff');
-    expect(SITE.manifest.background_color).toBe('#ffffff');
+    /* the ground of the default room (docs/redesign/WASH.md 2; the row decks.manifest.paper) */
+    expect(SITE.themeColor.light).toBe(TOKEN_VALUES.light['--pt-ground']);
+    expect(SITE.themeColor.dark).toBe(TOKEN_VALUES.dark['--pt-ground']);
+    expect(SITE.manifest.theme_color).toBe(SITE.themeColor.light);
+    expect(SITE.manifest.background_color).toBe(SITE.themeColor.light);
     expect(SITE.manifest.icons).toHaveLength(5);
     const purposes = SITE.manifest.icons.map((icon) => icon.purpose);
     expect(purposes.filter((p) => p === 'maskable')).toHaveLength(2);
@@ -686,28 +570,6 @@ describe('the README head and the brand record (docs/NEXT.md 4.1.3 items 7 and 8
   it('keeps docs/brand.md on the www address', () => {
     const record = readFileSync(`${repo}/docs/brand.md`, 'utf8');
     expect(record.match(/turboslide\.vercel\.app/g) ?? []).toHaveLength(0);
-  });
-});
-
-describe('EmptyFigure.css reads the twins site.ts names', () => {
-  it('crops the figure and the notfound twins at 1:1 in a --pt-edge frame, light by default and dark under the theme attribute', () => {
-    const frame = declarationsOf(emptyCss, '.ts-empty-fig');
-    expect(frame.width).toBe('320px');
-    expect(frame.height).toBe('180px');
-    expect(frame.border).toBe('1px solid var(--pt-edge)');
-    expect(frame['background-size']).toBe('1600px 900px');
-    expect(frame['image-rendering']).toBe('pixelated');
-    const url = (selector: string): string =>
-      /url\('([^']+)'\)/.exec(declarationsOf(emptyCss, selector)['background-image'] ?? '')?.[1] ??
-      '';
-    expect(url(".ts-empty-fig[data-figure='figure']")).toBe(TWIN_PATHS.figure.light);
-    expect(url(".ts-empty-fig[data-figure='notfound']")).toBe(TWIN_PATHS.notfound.light);
-    expect(url(":root[data-theme='dark'] .ts-empty-fig[data-figure='figure']")).toBe(
-      TWIN_PATHS.figure.dark,
-    );
-    expect(url(":root[data-theme='dark'] .ts-empty-fig[data-figure='notfound']")).toBe(
-      TWIN_PATHS.notfound.dark,
-    );
   });
 });
 

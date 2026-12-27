@@ -1424,12 +1424,18 @@ const VIEW: Menu = {
       ],
       { dividerBefore: true, when: 'comment' },
     ),
+    now('view.customize', 'Customize', dialog('Customize'), {
+      icon: 'adjustments',
+      turboslide: true,
+      dividerBefore: true,
+      doc: 'The color, the corners, the size and where everything stands',
+      terms: ['settings', 'layout', 'toolbar', 'color', 'theme', 'compact', 'corners', 'dark'],
+    }),
     /* Round 1 (docs/NEXT.md 4.1.3 item 20; audit-clutter 101): Play shaders and Appearance moved
        to Tools > Preferences (`tools.preferences.playShaders`, `tools.preferences.appearance`) */
     now('view.fullScreen', 'Full screen', toggle('compact'), {
       key: shortcut('Ctrl+Shift+F', 'Ctrl+Shift+F'),
       icon: 'fullscreen',
-      dividerBefore: true,
       doc: 'Hides the menus and the toolbar; Esc restores them',
     }),
     now('view.showSections', 'Show sections', toggle('sections'), {

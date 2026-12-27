@@ -4,17 +4,19 @@ import type { DeckDocument } from '@turboslide/schema/deck';
 import { slideBlocks, slideOrder } from '@turboslide/schema/deck';
 import { plainText } from '@turboslide/schema/text';
 
-import { Dialog, DialogCheck, DialogField } from '../Dialog';
+import { Dialog, DialogCheck } from '../Dialog';
 import { useEditorShell } from '../editor-shell-context';
+import { Icon } from '../icons';
 import { useMountEffect } from '../lib/useMountEffect';
 import { DIALOGS } from '../menus/strings';
 import { tipProps } from '../Tooltip';
 
+import './FindReplace.css';
+
 /**
- * Edit > Find and replace (gslides-parity SPEC 2.2, 12 "Dialogs"; Cmd+Shift+H): Find, Replace
+ * Edit > Find and replace: Find, Replace
  * with, Match case, Prev, Next, Replace, Replace all. The matches are counted over every visible
- * text of the deck and the count line reads "k of n" as the query is typed (docs/archive/rounds/PRODUCT.md
- * section 5; audit-gaps 21); Prev and Next step match by match, moving to its slide (view.goto)
+ * text of the deck and the count line reads "k of n" as the query is typed; Prev and Next step match by match, moving to its slide (view.goto)
  * and selecting the block that holds it; Replace runs `text.replaceAll` on the current slide
  * alone, Replace all over the deck, each one write.
  */
@@ -23,8 +25,7 @@ import { tipProps } from '../Tooltip';
 export type FindMatch = { slideId: string; blockId: string | null; index: number };
 
 /**
- * Every match of the query over the deck in reading order (docs/archive/rounds/PRODUCT.md section 5 "Find and
- * replace"; audit-gaps 21): the count line reads "k of n" from it and Prev and Next step through
+ * Every match of the query over the deck in reading order: the count line reads "k of n" from it and Prev and Next step through
  * it, selecting the block that holds the match on its slide. A block's texts are read the way
  * `slideStrings` reads them; a notes match names no block.
  */
@@ -154,7 +155,7 @@ export function FindReplaceDialog() {
   closeRef.current = shell.closeDialog;
 
   /* Cmd+Shift+H opened the dialog while a typed query once landed outside the field and Escape
-     once did not close it (audit-text row 59; docs/FOCUS.md rank 32): the field takes the focus
+     once did not close it: the field takes the focus
      itself a tick after the Dialog's own focus, and Escape closes the dialog from a document
      capture listener whatever holds the focus, beside the Dialog's onKeyDown */
   useMountEffect(() => {
@@ -179,7 +180,7 @@ export function FindReplaceDialog() {
   );
   const total = matches.length;
   /* the match the seller stands on: the first one on the current slide as the query is typed,
-     then the one Prev and Next step to (docs/archive/rounds/PRODUCT.md section 5: "1 of 2"; audit-gaps 21) */
+     then the one Prev and Next step to */
   const [stepped, setStepped] = useState<number | null>(null);
   const firstOnSlide = matches.findIndex((match) => match.slideId === input.slideId);
   const current =
@@ -243,23 +244,14 @@ export function FindReplaceDialog() {
     <Dialog
       title={DIALOGS.findReplace.title}
       onClose={shell.closeDialog}
-      width={480}
+      width={560}
       control="dialog.findReplace"
+      footnote={
+        find === ''
+          ? undefined
+          : `${total} match${total === 1 ? '' : 'es'} on ${perSlide.size} slide${perSlide.size === 1 ? '' : 's'}`
+      }
       actions={[
-        {
-          label: DIALOGS.findReplace.prev,
-          onClick: () => go(-1),
-          disabled: matches.length === 0,
-          control: 'dialog.findReplace.prev',
-          doc: 'The previous match',
-        },
-        {
-          label: DIALOGS.findReplace.next,
-          onClick: () => go(1),
-          disabled: matches.length === 0,
-          control: 'dialog.findReplace.next',
-          doc: 'The next match',
-        },
         {
           label: DIALOGS.findReplace.replace,
           onClick: () => run([input.slideId]),
@@ -277,67 +269,90 @@ export function FindReplaceDialog() {
         },
       ]}
     >
-      <DialogField
-        label={DIALOGS.findReplace.find}
-        hint={
-          find === ''
-            ? undefined
-            : `${total} match${total === 1 ? '' : 'es'} on ${perSlide.size} slide${perSlide.size === 1 ? '' : 's'}`
-        }
-      >
+      <div className="ts-find-fields">
+        <div className="pt-field is-hero ts-find-field">
+          <input
+            ref={findField}
+            type="text"
+            value={find}
+            placeholder={DIALOGS.findReplace.find}
+            autoFocus
+            aria-label={DIALOGS.findReplace.find}
+            data-control="dialog.findReplace.find"
+            autoComplete="off"
+            {...findTip}
+            onChange={(event) => {
+              setFind(event.target.value);
+              setDone(null);
+              setStepped(null);
+            }}
+            /* Enter in the query steps to the next match, as Google's dialog does; the Dialog's own
+               Enter ran the primary action, Replace all, and an empty Replace field then erased every
+               match (the product round's probe on the shortcut row) */
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter') return;
+              event.preventDefault();
+              event.stopPropagation();
+              go(1);
+            }}
+          />
+          {find !== '' ? (
+            <p className="ts-find-count" role="status" data-control="dialog.findReplace.count">
+              {matches.length === 0 ? 'No matches' : `${current + 1} of ${matches.length}`}
+            </p>
+          ) : null}
+        </div>
         <input
-          ref={findField}
-          type="text"
-          value={find}
-          autoFocus
-          aria-label={DIALOGS.findReplace.find}
-          data-control="dialog.findReplace.find"
-          autoComplete="off"
-          {...findTip}
-          onChange={(event) => {
-            setFind(event.target.value);
-            setDone(null);
-            setStepped(null);
-          }}
-          /* Enter in the query steps to the next match, as Google's dialog does; the Dialog's own
-             Enter ran the primary action, Replace all, and an empty Replace field then erased every
-             match (the product round's probe on the shortcut row) */
-          onKeyDown={(event) => {
-            if (event.key !== 'Enter') return;
-            event.preventDefault();
-            event.stopPropagation();
-            go(1);
-          }}
-        />
-      </DialogField>
-      {find !== '' ? (
-        <p className="ts-dialog-count" role="status" data-control="dialog.findReplace.count">
-          {matches.length === 0 ? 'No matches' : `${current + 1} of ${matches.length}`}
-        </p>
-      ) : null}
-      <DialogField label={DIALOGS.findReplace.replaceWith}>
-        <input
+          className="pt-field is-hero"
           type="text"
           value={replace}
+          placeholder={DIALOGS.findReplace.replaceWith}
           aria-label={DIALOGS.findReplace.replaceWith}
           data-control="dialog.findReplace.replace"
           autoComplete="off"
           {...replaceTip}
           onChange={(event) => setReplace(event.target.value)}
         />
-      </DialogField>
-      <DialogCheck
-        label={DIALOGS.findReplace.matchCase}
-        checked={matchCase}
-        onChange={setMatchCase}
-        control="dialog.findReplace.matchCase"
-        doc="Upper and lower case count as different letters"
-      />
-      {done !== null ? (
-        <p role="status" data-control="dialog.findReplace.result">
-          {done}
-        </p>
-      ) : null}
+        {/* after the two fields, so Tab goes from the words to find to the words that replace them */}
+        <div className="ts-find-steps">
+          <button
+            type="button"
+            className="pt-ib pt-icon"
+            disabled={matches.length === 0}
+            aria-label={DIALOGS.findReplace.prev}
+            data-control="dialog.findReplace.prev"
+            onClick={() => go(-1)}
+            {...tipProps({ name: DIALOGS.findReplace.prev, doc: 'The previous match' })}
+          >
+            <Icon name="chevron-up" />
+          </button>
+          <button
+            type="button"
+            className="pt-ib pt-icon"
+            disabled={matches.length === 0}
+            aria-label={DIALOGS.findReplace.next}
+            data-control="dialog.findReplace.next"
+            onClick={() => go(1)}
+            {...tipProps({ name: DIALOGS.findReplace.next, doc: 'The next match', key: 'Enter' })}
+          >
+            <Icon name="chevron-down" />
+          </button>
+        </div>
+      </div>
+      <div className="ts-find-foot">
+        <DialogCheck
+          label={DIALOGS.findReplace.matchCase}
+          checked={matchCase}
+          onChange={setMatchCase}
+          control="dialog.findReplace.matchCase"
+          doc="Upper and lower case count as different letters"
+        />
+        {done !== null ? (
+          <p role="status" data-control="dialog.findReplace.result">
+            {done}
+          </p>
+        ) : null}
+      </div>
       {error !== null ? (
         <p className="ts-dialog-error" role="alert">
           {error}

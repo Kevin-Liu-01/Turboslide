@@ -19,8 +19,7 @@ import { tipProps } from '../Tooltip';
 import './accounts.css';
 
 /**
- * The avatar builder (gslides-parity SPEC-3 0.22, 7.6; research 03 I3, 11 8 P8; docs/archive/rounds/PEOPLE.md
- * 4.1): one 560 by 640 dialog with four tabs in the order a person wants them, Initials, Glyph,
+ * The avatar builder: one 560 by 640 dialog with four tabs in the order a person wants them, Initials, Glyph,
  * Dither, Picture, each showing the result at 24, 32, 64 and 128 px in light and dark chrome in a
  * fixed 2 by 4 preview strip from first paint; the panel body 292 px for every tab. Initials
  * takes one or two letters of the display name and lets a person retype them; Glyph and Dither
@@ -44,12 +43,12 @@ const TABS: ReadonlyArray<{ value: Tab; label: string }> = [
 ];
 /** The strip's sizes: the three chip sizes the picture files serve at 1x and 2x, and the head's 128 (build/b3.md). */
 const SIZES = [24, 32, 64, 128] as const;
-/** The Picture panel's control id; the picture rows of the matrix park it (docs/archive/rounds/PEOPLE.md 6.1). */
+/** The Picture panel's control id; the picture rows of the matrix park it. */
 const PICTURE_PANEL = 'dialog.avatarBuilder.panel.picture';
 
-/** The guard on the original file before any decode (docs/security.md section 10, the anonymous picture tier). */
+/** The guard on the original file before any decode. */
 export const AVATAR_ORIGINAL_MAX_BYTES = 25 * 1024 * 1024;
-/** The cap on the encoded picture, the same number the server refuses at (docs/archive/rounds/PEOPLE.md 4.2). */
+/** The cap on the encoded picture, the same number the server refuses at. */
 export const AVATAR_MAX_BYTES = 512 * 1024;
 /** The crop box and the encoded square, in px. */
 export const AVATAR_CROP_PX = 256;
@@ -61,7 +60,7 @@ const ACCEPTED = /^image\/(png|jpeg|webp|gif)$/;
 const NUDGE_PX = 4;
 
 /**
- * The builder's sentences (docs/archive/rounds/PEOPLE.md 4.1, 4.5): one thought per sentence, the chrome's
+ * The builder's sentences: one thought per sentence, the chrome's
  * words of `ACCOUNT.avatar` (build/b3.md R8 named the keys, build/b2.md request 5 landed them
  * there; the integrator swapped the lane's copy for the strings at B2's merge).
  */
@@ -486,7 +485,7 @@ export function AvatarBuilderDialog() {
     <Dialog
       title={ACCOUNT.avatar.title}
       onClose={shell.closeDialog}
-      width={560}
+      width={600}
       control="dialog.avatarBuilder"
       className="ts-avatar-builder"
       cancel
@@ -503,23 +502,39 @@ export function AvatarBuilderDialog() {
     >
       <DialogTabs tabs={tabs} value={tab} onChange={setTab} control="dialog.avatarBuilder.tab" />
       <div className="ts-avatar-strip" data-control="dialog.avatarBuilder.strip">
-        {[false, true].map((dark) =>
-          SIZES.map((size) => (
-            <span key={`${dark ? 'dark' : 'light'}:${size}`}>
-              {spec ? (
-                <Preview spec={spec} size={size} dark={dark} picture={previewPicture(size)} />
+        {[false, true].map((dark) => (
+          <div
+            key={dark ? 'dark' : 'light'}
+            className="ts-overlay ts-avatar-plate"
+            data-theme={dark ? 'dark' : 'light'}
+          >
+            {SIZES.map((size) =>
+              spec ? (
+                <Preview
+                  key={size}
+                  spec={spec}
+                  size={size}
+                  dark={dark}
+                  picture={previewPicture(size)}
+                />
               ) : (
-                <span className="ts-avatar-cell" style={{ width: size, height: size }} />
-              )}
-            </span>
-          )),
-        )}
+                <span
+                  key={size}
+                  className="ts-avatar-cell"
+                  data-size={size}
+                  style={{ width: size, height: size }}
+                />
+              ),
+            )}
+          </div>
+        ))}
       </div>
       <div className="ts-avatar-panel" data-control={`dialog.avatarBuilder.panel.${tab}`}>
         {tab === 'initials' ? (
           <label className="ts-dialog-field">
             <span className="ts-dialog-field-label">{ACCOUNT.avatar.initials}</span>
             <input
+              className="pt-field"
               type="text"
               value={initials}
               maxLength={2}
@@ -538,7 +553,7 @@ export function AvatarBuilderDialog() {
         {tab === 'glyph' || tab === 'dither' ? (
           <button
             type="button"
-            className="pt-ib"
+            className="pt-ib is-text is-soft"
             data-control="dialog.avatarBuilder.another"
             onClick={() => setSalt(rerollSalt())}
             {...tipProps({
@@ -587,7 +602,7 @@ export function AvatarBuilderDialog() {
               <div className="ts-avatar-picture-side">
                 {/* a button, so the keyboard reaches the picker; the input itself stays hidden */}
                 <HoldButton
-                  className="pt-ib ts-avatar-upload"
+                  className="pt-ib is-text is-soft"
                   data-control="dialog.avatarBuilder.upload"
                   disabled={busy}
                   onClick={() => fileRef.current?.click()}

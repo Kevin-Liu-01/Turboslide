@@ -26,6 +26,7 @@ import { chromeMenus } from './chrome-menus';
 import { chromePages } from './chrome-pages';
 import { chromeRound1 } from './chrome-round1';
 import { chromeSurfaces } from './chrome-surfaces';
+import { openMenu } from '../open-menu';
 
 // The chrome at two viewports, the spec rows (docs/archive/rounds/PRODUCT.md 3.3, 3.4, 8.1 `slides.layout.
 // plate-four-columns`, `share.dialog.more-row` and `chrome.toolbar.fold-any-width` with the driver
@@ -185,8 +186,8 @@ test(title('share.dialog.more-row'), async () => {
   expect(at900!.more, 'a More row is drawn').toBe(true);
   expect(
     [at900!.emails, at900!.requests, at900!.settings],
-    'Add people, the requests band and Settings sit behind More',
-  ).toEqual([false, false, false]);
+    'Add people comes first; the requests band and Settings sit behind More',
+  ).toEqual([true, false, false]);
   await ctl(wide.page, 'dialog.share.more').click();
   await wide.page.waitForTimeout(300);
   const opened = await wide.page.evaluate(() =>
@@ -200,8 +201,8 @@ test(title('share.dialog.more-row'), async () => {
   await expect(ctl(wide.page, 'dialog.share')).toHaveCount(0, { timeout: 5000 });
   expect(
     at900!.height,
-    `the dialog is under 520 px tall at 900 (${at900!.height} px)`,
-  ).toBeLessThan(520);
+    `the dialog is under 640 px tall at 900 (${at900!.height} px)`,
+  ).toBeLessThan(640);
   await openEditor(laptop.page, laptop.deck);
   const at800 = await shareFacts(laptop.page);
   await laptop.page.keyboard.press('Escape');
@@ -213,9 +214,12 @@ test(title('share.dialog.more-row'), async () => {
 /** The tail's controls: inside the bar, inside More, or neither; and the three that stay. */
 async function tailFacts(page: Page) {
   return page.evaluate(() => {
-    const bar = document.querySelector('.ts-toolbar');
-    const barRect = bar?.getBoundingClientRect();
+    /* the selection's tools are a pill of their own over the stage (WASH.md 6) */
     const tail = document.querySelector('[data-control="toolbar.tail"]');
+    const pill = tail?.querySelector('.ts-tb-pill')?.getBoundingClientRect();
+    const barRect = pill
+      ? { left: Math.max(0, pill.left), right: Math.min(window.innerWidth, pill.right) }
+      : undefined;
     const controls = [...(tail?.querySelectorAll('[data-control^="toolbar."]') ?? [])]
       .filter(
         (el) => el.getClientRects().length > 0 && !el.closest('[data-control="toolbar.more"]'),
@@ -345,7 +349,7 @@ test(title('chrome.toolbar.fold-any-width'), async () => {
  */
 async function openLogoDialog(page: Page): Promise<{ open: boolean; switched: boolean }> {
   const present = async (): Promise<boolean> => {
-    await ctl(page, 'menubar.insert').click();
+    await openMenu(page, 'insert');
     await page.locator('#ts-menu-insert').waitFor({ timeout: 8000 });
     await ctl(page, 'menu.insert.image').hover();
     const there = await page

@@ -6,6 +6,7 @@ import type { Page } from '@playwright/test';
 
 import { setAdvancedTools } from './advanced-tools';
 import { chooseOption } from './choose-option';
+import { openMenu } from './open-menu';
 
 // B5's chart spec (gslides-parity SPEC-2 11.6 `charts.spec.ts`; MILESTONES-2 B5 item 5): Insert >
 // Chart > Bar; the data grid edits a value and adds a series; Chart type to Pie keeps the first
@@ -139,6 +140,12 @@ const PLACEHOLDER = {
   pos: { x: 320, y: 180, w: 960, h: 540, z: 0 },
 };
 
+/** The panel opens by itself on a wide window, where the button would close it. */
+async function openFormatOptions(page: Page): Promise<void> {
+  if ((await page.locator('[data-control="panel.formatOptions"]').count()) === 0)
+    await page.locator('[data-control="toolbar.formatOptions"]').click();
+}
+
 /** The Chart data section of Format options when B3's slot mounts it, else null. */
 async function chartSection(page: Page) {
   const section = page.locator('[data-control="formatOptions.chart"]');
@@ -157,7 +164,7 @@ test('Insert > Chart > Bar lands a chart with the placeholder data, centred at 9
   await setAdvancedTools(page, true);
   const start = await invoke<Info>(page, 'deck.info');
   expect(start.counts.charts ?? 0).toBe(0);
-  await page.locator('[data-control="menubar.insert"]').click();
+  await openMenu(page, 'insert');
   const row = page.locator('[data-menu-item="insert.chart"]');
   await expect(row).toBeVisible();
   await row.hover();
@@ -230,7 +237,7 @@ test('the data grid edits a value and adds a series, Chart type to Pie keeps the
   let section = null as Awaited<ReturnType<typeof chartSection>>;
   if ((await drawn.count()) > 0) {
     await drawn.first().click();
-    await page.locator('[data-control="toolbar.formatOptions"]').click();
+    await openFormatOptions(page);
     section = await chartSection(page);
   }
   if (section !== null) {

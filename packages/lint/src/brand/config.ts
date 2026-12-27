@@ -60,7 +60,9 @@ export type CssRuleId =
   | 'css/numerals'
   | 'css/chrome-alternates'
   /* the rebuild's kit (docs/REBUILD.md 2.3, G2) */
-  | 'css/motion-token';
+  | 'css/motion-token'
+  /* the redesign (docs/redesign/WASH.md 1) */
+  | 'css/no-line';
 
 export type BrandRuleId = SourceRuleId | CssRuleId | 'brand/credits' | 'brand/parse';
 
@@ -93,6 +95,7 @@ export const CSS_RULES: readonly CssRuleId[] = [
   'css/numerals',
   'css/chrome-alternates',
   'css/motion-token',
+  'css/no-line',
 ];
 
 /**
@@ -195,15 +198,12 @@ export const ALTERNATES_ROOTS: readonly string[] = [
 ];
 
 /**
- * The product's two families (docs/brand.md section 10, "The interface faces"), read by
- * `css/inter-only`: Inter draws the slides, and since 2026-11-01 (Kevin: "make the whole
- * turboslide in katagami text") Katagami Text and Katagami Mono draw the interface on every route,
- * and Katagami Round the landing title's "people" ("make people use katagami round"). A
- * rule may name any of them with its metric matched fallback beside the generic and system stacks. A slide
- * rule (a selector naming `.ts-sheet`, the root of every drawn slide) names Inter and the theme's
- * own tokens alone: no interface face and no interface token, so no slide takes the chrome's
- * face. An `@font-face` declares Inter, or a Katagami face in the one file the subset script
- * writes.
+ * The product's faces (docs/redesign/WASH.md 3), read by `css/inter-only`: Inter draws the slides,
+ * Katagami Round the interface, Katagami Text the docs' long reading and Katagami Mono code. A rule
+ * may name any of them with its metric matched fallback beside the generic and system stacks. A
+ * slide rule (a selector naming `.ts-sheet`, the root of every drawn slide) names Inter and the
+ * theme's own tokens alone, so no slide takes the interface's face. An `@font-face` declares Inter,
+ * or a Katagami face in the one file the subset script writes.
  */
 export const FACES = {
   /** the interface families with their fallbacks, lowercased and unquoted */
@@ -216,7 +216,7 @@ export const FACES = {
     'katagami round fallback',
   ],
   /** the chrome's face tokens, which brand.css points at the interface families */
-  interfaceTokens: ['--pt-text', '--pt-display', '--pt-mono'],
+  interfaceTokens: ['--pt-text', '--pt-display', '--pt-read', '--pt-mono'],
   /** the stylesheet scripts/fonts/subset-katagami.py writes */
   interfaceFaceFile: 'apps/studio/src/components/site/fonts/katagami.css',
   /** the class every drawn slide's root carries */
@@ -284,26 +284,38 @@ export const OVERRIDES: readonly Override[] = [
 ];
 
 /**
- * The radius values every rule may draw (DECK-GRAMMAR.md:39, P:DESIGN.md section 15, NEXT.md
- * 4.1.2 "Corners"; the ladder of docs/DESIGN.md 3.1 since the design round): square, a circle,
- * the three rungs' tokens (4 px chips, 6 px controls and plates, 8 px windows), a rung less the
- * inset of a box inside a rounded box, and the keywords that take the parent's value.
+ * The radius values every rule may draw (docs/redesign/WASH.md 3): square, a circle, a rung of the
+ * ladder, and arithmetic over a rung or over `--ts-round`, the scale Customize > Corners writes, so
+ * every corner of the interface turns soft or square with that one choice. A bare length does not.
  */
 export const RADIUS_VALUES: readonly RegExp[] = [
   /^0(?:px)?$/,
   /^50%$/,
   /^(?:inherit|initial|unset|revert)$/,
-  /^var\(--pt-radius(?:-sm|-lg)?(?:,\d+px)?\)$/,
-  /^calc\(var\(--pt-radius(?:-sm|-lg)?(?:,\d+px)?\)-\d+(?:\.\d+)?px\)$/,
+  /^var\(--pt-radius(?:-(?:sm|md|lg|slide|pill))?\)$/,
+  /^calc\([^;]*var\(--(?:ts-round|pt-radius(?:-(?:sm|md|lg|slide|pill))?)\)[^;]*\)$/,
 ];
 
 /** A named corner outside RADIUS_VALUES: the file, the rule's selector as written, the value. */
 export type RadiusException = { file: string; selector: string; value: string; reason: string };
 
-/* Empty since DR-D1#5 (docs/DESIGN.md 3.5). The two literal corners named here until then draw
-   the ladder since DR-D2#2: the Slideshow box (8 px) reads --pt-radius, and the search key chip
-   (4 px) takes .pt-kbd, which reads --pt-radius-sm. */
 export const RADIUS_EXCEPTIONS: readonly RadiusException[] = [];
+
+/**
+ * The lines the interface may draw (docs/redesign/WASH.md 1: surfaces part by tone and space, never
+ * by a border). `css/no-line` refuses every other visible border; a border in a print rule or under
+ * `forced-colors`, where the system draws the tones away, needs no entry.
+ */
+export type LineException = { file: string; selector: string; reason: string };
+
+export const LINE_EXCEPTIONS: readonly LineException[] = [
+  {
+    file: 'packages/chrome/src/presence/presence.css',
+    selector: '.ts-remote-outline',
+    reason:
+      'The box round the object another person is working on, drawn on the slide in their hue; an agent draws it dashed, which a box shadow cannot.',
+  },
+];
 
 /**
  * The code surfaces where monospace is the instrument voice (DECK-GRAMMAR.md:31 "Code sits on the
@@ -321,7 +333,7 @@ export const CODE_SURFACES: readonly CodeSurface[] = [
   },
   {
     file: 'packages/chrome/src/inspector/json.css',
-    selector: '.ts-ctl-json-field',
+    selector: 'textarea.pt-field.ts-ctl-json-field',
     reason: 'The JSON field of the inspector: code.',
   },
   {
@@ -331,79 +343,20 @@ export const CODE_SURFACES: readonly CodeSurface[] = [
       'The code fields of the Agent access, Publish and Import slides dialogs (a token, an embed snippet, a selection list): code.',
   },
   {
-    file: 'packages/chrome/src/SourceDrawer.css',
-    selector: '.ts-drawer-title',
-    reason: "The source drawer's head names the slide's file, `slides/<id>.json`: a file path.",
-  },
-  {
     file: 'packages/chrome/src/EditorToolbar.css',
     selector: '.ts-tb-hex input',
     reason: 'A hex colour field: a token.',
   },
   {
-    file: 'packages/chrome/src/ThemesPanel.css',
-    selector: '.ts-brand-hex',
+    file: 'packages/chrome/src/dialogs/Background.css',
+    selector: '.ts-bg-hex .pt-field',
     reason: 'A hex colour field: a token.',
   },
   {
-    file: 'packages/chrome/src/inspector/palette.css',
-    selector: '.ts-ctl-hexfield',
-    reason: 'A hex colour field: a token.',
-  },
-  {
-    file: 'packages/chrome/src/inspector/fields.css',
-    selector: '.ts-fo-hex',
-    reason: 'A hex colour field: a token.',
-  },
-  {
-    file: 'packages/chrome/src/pickers/Pickers.css',
-    selector: '.ts-color-hex input',
-    reason: 'A hex colour field: a token.',
-  },
-  {
-    file: 'packages/chrome/src/inspector/shader.css',
-    selector: '.ts-shader-text',
-    reason: "A shader uniform's raw value (a number or a colour): a token.",
-  },
-  {
-    file: 'packages/chrome/src/InspectorControl.css',
-    selector: '.ts-insp-value',
-    reason: "The inspector's read-only value of a field (a slide kind, a token's value): a token.",
-  },
-  {
-    file: 'packages/chrome/src/Inspector.css',
-    selector: '.ts-insp-rename',
-    reason: "The block id field: an id, a token of the document's source.",
-  },
-  {
-    file: 'packages/chrome/src/Inspector.css',
-    selector: '.ts-insp-block-id',
-    reason: "A block's id: a token of the document's source.",
-  },
-  {
-    file: 'packages/chrome/src/AssetPicker.css',
-    selector: '.ts-asset-picker-id',
-    reason: "An asset's id: a token of the document's source.",
-  },
-  {
-    file: 'packages/chrome/src/inspector/asset.css',
-    selector: '.ts-asset-mono',
-    reason: "An asset's id and source file: a token and a file path.",
-  },
-  {
-    file: 'packages/chrome/src/inspector/icon.css',
-    selector: '.ts-ctl-icon-name',
-    reason: "An icon's sprite id: a token.",
-  },
-  {
-    file: 'packages/chrome/src/LintPanel.css',
-    selector: '.ts-lint-rule',
-    reason: "A finding's rule id (`copy/no-em-dash`): a token.",
-  },
-  {
-    file: 'packages/chrome/src/ExportReportCard.css',
-    selector: '.ts-report-file',
-    reason: "An exported file's name: a file path.",
+    file: 'apps/studio/src/components/site/site.css',
+    selector: ".ts-site .site-h1-word[data-word='agents']",
+    reason:
+      'The landing title sets its word "agents" in the face agents\' own text is in, beside "people" in the interface\'s.',
   },
 ];
 
@@ -451,162 +404,16 @@ export type Acceptance = {
 };
 
 /**
- * The findings enforce mode accepts (B5b#20, 2026-10-02): the 22 the lint read on `next/round1`
- * after every Round 1 lane's last commit, each from before Round 1 and outside every item of
- * NEXT.md 4.1.3. No Round 1 commit added a finding (build/b5.md, the reading per commit). Each
- * entry leaves this list in the push that fixes it; one left behind fails enforce mode as stale.
+ * The findings enforce mode accepts. An entry leaves this list in the change that fixes it; one left
+ * behind fails enforce mode as stale.
  */
 export const ACCEPTED: readonly Acceptance[] = [
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/Toolbar.tsx',
-    match: 'Exit fullscreen',
-    reason:
-      'A sentence case button label in the /deck viewer toolbar, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 5.',
-    owner: 'B3b',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/inspector/table.tsx',
-    match: 'Distribute rows',
-    reason:
-      'A sentence case button label in the table inspector, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 5.',
-    owner: 'B3b',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/inspector/table.tsx',
-    match: 'Distribute columns',
-    reason:
-      'A sentence case button label in the table inspector, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 5.',
-    owner: 'B3b',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/inspector/table.tsx',
-    match: 'Merge cells',
-    reason:
-      'A sentence case button label in the table inspector, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 5.',
-    owner: 'B3b',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/inspector/table.tsx',
-    match: 'Unmerge cells',
-    reason:
-      'A sentence case button label in the table inspector, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 5.',
-    owner: 'B3b',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/inspector/asset.tsx',
-    match: 'Add asset',
-    reason:
-      'A sentence case button label in the asset inspector, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 5.',
-    owner: 'B3b',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'apps/studio/src/editor/EditorRoot.tsx',
-    match: 'Copy text',
-    reason:
-      'A sentence case button label in the editor root, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/ExportMenu.tsx',
-    match: 'Build and download',
-    reason:
-      'A sentence case button label in the Download menu, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/ExportMenu.tsx',
-    match: 'Download deck bundle',
-    reason:
-      'A sentence case button label in the Download menu, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/HistoryPanel.tsx',
-    match: 'Undo to here',
-    reason:
-      'A sentence case button label in the history panel, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/Inspector.tsx',
-    match: 'Add item',
-    reason:
-      'A sentence case button label in the inspector, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/SourceDrawer.tsx',
-    match: 'Copy as command',
-    reason:
-      'A sentence case button label in the source drawer, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/dialogs/Open.tsx',
-    match: 'Select a file from your device',
-    reason:
-      'A sentence case button label in the Open dialog, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'gt-ui/cta-title-case',
-    file: 'packages/chrome/src/dialogs/Publish.tsx',
-    match: 'Copy link',
-    reason:
-      'A sentence case button label in the Publish dialog, from before Round 1 and outside every item of NEXT.md 4.1.3; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'css/mono-outside-code',
-    file: 'apps/studio/src/styles.css',
-    match: '.ts-deck-id',
-    reason:
-      'No element renders .ts-deck-id, so the rule can go. From before Round 1, outside every item; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'css/mono-outside-code',
-    file: 'packages/chrome/src/ExportMenu.css',
-    match: '.ts-export-line',
-    reason:
-      'The export progress line is set in monospace. From before Round 1, outside every item; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'css/mono-outside-code',
-    file: 'packages/chrome/src/ExportReportCard.css',
-    match: '.ts-report-residual',
-    reason:
-      'The residual list of the export report is set in monospace. From before Round 1, outside every item; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
   {
     rule: 'gt-ui/no-smooth-scroll',
     file: 'packages/viewer/standalone/runtime.ts',
     match: 'smooth',
     reason:
       'The book view of the exported web page scrolls a page into view smoothly; B3b#10 removed the same in the studio. From before Round 1, outside every item; build/b5.md request 6.',
-    owner: 'the integrator',
-  },
-  {
-    rule: 'css/no-eyebrow',
-    file: 'apps/studio/src/components/site/site.css',
-    match: '.ts-site .t-label',
-    reason:
-      "The Workbench labels of /home and /docs (docs/SITE.md D9; Kevin's pick of the Workbench direction, 2026-10-14): 12 px capitals at +0.06em that name a figure, a table, a navigation group or a screen number, never set above a page's heading at 1024 px and over; on a phone a screen's number and label sit above its one sentence, the accepted case.",
     owner: 'the integrator',
   },
   {

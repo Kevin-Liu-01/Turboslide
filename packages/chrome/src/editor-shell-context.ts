@@ -61,7 +61,7 @@ export type EditorShellState = {
   openPanel: (id: PanelId, options?: { section?: FormatSectionId }) => void;
   /** the section Format options was opened at, until the panel closes */
   panelSection: FormatSectionId | null;
-  closePanel: () => void;
+  closePanel: (whole?: boolean) => void;
   /** the word art bar over the canvas (Insert > Word art) */
   wordArtOpen: boolean;
   setWordArtOpen: (open: boolean) => void;
@@ -96,7 +96,9 @@ export type EditorShellState = {
   ) => ReactNode;
   /** the open bar menu, for the access keys (Ctrl+Option+F opens File) */
   menuOpen: MenuId | null;
-  setMenuOpen: (id: MenuId | null) => void;
+  setMenuOpen: (id: MenuId | null, byKey?: boolean) => void;
+  /** the open menus were opened from the keyboard: the first row takes the focus */
+  menuByKey?: boolean;
   compact: boolean;
   setCompact: (compact: boolean) => void;
   toolFinderOpen: boolean;

@@ -13,7 +13,6 @@ import { markTable, onBodyClick, onBodyKeyDown, watchTables } from './static-bod
 // the browser makes a table a region that Tab reaches only while it is wider than its box.
 
 const Table = DOCS_COMPONENTS.table as ComponentType<{ children?: ReactNode }>;
-const Th = DOCS_COMPONENTS.th as ComponentType<{ children?: ReactNode }>;
 
 const html = renderToStaticMarkup(
   createElement(
@@ -22,7 +21,12 @@ const html = renderToStaticMarkup(
     createElement(
       'thead',
       null,
-      createElement('tr', null, createElement(Th, null, 'Field'), createElement(Th, null, 'Type')),
+      createElement(
+        'tr',
+        null,
+        createElement('th', null, 'Field'),
+        createElement('th', null, 'Type'),
+      ),
     ),
   ),
 );

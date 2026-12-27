@@ -6,6 +6,7 @@ import type { Version } from '@turboslide/schema/mutations';
 import type { EditorDispatch } from './dispatch';
 import { authorName } from './dispatch';
 import type { IdentityView } from './editor-shell';
+import { Icon } from './icons';
 import { cn } from './lib/cn';
 import { Menu } from './Menu';
 import { DEFAULT_MENU_CONTEXT, isPresent, itemById } from './menus/model';
@@ -26,23 +27,18 @@ import type { VersionWindow } from './versions-model';
 import './VersionsPanel.css';
 
 /**
- * The versions list (SPEC 6.5, 6.7) and, with `history`, the Version history panel of the Google
- * Slides parity rounds (gslides-parity SPEC 2.1, 12 "Panels"; SPEC-3 0.45, 5.7): the records
- * grouped by day, newest first, and inside a day by a 15 minute window whose row shows up to four
- * author marks and the change count and expands to its records; a named record stands alone. Each
- * record carries its author's 16 px mark and trust word, or the verified badge after an account's
- * name (docs/archive/rounds/PEOPLE.md 3.7; the round one `studio` author collapses into "Earlier edits"); "Only
- * show named versions", "Name current version", "Restore this version" per version (the first row
- * of the version's More menu, and a button drawn on the row's hover and focus alone so the meta
- * line keeps its column, docs/archive/rounds/PEOPLE.md 3.19), and the More menu with "Name this version", "Make
- * a copy" (at that version, through `deck.copy { atRevision }`) and the two delete rows as disabled
- * stubs with their clause; the 40 named versions cap with a sentence naming the oldest. "Show
- * changes" is the
- * checkbox at the panel's bottom, Google's position: it selects a version and the shell runs
- * `version.diff` against its predecessor and hatches the overlay. Restore is a mutation through
- * version.restore with the current baseRevision, so it is undoable. Nothing here reads or writes
- * the log: the studio passes it and the dispatcher acts. Without `history` the component keeps its
- * embedded form for the Inspector: a note field with Save and the flat list.
+ * The versions list and, with `history`, the Version history panel: the records grouped by day,
+ * newest first, and inside a day by a 15 minute window whose row shows up to four author marks and
+ * the change count and opens to its records; a named record stands alone. Each record carries its
+ * author's mark, name and trust word, or the verified badge after an account's name (the author
+ * `studio` collapses into "Earlier edits"). Restore and More stand at the end of a pointed or
+ * focused row; More lists Restore this version, Name this version, Make a copy (at that version,
+ * through `deck.copy { atRevision }`) and the two delete rows as disabled stubs with their clause.
+ * Forty versions may be named; past that a sentence names the oldest. Show changes selects a
+ * version and the shell runs `version.diff` against its predecessor and marks the slide. Restore
+ * is a mutation through version.restore with the current baseRevision, so it is undoable. Nothing
+ * here reads or writes the log: the studio passes it and the dispatcher acts. Without `history`
+ * the component is the inspector's form: a note field with Save and the flat list.
  */
 export type VersionsPanelProps = {
   versions: ReadonlyArray<Version>;
@@ -50,23 +46,23 @@ export type VersionsPanelProps = {
   dispatch: EditorDispatch;
   /** inside the inspector: no head of its own */
   embedded?: boolean;
-  /** the Version history panel form (gslides-parity SPEC 2.1) */
+  /** the Version history panel form */
   history?: boolean;
   /** Make a copy at a version: opens the Make a copy dialog over that version */
   onMakeCopy?: (version: Version) => void;
-  /** Name current version opens the chrome's dialog (docs/archive/rounds/POLISH.md item 91); the inline field without it */
+  /** Name current version opens the chrome's dialog; the inline field without it */
   onNameCurrent?: () => void;
-  /** the resolved identities of the records' authors, by principal id (SPEC-3 7.8) */
+  /** the resolved identities of the records' authors, by principal id */
   identities?: Readonly<Record<string, IdentityView>>;
-  /** this browser's own identity: its rows read You (docs/archive/rounds/PRODUCT.md 3.2; audit-interface 31) */
+  /** this browser's own identity: its rows read You */
   me?: IdentityView;
-  /** Show changes (SPEC-3 5.7): the checkbox's state and the selected version */
+  /** Show changes: the checkbox's state and the selected version */
   showChanges?: boolean;
   selected?: Version | null;
   onShowChanges?: (on: boolean) => void;
   onSelect?: (version: Version | null) => void;
   /**
-   * The shell's menu context (docs/FOCUS.md 3.1, the one presence rule): the Show changes row
+   * The shell's menu context: the Show changes row
    * (`file.versionHistory.showChanges`, parked with `advanced: true`) and the two Later delete
    * rows of a version's More menu are drawn only while `isPresent` says so, which is while Tools
    * > Advanced tools is on. The default context is the switch off, so a panel mounted without one
@@ -79,8 +75,7 @@ export type VersionsPanelProps = {
 export function formatWhen(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  /* the hour without a leading zero, "Oct 1, 6:45 PM" (docs/NEXT.md 4.1.3 item 17;
-     audit-brand-surfaces rank 22 read "06:45 PM") */
+  /* the hour without a leading zero, "Oct 1, 6:45 PM" */
   return date.toLocaleString([], {
     month: 'short',
     day: 'numeric',
@@ -95,7 +90,7 @@ function formatTime(iso: string): string {
   return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
-/** A window's time: one time when its start and end read the same minute, else "12:37 PM to 12:38 PM" (item 91). */
+/** A window's time: one time when its start and end read the same minute, else "12:37 PM to 12:38 PM". */
 export function windowTime(from: string, to: string): string {
   const start = formatTime(from);
   const end = formatTime(to);
@@ -121,7 +116,7 @@ export function dayLabel(iso: string, now: Date = new Date()): string {
   });
 }
 
-/** The versions newest first, grouped by day; named only when asked (the round one grouping, kept for the tests). */
+/** The versions newest first, grouped by day; named only when asked. */
 export function groupByDay(
   versions: ReadonlyArray<Version>,
   namedOnly: boolean,
@@ -138,7 +133,7 @@ export function groupByDay(
 }
 
 const MORE_ITEMS: ReadonlyArray<MenuItem> = [
-  /* Restore first (docs/archive/rounds/PEOPLE.md 2.2 default 9): the row's button is drawn on hover and focus
+  /* Restore first: the row's button is drawn on hover and focus
      alone, so the menu is where a keyboard reader finds it; absent on the current version */
   {
     id: 'version.restore',
@@ -159,7 +154,7 @@ const MORE_ITEMS: ReadonlyArray<MenuItem> = [
     status: 'now',
     effect: { kind: 'client', handler: 'runAction' },
   },
-  /* SPEC-3 0.45, 13.3: present and disabled with the clause */
+  /* present and disabled with the clause */
   { ...itemById('file.versionHistory.deleteOlder'), dividerBefore: true },
   itemById('file.versionHistory.deleteHistory'),
 ];
@@ -181,11 +176,10 @@ export function VersionsPanel({
   me,
   className,
 }: VersionsPanelProps) {
-  /* the author's name: You for this browser's own records, the display name otherwise (3.2); an
-     agent author with a name of its own reads it (the assistant's accept writes as "Assistant",
-     docs/archive/rounds/PRODUCT.md 6.1), where the presence chips word an agent by its run (nameOf) */
+  /* the author's name: You for this browser's own records, the display name otherwise; an
+     agent author with a name of its own reads it (the assistant's accept writes as "Assistant"), where the presence chips word an agent by its run (nameOf) */
   const authorWord = (identity: IdentityView): string => {
-    /* the reader's own row by either of their ids (docs/archive/rounds/PEOPLE.md 3.17; build/b5.md R9): a
+    /* the reader's own row by either of their ids: a
        record written before the sign in carries the anonymous id, which the payload's view
        resolves to the account (accountId), and the reader may be either id */
     if (
@@ -207,8 +201,7 @@ export function VersionsPanel({
   const [more, setMore] = useState<{ version: Version; anchor: HTMLElement } | null>(null);
   const [naming, setNaming] = useState<{ version: Version; value: string } | null>(null);
   /* the windows the seller opened, and the ones the seller folded: the newest window is open by
-     default (docs/archive/rounds/POLISH.md item 91; the polish round's verifier read a collapsed group with a
-     chevron where Google shows the versions open), the older ones fold until clicked */
+     default, the older ones fold until clicked */
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const [namingCurrent, setNamingCurrent] = useState<string | null>(null);
@@ -284,7 +277,7 @@ export function VersionsPanel({
     const identity = identityOfAuthor(version.author, identities);
     const legacy = isLegacyAuthor(identity);
     /* the word after the author: " · guest" for a typed name; a verified account draws the badge
-       after the author span instead (3.7), outside the 140 px span so it never truncates */
+       after the author span instead, outside it so it never truncates */
     const trust = trustMarkOf(identity) === null ? trustWordOf(identity) : null;
     const picked = selected?.n === version.n;
     return (
@@ -303,15 +296,15 @@ export function VersionsPanel({
       >
         <span className="ts-version-mark" aria-hidden={legacy ? 'true' : undefined}>
           {legacy ? (
-            <span className="ts-chip is-blank ts-chip-16" />
+            <span className="ts-chip is-blank ts-chip-24" />
           ) : (
-            <IdentityChip identity={identity} size={16} />
+            <IdentityChip identity={identity} size={24} />
           )}
         </span>
         <span className="ts-version-body">
           {naming?.version.n === version.n ? (
             <input
-              className="ts-versions-note"
+              className="pt-field ts-versions-note"
               type="text"
               value={naming.value}
               autoFocus
@@ -357,9 +350,7 @@ export function VersionsPanel({
                   : formatWhen(version.createdAt)}
             </button>
           )}
-          {/* one line (the fix round 2, finding 18): a named row reads its time and author, since
-              its name is the line above and the word "named" said nothing; the rows every edit
-              writes read the author and the count; the current row says so */}
+          {/* a named row reads its time and author; an unnamed one the author and the count */}
           <span className="ts-version-meta">
             {version.note !== '' ? `${formatWhen(version.createdAt)} · ` : ''}
             <span className="ts-version-author" data-author-word={authorWord(identity)}>
@@ -367,9 +358,6 @@ export function VersionsPanel({
               {trust !== null && authorWord(identity) !== 'You' ? ` · ${trust}` : ''}
             </span>
             <TrustMark identity={identity} />
-            {/* a named row's meta carries its time and author (docs/archive/rounds/POLISH.md item 91); the count
-                stays on the rows every edit writes, and a row with no edits reads named
-                (docs/archive/rounds/PEOPLE.md 3.11) */}
             {version.mutations.length === 0
               ? ' · named'
               : version.note === ''
@@ -378,36 +366,36 @@ export function VersionsPanel({
             {current ? ' · current' : ''}
           </span>
         </span>
-        {/* Restore as a glyph square with its sentence in the tooltip (the fix round 2, finding 18):
-            the text button "Restore this version" took 240 of the panel's 320 px, so the name and
-            the meta beside it read "Before th…" and "Sep 29, 08…"; Google's rows draw no restore
-            control at all (its menu holds it), so the square is the smaller step */}
-        {!current ? (
+        <span className="ts-version-tools">
+          {!current ? (
+            <ToolButton
+              icon="arrow-uturn-left"
+              title={PANELS.versionHistory.restore}
+              doc="Brings the presentation back to this version. Undo returns"
+              ariaLabel={`${PANELS.versionHistory.restore} ${version.note !== '' ? version.note : formatWhen(version.createdAt)}`}
+              className="ts-version-restore"
+              control={`versionHistory.${version.n}.restore`}
+              onClick={() => restore(version)}
+            />
+          ) : null}
           <ToolButton
-            icon="arrow-uturn-left"
-            title={PANELS.versionHistory.restore}
-            doc="Brings the presentation back to this version. Undo returns"
-            ariaLabel={`${PANELS.versionHistory.restore} ${version.note !== '' ? version.note : formatWhen(version.createdAt)}`}
-            className="ts-version-restore"
-            control={`versionHistory.${version.n}.restore`}
-            onClick={() => restore(version)}
+            icon="ellipsis-vertical"
+            title="More"
+            doc="Name this version, Make a copy"
+            ariaLabel={`More for the version of ${formatWhen(version.createdAt)}`}
+            className="ts-version-more"
+            control={`versionHistory.${version.n}.more`}
+            onClick={() => {
+              const el = listRef.current?.querySelector<HTMLElement>(
+                `[data-control="versionHistory.${version.n}.more"]`,
+              );
+              if (el)
+                setMore((state) =>
+                  state?.version.n === version.n ? null : { version, anchor: el },
+                );
+            }}
           />
-        ) : null}
-        <ToolButton
-          icon="ellipsis-vertical"
-          title="More"
-          doc="Name this version, Make a copy"
-          ariaLabel={`More for the version of ${formatWhen(version.createdAt)}`}
-          className="ts-version-more"
-          control={`versionHistory.${version.n}.more`}
-          onClick={() => {
-            const el = listRef.current?.querySelector<HTMLElement>(
-              `[data-control="versionHistory.${version.n}.more"]`,
-            );
-            if (el)
-              setMore((state) => (state?.version.n === version.n ? null : { version, anchor: el }));
-          }}
-        />
+        </span>
       </li>
     );
   };
@@ -438,9 +426,9 @@ export function VersionsPanel({
           <span className="ts-version-marks" aria-label={window.authors.map(authorWord).join(', ')}>
             {marks.map((identity) =>
               isLegacyAuthor(identity) ? (
-                <span key={identity.principalId} className="ts-chip is-blank ts-chip-16" />
+                <span key={identity.principalId} className="ts-chip is-blank ts-chip-24" />
               ) : (
-                <IdentityChip key={identity.principalId} identity={identity} size={16} />
+                <IdentityChip key={identity.principalId} identity={identity} size={24} />
               ),
             )}
             {more > 0 ? <span className="ts-version-marks-more">+{more}</span> : null}
@@ -453,7 +441,7 @@ export function VersionsPanel({
             </span>
           </span>
           <span className="ts-version-window-chevron" aria-hidden="true">
-            {expanded ? '▾' : '▸'}
+            <Icon name="chevron-down" />
           </span>
         </button>
         {expanded ? (
@@ -483,19 +471,19 @@ export function VersionsPanel({
               doc: 'Hides the versions every edit writes',
             })}
           >
+            <span>{PANELS.versionHistory.onlyNamed}</span>
             <input
               type="checkbox"
+              className="pt-switch"
               checked={namedOnly}
               data-control="versionHistory.namedOnly"
               onChange={(event) => setNamedOnly(event.target.checked)}
             />
-            <span className="ts-versions-named-box" aria-hidden="true" />
-            <span>{PANELS.versionHistory.onlyNamed}</span>
           </label>
           {namingCurrent === null ? (
             <button
               type="button"
-              className="pt-ib is-text"
+              className="pt-ib is-text is-soft"
               data-control="versionHistory.nameCurrent"
               data-menu-item="file.versionHistory.nameCurrent"
               onClick={() => (onNameCurrent ? onNameCurrent() : setNamingCurrent(''))}
@@ -508,7 +496,7 @@ export function VersionsPanel({
             </button>
           ) : (
             <input
-              className="ts-versions-note"
+              className="pt-field ts-versions-note"
               type="text"
               value={namingCurrent}
               autoFocus
@@ -564,9 +552,9 @@ export function VersionsPanel({
                 : MORE_ITEMS
             }
             context={menuContext}
-            /* the two delete rows are contextOnly rows of the File menu's model (SPEC-3 0.45, 13.3:
+            /* the two delete rows are contextOnly rows of the File menu's model (
                present here and disabled with their clause); without this flag the Menu drops
-               them, and with the switch off `isPresent` hides them (docs/FOCUS.md 3.1) */
+               them, and with the switch off `isPresent` hides them */
             includeContextOnly
             label="More"
             anchor={{ kind: 'element', element: more.anchor }}
@@ -591,15 +579,15 @@ export function VersionsPanel({
               doc: showChangesItem.doc ?? 'Hatches what the selected version changed, by author',
             })}
           >
+            <span>{showChangesItem.label}</span>
             <input
               type="checkbox"
+              className="pt-switch"
               checked={showChanges}
               data-control="versionHistory.showChanges"
               data-menu-item={showChangesItem.id}
               onChange={(event) => onShowChanges?.(event.target.checked)}
             />
-            <span className="ts-versions-named-box" aria-hidden="true" />
-            <span>{showChangesItem.label}</span>
           </label>
         ) : null}
       </div>
@@ -619,7 +607,7 @@ export function VersionsPanel({
       ) : null}
       <div className="ts-versions-save">
         <input
-          className="ts-versions-note"
+          className="pt-field ts-versions-note"
           type="text"
           value={note}
           placeholder="Name this version"
@@ -684,7 +672,7 @@ export function VersionsPanel({
   );
 }
 
-/** The stub sentence of the two delete rows, for the tests (SPEC-3 0.45). */
+/** The stub sentence of the two delete rows, for the tests. */
 export const DELETE_ROWS_CLAUSE = stubClause(
   itemById('file.versionHistory.deleteOlder').stubReason ?? '',
 );

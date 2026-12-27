@@ -1,97 +1,48 @@
-/* ViewerShell: the fixed full-viewport grid (SPEC 6.1). Column one is the
-   sidebar (Sidebar.css draws it and hides or floats itself), column two is
-   the main region with three rows: the toolbar, the stage, the 2px progress
-   line. This sheet owns the grid, the stage box, the sidebar scrim, the
-   modifiers and every motion the shell runs between its views (directive
-   7.4); every other rule belongs to the component that draws it. Colors are
-   tokens only; durations and easings are the --pt-dur-* and --pt-ease*
-   tokens. Ported from Prototemplate/src/components/viewer/ViewerShell.css
-   without the index panel.
-
-   Lines (SPEC 2.2, the line law's junction table): the sidebar's right edge
-   is the seam with the stage, the toolbar's bottom edge the seam with the
-   stage; the main region and the stage draw no left and no top edge.
-
-   Landing: the column transitions below apply only under data-settled,
-   which ViewerShell.tsx stamps one frame after the saved state is in the
-   DOM, so a saved closed list or a saved density is a cut on load and never
-   a 220ms animation from the server's layout.
-
-   Motion here, in order:
-   1. The sidebar column. data-sb on .pt-viewer is '0' while the list is
-      closed (or present, or the viewport is narrow) and the density name
-      while it is open; data-density always names the density, so --pt-sb-w
-      keeps the list's width even while the column is closing. The column
-      animates its track over the sidebar duration; the list keeps its full
-      width under the main region and fades while data-sb-moving names the
-      move.
-   2. The mode change. .pt-stagewrap carries a view-transition-name, so a
-      change of view runs through the View Transitions API from
-      ViewerShell.tsx: the old image fades and scales to 0.985 over the leave
-      duration, the new one fades and scales from 1.015 over the enter
-      duration after a 60ms delay. Without the API, data-entering on
-      .pt-viewer names the entering view for the enter duration and CSS fades
-      it in. */
-
+/* The frame of the viewer (docs/redesign/WASH.md 6): one band across the top, the slide list and
+   the stage standing on the room below it, and the deck as one line at the foot. The editor names
+   its own places over the same root (EditorShell.css). */
 .pt-viewer {
-  --pt-toolbar-h: var(--pt-bar-h);
+  --ts-strip: calc(var(--pt-sb-w) + var(--pt-gap));
+  --ts-foot: 32px;
   position: fixed;
   inset: 0;
   display: grid;
-  grid-template-columns: var(--pt-sb-w) minmax(0, 1fr);
-  grid-template-rows: 100%;
-  background: var(--pt-paper);
+  grid-template-columns: var(--ts-strip) minmax(0, 1fr);
+  grid-template-rows: var(--pt-bar-h) minmax(0, 1fr) var(--ts-foot);
+  grid-template-areas:
+    'band band'
+    'list stage'
+    'foot foot';
+  background: var(--pt-ground);
   color: var(--pt-ink);
   font-family: var(--pt-text);
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
+  transition: background-color var(--pt-dur-room) var(--pt-ease);
 }
 
-/* the one layout animation the shell runs: the stage refits on every frame
-   through the shell's ResizeObserver. Settled only, see the head note. */
-.pt-viewer[data-settled] {
-  transition: grid-template-columns var(--pt-dur-spring) var(--pt-spring);
+/* the reader's list carries the slides' names, so it is wider than the editor's strip */
+.pt-viewer:not(.is-editor) {
+  --pt-sb-w: 216px;
 }
 
-/* a show starts and ends as one cut (ViewerShell.tsx setPresent): the columns change at once and
-   the stage refits once, in the viewer and in the editor; the shift attribute covers the frame a
-   show ends on, when is-present has already gone */
-.pt-viewer.is-present,
-.pt-viewer[data-present-shift] {
-  transition: none;
+.pt-viewer:not(.is-editor)[data-density='outline'],
+html[data-boot-density='outline'] .pt-viewer:not(.is-editor, [data-settled]) {
+  --pt-sb-w: 248px;
 }
 
-/* the list's own fade (Sidebar.css) waits for the settle as well */
-.pt-viewer:not([data-settled]) > .pt-sb,
-.pt-viewer:not([data-settled]) > .pt-sb.is-hidden {
-  transition: none;
+/* the page arrives with cards in the list; a list kept as names waits for its names */
+html[data-boot-density='outline'] .pt-viewer:not(.is-editor, [data-settled]) .pt-tree {
+  visibility: hidden;
 }
 
-/* thumbnail density widens the column (SPEC 2.2: 256px in thumbnail density) */
-.pt-viewer[data-density='thumbs'] {
-  --pt-sb-w: 256px;
-}
-
-/* the list toggled off, presenting, or a narrow viewport: the track closes */
-.pt-viewer[data-sb='0'] {
-  grid-template-columns: 0 minmax(0, 1fr);
-}
-
-/* the saved geometry before the shell's mount effect applies it (gslides-parity SPEC-3 9.2 D1,
-   D4; VERIFICATION-3 finding 26): the boot script of __root.tsx stamps the saved sidebar,
-   density, mode and present flags on <html> before first paint, and until the shell settles the
-   column takes that geometry, so the server's open list at 256 px never paints over a closed
-   list or an outline column and re-lays the main region a frame later (measured: 0.22 with the
-   list closed, 0.99 in outline density, 0.18 with the grid saved). The settle a frame after the
-   mount effect hands the same geometry to data-sb and data-density. */
-html[data-boot-density='outline'] .pt-viewer:not([data-settled]) {
-  --pt-sb-w: 208px;
-}
-
+/* the list is off, the window is narrow, or a show is on: its column closes at once and the slab
+   moves by itself, so the stage never resizes over many frames */
+.pt-viewer[data-sb='0'],
 html[data-boot-sb='0'] .pt-viewer:not([data-settled]),
 html[data-boot-mode='grid'] .pt-viewer:not([data-settled]),
 html[data-boot-present='1'] .pt-viewer:not([data-settled]) {
-  grid-template-columns: 0 minmax(0, 1fr);
+  --ts-strip: 0px;
 }
 
 html[data-boot-sb='0'] .pt-viewer:not([data-settled]) > .pt-sb,
@@ -100,19 +51,23 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
   visibility: hidden;
 }
 
-/* the list keeps the density's width whatever the track is doing, so its
-   content holds still while the main region slides over it */
-.pt-viewer > .pt-sb {
-  min-width: var(--pt-sb-w);
+/* before the saved frame settles, nothing in the list moves */
+.pt-viewer:not([data-settled]) > .pt-sb,
+.pt-viewer:not([data-settled]) > .pt-sb.is-hidden {
+  transition: none;
 }
 
-/* the content fade that rides the column's move */
+.pt-viewer:not(.is-editor) > .pt-sb:not(.is-overlay) {
+  width: var(--pt-sb-w);
+  margin-left: var(--pt-gap);
+}
+
 .pt-viewer[data-sb-moving] > .pt-sb {
-  will-change: opacity;
+  will-change: transform, opacity;
 }
 
 .pt-viewer[data-sb-moving='open'] > .pt-sb:not(.is-overlay) {
-  animation: pt-fade-in var(--pt-dur-spring) var(--pt-ease) both;
+  animation: pt-sb-in var(--pt-dur-spring) var(--pt-spring) both;
 }
 
 .pt-viewer[data-sb-moving='close'] > .pt-sb:not(.is-overlay) {
@@ -135,82 +90,42 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
   pointer-events: none;
 }
 
-@keyframes pt-sb-out {
+@keyframes pt-sb-in {
   from {
-    opacity: 1;
-    transform: none;
+    opacity: 0;
+    transform: translateX(-48px);
   }
+}
 
+@keyframes pt-sb-out {
   to {
     opacity: 0;
-    transform: translateX(-12px);
+    transform: translateX(-24px);
   }
 }
 
-.pt-main {
-  grid-column: 2;
-  grid-row: 1;
-  position: relative;
-  display: grid;
-  /* the toolbar, the stage, the progress line; nothing is inserted between
-     them after hydration, so the stage never moves (directive 7.5) */
-  grid-template-rows: var(--pt-toolbar-h) minmax(0, 1fr) 2px;
-  min-width: 0;
-  min-height: 0;
-  background: var(--pt-paper);
+.pt-viewer > .pt-toolbar {
+  grid-area: band;
 }
 
-/* the stage: the second row, measured by the shell's ResizeObserver; the
-   sheet, the grid and the book sit inside it on the plate ground (SPEC 6.1).
-   The view-transition-name makes it the one region a mode change
-   cross-fades. */
+.pt-viewer:not(.is-editor) > .pt-sb {
+  grid-area: list;
+}
+
+.pt-viewer > .ts-deck-strip {
+  grid-area: foot;
+}
+
+.pt-viewer > .pt-stagewrap {
+  grid-area: stage;
+}
+
 .pt-stagewrap {
-  grid-row: 2;
   position: relative;
   overflow: hidden;
+  min-width: 0;
   min-height: 0;
-  background: var(--pt-plate);
   view-transition-name: pt-stage;
-}
-
-/* ---- the editor's regions (SPEC 6.1, M3) ---- */
-
-/* with an inspector the main region has two columns: the toolbar spans both (its bottom rule
-   runs under the inspector, which draws no top edge), the stage and the progress line keep the
-   first, the inspector takes the second over rows two and three (it covers the progress track's
-   row, as the index panel did; the inspector owns the seam with its left edge) */
-.pt-main[data-panel] {
-  grid-template-columns: minmax(0, 1fr) var(--pt-panel-w);
-}
-
-.pt-main[data-panel] > .pt-toolbar {
-  grid-column: 1 / -1;
-}
-
-.pt-main[data-panel] > .pt-stagewrap,
-.pt-main[data-panel] > .pt-progress {
-  grid-column: 1;
-}
-
-.pt-main > .ts-inspector {
-  grid-column: 2;
-  grid-row: 2 / 4;
-  min-height: 0;
-}
-
-/* the source drawer sits over the stage column only */
-.pt-main[data-panel] > .ts-drawer {
-  right: var(--pt-panel-w);
-}
-
-/* present: the editor's regions leave with the chrome */
-.pt-viewer.is-present .pt-main[data-panel] {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.pt-viewer.is-present .pt-main > .ts-inspector,
-.pt-viewer.is-present .pt-main > .ts-drawer {
-  display: none;
 }
 
 /* the scrim under the narrow overlay list */
@@ -227,21 +142,21 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
   animation: pt-fade-in var(--pt-dur-view) var(--pt-ease) both;
 }
 
-/* present: chrome gone, the stage reads as the window (head:365-370) */
-.pt-viewer.is-present .pt-main {
+/* a show: the slide alone in the dark room */
+.pt-viewer:not(.is-editor).is-present {
   grid-template-rows: 0 minmax(0, 1fr) 0;
 }
 
-.pt-viewer.is-present .pt-toolbar,
-.pt-viewer.is-present .pt-progress {
+.pt-viewer.is-present > .pt-toolbar,
+.pt-viewer.is-present > .ts-deck-strip {
   display: none;
 }
 
-.pt-viewer.is-present .pt-stagewrap {
-  background: var(--pt-paper);
+.pt-viewer.is-present {
+  --ts-strip: 0px;
+  background: var(--pt-ground-show);
 }
 
-/* the entering view: a fade and a settle from 1.015 (directive 7.4) */
 @keyframes pt-view-in {
   from {
     opacity: 0;
@@ -318,48 +233,32 @@ html[data-boot-present='1'] .pt-viewer:not([data-settled]) > .pt-sb {
   animation: pt-view-in var(--pt-dur-view) var(--pt-ease) both;
   will-change: transform, opacity;
 }
-
-/* at or below 900px the sidebar leaves the grid; .sb-open marks the shell
-   while the list floats as the overlay Sidebar.css draws. The inspector
-   floats over the stage under the toolbar, full width, and the drawer takes
-   the whole column. */
 @media (max-width: 900px) {
   .pt-viewer {
-    grid-template-columns: 0 minmax(0, 1fr);
+    --ts-strip: 0px;
   }
+}
 
-  .pt-main[data-panel] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .pt-main[data-panel] > .pt-toolbar,
-  .pt-main[data-panel] > .pt-stagewrap,
-  .pt-main[data-panel] > .pt-progress {
-    grid-column: 1;
-  }
-
-  .pt-main > .ts-inspector {
+/* a tablet's closed list keeps no column of its own */
+@media (min-width: 720px) and (max-width: 900px) {
+  .pt-viewer > .pt-sb.is-hidden {
     position: absolute;
-    top: var(--pt-toolbar-h);
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 4;
-    grid-column: auto;
-    grid-row: auto;
+  }
+}
+
+/* a phone: the pager and the views stand under the thumb, over the deck's line (Toolbar.css) */
+@media (max-width: 719px) {
+  .pt-viewer:not(.is-editor, .is-present) {
+    --ts-foot: 96px;
   }
 
-  .pt-main[data-panel] > .ts-drawer {
-    right: 0;
+  .pt-viewer > .ts-deck-strip {
+    align-self: end;
+    height: 32px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pt-viewer,
-  .pt-viewer[data-settled] {
-    transition: none;
-  }
-
   .pt-viewer[data-sb-moving] > .pt-sb,
   .pt-viewer[data-sb-moving] > .pt-sb .pt-tree,
   .pt-viewer[data-sb-moving] > .pt-sb-scrim,

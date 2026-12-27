@@ -219,14 +219,10 @@ describe('the one click downloads (product round)', () => {
   });
 });
 
-// One name per PowerPoint mode (DR-int fix, the design round's verifier pass 2 finding 1): the
-// options dialog's file type row read "Perfect or Editable text" above the tiles Pictures and
-// Editable text; the row, the tiles and File > Download's row now take the tiles' words.
+// One name per PowerPoint mode: the tiles and File > Download's row take the same words.
 describe('the PowerPoint modes by one name', () => {
-  it("names them by the tiles' words in the file type row, the tiles and the menu row", () => {
+  it('names them by the same words in the tiles and the menu row', () => {
     const { view, control } = mount('pptx', { options: true });
-    const both = `${DIALOGS.download.perfect} or ${DIALOGS.download.editable}`;
-    expect(control('dialog.download.type.pptx')?.textContent).toContain(both);
     expect(control('dialog.download.mode.flatten')?.querySelector('b')?.textContent).toBe(
       DIALOGS.download.perfect,
     );

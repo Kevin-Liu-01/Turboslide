@@ -23,19 +23,15 @@ import { AUTH_WORDS } from './auth-words';
 import './auth.css';
 
 /**
- * The auth plate (docs/POLISH-2.md 4.2): the content of one state of signing in, drawn by both
- * hosts, the page (AuthPage.tsx: /signin, /device) and the window (AuthWindow.tsx: the editor).
- * A heading (the page host's; the window's title carries it there), the lede, the controls, one
- * error line under the control that caused it, and the foot sentence. Provider rows first (Google,
- * then GitHub where configured) as outline rows with the provider's mark and words aligned left,
- * one hairline "or" row, then the Email field with the solid Continue directly under it. The first
- * control takes the focus when a state opens. The error line is reserved only in the states that
- * can answer (a typed code, a device code); elsewhere it is drawn once there is a sentence.
+ * The auth plate: the content of one state of signing in, drawn by both hosts, the page
+ * (AuthPage.tsx: /signin, /device) and the window (AuthWindow.tsx: the editor). A heading (the
+ * window's title carries it there), the lede, the controls, one error line under the control that
+ * caused it, and the foot sentence. The first control takes the focus when a state opens. The
+ * error line is reserved only in the states that can answer (a typed code, a device code).
  *
  * The plate calls nothing itself: the host hands it `actions` (the page's exchanges in
  * apps/studio/src/components/home/sign-in-auth.ts, the editor's in EditorRoot.tsx, the gallery's
- * stubs), so the same component draws a deployment, the gallery and a unit test. Auth calls,
- * limits and CSRF are the hosts' and the server's, unchanged by the plate.
+ * stubs), so the same component draws a deployment, the gallery and a unit test.
  */
 
 /** The exchanges a host hands the plate; each is absent where the deployment does not offer it. */
@@ -229,6 +225,7 @@ export function AuthPlate({
   const id = (part: string) => `${control}.${part}`;
   const sid = stateId(state, methods, purpose);
   const page = host === 'page';
+  const [firstState] = useState(sid);
   const offered = offersMethod(methods);
   const wait = resendWait(lastSent, now());
 
@@ -405,15 +402,17 @@ export function AuthPlate({
       </p>
     ) : (
       <>
-        <p className="ts-auth-lede">
-          {purpose === 'device' ? AUTH_WORDS.device.first : AUTH_WORDS.lede}
-        </p>
+        {page ? (
+          <p className="ts-auth-lede">
+            {purpose === 'device' ? AUTH_WORDS.device.first : AUTH_WORDS.lede}
+          </p>
+        ) : null}
         {providers ? (
           <div className="ts-auth-providers">
             {methods.google ? (
               <button
                 type="button"
-                className="ts-auth-provider is-google"
+                className="pt-ib is-soft ts-auth-provider is-google"
                 data-control={id('google')}
                 aria-busy={state.leaving === 'google' ? 'true' : undefined}
                 disabled={busy || state.leaving !== undefined}
@@ -426,7 +425,7 @@ export function AuthPlate({
             {methods.github ? (
               <button
                 type="button"
-                className="ts-auth-provider"
+                className="pt-ib is-soft ts-auth-provider"
                 data-control={id('github')}
                 aria-busy={state.leaving === 'github' ? 'true' : undefined}
                 disabled={busy || state.leaving !== undefined}
@@ -451,7 +450,7 @@ export function AuthPlate({
               <input
                 type="email"
                 name="email"
-                className="ts-auth-input"
+                className="pt-field ts-auth-input"
                 value={email}
                 autoComplete="email"
                 spellCheck={false}
@@ -463,7 +462,7 @@ export function AuthPlate({
             </label>
             <button
               type="submit"
-              className="ts-auth-button is-solid"
+              className="pt-ib is-solid ts-auth-button"
               data-control={id('continue')}
               disabled={busy}
             >
@@ -493,7 +492,7 @@ export function AuthPlate({
             <input
               type="text"
               name="code"
-              className="ts-auth-input pt-num"
+              className="pt-field ts-auth-input pt-num"
               inputMode="numeric"
               pattern="[0-9]*"
               maxLength={6}
@@ -506,7 +505,7 @@ export function AuthPlate({
           </label>
           <button
             type="submit"
-            className="ts-auth-button is-solid"
+            className="pt-ib is-solid ts-auth-button"
             data-control={id('verify')}
             disabled={busy}
           >
@@ -517,7 +516,7 @@ export function AuthPlate({
         <div className="ts-auth-links">
           <button
             type="button"
-            className="ts-auth-text"
+            className="pt-link ts-auth-text"
             data-control={id('back')}
             disabled={busy}
             onClick={() => {
@@ -529,7 +528,7 @@ export function AuthPlate({
           </button>
           <button
             type="button"
-            className="ts-auth-text pt-num"
+            className="pt-link ts-auth-text pt-num"
             data-control={id('resend')}
             disabled={busy || wait > 0}
             onClick={() => send(state.email, true)}
@@ -563,7 +562,7 @@ export function AuthPlate({
             <input
               type="text"
               name="pair"
-              className="ts-auth-input pt-num"
+              className="pt-field ts-auth-input pt-num"
               data-num="code"
               autoComplete="off"
               autoCapitalize="characters"
@@ -579,7 +578,7 @@ export function AuthPlate({
           </label>
           <button
             type="submit"
-            className="ts-auth-button is-solid"
+            className="pt-ib is-solid ts-auth-button"
             data-control={id('confirm.submit')}
             disabled={busy || state.problem === 'code-spent'}
           >
@@ -590,7 +589,7 @@ export function AuthPlate({
         <div className="ts-auth-links">
           <button
             type="button"
-            className="ts-auth-text"
+            className="pt-link ts-auth-text"
             data-control={id('restart')}
             disabled={busy}
             onClick={() => {
@@ -614,7 +613,7 @@ export function AuthPlate({
         <div className="ts-auth-choice">
           <button
             type="button"
-            className="ts-auth-button is-solid"
+            className="pt-ib is-solid ts-auth-button"
             data-control={id('merge.add')}
             disabled={busy}
             onClick={() => merge(true)}
@@ -623,7 +622,7 @@ export function AuthPlate({
           </button>
           <button
             type="button"
-            className="ts-auth-button"
+            className="pt-ib is-soft ts-auth-button"
             data-control={id('merge.keep')}
             disabled={busy}
             onClick={() => merge(false)}
@@ -649,7 +648,7 @@ export function AuthPlate({
         <div className="ts-auth-form">
           <button
             type="button"
-            className="ts-auth-button is-solid"
+            className="pt-ib is-solid ts-auth-button"
             data-control={id('retry')}
             onClick={() => {
               dispatch({ type: 'try-again' });
@@ -708,7 +707,7 @@ export function AuthPlate({
             <div className="ts-auth-code-groups">
               <input
                 type="text"
-                className="ts-auth-input pt-num"
+                className="pt-field ts-auth-input pt-num"
                 data-num="code"
                 aria-label={AUTH_WORDS.device.first4}
                 autoComplete="one-time-code"
@@ -726,7 +725,7 @@ export function AuthPlate({
               </span>
               <input
                 type="text"
-                className="ts-auth-input pt-num"
+                className="pt-field ts-auth-input pt-num"
                 data-num="code"
                 aria-label={AUTH_WORDS.device.last4}
                 autoCapitalize="characters"
@@ -745,7 +744,7 @@ export function AuthPlate({
           <div className="ts-auth-pair">
             <button
               type="submit"
-              className="ts-auth-button is-solid"
+              className="pt-ib is-solid ts-auth-button"
               data-control={id('approve')}
               disabled={busy || state.problem === 'spent' || state.problem === 'expired'}
             >
@@ -753,7 +752,7 @@ export function AuthPlate({
             </button>
             <button
               type="button"
-              className="ts-auth-button"
+              className="pt-ib is-soft ts-auth-button"
               data-control={id('deny')}
               disabled={busy || state.problem === 'spent' || state.problem === 'expired'}
               onClick={() => decide(false)}
@@ -789,8 +788,14 @@ export function AuthPlate({
       data-control={id('plate')}
       aria-busy={busy ? 'true' : undefined}
     >
-      {heading}
-      {body}
+      {/* a new step arrives as one block; the first one is on the page already */}
+      <div
+        key={state.step}
+        className={cn('ts-auth-step', sid === firstState ? undefined : 'is-arriving')}
+      >
+        {heading}
+        {body}
+      </div>
     </div>
   );
 }

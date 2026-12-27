@@ -8,7 +8,7 @@ import { useEditorShell } from '../editor-shell-context';
 import { useMountEffect } from '../lib/useMountEffect';
 
 /**
- * The editor's sign in (docs/POLISH-2.md 4.3, C12, C13, C17): the auth plate in its window host
+ * The editor's sign in: the auth plate in its window host
  * over the deck, so an unsaved draft and the live session stay. The shell's account hands it the
  * deployment's methods and the route's exchanges (EditorRoot.tsx: better-auth's routes with the
  * deck as the return address and /signin?next=<deck> as the error address); the window opens on

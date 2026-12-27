@@ -8,8 +8,8 @@
 // "reuse primitives and icons like boxes and shapes") leads with the primitives palette: Box,
 // Shape in its five kinds, Rule, Text, Icon (through the sprite picker), Image and Material,
 // then the grammar's other blocks and the 22 layouts of @turboslide/schema/layouts as New slide
-// entries (gslides-parity SPEC 5.1: one list in one order everywhere; each runs slide.new); the same
-// entries feed the toolbar's Insert menu (InsertMenu.tsx). The `menus` and `layouts` groups are the
+// entries (gslides-parity SPEC 5.1: one list in one order everywhere; each runs slide.new)
+// and feeds Search the menus. The `menus` and `layouts` groups are the
 // ToolFinder's (Search the menus, SPEC 2.10) and stay empty in the full palette. On a freeform slide every inserted block carries a position box
 // (docs/freeform.md) under the selected block or at the content box's top left.
 import type { ActionId, ActionSpec } from '@turboslide/schema/actions';

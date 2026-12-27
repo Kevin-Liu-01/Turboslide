@@ -132,7 +132,7 @@ export async function run(t) {
       const labels = [...panel.querySelectorAll('.ts-fo-field-label, label')]
         .map((el) => (el.textContent ?? '').trim())
         .filter(Boolean);
-      const wide = [...panel.querySelectorAll('.ts-seg, [role="radiogroup"], .ts-fo-toggles')]
+      const wide = [...panel.querySelectorAll('[role="radiogroup"], .ts-fo-toggles')]
         .filter(
           (el) =>
             el.getBoundingClientRect().right > pr.right + 1 ||
@@ -213,7 +213,9 @@ export async function run(t) {
         return page.evaluate(
           ([pre, vh]) => {
             const first = document.querySelector(`[data-control^="${pre}.pick."]`);
+            /* the anchored plate is the element that ends in the window and scrolls */
             const plate =
+              first?.closest('.ts-plate-anchored') ??
               first?.closest(
                 '.ts-picker, .ts-plate, [data-control$=".plate"], [role="dialog"], [role="menu"]',
               ) ??
@@ -470,7 +472,7 @@ export async function run(t) {
   await t.step(
     'chrome.dialog.focus-return-and-trap',
     'File > Details, Escape, the focus read; Insert > Logo, eight Tabs, the focus read',
-    'the focus is the File menubar button; the Tabs stay inside the Logo dialog',
+    'the focus is the Menus key, which holds File; the Tabs stay inside the Logo dialog',
     async () => {
       await t.clearAll();
       await t.menuPath('file', 'file.details');
@@ -484,7 +486,7 @@ export async function run(t) {
       await t.waitGone('[data-control="dialog.details"]', 4000).catch(() => undefined);
       await t.sleep(200);
       const active = await t.activeDesc();
-      const returned = /\[menubar\.file\]/.test(active);
+      const returned = /\[(?:toolbar\.menus|menubar\.file)\]/.test(active);
       let trapped = null;
       let leaks = 0;
       const reach = await t.reachRow('insert', 'insert.image', 'insert.image.logo');

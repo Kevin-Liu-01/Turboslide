@@ -96,7 +96,7 @@ test('digits then Enter go to a slide by number and write the stable hash', asyn
     .poll(() => page.evaluate(() => window.location.hash))
     .toBe(`#s/${encodeURIComponent(active ?? '')}`);
   await expect(page.locator('.pt-orow.is-active')).toHaveAttribute('data-id', active ?? '');
-  await expect(page.locator('.pt-count b')).toHaveText(String(target).padStart(2, '0'));
+  await expect(page.locator('.pt-count b')).toHaveText(String(target));
 
   // the arrows page and the deck number form is read as well (SPEC 5.3)
   await body.press('ArrowLeft');

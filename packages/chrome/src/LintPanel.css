@@ -1,172 +1,148 @@
-/* The lint panel: ruled rows (--pt-hair-soft under each, none under the last), one per finding.
-   The severity sits in a 16px chip: ink border and ink figure at 3, titanium at 1 and 2 (no
-   semantic hue in chrome, SPEC 2.2). The rule id in the mono stack, the block id, the proposal
-   in ink-2 wrapping under them. Fix is a labeled shell button at the row's right end. */
+/* Check slides: one row a suggestion with its Fix. In the inspector a row also names the rule,
+   how much it matters and the object. */
 .ts-lint {
   display: flex;
   flex-direction: column;
-  font-family: var(--pt-text);
+  gap: 8px;
   color: var(--pt-ink);
+}
+
+.ts-lint.is-suggestions {
+  padding: 0 var(--pt-pad) 16px;
 }
 
 .ts-lint-head {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  height: 32px;
-  border-bottom: 1px solid var(--pt-hair);
-}
-
-.ts-lint-head b {
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 13.5px;
+  gap: 8px;
+  height: var(--pt-ctl-h);
+  font-size: var(--pt-fs-lg);
 }
 
 .ts-lint-head span {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
 }
 
 .ts-lint-notice,
 .ts-lint-empty {
   margin: 0;
-  padding: 8px 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--pt-titanium);
+  color: var(--pt-dim);
+  line-height: 1.45;
 }
 
 .ts-lint-list {
-  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .ts-lint-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 8px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--pt-hair-soft);
-}
-
-.ts-lint-list li:last-child {
-  border-bottom: 0;
-}
-
-/* the selected block's findings: the 2px ink bar at the left, the sidebar's mark */
-.ts-lint-row.is-selected {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  border-radius: var(--pt-radius);
+  background: var(--pt-tone);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
 }
 
-.ts-lint-row.is-selected::before {
-  content: '';
-  position: absolute;
-  left: -18px;
-  top: 4px;
-  bottom: 4px;
-  width: 2px;
-  background: var(--pt-ink);
+.ts-lint-row:hover {
+  background: var(--pt-tone-2);
+}
+
+/* what is selected on the slide is what this row is about */
+.ts-lint-row.is-selected {
+  box-shadow: inset 0 0 0 2px var(--pt-accent-fill);
 }
 
 .ts-lint-pick {
   appearance: none;
-  display: grid;
-  grid-template-columns: 16px auto auto auto;
-  grid-auto-flow: row dense;
-  column-gap: 8px;
-  row-gap: 2px;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 4px 8px;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
   margin: 0;
-  padding: 0;
+  padding: 12px 14px;
   border: 0;
-  border-radius: 0;
+  border-radius: inherit;
   background: none;
-  color: var(--pt-ink-2);
-  font: 12.5px/1.4 var(--pt-text);
+  color: inherit;
+  font: var(--pt-weight) var(--pt-fs) / 1.45 var(--pt-text);
   text-align: left;
   cursor: pointer;
 }
 
-.ts-lint-pick:hover {
-  color: var(--pt-ink);
-}
-
 .ts-lint-pick:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 2px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
+/* 1 to 3; the most serious stands in ink */
 .ts-lint-sev {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
-  box-sizing: border-box;
-  border: 1px solid var(--pt-hair);
-  font-family: var(--pt-display);
-  font-weight: 500;
-  font-size: 11px;
-  color: var(--pt-titanium);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--pt-tone-2);
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
 }
 
+.ts-lint-row[data-severity='2'] .ts-lint-sev {
+  background: var(--pt-tone-3);
+}
+
 .ts-lint-row[data-severity='3'] .ts-lint-sev {
-  color: var(--pt-ink);
-  border-color: var(--pt-ink);
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
 }
 
-.ts-lint-rule {
-  font-family: var(--pt-mono);
-  font-size: 12px;
-  color: var(--pt-ink);
-  white-space: nowrap;
-}
-
+.ts-lint-rule,
 .ts-lint-block,
-.ts-lint-theme {
-  font-size: 11.5px;
-  color: var(--pt-titanium);
-  white-space: nowrap;
-}
-
-.ts-lint-proposal {
-  grid-column: 2 / -1;
-  min-width: 0;
-}
-
+.ts-lint-theme,
 .ts-lint-evidence {
-  grid-column: 2 / -1;
-  font-size: 11.5px;
-  color: var(--pt-titanium);
+  min-width: 0;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
   overflow-wrap: anywhere;
 }
 
-.ts-lint-fix.is-busy {
-  color: var(--pt-titanium);
+.ts-lint-rule {
+  color: var(--pt-ink-2);
 }
 
-/* Check slides (gslides-parity SPEC 2.8): prose rows, 12 px of padding, no rule ids or severities */
-.ts-lint.is-suggestions .ts-lint-row {
-  padding: 8px 8px 8px 16px;
+.ts-lint-proposal,
+.ts-lint-evidence {
+  flex: 1 0 100%;
+  min-width: 0;
 }
 
-.ts-lint.is-suggestions .ts-lint-pick {
-  color: var(--pt-ink);
+.ts-lint-fix {
+  margin: 0 6px 6px;
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
 }
 
-.ts-lint.is-suggestions .ts-lint-proposal {
-  display: block;
-  white-space: normal;
-  line-height: 1.45;
+.pt-ib.ts-lint-fix:hover:not(:disabled) {
+  background: var(--pt-ink-2);
 }
 
-.ts-lint.is-suggestions .ts-lint-empty {
-  padding: 16px;
+.pt-ib.ts-lint-fix.is-busy {
+  background: var(--pt-tone-3);
+  color: var(--pt-dim);
+}
+
+/* the longest title a panel has, a step smaller so its count stays beside it */
+[data-control='panel.checkSlides'] .ts-panel-title {
+  font-size: var(--pt-fs-lg);
 }

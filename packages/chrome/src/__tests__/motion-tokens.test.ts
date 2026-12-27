@@ -126,6 +126,7 @@ describe('the motion tokens', () => {
       '--pt-dur-out',
       '--pt-dur-tint',
       '--pt-dur-view',
+      '--pt-dur-room',
       '--pt-dur-view-out',
     ]);
     for (const head of ['@media (prefers-reduced-motion: reduce)', ':root[data-reduce-motion] {']) {
@@ -171,7 +172,9 @@ describe('the exit copies (PLAN.md wave 2 item 7)', () => {
   it('animates each copy and its card at --pt-dur-out with opacity and transform alone', () => {
     expect(EXIT_COPY_ATTRIBUTE).toBe('data-exiting');
     const rows: Array<[string, string, string]> = [
-      ['Menu.css', '.ts-menu[data-exiting]', 'pt-fade-out'],
+      /* every plate hung from an anchor: menus, lists, pickers */
+      ['tokens.css', '\n[data-exiting] {', 'pt-pop-out'],
+      ['MenuBar.css', '.ts-menubar.is-panel[data-exiting]', 'pt-fade-out'],
       ['Palette.css', '.pt-search[data-exiting] {', 'pt-fade-out'],
       ['Palette.css', '.pt-search[data-exiting] .pt-search-card', 'pt-search-out'],
       ['Dialog.css', '.ts-dialog-float[data-exiting] {', 'pt-fade-out'],

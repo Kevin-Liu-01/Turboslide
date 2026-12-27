@@ -107,6 +107,14 @@ describe('placeOnce', () => {
     expect(placed).toMatchObject({ left: 100, top: 800 - 2 - 300, side: 'above' });
   });
 
+  it('moves a tall menu at the pointer up until the whole of it fits', async () => {
+    const plate = plateOf(240, 760);
+    const placed = await placeOnce(pointAnchor(480, 540), plate, { side: 'point', fit: true });
+    expect(placed.top).toBeGreaterThanOrEqual(VIEWPORT_MARGIN);
+    expect(placed.top + 760).toBeLessThanOrEqual(900 - VIEWPORT_MARGIN);
+    expect(placed.maxHeight).toBe(900 - 2 * VIEWPORT_MARGIN);
+  });
+
   it('centres the tooltip under its control with its 6 px gap', async () => {
     const placed = await placeOnce(
       anchorAt({ x: 600, y: 4, width: 32, height: 32 }),

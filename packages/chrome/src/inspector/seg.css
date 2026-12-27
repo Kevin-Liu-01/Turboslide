@@ -1,35 +1,24 @@
-/* The Seg control: the shared small Seg (Seg.css) with text options instead of icon squares,
-   at 22px so its border sits 5px from the row's rule. One rule: the Seg's own border (tokens.css
-   .pt-seg), so the row draws nothing around it (SPEC 2.2 line law). */
+/* A switcher as wide as the panel, its options in equal parts. */
 .ts-ctl-seg {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
+  min-width: 0;
 }
 
-.ts-ctl-seg .pt-seg.is-small {
-  height: 22px;
+.ts-ctl-seg .pt-seg {
+  --pt-radius-pill: var(--pt-radius);
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.ts-ctl-seg .pt-seg.is-small .pt-ib {
-  width: auto;
-  height: 20px;
+.ts-ctl-seg .pt-seg .pt-ib {
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 0 8px;
-  font-size: 12px;
+  font-size: var(--pt-fs-sm);
   font-variant-numeric: var(--pt-numerals);
 }
 
-/* a row holding a segmented control wraps the control under its label when the options are wider
-   than the room beside it (docs/archive/rounds/POLISH.md 2.6 item 52; audit-chrome item 7 read "izontalOrientation"
-   with the segment drawn over its own label): the row flexes and the field takes the rest */
-.ts-insp-row:has(> .ts-insp-field > .ts-ctl-seg) {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  row-gap: 4px;
-}
-
-.ts-insp-row:has(> .ts-insp-field > .ts-ctl-seg) > .ts-insp-field {
-  margin-left: auto;
-  max-width: 100%;
+/* the schema's tags read as words */
+.ts-ctl-seg .pt-lb::first-letter {
+  text-transform: uppercase;
 }

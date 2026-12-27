@@ -28,9 +28,9 @@ export {
 export const ROTATE_KEY_DEG = 15;
 export const ROTATE_KEY_FINE_DEG = 1;
 /** The rotation handle sits this many CSS pixels above the ring's top centre (R02 section 6). */
-export const ROTATE_HANDLE_GAP_PX = 24;
-/** The rotation handle's ring diameter in CSS pixels. */
-export const ROTATE_HANDLE_PX = 12;
+export const ROTATE_HANDLE_GAP_PX = 28;
+/** The rotation knob's diameter in CSS pixels. */
+export const ROTATE_HANDLE_PX = 20;
 /** How long the angle chip stays up after a rotate key (SPEC-2 6.1 row 12). */
 export const ROTATE_READOUT_MS = 600;
 

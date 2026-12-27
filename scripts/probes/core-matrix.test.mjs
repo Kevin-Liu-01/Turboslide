@@ -1667,6 +1667,7 @@ const SITE_HERO = [
   'home.hero.paused',
   'home.hero.reduced-motion',
   'home.hero.phone',
+  'home.hero.covers',
   'home.hero.server-features-sentence',
 ];
 /* the docs step's rows of the Workbench reference, after the hero step's (docs/SITE.md section 6) */
@@ -1697,13 +1698,17 @@ describe('the site build', () => {
     );
     for (const id of SITE_HERO) {
       expect(coreRow(id).today, id).toBe('not driven');
-      expect(coreRow(id).note, id).toMatch(/the hero step/);
+      expect(coreRow(id).note, id).toMatch(
+        id === 'home.hero.covers' ? /^The redesign/ : /the hero step/,
+      );
     }
     expect(rowsForDriver('core/home.spec.ts').map((row) => row.id)).toEqual(home);
     for (const row of CORE_MATRIX.filter((candidate) => areaOf(candidate.id) === 'home')) {
       expect(row.feature, row.id).toBe('decks');
       expect(row.driver, row.id).toBe('core/home.spec.ts');
-      expect(row.note, row.id).toMatch(SITE_NOTE);
+      expect(row.note, row.id).toMatch(
+        row.id === 'home.hero.covers' ? /^The redesign \(docs\/redesign\/WASH\.md\)/ : SITE_NOTE,
+      );
       expect(isMeasureRow(row), row.id).toBe(false);
     }
     for (const id of SITE_LANDING) {

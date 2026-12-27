@@ -36,7 +36,7 @@ export function guideStyle(guide: Guide, k: number): CSSProperties {
 
 export type GuideLinesProps = { guides: readonly Guide[]; k: number };
 
-/** The guide lines, titanium 1px, one per merged guide. */
+/** The guide lines, 1 px in the guide colour, one per merged guide. */
 export function GuideLines({ guides, k }: GuideLinesProps) {
   const merged = mergeGuides(guides);
   return (

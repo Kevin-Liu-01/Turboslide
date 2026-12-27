@@ -1,8 +1,5 @@
-/* The deck's guide lines (DeckGuides.tsx; gslides-parity SPEC-2 6.1 row 30), drawn inside the
-   overlay layer in CSS pixels. Line law (SPEC 2.2): a guide is a 1px dashed --pt-titanium rule
-   drawn through ::before down the middle of a 7px hit strip that takes the pointer, so the line
-   stays one pixel at every stage scale and a person can still grab it. The readout is a filled
-   label in ink on paper. Nothing animates. */
+/* The deck's own guide lines (DeckGuides.tsx): a dashed line down the middle of a strip wide enough
+   to take hold of, whole while the pointer is on it. */
 .ts-deck-guide {
   position: absolute;
   pointer-events: auto;
@@ -29,14 +26,21 @@
   left: 3px;
   top: 0;
   bottom: 0;
-  border-left: 1px dashed var(--pt-titanium);
+  width: 1px;
+  background: repeating-linear-gradient(var(--pt-guide) 0 6px, transparent 6px 10px);
 }
 
 .ts-deck-guide[data-axis='y']::before {
   top: 3px;
   left: 0;
   right: 0;
-  border-top: 1px dashed var(--pt-titanium);
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--pt-guide) 0 6px, transparent 6px 10px);
+}
+
+.ts-deck-guide:hover::before,
+.ts-deck-guide:focus-visible::before {
+  background: var(--pt-guide);
 }
 
 .ts-deck-guide.is-new {
@@ -44,8 +48,8 @@
 }
 
 .ts-deck-guide:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: -1px;
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
 .ts-guide-readout {
@@ -53,11 +57,13 @@
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  height: 18px;
-  padding: 0 6px;
-  background: var(--pt-ink);
-  color: var(--pt-paper);
-  font: 500 13px/1 var(--pt-text);
+  height: 24px;
+  padding: 0 10px;
+  border-radius: calc(12px * var(--ts-round));
+  background: var(--pt-guide);
+  color: #ffffff;
+  font: var(--pt-weight) var(--pt-fs-sm) / 1 var(--pt-text);
+  font-variant-numeric: var(--pt-numerals);
   white-space: nowrap;
   pointer-events: none;
 }

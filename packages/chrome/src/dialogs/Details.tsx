@@ -5,9 +5,11 @@ import { useEditorShell } from '../editor-shell-context';
 import { DIALOGS } from '../menus/strings';
 import { formatWhen } from '../VersionsPanel';
 
+import './Details.css';
+
 /**
- * File > Details (gslides-parity SPEC 2.1, 12 "Dialogs"): title, slides, sections, created, last
- * edit. The revision number shows here and nowhere else in the default view (SPEC 2.1).
+ * File > Details: the title, the slides, the sections, when the presentation was made and last
+ * edited.
  */
 export function DetailsDialog() {
   const shell = useEditorShell();
@@ -29,8 +31,6 @@ export function DetailsDialog() {
     { key: DIALOGS.details.created, value: formatWhen(deck.createdAt), control: 'created' },
     {
       key: DIALOGS.details.lastEdit,
-      /* the time alone (docs/archive/rounds/POLISH.md 2.6 item 73; audit-chrome item 35: "(change 8)" is a
-         revision number no seller has); Version history counts the changes */
       value: formatWhen(deck.updatedAt),
       control: 'lastEdit',
     },
@@ -45,15 +45,16 @@ export function DetailsDialog() {
         {
           label: 'Done',
           primary: true,
+          quiet: true,
           onClick: shell.closeDialog,
           control: 'dialog.details.done',
           doc: 'Closes the dialog',
         },
       ]}
     >
-      <dl className="ts-dialog-facts">
+      <dl className="ts-facts">
         {rows.map((row) => (
-          <div key={row.key} style={{ display: 'contents' }}>
+          <div key={row.key} className="ts-fact">
             <dt>{row.key}</dt>
             <dd data-control={`dialog.details.${row.control}`}>{row.value}</dd>
           </div>

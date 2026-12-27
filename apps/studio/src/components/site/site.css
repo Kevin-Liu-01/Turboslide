@@ -1,397 +1,104 @@
-/* The site stylesheet of /home and /docs (docs/SITE.md D7; the Workbench direction Kevin picked on
-   2026-10-14, design-r2/bench/README.md; full bleed since 2026-10-30): the type scale, the 1280 px
-   column, the bar, the buttons, the hero's field, the framed figures, the screens and the footer. The routes link it
-   from their head (`site.css?url`), so no rule reaches another page, and every selector starts at
-   the root class `.ts-site` (components/site/site-css.test.ts). Colours are the generated --pt- tokens of
-   packages/chrome/src/tokens.css, so the two appearances follow `html[data-theme]`. The site sets
-   Katagami Text and Katagami Mono (Kevin, 2026-10-30 and 2026-11-01: "make the whole turboslide
-   in katagami text"), subset by scripts/fonts/subset-katagami.py
-   into components/site/fonts/katagami.css; the slides drawn on the page keep the deck's Inter.
-   Letter spacing is the face's own: no rule tightens it. Spacing and component sizes are
-   multiples of 8 px and text line heights multiples of 4 px. No shadow with a blur or an offset;
-   colour transitions of 120 ms on hover alone, none under reduced motion. */
-
-/* ---- the root and its tokens ---- */
+/* The site pages (/home, /features, /about, /faq), the band and the footer the docs share, and the
+   Not found page. The page is one room (docs/redesign/WASH.md 2): a single ground across the window
+   in the colour of the slide on screen, with the type and the product standing on it. rooms.ts
+   writes the room. Every selector names the root `.ts-site` (site-css.test.ts). */
 
 .ts-site {
-  /* the page's column: 1600 px, so the bar, the hero and the footer reach across a laptop's
-     window; the docs keep their 1280 px reading column (docs.css) */
-  --site-page: 1600px;
-  --site-side: 32px;
-  --site-gap: 32px;
-  --site-bar-h: 56px;
-  --site-text: 'Katagami Text', 'Katagami Text Fallback', 'Helvetica Neue', Arial, sans-serif;
-  --site-code: 'Katagami Mono', 'Katagami Mono Fallback', ui-monospace, Menlo, monospace;
-  /* the product's components inside the site (the theme button, Sign In, tooltips) read the
-     chrome's face tokens, Katagami on every route (packages/chrome/src/brand.css) */
-  /* the site's accent (Kevin, 2026-10-30): vermilion, the red of a seal, 5.1 to 1 on the paper;
-     the product's chrome keeps --pt-accent */
-  --site-accent: oklch(0.56 0.2 33);
-  display: block;
+  --site-gutter: clamp(16px, 1.7vw, 32px);
+  --site-measure: 60ch;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
-  background: var(--pt-paper);
+  background: var(--pt-ground-deep);
   color: var(--pt-ink);
-  font-family: var(--site-text);
-  font-size: 17px;
-  line-height: 28px;
-  font-weight: 400;
-  /* a weight the face lacks is never faked: the pages draw 400 and 500 alone */
-  font-synthesis: none;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font: var(--pt-weight) var(--pt-fs-lg) / 1.5 var(--pt-text);
+  transition:
+    background-color var(--pt-dur-room) var(--pt-ease),
+    color var(--pt-dur-room) var(--pt-ease);
 }
 
-/* the accent on ink: 6.5 to 1 */
-:root[data-theme='dark'] .ts-site {
-  --site-accent: oklch(0.68 0.18 36);
+/* the lights go down for the slideshow: the ground, the ink and the tones change together, so
+   every part stays readable whenever it happens */
+:root .ts-site[data-room][data-lights='down'] {
+  --pt-ground-deep: var(--pt-ground-show);
+  --pt-ground: var(--pt-panel-ink);
+  --pt-ink: var(--pt-panel-text);
+  --pt-ink-2: var(--pt-panel-text-2);
+  --pt-dim: var(--pt-panel-text-2);
+  --pt-on-ink: var(--pt-panel-ink);
+  --pt-accent: var(--pt-panel-text);
+  --pt-tone: var(--pt-panel-tone);
+  --pt-tone-2: var(--pt-panel-tone-2);
+  --pt-tone-3: var(--pt-panel-tone-2);
 }
 
-.ts-site img {
-  display: block;
-  max-width: 100%;
+/* a name flag at the window's edge never makes the page wider */
+.ts-site main {
+  flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.ts-site .site-wrap {
+  width: 100%;
+  padding-inline: var(--site-gutter);
+}
+
+.ts-site .site-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ts-site :focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 2px;
 }
 
 .ts-site a {
   color: inherit;
 }
 
-.ts-site :focus-visible {
-  outline: 2px solid var(--pt-select);
-  outline-offset: 2px;
-}
+/* ---- type ---- */
 
-.ts-site .site-wrap {
-  width: min(100% - 2 * var(--site-side), var(--site-page));
-  margin-inline: auto;
-}
-
-/* ---- the type scale: seven steps, two weights ---- */
-
-/* the display step, the landing's h1 on its two lines: 86 px at 1440, 96 px from 1600, stepping
-   down with the window to 36/44 on a phone */
-.ts-site .t-display {
-  margin: 0;
-  font-size: clamp(40px, 6vw, 96px);
-  line-height: 1;
-  font-weight: 500;
-  text-wrap: balance;
-}
-
-/* 40/48 the docs title and the landing's chapter headings */
+.ts-site .t-display,
 .ts-site .t-title {
-  font-size: 40px;
-  line-height: 48px;
-  font-weight: 400;
+  margin: 0;
+  font-family: var(--pt-display);
+  font-weight: var(--pt-weight);
   text-wrap: balance;
 }
 
-/* 24/32 a section head */
-.ts-site .t-head {
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 500;
-  text-wrap: balance;
+.ts-site .t-display {
+  font-size: clamp(2.75rem, 6.4vw, 8rem);
+  line-height: 1.04;
 }
 
-/* 20/28 the lead */
+.ts-site .t-title {
+  font-size: clamp(2.25rem, 5.2vw, 6.25rem);
+  line-height: 1.04;
+}
+
 .ts-site .t-lead {
-  font-size: 20px;
-  line-height: 28px;
+  max-width: 36ch;
+  margin: 0;
   color: var(--pt-ink-2);
+  font-size: clamp(1.125rem, 1.55vw, 1.75rem);
+  line-height: 1.36;
   text-wrap: pretty;
 }
 
-/* 14/20 interface text: navigation, captions, tables, buttons */
-.ts-site .t-small {
-  font-size: 14px;
-  line-height: 20px;
+/* the words a heading turns on take the room as text */
+.ts-site .site-key,
+.ts-site .site-h1-word {
+  color: var(--pt-accent);
 }
 
-/* 12/16 a label in capitals: a label is capitals at 12 px, whose cap height is the x-height of
-   16 px text; `case` lifts brackets and dashes to the capitals.
-   Labels name figures, tables, navigation groups and screen numbers (D9, accepted by name in
-   packages/lint/src/brand/config.ts) */
-.ts-site .t-label {
-  margin: 0;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-feature-settings: 'case' 1;
-  font-variant-numeric: var(--pt-numerals);
-  color: var(--pt-titanium);
-}
-
-.ts-site p,
-.ts-site li,
-.ts-site figcaption {
-  text-wrap: pretty;
-}
-
-.ts-site pre,
-.ts-site code {
-  font-family: var(--site-code);
-}
-
-/* the site draws its rules, wires and plates with empty i elements; they are never italic, so no
-   page asks for an italic face it does not draw */
-.ts-site i {
-  font-style: normal;
-}
-
-/* a label with its solid icon: the icon in the label's colour, 8 px before the words */
-.ts-site .site-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ts-site .site-label svg {
-  flex: none;
-}
-
-/* ---- the T in a box: the tab icon's plate, frame and ink, beside the word in the bar ---- */
-
-.ts-site .site-lockup {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--pt-ink);
-  text-decoration: none;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 500;
-}
-
-/* ---- buttons: 40 px, the 6 px control corner, Title Case words ---- */
-
-.ts-site .site-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: var(--pt-radius);
-  background: none;
-  color: var(--pt-ink);
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--pt-dur-tint) var(--pt-ease),
-    border-color var(--pt-dur-tint) var(--pt-ease),
-    color var(--pt-dur-tint) var(--pt-ease);
-}
-
-.ts-site .site-btn svg {
-  flex: none;
-}
-
-.ts-site .site-btn-ink {
-  background: var(--pt-ink);
-  color: var(--pt-paper);
-}
-
-.ts-site .site-btn-ink:hover {
-  background: var(--pt-ink-2);
-}
-
-.ts-site .site-btn-line {
-  border-color: var(--pt-field);
-}
-
-.ts-site .site-btn-line:hover,
-.ts-site .site-btn-quiet:hover {
-  background: var(--pt-plate);
-}
-
-.ts-site .site-btn-sm {
-  height: 32px;
-  padding: 0 12px;
-}
-
-/* a key chip, 4 px (.pt-kbd carries the corner and the figures) */
-
-/* ---- the bar: sticky, 56 px; its hairline fades in over the first 48 px of scroll ---- */
-
-.ts-site .site-bar {
-  position: sticky;
-  top: 0;
-  z-index: var(--ts-layer-bar);
-  background: var(--pt-paper);
-  border-bottom: 1px solid transparent;
-}
-
-/* the hairline follows the page's scroll position with no script; a browser without scroll
-   timelines draws no hairline */
-@supports (animation-timeline: scroll()) {
-  .ts-site .site-bar {
-    animation: site-bar-edge linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 48px;
-  }
-}
-
-@keyframes site-bar-edge {
-  to {
-    border-bottom-color: var(--pt-hair);
-  }
-}
-
-.ts-site .site-skip {
-  position: absolute;
-  left: 8px;
-  top: -48px;
-  z-index: var(--ts-layer-skip);
-}
-
-.ts-site .site-skip:focus {
-  top: 12px;
-}
-
-.ts-site .site-bar-row {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  height: var(--site-bar-h);
-}
-
-.ts-site .site-bar-nav {
-  display: flex;
-  gap: 24px;
-  margin-left: auto;
-}
-
-.ts-site .site-bar-link {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--pt-ink-2);
-  text-decoration: none;
-  transition: color var(--pt-dur-tint) var(--pt-ease);
-}
-
-/* the link under the pointer and the page's own link in the site accent */
-.ts-site .site-bar-link:hover,
-.ts-site .site-bar-link[aria-current='page'] {
-  color: var(--site-accent);
-}
-
-.ts-site .site-bar-act {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Sign In's slot holds its width from the first paint, so its arrival moves nothing */
-.ts-site .site-bar-signin {
-  display: inline-flex;
-  justify-content: flex-end;
-  min-width: 72px;
-}
-
-/* ---- figures: a capture in a square hairline frame ---- */
-
-.ts-site .site-fig {
-  margin: 0;
-}
-
-.ts-site .site-frame {
-  position: relative;
-  border: 1px solid var(--pt-hair);
-  background: var(--pt-paper);
-}
-
-/* a picture in each appearance (ThemePicture.tsx): the one html[data-theme] names is drawn, the
-   other is display: none and, being lazy, is never fetched until the appearance changes */
-.ts-site .site-pic,
-.ts-site .site-pic img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.ts-site .site-pic img {
-  object-fit: cover;
-  object-position: left top;
-}
-
-.ts-site .site-pic.is-dark,
-:root[data-theme='dark'] .ts-site .site-pic.is-light {
-  display: none;
-}
-
-:root[data-theme='dark'] .ts-site .site-pic.is-dark {
-  display: block;
-}
-
-/* ---- the landing: screen 01, the hero over the field ---- */
-
-/* the hero spans the window and its content keeps the column. The field paints first inside the
-   section's own stacking context and the content after it, so nothing needs a z-index */
-.ts-site .site-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-}
-
-/* the hero's copy and the strip of the field under it; the editor's figure ends the strip */
-.ts-site .site-hero-in {
-  position: relative;
-}
-
-/* the block of the h1, the lead and the buttons, whose cells the field keeps clear */
-.ts-site .site-hero-copy {
-  padding-top: 48px;
-  padding-bottom: 16px;
-}
-
-/* the field (SiteField.tsx): one canvas from the section's top left, printed in once through the
-   Bayer screen */
-.ts-site .site-field {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: block;
-  font-family: var(--site-code);
-  pointer-events: none;
-}
-
-/* the strip of the field between the copy and the editor: 144 px at 1440, 192 px at 1920 */
-.ts-site .site-hero-fig {
-  position: relative;
-  margin: clamp(128px, 10vw, 200px) auto 0;
-}
-
-.ts-site .site-hero-row {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--site-gap);
-  align-items: start;
-  margin-top: 20px;
-}
-
-.ts-site .site-hero-row .t-lead {
-  grid-column: 1 / span 7;
-  margin: 0;
-  max-width: 37em;
-}
-
-.ts-site .site-hero-act {
-  grid-column: 8 / span 5;
-  justify-self: end;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 12px;
-  padding-top: 4px;
-}
+/* ---- the buttons: the kit's, at the size of a page ---- */
 
 .ts-site .site-btns {
   display: flex;
@@ -399,774 +106,179 @@
   gap: 8px;
 }
 
-/* the editor's box: 1280 by 640 at 1440, so at 1440 by 900 the editor's stage shows its whole
-   slide above the fold (the stage is the box's height less the title row, the menus, the
-   toolbar, the speaker notes and its own margins); the poster fills it and the live editor's
-   frame takes the same box, so the swap moves nothing */
-.ts-site .site-hero-box {
-  position: relative;
-  aspect-ratio: 2 / 1;
-  overflow: hidden;
-  background: var(--pt-paper);
-  scroll-margin-top: calc(var(--site-bar-h) + 16px);
+.ts-site .site-btn {
+  text-decoration: none;
 }
 
-/* the live editor's frame (HeroBox.tsx) and a chapter's (ChapterBox.tsx): over the poster or the
-   paper in the same box, shown once it says it is ready, so the swap moves nothing */
-.ts-site .site-hero-frame,
-.ts-site .site-chapter-frame {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  opacity: 0;
-  transition: opacity var(--pt-dur-in) var(--pt-ease);
+.ts-site main .site-btn {
+  height: 52px;
+  padding: 0 24px;
+  border-radius: calc(26px * var(--ts-round));
+  font-size: var(--pt-fs-lg);
 }
 
-.ts-site .site-hero-box[data-state='live'] .site-hero-frame,
-.ts-site .site-hero-box[data-state='done'] .site-hero-frame {
-  opacity: 1;
+/* ---- the band ---- */
+
+.ts-site .site-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--ts-layer-bar);
+  background: var(--pt-ground-deep);
+  transition: background-color var(--pt-dur-room) var(--pt-ease);
 }
 
-/* ---- the chapters after the hero (Chapters.tsx): each a band across the window over a glyph
-   field of its own (chapter-fields.ts, printed by SiteField.tsx), its copy and its live editor
-   laid out its own way: the copy left of the editor, right of it, over it, then under it on the
-   slideshow's dark band. No frame round a section, no eyebrow, no rule between them ---- */
-
-.ts-site .site-chapter {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  padding: 176px 0;
-}
-
-.ts-site .site-chapter-in {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--site-gap);
+.ts-site .site-bar-row {
+  display: flex;
   align-items: center;
+  gap: 4px;
+  height: var(--pt-title-h);
+  font-size: var(--pt-fs);
 }
 
-.ts-site .site-chapter-head .t-title {
-  margin: 0;
+.ts-site .site-lockup {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: var(--pt-ctl-h);
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs-xl) / 1 var(--pt-display);
+  text-decoration: none;
 }
 
-.ts-site .site-chapter-head .t-lead {
-  margin: 16px 0 0;
+.ts-site .site-lockup .ts-mark {
+  width: 28px;
+  height: 28px;
 }
 
-/* the chapter's editor: 2:1 like the hero's, paper until its frame says it is ready, then the
-   frame over it (ChapterBox.tsx), so nothing moves when it arrives */
-.ts-site .site-chapter-box {
-  position: relative;
-  aspect-ratio: 2 / 1;
-  overflow: hidden;
-  background: var(--pt-paper);
+.ts-site .site-bar-nav {
+  display: flex;
+  margin-left: auto;
 }
 
-.ts-site .site-chapter-box[data-state='live'] .site-chapter-frame {
-  opacity: 1;
+.ts-site .site-bar-link {
+  text-decoration: none;
 }
 
-/* agents: the copy in the first four columns over the globe, the editor in the other eight */
-.ts-site .site-chapter[data-chapter='agents'] .site-chapter-head {
-  grid-column: 1 / span 4;
+.ts-site .site-bar-act {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
 }
 
-.ts-site .site-chapter[data-chapter='agents'] .site-chapter-fig {
-  grid-column: 5 / span 8;
+/* Sign In arrives when the deployment answers (sign-in-slot.ts): the slot has its width from the
+   first paint */
+.ts-site .site-bar-signin {
+  display: inline-flex;
+  justify-content: center;
+  width: 80px;
+  margin-right: 4px;
 }
 
-/* features: the editor first and the copy in the last four columns, the chart rising behind */
-.ts-site .site-chapter[data-chapter='features'] .site-chapter-fig {
-  grid-column: 1 / span 8;
-  grid-row: 1;
+.ts-site .site-bar-signin a {
+  text-decoration: none;
 }
 
-.ts-site .site-chapter[data-chapter='features'] .site-chapter-head {
-  grid-column: 9 / span 4;
-  grid-row: 1;
+.ts-site .site-skip {
+  position: absolute;
+  top: 14px;
+  left: var(--site-gutter);
+  z-index: var(--ts-layer-skip);
+  text-decoration: none;
 }
 
-/* together: the copy centred over the editor, which spans ten columns, the pointers round them */
-.ts-site .site-chapter[data-chapter='together'] .site-chapter-head {
-  grid-column: 3 / span 8;
-  justify-self: center;
-  max-width: 34em;
+.ts-site .site-skip:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+/* ---- the first screen: the title, the lead and the buttons in the middle, then the covers ---- */
+
+.ts-site .site-hero {
+  /* the middle cover's width: what the height leaves for a 2 by 1 editor under the words, and
+     never so wide that the covers beside it leave the window */
+  --cover: clamp(840px, calc((71svh - 170px) * 2), calc(100vw - 256px));
+  --cover-gap: 24px;
+}
+
+.ts-site .site-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(4px, 1svh, 40px);
   text-align: center;
 }
 
-.ts-site .site-chapter[data-chapter='together'] .site-chapter-fig {
-  grid-column: 2 / span 10;
-  margin-top: 64px;
+.ts-site .site-hero .t-display {
+  font-size: clamp(2.75rem, min(6.2vw, 8.6svh), 10rem);
+  line-height: 1.02;
 }
 
-/* present: the slideshow's dark band in both appearances, its field in the panel's text, the
-   editor across ten columns and the copy under it */
-.ts-site .site-chapter[data-chapter='present'] {
-  --pt-ink: var(--pt-panel-text);
-  --pt-ink-2: var(--pt-panel-text-2);
-  background: var(--pt-panel-ink);
-  color: var(--pt-panel-text);
-}
+/* ---- Not found's title as a selected text object ---- */
 
-.ts-site .site-chapter[data-chapter='present'] .site-chapter-fig {
-  grid-column: 2 / span 10;
-  grid-row: 1;
-}
-
-.ts-site .site-chapter[data-chapter='present'] .site-chapter-head {
-  grid-column: 2 / span 6;
-  grid-row: 2;
-  margin-top: 48px;
-}
-
-/* under the layout breakpoint every chapter is one column: the copy, then the editor */
-@media (max-width: 1023px) {
-  .ts-site .site-chapter {
-    padding: 112px 0;
-  }
-
-  .ts-site .site-chapter[data-chapter] .site-chapter-head,
-  .ts-site .site-chapter[data-chapter] .site-chapter-fig {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    margin-top: 0;
-  }
-
-  .ts-site .site-chapter[data-chapter] .site-chapter-fig {
-    margin-top: 32px;
-  }
-
-  .ts-site .site-chapter[data-chapter='together'] .site-chapter-head {
-    justify-self: stretch;
-    text-align: left;
-  }
-}
-
-@media (max-width: 720px) {
-  .ts-site .site-chapter-box {
-    aspect-ratio: auto;
-    height: min(560px, 72svh);
-  }
-}
-
-/* ---- the site pages' blocks (SiteBlock.tsx): the screen head they took from the landing ---- */
-.ts-site .site-screen {
-  padding-top: 128px;
-}
-
-.ts-site .site-screen-head {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--site-gap);
-  margin-bottom: 48px;
-}
-
-.ts-site .site-screen-head h2 {
-  grid-column: 1 / span 9;
-  margin: 0;
-  max-width: 21em;
-}
-
-/* the code panel of the site pages (CodePanel.tsx, PageShots.tsx): #101010 in both appearances,
-   square, with a hair edge on the dark ground */
-.ts-site .site-term {
-  margin: 0;
-  background: var(--pt-panel-ink);
-  color: var(--pt-panel-text);
-  border: 1px solid var(--pt-panel-ink);
-}
-
-:root[data-theme='dark'] .ts-site .site-term {
-  border-color: var(--pt-hair);
-}
-
-.ts-site .site-term pre {
-  margin: 0;
-  padding: 16px 16px 20px;
-  font-size: 13px;
-  line-height: 20px;
-  overflow-x: auto;
-}
-
-.ts-site .site-term .site-ln {
-  display: block;
-  white-space: pre-wrap;
-  padding-left: 2ch;
-  text-indent: -2ch;
-}
-
-.ts-site .site-term .site-ps {
-  color: var(--pt-panel-text-2);
-  user-select: none;
-}
-
-/* a flag and its value never break apart */
-.ts-site .site-term .site-nw {
-  white-space: nowrap;
-}
-
-/* ---- the site pages: /features, /faq and /about (FeaturesPage.tsx, FaqPage.tsx, AboutPage.tsx) ----
-   Each page's first screen is drawn as /home draws its own (PageHead.tsx): the h1 at the display
-   step with its key words in the accent, the lead beside the two buttons on the hero's row, then
-   framed shots of the real product (PageShots.tsx). Then numbered ruled blocks: the landing's
-   screen head (label in the first three columns, the sentence in the other nine) with the block's
-   body on the same nine columns, 128 px apart as the landing's screens are. The bar's About, FAQ
-   and GitHub leave under 1024 px. */
-
-/* a key word of a heading (Keyed.tsx): the site accent, a text colour alone */
-.ts-site .site-key {
-  color: var(--site-accent);
-}
-
-/* the hero's top padding and rhythm: 64 px over the h1, 20 px to the lead's row, 24 px to the
-   figure, so a page's first screen sits where /home's does */
-.ts-site .site-page-head {
-  padding-top: 64px;
-}
-
-.ts-site .site-page-row {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--site-gap);
-  align-items: start;
-  margin-top: 20px;
-}
-
-.ts-site .site-page-row .t-lead {
-  grid-column: 1 / span 7;
-  margin: 0;
-  max-width: 37em;
-}
-
-.ts-site .site-page-row .site-btns {
-  grid-column: 8 / span 5;
-  justify-self: end;
-  padding-top: 4px;
-}
-
-.ts-site .site-page-head > .site-shots {
-  margin-top: 48px;
-}
-
-/* `side` (/faq): the head in its page's column, the lead over the buttons */
-.ts-site .site-page-head[data-layout='side'] .site-page-row {
-  display: block;
-}
-
-.ts-site .site-page-head[data-layout='side'] .site-page-row .site-btns {
-  justify-self: start;
-  margin-top: 32px;
-  padding-top: 0;
-}
-
-.ts-site .site-page-head + .site-screen {
-  padding-top: 128px;
-}
-
-/* the shots of a first screen: one row whose columns follow each capture's ratio (--shot-cols),
-   so every frame has one height; the head, the frame and the sentence of each shot share three
-   rows across the figure (subgrid), so the heads and the sentences line up */
-.ts-site .site-shots {
-  display: grid;
-  grid-template-columns: var(--shot-cols, minmax(0, 1fr));
-  grid-template-rows: auto auto auto;
-  column-gap: var(--site-gap);
-}
-
-.ts-site .site-shot {
-  display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
-  min-width: 0;
-  margin: 0;
-}
-
-.ts-site .site-shot-head {
-  display: flex;
-  align-items: baseline;
-  padding-bottom: 12px;
-}
-
-.ts-site .site-shot-head .site-label {
-  white-space: nowrap;
-}
-
-.ts-site .site-shot-link {
-  text-decoration: none;
-  transition: color var(--pt-dur-tint) var(--pt-ease);
-}
-
-.ts-site .site-shot-link:hover {
-  color: var(--site-accent);
-}
-
-.ts-site .site-shot-frame .site-pic img {
-  height: auto;
-}
-
-.ts-site .site-shot-term {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-}
-
-/* the prompt that waits after the last command, with a block cursor in the panel's text */
-.ts-site .site-shot-term .site-cursor {
-  display: inline-block;
-  width: 1ch;
-  height: 16px;
-  vertical-align: -3px;
-  background: var(--pt-panel-text-2);
-}
-
-/* /about: the editor on eight columns, the phone's viewer on four, cut to the editor's height */
-.ts-site .site-about-shots {
-  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-}
-
-.ts-site .site-about-editor {
-  aspect-ratio: 2 / 1;
-  overflow: hidden;
-}
-
-.ts-site .site-about-shots .site-shot-frame {
-  height: 100%;
-}
-
-.ts-site .site-about-phone {
+.ts-site .site-sel {
   position: relative;
-  height: 100%;
-  overflow: hidden;
+  display: inline-block;
+  max-width: 100%;
+  margin: 14px 0 0 14px;
 }
 
-.ts-site .site-about-phone .site-pic {
+.ts-site .site-sel-ring {
   position: absolute;
-  inset: 0;
+  inset: -14px;
+  border-radius: calc(3px * var(--ts-round));
+  box-shadow:
+    0 0 0 2px var(--pt-select),
+    0 0 0 3px var(--pt-select-halo);
+  pointer-events: none;
 }
 
-.ts-site .site-about-phone .site-pic img {
-  object-position: center top;
+.ts-site .site-sel-h {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: calc(6px * var(--ts-round));
+  background: var(--pt-select-halo);
+  box-shadow: 0 0 0 2px var(--pt-select);
 }
 
-/* the counts of /features, read from facts.ts: four figures over a hairline */
-.ts-site .site-counts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: var(--site-gap);
-  margin: 48px 0 0;
-  border-top: 1px solid var(--pt-hair);
-  padding-top: 16px;
+.ts-site .site-sel-h[data-at^='n'] {
+  top: -7px;
 }
 
-.ts-site .site-counts dd {
-  margin: 8px 0 0;
-  font-size: 40px;
-  line-height: 48px;
-  font-variant-numeric: var(--pt-numerals);
+.ts-site .site-sel-h[data-at^='s'] {
+  bottom: -7px;
 }
 
-.ts-site .site-counts a {
-  text-decoration: none;
+.ts-site .site-sel-h[data-at$='w'] {
+  left: -7px;
 }
 
-.ts-site .site-counts a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
+.ts-site .site-sel-h[data-at$='e'] {
+  right: -7px;
 }
 
-/* inline code in a sentence; a code panel's lines keep the panel's own text colour (the ink here
-   drew them black on the #101010 panel) */
-.ts-site .site-block-body :not(pre) > code,
-.ts-site .site-faq-a :not(pre) > code {
-  font-size: 0.875em;
-  color: var(--pt-ink);
+.ts-site .site-sel-h[data-at='n'],
+.ts-site .site-sel-h[data-at='s'] {
+  left: calc(50% - 6px);
 }
 
-/* inline code never breaks inside a token (InlineCode.tsx): code of 24 characters or fewer stays
-   on one line, and in longer code a flag with its value and a short word stay whole */
-.ts-site :not(pre) > code.is-short,
-.ts-site :not(pre) > code > .site-keep {
-  white-space: nowrap;
-}
-
-/* a crop of the product at its native width at most, or a code panel */
-.ts-site .site-crop {
-  margin: 0 0 40px;
-}
-
-.ts-site .site-crop-frame {
-  width: min(var(--crop-w), 100%);
-}
-
-.ts-site .site-crop .site-pic img {
-  height: auto;
-}
-
-/* a phone cut whose right edge falls inside a phrase is drawn through a narrower box at its own
-   scale: the editor's top (editor-top, 340 px wide at 390) shows its left 285 px, where each row
-   ends between two words (the title row after its clock, before "Last edit"; the menus after
-   Format; the toolbar after Fit). The docs' Figure 1 takes the same box (docs.css) */
-@media (max-width: 720px) {
-  .ts-site [data-figure='editor-top'] .site-crop-frame {
-    width: min(285px, 100%);
-  }
-
-  .ts-site [data-figure='editor-top'] .site-pic {
-    overflow: hidden;
-  }
-
-  .ts-site [data-figure='editor-top'] .site-pic img {
-    width: 340px;
-    max-width: none;
-    height: auto;
-  }
-}
-
-.ts-site .site-code .site-term {
-  max-width: 720px;
-}
-
-/* the features of a group, and the principles of /about: two columns of ruled items */
-.ts-site .site-feats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--site-gap);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.ts-site .site-feats li {
-  border-top: 1px solid var(--pt-hair);
-  padding: 16px 0 24px;
-}
-
-.ts-site .site-feat-name {
-  margin: 0;
-  font-size: inherit;
-  line-height: inherit;
-  font-weight: 500;
-}
-
-.ts-site .site-feat-name a {
-  text-decoration: none;
-}
-
-.ts-site .site-feat-name a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-.ts-site .site-feats p {
-  margin: 4px 0 0;
-  color: var(--pt-ink-2);
-}
-
-/* the chapter a block links to, and the links of /about: ink words with a solid arrow */
-.ts-site .site-block-more {
-  margin: 8px 0 0;
-}
-
-.ts-site .site-block-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
-}
-
-.ts-site .site-block-more a,
-.ts-site .site-block-links a,
-.ts-site .site-faq-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.ts-site .site-block-more a:hover,
-.ts-site .site-block-links a:hover,
-.ts-site .site-faq-links a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-.ts-site .site-block-text {
-  max-width: 40em;
-  margin: 0 0 16px;
-  color: var(--pt-ink-2);
-}
-
-.ts-site .site-block-body > .site-btns {
-  margin: 32px 0 0;
-}
-
-/* /faq: the head and the disclosure list on seven columns; on the other five, held in view while
-   the list scrolls, the shot of the answer opened last (FaqPage.tsx) */
-.ts-site .site-faq-page {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--site-gap);
-  align-items: start;
-}
-
-.ts-site .site-faq-main {
-  grid-column: 1 / span 7;
-  min-width: 0;
-}
-
-.ts-site .site-faq-aside {
-  grid-column: 8 / span 5;
-  position: sticky;
-  top: calc(var(--site-bar-h) + 32px);
-  margin-top: 72px;
-}
-
-.ts-site .site-faq-list {
-  margin-top: 96px;
-  border-top: 1px solid var(--pt-hair);
-}
-
-.ts-site .site-faq-item {
-  border-bottom: 1px solid var(--pt-hair);
-}
-
-.ts-site .site-faq-item summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 20px;
-  column-gap: 16px;
-  align-items: center;
-  padding: 20px 0;
-  list-style: none;
-  cursor: pointer;
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 500;
-}
-
-.ts-site .site-faq-item summary::-webkit-details-marker {
-  display: none;
-}
-
-.ts-site .site-faq-item summary svg {
-  color: var(--pt-titanium);
-  transition: rotate var(--pt-dur-spring) var(--pt-spring);
-}
-
-.ts-site .site-faq-item[open] summary svg {
-  rotate: 180deg;
-}
-
-.ts-site .site-faq-item summary:hover .site-faq-q {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
-}
-
-.ts-site .site-faq-a {
-  max-width: 40em;
-  padding: 0 36px 24px 0;
-}
-
-.ts-site .site-faq-a p {
-  margin: 0 0 12px;
-  color: var(--pt-ink-2);
-}
-
-.ts-site .site-faq-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
-}
-
-@media (max-width: 1023px) {
-  .ts-site .site-bar-link.is-wide {
-    display: none;
-  }
-
-  /* the head's row and the shots stack; each shot at its capture's width at most, the phone's
-     viewer at a phone's */
-  .ts-site .site-page-row .t-lead {
-    grid-column: 1 / -1;
-  }
-
-  .ts-site .site-page-row .site-btns {
-    grid-column: 1 / -1;
-    justify-self: start;
-    margin-top: 24px;
-    padding-top: 0;
-  }
-
-  .ts-site .site-shots,
-  .ts-site .site-about-shots {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    row-gap: 40px;
-  }
-
-  .ts-site .site-shot {
-    grid-row: auto;
-    grid-template-rows: none;
-    max-width: var(--crop-w, none);
-  }
-
-  .ts-site .site-shot[data-shot='viewer'] {
-    max-width: 390px;
-  }
-
-  .ts-site .site-about-shots .site-shot-frame {
-    height: auto;
-  }
-
-  .ts-site .site-about-phone {
-    height: auto;
-    aspect-ratio: 780 / 1120;
-  }
-
-  /* the head, then the shot, then the list */
-  .ts-site .site-faq-page {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .ts-site .site-faq-main {
-    display: contents;
-  }
-
-  .ts-site .site-faq-aside {
-    order: 1;
-    position: static;
-    margin-top: 48px;
-  }
-
-  .ts-site .site-faq-list {
-    order: 2;
-  }
-}
-
-@media (max-width: 720px) {
-  .ts-site .site-page-head {
-    padding-top: 24px;
-  }
-
-  .ts-site .site-page-row {
-    margin-top: 12px;
-  }
-
-  .ts-site .site-page-row .site-btns,
-  .ts-site .site-page-head[data-layout='side'] .site-page-row .site-btns {
-    margin-top: 20px;
-  }
-
-  .ts-site .site-page-head > .site-shots,
-  .ts-site .site-faq-aside {
-    margin-top: 28px;
-  }
-
-  .ts-site .site-faq-list {
-    margin-top: 64px;
-  }
-
-  .ts-site .site-page-head + .site-screen {
-    padding-top: 96px;
-  }
-
-  /* the phone's captures, each cut from its top to most of a phone's screen */
-  .ts-site .site-about-editor {
-    aspect-ratio: auto;
-    height: min(440px, 60svh);
-  }
-
-  .ts-site .site-about-phone {
-    aspect-ratio: auto;
-    height: min(440px, 60svh);
-  }
-
-  .ts-site .site-counts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 16px;
-    margin-top: 32px;
-  }
-
-  .ts-site .site-counts dd {
-    font-size: 28px;
-    line-height: 36px;
-  }
-
-  .ts-site .site-crop {
-    margin-bottom: 32px;
-  }
-
-  .ts-site .site-feats {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ts-site .site-faq-item summary {
-    grid-template-columns: minmax(0, 1fr) 20px;
-    column-gap: 12px;
-    padding: 16px 0;
-    font-size: 17px;
-    line-height: 24px;
-  }
-
-  .ts-site .site-faq-a {
-    padding: 0 0 20px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-site .site-faq-item summary svg,
-  .ts-site .site-shot-link {
-    transition: none;
-  }
-}
-
-/* ---- the title's two rows (Title.tsx, AvatarStack.tsx, docs/SITE.md B) ----
-   "Presentations for people" and "and agents" on two lines (Kevin, 2026-10-30), each ending with
-   its figures, drawn as the editor draws them and with no disc or plate (Kevin, 2026-10-31): a
-   person is the editor's own pointer in the person's live hue inside the halo presence.css gives
-   it, and an agent is its tool's mark. A pointer over a row or the keyboard's focus in it spreads
-   the row by translation alone, so nothing in the line moves; the figure under the pointer or the
-   focus grows a little and shows its flag, ink with the name in paper, at the pointer's side as
-   the editor's flag sits (COLLAB_GEOMETRY.pointer.flagOffset). */
-
-.ts-site .site-h1-word {
-  color: var(--site-accent);
-}
-
-/* the two words in two Katagami faces of their own (Kevin, 2026-10-31: "make people and agents
-   in different katagami fonts"; 2026-11-01: "make people use katagami round"): "people" in
-   Katagami Round, cut at the title's 500 alone and preloaded on /home
-   (scripts/fonts/subset-katagami.py), and "agents" in the code face, as an agent's flag is. The mono advance is 1280 of 2048 units, wider than the
-   sans's 1080 on average for these letters, so "agents" is set tighter (Kevin, 2026-10-31:
-   "reduce font spacing width"), the one negative tracking on the site. */
-.ts-site .site-h1-word[data-word='people'] {
-  font-family: 'Katagami Round', 'Katagami Round Fallback', 'Helvetica Neue', Arial, sans-serif;
-}
-
-.ts-site .site-h1-word[data-word='agents'] {
-  font-family: var(--site-code);
-  letter-spacing: -0.07em;
+.ts-site .site-sel-h[data-at='e'],
+.ts-site .site-sel-h[data-at='w'] {
+  top: calc(50% - 6px);
 }
 
 /* a word and its row break as one */
 .ts-site .site-h1-group {
   white-space: nowrap;
 }
+
+.ts-site .site-h1-word[data-word='agents'] {
+  font-family: var(--pt-mono);
+}
+
+/* ---- the rows of the title (AvatarStack.tsx), in em of the title ---- */
 
 .ts-site .site-stack {
   position: relative;
@@ -1175,30 +287,21 @@
   margin-left: 0.14em;
   vertical-align: middle;
   line-height: 0;
-  letter-spacing: 0;
 }
 
-/* the people: five pointers at their places (POINTER_AT) in a box of fixed size */
+/* five pointers at their places (POINTER_AT) in a box of fixed size */
 .ts-site .site-stack[data-stack='people'] {
   width: 2em;
 }
 
-/* the agents: four marks in a row */
 .ts-site .site-stack[data-stack='agents'] {
   display: inline-flex;
   align-items: center;
   gap: 0.12em;
 }
 
-/* the row spreads under a pointer and while a figure has the keyboard's focus */
 .ts-site .site-stack:has(.site-av:focus-visible) {
   --spread: 0.07em;
-}
-
-@media (hover: hover) {
-  .ts-site .site-stack:hover {
-    --spread: 0.07em;
-  }
 }
 
 .ts-site .site-av {
@@ -1211,7 +314,7 @@
   border-radius: var(--pt-radius-sm);
   background: none;
   color: var(--pt-ink);
-  font: inherit;
+  font-size: inherit;
   cursor: pointer;
   translate: calc(var(--i) * var(--spread, 0em)) 0;
   transition:
@@ -1220,7 +323,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* a person: the pointer's box keeps the polygon's 16 by 20 with its halo; it grows about its tip */
 .ts-site .site-av.is-person {
   position: absolute;
   left: var(--x);
@@ -1250,15 +352,13 @@
 }
 
 .ts-site .site-pointer-in {
-  stroke: var(--ts-halo-in, #070707);
-  stroke-width: 2;
+  stroke: none;
 }
 
 .ts-site .site-pointer-fill {
   fill: var(--ts-hue);
 }
 
-/* an agent: the tool's mark at the x-height, in its own colours (agent-marks.css) */
 .ts-site .site-av.is-agent {
   width: 0.54em;
   height: 0.54em;
@@ -1270,14 +370,65 @@
   height: 100%;
 }
 
-/* the figure in hand: a little larger, over its neighbours, its flag shown */
+.ts-site .site-av:focus-visible {
+  outline-offset: 4px;
+}
+
+/* the name, as the flag the editor gives a person or an agent */
+.ts-site .site-av::after,
+.ts-site .site-caret-flag {
+  box-sizing: border-box;
+  height: 24px;
+  border-radius: calc(12px * var(--ts-round));
+  background: var(--pt-accent-fill);
+  color: var(--pt-accent-text);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ts-site .site-av::after {
+  content: attr(data-name);
+  position: absolute;
+  left: 78%;
+  top: 92%;
+  padding: 0 10px;
+  font: var(--pt-weight) var(--pt-fs-sm) / 24px var(--pt-text);
+  opacity: 0;
+  scale: 0.86;
+  transform-origin: 0 0;
+  transition:
+    opacity var(--pt-dur-out) var(--pt-ease),
+    scale var(--pt-dur-in) var(--pt-bounce);
+}
+
+.ts-site .site-av.is-person::after {
+  background: color-mix(in oklab, var(--ts-hue) 78%, #000);
+}
+
+.ts-site .site-av.is-agent::after {
+  left: 50%;
+  top: calc(100% + 6px);
+  translate: -50% 0;
+  transform-origin: 50% 0;
+}
+
 .ts-site .site-av:focus-visible,
 .ts-site .site-av[data-pressed] {
   z-index: 1;
   scale: 1.14;
 }
 
+.ts-site .site-av:focus-visible::after,
+.ts-site .site-av[data-pressed]::after {
+  opacity: 1;
+  scale: 1;
+}
+
 @media (hover: hover) {
+  .ts-site .site-stack:hover {
+    --spread: 0.07em;
+  }
+
   .ts-site .site-av:hover {
     z-index: 1;
     scale: 1.14;
@@ -1285,134 +436,17 @@
 
   .ts-site .site-av:hover::after {
     opacity: 1;
-    visibility: visible;
+    scale: 1;
   }
 }
 
-.ts-site .site-av:focus-visible {
-  outline: 2px solid var(--pt-select);
-  outline-offset: 4px;
-}
-
-/* the flag: the editor's ink plate with the name in paper, at the pointer's lower right; under a
-   mark it hangs below the mark's middle. An agent's name is set in the code face. */
-.ts-site .site-av::after {
-  content: attr(data-name);
-  position: absolute;
-  left: 78%;
-  top: 92%;
-  height: 20px;
-  padding: 0 6px;
-  box-sizing: border-box;
-  border: 1px solid var(--pt-paper);
-  border-radius: var(--pt-radius-sm);
-  background: var(--pt-ink);
-  color: var(--pt-paper);
-  font: 500 12px/18px var(--site-text);
-  letter-spacing: 0;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.ts-site .site-av.is-agent::after {
-  left: 50%;
-  top: calc(100% + 6px);
-  translate: -50% 0;
-  font-family: var(--site-code);
-}
-
-.ts-site .site-av:focus-visible::after,
-.ts-site .site-av[data-pressed]::after {
-  opacity: 1;
-  visibility: visible;
-}
-
-/* a press: the figure clicks once, down and back, about its tip or its middle */
-.ts-site .site-av[data-pressed] {
-  animation: site-av-click var(--pt-dur-in) var(--pt-ease) 1;
-}
-
-@keyframes site-av-click {
-  40% {
-    scale: 0.86;
-  }
-}
-
-/* ---- the header as a text object (Kevin, 2026-11-12: "Build S"): the h1 inside the editor's
-   selection ring with its eight squares, as a text box the visitor has selected on a slide, and
-   Claude Code's caret after "agents" with its flag, as the editor draws an agent writing. The ring
-   and the squares are the selection blue, the one place the site draws it as a border (the chrome
-   lint's `select` list); the caret and its flag are the site accent, as the hero's live editor
-   draws an agent's caret (docs/SITE.md D5). The ring is a picture: it takes no pointer. ---- */
-
-.ts-site .site-sel {
-  position: relative;
-  display: inline-block;
-  max-width: 100%;
-  margin-top: 16px;
-}
-
-/* the ring 16 px outside the text, as the editor's text ring stands off its text
-   (packages/viewer/src/text-ring.ts) */
-.ts-site .site-sel-ring {
-  position: absolute;
-  inset: -16px;
-  border: 1px solid var(--pt-select);
-  pointer-events: none;
-}
-
-/* the eight squares, 9 px, each centred on the ring's line */
-.ts-site .site-sel-h {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  box-sizing: border-box;
-  border: 1px solid var(--pt-select);
-  background: var(--pt-paper);
-}
-
-.ts-site .site-sel-h[data-at^='n'] {
-  top: -5px;
-}
-
-.ts-site .site-sel-h[data-at^='s'] {
-  bottom: -5px;
-}
-
-.ts-site .site-sel-h[data-at$='w'] {
-  left: -5px;
-}
-
-.ts-site .site-sel-h[data-at$='e'] {
-  right: -5px;
-}
-
-.ts-site .site-sel-h[data-at='n'],
-.ts-site .site-sel-h[data-at='s'] {
-  left: calc(50% - 4.5px);
-}
-
-.ts-site .site-sel-h[data-at='e'],
-.ts-site .site-sel-h[data-at='w'] {
-  top: calc(50% - 4.5px);
-}
-
-/* the lead stands clear of the ring and of the flag under it (the two hidden press sentences sit
-   between them) */
-.ts-site .site-sel ~ .site-hero-row {
-  margin-top: 48px;
-}
-
-/* Claude Code's caret: a 3 px bar from under the baseline to the cap height; the bar blinks as the
-   editor's caret does, and the flag stays */
+/* Claude Code's caret after the last word: the bar blinks and the flag stays */
 .ts-site .site-caret {
   position: relative;
   display: inline-block;
-  width: 3px;
-  height: 0.8em;
-  margin-left: 0.03em;
+  width: max(2px, 0.035em);
+  height: 0.82em;
+  margin-left: 0.04em;
   vertical-align: -0.1em;
 }
 
@@ -1420,7 +454,8 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--site-accent);
+  border-radius: calc(2px * var(--ts-round));
+  background: var(--pt-accent-fill);
   animation: site-caret 1.1s steps(1) infinite;
 }
 
@@ -1430,230 +465,849 @@
   }
 }
 
-/* the flag under the caret, toward the line's start, as the editor hangs a caret's flag: the
-   accent plate with the agent's mark and its step in paper, the words from `data-flag` */
 .ts-site .site-caret-flag {
   position: absolute;
   right: 0;
-  /* under the descenders of "agents" */
-  top: calc(100% + 0.14em);
+  top: calc(100% + 0.1em);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 24px;
-  padding: 0 8px 0 6px;
-  border-radius: var(--pt-radius-sm);
-  background: var(--site-accent);
-  color: var(--pt-paper);
-  letter-spacing: 0;
-  white-space: nowrap;
+  padding: 0 10px 0 4px;
 }
 
-/* the flag keeps the title's size for its offset; its words are 14/24 */
 .ts-site .site-caret-flag::after {
   content: attr(data-flag);
-  font: 500 14px/24px var(--site-text);
+  font: var(--pt-weight) var(--pt-fs-sm) / 24px var(--pt-text);
 }
 
-/* the mark on a paper square, as the editor's flags carry an agent's mark */
 .ts-site .site-caret-flag .ts-agent-mark {
-  box-sizing: content-box;
-  width: 14px;
-  height: 14px;
-  padding: 2px;
-  background: var(--pt-paper);
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #ffffff;
 }
 
-/* ---- the footer (SiteFooter.tsx): on every site page and the docs ---- */
-
-.ts-site .site-foot {
-  margin-top: 160px;
-  padding-top: 64px;
+.ts-site .site-hero .t-lead {
+  max-width: 66ch;
+  /* clear of the caret's flag */
+  margin-top: 36px;
+  font-size: clamp(1.0625rem, min(1.4vw, 2.2svh), 1.75rem);
+  text-wrap: balance;
 }
 
-.ts-site .site-foot-top {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--site-gap);
-  row-gap: 48px;
-  align-items: start;
+.ts-site .site-hero .site-btns {
+  justify-content: center;
+  margin-top: 18px;
 }
 
-/* a heading read by assistive technology and not drawn */
-.ts-site .site-sr {
+/* ---- the live editors ---- */
+
+.ts-site .site-fig {
+  margin: 0;
+}
+
+/* the row of covers (HeroCovers.tsx): each one's place is its data-at, 0 in the middle */
+.ts-site .site-covers {
+  position: relative;
+  width: var(--cover);
+  margin: clamp(20px, 2.6svh, 48px) auto 0;
+}
+
+.ts-site .site-covers > .site-hero-box {
+  z-index: 1;
+}
+
+.ts-site .site-cover {
+  --side: 1;
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
+  inset: 0;
+  z-index: 2;
   overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  margin: 0;
+  padding: 0;
   border: 0;
+  border-radius: var(--pt-radius-lg);
+  background: var(--pt-tone);
+  cursor: pointer;
+  transition:
+    transform var(--pt-dur-room) var(--pt-spring),
+    translate var(--pt-dur-in) var(--pt-bounce),
+    opacity var(--pt-dur-out) var(--pt-ease),
+    visibility 0s;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.ts-site .site-foot-brand {
-  grid-column: 1 / span 4;
+.ts-site .site-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ts-site .site-cover[data-at^='-'] {
+  --side: -1;
+}
+
+.ts-site .site-cover:is([data-at='1'], [data-at='-1']) {
+  transform: translate(calc(var(--side) * (92% + var(--cover-gap))), 0) scale(0.84);
+}
+
+.ts-site .site-cover:is([data-at='2'], [data-at='-2']) {
+  transform: translate(calc(var(--side) * (176% + var(--cover-gap) * 2)), 0) scale(0.84);
+}
+
+/* the far side of the ring, where a cover changes sides out of sight */
+.ts-site .site-cover:is([data-at='3'], [data-at='-3']) {
+  visibility: hidden;
+  transform: translate(calc(var(--side) * (260% + var(--cover-gap) * 3)), 0) scale(0.84);
+  transition:
+    transform var(--pt-dur-room) var(--pt-spring),
+    visibility 0s var(--pt-dur-room);
+}
+
+.ts-site .site-cover[data-at='0'] {
+  z-index: 3;
+  transform: translate(0, 0) scale(1);
+  cursor: default;
+}
+
+/* once the editor under it stands in its theme, the middle cover settles onto the slide on the
+   stage, which hero-covers.ts measures, and clears */
+.ts-site .site-cover[data-landed] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(var(--slide-x, 0px), var(--slide-y, 0px)) scale(var(--slide-s, 1));
+  transition:
+    transform var(--pt-dur-room) var(--pt-spring),
+    opacity var(--pt-dur-in) var(--pt-ease) var(--pt-dur-in);
+}
+
+.ts-site .site-cover:focus-visible {
+  outline: 3px solid var(--pt-ink);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .ts-site .site-cover:is([data-at='1'], [data-at='-1']):hover {
+    translate: calc(var(--side) * -12px) 0;
+  }
+}
+
+.ts-site .site-hero-box,
+.ts-site .site-chapter-box {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  aspect-ratio: 2 / 1;
+  border-radius: var(--pt-radius-lg);
+  background: var(--pt-ground);
+  transition: background-color var(--pt-dur-room) var(--pt-ease);
+}
+
+.ts-site .site-hero-frame,
+.ts-site .site-chapter-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity var(--pt-dur-in) var(--pt-ease);
+}
+
+.ts-site .site-hero-box[data-state='live'] .site-hero-frame,
+.ts-site .site-hero-box[data-state='done'] .site-hero-frame,
+.ts-site .site-chapter-box[data-state='live'] .site-chapter-frame {
+  opacity: 1;
+}
+
+/* a capture in each appearance: the page shows the one the root names */
+.ts-site .site-pic,
+.ts-site .site-pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ts-site .site-hero-box .site-pic,
+.ts-site .site-hero-box .site-pic img {
+  height: 100%;
+}
+
+.ts-site .site-hero-box .site-pic img {
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.ts-site .site-pic.is-dark {
+  display: none;
+}
+
+:root[data-theme='dark'] .ts-site .site-pic.is-dark {
+  display: block;
+}
+
+:root[data-theme='dark'] .ts-site .site-pic.is-light {
+  display: none;
+}
+
+/* ---- the chapters: one piece of the product each, no two laid out the same ---- */
+
+.ts-site .site-chapter {
+  padding-top: clamp(96px, 13vw, 224px);
+}
+
+.ts-site .site-chapter-head {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 48px;
+}
+
+.ts-site .site-chapter .t-lead {
+  max-width: 30ch;
+}
+
+.ts-site .site-chapter .site-chapter-head + .site-fig,
+.ts-site .site-themes {
+  margin-top: clamp(28px, 3.2vw, 56px);
+}
+
+/* under its editor */
+.ts-site .site-chapter[data-chapter='features'] {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: clamp(28px, 3.2vw, 56px);
+}
+
+.ts-site .site-chapter[data-chapter='features'] .site-fig {
+  margin-top: 0;
+}
+
+/* beside its editor, which is as tall as the window lets it be */
+.ts-site .site-chapter[data-chapter='together'] {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+  gap: 48px;
+  align-items: end;
+}
+
+.ts-site .site-chapter[data-chapter='together'] .site-chapter-head {
+  display: grid;
   gap: 24px;
 }
 
-/* the lockup: the mark at 32 px and the word at 24/32 */
-.ts-site .site-foot .site-foot-lockup {
-  display: inline-flex;
+.ts-site .site-chapter[data-chapter='together'] .site-fig {
+  margin-top: 0;
+}
+
+.ts-site .site-chapter[data-chapter='together'] .site-chapter-box {
+  aspect-ratio: auto;
+  height: clamp(560px, 80vh, 860px);
+}
+
+/* the slideshow and the themes: one slide in the middle, as large as the window lets it be */
+.ts-site .site-chapter[data-chapter='present'] .site-chapter-head,
+.ts-site .site-chapter[data-chapter='themes'] .site-chapter-head {
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  color: var(--pt-ink);
-  text-decoration: none;
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 500;
+  text-align: center;
 }
 
-.ts-site .site-foot-cols {
-  grid-column: 5 / span 8;
+.ts-site .site-chapter[data-chapter='present'] .site-chapter-box,
+.ts-site .site-theme-stage {
+  width: min(100%, calc((100vh - var(--pt-title-h) - 48px) * 16 / 9));
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--pt-radius-slide);
+}
+
+/* ---- one slide in the nine themes (ThemeShow.tsx) ---- */
+
+.ts-site .site-theme-stage {
+  position: relative;
+  width: min(100%, calc((100vh - var(--pt-title-h) - 164px) * 16 / 9));
+  overflow: hidden;
+  background: var(--pt-ground);
+}
+
+.ts-site .site-theme-slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+.ts-site .site-theme-slide[data-shown] {
+  display: block;
+}
+
+.ts-site .site-theme-slide[data-shown='now'] {
+  z-index: 1;
+  animation: site-theme-in var(--pt-dur-room) var(--pt-ease) both;
+}
+
+/* the chosen slide opens over the last one from its left edge */
+@keyframes site-theme-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.ts-site .site-theme-dock {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: var(--site-gap);
-  row-gap: 32px;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 980px);
+  margin: 24px auto 0;
 }
 
-.ts-site .site-foot-cols ul {
-  list-style: none;
+.ts-site .site-theme .pt-tile-pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* the band round the chosen one stands on the room, not on a surface */
+.ts-site .site-theme[aria-pressed='true'] .pt-tile-pic {
+  box-shadow:
+    0 0 0 2px var(--pt-ground-deep),
+    0 0 0 5px var(--pt-ink);
+}
+
+/* ---- the head of /features, /about and /faq ---- */
+
+.ts-site .site-page-head {
+  padding-top: clamp(40px, 6vw, 112px);
+}
+
+.ts-site .site-page-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px 48px;
+  margin-top: clamp(24px, 2.6vw, 44px);
+}
+
+/* ---- a block of /features and /about: a heading, a figure, the words ---- */
+
+.ts-site .site-block {
+  padding-top: clamp(96px, 11vw, 184px);
+  scroll-margin-top: 0;
+}
+
+.ts-site .site-block-body {
+  margin-top: clamp(24px, 2.8vw, 48px);
+}
+
+.ts-site .site-block-text {
+  max-width: var(--site-measure);
+  margin: 0;
+  font-size: var(--pt-fs-xl);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.ts-site .site-block-text + .site-block-text {
+  margin-top: 16px;
+}
+
+.ts-site .site-feats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 36px 48px;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-.ts-site .site-foot-cols li + li {
-  margin-top: 8px;
+.ts-site .site-crop + .site-feats {
+  margin-top: clamp(32px, 3.4vw, 56px);
+}
+
+.ts-site .site-feats p {
+  max-width: 44ch;
+  margin: 6px 0 0;
+  color: var(--pt-ink-2);
+}
+
+.ts-site .site-feat-name {
+  margin: 0;
+  font: var(--pt-weight) var(--pt-fs-xl) / 1.3 var(--pt-display);
+}
+
+.ts-site .site-feat-name a,
+.ts-site .site-counts a {
+  text-decoration: none;
+}
+
+.ts-site .site-feat-name a:hover,
+.ts-site .site-counts a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* the chapters of the documentation a block or an answer leads to */
+.ts-site .site-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ts-site .site-more .pt-ib {
+  text-decoration: none;
+}
+
+.ts-site .site-more svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---- the counts of /features: a line of large numbers ---- */
+
+.ts-site .site-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px clamp(40px, 6vw, 112px);
+  margin: clamp(56px, 7vw, 120px) 0 0;
+}
+
+.ts-site .site-counts > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.ts-site .site-counts dt {
+  color: var(--pt-ink-2);
+  font-size: var(--pt-fs-lg);
+}
+
+.ts-site .site-counts dd {
+  margin: 0;
+  font: var(--pt-weight) clamp(3rem, 6.4vw, 7rem) / 1 var(--pt-display);
+  font-variant-numeric: var(--pt-numerals);
+}
+
+/* ---- a capture of the product at its own size at most ---- */
+
+.ts-site .site-crop {
+  max-width: var(--crop-w, none);
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--pt-radius-lg);
+}
+
+/* ---- /features: the product three ways in one row, one height for the three ---- */
+
+.ts-site .site-shots {
+  display: grid;
+  grid-template-columns: minmax(0, 320fr) minmax(0, 528fr) minmax(0, 480fr);
+  gap: 32px clamp(16px, 2vw, 32px);
+  max-width: 1440px;
+  margin-top: clamp(40px, 5vw, 88px);
+}
+
+.ts-site .site-shot {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: start;
+  min-width: 0;
+}
+
+/* the captures take the row's height, so the three end on one line */
+.ts-site .site-shot > .site-crop :is(.site-pic, img) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* the place is as wide before the picture as with it */
+.ts-site .site-shot > .site-crop {
+  width: 100%;
+}
+
+.ts-site .site-shot > .site-code > .site-term {
+  box-sizing: border-box;
+  height: 100%;
+}
+
+/* ---- code: the dark panel ---- */
+
+.ts-site .site-term {
+  padding: clamp(20px, 2.4vw, 36px);
+  border-radius: var(--pt-radius-lg);
+  background: var(--pt-panel-ink);
+  color: var(--pt-panel-text);
+}
+
+.ts-site .site-term pre {
+  margin: 0;
+  font: var(--pt-weight) clamp(13px, 1.25vw, 18px) / 1.8 var(--pt-mono);
+  white-space: pre-wrap;
+}
+
+.ts-site .site-term code {
+  font: inherit;
+}
+
+.ts-site .site-ln {
+  display: block;
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+.ts-site .site-ps {
+  color: var(--pt-panel-text-2);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ts-site .site-nw {
+  white-space: nowrap;
+}
+
+.ts-site .site-block-body :not(pre) > code,
+.ts-site .site-faq-a :not(pre) > code {
+  padding: 0.12em 0.4em;
+  border-radius: calc(7px * var(--ts-round));
+  background: var(--pt-tone);
+  font: var(--pt-weight) 0.9em / 1.4 var(--pt-mono);
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.ts-site code.is-short,
+.ts-site .site-keep {
+  white-space: nowrap;
+}
+
+/* ---- /about: the editor, and the viewer on a phone over its corner ---- */
+
+.ts-site .site-about-shots {
+  position: relative;
+  margin-top: clamp(32px, 3.4vw, 56px);
+  padding-bottom: clamp(0px, 4vw, 72px);
+}
+
+.ts-site .site-about-shots figure {
+  margin: 0;
+}
+
+.ts-site .site-about-editor {
+  overflow: hidden;
+  border-radius: var(--pt-radius-lg);
+}
+
+.ts-site .site-about-phone {
+  position: absolute;
+  right: clamp(16px, 4vw, 72px);
+  bottom: 0;
+  width: clamp(200px, 21vw, 340px);
+  overflow: hidden;
+  border-radius: var(--pt-radius-lg);
+  box-shadow: var(--pt-lift);
+}
+
+/* ---- /faq: the questions, and beside them the part of the product an answer is about ---- */
+
+.ts-site .site-faq-page {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 0 clamp(32px, 5vw, 96px);
+  align-items: start;
+}
+
+.ts-site .site-faq-page .site-page-head {
+  grid-column: 1 / -1;
+}
+
+.ts-site .site-faq {
+  display: grid;
+  gap: 4px;
+  margin: clamp(32px, 4vw, 72px) -20px 0;
+}
+
+.ts-site .site-faq-item {
+  border-radius: var(--pt-radius-md);
+  scroll-margin-top: calc(var(--pt-title-h) + 16px);
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-site .site-faq-item[open] {
+  background: var(--pt-tone);
+}
+
+.ts-site .site-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 20px;
+  border-radius: var(--pt-radius-md);
+  font: var(--pt-weight) clamp(1.125rem, 1.7vw, 1.75rem) / 1.25 var(--pt-display);
+  list-style: none;
+  cursor: pointer;
+  transition: background-color var(--pt-dur-tint) var(--pt-ease);
+}
+
+.ts-site .site-faq-item:not([open]) summary:hover {
+  background: var(--pt-tone);
+}
+
+.ts-site .site-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.ts-site .site-faq-item summary svg {
+  flex: none;
+  transition: rotate var(--pt-dur-in) var(--pt-spring);
+}
+
+.ts-site .site-faq-item[open] summary svg {
+  rotate: 180deg;
+}
+
+.ts-site .site-faq-a {
+  max-width: 68ch;
+  padding: 0 20px 24px;
+}
+
+.ts-site .site-faq-a p {
+  margin: 0 0 12px;
+}
+
+.ts-site .site-faq-a .site-more {
+  margin-top: 20px;
+}
+
+.ts-site .site-faq-aside {
+  position: sticky;
+  top: calc(var(--pt-title-h) + 24px);
+  margin-top: clamp(32px, 4vw, 72px);
+}
+
+.ts-site .site-faq-aside [hidden] {
+  display: none;
+}
+
+.ts-site .site-faq-aside > div {
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
+}
+
+.ts-site .site-shot-link {
+  margin-top: 12px;
+  margin-left: calc(var(--pt-ctl-h) * -0.4);
+  text-decoration: none;
+}
+
+.ts-site .site-shot-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---- the footer ---- */
+
+.ts-site .site-foot {
+  flex: none;
+  margin-top: clamp(120px, 14vw, 240px);
+  padding-bottom: 28px;
+  font-size: var(--pt-fs-lg);
 }
 
 .ts-site .site-foot a {
-  color: var(--pt-ink-2);
   text-decoration: none;
-  transition: color var(--pt-dur-tint) var(--pt-ease);
 }
 
 .ts-site .site-foot a:hover {
-  color: var(--site-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ts-site .site-foot-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 48px;
+}
+
+.ts-site .site-foot-lockup {
+  display: block;
+  line-height: 0;
+}
+
+.ts-site .site-foot-lockup .ts-mark {
+  width: clamp(64px, 9vw, 144px);
+  height: clamp(64px, 9vw, 144px);
+}
+
+.ts-site .site-foot-cols {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 32px clamp(32px, 4.4vw, 80px);
+}
+
+.ts-site .site-foot-cols ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ts-site .site-foot-cols a {
+  display: inline-block;
+  padding-block: 4px;
 }
 
 .ts-site .site-foot-base {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px 32px;
-  margin-top: 80px;
-  color: var(--pt-titanium);
-}
-
-/* the name across the window (SiteFooter.tsx): the field fills the band, the band's bottom is the
-   page's bottom */
-.ts-site .site-foot-word {
-  position: relative;
-  height: clamp(120px, 20vw, 400px);
-  margin-top: 48px;
-  overflow: clip;
+  gap: 16px;
+  margin-top: 72px;
+  color: var(--pt-ink-2);
+  font-size: var(--pt-fs);
 }
 
 .ts-site .site-foot-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 32px;
+  gap: 8px 24px;
   margin: 0;
 }
 
-/* the commit in Inter with tabular figures */
-.ts-site .site-foot-sha {
-  font-variant-numeric: var(--pt-numerals);
+.ts-site code.site-foot-sha {
+  font-family: var(--pt-mono);
 }
 
-/* the appearance switch: Light and Dark in one 6 px group, the current one in ink; the pressed
-   look reads html[data-theme], so it is right from the first paint */
-.ts-site .site-appear {
-  display: inline-flex;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--pt-hair);
-  border-radius: var(--pt-radius);
+/* the chosen appearance is drawn from the root's attribute, so it is right before any script */
+:root:not([data-theme='dark']) .ts-site .site-appear-opt[data-value='light'],
+:root[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
+  background: var(--pt-ink);
+  color: var(--pt-on-ink);
 }
 
-.ts-site .site-appear-opt {
+/* ---- Not found: the missing address as the selected object of an empty slide ---- */
+
+.ts-site .site-nf {
+  display: flex;
+  flex-direction: column;
+}
+
+.ts-site .site-nf-bar {
+  display: flex;
+  align-items: center;
+  height: var(--pt-title-h);
+}
+
+.ts-site .site-nf-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: 72px;
+  padding-bottom: calc(var(--pt-title-h) + 48px);
+}
+
+/* the address, under the ring's lower right corner as an agent's step is; its room is kept, since
+   only the browser knows the address */
+.ts-site code.site-nf-path {
+  position: absolute;
+  top: calc(100% + 24px);
+  right: -14px;
+  box-sizing: border-box;
+  max-width: 100%;
   height: 28px;
   padding: 0 12px;
-  border: 0;
-  border-radius: var(--pt-radius-sm);
-  background: none;
-  color: var(--pt-ink-2);
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color var(--pt-dur-tint) var(--pt-ease),
-    color var(--pt-dur-tint) var(--pt-ease);
+  overflow: hidden;
+  border-radius: calc(14px * var(--ts-round));
+  background: var(--pt-accent-fill);
+  color: var(--pt-accent-text);
+  font: var(--pt-weight) var(--pt-fs-sm) / 28px var(--pt-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: pt-fade-in var(--pt-dur-in) var(--pt-ease) both;
 }
 
-.ts-site .site-appear-opt:hover {
-  color: var(--pt-ink);
-}
-
-html[data-theme='light'] .ts-site .site-appear-opt[data-value='light'],
-html[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
-  background: var(--pt-ink);
-  color: var(--pt-paper);
-}
-
-/* ---- the layout breakpoint (BRAND_LAYOUT_MAX_PX, 1023 px): one column ---- */
+/* ---- under 1024 px ---- */
 
 @media (max-width: 1023px) {
-  .ts-site .site-hero-row .t-lead,
-  .ts-site .site-screen-head h2,
-  .ts-site .site-foot-brand,
-  .ts-site .site-foot-cols {
-    grid-column: 1 / -1;
+  .ts-site .site-bar-link.is-wide {
+    display: none;
   }
 
-  .ts-site .site-hero-act {
-    grid-column: 1 / -1;
-    justify-self: start;
-    align-items: flex-start;
-    margin-top: 24px;
+  .ts-site .site-shots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ts-site .site-shot > .site-crop :is(.site-pic, img) {
+    height: auto;
+  }
+
+  .ts-site .site-chapter[data-chapter='together'],
+  .ts-site .site-faq-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ts-site .site-chapter[data-chapter='together'] {
+    gap: 28px;
+  }
+
+  .ts-site .site-hero {
+    --cover: calc(100vw - 112px);
+    --cover-gap: 16px;
+  }
+
+  /* the editor's layout for a tablet needs the height */
+  .ts-site .site-hero-box,
+  .ts-site .site-chapter-box {
+    aspect-ratio: auto;
+    height: 700px;
+  }
+
+  .ts-site .site-chapter[data-chapter='present'] .site-chapter-box {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .ts-site .site-faq-aside {
+    position: static;
+    grid-row: 2;
+    margin-bottom: 0;
+  }
+
+  .ts-site .site-theme-dock {
+    gap: 8px;
+  }
+
+  .ts-site .site-foot-cols {
+    grid-template-columns: repeat(4, auto);
+    width: 100%;
+    justify-content: space-between;
   }
 }
 
-/* ---- a phone (BRAND_NARROW_MAX_PX, 720 px): 16 px margins and gutters ---- */
+/* ---- a phone ---- */
 
 @media (max-width: 720px) {
-  .ts-site {
-    --site-side: 16px;
-    --site-gap: 16px;
-    font-size: 16px;
-  }
-
-  .ts-site .t-display {
-    font-size: 36px;
-    line-height: 44px;
-  }
-
-  .ts-site .t-title {
-    font-size: 28px;
-    line-height: 36px;
-  }
-
-  .ts-site .t-head {
-    font-size: 20px;
-    line-height: 28px;
-  }
-
-  .ts-site .t-lead {
-    font-size: 18px;
-  }
-
   .ts-site .site-bar-nav,
   .ts-site .site-bar-signin {
     display: none;
@@ -1663,85 +1317,105 @@ html[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
     margin-left: auto;
   }
 
+  .ts-site .site-bar-new {
+    padding-inline: 12px;
+  }
+
+  /* "and agents" and its row of marks share the title's last line */
+  .ts-site .t-display {
+    font-size: clamp(1.75rem, 9.6vw, 4.5rem);
+  }
+
+  .ts-site .site-hero {
+    --cover: calc(100vw - 48px);
+    --cover-gap: 10px;
+  }
+
+  .ts-site .site-hero .t-display {
+    font-size: clamp(1.75rem, 9.6vw, 4.5rem);
+  }
+
   .ts-site .site-hero-copy {
-    padding-top: 24px;
+    padding-top: 12px;
   }
 
-  .ts-site .site-hero-row {
-    margin-top: 12px;
+  /* a neighbour's edge is 14 px wide, so its press reaches over the gap */
+  .ts-site .site-cover {
+    overflow: visible;
   }
 
-  /* the ring 10 px off the text, so it stays 6 px inside the window */
+  .ts-site .site-cover img {
+    border-radius: var(--pt-radius-lg);
+  }
+
+  .ts-site .site-cover::before {
+    content: '';
+    position: absolute;
+    inset: 0 -12px;
+  }
+
   .ts-site .site-sel {
-    margin-top: 10px;
+    margin: 10px 0 0 10px;
+    max-width: calc(100% - 20px);
   }
 
   .ts-site .site-sel-ring {
     inset: -10px;
   }
 
-  .ts-site .site-sel ~ .site-hero-row {
-    margin-top: 32px;
-  }
-
   .ts-site .site-caret-flag {
-    gap: 4px;
-    height: 20px;
-    padding: 0 6px 0 4px;
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
   }
 
-  .ts-site .site-caret-flag::after {
-    font-size: 12px;
-    line-height: 20px;
+  .ts-site main .site-btn {
+    height: 48px;
+    padding: 0 18px;
+    border-radius: calc(24px * var(--ts-round));
+    font-size: var(--pt-fs);
   }
 
-  .ts-site .site-caret-flag .ts-agent-mark {
-    width: 12px;
-    height: 12px;
+  .ts-site .site-chapter {
+    padding-inline: 8px;
   }
 
-  /* the two buttons on one row, so the stage of the editor below ends above the fold at 390 by
-     844 */
-  .ts-site .site-hero-act {
-    margin-top: 20px;
-    padding-top: 0;
+  .ts-site .site-chapter-head {
+    padding-inline: 8px;
   }
 
-  /* the phone's editor box: the full column, never taller than 72 percent of the screen, so a
-     thumb always has page outside the frame to scroll */
-  .ts-site .site-hero-box {
-    aspect-ratio: auto;
-    height: min(560px, 72svh);
+  .ts-site .site-hero-box,
+  .ts-site .site-chapter-box,
+  .ts-site .site-chapter[data-chapter='together'] .site-chapter-box {
+    height: 560px;
   }
 
-  /* the site pages' blocks and code panels (SiteBlock.tsx, CodePanel.tsx) */
-  .ts-site .site-screen {
-    padding-top: 96px;
+  /* the dock scrolls sideways, each slide the size of a finger's reach */
+  .ts-site .site-theme-dock {
+    grid-template-columns: repeat(9, 96px);
+    margin: 12px -8px 0;
+    padding: 8px;
+    width: auto;
+    overflow-x: auto;
   }
 
-  .ts-site .site-screen-head {
-    margin-bottom: 32px;
+  .ts-site .site-about-phone {
+    position: static;
+    width: auto;
+    margin-top: 12px;
+    box-shadow: none;
   }
 
-  .ts-site .site-term pre {
-    padding: 12px 12px 16px;
-    font-size: 12px;
+  .ts-site .site-faq {
+    margin-inline: -12px;
   }
 
-  .ts-site .site-foot {
-    margin-top: 112px;
-    padding-top: 48px;
+  .ts-site .site-faq-item summary {
+    padding: 14px 12px;
   }
 
-  .ts-site .site-foot-top {
-    row-gap: 40px;
-  }
-
-  /* the word at 20/28 */
-  .ts-site .site-foot .site-foot-lockup {
-    gap: 12px;
-    font-size: 20px;
-    line-height: 28px;
+  .ts-site .site-faq-a {
+    padding: 0 12px 20px;
   }
 
   .ts-site .site-foot-cols {
@@ -1749,119 +1423,53 @@ html[data-theme='dark'] .ts-site .site-appear-opt[data-value='dark'] {
   }
 
   .ts-site .site-foot-base {
-    flex-direction: column;
-    align-items: flex-start;
     margin-top: 48px;
-  }
-
-  .ts-site .site-foot-meta {
-    flex-direction: column;
   }
 }
 
-/* ---- a narrow phone (under 390 px): the bar's lockup draws its T alone ---- */
-
-/* The phone bar's row is 341 px wide: the lockup (110), the 24 px gap, the theme button (32), 8 px
-   and New Presentation (167). The column is the window less two 16 px sides, so the row overflows
-   under 373 px, and at 320 /faq, /home, /features and /about scrolled sideways by 37 px. The rule
-   starts at 389 px on purpose, 16 px above the overflow, as a margin for a fallback face wider
-   than Inter; from 373 to 389 px the word is hidden though it would fit. The lockup keeps its T
-   in a box and its link's name, and drops the word. The docs' bar draws no New Presentation on a
-   phone (docs.css) and keeps the word. */
+/* a narrow phone keeps the mark and drops the name */
 @media (max-width: 389px) {
-  .ts-site:not(.ts-docs) .site-lockup > span {
+  .ts-site:not(.ts-docs, .ts-notfound) .site-lockup > span {
     display: none;
   }
 }
 
+/* what a page does by itself stands still */
 @media (prefers-reduced-motion: reduce) {
-  .ts-site .site-btn,
-  .ts-site .site-bar-link,
-  .ts-site .site-foot a,
-  .ts-site .site-appear-opt,
-  .ts-site .site-hero-frame,
-  .ts-site .site-chapter-frame,
-  .ts-site .site-av {
-    transition: none;
-  }
-
-  /* the row keeps its place and the figures their size; the flag and the focus ring change at
-     once, and a press does not click */
-  .ts-site .site-stack:hover,
-  .ts-site .site-stack:has(.site-av:focus-visible) {
-    --spread: 0em;
-  }
-
-  .ts-site .site-av:hover,
-  .ts-site .site-av:focus-visible,
-  .ts-site .site-av[data-pressed] {
-    scale: none;
-    animation: none;
-  }
-
-  /* the caret stands still */
   .ts-site .site-caret::before {
     animation: none;
   }
+
+  .ts-site .site-stack {
+    --spread: 0em;
+  }
+
+  .ts-site .site-av {
+    scale: none;
+  }
 }
 
-/* ---- Not found (NotFoundPage.tsx): the missing address as a field across the window, faint,
-   and in full ink inside 404 ---- */
-
-.ts-site.ts-notfound {
-  display: flex;
-  flex-direction: column;
+:root[data-reduce-motion] .ts-site .site-caret::before {
+  animation: none;
 }
 
-.ts-site .site-nf {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+@media (prefers-contrast: more) {
+  .ts-site .site-hero-box,
+  .ts-site .site-chapter-box,
+  .ts-site .site-faq-item[open] {
+    outline: 1px solid var(--pt-ink);
+  }
 }
 
-.ts-site .site-nf-bar {
-  display: flex;
-  align-items: center;
-  height: var(--site-bar-h);
-}
+@media (forced-colors: active) {
+  .ts-site .site-sel-ring,
+  .ts-site .site-hero-box,
+  .ts-site .site-chapter-box {
+    outline: 2px solid CanvasText;
+  }
 
-/* the field: one row of 14 unit Katagami Mono every 18 units of the 1600 by 560 drawing, and 404
-   in Katagami Text at 800 and 600 units (their inline styles, NotFoundPage.tsx); the rows draw
-   faint across the field, the figures draw a faint ground and the rows draw in full ink inside
-   them */
-.ts-site .site-nf-fig {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-top: clamp(16px, 4vh, 48px);
-  fill: var(--pt-ink);
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.ts-site .site-nf-faint {
-  opacity: 0.09;
-}
-
-.ts-site .site-nf-ground {
-  opacity: 0.06;
-}
-
-/* the rows draw the address, which the client knows only after it hydrates (NotFoundPage.tsx
-   useDrawnPath): they fade in over the ground, and the field's box never moves */
-.ts-site .site-nf-rows-in {
-  opacity: 0;
-  transition: opacity var(--pt-dur-in) var(--pt-ease);
-}
-
-.ts-site .site-nf-fig[data-drawn] .site-nf-rows-in {
-  opacity: 1;
-}
-
-.ts-site .site-nf-copy {
-  padding-block: clamp(24px, 4vh, 48px) 96px;
-}
-
-.ts-site .site-nf-title {
-  margin: 0 0 24px;
+  .ts-site .site-appear-opt[aria-pressed='true'],
+  .ts-site .site-theme[aria-pressed='true'] .pt-tile-pic {
+    outline: 2px solid Highlight;
+  }
 }

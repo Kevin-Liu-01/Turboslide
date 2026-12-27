@@ -149,12 +149,12 @@ export function pagesR1f(): string[] {
       const facts = await signInBand(page);
       readings.push(`${width}: ${JSON.stringify(facts)}`);
       expect(facts, 'the window is open').not.toBeNull();
-      /* polish two, P2-A#4 (docs/POLISH-2.md 6.6): at most the 24 px padding under the last box,
+      /* polish two, P2-A#4 (docs/POLISH-2.md 6.6): at most the 28 px padding under the last box,
          no action row, and no error line on the methods (it is reserved only where a code answers) */
       expect(
         facts!.band,
-        `at most 24 px under the last box at ${width} (${facts!.band} px)`,
-      ).toBeLessThanOrEqual(25);
+        `at most 28 px under the last box at ${width} (${facts!.band} px)`,
+      ).toBeLessThanOrEqual(29);
       expect(facts!.actions, 'no action row').toBe(false);
       expect(facts!.dialog.right, 'the window is inside the viewport').toBeLessThanOrEqual(width);
       expect(facts!.state ?? '', 'the methods').toMatch(/^methods\./);
@@ -286,8 +286,7 @@ export function pagesR1f(): string[] {
     test.info().annotations.push({ type: 'hint and title', description: readings.join(' | ') });
   });
 
-  /* item 5: /decks draws ruled rows, and the trash one click away drew boxed cards with framed
-     Restore and Delete forever */
+  /* item 5: the trash draws the rows /decks draws, with no card, no frame and no line */
   row('decks.trash.ruled-rows', async ({ browser }) => {
     test.setTimeout(240_000);
     const { page, scratch } = await contextAt(browser, 1440, 900);
@@ -330,7 +329,6 @@ export function pagesR1f(): string[] {
           tag: row?.tagName ?? null,
           inRows: Boolean(row?.closest('table.ts-rows')),
           cards: document.querySelectorAll('.ts-trash-page .ts-hm-card').length,
-          rails: Boolean(document.querySelector('.ts-trash-page .ts-rails')),
           rowFrame: frame(row, ['Top', 'Right', 'Left']),
           rule:
             row === null
@@ -343,31 +341,31 @@ export function pagesR1f(): string[] {
           titleWidth: titleText ? Math.round(titleText.width) : null,
           restore: button(`trash.restore.${id}`),
           remove: button(`trash.delete.${id}`),
-          back: button('trash.back'),
           empty: button('trash.empty'),
           overflow: document.documentElement.scrollWidth - window.innerWidth,
         };
       }, deck);
       readings.push(`${width}: ${JSON.stringify(facts)}`);
-      expect(facts.inRows, `the deck is a ruled row of the rows table at ${width}`).toBe(true);
+      expect(facts.inRows, `the deck is a row of the rows table at ${width}`).toBe(true);
       expect(facts.cards, 'no boxed card').toBe(0);
-      expect(facts.rails, 'the page draws no rails').toBe(false);
       expect(facts.tag, 'a table row').toBe('TR');
-      expect(facts.rule, 'the row owns its 1 px rule').toBe('1px');
+      expect(facts.rule, 'the row draws no line').toBe('0px');
       expect(facts.rowFrame, 'the row draws no frame').toEqual([]);
-      expect(facts.thumb, 'the 64 by 36 framed thumbnail').toEqual([64, 36]);
+      expect(
+        (facts.thumb?.[0] ?? 0) / (facts.thumb?.[1] ?? 1),
+        `the thumbnail is the shape of a slide (${facts.thumb?.join(' by ')})`,
+      ).toBeCloseTo(16 / 9, 1);
       for (const [name, b] of [
         ['Restore', facts.restore],
         ['Delete forever', facts.remove],
-        ['Recent presentations', facts.back],
         ['Empty trash', facts.empty],
       ] as const) {
         expect(b, `${name} is drawn`).not.toBeNull();
         expect(b!.framed, `${name} is a text button without a frame at ${width}`).toEqual([]);
         expect(b!.right, `${name} is inside the viewport at ${width}`).toBeLessThanOrEqual(width);
       }
-      expect(facts.restore!.h, 'Restore is 32 px').toBe(32);
-      expect(facts.remove!.h, 'Delete forever is 32 px').toBe(32);
+      expect(facts.restore!.h, 'Restore is 40 px').toBe(40);
+      expect(facts.remove!.h, 'Delete forever is 40 px').toBe(40);
       expect(facts.titleWidth ?? 0, 'the title keeps room to read').toBeGreaterThanOrEqual(96);
       expect(facts.overflow, 'nothing crosses the viewport').toBeLessThanOrEqual(0);
     }

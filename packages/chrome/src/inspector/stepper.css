@@ -1,68 +1,54 @@
-/* The stepper: two 22px squares either side of a 64px number field, 22px tall like every
-   field in a 32px row (5px from the row's rule). The field draws the one --pt-hair box (ink
-   while focused); the buttons are .pt-ib icon squares and draw their border only on hover, as
-   every shell button does, so the three read as one control with one line. */
+/* Minus, the number, plus: three parts of the pill they stand in. */
 .ts-ctl-stepper {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  min-width: 0;
 }
 
-.ts-ctl-stepper .pt-ib.ts-ctl-step {
-  width: 22px;
-  height: 22px;
+.pt-ib.ts-ctl-step {
+  flex: 0 0 auto;
+  width: 32px;
+  height: calc(var(--pt-ctl-h) - 8px);
   padding: 0;
-  justify-content: center;
-  font-family: var(--pt-display);
-  font-size: 15px;
-  line-height: 1;
-  font-weight: 400;
+  border-radius: calc(var(--pt-radius) - 4px);
+  font-size: var(--pt-fs-lg);
+}
+
+.pt-ib.ts-ctl-step:hover:not(:disabled) {
+  background: var(--pt-tone-3);
 }
 
 .ts-ctl-number {
   appearance: textfield;
   -moz-appearance: textfield;
-  width: 64px;
-  height: 22px;
-  padding: 0 8px;
-  border: 1px solid var(--pt-field);
-  border-radius: var(--pt-radius);
-  background: var(--pt-paper);
-  color: var(--pt-ink);
-  font: 12px var(--pt-text);
-  font-variant-numeric: var(--pt-numerals);
-  text-align: right;
-  transition: border-color var(--pt-dur-tint) var(--pt-ease);
-}
-
-.ts-ctl-number::-webkit-outer-spin-button,
-.ts-ctl-number::-webkit-inner-spin-button {
-  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 46px;
+  min-width: 0;
+  height: calc(var(--pt-ctl-h) - 8px);
   margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--pt-radius) - 4px);
+  background: none;
+  color: var(--pt-ink);
+  font: var(--pt-weight) var(--pt-fs) var(--pt-text);
+  font-variant-numeric: var(--pt-numerals);
+  text-align: center;
 }
 
 .ts-ctl-number::placeholder {
-  color: var(--pt-titanium);
-}
-
-.ts-ctl-number:hover {
-  border-color: var(--pt-ink-2);
+  color: var(--pt-dim);
+  opacity: 1;
 }
 
 .ts-ctl-number:focus-visible {
-  outline: none;
-  border-color: var(--pt-ink);
+  outline: 2px solid var(--pt-ink);
+  outline-offset: -2px;
 }
 
-.ts-ctl-snap {
-  margin-left: 4px;
-  font-size: 11px;
-  color: var(--pt-titanium);
-  white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-ctl-number {
-    transition: none;
-  }
+.ts-ctl-unit {
+  flex: 0 0 auto;
+  margin: 0 4px 0 -4px;
+  color: var(--pt-dim);
+  font-size: var(--pt-fs-sm);
 }

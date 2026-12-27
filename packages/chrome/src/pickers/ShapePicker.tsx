@@ -18,18 +18,12 @@ import './Pickers.css';
 const tileTip = (name: string) => tipProps({ name });
 
 /**
- * The shape picker (gslides-parity SPEC-2 2.3, 4.1, 6.2): Google's four categories as glyph
- * grids, 8 tiles per row, every glyph drawn from the shape table's own `shapePath(48, 36)` and
- * nothing copied from Google. One category when the row names one (Insert > Shape > Arrows), all
- * four under their headings otherwise (Mask image, Change shape). The grid is one focusable
- * control with `gridcell` tiles named after the preset, the arrows walk it, Enter picks, and
- * ArrowLeft on the first column is left to the menu. The vector round (docs/archive/rounds/VECTOR.md 2.6): the
- * geometry interpreter answers `shapePath` for every preset, so every tile draws its own outline;
- * one `<path>` per tile still, since the joined `d` string carries every subpath of a multi path
- * preset. `columns` sets the tiles per row (8 in a menu plate; the panel's mask grid passes 7 so
- * it fits 320 px, the polish round item 42). The grid is named after its category when it draws one (Insert > Shape > Arrows reads
- * Arrows) and Shapes when it draws all four (Change shape, Mask image). The control id is the
- * caller's row (`insert.shape.gallery.grid`, `insert.shape.gallery.pick.hexagon`).
+ * The shape picker: four categories of tiles, every glyph drawn from the shape table's own
+ * `shapePath`. One category when the row names one (Insert > Shape > Arrows), all four under their
+ * headings otherwise (Mask image, Change shape). The grid is one focusable control with `gridcell`
+ * tiles named after the preset; the arrows walk it, Enter picks, and ArrowLeft on the first column
+ * is left to the menu. The control id is the caller's row (`insert.shape.gallery.grid`,
+ * `insert.shape.gallery.pick.hexagon`).
  */
 export type ShapePickerProps = {
   category?: ShapeCategory;
@@ -38,10 +32,7 @@ export type ShapePickerProps = {
   picked?: string;
   autoFocus?: boolean;
   control?: string;
-  /**
-   * Tiles per row: 8 in a menu plate, 7 inside the 320 px Format options panel (the polish
-   * round, docs/archive/rounds/POLISH.md item 42: the mask grid's eighth column was cut at the panel's edge).
-   */
+  /** tiles to a row: 8 in a menu plate, 6 inside the Format options panel */
   columns?: number;
 };
 
@@ -56,7 +47,7 @@ export function shapeTiles(category?: ShapeCategory): ShapePresetRow[] {
 
 function Glyph({ id }: { id: string }) {
   return (
-    <svg viewBox={`-2 -2 ${GLYPH_W + 4} ${GLYPH_H + 4}`} width={28} height={21} aria-hidden="true">
+    <svg viewBox={`-2 -2 ${GLYPH_W + 4} ${GLYPH_H + 4}`} width={30} height={23} aria-hidden="true">
       <path
         d={shapePath(id, GLYPH_W, GLYPH_H)}
         fill="none"
@@ -130,11 +121,7 @@ export function ShapePicker({
                 {SHAPE_CATEGORY_LABELS[each]}
               </p>
             ) : null}
-            <div
-              className="ts-picker-grid"
-              role="row"
-              style={{ gridTemplateColumns: `repeat(${columns}, 40px)` }}
-            >
+            <div className="ts-picker-grid" role="row" style={{ ['--cols' as string]: columns }}>
               {rows.map((row, i) => {
                 const at = start + i;
                 return (

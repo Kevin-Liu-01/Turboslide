@@ -117,6 +117,7 @@ import {
   forbiddenWordsIn,
   stubClause,
 } from '../packages/chrome/src/menus/strings.ts';
+import { hasMenus, menuIds, openMenu } from './probes/menus.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -547,7 +548,7 @@ function isPresenceChip(id, found) {
 
 async function openBarMenu(page, menuId) {
   await closeMenus(page);
-  await page.click(`[data-control="menubar.${menuId}"]`);
+  await openMenu(page, menuId);
   await page.waitForSelector('[role="menu"][data-level="0"]', { timeout: 5000 });
 }
 
@@ -861,7 +862,7 @@ async function setAdvancedTools(page, on, { quietMiss = false } = {}) {
   /* a page without the editor's menu bar (a view only page, the home page) has no row to click;
      say so rather than time out on the bar. A caller with a fallback page (setAdvancedToolsAnywhere)
      passes quietMiss: the miss is its expected first step and records no row */
-  if ((await page.$('[data-control="menubar.tools"]')) === null) {
+  if (!(await hasMenus(page))) {
     if (!quietMiss)
       fail('advanced', {
         id: 'tools.advancedTools',
@@ -1125,9 +1126,7 @@ async function walkMenus(page, ctx, tag) {
      read once and each absent menu is asserted absent (VERIFICATION F20: the default view's walk
      clicked menubar.extensions and timed out) */
   const drawn = visibleMenus(ctx).map((menu) => menu.id);
-  const barMenus = await page.$$eval('[data-control^="menubar."]', (els) =>
-    els.map((el) => el.getAttribute('data-control').slice('menubar.'.length)),
-  );
+  const barMenus = await menuIds(page);
   for (const menu of MENUS) {
     const shown = barMenus.includes(menu.id);
     const expected = drawn.includes(menu.id);
@@ -1537,7 +1536,7 @@ async function toggleState(page, setting) {
         return document.querySelector('.ts-notes-slot') !== null;
       case 'compact':
         /* the declared effect: the menu bar and the toolbar hide */
-        return (document.querySelector('.ts-menubar')?.getBoundingClientRect().height ?? 0) === 0;
+        return document.querySelector('[data-control="toolbar.menus"]')?.checkVisibility() !== true;
       case 'viewing':
         return st.edit;
       case 'appearance':
@@ -3161,7 +3160,7 @@ async function shellSnapshot(page) {
       filmstrip:
         (document.querySelector('[data-control="filmstrip"]')?.getBoundingClientRect().width ?? 0) >
         0,
-      menubar: (document.querySelector('.ts-menubar')?.getBoundingClientRect().height ?? 0) > 0,
+      menubar: document.querySelector('[data-control="toolbar.menus"]')?.checkVisibility() === true,
       panel:
         document.querySelector('.ts-rpanel [data-panel-title]')?.getAttribute('data-panel-title') ??
         null,
@@ -5483,7 +5482,7 @@ async function checkDitherSurfaces(page, states, deckId, tag) {
   const reopen = async () => {
     await closeOverlays(page).catch(() => null);
     await page.keyboard.press('Escape');
-    await page.click('[data-control="menubar.slide"]');
+    await openMenu(page, 'slide');
     await page.waitForSelector('[role="menu"][data-level="0"]', { timeout: 5000 });
     await page.click('[data-menu-item="slide.changeBackground"]');
     return waitFor(() => page.$('[data-control="dialog.background"]'), { timeout: 10_000 });
@@ -5681,9 +5680,7 @@ async function walkRoleMenus(page, ctx, tag) {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(150);
   }
-  const barMenus = await page.$$eval('[data-control^="menubar."]', (els) =>
-    els.map((el) => el.getAttribute('data-control').slice('menubar.'.length)),
-  );
+  const barMenus = await menuIds(page);
   for (const menu of MENUS) {
     const shown = barMenus.includes(menu.id);
     const expected = isPresent(menu, ctx);
@@ -5865,7 +5862,7 @@ async function roleStates(page, browser, deckId, tag) {
       const viewOnly = await viewer.$('[data-control="toolbar.viewOnly"]');
       const viewOnlyText = viewOnly ? (await viewOnly.textContent())?.trim() : null;
       const modeMenu = await viewer.$$('[data-menu-item="view.mode"]');
-      const editMenu = await viewer.$$('[data-control="menubar.edit"]');
+      const editMenu = (await menuIds(viewer)).filter((id) => id === 'edit');
       const vstate = await state(viewer).catch(() => ({}));
       (mode === 'viewing' ? pass : fail)(section, {
         id: 'viewer.mode',
@@ -6009,7 +6006,7 @@ async function roleStates(page, browser, deckId, tag) {
           evidence: `${viewOnly.length} View only button(s)`,
         });
         /* Insert > Comment is live: the row is enabled and opens the card */
-        const insertMenu = await commenter.$('[data-control="menubar.insert"]');
+        const insertMenu = (await menuIds(commenter)).includes('insert');
         if (!insertMenu)
           fail(section, {
             id: 'insert.comment.live',
@@ -6211,10 +6208,8 @@ try {
       bottom: [...document.querySelectorAll('[data-control="bottombar"] [data-control]')].map(
         (el) => el.getAttribute('data-control'),
       ),
-      menus: [...document.querySelectorAll('[data-control^="menubar."]')].map((el) =>
-        el.textContent.trim(),
-      ),
     }));
+    first.menus = await menuIds(page);
     const firstChecks = [
       ['address /new', first.url === '/new'],
       [`title "${TITLE_ROW.untitled}"`, first.title === TITLE_ROW.untitled],
@@ -6232,7 +6227,7 @@ try {
       [
         'the menus of the default view in order',
         JSON.stringify(first.menus) ===
-          JSON.stringify(visibleMenus(DEFAULT_MENU_CONTEXT).map((m) => m.label)),
+          JSON.stringify(visibleMenus(DEFAULT_MENU_CONTEXT).map((m) => m.id)),
       ],
       [
         'the bottom bar: the panel chevron, the view buttons only with Grid view present',

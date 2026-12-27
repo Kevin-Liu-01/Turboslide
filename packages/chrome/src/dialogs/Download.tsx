@@ -18,24 +18,22 @@ import { Select } from '../Select';
 import { tipProps } from '../Tooltip';
 
 /**
- * Download (gslides-parity SPEC 0.22, 6.7, 12 "Dialogs"; docs/archive/rounds/PRODUCT.md section 2 ranks 8, 11
- * and 21): three ways in, one component.
+ * Download: three ways in, one component.
  *
  * File > Download > PDF Document starts the download at once from the menu row, with no dialog:
- * the export card (ExportCard.tsx, docs/REBUILD.md R9) names the file, reads the progress
+ * the export card names the file, reads the progress
  * ("Preparing your PDF, slide 3 of 6") and then the page count with a Details action, and this
  * component draws nothing while it runs. File > Download >
  * Microsoft PowerPoint (.pptx) does the same in the Perfect mode when the deck holds no table and
  * no chart; when it holds either the row opens the dialog with Editable text preselected and one
- * sentence above the modes saying why (the Perfect mode writes a table and a chart as a picture,
- * audit-seller 11). The row Download options (`options`) opens the whole dialog: the Perfect and
+ * sentence above the modes saying why. The row Download options (`options`) opens the whole dialog: the Perfect and
  * Editable text pair with one sentence under each, Include speaker notes (off), Include skipped
  * slides (off), More options (Light, Dark or Both defaulting to the deck's appearance, fonts Exact
  * or Standard, Embed fonts, Headings as pictures), Download; the dialog closes itself when the
  * file is saved and the snackbar names the file. For a PDF the dialog carries no mode pair, no
  * More options and no Include speaker notes: the PDF builder (packages/export/src/pdf/build.ts)
  * prints one page per slide and never the notes, so the box is offered only where the file
- * carries them (docs/FOCUS.md rank 24, `export.pdf.notes-honest`). The notes and skipped slides
+ * carries them. The notes and skipped slides
  * defaults are the deliberate departure of SPEC 0.23.
  *
  * The estimate (rank 8) is the measured seconds per slide of the last export on this browser,
@@ -139,7 +137,7 @@ export function progressSentence(
   const line = progress?.line ?? progress?.label ?? '';
   const perSlide = /slide\s+\d+\s+of\s+\d+/i.exec(line);
   if (perSlide !== null) return `${preparingHead(format)}, ${perSlide[0].toLowerCase()}`;
-  /* no estimate (docs/archive/rounds/POLISH.md item 87; audit-pages item 45): the sentence promised "about 10
+  /* no estimate: the sentence promised "about 10
      seconds for 2 slides" and the file came at 7 s */
   return preparingHead(format);
 }
@@ -187,7 +185,7 @@ export function downloadFileNames(
   return [downloadFileName(title, deckId, format, { ...(mode === undefined ? {} : { mode }) })];
 }
 
-/** One row of the report an export in flight carries (docs/archive/rounds/FEATURES.md 5.5; build/b1.md R6). */
+/** One row of the report an export in flight carries. */
 export type ExportReportRow = { id: string; text: string };
 
 /**
@@ -274,7 +272,7 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
     }).join(' and ');
 
   /** Tells the seller the file is saved on the export card: the name, the pages, and Details when
-      the report exists (rank 8; docs/REBUILD.md R9). */
+      the report exists. */
   const announceSaved = (name: string) => {
     const show = input.export?.onShowReport;
     showExportJob({
@@ -310,7 +308,7 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
         ...(format === 'pptx' && chosen.raster ? { headings: 'raster' } : {}),
         ...(chosen.skipped ? { includeSkipped: true } : {}),
         ...(format === 'pptx' && chosen.notes ? { includeNotes: true } : {}),
-        /* the vector round (docs/archive/rounds/VECTOR.md 4.6, 6.2): an svg picture exports as vector by the
+        /* the vector round: an svg picture exports as vector by the
            header's default; the parked control alone selects the PNG blip, and no key is sent
            otherwise so the header's default applies */
         ...(isParked('export.svg.vector', settings) ? { svgVector: false } : {}),
@@ -325,7 +323,7 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
         shell.closeDialog();
       })
       .catch((err: unknown) => {
-        /* one sentence for a refused download (docs/archive/rounds/POLISH.md item 82): the store's and the
+        /* one sentence for a refused download: the store's and the
            worker's words stay in the console */
         console.error(`turboslide download: the ${format} export was refused`, err);
         const sentence = DOWNLOAD_WORDS.notMade(format);
@@ -338,7 +336,7 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
       });
   };
 
-  /* the direct path starts at once and speaks through the export card alone (docs/REBUILD.md R9):
+  /* the direct path starts at once and speaks through the export card alone:
      the file's name and the progress sentence, no percentage */
   useMountEffect(() => {
     if (!direct) return;
@@ -375,8 +373,7 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
     updateExportJob({ line: progressSentenceNow });
   }, [progressSentenceNow]);
 
-  /* the report rows of an export in flight (the features round, ship two, docs/archive/rounds/FEATURES.md 5.5;
-     build/b1.md R6): the route's `progress.rows` name what the export waited for ("2 shaders had
+  /* the report rows of an export in flight: the route's `progress.rows` name what the export waited for ("2 shaders had
      no frame; the export waited 8 s for them"); the dialog draws each under the progress sentence
      and the direct path says each new row once */
   const reportRows = useMemo(() => exportReportRows(progress), [progress]);
@@ -398,7 +395,7 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
     <Dialog
       title={options ? 'Download options' : DIALOGS.download.title}
       onClose={shell.closeDialog}
-      width={520}
+      width={600}
       /* the control names the file type in the dialog (the drivers of every PDF and PowerPoint row
          read `dialog.download.pdf` and `dialog.download.pptx`), the row `file.download.options` the way in */
       control={`dialog.download.${format}`}
@@ -421,7 +418,7 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
     >
       {options ? (
         <div
-          className="ts-dialog-modes ts-dialog-types"
+          className="pt-seg ts-dialog-tabs"
           role="radiogroup"
           aria-label="File type"
           data-control="dialog.download.type"
@@ -432,14 +429,13 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
               type="button"
               role="radio"
               aria-checked={format === type.format}
-              className={cn('ts-dialog-mode', format === type.format && 'is-on')}
+              className={cn('pt-ib', format === type.format && 'is-on')}
               data-control={`dialog.download.type.${type.format}`}
               disabled={running}
               onClick={() => setFormat(type.format)}
               {...tipProps({ name: type.label, doc: type.doc })}
             >
-              <b>{type.label}</b>
-              {type.doc}
+              <span className="pt-lb">{type.label}</span>
             </button>
           ))}
         </div>
@@ -478,7 +474,7 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
         </div>
       ) : (
         <p>
-          One slide per page, 13.333 by 7.5 inches. The speaker notes are not in the PDF; File &gt;
+          One slide per page, 13.333 by 7.5 inches. The speaker notes are not in the PDF. File &gt;
           Print settings and preview prints them under each slide
         </p>
       )}
@@ -487,6 +483,7 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
           label={DIALOGS.download.includeNotes}
           checked={notes}
           onChange={setNotes}
+          asSwitch
           control="dialog.download.includeNotes"
           doc="The speaker notes travel with the file"
         />
@@ -495,6 +492,7 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
         label={DIALOGS.download.includeSkipped}
         checked={skipped}
         onChange={setSkipped}
+        asSwitch
         control="dialog.download.includeSkipped"
         doc="Skipped slides are left out unless checked"
       />
@@ -507,42 +505,44 @@ export function DownloadDialog({ format: rowFormat, options = false }: DownloadD
             {DIALOGS.download.more}
           </summary>
           <div>
-            <label className="ts-dialog-field">
-              <span className="ts-dialog-field-label">Appearance</span>
-              <Select
-                value={theme}
-                options={[
-                  { value: 'light', label: 'Light' },
-                  { value: 'dark', label: 'Dark' },
-                  { value: 'both', label: 'Both' },
-                ]}
-                label="Appearance"
-                control="dialog.download.theme"
-                onChange={setTheme}
-                tip={{ name: 'Appearance', doc: 'Light, Dark, or one file of each' }}
-              />
-            </label>
-            <label className="ts-dialog-field">
-              <span className="ts-dialog-field-label">Fonts</span>
-              <Select<ExportFontSet>
-                value={fonts}
-                options={[
-                  {
-                    value: 'standard',
-                    label: 'Standard',
-                    description: 'Uses the names Inter installs under',
-                  },
-                  { value: 'exact', label: 'Exact', description: 'Keeps one face per text size' },
-                ]}
-                label="Fonts"
-                control="dialog.download.fonts"
-                onChange={setFonts}
-                tip={{
-                  name: 'Fonts',
-                  doc: 'Standard uses the names Inter installs under; Exact keeps one face per text size',
-                }}
-              />
-            </label>
+            <div className="ts-dialog-pair">
+              <label className="ts-dialog-field">
+                <span className="ts-dialog-field-label">Appearance</span>
+                <Select
+                  value={theme}
+                  options={[
+                    { value: 'light', label: 'Light' },
+                    { value: 'dark', label: 'Dark' },
+                    { value: 'both', label: 'Both' },
+                  ]}
+                  label="Appearance"
+                  control="dialog.download.theme"
+                  onChange={setTheme}
+                  tip={{ name: 'Appearance', doc: 'Light, Dark, or one file of each' }}
+                />
+              </label>
+              <label className="ts-dialog-field">
+                <span className="ts-dialog-field-label">Fonts</span>
+                <Select<ExportFontSet>
+                  value={fonts}
+                  options={[
+                    {
+                      value: 'standard',
+                      label: 'Standard',
+                      description: 'Uses the names Inter installs under',
+                    },
+                    { value: 'exact', label: 'Exact', description: 'Keeps one face per text size' },
+                  ]}
+                  label="Fonts"
+                  control="dialog.download.fonts"
+                  onChange={setFonts}
+                  tip={{
+                    name: 'Fonts',
+                    doc: 'Standard uses the names Inter installs under; Exact keeps one face per text size',
+                  }}
+                />
+              </label>
+            </div>
             <DialogCheck
               label="Embed fonts"
               checked={embed}

@@ -42,29 +42,31 @@ describe('the CSS checks', () => {
     expect(rulesOf('html { scroll-behavior: auto; }')).toEqual([]);
   });
 
-  test('css/radius passes the ladder and reads every other corner', () => {
+  test('css/radius passes a rung and arithmetic over --ts-round, and reads a bare length', () => {
     expect(
       rulesOf(
-        '.a { border-radius: 0 } .b { border-radius: 50% } .c { border-radius: var(--pt-radius) } .d { border-top-left-radius: calc(var(--pt-radius) - 1px) } .e { border-radius: var(--pt-radius, 6px) }',
+        '.a { border-radius: 0 } .b { border-radius: 50% } .c { border-radius: var(--pt-radius-pill) } .d { border-top-left-radius: calc(var(--pt-radius-slide) + 1px) } .e { border-radius: calc(12px * var(--ts-round)) } .f { border-radius: calc(var(--pt-ctl-h) / 2 * var(--ts-round)) }',
       ),
     ).toEqual([]);
     expect(rulesOf('.a { border-radius: 4px }')).toEqual(['css/radius']);
+    expect(rulesOf('.a { border-radius: calc(var(--pt-ctl-h) / 2) }')).toEqual(['css/radius']);
     expect(rulesOf('.a { --ts-card-radius: 4px }')).toEqual(['css/radius']);
-    expect(rulesOf(':root { --pt-radius: 6px }')).toEqual([]);
-    /* the two named exceptions left in DR-D1#5: Slideshow and the search key chip draw the
-       ladder's tokens, so their old literals are findings in their own files too */
+    expect(rulesOf(':root { --pt-radius: 14px; --pt-radius-pill: 999px }')).toEqual([]);
+  });
+
+  test('css/no-line reads a visible border and passes what the system or a slide needs', () => {
+    expect(rulesOf('.a { border: 1px solid var(--pt-ink) }')).toEqual(['css/no-line']);
+    expect(rulesOf('.a { border-top: 1px dashed currentColor }')).toEqual(['css/no-line']);
+    expect(rulesOf('.a { border-inline-end: 2px solid red }')).toEqual(['css/no-line']);
+    expect(rulesOf('.a { border: 0 } .b { border: 2px solid transparent }')).toEqual([]);
     expect(
-      rulesOf('.ts-title-slideshow { border-radius: 8px }', 'packages/chrome/src/TitleRow.css'),
-    ).toEqual(['css/radius']);
-    expect(
-      rulesOf('.pt-search-kbd { border-radius: 4px }', 'packages/chrome/src/Toolbar.css'),
-    ).toEqual(['css/radius']);
-    expect(
-      rulesOf(
-        '.ts-title-slideshow { border-radius: var(--pt-radius) } .pt-kbd { border-radius: var(--pt-radius-sm) } .pt-window { border-radius: var(--pt-radius-lg) }',
-        'packages/chrome/src/TitleRow.css',
-      ),
+      rulesOf('@media (forced-colors: active) { .a { border: 1px solid CanvasText } }'),
     ).toEqual([]);
+    expect(rulesOf('@media print { .a { border-top: 1px solid #ccc } }')).toEqual([]);
+    /* a named line passes in its own file alone */
+    const outline = '.ts-remote-outline { border: 2px solid var(--ts-hue) }';
+    expect(rulesOf(outline, 'packages/chrome/src/presence/presence.css')).toEqual([]);
+    expect(rulesOf(outline)).toEqual(['css/no-line']);
   });
 
   test('css/mono-outside-code passes code elements and the named code surfaces alone', () => {
@@ -76,15 +78,21 @@ describe('the CSS checks', () => {
     expect(rulesOf('.ts-x code, .ts-y { font-family: monospace }')).toEqual([
       'css/mono-outside-code',
     ]);
-    /* a named surface passes in its own file alone: the lint panel's rule ids (config.ts) */
+    /* a named surface passes in its own file alone: the raw JSON field (config.ts) */
     expect(
-      rulesOf('.ts-lint-rule { font-family: var(--pt-mono) }', 'packages/chrome/src/LintPanel.css'),
+      rulesOf(
+        'textarea.pt-field.ts-ctl-json-field { font-family: var(--pt-mono) }',
+        'packages/chrome/src/inspector/json.css',
+      ),
     ).toEqual([]);
-    expect(rulesOf('.ts-lint-rule { font-family: var(--pt-mono) }')).toEqual([
+    expect(rulesOf('textarea.pt-field.ts-ctl-json-field { font-family: var(--pt-mono) }')).toEqual([
       'css/mono-outside-code',
     ]);
     expect(
-      rulesOf('.ts-lint-head { font-family: var(--pt-mono) }', 'packages/chrome/src/LintPanel.css'),
+      rulesOf(
+        '.ts-ctl-json { font-family: var(--pt-mono) }',
+        'packages/chrome/src/inspector/json.css',
+      ),
     ).toEqual(['css/mono-outside-code']);
     expect(rulesOf(':root { --pt-mono: ui-monospace, Menlo, monospace }')).toEqual([]);
   });
@@ -146,20 +154,16 @@ describe('the CSS checks', () => {
 
   test('css/single-rail reads the retired outer rail', () => {
     expect(rulesOf('.a { left: calc(-1 * var(--tc-rail-outer)) }')).toEqual(['css/single-rail']);
-    expect(rulesOf('.ts-rail-outer { border-inline: 1px solid var(--pt-hair) }')).toEqual([
-      'css/single-rail',
-    ]);
-    expect(rulesOf('.ts-rail { border-inline: 1px solid var(--pt-hair) }')).toEqual([]);
+    expect(rulesOf('.ts-rail-outer { inline-size: 1px }')).toEqual(['css/single-rail']);
+    expect(rulesOf('.ts-rail { inline-size: 1px }')).toEqual([]);
   });
 
-  test('css/radius takes the ladder of the design round: the three rungs and a rung less an inset', () => {
+  test('css/radius takes a rung less an inset, corner by corner, and no unknown rung', () => {
     expect(
       rulesOf(
-        '.a { border-radius: var(--pt-radius-sm) } .b { border-radius: var(--pt-radius-lg) } .c { border-radius: calc(var(--pt-radius-lg) - 1px) } .d { border-radius: var(--pt-radius-sm) var(--pt-radius-sm) 0 0 }',
+        '.c { border-radius: calc(var(--pt-radius-lg) - 1px) } .d { border-radius: var(--pt-radius-sm) var(--pt-radius-md) 0 0 }',
       ),
     ).toEqual([]);
-    expect(rulesOf(':root { --pt-radius-sm: 4px; --pt-radius-lg: 8px }')).toEqual([]);
-    expect(rulesOf('.a { border-radius: 8px }')).toEqual(['css/radius']);
     expect(rulesOf('.a { border-radius: var(--pt-radius-xl) }')).toEqual(['css/radius']);
   });
 

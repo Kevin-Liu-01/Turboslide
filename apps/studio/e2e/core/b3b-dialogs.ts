@@ -114,8 +114,8 @@ export function shareChromeRows(): string[] {
     expect(first!.prompt, 'the dialog opens without a name prompt').toBe(false);
     expect(first!.ruled.length, 'the rows are drawn').toBeGreaterThan(0);
     expect(
-      first!.ruled.every((w) => w >= 1),
-      'each row draws its line',
+      first!.ruled.every((w) => w === 0),
+      'no row draws a line',
     ).toBe(true);
     expect(first!.framed, 'no framed box in the first stage').toEqual([]);
     expect(opened!.framed, 'no framed box behind More').toEqual([]);
@@ -145,9 +145,10 @@ export function presentChromeRows(): string[] {
         return { x: r.x, y: r.y, right: r.right, bottom: r.bottom };
       };
       const status = box(document.querySelector('.ts-presenter-link'));
-      const buttons = [
-        ...document.querySelectorAll('.ts-presenter-timer .ts-presenter-text-btn'),
-      ].map((el) => ({ word: (el.textContent ?? '').trim(), box: box(el) }));
+      const buttons = [...document.querySelectorAll('.ts-presenter-timer button')].map((el) => ({
+        word: (el.textContent ?? '').trim(),
+        box: box(el),
+      }));
       const crosses = (a: ReturnType<typeof box>, b: ReturnType<typeof box>) =>
         a !== null &&
         b !== null &&

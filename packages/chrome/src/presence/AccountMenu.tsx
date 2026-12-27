@@ -51,7 +51,7 @@ export function AccountMenu({
       className="ts-account-menu"
       header={
         <div className="ts-account-head" data-control="account.sentence">
-          <IdentityChip identity={identity} size={24} self />
+          <IdentityChip identity={identity} size={32} self />
           <span className="ts-account-words">
             <span className="ts-account-name">
               {identity.name ?? identity.label}

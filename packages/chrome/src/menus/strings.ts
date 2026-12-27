@@ -9,24 +9,13 @@
  */
 import { AUTH_WORDS } from '../auth/auth-words.ts';
 import { DIALOGS } from './dialog-words.ts';
-import { HOME, TITLE_ROW } from './page-words.ts';
+import { HOME, STUB_PREFIX, TITLE_ROW, stubClause } from './page-words.ts';
 
 // the title row's and the home page's words live in ./page-words.ts (hardening HR-PC#2): the page
 // titles of the route files read them there without the rest of this file, which every route
 // would otherwise load. The dialog words live in ./dialog-words.ts for the same reason: the
 // chrome's Dialog and its confirms read them there
-export { DIALOGS, HOME, TITLE_ROW };
-
-/** The first sentence of every stub tooltip (SPEC "How to read this specification", Later). */
-export const STUB_PREFIX = 'Not available in Turboslide yet';
-
-/**
- * The tooltip sentence of a Later item: the prefix, then one clause saying what would make it
- * available. `reason` is the clause without a trailing period.
- */
-export function stubClause(reason: string): string {
-  return `${STUB_PREFIX}. ${reason}`;
-}
+export { DIALOGS, HOME, STUB_PREFIX, TITLE_ROW, stubClause };
 
 /** The toolbar form of the stub (SPEC 3.1 rows 13 and 17): the label, a middle dot, the sentence. */
 export function stubTooltip(label: string, reason: string): string {
@@ -389,7 +378,7 @@ export const PROMPTS = {
 export const SNACKBARS = {
   slideDeleted: 'Slide deleted',
   slidesDeleted: (count: number) => `Deleted ${count} slides`,
-  movedToTrash: 'Moved to trash',
+  movedToTrash: HOME.movedToTrash,
   appliedLayout: (layout: string, count: number, things: string) =>
     `Applied ${layout}. ${count} ${things} did not fit this layout`,
   rowAdded: 'Row added',
@@ -399,7 +388,7 @@ export const SNACKBARS = {
   skipped: (count: number) => `Skipped ${count} slides`,
   retiredLetter: (letter: string, item: string, menu: string) =>
     `${letter} now ${item} from the ${menu} menu`,
-  undo: 'Undo',
+  undo: HOME.undo,
   pdfUnavailable: 'This studio can’t make a PDF yet. Use Print, then Save as PDF',
   audienceTools: 'Turboslide has no audience tools',
   /* an Insert row on a slide whose layout has no place for blocks (a Title slide, a Statement) */
@@ -615,11 +604,11 @@ export const FORMAT = {
     right: 'Right',
     valign: 'Vertical alignment',
     middle: 'Middle',
-    paddingNote:
-      'Padding and vertical alignment apply to a box, shape or text box placed on the slide',
   },
   text: {
     lineSpacing: 'Line spacing',
+    linePreset: 'Line preset',
+    default: 'Default',
     single: 'Single',
     double: 'Double',
     custom: 'Custom',
@@ -878,6 +867,8 @@ export const PANELS = {
     showValues: 'Show values',
     addSeries: 'Add series',
     addCategory: 'Add category',
+    addSeriesButton: 'Add Series',
+    addCategoryButton: 'Add Category',
     remove: 'Remove',
     series: (n: number) => `Series ${n}`,
     category: (n: number) => `Category ${n}`,

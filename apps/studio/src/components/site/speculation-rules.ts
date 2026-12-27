@@ -1,5 +1,5 @@
 /**
- * /home's Speculation Rules (gslides-parity SPEC-4 0.42) as the browser reads them (Chrome and
+ * /home's Speculation Rules as the browser reads them (Chrome and
  * Edge; others ignore the script): `prerender` for /new at `moderate` eagerness, `prefetch` for
  * /decks and /deck/gt-brand, and every page of this origin a link names once the pointer rests on
  * it, because the static page's links are document navigations (docs/SITE.md D13). The text is a

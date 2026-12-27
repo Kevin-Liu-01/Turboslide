@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { expect, test } from '@playwright/test';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
+import { openMenu } from './open-menu';
 
 // Comments (gslides-parity SPEC-3 5.3 to 5.6, section 14, 16.3 `comments.spec.ts`; research 08
 // section 11): two browser contexts on one scratch deck. A adds a comment on a block through the
@@ -130,7 +131,7 @@ async function setAdvancedTools(page: Page, on: boolean): Promise<void> {
           .settings?.['advancedTools'] === true,
     );
   if ((await read()) === on) return;
-  await page.locator('[data-control="menubar.tools"]').click();
+  await openMenu(page, 'tools');
   await page.locator('[data-control="menu.tools.advancedTools"]').click();
   await expect.poll(read, { timeout: 5000 }).toBe(on);
   if ((await page.locator('#ts-menu-tools').count()) > 0) await page.keyboard.press('Escape');
@@ -269,7 +270,7 @@ test('a comment with a mention reaches the other browser within 2 s: the marker,
      product's own row (3.1) */
   await setAdvancedTools(pageA, true);
   const setDisplay = async (id: string) => {
-    await pageA.locator('[data-control="menubar.view"]').click();
+    await openMenu(pageA, 'view');
     await pageA.locator('[data-menu-item="view.comments"]').hover();
     await pageA.locator(`[data-menu-item="${id}"]`).click();
   };
@@ -380,7 +381,7 @@ async function trashForever(page: Page, deckId: string): Promise<void> {
     await page.goto(`/edit/${deckId}`);
     await page.waitForFunction(() => Boolean(window.turboslide?.studio), null, { timeout: 60_000 });
     await expect(page.locator('.pt-viewer:not(.ts-skeleton)')).toHaveAttribute('data-settled', '');
-    await page.locator('[data-control="menubar.file"]').click();
+    await openMenu(page, 'file');
     await page.locator('[data-control="menu.file.moveToTrash"]').click();
     await page.waitForURL(/\/decks$/, { timeout: 20_000 });
     await page.goto('/decks/trash');
@@ -454,7 +455,7 @@ test('comments.on-title-placeholder, comments.toolbar-and-menu-routes, comments.
     await expect(markers).toHaveAttribute('data-count', '2', { timeout: 20_000 });
     await pageA.keyboard.press('Escape');
     await slideCard.click();
-    await pageA.locator('[data-control="menubar.insert"]').click();
+    await openMenu(pageA, 'insert');
     await pageA.locator('[data-menu-item="insert.comment"]').click();
     await submit('From the Insert menu');
     await expect(markers).toHaveAttribute('data-count', '3', { timeout: 20_000 });

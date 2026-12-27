@@ -11,11 +11,11 @@ import { tipProps } from './Tooltip';
 import './LintPanel.css';
 
 /**
- * This slide's findings from the same linter the CLI runs (SPEC 6.5): one ruled row per finding
- * with its severity, rule id, block and proposal. A click selects the block; Fix, where the
- * finding carries `fix`, applies exactly those mutations through one slide.update with the
- * current baseRevision (SPEC 7.1), the same mutations `turboslide fix` would apply. Severity 3
- * shows in ink, 1 and 2 in titanium; semantic hues never appear in chrome (SPEC 2.2).
+ * This slide's findings from the same linter the CLI runs: one row per finding with its severity,
+ * rule id, block and proposal. A click selects the block; Fix, where the finding carries `fix`,
+ * applies exactly those mutations through one slide.update with the current baseRevision, the
+ * same mutations `turboslide fix` would apply. With `suggestions` it is Check slides: the proposal
+ * and its Fix alone.
  */
 export type LintPanelProps = {
   findings: ReadonlyArray<Finding>;
@@ -27,9 +27,8 @@ export type LintPanelProps = {
   /** inside the inspector: no head of its own */
   embedded?: boolean;
   /**
-   * Check slides (gslides-parity SPEC 2.8, 12 "Panels"): one row per finding in prose with Fix
-   * where a fix exists and nothing else; the rule ids, severities, block ids and evidence stay off
-   * the default view (the count is in the panel header)
+   * Check slides: one row per finding in prose with Fix where a fix exists and nothing else; the
+   * rule ids, severities, block ids and evidence stay off the default view
    */
   suggestions?: boolean;
   className?: string;

@@ -92,7 +92,7 @@ body {
   --ts-sk-menus: var(--pt-menu-h);
 }
 
-:root[data-boot-panel] .ts-skeleton[data-skeleton='editor'] {
+:root[data-boot-panel] .ts-skeleton[data-skeleton='editor']:not([data-link]) {
   --ts-sk-panel: calc(var(--pt-panel-w) + var(--pt-gap));
 }
 
@@ -210,7 +210,7 @@ body {
 /* a tablet: no strip and no inspector beside the stage */
 @media (max-width: 900px) {
   .ts-skeleton[data-skeleton='editor'],
-  :root[data-boot-panel] .ts-skeleton[data-skeleton='editor'] {
+  :root[data-boot-panel] .ts-skeleton[data-skeleton='editor']:not([data-link]) {
     --ts-sk-strip: 0px;
     --ts-sk-panel: 0px;
   }

@@ -47,10 +47,11 @@ function routeOfPath(pathname: string): string {
 
 /**
  * The pages that stand in the room of a deck: the draft and the pages of one deck, and the deck
- * list with its templates and its trash, which keep the list's room between them.
+ * list with its templates and its trash, which keep the list's room between them. The page a share
+ * link opens in takes the room of the slide its first script draws (link-boot.ts).
  */
 function hasRoom(pathname: string): boolean {
-  if (pathname === '/new' || pathname === '/try') return true;
+  if (pathname === '/new' || pathname === '/try' || pathname === '/open') return true;
   if (/^\/decks(?:\/|$)/.test(pathname)) return true;
   return (
     /^\/(?:edit|deck|embed)\/[^/]+/.test(pathname) || /^\/(?:present|print)\/[^/]+/.test(pathname)

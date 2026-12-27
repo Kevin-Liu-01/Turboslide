@@ -17,7 +17,11 @@ import { TurboslideMark } from '@turboslide/chrome/TurboslideMark';
 export type EditorSkeletonProps = {
   /** the filmstrip frames to draw: one for a fresh draft, the deck's slide count where known */
   frames?: number;
-  /** drawn over the plate where the sheet will be: a share link's first slide (page-parts/open-page.tsx) */
+  /**
+   * drawn over the plate where the sheet will be: a share link's first slide
+   * (page-parts/open-page.tsx). No column is kept for the inspector then: most links are for a
+   * person who only looks, whose editor has none (styles.css `data-link`)
+   */
   stage?: ReactNode;
 };
 
@@ -34,6 +38,7 @@ export function EditorSkeleton({ frames = DEFAULT_FRAMES, stage }: EditorSkeleto
       data-density="thumbs"
       data-skeleton="editor"
       data-frames={count}
+      data-link={stage === undefined ? undefined : ''}
       aria-busy="true"
       aria-label="Loading the editor"
     >

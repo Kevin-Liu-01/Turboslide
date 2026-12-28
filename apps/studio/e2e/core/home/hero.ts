@@ -369,7 +369,13 @@ export function rows(): void {
           }).length,
       );
       expect(visible, 'a cover shows at each edge').toBeGreaterThanOrEqual(2);
-      const box = await page.locator('[data-hero-box]').boundingBox();
+      /* its place on the page: the keyboard's arrival scrolls a cover past the fold into view */
+      const place = () =>
+        page.locator('[data-hero-box]').evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return [r.x + scrollX, r.y + scrollY, r.width, r.height].map(Math.round);
+        });
+      const box = await place();
       /* a press brings the cover to the middle: the page and the editor take its room */
       await cover('signal').click({ position: { x: 20, y: 200 } });
       await expect(middle).toHaveAttribute('data-theme', 'signal');
@@ -390,7 +396,7 @@ export function rows(): void {
       await expect(middle).toHaveAttribute('data-landed', '', { timeout: 10_000 });
       await expect.poll(async () => near(await themeInEditor(), 261)).toBe(true);
       await expect.poll(async () => near(await roomOfPage(), 261)).toBe(true);
-      expect(await page.locator('[data-hero-box]').boundingBox()).toEqual(box);
+      expect(await place()).toEqual(box);
       expect(
         await page.evaluate(() => (window as unknown as { __shifts: number[] }).__shifts.length),
         'nothing on the page moved',

@@ -11,10 +11,10 @@ import { Title } from './Title';
 
 /**
  * The first screen, composed as the deck list's Covers (docs/redesign/WASH.md 6): the h1, the lead
- * and the two buttons in the middle, then the live editor as the one large cover, whole on the
- * screen, with the same presentation in other themes at both edges (HeroCovers.tsx). The page
- * stands in the room of the deck in that editor and changes with it. A press on an avatar of the
- * title goes to the live editor (`press`).
+ * and the two buttons in the middle as one group with air around it, then the live editor as the
+ * one large cover, with the same presentation in other themes at both edges (HeroCovers.tsx). The
+ * page stands in the room of the deck in that editor and changes with it. A press on an avatar of
+ * the title goes to the live editor (`press`).
  */
 export function Hero() {
   const press = useRef<OnPress | null>(null);

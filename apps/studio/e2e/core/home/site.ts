@@ -729,10 +729,11 @@ export function rows(): void {
         if (cell.width >= 1024) {
           expect(Math.abs((before?.width ?? 0) / (before?.height ?? 1) - 2)).toBeLessThan(0.01);
           expect(poster.src).toContain('hero-1040');
+          /* the words have air around them (Kevin, 2026-12-28), so the editor runs past the fold */
           expect(
-            (before?.y ?? 0) + (before?.height ?? 0),
-            `${label}: the whole editor on the first screen`,
-          ).toBeLessThanOrEqual(cell.height);
+            (cell.height - (before?.y ?? 0)) / (before?.height ?? 1),
+            `${label}: most of the editor on the first screen`,
+          ).toBeGreaterThanOrEqual(0.6);
         } else {
           expect(before?.height).toBeLessThanOrEqual(560);
           expect(poster.src).toContain('hero-342');

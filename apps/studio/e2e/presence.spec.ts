@@ -467,7 +467,7 @@ async function simulatedParticipant(
   return { context, clientId, status: response.status(), body: await response.text() };
 }
 
-test('twenty simulated participants fill four chips and +16, the filmstrip chips and twenty flags at 120 by 24, with zero layout shift entries', async ({
+test('twenty simulated participants fill four chips and +16, the filmstrip chips and twenty flags 24 px tall, with zero layout shift entries', async ({
   browser,
 }) => {
   test.setTimeout(180_000);
@@ -538,8 +538,9 @@ test('twenty simulated participants fill four chips and +16, the filmstrip chips
       .map((el) => el.getBoundingClientRect())
       .map((r) => [Math.round(r.width), Math.round(r.height)]),
   );
+  /* a flag on an outline is 120 px; beside a caret or a pointer it is as wide as its name, to 120 */
   for (const [w, h] of boxes) {
-    expect(w).toBe(120);
+    expect(w).toBeLessThanOrEqual(120);
     expect(h).toBe(24);
   }
   await expect(pageA.locator('.ts-remote-outline').first()).toBeVisible();

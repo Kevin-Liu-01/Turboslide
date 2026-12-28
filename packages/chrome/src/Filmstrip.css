@@ -198,13 +198,18 @@
 }
 
 /* the people on a slide */
+/* the box holds three people and the count from the start, so a person who joins moves nothing */
 .ts-card-marks {
   position: absolute;
-  top: 10px;
+  top: 7px;
   right: 10px;
   z-index: 1;
+  box-sizing: border-box;
+  width: 96px;
+  height: 22px;
   display: inline-flex;
   flex-direction: row-reverse;
+  justify-content: flex-start;
   align-items: center;
   gap: 2px;
   pointer-events: none;

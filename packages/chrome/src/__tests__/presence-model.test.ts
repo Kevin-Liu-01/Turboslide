@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { COLLAB_GEOMETRY } from '@turboslide/render/collab';
 import { workedDocument } from '@turboslide/schema/fixtures';
 
 import type { PresenceParticipant } from '../editor-shell';
@@ -198,6 +199,15 @@ describe('the flags stack when they overlap (11 6.5)', () => {
     expect(placed[0]).toEqual({ x: 100, y: 200 });
     expect(placed[1]!.y).toBe(180);
     expect(placed[2]).toEqual({ x: 400, y: 200 });
+  });
+
+  it('ends at the height the flags are drawn at, with no two over each other', () => {
+    const { width, height } = COLLAB_GEOMETRY.flag;
+    const carets = Array.from({ length: 6 }, (_, n) => ({ x: 100 + n, y: 200 + (n % 3) }));
+    const placed = stackFlags(carets, width, height);
+    const tops = placed.map((flag) => flag.y).sort((a, b) => a - b);
+    for (let n = 1; n < tops.length; n += 1)
+      expect(tops[n]! - tops[n - 1]!).toBeGreaterThanOrEqual(height);
   });
 });
 

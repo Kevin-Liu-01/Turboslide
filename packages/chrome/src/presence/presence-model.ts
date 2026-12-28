@@ -358,8 +358,10 @@ export function pointersDrawn(
 }
 
 /**
- * Two carets whose flags would overlap stack the later one 20 px higher (11 6.5): the flags in
- * order, each with its top left in CSS pixels, moved up by 20 px per earlier flag it overlaps.
+ * Two carets whose flags would overlap stack the later one a flag's height and 2 px higher
+ * (11 6.5): the flags in order, each with its top left in CSS pixels, moved up past each earlier
+ * flag it overlaps. The step is always more than the height, or a moved flag would still overlap
+ * the one it moved past and the loop would never end.
  */
 export function stackFlags<T extends { x: number; y: number }>(
   flags: readonly T[],
@@ -376,7 +378,7 @@ export function stackFlags<T extends { x: number; y: number }>(
         const overlaps =
           Math.abs(other.x - flag.x) < width && y < other.y + height && other.y < y + height;
         if (overlaps) {
-          y = other.y - 20;
+          y = other.y - (height + 2);
           moved = true;
         }
       }

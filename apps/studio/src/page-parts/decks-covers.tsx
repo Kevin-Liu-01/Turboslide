@@ -209,7 +209,7 @@ export function Dock({
             aria-label={card.title}
             data-control={`home.dock.${card.id}`}
             onClick={() => onPick(card.id)}
-            {...tipProps({ name: card.title })}
+            {...tipProps({ name: card.title, doc: 'Brings this presentation to the middle.' })}
           >
             <Thumb card={card} size="row" />
           </button>

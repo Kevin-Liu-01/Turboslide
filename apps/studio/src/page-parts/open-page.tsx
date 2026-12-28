@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { LINK_PANEL_ATTRIBUTE } from '@turboslide/chrome/look';
+
 import { EditorSkeleton } from '../components/EditorSkeleton';
 import { useMountEffect } from '../components/useMountEffect';
 import { readEditorDeck } from '../rpc/write';
@@ -88,6 +90,8 @@ export function OpenPage() {
     );
     return () => {
       live = false;
+      /* the next editor of this tab opens as the person's own look says */
+      document.documentElement.removeAttribute(LINK_PANEL_ATTRIBUTE);
     };
   });
   if (failure !== null) throw failure;

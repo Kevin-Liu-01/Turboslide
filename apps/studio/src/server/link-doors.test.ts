@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { tokenHash } from '@turboslide/identity/access';
 import { doChannel } from '@turboslide/realtime/do';
+import { linkMark } from '@turboslide/realtime/doors';
 import type { AccessRecord, GrantRole, ShareLink } from '@turboslide/schema/access';
 import type { DeckDocument } from '@turboslide/schema/deck';
 import { memoryBlobClient } from '@turboslide/store/blob-fake';
@@ -149,9 +150,10 @@ const heading = async (text: string): Promise<DeckDocument> => {
 };
 
 /** What a holder of the link sees before the server answers. */
-const seen = async (token: string): Promise<{ title: string; html: string } | null> => {
+type Seen = { title: string; html: string; edits: string[] };
+const seen = async (token: string): Promise<Seen | null> => {
   const view = await worker.openDoor(db, token);
-  return view === null ? null : (JSON.parse(view) as { title: string; html: string });
+  return view === null ? null : (JSON.parse(view) as Seen);
 };
 
 beforeAll(async () => {
@@ -217,7 +219,27 @@ describe('what a link shows', () => {
     const view = await seen(viewer);
     expect(view?.html).toContain('First words');
     expect(await seen(editor)).toEqual(view);
-    expect(Object.keys(view ?? {}).sort()).toEqual(['format', 'html', 'room', 'title']);
+    expect(Object.keys(view ?? {}).sort()).toEqual(['edits', 'format', 'html', 'room', 'title']);
+  });
+
+  it('marks the links that let their holders edit, and tells no holder about the others', async () => {
+    const marks = async () => (await seen(editor))?.edits ?? [];
+    const first = await marks();
+    expect(first).toContain(linkMark(tokenHash(editor)));
+    expect(first).not.toContain(linkMark(tokenHash(viewer)));
+    expect(first).toHaveLength(8);
+    expect(first.every((mark) => /^[0-9a-f]{8}$/.test(mark))).toBe(true);
+    // a drawing after an edit keeps the mark, and a link turned down to viewing loses it
+    await heading('Second words');
+    await settled();
+    expect(await marks()).toContain(linkMark(tokenHash(editor)));
+    await writeRecord((record) => ({
+      ...record,
+      links: [linkOf(viewer, 'viewer'), linkOf(editor, 'viewer')],
+    }));
+    await settled();
+    expect(await marks()).toHaveLength(8);
+    expect(await marks()).not.toContain(linkMark(tokenHash(editor)));
   });
 
   it('is nothing for an expired link, a link nobody made and a deck without links', async () => {

@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LINK_VIEW_FORMAT } from '@turboslide/realtime/doors';
+import { LINK_PANEL_ATTRIBUTE } from '@turboslide/chrome/look';
+import { tokenHash } from '@turboslide/identity/access';
+import { LINK_VIEW_FORMAT, linkMark } from '@turboslide/realtime/doors';
 
 import {
   LINK_BOOT_SCRIPT,
@@ -46,6 +48,7 @@ beforeEach(() => {
   document.body.innerHTML = `<div id="${LINK_STAGE_ID}"></div><div id="${LINK_SHOW_ID}"></div>`;
   asked.mockReset().mockImplementation(() => Promise.resolve(Response.json(VIEW)));
   Reflect.set(page, 'fetch', asked);
+  document.documentElement.removeAttribute(LINK_PANEL_ATTRIBUTE);
 });
 
 describe('the first script of an opening link', () => {
@@ -78,6 +81,24 @@ describe('the first script of an opening link', () => {
       expect(text(LINK_SHOW_ID)).toBe('First words');
       expect(text(LINK_STAGE_ID)).toBe('');
       expect(document.querySelector('.pt-frame.is-present > .backdrop')).not.toBeNull();
+    }
+  });
+
+  it("says whether the slide stands beside the inspector, from the link's own mark", async () => {
+    Object.defineProperty(page, 'crypto', { value: globalThis.crypto, configurable: true });
+    const column = () => document.documentElement.getAttribute(LINK_PANEL_ATTRIBUTE);
+    const mine = linkMark(tokenHash(TOKEN));
+    for (const [edits, kept] of [
+      [['00000000', mine], '1'],
+      [['00000000', linkMark(tokenHash('another'))], '0'],
+      [undefined, '0'],
+    ] as const) {
+      document.documentElement.removeAttribute(LINK_PANEL_ATTRIBUTE);
+      asked.mockImplementation(() => Promise.resolve(Response.json({ ...VIEW, edits })));
+      visit(`/open#${TOKEN}`);
+      await run();
+      await vi.waitFor(() => expect(column()).toBe(kept));
+      expect(text(LINK_STAGE_ID)).toBe('First words');
     }
   });
 

@@ -13,6 +13,7 @@ import { useNearWindow } from '@turboslide/viewer/GridView';
 import { useTheme } from '@turboslide/viewer/theme';
 import { ContextMenu } from './ContextMenu';
 import type { EditorDispatch } from './dispatch';
+import { FirstPictures } from './FirstPictures';
 import { cn } from './lib/cn';
 import { detectPlatform } from './menus/keys.ts';
 import type { MenuContext, MenuItem } from './menus/model.ts';
@@ -601,6 +602,9 @@ export function Filmstrip({
      the cards from the current one to a tall window's worth below it are near, so the server's
      HTML draws them (docs/REBUILD.md 2.4 E5) */
   const [firstCards] = useState(() => new Set(firstNear(sections, active)));
+  const [firstItems] = useState(() =>
+    sections.flatMap((section) => section.items.filter((item) => firstCards.has(item.id))),
+  );
   const window_ = useNearWindow(listRef, { initial: [...firstCards] });
 
   const order = sections.flatMap((section) => section.items.map((item) => item.id));
@@ -1341,6 +1345,7 @@ export function Filmstrip({
       aria-label={title}
       aria-hidden={hidden || undefined}
     >
+      <FirstPictures cards={firstItems} />
       {overlay ? (
         <div className="pt-sb-head">
           <ToolButton

@@ -1,6 +1,6 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
-import { LINK_VIEW_MAX_AGE_MS, LINK_VIEW_MAX_CHARS } from '@turboslide/realtime/doors';
+import { LINK_VIEW_MAX_AGE_MS, LINK_VIEW_MAX_CHARS, linkMark } from '@turboslide/realtime/doors';
 import type { LinkDoor } from '@turboslide/realtime/doors';
 import type { LinkDoors } from '@turboslide/realtime/do';
 import { linkIsLive } from '@turboslide/schema/access';
@@ -28,6 +28,8 @@ import type { DeckDocument } from '@turboslide/schema/deck';
 const RENEW_AFTER_MS = LINK_VIEW_MAX_AGE_MS / 2;
 /** Edits that landed while a view was being made, before the last one is left to its own redraw. */
 const KEEP_ATTEMPTS = 3;
+/** A view's marks come in groups of this many, so their number says little about the links. */
+const MARKS_STEP = 8;
 
 async function linkDoors(): Promise<LinkDoors | null> {
   return (await import('./room')).linkDoors();
@@ -70,15 +72,30 @@ async function openLinks(deckId: string, record: AccessRecord): Promise<LinkDoor
   return doors.filter((door) => door !== null);
 }
 
+/** The marks of the links that let their holders edit, among random ones (doors.ts `edits`). */
+function editMarks(record: AccessRecord): string[] {
+  const now = new Date().toISOString();
+  const marks = record.links
+    .filter((link) => link.role === 'editor' && linkIsLive(link, now))
+    .map((link) => linkMark(link.hash));
+  do marks.push(randomBytes(4).toString('hex'));
+  while (marks.length % MARKS_STEP !== 0);
+  return marks.sort();
+}
+
 /**
  * The view as the Worker stores it, or null for a deck whose first slide cannot be shown before
  * the grant: one too large, and one whose pictures answer only through this app.
  */
-async function drawnView(deckId: string, document: DeckDocument): Promise<string | null> {
+async function drawnView(
+  deckId: string,
+  document: DeckDocument,
+  record: AccessRecord,
+): Promise<string | null> {
   const { drawLinkView } = await import('./decks');
   const view = await drawLinkView(deckId, document);
   if (view === null || view.html.includes(`/decks/${deckId}/`)) return null;
-  const text = JSON.stringify(view);
+  const text = JSON.stringify({ ...view, edits: editMarks(record) });
   return text.length > LINK_VIEW_MAX_CHARS ? null : text;
 }
 
@@ -113,7 +130,7 @@ export async function keepLinkDoor(deckId: string): Promise<void> {
     const { revision } = document.deck;
     const young = state.madeAt !== null && state.madeAt > Date.now() - RENEW_AFTER_MS;
     if (young && state.revision !== null && state.revision >= revision) return;
-    const view = await drawnView(deckId, document);
+    const view = await drawnView(deckId, document, stored.record);
     if (view === null || !(await doors.keep(deckId, { gen: state.gen, revision, links, view })))
       return;
     // an edit stored meanwhile found no view to redraw, so its revision is looked for here
@@ -128,7 +145,7 @@ export async function redrawLinkView(deckId: string, document: DeckDocument): Pr
   const now = new Date().toISOString();
   const stored = await readStoredAccess(deckId);
   if (stored === null || !stored.record.links.some((link) => linkIsLive(link, now))) return;
-  const view = await drawnView(deckId, document);
+  const view = await drawnView(deckId, document, stored.record);
   // a first slide that can no longer be shown early ends the view instead of leaving the old one
   if (view === null) await (await closeLinkDoors(deckId))();
   else await doors.redraw(deckId, document.deck.revision, view);

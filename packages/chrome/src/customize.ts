@@ -1,6 +1,13 @@
 import { useSyncExternalStore } from 'react';
 
-import { DEFAULT_LOOK, INSPECTOR_FROM_PX, LOOK_STORAGE, readLook, stampLook } from './look';
+import {
+  DEFAULT_LOOK,
+  INSPECTOR_FROM_PX,
+  LINK_PANEL_ATTRIBUTE,
+  LOOK_STORAGE,
+  readLook,
+  stampLook,
+} from './look';
 import type { Look } from './look';
 
 // The page's look as a store (docs/redesign/WASH.md 8): the record, its choices and its stamps are
@@ -40,6 +47,14 @@ export function lookNow(): Look {
 /** True when Customize keeps the inspector open and the window has a column for it. */
 export function inspectorStays(): boolean {
   return lookNow().inspectorOpen === 'always' && window.innerWidth >= INSPECTOR_FROM_PX;
+}
+
+/** True when a share link's page has drawn the first slide without a column for the inspector. */
+export function inspectorStartsShut(): boolean {
+  return (
+    typeof document !== 'undefined' &&
+    document.documentElement.getAttribute(LINK_PANEL_ATTRIBUTE) === '0'
+  );
 }
 
 /** Changes the look, on this page at once and in this browser from now on. */

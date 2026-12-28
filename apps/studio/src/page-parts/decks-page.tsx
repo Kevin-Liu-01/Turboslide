@@ -635,14 +635,19 @@ function BlankTile({ className }: { className: string }) {
   );
 }
 
-/** The two ways to start, as the first cells of the grid and the piles or a row over the list. */
+/**
+ * The two ways to start, as the first cells of the grid and the piles or a row over the list. An
+ * empty list shows the template alone: New Presentation in the band is its one way to a blank one.
+ */
 function StartTiles({ as }: { as: 'cells' | 'row' | 'empty' }) {
   const tile = as === 'row' ? 'ts-start ts-start-row' : 'ts-start';
   const cells = (
     <>
-      <li className="ts-start-cell">
-        <BlankTile className={tile} />
-      </li>
+      {as === 'empty' ? null : (
+        <li className="ts-start-cell">
+          <BlankTile className={tile} />
+        </li>
+      )}
       <li className="ts-start-cell">
         <GtBrandTile className={tile} />
       </li>
@@ -1776,7 +1781,7 @@ function DeckList({
   return (
     <>
       {shown.length === 0 ? (
-        /* an empty list is the two ways to start, large (D2); the marker stays for readers */
+        /* an empty list is the template, large (D2); the marker stays for readers */
         <div className="ts-home-empty-figure" data-control="home.empty" data-empty="">
           <h2 id="ts-recent-heading" className="ts-visually-hidden">
             {HOME.startNew}

@@ -92,7 +92,8 @@ body {
   --ts-sk-menus: var(--pt-menu-h);
 }
 
-:root[data-boot-panel] .ts-skeleton[data-skeleton='editor']:not([data-link]) {
+:root[data-boot-panel] .ts-skeleton[data-skeleton='editor']:not([data-link]),
+:root[data-boot-panel][data-link-panel='1'] .ts-skeleton[data-skeleton='editor'] {
   --ts-sk-panel: calc(var(--pt-panel-w) + var(--pt-gap));
 }
 
@@ -122,6 +123,14 @@ body {
   color: var(--pt-ink);
   font: var(--pt-weight) var(--pt-fs) / 1 var(--pt-text);
   white-space: nowrap;
+}
+
+/* a share link's page learns with the first slide whether the inspector's column is kept, so what
+   stands beside that column waits for it (page-parts/link-boot.ts) */
+:root[data-boot-panel]:not([data-link-panel])
+  .ts-skeleton[data-link]
+  > :is(.ts-skeleton-tools, .ts-skeleton-stage, .ts-skeleton-notes) {
+  visibility: hidden;
 }
 
 /* the two pills of the tools, each where its middle will be */
@@ -210,7 +219,8 @@ body {
 /* a tablet: no strip and no inspector beside the stage */
 @media (max-width: 900px) {
   .ts-skeleton[data-skeleton='editor'],
-  :root[data-boot-panel] .ts-skeleton[data-skeleton='editor']:not([data-link]) {
+  :root[data-boot-panel] .ts-skeleton[data-skeleton='editor']:not([data-link]),
+  :root[data-boot-panel][data-link-panel='1'] .ts-skeleton[data-skeleton='editor'] {
     --ts-sk-strip: 0px;
     --ts-sk-panel: 0px;
   }

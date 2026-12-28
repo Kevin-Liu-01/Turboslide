@@ -487,7 +487,7 @@ html[data-home-view='list'] .ts-frame[data-frame='list'] {
   white-space: nowrap;
 }
 
-/* nothing made yet: the two ways to start are the page */
+/* nothing made yet: the template to start from is the page */
 .ts-home-empty-figure {
   display: grid;
   place-items: center;
@@ -498,8 +498,7 @@ html[data-home-view='list'] .ts-frame[data-frame='list'] {
 }
 
 .ts-starts.is-empty {
-  gap: 32px;
-  width: min(100%, 1040px);
+  width: min(100%, 504px);
   padding: 0;
 }
 
@@ -1213,7 +1212,6 @@ html[data-home-view='covers'] .ts-home-page:has(.ts-recent > .ts-frame) .ts-rece
   }
 
   .ts-starts.is-empty {
-    flex-direction: column;
     max-width: 360px;
   }
 

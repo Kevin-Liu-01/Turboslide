@@ -156,6 +156,13 @@ export function stampLook(look: Look, root: HTMLElement = document.documentEleme
     else root.style.setProperty(name, value);
 }
 
+/**
+ * On the document's root in a page a share link opens, once the deck's first slide is drawn there
+ * ahead of the editor: `1` when it stands beside the inspector's column, `0` when it has the whole
+ * width, and the editor then starts with its inspector shut, so the slide never changes its size.
+ */
+export const LINK_PANEL_ATTRIBUTE = 'data-link-panel';
+
 /** The window width from which the inspector may open with the editor. */
 export const INSPECTOR_FROM_PX = 1200;
 

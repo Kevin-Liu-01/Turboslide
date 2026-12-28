@@ -19,8 +19,8 @@ export type EditorSkeletonProps = {
   frames?: number;
   /**
    * drawn over the plate where the sheet will be: a share link's first slide
-   * (page-parts/open-page.tsx). No column is kept for the inspector then: most links are for a
-   * person who only looks, whose editor has none (styles.css `data-link`)
+   * (page-parts/open-page.tsx). The inspector's column is kept then for a link that lets its holder
+   * edit, which the page learns with the slide (styles.css `data-link`, `data-link-panel`)
    */
   stage?: ReactNode;
 };

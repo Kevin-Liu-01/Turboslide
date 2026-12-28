@@ -15,7 +15,16 @@ export type LinkView = {
   room: { h: number; c: number };
   /** the first shown slide in its sheet, as the editor's stage draws it */
   html: string;
+  /**
+   * the `linkMark` of every live link that lets its holder edit, whose page keeps the inspector's
+   * column, among random ones, so a holder learns about their own link alone; absent in a view an
+   * app from before the marks made
+   */
+  edits?: string[];
 };
+
+/** A link's short mark in a view, from its stored hash (`sha256:` and 64 hex digits). */
+export const linkMark = (hash: string): string => hash.slice(7, 15);
 
 /** A view longer than this is not kept, and the link opens without one. */
 export const LINK_VIEW_MAX_CHARS = 600_000;

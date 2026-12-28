@@ -130,7 +130,7 @@ import { previousOf } from './versions-model';
 import { lazyDialog, preloadDialogs, preloadWhenIdle } from './lib/lazyDialog';
 import { useMountEffect } from './lib/useMountEffect';
 import { leaveLandingMotion, settingsChanged, stampPreferences } from './chrome-preferences';
-import { inspectorStays } from './customize';
+import { inspectorStartsShut, inspectorStays } from './customize';
 import { hideTooltip } from './Tooltip';
 import type { Version } from '@turboslide/schema/mutations';
 
@@ -727,7 +727,8 @@ export function EditorShell({
   }, []);
   /* the inspector comes back when another panel closes, unless the person put it away; the title
      row's toggle (`whole`) puts the column away, the inspector with it */
-  const inspectorShut = useRef(false);
+  const [startsShut] = useState(inspectorStartsShut);
+  const inspectorShut = useRef(startsShut);
   const closePanel = useCallback((whole?: boolean) => {
     setPanel((open) => {
       if (whole === true || open === 'formatOptions') inspectorShut.current = true;

@@ -212,6 +212,12 @@ A view holds what every holder of a live link may see and nothing about the visi
 commenter, an editor and a signed in person get the same one. The role, the tools, the notes and the
 other slides come from step 4 alone, for the caller's own cookie.
 
+The slide's size depends on one fact about the link: an editor on a wide window has the inspector's
+column beside it. So a view carries a short mark of every link that lets its holder edit, padded with
+random ones to a multiple of eight, and the script looks for its own link's mark. A holder learns
+nothing about the other links. With a mark the slide is drawn beside the column. Without one it has
+the whole width, and a person who can edit all the same starts with the inspector shut.
+
 **What the Worker holds**, in its D1 database: a row per deck (a generation, the view and its
 revision), a row per live link (the token's hash, the deck, the expiry) and a row per write in
 progress (a hold). The token is held nowhere. It travels in a request's body, because the Worker logs

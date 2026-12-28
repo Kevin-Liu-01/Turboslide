@@ -196,17 +196,23 @@
 /* ---- the first screen: the title, the lead and the buttons in the middle, then the covers ---- */
 
 .ts-site .site-hero {
-  /* the middle cover's width: what the height leaves for a 2 by 1 editor under the words, and
-     never so wide that the covers beside it leave the window */
+  /* the middle cover's width: a 2 by 1 editor that starts well inside the first screen, and never
+     so wide that the covers beside it leave the window */
   --cover: clamp(840px, calc((71svh - 170px) * 2), calc(100vw - 256px));
   --cover-gap: 24px;
+  /* the air around the words: under the band, over the buttons and over the covers. The title, the
+     lead and the buttons are one group, so the outer two are always wider than the inner one, and
+     all three follow the window's height */
+  --air-top: clamp(24px, 5.4svh, 60px);
+  --air-in: clamp(24px, 3.4svh, 36px);
+  --air-out: clamp(36px, 6.8svh, 72px);
 }
 
 .ts-site .site-hero-copy {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: clamp(4px, 1svh, 40px);
+  padding-top: var(--air-top);
   text-align: center;
 }
 
@@ -491,15 +497,15 @@
 
 .ts-site .site-hero .t-lead {
   max-width: 66ch;
-  /* clear of the caret's flag */
-  margin-top: 36px;
+  /* the caret's flag hangs 25 to 30 px under the title, and as much again keeps it off the lead */
+  margin-top: 48px;
   font-size: clamp(1.0625rem, min(1.4vw, 2.2svh), 1.75rem);
   text-wrap: balance;
 }
 
 .ts-site .site-hero .site-btns {
   justify-content: center;
-  margin-top: 18px;
+  margin-top: var(--air-in);
 }
 
 /* ---- the live editors ---- */
@@ -512,7 +518,7 @@
 .ts-site .site-covers {
   position: relative;
   width: var(--cover);
-  margin: clamp(20px, 2.6svh, 48px) auto 0;
+  margin: var(--air-out) auto 0;
 }
 
 .ts-site .site-covers > .site-hero-box {
@@ -1333,10 +1339,6 @@
 
   .ts-site .site-hero .t-display {
     font-size: clamp(1.75rem, 9.6vw, 4.5rem);
-  }
-
-  .ts-site .site-hero-copy {
-    padding-top: 12px;
   }
 
   /* a neighbour's edge is 14 px wide, so its press reaches over the gap */

@@ -85,6 +85,38 @@ describe('presenting', () => {
     expect(shell?.mode).toBe('slide');
   });
 
+  it('opens on the slide on a phone, where a deck otherwise opens on the reading page', async () => {
+    const width = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    try {
+      for (const saved of [null, 'book']) {
+        for (const show of [true, false]) {
+          if (saved) window.localStorage.setItem('gt-shell-mode:deck:phone', saved);
+          const view = render(
+            <ViewerShell
+              id="deck:phone"
+              title="Phone"
+              sections={SECTIONS}
+              modes={['slide', 'grid', 'book']}
+              thumb="row"
+              hash={false}
+              keys="paged"
+              initialPresent={show}
+            >
+              <Grab />
+            </ViewerShell>,
+          );
+          await flushFrames();
+          expect(shell?.mode).toBe(show ? 'slide' : 'book');
+          view.unmount();
+          window.localStorage.removeItem('gt-shell-mode:deck:phone');
+        }
+      }
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+    }
+  });
+
   it('opens and closes the show without the column transition or the list motion', async () => {
     const view = render(
       <ViewerShell

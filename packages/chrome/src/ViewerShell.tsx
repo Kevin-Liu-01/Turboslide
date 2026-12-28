@@ -456,12 +456,17 @@ export function ViewerShell({
     } else if (
       savedMode &&
       modesRef.current.some((m) => m === savedMode) &&
-      /* a page that opens as the show has a sheet to draw, which the grid does not */
-      !(presentRef.current && savedMode === 'grid')
+      /* a page that opens as the show draws one slide, which the grid and the book do not */
+      !(presentRef.current && savedMode !== 'slide')
     ) {
       setModeState(savedMode as ShellMode);
       modeRef.current = savedMode as ShellMode;
-    } else if (!savedMode && window.innerWidth <= PHONE_PX && modesRef.current.includes('book')) {
+    } else if (
+      !savedMode &&
+      !presentRef.current &&
+      window.innerWidth <= PHONE_PX &&
+      modesRef.current.includes('book')
+    ) {
       setModeState('book');
       modeRef.current = 'book';
     }

@@ -563,10 +563,28 @@
   }
 }
 
+/* On a phone the words take the name's place while they show, so they keep clear of Share. */
+@media (max-width: 479px) {
+  .ts-title-l:has(> .ts-title-save:is([data-state='offline'], [data-state='conflict'])),
+  .ts-title-l:has(> .ts-title-save[data-state='reconnecting']) {
+    & > .ts-title-name,
+    & > .ts-title-save > svg {
+      display: none;
+    }
+  }
+}
+
 /* on the narrowest phones the name gives way, so the save state keeps clear of Share */
 @media (max-width: 359px) {
   .ts-title-name {
     min-width: 28px;
+  }
+
+  .ts-title-l:has(> .ts-title-save:is([data-state='offline'], [data-state='conflict'])),
+  .ts-title-l:has(> .ts-title-save[data-state='reconnecting']) {
+    & > .ts-title-home {
+      display: none;
+    }
   }
 
   /* the site's live editor stands under the site's own mark (try/session.ts) */

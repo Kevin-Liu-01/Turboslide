@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "presenter-compare",
+  "kind": "content",
+  "layout": {
+    "type": "split",
+    "gap": 40
+  },
+  "slots": {
+    "head": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Compare and the presenter"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "Compare puts two directions side by side. The presenter walks through the redesign with every prototype running."
+      }
+    ],
+    "body": [
+      {
+        "id": "pair",
+        "type": "pair",
+        "figures": [
+          {
+            "assets": [
+              "proto-compare"
+            ],
+            "caption": "Both panes scroll and switch theme together."
+          },
+          {
+            "assets": [
+              "proto-present"
+            ],
+            "caption": "The presenter runs in seven parts."
+          }
+        ],
+        "captionSize": 16
+      }
+    ]
+  },
+  "ext": {
+    "import": {
+      "css": ".ts-x-presenter-compare figure { margin: 0; display: grid; gap: 12px; }\n.ts-x-presenter-compare img { display: block; width: 100%; height: auto; border: 1px solid var(--hair); background: var(--plate); }",
+      "scope": "s53f"
+    }
+  }
+}

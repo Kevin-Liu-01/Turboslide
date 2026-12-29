@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "glyphfield",
+  "kind": "content",
+  "layout": {
+    "type": "cols",
+    "ratio": "4/8"
+  },
+  "slots": {
+    "left": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Glyphfield"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "Glyphfield is an open-source brand studio that runs in the browser. One identity supplies the marks, colors, type and voice to every tool."
+      }
+    ],
+    "right": [
+      {
+        "id": "fig",
+        "type": "shot",
+        "asset": "glyph-home-hero",
+        "fit": "width",
+        "caption": "The landing page in December 2026.",
+        "captionSize": 16
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "dark-mode",
+  "kind": "content",
+  "layout": {
+    "type": "split"
+  },
+  "slots": {
+    "head": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Dark mode"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "Dark mode swaps the color tokens. The ground turns black, the text turns white, and hairlines get stronger so a 1 pixel line stays visible."
+      }
+    ],
+    "body": [
+      {
+        "id": "pair",
+        "type": "pair",
+        "figures": [
+          {
+            "assets": [
+              "site-home-light"
+            ],
+            "caption": "The light theme"
+          },
+          {
+            "assets": [
+              "site-home-dark"
+            ],
+            "caption": "The dark theme"
+          }
+        ]
+      }
+    ]
+  }
+}

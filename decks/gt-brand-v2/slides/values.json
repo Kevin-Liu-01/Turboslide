@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "values",
+  "kind": "content",
+  "layout": {
+    "type": "cols",
+    "ratio": "1/1"
+  },
+  "slots": {
+    "left": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Values"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "Five values decide the type, color, lines and surfaces in this deck."
+      }
+    ],
+    "right": [
+      {
+        "id": "rows",
+        "type": "rows",
+        "key": 240,
+        "items": [
+          {
+            "key": "Engineering-first",
+            "value": "Engineers build it for engineering teams."
+          },
+          {
+            "key": "Craft",
+            "value": "The attention reaches single hairlines."
+          },
+          {
+            "key": "Infrastructure-grade",
+            "value": "Enterprises depend on its speed and security."
+          },
+          {
+            "key": "International",
+            "value": "Language is both the subject and the market."
+          },
+          {
+            "key": "Designed",
+            "value": "Each surface is designed on its own."
+          }
+        ]
+      }
+    ]
+  }
+}

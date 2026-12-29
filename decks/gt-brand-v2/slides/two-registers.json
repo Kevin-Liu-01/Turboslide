@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "two-registers",
+  "kind": "content",
+  "layout": {
+    "type": "cols",
+    "ratio": "4/8"
+  },
+  "slots": {
+    "left": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Site copy and founder posts"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "The two differ in case, length and person. Both follow the same rule on evidence."
+      }
+    ],
+    "right": [
+      {
+        "id": "rows",
+        "type": "rows",
+        "key": 180,
+        "tight": true,
+        "items": [
+          {
+            "key": "Site copy",
+            "value": "Declarative sentences, sentence-case headings and short captions."
+          },
+          {
+            "key": "Founder posts",
+            "value": "Lowercase, terse and first person. A post any founder could write is not ready."
+          },
+          {
+            "key": "Both",
+            "value": "No clichés, and no claim without a number, a mechanism or an artifact."
+          },
+          {
+            "key": "Checks",
+            "value": "Only General Translation could have written it, and it cites evidence."
+          }
+        ]
+      }
+    ]
+  }
+}

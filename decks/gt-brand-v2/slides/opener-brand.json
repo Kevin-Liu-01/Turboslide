@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "opener-brand",
+  "kind": "content",
+  "layout": {
+    "type": "freeform"
+  },
+  "slots": {
+    "main": [
+      {
+        "id": "stone",
+        "type": "material",
+        "materialId": "glyph:carved-writing",
+        "uniforms": {
+          "u_word": "sumerian"
+        },
+        "anchor": 900,
+        "alt": "The cuneiform sign eme, the Sumerian word for tongue and language, cut in stone",
+        "asset": "carved-sumerian",
+        "pos": {
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "z": 0
+        }
+      },
+      {
+        "id": "heading",
+        "type": "heading",
+        "level": "h1",
+        "text": "Brand",
+        "typography": {
+          "size": 168,
+          "weight": 500,
+          "tracking": -0.045,
+          "leading": 0.9
+        },
+        "pos": {
+          "x": 131,
+          "y": 627.8,
+          "w": 446.1,
+          "h": 151.2,
+          "z": 1
+        }
+      }
+    ]
+  },
+  "title": "Brand"
+}

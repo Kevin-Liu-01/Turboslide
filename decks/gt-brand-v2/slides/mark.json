@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "mark",
+  "kind": "content",
+  "layout": {
+    "type": "cols",
+    "ratio": "5/7"
+  },
+  "slots": {
+    "left": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "The logo"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "The logo is a globe. Its ring and two ovals draw a G, and its axis draws the stem of a T. Every line has one weight and breaks where it passes behind another. The drawing dates from 12 November 2026."
+      }
+    ],
+    "right": [
+      {
+        "id": "dia1",
+        "type": "dia",
+        "fit": {
+          "viewBox": [
+            0,
+            0,
+            731,
+            642
+          ]
+        },
+        "svg": "<svg class=\"dia mark\" viewBox=\"0 0 731 642\" aria-label=\"The General Translation logo on its construction lines: the ring, the meridian oval, the latitude oval and the axis\">\n          <g class=\"hair\" fill=\"none\" stroke-width=\"1\">\n            <path d=\"M0 40.5 H731 M0 601.5 H731 M85.5 0 V642 M645.5 0 V642 M0 321.5 H731 M365.5 0 V642\"></path>\n            <path d=\"M226.5 0 V642 M503.5 0 V642 M0 183.5 H731 M0 458.5 H731\"></path>\n          </g>\n          <use href=\"#gt-mark\" x=\"85.5\" y=\"41\" width=\"560\" height=\"560\" fill=\"var(--ink)\"></use>\n        </svg>",
+        "alt": "The General Translation logo on its construction lines: the ring, the meridian oval, the latitude oval and the axis",
+        "ext": {
+          "import": {
+            "classes": [
+              "mark"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "ext": {
+    "import": {
+      "css": ".ts-x-mark .mark { align-self: stretch; }",
+      "scope": "s16"
+    }
+  }
+}

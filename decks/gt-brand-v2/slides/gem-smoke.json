@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "gem-smoke",
+  "kind": "content",
+  "layout": {
+    "type": "split"
+  },
+  "slots": {
+    "head": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Designed covers"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "Partner covers use one material from Glyphfield, called gem smoke. Each cover changes only its color and its logo."
+      }
+    ],
+    "body": [
+      {
+        "id": "pair",
+        "type": "pair",
+        "figures": [
+          {
+            "assets": [
+              "cover-gt-open-source"
+            ],
+            "caption": "The open-source grants, with the previous logo"
+          },
+          {
+            "assets": [
+              "cover-fumadocs"
+            ],
+            "caption": "The Fumadocs profile, with the previous logo"
+          }
+        ]
+      }
+    ]
+  }
+}

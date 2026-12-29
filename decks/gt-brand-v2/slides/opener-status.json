@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "opener-status",
+  "kind": "content",
+  "layout": {
+    "type": "freeform"
+  },
+  "slots": {
+    "main": [
+      {
+        "id": "stone",
+        "type": "material",
+        "materialId": "glyph:carved-writing",
+        "uniforms": {
+          "u_word": "hebrew"
+        },
+        "anchor": 900,
+        "alt": "The Hebrew word for language, cut in stone",
+        "asset": "carved-hebrew",
+        "pos": {
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "z": 0
+        }
+      },
+      {
+        "id": "heading",
+        "type": "heading",
+        "level": "h1",
+        "text": "Status",
+        "typography": {
+          "size": 168,
+          "weight": 500,
+          "tracking": -0.045,
+          "leading": 0.9
+        },
+        "pos": {
+          "x": 131,
+          "y": 627.8,
+          "w": 472.5,
+          "h": 151.2,
+          "z": 1
+        }
+      }
+    ]
+  },
+  "title": "Status"
+}

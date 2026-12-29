@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "inspirations",
+  "kind": "content",
+  "layout": {
+    "type": "split"
+  },
+  "slots": {
+    "head": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Visual references"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "International Style type and grids come first, and Art Deco second. The vocabulary is Swiss grids, blueprints, water and square corners."
+      }
+    ],
+    "body": [
+      {
+        "id": "tiles",
+        "type": "tiles",
+        "columns": 6,
+        "aspect": "16/9",
+        "labelSize": 15,
+        "items": [
+          {
+            "asset": "ref-brockmann",
+            "label": "Müller-Brockmann, 1955"
+          },
+          {
+            "asset": "ref-aicher",
+            "label": "Aicher, Munich 1972"
+          },
+          {
+            "asset": "ref-vignelli",
+            "label": "Vignelli map, 1972"
+          },
+          {
+            "asset": "ref-solari",
+            "label": "Split-flap board"
+          },
+          {
+            "asset": "ref-chart",
+            "label": "NOAA chart"
+          },
+          {
+            "asset": "ref-rosetta",
+            "label": "Rosetta Stone"
+          },
+          {
+            "asset": "ref-chrysler",
+            "label": "Chrysler Building"
+          },
+          {
+            "asset": "ref-whole-earth",
+            "label": "Whole Earth Catalog"
+          },
+          {
+            "asset": "ref-subway-sign",
+            "label": "Transit signage"
+          },
+          {
+            "asset": "ref-rams",
+            "label": "Braun ET66, Dieter Rams"
+          },
+          {
+            "asset": "ref-stamp",
+            "label": "Olympic stamp, 1964"
+          }
+        ],
+        "more": "Also Powers of Ten, National Geographic maps and Borges' Library of Babel."
+      },
+      {
+        "id": "p2",
+        "type": "paragraph",
+        "text": "The photographs come from Wikimedia Commons and are shown in grayscale.",
+        "role": "cap",
+        "marginTop": 16
+      }
+    ]
+  }
+}

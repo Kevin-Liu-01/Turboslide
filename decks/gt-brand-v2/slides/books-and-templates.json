@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "books-and-templates",
+  "kind": "content",
+  "layout": {
+    "type": "split",
+    "gap": 32
+  },
+  "slots": {
+    "head": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Books and templates"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "Two tools make finished documents from the identity alone."
+      }
+    ],
+    "body": [
+      {
+        "id": "pair",
+        "type": "pair",
+        "figures": [
+          {
+            "assets": [
+              "detail-glyph-book-bar",
+              "detail-glyph-book"
+            ],
+            "caption": "The brand book has an introduction and nine chapters."
+          },
+          {
+            "assets": [
+              "detail-glyph-slides-bar",
+              "detail-glyph-slides"
+            ],
+            "caption": "Slide templates build a deck from fourteen layouts."
+          }
+        ],
+        "gap": 40,
+        "captionSize": 15
+      }
+    ]
+  },
+  "ext": {
+    "import": {
+      "css": ".ts-x-books-and-templates .pair img { display: block; background: var(--plate); }",
+      "scope": "s57b"
+    }
+  },
+  "html": {
+    "css": ".pair figcaption { font-size: 15px; }"
+  }
+}

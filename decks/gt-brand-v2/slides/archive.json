@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "archive",
+  "kind": "content",
+  "layout": {
+    "type": "cols",
+    "ratio": "5/7"
+  },
+  "slots": {
+    "left": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "The archive"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "Eleven versions left review on July 30, 2026. Each one keeps its own address, its capture, its date and the commit that can restore it."
+      },
+      {
+        "id": "refs",
+        "type": "refs",
+        "items": [
+          "Wide Field",
+          "Bento Foundry",
+          "Blueprint Atlas",
+          "Concrete Mono",
+          "Concrete Origin",
+          "Concrete Source",
+          "Field Magnet",
+          "Flipboard Terminus",
+          "Kinetic Verba",
+          "Typographic Broadcast",
+          "White Gallery"
+        ]
+      },
+      {
+        "id": "code",
+        "type": "panel",
+        "code": "git checkout 7920ad9 -- src/app/d/<slug>"
+      }
+    ],
+    "right": [
+      {
+        "id": "fig",
+        "type": "shot",
+        "asset": "proto-archive-record",
+        "fit": "width",
+        "caption": "Blueprint Atlas in the archive, with the previous mark.",
+        "captionSize": 16
+      }
+    ]
+  },
+  "ext": {
+    "import": {
+      "css": ".ts-x-archive .refs { gap: 4px 48px; }\n.ts-x-archive .refs span { padding: 4px 0; }",
+      "scope": "s55a"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "blog-index",
+  "kind": "content",
+  "layout": {
+    "type": "cols",
+    "ratio": "4/8"
+  },
+  "slots": {
+    "left": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Blog index"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "Two split-flap boards cycle the word for news through fifteen languages. The changelog runs in one strip, and posts are filtered by five categories."
+      }
+    ],
+    "right": [
+      {
+        "id": "fig",
+        "type": "shot",
+        "asset": "site-blog",
+        "fit": "width",
+        "caption": "The blog index in December 2026.",
+        "width": 768,
+        "captionSize": 16
+      }
+    ]
+  }
+}

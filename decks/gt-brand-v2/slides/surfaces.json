@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "surfaces",
+  "kind": "content",
+  "layout": {
+    "type": "cols",
+    "ratio": {
+      "left": 390
+    }
+  },
+  "slots": {
+    "left": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Public surfaces"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "The brand is live on every surface here. Prototemplate holds the brand rules, and Glyphfield holds the design tools."
+      }
+    ],
+    "right": [
+      {
+        "id": "rows",
+        "type": "rows",
+        "key": 220,
+        "tight": true,
+        "links": true,
+        "items": [
+          {
+            "key": "Landing",
+            "value": "[generaltranslation.com](https://generaltranslation.com)",
+            "ext": true
+          },
+          {
+            "key": "Pricing",
+            "value": "[/pricing](https://generaltranslation.com/pricing) and [/pricing/usage](https://generaltranslation.com/pricing/usage)",
+            "ext": true
+          },
+          {
+            "key": "Enterprise",
+            "value": "[/enterprise](https://generaltranslation.com/enterprise)",
+            "ext": true
+          },
+          {
+            "key": "Careers",
+            "value": "[/careers](https://generaltranslation.com/careers)",
+            "ext": true
+          },
+          {
+            "key": "Documentation",
+            "value": "[/docs](https://generaltranslation.com/docs)",
+            "ext": true
+          },
+          {
+            "key": "Tools",
+            "value": "[/report-card](https://generaltranslation.com/report-card) and [/supported-locales](https://generaltranslation.com/supported-locales)",
+            "ext": true
+          },
+          {
+            "key": "Publications",
+            "value": "[/blog](https://generaltranslation.com/blog), [/atlas](https://generaltranslation.com/atlas) and [/kb](https://generaltranslation.com/kb)",
+            "ext": true
+          },
+          {
+            "key": "Contact and legal",
+            "value": "[/contact](https://generaltranslation.com/contact) and [/legal](https://generaltranslation.com/legal)",
+            "ext": true
+          },
+          {
+            "key": "Dashboard",
+            "value": "[dash.generaltranslation.com](https://dash.generaltranslation.com)",
+            "ext": true
+          },
+          {
+            "key": "Social",
+            "value": "[X](https://x.com/generaltxn), [LinkedIn](https://linkedin.com/company/generaltranslation), [GitHub](https://github.com/generaltranslation/gt)",
+            "ext": true
+          }
+        ]
+      }
+    ]
+  }
+}

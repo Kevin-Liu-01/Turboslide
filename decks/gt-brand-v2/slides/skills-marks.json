@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "skills-marks",
+  "kind": "content",
+  "layout": {
+    "type": "split",
+    "gap": 36
+  },
+  "slots": {
+    "head": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Skills and marks"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "The skills page is built from 24 published skill files. The marks page holds 172 marks and opens on the two in production."
+      }
+    ],
+    "body": [
+      {
+        "id": "pair",
+        "type": "pair",
+        "figures": [
+          {
+            "assets": [
+              "proto-skills-rows"
+            ],
+            "caption": "Each row is a skill with its name and description."
+          },
+          {
+            "assets": [
+              "proto-marks"
+            ],
+            "caption": "The logo and the Locadex mark are in production."
+          }
+        ],
+        "captionSize": 15
+      }
+    ]
+  }
+}

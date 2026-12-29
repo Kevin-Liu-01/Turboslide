@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "id": "fixed-points",
+  "kind": "content",
+  "layout": {
+    "type": "cols",
+    "ratio": "5/7"
+  },
+  "slots": {
+    "left": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Fixed points"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "The company name and the package names never change. The logo, the typeface and the palette are now decided too."
+      }
+    ],
+    "right": [
+      {
+        "id": "group3",
+        "type": "composite",
+        "tracks": "1fr",
+        "gap": 40,
+        "cells": [
+          {
+            "blocks": [
+              {
+                "id": "group",
+                "type": "composite",
+                "tracks": "1fr",
+                "gap": 0,
+                "cells": [
+                  {
+                    "blocks": [
+                      {
+                        "id": "h2",
+                        "type": "heading",
+                        "level": "h2",
+                        "text": "Decided",
+                        "ext": {
+                          "import": {
+                            "style": "font-size:26px;line-height:1.2;font-weight:500;letter-spacing:-0.015em;margin:0 0 14px"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "blocks": [
+                      {
+                        "id": "rows",
+                        "type": "rows",
+                        "key": 240,
+                        "tight": true,
+                        "items": [
+                          {
+                            "key": "Company",
+                            "value": "General Translation"
+                          },
+                          {
+                            "key": "Packages",
+                            "value": "gt, gt-⁠next, gt-⁠react, gt-⁠vue, gt-⁠svelte, gt-⁠node, gt-⁠flask, gt-⁠fastapi"
+                          },
+                          {
+                            "key": "Logo",
+                            "value": "The globe, in the drawing of 12 November 2026"
+                          },
+                          {
+                            "key": "Typeface",
+                            "value": "Katagami Text"
+                          },
+                          {
+                            "key": "Colors",
+                            "value": "Four base colors and the accent #2f5ce0"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "id": "group2",
+                "type": "composite",
+                "tracks": "1fr",
+                "gap": 0,
+                "cells": [
+                  {
+                    "blocks": [
+                      {
+                        "id": "h3",
+                        "type": "heading",
+                        "level": "h2",
+                        "text": "Open",
+                        "ext": {
+                          "import": {
+                            "style": "font-size:26px;line-height:1.2;font-weight:500;letter-spacing:-0.015em;margin:0 0 14px"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "blocks": [
+                      {
+                        "id": "list",
+                        "type": "plain",
+                        "items": [
+                          {
+                            "text": "One blue across the website",
+                            "icon": {
+                              "name": "clock",
+                              "color": "warn"
+                            }
+                          },
+                          {
+                            "text": "Katagami Text in the dashboard",
+                            "icon": {
+                              "name": "clock",
+                              "color": "warn"
+                            }
+                          },
+                          {
+                            "text": "The new Locadex mark on the website",
+                            "icon": {
+                              "name": "clock",
+                              "color": "warn"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "html": {
+    "css": ".rows { --key: 170px; }"
+  }
+}

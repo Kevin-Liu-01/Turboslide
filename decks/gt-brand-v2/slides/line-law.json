@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "line-law",
+  "kind": "content",
+  "layout": {
+    "type": "cols",
+    "ratio": "5/7"
+  },
+  "slots": {
+    "left": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "The line law in chrome",
+        "marginBottom": 0
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "Every rule in the frame is 1 pixel and has one owner. Three weights carry meaning."
+      },
+      {
+        "id": "fig",
+        "type": "shot",
+        "asset": "proto-shell-corner",
+        "fit": "width",
+        "width": 522,
+        "captionSize": 15,
+        "ext": {
+          "import": {
+            "style": "gap:8px"
+          }
+        }
+      }
+    ],
+    "right": [
+      {
+        "id": "group",
+        "type": "composite",
+        "tracks": "1fr",
+        "gap": 16,
+        "cells": [
+          {
+            "blocks": [
+              {
+                "id": "dia1",
+                "type": "dia",
+                "fit": {
+                  "viewBox": [
+                    0,
+                    0,
+                    732,
+                    120
+                  ]
+                },
+                "svg": "<svg class=\"dia\" viewBox=\"0 0 732 120\" aria-label=\"A sketch of the shell in which the sidebar's right edge, the toolbar's bottom edge and the index panel's left edge are each drawn by one owner\">\n            <rect x=\"0.5\" y=\"0.5\" width=\"731\" height=\"119\" fill=\"none\" class=\"hair\" stroke-width=\"1\"></rect>\n            <g class=\"ink\" stroke-width=\"1\" fill=\"none\">\n              <path d=\"M160.5 0.5 V119.5\"></path>\n              <path d=\"M160.5 40.5 H731.5\"></path>\n              <path d=\"M520.5 40.5 V119.5\"></path>\n            </g>\n            <text x=\"14\" y=\"28\">Sidebar</text>\n            <text x=\"174\" y=\"28\">Toolbar</text>\n            <text x=\"174\" y=\"86\">Stage</text>\n            <text x=\"534\" y=\"86\">Index panel</text>\n          </svg>",
+                "alt": "A sketch of the shell in which the sidebar's right edge, the toolbar's bottom edge and the index panel's left edge are each drawn by one owner"
+              }
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "id": "rows",
+                "type": "rows",
+                "key": 150,
+                "tight": true,
+                "items": [
+                  {
+                    "key": "Structural",
+                    "value": "18 percent ink, for the edges of the frame."
+                  },
+                  {
+                    "key": "Row",
+                    "value": "9 percent ink, for rows in a list."
+                  },
+                  {
+                    "key": "Frame",
+                    "value": "62 percent ink, for the edge of a picture."
+                  },
+                  {
+                    "key": "Ink",
+                    "value": "Full ink, only for a state such as focus."
+                  },
+                  {
+                    "key": "Audits",
+                    "value": "13 routes are checked for doubled or missing lines."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "html": {
+    "css": ".cols > .composite { align-content: start; }"
+  }
+}

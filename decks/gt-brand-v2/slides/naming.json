@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "naming",
+  "kind": "content",
+  "layout": {
+    "type": "cols",
+    "ratio": "5/7"
+  },
+  "slots": {
+    "left": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "The name"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "The name states the intent to lead a category, as General Motors and General Electric did. Most other localization companies have names that begin with L."
+      },
+      {
+        "id": "logos",
+        "type": "logoPlates",
+        "items": [
+          {
+            "asset": "logo-gm",
+            "name": "General Motors"
+          },
+          {
+            "asset": "logo-ge",
+            "name": "General Electric"
+          },
+          {
+            "mark": true,
+            "name": "General Translation"
+          }
+        ]
+      }
+    ],
+    "right": [
+      {
+        "id": "rows",
+        "type": "rows",
+        "key": 300,
+        "tight": true,
+        "items": [
+          {
+            "key": "General Translation",
+            "value": "The company. Text always writes it in full."
+          },
+          {
+            "key": "gt",
+            "value": "The open-source library and the CLI."
+          },
+          {
+            "key": "gt-⁠next, gt-⁠react, gt-⁠vue, gt-⁠node, gt-⁠flask",
+            "value": "The framework packages."
+          },
+          {
+            "key": "Locadex",
+            "value": "The AI agent."
+          },
+          {
+            "key": "generaltranslation.com",
+            "value": "The website."
+          },
+          {
+            "key": "prototemplate.com",
+            "value": "The brand and design lab."
+          },
+          {
+            "key": "glyphfield.com",
+            "value": "The design tools."
+          }
+        ]
+      }
+    ]
+  },
+  "html": {
+    "css": ".cols > .stack > .lineage { grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: auto; width: 100%; }\n.lineage .plate { width: auto; height: 128px; }\n.lineage .plate img { height: 76px; width: auto; }\n.lineage .plate svg { width: 76px; height: 76px; }"
+  }
+}

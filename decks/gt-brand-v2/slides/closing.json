@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "closing",
+  "kind": "content",
+  "layout": {
+    "type": "freeform"
+  },
+  "slots": {
+    "main": [
+      {
+        "id": "stone",
+        "type": "material",
+        "materialId": "glyph:carved-writing",
+        "uniforms": {
+          "u_word": "japanese"
+        },
+        "anchor": 900,
+        "alt": "The Japanese word for words, cut in stone",
+        "asset": "carved-japanese",
+        "pos": {
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "z": 0
+        }
+      },
+      {
+        "id": "heading",
+        "type": "heading",
+        "level": "h1",
+        "text": "Every product\nin every language",
+        "typography": {
+          "size": 128,
+          "weight": 500,
+          "tracking": -0.045,
+          "leading": 0.9
+        },
+        "pos": {
+          "x": 131,
+          "y": 548.6,
+          "w": 973.2,
+          "h": 230.4,
+          "z": 1
+        }
+      }
+    ]
+  },
+  "title": "Every productin every language"
+}

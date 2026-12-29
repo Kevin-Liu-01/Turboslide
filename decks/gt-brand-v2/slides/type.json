@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "type",
+  "kind": "content",
+  "layout": {
+    "type": "cols",
+    "ratio": "5/7"
+  },
+  "slots": {
+    "left": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Typography"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "Katagami Text sets display, interface and text. Headings stop at weight 500, and long text uses weight 400. Monospace is for code."
+      }
+    ],
+    "right": [
+      {
+        "id": "spec",
+        "type": "spec",
+        "weights": [
+          300,
+          400,
+          500,
+          600,
+          700,
+          800
+        ],
+        "sample": "Katagami"
+      }
+    ]
+  },
+  "ext": {
+    "import": {
+      "css": ".ts-x-type .spec { height: 100%; justify-content: space-between; }\n.ts-x-type .spec .w { font-size: 74px; white-space: nowrap; line-height: 1; letter-spacing: -0.035em; }",
+      "scope": "s15"
+    }
+  }
+}

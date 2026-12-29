@@ -1,0 +1,995 @@
+{
+  "schemaVersion": 1,
+  "id": "directions",
+  "kind": "content",
+  "layout": {
+    "type": "freeform"
+  },
+  "slots": {
+    "main": [
+      {
+        "id": "heading",
+        "type": "heading",
+        "level": "h2",
+        "text": "Directions",
+        "typography": {
+          "size": 72,
+          "weight": 500,
+          "tracking": -0.034,
+          "leading": 1.02
+        },
+        "pos": {
+          "x": 137,
+          "y": 129,
+          "w": 523.5,
+          "h": 73.4,
+          "z": 0
+        }
+      },
+      {
+        "id": "text",
+        "type": "paragraph",
+        "text": "27 directions are built as pages: 23 explorations, three site concepts and the shipped site.",
+        "typography": {
+          "size": 25,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.44
+        },
+        "pos": {
+          "x": 731.5,
+          "y": 129,
+          "w": 731.5,
+          "h": 72,
+          "z": 1
+        }
+      },
+      {
+        "id": "picture",
+        "type": "picture",
+        "asset": "dir-toolchain",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 137,
+          "y": 248.2,
+          "w": 175.7,
+          "h": 92.2,
+          "z": 2
+        }
+      },
+      {
+        "id": "label",
+        "type": "text",
+        "text": "Toolchain",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 137,
+          "y": 345.5,
+          "w": 70.7,
+          "h": 19.5,
+          "z": 3
+        }
+      },
+      {
+        "id": "picture-2",
+        "type": "picture",
+        "asset": "dir-chroma-flow",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 328.7,
+          "y": 248.2,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 4
+        }
+      },
+      {
+        "id": "label-2",
+        "type": "text",
+        "text": "Chroma Flow",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 328.7,
+          "y": 345.5,
+          "w": 94.8,
+          "h": 19.5,
+          "z": 5
+        }
+      },
+      {
+        "id": "picture-3",
+        "type": "picture",
+        "asset": "dir-dither-field",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 520.4,
+          "y": 248.2,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 6
+        }
+      },
+      {
+        "id": "label-3",
+        "type": "text",
+        "text": "Dither Field",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 520.4,
+          "y": 345.5,
+          "w": 82.4,
+          "h": 19.5,
+          "z": 7
+        }
+      },
+      {
+        "id": "picture-4",
+        "type": "picture",
+        "asset": "dir-aurora-paper",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 712.1,
+          "y": 248.2,
+          "w": 175.7,
+          "h": 92.2,
+          "z": 8
+        }
+      },
+      {
+        "id": "label-4",
+        "type": "text",
+        "text": "Aurora Paper",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 712.1,
+          "y": 345.5,
+          "w": 94.1,
+          "h": 19.5,
+          "z": 9
+        }
+      },
+      {
+        "id": "picture-5",
+        "type": "picture",
+        "asset": "dir-glyph-rain",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 903.8,
+          "y": 248.2,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 10
+        }
+      },
+      {
+        "id": "label-5",
+        "type": "text",
+        "text": "Glyph Rain",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 903.8,
+          "y": 345.5,
+          "w": 77.8,
+          "h": 19.5,
+          "z": 11
+        }
+      },
+      {
+        "id": "picture-6",
+        "type": "picture",
+        "asset": "dir-prism",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 1095.6,
+          "y": 248.2,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 12
+        }
+      },
+      {
+        "id": "label-6",
+        "type": "text",
+        "text": "Prism Light",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 1095.6,
+          "y": 345.5,
+          "w": 80.1,
+          "h": 19.5,
+          "z": 13
+        }
+      },
+      {
+        "id": "picture-7",
+        "type": "picture",
+        "asset": "dir-lens-gate",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 1287.3,
+          "y": 248.2,
+          "w": 175.7,
+          "h": 92.2,
+          "z": 14
+        }
+      },
+      {
+        "id": "label-7",
+        "type": "text",
+        "text": "Lens Gate",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 1287.3,
+          "y": 345.5,
+          "w": 73.2,
+          "h": 19.5,
+          "z": 15
+        }
+      },
+      {
+        "id": "picture-8",
+        "type": "picture",
+        "asset": "dir-paper-foundry",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 137,
+          "y": 377,
+          "w": 175.7,
+          "h": 92.2,
+          "z": 16
+        }
+      },
+      {
+        "id": "label-8",
+        "type": "text",
+        "text": "Paper Foundry",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 137,
+          "y": 474.2,
+          "w": 104.6,
+          "h": 19.5,
+          "z": 17
+        }
+      },
+      {
+        "id": "picture-9",
+        "type": "picture",
+        "asset": "dir-terminus-board",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 328.7,
+          "y": 377,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 18
+        }
+      },
+      {
+        "id": "label-9",
+        "type": "text",
+        "text": "Terminus Board",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 328.7,
+          "y": 474.2,
+          "w": 111.8,
+          "h": 19.5,
+          "z": 19
+        }
+      },
+      {
+        "id": "picture-10",
+        "type": "picture",
+        "asset": "dir-wide-rule",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 520.4,
+          "y": 377,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 20
+        }
+      },
+      {
+        "id": "label-10",
+        "type": "text",
+        "text": "Wide Rule",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 520.4,
+          "y": 474.2,
+          "w": 73.2,
+          "h": 19.5,
+          "z": 21
+        }
+      },
+      {
+        "id": "picture-11",
+        "type": "picture",
+        "asset": "dir-event-horizon",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 712.1,
+          "y": 377,
+          "w": 175.7,
+          "h": 92.2,
+          "z": 22
+        }
+      },
+      {
+        "id": "label-11",
+        "type": "text",
+        "text": "Event Horizon",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 712.1,
+          "y": 474.2,
+          "w": 99.9,
+          "h": 19.5,
+          "z": 23
+        }
+      },
+      {
+        "id": "picture-12",
+        "type": "picture",
+        "asset": "dir-hourglass",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 903.8,
+          "y": 377,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 24
+        }
+      },
+      {
+        "id": "label-12",
+        "type": "text",
+        "text": "Hourglass",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 903.8,
+          "y": 474.2,
+          "w": 73.7,
+          "h": 19.5,
+          "z": 25
+        }
+      },
+      {
+        "id": "picture-13",
+        "type": "picture",
+        "asset": "dir-singularity",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 1095.6,
+          "y": 377,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 26
+        }
+      },
+      {
+        "id": "label-13",
+        "type": "text",
+        "text": "Singularity",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 1095.6,
+          "y": 474.2,
+          "w": 76.8,
+          "h": 19.5,
+          "z": 27
+        }
+      },
+      {
+        "id": "picture-14",
+        "type": "picture",
+        "asset": "dir-textile-block",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 1287.3,
+          "y": 377,
+          "w": 175.7,
+          "h": 92.2,
+          "z": 28
+        }
+      },
+      {
+        "id": "label-14",
+        "type": "text",
+        "text": "Textile Block",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 1287.3,
+          "y": 474.2,
+          "w": 91.3,
+          "h": 19.5,
+          "z": 29
+        }
+      },
+      {
+        "id": "picture-15",
+        "type": "picture",
+        "asset": "dir-stepped-fret",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 137,
+          "y": 505.7,
+          "w": 175.7,
+          "h": 92.2,
+          "z": 30
+        }
+      },
+      {
+        "id": "label-15",
+        "type": "text",
+        "text": "Stepped Fret",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 137,
+          "y": 603,
+          "w": 92,
+          "h": 19.5,
+          "z": 31
+        }
+      },
+      {
+        "id": "picture-16",
+        "type": "picture",
+        "asset": "dir-glazed-bond",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 328.7,
+          "y": 505.7,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 32
+        }
+      },
+      {
+        "id": "label-16",
+        "type": "text",
+        "text": "Glazed Bond",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 328.7,
+          "y": 603,
+          "w": 92.1,
+          "h": 19.5,
+          "z": 33
+        }
+      },
+      {
+        "id": "picture-17",
+        "type": "picture",
+        "asset": "dir-brick-lattice",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 520.4,
+          "y": 505.7,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 34
+        }
+      },
+      {
+        "id": "label-17",
+        "type": "text",
+        "text": "Brick Lattice",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 520.4,
+          "y": 603,
+          "w": 88.6,
+          "h": 19.5,
+          "z": 35
+        }
+      },
+      {
+        "id": "picture-18",
+        "type": "picture",
+        "asset": "dir-screenfold-codex",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 712.1,
+          "y": 505.7,
+          "w": 175.7,
+          "h": 92.2,
+          "z": 36
+        }
+      },
+      {
+        "id": "label-18",
+        "type": "text",
+        "text": "Screenfold Codex",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 712.1,
+          "y": 603,
+          "w": 127.5,
+          "h": 19.5,
+          "z": 37
+        }
+      },
+      {
+        "id": "picture-19",
+        "type": "picture",
+        "asset": "dir-raking-relief",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 903.8,
+          "y": 505.7,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 38
+        }
+      },
+      {
+        "id": "label-19",
+        "type": "text",
+        "text": "Raking Relief",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 903.8,
+          "y": 603,
+          "w": 93.1,
+          "h": 19.5,
+          "z": 39
+        }
+      },
+      {
+        "id": "picture-20",
+        "type": "picture",
+        "asset": "dir-calendar-rings",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 1095.6,
+          "y": 505.7,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 40
+        }
+      },
+      {
+        "id": "label-20",
+        "type": "text",
+        "text": "Calendar Rings",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 1095.6,
+          "y": 603,
+          "w": 108.1,
+          "h": 19.5,
+          "z": 41
+        }
+      },
+      {
+        "id": "picture-21",
+        "type": "picture",
+        "asset": "dir-talud-tablero",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 1287.3,
+          "y": 505.7,
+          "w": 175.7,
+          "h": 92.2,
+          "z": 42
+        }
+      },
+      {
+        "id": "label-21",
+        "type": "text",
+        "text": "Talud-Tablero",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 1287.3,
+          "y": 603,
+          "w": 99.2,
+          "h": 19.5,
+          "z": 43
+        }
+      },
+      {
+        "id": "picture-22",
+        "type": "picture",
+        "asset": "dir-apadana-grid",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 137,
+          "y": 634.5,
+          "w": 175.7,
+          "h": 92.2,
+          "z": 44
+        }
+      },
+      {
+        "id": "label-22",
+        "type": "text",
+        "text": "Apadana Grid",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 137,
+          "y": 731.7,
+          "w": 98.1,
+          "h": 19.5,
+          "z": 45
+        }
+      },
+      {
+        "id": "picture-23",
+        "type": "picture",
+        "asset": "dir-clay-tablet",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 328.7,
+          "y": 634.5,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 46
+        }
+      },
+      {
+        "id": "label-23",
+        "type": "text",
+        "text": "Clay Tablet",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 328.7,
+          "y": 731.7,
+          "w": 81,
+          "h": 19.5,
+          "z": 47
+        }
+      },
+      {
+        "id": "picture-24",
+        "type": "picture",
+        "asset": "dir-singularity-dossier",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 520.4,
+          "y": 634.5,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 48
+        }
+      },
+      {
+        "id": "label-24",
+        "type": "text",
+        "text": "Dossier",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 520.4,
+          "y": 731.7,
+          "w": 56,
+          "h": 19.5,
+          "z": 49
+        }
+      },
+      {
+        "id": "picture-25",
+        "type": "picture",
+        "asset": "dir-singularity-orbit",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 712.1,
+          "y": 634.5,
+          "w": 175.7,
+          "h": 92.2,
+          "z": 50
+        }
+      },
+      {
+        "id": "label-25",
+        "type": "text",
+        "text": "Orbit",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 712.1,
+          "y": 731.7,
+          "w": 38,
+          "h": 19.5,
+          "z": 51
+        }
+      },
+      {
+        "id": "picture-26",
+        "type": "picture",
+        "asset": "dir-singularity-signal",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 903.8,
+          "y": 634.5,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 52
+        }
+      },
+      {
+        "id": "label-26",
+        "type": "text",
+        "text": "Signal",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 903.8,
+          "y": 731.7,
+          "w": 46.3,
+          "h": 19.5,
+          "z": 53
+        }
+      },
+      {
+        "id": "picture-27",
+        "type": "picture",
+        "asset": "dir-production",
+        "position": "top",
+        "frame": {
+          "weight": 1,
+          "color": "hair"
+        },
+        "pos": {
+          "x": 1095.6,
+          "y": 634.5,
+          "w": 175.7,
+          "h": 92.3,
+          "z": 54
+        }
+      },
+      {
+        "id": "label-27",
+        "type": "text",
+        "text": "Shipped",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.3
+        },
+        "pos": {
+          "x": 1095.6,
+          "y": 731.7,
+          "w": 60.5,
+          "h": 19.5,
+          "z": 55
+        }
+      }
+    ]
+  },
+  "title": "Directions"
+}

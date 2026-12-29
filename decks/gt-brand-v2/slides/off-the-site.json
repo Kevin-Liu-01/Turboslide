@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "off-the-site",
+  "kind": "content",
+  "layout": {
+    "type": "split"
+  },
+  "slots": {
+    "head": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Brand assets outside the site"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "The brand also appears where developers and customers already are. The X banner sets the sign-in globe beside the customer logos."
+      }
+    ],
+    "body": [
+      {
+        "id": "pair",
+        "type": "pair",
+        "figures": [
+          {
+            "assets": [
+              "x-banner"
+            ],
+            "caption": "The X banner"
+          },
+          {
+            "assets": [
+              "gh-gt"
+            ],
+            "caption": "The library on GitHub"
+          }
+        ],
+        "ratio": {
+          "left": 27,
+          "right": 16
+        }
+      }
+    ]
+  }
+}

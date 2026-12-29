@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "mood-earth",
+  "kind": "content",
+  "layout": {
+    "type": "freeform"
+  },
+  "slots": {
+    "main": [
+      {
+        "id": "picture",
+        "type": "picture",
+        "asset": "mood-earth-picture",
+        "pos": {
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "z": 0
+        }
+      },
+      {
+        "id": "wordmark-ground",
+        "type": "box",
+        "fill": "paper",
+        "stroke": "paper",
+        "pos": {
+          "x": 66,
+          "y": 858,
+          "w": 40,
+          "h": 30,
+          "z": 1
+        }
+      },
+      {
+        "id": "counter-ground",
+        "type": "box",
+        "fill": "paper",
+        "stroke": "paper",
+        "pos": {
+          "x": 1474,
+          "y": 856,
+          "w": 60,
+          "h": 28,
+          "z": 2
+        }
+      },
+      {
+        "id": "box",
+        "type": "box",
+        "fill": "paper",
+        "stroke": "paper",
+        "pos": {
+          "x": 973.9,
+          "y": 632.4,
+          "w": 513.1,
+          "h": 154.6,
+          "z": 3
+        }
+      },
+      {
+        "id": "heading",
+        "type": "heading",
+        "level": "title",
+        "text": "The Blue Marble",
+        "typography": {
+          "size": 64,
+          "weight": 500,
+          "tracking": -0.034,
+          "leading": 1
+        },
+        "pos": {
+          "x": 1003.9,
+          "y": 658.4,
+          "w": 454.1,
+          "h": 64,
+          "z": 4
+        }
+      },
+      {
+        "id": "credit",
+        "type": "credit",
+        "text": "NASA, Reto Stöckli, 2007, public domain",
+        "pos": {
+          "x": 1003.9,
+          "y": 738.4,
+          "w": 453.1,
+          "h": 24.6,
+          "z": 5
+        }
+      }
+    ]
+  }
+}

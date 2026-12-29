@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "details",
+  "kind": "content",
+  "layout": {
+    "type": "split",
+    "gap": 32
+  },
+  "slots": {
+    "head": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Details"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "Six crops from the live site."
+      }
+    ],
+    "body": [
+      {
+        "id": "grid",
+        "type": "details",
+        "columns": 3,
+        "items": [
+          {
+            "asset": "detail-locale-chips",
+            "caption": "Locale chips sit on the dithered field."
+          },
+          {
+            "asset": "detail-pricing-seam",
+            "caption": "One line divides the two pricing plans."
+          },
+          {
+            "asset": "detail-logo-row",
+            "caption": "Customer logos sit in ruled cells."
+          },
+          {
+            "asset": "detail-docs-toc",
+            "caption": "The active line follows the heading levels."
+          },
+          {
+            "asset": "detail-404-copy",
+            "caption": "The 404 page offers two ways forward."
+          },
+          {
+            "asset": "detail-footer-corner",
+            "caption": "A cross marks where the footer meets the rail."
+          }
+        ]
+      }
+    ]
+  }
+}

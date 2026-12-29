@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "pages-a",
+  "kind": "content",
+  "layout": {
+    "type": "split"
+  },
+  "slots": {
+    "head": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "Pricing and enterprise"
+      }
+    ],
+    "body": [
+      {
+        "id": "pair",
+        "type": "pair",
+        "figures": [
+          {
+            "assets": [
+              "site-pricing"
+            ],
+            "caption": "The two plans share one vertical line, and only Enterprise has a dotted ground."
+          },
+          {
+            "assets": [
+              "site-enterprise"
+            ],
+            "caption": "Customers are ruled rows with one logo each and the number of locales."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "opener-design-system",
+  "kind": "content",
+  "layout": {
+    "type": "freeform"
+  },
+  "slots": {
+    "main": [
+      {
+        "id": "stone",
+        "type": "material",
+        "materialId": "glyph:carved-writing",
+        "uniforms": {
+          "u_word": "egyptian"
+        },
+        "anchor": 900,
+        "alt": "The hieroglyph of a scribe’s palette, water pot and reed, the Egyptian word for writing, cut in stone",
+        "asset": "carved-egyptian",
+        "pos": {
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "z": 0
+        }
+      },
+      {
+        "id": "heading",
+        "type": "heading",
+        "level": "h1",
+        "text": "Design\nsystem",
+        "typography": {
+          "size": 168,
+          "weight": 500,
+          "tracking": -0.045,
+          "leading": 0.9
+        },
+        "pos": {
+          "x": 131,
+          "y": 476.6,
+          "w": 538.8,
+          "h": 302.4,
+          "z": 1
+        }
+      }
+    ]
+  },
+  "title": "Designsystem"
+}

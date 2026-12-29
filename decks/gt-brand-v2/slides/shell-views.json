@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-views",
+  "kind": "content",
+  "layout": {
+    "type": "split"
+  },
+  "slots": {
+    "head": [
+      {
+        "id": "h",
+        "type": "heading",
+        "level": "h2",
+        "text": "The shell in use"
+      },
+      {
+        "id": "p1",
+        "type": "paragraph",
+        "text": "Three states of the gallery, each cut from a capture at twice the size."
+      }
+    ],
+    "body": [
+      {
+        "id": "grid",
+        "type": "details",
+        "columns": 3,
+        "rowHeights": [
+          425
+        ],
+        "items": [
+          {
+            "asset": "proto-grid-tiles",
+            "caption": "The grid shows every direction as a tile."
+          },
+          {
+            "asset": "proto-index-panel",
+            "caption": "The index lists every page with its address."
+          },
+          {
+            "asset": "proto-search-card",
+            "caption": "Search opens as a map of the site."
+          }
+        ]
+      }
+    ]
+  }
+}

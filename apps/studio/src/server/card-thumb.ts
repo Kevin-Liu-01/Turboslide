@@ -129,8 +129,8 @@ export function createCardThumbScheduler(
 }
 
 /**
- * Renders the card's picture of one deck: slide 1 at 320 px in the deck's appearance, under its
- * content stamp, on this instance's disk and in the store (thumbs.ts warmThumbs). An unsaved
+ * Renders the card's picture of one deck: slide 1 at 320 px and, from the same screenshot, the
+ * sharp 1280 px of its cover (thumbs.ts widthsToStore), in the deck's appearance, under its content stamp, on this instance's disk and in the store (thumbs.ts warmThumbs). An unsaved
  * draft and a deck with no slide render nothing.
  */
 export async function renderCardThumb(deckId: string): Promise<void> {

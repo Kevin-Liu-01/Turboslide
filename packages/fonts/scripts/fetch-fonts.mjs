@@ -43,6 +43,7 @@ const { FONT_SOURCES, GOOGLE_FONTS_COMMIT, GOOGLE_FONTS_REPOSITORY } =
   await import('../src/catalog.ts');
 const { INTER, INTER_ITALIC } = await import('../src/inter.ts');
 const { fontAssetPath, licenceUrl } = await import('../src/summary.ts');
+const { FONT_NAMES } = await import('../src/names.ts');
 
 const argv = process.argv.slice(2);
 const arg = (name, fallback) => {
@@ -118,21 +119,49 @@ function reservedFontName(licenceText) {
   return bare ? bare[1].trim() : null;
 }
 
+/**
+ * A family from its own repository: the variable upright and italic under `directory` at the tag,
+ * described the way METADATA.pb describes a Google family. The licence is the repository's OFL
+ * body under the file's own copyright line, since one OFL.txt covers every face it holds.
+ */
+async function releaseMetadata(source) {
+  const { repository, tag, category } = source.release;
+  const root = `${repository.replace('https://github.com/', 'https://raw.githubusercontent.com/')}/${tag}`;
+  const stem = FONT_NAMES[source.id].replace(/ /g, '');
+  const licence = (await fetchBytes(`${root}/OFL.txt`)).toString('utf8');
+  return {
+    base: `${root}/${source.directory}`,
+    category,
+    licenceBody: licence.slice(licence.indexOf('\n')),
+    fonts: [
+      { filename: `${stem}[wght].ttf`, style: 'normal', weight: 400 },
+      { filename: `${stem}-Italic[wght].ttf`, style: 'italic', weight: 400 },
+    ],
+  };
+}
+
 /** Converts TrueType files to woff2 and reads their facts in one python run. */
 function convert(jobs) {
   const script = `
 import json, sys
+from fontTools.subset import Options, Subsetter, parse_unicodes
 from fontTools.ttLib import TTFont
 out = []
 for job in json.load(sys.stdin):
     font = TTFont(job["src"])
     facts = {"src": job["src"], "dst": job["dst"]}
     if job.get("convert", True):
+        if job.get("unicodes"):
+            options = Options(layout_features=["*"], name_IDs=["*"], name_languages=["*"], notdef_outline=True)
+            subsetter = Subsetter(options)
+            subsetter.populate(unicodes=parse_unicodes(job["unicodes"]))
+            subsetter.subset(font)
         font.flavor = "woff2"
         font.save(job["dst"])
     name = font["name"]
     facts["family"] = name.getBestFamilyName()
     facts["full"] = name.getBestFullName()
+    facts["copyright"] = name.getDebugName(0) or ""
     os2 = font["OS/2"]
     facts["italic"] = bool(os2.fsSelection & 1) or bool(font["head"].macStyle & 2)
     facts["weightClass"] = os2.usWeightClass
@@ -272,8 +301,12 @@ for (const source of FONT_SOURCES) {
       continue;
     }
 
-    const base = `${RAW}/${source.directory}`;
-    const metadata = parseMetadata((await fetchBytes(`${base}/METADATA.pb`)).toString('utf8'));
+    const release = source.release === undefined ? null : await releaseMetadata(source);
+    const base = release?.base ?? `${RAW}/${source.directory}`;
+    const metadata =
+      release === null
+        ? parseMetadata((await fetchBytes(`${base}/METADATA.pb`)).toString('utf8'))
+        : { name: FONT_NAMES[id], license: 'OFL', category: 'RELEASE', fonts: release.fonts };
     if (!metadata.name || !metadata.license || !metadata.category)
       throw new Error(`METADATA.pb of ${source.directory} lacks name, license or category`);
     const licence = LICENCE[metadata.license];
@@ -281,10 +314,11 @@ for (const source of FONT_SOURCES) {
       throw new Error(
         `${metadata.name} is under ${metadata.license}, not OFL or Apache (A5 item 2)`,
       );
-    const licenceText = (await fetchBytes(`${base}/${LICENCE_FILE[metadata.license]}`)).toString(
-      'utf8',
-    );
-    const category = CATEGORY[metadata.category];
+    let licenceText =
+      release === null
+        ? (await fetchBytes(`${base}/${LICENCE_FILE[metadata.license]}`)).toString('utf8')
+        : '';
+    const category = release?.category ?? CATEGORY[metadata.category];
     if (category === undefined) throw new Error(`${metadata.name}: category ${metadata.category}`);
 
     let picked;
@@ -316,10 +350,15 @@ for (const source of FONT_SOURCES) {
       writeFileSync(src, ttf);
       const dst = join(dir, targetName(id, take, f.style, f.weight));
       downloads.push({ f, ttf, src, dst });
-      jobs.push({ src, dst, convert: !DRY });
+      jobs.push({ src, dst, convert: !DRY, unicodes: source.release?.unicodes });
     }
     if (!DRY) mkdirSync(dir, { recursive: true });
     const facts = convert(jobs);
+    if (release !== null) {
+      const own = facts[0].copyright;
+      licenceText = `${own}\n${release.licenceBody}`;
+      for (const f of picked) f.copyright = own;
+    }
     const files = downloads.map((d, i) => {
       const fact = facts[i];
       if (fact.fsType !== 0 && (fact.fsType & 0x0002) !== 0)

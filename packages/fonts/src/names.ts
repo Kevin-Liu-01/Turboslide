@@ -17,6 +17,10 @@ export const INTER_RELEASE = 'https://github.com/rsms/inter/releases/tag/v4.1';
 /** The licence text of that release, the link More fonts carries (docs/archive/rounds/FEATURES.md 3.1 item 2). */
 export const INTER_LICENCE_URL = 'https://github.com/rsms/inter/blob/v4.1/LICENSE.txt';
 
+/** The tag of Kevin Liu's Katagami repository its files come from (OFL 1.1). */
+export const KATAGAMI_TAG = 'v2.0.1';
+export const KATAGAMI_REPOSITORY = 'https://github.com/Kevin-Liu-01/Katagami';
+
 /** The family name PowerPoint and Google Slides use, per id (the generated facts' `name`). */
 export const FONT_NAMES: Readonly<Record<FontId, string>> = {
   inter: 'Inter',
@@ -53,6 +57,7 @@ export const FONT_NAMES: Readonly<Record<FontId, string>> = {
   'schibsted-grotesk': 'Schibsted Grotesk',
   newsreader: 'Newsreader',
   fraunces: 'Fraunces',
+  'katagami-text': 'Katagami Text',
 };
 
 /** The generic family a category falls back to before a face has loaded. */

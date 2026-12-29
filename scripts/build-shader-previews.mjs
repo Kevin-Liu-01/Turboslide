@@ -29,6 +29,7 @@ const sharp = require('sharp');
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'packages/materials/previews');
 const INDEX = join(OUT, 'index.json');
+const URLS = join(ROOT, 'packages/materials/src/preview-urls.generated.ts');
 
 const { MATERIALS, MATERIAL_IDS } = await import('../packages/materials/src/catalog.ts');
 const {
@@ -40,7 +41,8 @@ const {
 } = await import('../packages/materials/src/previews.ts');
 const { CAPTURE_ORIGIN, mountGlyphInPage, mountInPage, noiseTextureSrc, paperDistDir, servePaper } =
   await import('../packages/materials/src/capture.ts');
-const { glyphFrameOf, glyphProgramSpec } = await import('../packages/materials/src/engine.ts');
+const { glyphFrameOf, glyphMapOf, glyphProgramSpec } =
+  await import('../packages/materials/src/engine.ts');
 const { fragmentShaderExport, mipmapsFor, textureSources, toShaderUniforms } =
   await import('../packages/materials/src/paper.ts');
 const { resolveRecipe } = await import('../packages/materials/src/recipe.ts');
@@ -131,7 +133,11 @@ try {
         await page.goto(`${CAPTURE_ORIGIN}/capture.html`, { waitUntil: 'load' });
         if (entry.engine === 'glyph') {
           /* Glyphfield's engine (engine.ts): the renderer's own source in the page, one frame */
-          await mountGlyphInPage(page, glyphProgramSpec(entry));
+          await mountGlyphInPage(
+            page,
+            glyphProgramSpec(entry),
+            glyphMapOf(entry, resolved.uniforms),
+          );
           const frame = glyphFrameOf(
             entry,
             resolved.uniforms,
@@ -200,6 +206,13 @@ writeFileSync(
     null,
     2,
   )}\n`,
+);
+/* one literal address per still: Turbopack resolves a computed one to the first file in the folder */
+writeFileSync(
+  URLS,
+  `// Written by scripts/build-shader-previews.mjs. Do not edit.\nexport const PREVIEW_URLS: Readonly<Record<string, URL>> = {\n${entries
+    .map((row) => `  '${row.file}': new URL('../previews/${row.file}', import.meta.url),\n`)
+    .join('')}};\n`,
 );
 const total = entries.reduce((n, row) => n + row.bytes, 0);
 console.log(

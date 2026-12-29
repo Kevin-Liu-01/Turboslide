@@ -314,10 +314,10 @@ function rows(ctx: MapContext, el: Element, path: string): Block {
     items.push(item);
     const rowStyle = parseStyle(attr(row, 'style'));
     const mh = pxNumber(rowStyle.get('min-height'));
-    if (mh !== undefined) minRowHeight = mh;
+    if (mh !== undefined && mh > 0) minRowHeight = mh;
   }
   // s25:7 `.rules .rows > div { min-height: 79px }`: the row height a scoped rule forces
-  if (minRowHeight === undefined) minRowHeight = rowMinHeight(ctx, el);
+  if (minRowHeight === undefined) minRowHeight = rowMinHeight(ctx, el) || undefined;
   const block = newBlock(ctx, 'rows', path, {
     key,
     ...(hasClass(el, 'tight') ? { tight: true } : {}),

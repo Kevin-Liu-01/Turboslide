@@ -4,8 +4,9 @@
 // default kit's build in black and white, the gallery's one sentence says so) and committed, the
 // way Glyphfield ships `public/shader-previews/` (134 files in about 600 KB). This module names
 // the files: `shaderPreviewFile` is the file name every transport reads (`shader.list`), and
-// `shaderPreviewUrl` resolves it against this module's location, which Vite turns into a hashed
-// asset URL in the client and Node reads as a file URL. Browser safe; no file is read here.
+// `shaderPreviewUrl` reads its address from preview-urls.generated.ts, which that script writes
+// too. Browser safe; no file is read here.
+import { PREVIEW_URLS } from './preview-urls.generated.ts';
 import { materialSlug } from './recipe.ts';
 
 /** The still's pixels: Glyphfield's card size (5.4). */
@@ -46,17 +47,12 @@ export function shaderPreviewFile(materialId: string, preset?: string): string {
   return preset === undefined ? `${slug}.webp` : `${slug}--${preset}.webp`;
 }
 
-/**
- * The URL of a still: in the browser Vite rewrites `new URL(..., import.meta.url)` to the built
- * asset, in Node it is the file URL under the package. A gallery card draws it in an `<img>` and
- * mounts no canvas. The template keeps the folder and the extension inline around one variable,
- * the one shape Vite's build turns into a glob of `../previews/*.webp` and emits as assets; with
- * the folder in a constant the build left the call alone and the preview of the features round's
- * ship two answered 404 for every still (build/integrator.md, the findings).
- */
+/** The URL of a still: a built asset in the browser, a file URL under the package in Node. */
 export function shaderPreviewUrl(materialId: string, preset?: string): string {
-  const name = shaderPreviewFile(materialId, preset).replace(/\.webp$/, '');
-  return new URL(`../previews/${name}.webp`, import.meta.url).href;
+  const file = shaderPreviewFile(materialId, preset);
+  const url = PREVIEW_URLS[file];
+  if (url === undefined) throw new Error(`no still ${file}; run scripts/build-shader-previews.mjs`);
+  return url.href;
 }
 
 /** The index the build script writes beside the files. */

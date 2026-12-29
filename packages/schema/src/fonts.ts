@@ -45,6 +45,7 @@ export const FONT_IDS = [
   'schibsted-grotesk',
   'newsreader',
   'fraunces',
+  'katagami-text',
 ] as const;
 export type FontId = (typeof FONT_IDS)[number];
 

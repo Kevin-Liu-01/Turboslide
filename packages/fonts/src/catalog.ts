@@ -23,7 +23,7 @@ import { FONT_IDS } from '@turboslide/schema/fonts';
 
 import type { CatalogFamilyFacts, CatalogFile } from './catalog-files.ts';
 import { CATALOG_FILES } from './catalog-files.ts';
-import { FONT_NAMES } from './names.ts';
+import { FONT_NAMES, KATAGAMI_REPOSITORY, KATAGAMI_TAG } from './names.ts';
 import { licenceUrl, weightsOf } from './summary.ts';
 
 export { CATEGORY_GENERIC, FONT_NAMES, fontFamilyName } from './names.ts';
@@ -55,6 +55,14 @@ export type FontSource = {
   /** the family's directory in the repository (`ofl/<name>`), or the release for a present face */
   directory: string;
   take: FontTake;
+  /** A family from its own repository instead of Google Fonts, whose METADATA.pb it has none of. */
+  release?: {
+    repository: string;
+    tag: string;
+    category: FontCategory;
+    /** The Unicode ranges kept, as fontTools reads them; the rest falls back to the theme's stack. */
+    unicodes: string;
+  };
 };
 
 /**
@@ -111,6 +119,18 @@ export const FONT_SOURCES: readonly FontSource[] = [
   { id: 'schibsted-grotesk', directory: 'ofl/schibstedgrotesk', take: { kind: 'variable' } },
   { id: 'newsreader', directory: 'ofl/newsreader', take: { kind: 'variable' } },
   { id: 'fraunces', directory: 'ofl/fraunces', take: { kind: 'variable' } },
+  {
+    id: 'katagami-text',
+    directory: 'fonts/text',
+    take: { kind: 'variable' },
+    release: {
+      repository: KATAGAMI_REPOSITORY,
+      tag: KATAGAMI_TAG,
+      category: 'sans',
+      unicodes:
+        'U+0000-052F,U+1C80-1C8F,U+1D00-2BFF,U+2C60-2C7F,U+2DE0-2E5D,U+A640-A7FF,U+FB00-FB06',
+    },
+  },
 ];
 
 /** One row of the catalog: the facts every surface reads (A5 item 2). */

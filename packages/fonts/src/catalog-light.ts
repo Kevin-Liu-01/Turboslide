@@ -406,4 +406,15 @@ export const CATALOG_LIGHT: readonly LightFamily[] = [
       { file: 'fraunces-italic.woff2', style: 'italic', weight: [100, 900] },
     ],
   },
+  {
+    id: 'katagami-text',
+    name: 'Katagami Text',
+    category: 'sans',
+    licence: 'OFL 1.1',
+    tnum: true,
+    files: [
+      { file: 'katagami-text.woff2', style: 'normal', weight: [100, 900] },
+      { file: 'katagami-text-italic.woff2', style: 'italic', weight: [100, 900] },
+    ],
+  },
 ];

@@ -383,6 +383,7 @@ const DIRECTORIES: Readonly<Record<FontId, string>> = {
   'schibsted-grotesk': 'ofl/schibstedgrotesk',
   newsreader: 'ofl/newsreader',
   fraunces: 'ofl/fraunces',
+  'katagami-text': 'Kevin-Liu-01/Katagami',
 };
 
 /**
@@ -393,8 +394,13 @@ const DIRECTORIES: Readonly<Record<FontId, string>> = {
  */
 export const INTER_RELEASE_TAG = 'v4.1';
 
+/** The Katagami release the bundled files come from (packages/fonts names.ts KATAGAMI_TAG). */
+export const KATAGAMI_RELEASE_TAG = 'v2.0.1';
+
 /** The licence text's address: the family's OFL.txt in the Google Fonts repository at the pinned commit, Inter's release licence. */
 export function licenceUrlOf(id: FontId): string {
   if (id === 'inter') return `https://github.com/rsms/inter/blob/${INTER_RELEASE_TAG}/LICENSE.txt`;
+  if (id === 'katagami-text')
+    return `https://github.com/${DIRECTORIES[id]}/blob/${KATAGAMI_RELEASE_TAG}/OFL.txt`;
   return `https://github.com/google/fonts/blob/${GOOGLE_FONTS_COMMIT}/${DIRECTORIES[id]}/OFL.txt`;
 }

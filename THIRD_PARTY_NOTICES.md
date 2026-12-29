@@ -725,6 +725,16 @@ served them on 2026-10-14, each recorded there under MIT: Claude Code (`claude-c
 names. They are shown to identify the tool, never to imply endorsement, and each mark belongs to
 its owner.
 
+## The carved writing maps
+
+`packages/materials/carvings/` holds eleven relief maps, pictures baked for the General Translation
+brand deck (Prototemplate `deck/relief`). No font file is included. The words and the wall's letters
+were drawn with Katagami Text and Katagami CJK, with the Noto Sans faces that ship with macOS, and
+with the macOS system faces Songti SC, Apple SD Gothic Neo, Sukhumvit Set, Arial Hebrew, Hiragino
+Mincho ProN, Thonburi, Helvetica, Kailasa, Kefa, Mshtakan, Tamil Sangam MN and Galvji.
+`tablet.webp` is made from a photograph of a proto-cuneiform tablet, Sumer, about 3100 BC, by The
+Metropolitan Museum of Art, public domain.
+
 ## Everything else
 
 The remaining dependencies are listed with their licenses by `pnpm licenses list` from the repo
@@ -790,6 +800,13 @@ Fraunces: `ofl/fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf` and
 `Fraunces-Italic[SOFT,WONK,opsz,wght].ttf` as `packages/fonts/assets/fraunces/` (194,936 and
 235,660 bytes). Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces).
 SIL Open Font License 1.1.
+
+Katagami Text: `fonts/text` of https://github.com/Kevin-Liu-01/Katagami at tag `v2.0.1`, the upright
+and italic variable TrueType files cut to the Latin, Greek and Cyrillic ranges and converted to
+woff2 as `packages/fonts/assets/katagami-text/`. Copyright 2026 The Katagami Project Authors,
+derived from Inter, Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter), with
+merged scripts Copyright 2022 The Noto Project Authors (https://github.com/notofonts). SIL Open
+Font License 1.1, no Reserved Font Name.
 
 The export cuts (docs/pptx.md "The catalog faces in Editable text"): the static TrueType files
 under `packages/fonts/export/catalog/<id>/`, made from the woff2 files above by

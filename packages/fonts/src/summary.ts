@@ -8,7 +8,7 @@ import { FONT_IDS } from '@turboslide/schema/fonts';
 
 import type { LightFamily, LightFile } from './catalog-light.ts';
 import { CATALOG_LIGHT } from './catalog-light.ts';
-import { CATEGORY_GENERIC, INTER_LICENCE_URL } from './names.ts';
+import { CATEGORY_GENERIC, INTER_LICENCE_URL, KATAGAMI_REPOSITORY, KATAGAMI_TAG } from './names.ts';
 
 /** The weights the picker can name (CSS's nine); a family carries the ones its files cover. */
 export const STANDARD_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900] as const;
@@ -116,5 +116,6 @@ export function fontAssetPath(id: FontId, file: string): string {
 /** The licence text's address in the Google Fonts repository at the pinned commit, or Inter's v4.1 release (docs/archive/rounds/FEATURES.md 3.1 item 2). */
 export function licenceUrl(id: FontId, directory: string, commit: string): string {
   if (id === 'inter') return INTER_LICENCE_URL;
+  if (id === 'katagami-text') return `${KATAGAMI_REPOSITORY}/blob/${KATAGAMI_TAG}/OFL.txt`;
   return `https://github.com/google/fonts/blob/${commit}/${directory}/OFL.txt`;
 }

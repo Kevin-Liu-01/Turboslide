@@ -12,11 +12,14 @@ import type { MaterialUniformSpec } from '@turboslide/schema/blocks/material';
 import type { GlyphEntry, ShaderCategory } from '../catalog.ts';
 import type { PaletteRoles } from '../presets.ts';
 import { presetsFor } from '../presets.ts';
+import { CARVINGS } from './carved.ts';
 
 const GLYPH_LICENSE = 'MIT, Copyright 2026 Kevin Liu (Glyphfield; THIRD_PARTY_NOTICES.md)';
 
 /** The kit's ground, the list's second colour and the figure (presets.ts `mid`). */
 const GLYPH_PALETTE: PaletteRoles = { back: 'u_colorA', mid: 'u_colorB', front: 'u_colorC' };
+
+const CARVED_PALETTE: PaletteRoles = { back: 'u_colorA', front: 'u_colorC' };
 
 /** Glyphfield's look settings: the eleven controls in the prelude's units, plus its speed. */
 type Tuning = {
@@ -315,9 +318,40 @@ const SPECS: ReadonlyArray<Spec> = [
 ];
 
 /** The glyph:* entries by id, in the gallery's order. */
-export const GLYPH_MATERIALS: Readonly<Record<string, GlyphEntry>> = Object.fromEntries(
-  SPECS.map((spec) => {
-    const entry = glyph(spec);
-    return [entry.id, entry];
+/** Carved writing reads a map and two colours, so it has none of the pattern controls. */
+const CARVED_WRITING: GlyphEntry = {
+  ...glyph({
+    slug: 'carved-writing',
+    label: 'Carved writing',
+    doc: 'The word for language or writing cut in stone in one of nine scripts, with a slow light raking across it, drawn in two colours.',
+    category: 'graphic',
+    featuredPreset: 'ink-paper',
   }),
+  timeScale: 1,
+  credit: 'Material: carved writing, General Translation',
+  uniforms: [
+    { name: 'u_colorA', label: 'Ground', kind: 'color', default: '#070707' },
+    { name: 'u_colorC', label: 'Highlight', kind: 'color', default: '#f2f2f0' },
+    {
+      name: 'u_word',
+      label: 'Writing',
+      kind: 'enum',
+      default: 'wall',
+      options: CARVINGS.map(({ name, value }) => ({ name, value })),
+      help: 'The script the word is cut in, a wall of thirty-six scripts, or a clay tablet.',
+    },
+    {
+      name: 'u_followTheme',
+      label: 'Follow light and dark',
+      kind: 'bool',
+      default: 1,
+      help: 'Takes the slide’s own paper and ink while it plays, in place of the two colours.',
+    },
+  ],
+  presets: presetsFor('glyph:carved-writing', CARVED_PALETTE),
+  palette: CARVED_PALETTE,
+};
+
+export const GLYPH_MATERIALS: Readonly<Record<string, GlyphEntry>> = Object.fromEntries(
+  [...SPECS.map(glyph), CARVED_WRITING].map((entry) => [entry.id, entry]),
 );

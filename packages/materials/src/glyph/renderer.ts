@@ -37,10 +37,14 @@ export type GlyphFrame = {
   rotation: number;
   scale: number;
   colors: readonly [GlyphColor, GlyphColor, GlyphColor];
+  /** A program's own uniforms by GLSL name, one to four numbers each. */
+  own?: Readonly<Record<string, readonly number[]>>;
 };
 
 export type GlyphRenderer = {
   draw: (frame: GlyphFrame) => void;
+  /** Loads the picture a program reads as `u_map`; nothing on the Canvas 2D path. */
+  loadMap: (src: string) => Promise<void>;
   dispose: () => void;
 };
 
@@ -204,6 +208,7 @@ export function createGlyphRenderer(
         }
         context.setTransform(1, 0, 0, 1, 0, 0);
       },
+      loadMap: () => Promise.resolve(),
       dispose: () => {
         sizeTo(1, 1);
       },
@@ -272,7 +277,10 @@ export function createGlyphRenderer(
     brightness: at('u_brightness'),
     rotation: at('u_rotation'),
     scale: at('u_scale'),
+    srgbA: at('u_srgb_a'),
+    srgbC: at('u_srgb_c'),
   };
+  let map: WebGLTexture | null = null;
   return {
     draw: (frame) => {
       if (gl.isContextLost()) return;
@@ -297,9 +305,32 @@ export function createGlyphRenderer(
       gl.uniform1f(where.brightness, frame.brightness);
       gl.uniform1f(where.rotation, frame.rotation);
       gl.uniform1f(where.scale, frame.scale);
+      gl.uniform3fv(where.srgbA, a.srgb);
+      gl.uniform3fv(where.srgbC, c.srgb);
+      for (const [name, value] of Object.entries(frame.own ?? {})) {
+        const [x = 0, y = 0, z = 0, w = 0] = value;
+        if (value.length === 1) gl.uniform1f(at(name), x);
+        else if (value.length === 3) gl.uniform3f(at(name), x, y, z);
+        else gl.uniform4f(at(name), x, y, z, w);
+      }
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     },
+    loadMap: async (src) => {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      if (gl.isContextLost()) return;
+      map ??= gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, map);
+      /* the channels are a surface, not a colour, so the browser converts nothing */
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, image);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    },
     dispose: () => {
+      if (map !== null) gl.deleteTexture(map);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vertex);

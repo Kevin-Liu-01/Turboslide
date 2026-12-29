@@ -303,6 +303,7 @@ describe('the glyph entries (the Glyphfield port, wave 3)', () => {
         'Grain gradient',
         'Dither gradient',
         'Holo cloth',
+        'Carved writing',
         'Glyph field',
       ].sort(),
     );

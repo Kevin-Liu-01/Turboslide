@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-15T15:51:12.253Z",
+  "generatedAt": "2026-12-29T20:23:43.393Z",
   "anchor": 5500,
   "size": [320, 200],
   "tileSize": [96, 60],
-  "renderer": "Chrome for Testing 147.0.7727.15, ANGLE Metal, Apple M5 Max",
+  "renderer": "Chrome for Testing 151.0.7922.34, ANGLE Metal, Apple M5 Max",
   "entries": [
     {
       "materialId": "paper:color-panels",
@@ -358,6 +358,47 @@
       "materialId": "glyph:architectural-chrome",
       "file": "glyph-architectural-chrome.webp",
       "bytes": 3876
+    },
+    {
+      "materialId": "glyph:carved-writing",
+      "preset": "accent",
+      "file": "glyph-carved-writing--accent.webp",
+      "bytes": 1014
+    },
+    {
+      "materialId": "glyph:carved-writing",
+      "preset": "brand-blue",
+      "file": "glyph-carved-writing--brand-blue.webp",
+      "bytes": 746
+    },
+    {
+      "materialId": "glyph:carved-writing",
+      "preset": "caption",
+      "file": "glyph-carved-writing--caption.webp",
+      "bytes": 704
+    },
+    {
+      "materialId": "glyph:carved-writing",
+      "preset": "hint",
+      "file": "glyph-carved-writing--hint.webp",
+      "bytes": 1114
+    },
+    {
+      "materialId": "glyph:carved-writing",
+      "preset": "ink-paper",
+      "file": "glyph-carved-writing--ink-paper.webp",
+      "bytes": 830
+    },
+    {
+      "materialId": "glyph:carved-writing",
+      "preset": "paper-ink",
+      "file": "glyph-carved-writing--paper-ink.webp",
+      "bytes": 1474
+    },
+    {
+      "materialId": "glyph:carved-writing",
+      "file": "glyph-carved-writing.webp",
+      "bytes": 6832
     },
     {
       "materialId": "glyph:caustics",

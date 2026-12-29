@@ -89,6 +89,7 @@ const PACKAGE_FILES = [
   '../../packages/fonts/export/**/*',
   '../../packages/export/src/calibration/calibration.json',
   '../../packages/materials/previews/*',
+  '../../packages/materials/carvings/*',
 ];
 /*
  * playwright-core is a server external whose bundle requires its own `browsers.json` and

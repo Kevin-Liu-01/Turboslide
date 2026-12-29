@@ -10,6 +10,7 @@
 import type { MaterialUniformValue, MaterialUniforms } from '@turboslide/schema/blocks/material';
 
 import type { GlyphEntry, ShaderEngineName } from './catalog.ts';
+import { carvingOf, carvingUniforms, carvingUrl } from './glyph/carved.ts';
 import { hexToSrgb, shaderColor } from './glyph/color.ts';
 import type { GlyphColor, GlyphFrame, GlyphProgramSpec, GlyphRenderer } from './glyph/renderer.ts';
 import { createGlyphRenderer } from './glyph/renderer.ts';
@@ -51,6 +52,11 @@ export function glyphProgramSpec(entry: GlyphEntry): GlyphProgramSpec {
     vertex: GLYPH_VERTEX_SOURCE,
     fragment: glyphFragmentSource(entry.shader),
   };
+}
+
+/** The carving a recipe shows, whose map the program reads; undefined for a program that reads none. */
+export function glyphMapOf(entry: GlyphEntry, uniforms: MaterialUniforms): string | undefined {
+  return entry.shader === 'carved-writing' ? carvingOf(uniforms.u_word).name : undefined;
 }
 
 function colorOf(value: MaterialUniformValue | undefined, fallback: string): GlyphColor {
@@ -101,7 +107,22 @@ export function glyphFrameOf(
       colour('u_colorB', '#8a8f98'),
       colour('u_colorC', '#f2f2f0'),
     ],
+    ...(entry.shader === 'carved-writing'
+      ? { own: carvingUniforms(carvingOf(uniforms.u_word)) }
+      : {}),
   };
+}
+
+/** The slide's own two colours over the recipe's, for a recipe that follows the appearance. */
+function appearanceColors(
+  style: CSSStyleDeclaration,
+  uniforms: MaterialUniforms,
+): MaterialUniforms {
+  if (uniforms.u_followTheme !== 1 && uniforms.u_followTheme !== 'true') return uniforms;
+  const paper = style.getPropertyValue('--paper').trim();
+  const ink = style.getPropertyValue('--ink').trim();
+  if (!isColorString(paper) || !isColorString(ink)) return uniforms;
+  return { ...uniforms, u_colorA: paper, u_colorC: ink };
 }
 
 type GlyphMountOptions = {
@@ -156,9 +177,21 @@ export function mountGlyph(
   let loopId = 0;
   let last: number | null = null;
   let disposed = false;
+  let mapName = glyphMapOf(entry, values);
+  let mapReady = mapName === undefined;
+  if (!mapReady) canvas.style.imageRendering = 'pixelated';
 
   const pixels = () => {
     if (target !== null) return target;
+    if (mapName !== undefined) {
+      /* one canvas pixel per dot of the screen, at the size the box has on this display */
+      const shown = host.getBoundingClientRect();
+      const across = shown.width * (view.devicePixelRatio || 1);
+      const dots = carvingOf(values.u_word).clay === true ? 1600 : 800;
+      const dot = Math.max(1, Math.round(across / dots));
+      const width = Math.max(1, Math.round(across / dot));
+      return { width, height: Math.max(1, Math.round((width * box.height) / box.width)) };
+    }
     const ratio = Math.max(view.devicePixelRatio || 1, options.minPixelRatio);
     let width = Math.max(1, Math.round(box.width * ratio));
     let height = Math.max(1, Math.round(box.height * ratio));
@@ -168,10 +201,25 @@ export function mountGlyph(
     return { width, height };
   };
   const draw = () => {
-    if (disposed || box.width === 0) return;
+    if (disposed || box.width === 0 || !mapReady) return;
     const size = pixels();
-    renderer.draw(glyphFrameOf(entry, values, size.width, size.height, frame));
+    const colored = appearanceColors(view.getComputedStyle(host), values);
+    renderer.draw(glyphFrameOf(entry, colored, size.width, size.height, frame));
   };
+  /* the still under the canvas shows until the map is here */
+  const loadMap = async (): Promise<void> => {
+    const name = mapName;
+    if (name === undefined) return;
+    canvas.style.visibility = mapReady ? '' : 'hidden';
+    await renderer.loadMap(carvingUrl(name));
+    if (disposed || name !== mapName) return;
+    mapReady = true;
+    canvas.style.visibility = '';
+    draw();
+  };
+  let mapLoad = loadMap();
+  /* a failed map keeps the still, as a failed mount does; a capture awaits it and reports it */
+  mapLoad.catch(() => undefined);
   const tick = (time: number) => {
     loopId = 0;
     if (disposed || speed === 0) return;
@@ -208,6 +256,12 @@ export function mountGlyph(
     name: 'glyph',
     setUniforms: (next) => {
       values = { ...values, ...next };
+      const name = glyphMapOf(entry, values);
+      if (name !== mapName) {
+        mapName = name;
+        mapLoad = loadMap();
+        mapLoad.catch(() => undefined);
+      }
       draw();
     },
     setFrame: (ms) => {
@@ -223,6 +277,7 @@ export function mountGlyph(
     reachSize: async (width, height) => {
       target = { width, height };
       await fontReady;
+      await mapLoad;
       for (let i = 0; i < 240 && box.width === 0; i += 1)
         await new Promise((resolve) => view.requestAnimationFrame(resolve));
       draw();

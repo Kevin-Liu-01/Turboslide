@@ -22,6 +22,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, extname, isAbsolute, join, normalize, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import type { Browser, Page } from 'playwright-core';
 
@@ -38,14 +39,14 @@ import {
 import type { PlateSide, TwoToneRequestParams } from '@turboslide/headless/capture/shared';
 import { isSingleProcessBrowser, launchBrowser } from '@turboslide/headless/launch';
 import type { GpuBackend, LaunchOptions, LaunchedBrowser } from '@turboslide/headless/launch';
-import { themePaths } from '@turboslide/render/theme-node';
+import { PACKAGES_DIR_VARIABLE, themePaths } from '@turboslide/render/theme-node';
 import type { Asset } from '@turboslide/schema/assets';
 import type { MaterialUniforms } from '@turboslide/schema/blocks/material';
 import { getShaderNoiseTexture } from '@paper-design/shaders';
 
 import type { GlyphEntry, MaterialEntry } from './catalog.ts';
 import { entryWithPalette, requireMaterial } from './catalog.ts';
-import { GLYPH_FIELD_FONT_LOAD, glyphFrameOf, glyphProgramSpec } from './engine.ts';
+import { GLYPH_FIELD_FONT_LOAD, glyphFrameOf, glyphMapOf, glyphProgramSpec } from './engine.ts';
 import { createGlyphRenderer } from './glyph/renderer.ts';
 import type { GlyphFrame, GlyphProgramSpec } from './glyph/renderer.ts';
 import { fragmentShaderExport, mipmapsFor, textureSources, toShaderUniforms } from './paper.ts';
@@ -161,6 +162,17 @@ export function paperDistDir(override?: string): string {
       `@paper-design/shaders resolved to ${entry}, not a path; set TURBOSLIDE_PAPER_DIST to its dist folder`,
     );
   return dirname(entry);
+}
+
+/** The folder of the carved writing maps, found the way the theme's files are (theme-node.ts). */
+function carvingsDir(): string {
+  const packages = process.env[PACKAGES_DIR_VARIABLE];
+  return packages
+    ? join(packages, 'materials', 'carvings')
+    : join(
+        dirname(fileURLToPath(import.meta.resolve('@turboslide/materials/package.json'))),
+        'carvings',
+      );
 }
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -318,7 +330,11 @@ export async function mountInPage(
  * editor runs, on a canvas in the host at the frame's pixels. `__name` answers esbuild's name
  * helper when a dev transform wrapped the renderer's inner functions.
  */
-export async function mountGlyphInPage(page: Page, spec: GlyphProgramSpec): Promise<void> {
+export async function mountGlyphInPage(
+  page: Page,
+  spec: GlyphProgramSpec,
+  map?: string,
+): Promise<void> {
   await page.waitForSelector('html[data-paper-ready="1"]', { state: 'attached', timeout: 15_000 });
   if (spec.kind === 'canvas2d') {
     /* the glyph field draws in Inter, inlined from the fonts package as the render documents do */
@@ -346,6 +362,15 @@ export async function mountGlyphInPage(page: Page, spec: GlyphProgramSpec): Prom
     host.prepend(canvas);
     win.__glyph = win.__createGlyphRenderer(canvas, program, true);
   }, spec);
+  if (map === undefined) return;
+  const bytes = await readFile(join(carvingsDir(), `${map}.webp`));
+  await page.evaluate(
+    (src) =>
+      (
+        window as unknown as { __glyph: { loadMap: (src: string) => Promise<void> } }
+      ).__glyph.loadMap(src),
+    `data:image/webp;base64,${bytes.toString('base64')}`,
+  );
 }
 
 /** Draws one glyph frame in the capture page and takes the canvas's element screenshot. */
@@ -449,7 +474,7 @@ export async function renderMaterialFrames(
       await servePaper(page, paperDistDir(options.paperDist), size);
       await page.goto(`${CAPTURE_ORIGIN}/capture.html`, { waitUntil: 'load' });
       if (glyph !== null) {
-        await mountGlyphInPage(page, glyphProgramSpec(glyph));
+        await mountGlyphInPage(page, glyphProgramSpec(glyph), glyphMapOf(glyph, resolved.uniforms));
         if (request.settleMs !== undefined && request.settleMs > 0)
           await page.waitForTimeout(request.settleMs);
         for (const anchor of request.anchors) {

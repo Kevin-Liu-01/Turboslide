@@ -27,6 +27,7 @@ const GLYPH_PROGRAM_IDS = [
   'orbit-gradient',
   'soft-register',
   'holo-cloth',
+  'carved-writing',
 ] as const;
 
 export type GlyphProgramId = (typeof GLYPH_PROGRAM_IDS)[number];
@@ -751,6 +752,90 @@ void main() {
   color = mix(color, foil * (0.25 + diffuse * 0.9), (0.18 + u_strength * 0.35) * (0.3 + fresnel * 1.6));
   color += sheen * mix(u_color_c, foil, 0.6) * (0.35 + u_strength * 0.5) * cavity;
   writeColor(color);
+}`,
+  'carved-writing': `
+uniform sampler2D u_map;
+uniform vec3 u_pool;
+uniform vec4 u_clear;
+uniform float u_clay;
+uniform vec3 u_srgb_a;
+uniform vec3 u_srgb_c;
+
+const float DEPTH = 0.055;
+
+// The 8 by 8 Bayer threshold of a cell, 0 to 63.
+float bayer(ivec2 c) {
+  int value = 0;
+  for (int bit = 0; bit < 3; bit++) {
+    int x = (c.x >> bit) & 1;
+    int y = (c.y >> bit) & 1;
+    value += (((x ^ y) << 1) | y) << (2 * (2 - bit));
+  }
+  return float(value);
+}
+
+float carved(vec2 uv, vec2 sheet, vec3 light, vec3 pool, float dark) {
+  vec4 map = textureLod(u_map, uv, 0.0);
+  vec2 tilt = map.rg * 2.0 - 1.0;
+  vec3 normal = vec3(tilt, sqrt(max(0.0, 1.0 - dot(tilt, tilt))));
+  float depth = map.b;
+  vec2 at = (uv - 0.5) * sheet;
+  vec3 toLight = normalize(light - vec3(at, -depth * DEPTH));
+  // March from the surface towards the light and stop at a wall that stands above the ray.
+  float lit = 1.0;
+  vec2 slope = toLight.xy / max(toLight.z, 0.05);
+  for (int i = 1; i <= 18; i++) {
+    float rise = float(i) * 0.0032;
+    float wall = -textureLod(u_map, uv + slope * rise / sheet, 0.0).b * DEPTH;
+    if (wall > -depth * DEPTH + rise + 0.0016) lit = 0.0;
+  }
+  float flatLight = max(light.z / length(light - vec3(at, 0.0)), 0.001);
+  float relative = max(dot(normal, toLight), 0.0) * mix(0.1, 1.0, lit) / flatLight;
+  vec2 offset = (at - pool.xy) / vec2(1.25, 1.0);
+  float glow = exp(-dot(offset, offset) * pool.z);
+  float cut = smoothstep(0.045, 0.1, depth);
+  if (dark > 0.5) return clamp(cut * mix(0.2, 0.98, smoothstep(0.15, 1.7, relative)) * (0.62 + 0.38 * glow), 0.0, 0.985);
+  return clamp(1.0 - cut * max((1.0 - smoothstep(0.02, 0.72, relative)) * (0.72 + 0.28 * glow), 0.2), 0.0, 1.0);
+}
+
+float clay(vec2 uv, vec2 sheet, vec3 light, float dark) {
+  vec2 texel = 1.6 / vec2(textureSize(u_map, 0));
+  float left = textureLod(u_map, uv - vec2(texel.x, 0.0), 0.0).r;
+  float right = textureLod(u_map, uv + vec2(texel.x, 0.0), 0.0).r;
+  float top = textureLod(u_map, uv - vec2(0.0, texel.y), 0.0).r;
+  float bottom = textureLod(u_map, uv + vec2(0.0, texel.y), 0.0).r;
+  vec3 normal = normalize(vec3(left - right, top - bottom, 0.42));
+  vec3 toLight = light - vec3((uv - 0.5) * sheet, 0.0);
+  float away = length(toLight);
+  float wash = clamp(0.34 + 1.25 / (1.0 + away * away * 1.5), 0.0, 1.15);
+  vec4 map = textureLod(u_map, uv, 0.0);
+  float tone = clamp(map.r * wash * mix(0.55, 1.5, max(dot(normal, toLight / away), 0.0)), 0.0, 1.0);
+  if (dark > 0.5) return tone;
+  return mix(0.0, 1.0 - clamp(tone * 1.25, 0.0, 1.0), smoothstep(0.4, 0.6, map.b));
+}
+
+void main() {
+  // One screen cell is a dot two pixels wide on a sheet 1600 wide, and one on the tablet, whose signs are smaller.
+  float cell = max(1.0, floor(u_resolution.x / mix(800.0, 1600.0, u_clay) + 0.5));
+  vec2 cells = max(vec2(1.0), floor(u_resolution / cell));
+  vec2 at = floor(vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y) / cell);
+  vec2 size = vec2(textureSize(u_map, 0));
+  vec2 box = size * max(cells.x / size.x, cells.y / size.y);
+  vec2 uv = (at + 0.5 - (cells - box) * 0.5) / box;
+  vec2 sheet = vec2(size.x / size.y, 1.0);
+  float dark = step(dot(u_srgb_a, vec3(0.299, 0.587, 0.114)), 0.5);
+  vec2 spot = vec2(sin(u_time * 0.42 - 0.8) * 0.86, -0.46 + cos(u_time * 0.31) * 0.16);
+  float paperScreen = (1.0 - u_clay) * (1.0 - dark);
+  float tone = u_clay > 0.5
+    ? clay(uv, sheet, vec3(spot, 0.5), dark)
+    : carved(uv, sheet, vec3(normalize(spot) * 2.2, 1.15), vec3(u_pool.xy + spot * 0.18, u_pool.z), dark);
+  vec2 cleared = smoothstep(u_clear.xy, u_clear.zw, uv);
+  float open = u_clear.z > 0.0 ? clamp(max(cleared.x, 1.0 - cleared.y), 0.0, 1.0) : 1.0;
+  tone = paperScreen > 0.5 ? 1.0 - (1.0 - tone) * open : tone * open;
+  float threshold = (bayer(ivec2(mod(at, 8.0))) + 0.5) / 64.0;
+  bool on = paperScreen > 0.5 ? tone <= threshold : tone > threshold && tone >= 0.012;
+  float alpha = u_clay > 0.5 ? mix(0.85, 0.8, dark) : 0.92;
+  fragColor = vec4(on ? mix(u_srgb_a, u_srgb_c, alpha) : u_srgb_a, 1.0);
 }`,
 };
 

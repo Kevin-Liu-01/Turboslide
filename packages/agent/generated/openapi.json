@@ -26002,7 +26002,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   },
                   "text": {
@@ -26041,7 +26042,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   }
                 },
@@ -30968,7 +30970,8 @@
                             "bricolage-grotesque",
                             "schibsted-grotesk",
                             "newsreader",
-                            "fraunces"
+                            "fraunces",
+                            "katagami-text"
                           ],
                           "group": "Text",
                           "help": "A face from the font catalog by id; the theme’s face when absent."
@@ -31009,7 +31012,8 @@
                           "bricolage-grotesque",
                           "schibsted-grotesk",
                           "newsreader",
-                          "fraunces"
+                          "fraunces",
+                          "katagami-text"
                         ]
                       },
                       "numerals": {
@@ -31270,7 +31274,8 @@
                             "bricolage-grotesque",
                             "schibsted-grotesk",
                             "newsreader",
-                            "fraunces"
+                            "fraunces",
+                            "katagami-text"
                           ],
                           "group": "Text",
                           "help": "A face from the font catalog by id; the theme’s face when absent."
@@ -31311,7 +31316,8 @@
                           "bricolage-grotesque",
                           "schibsted-grotesk",
                           "newsreader",
-                          "fraunces"
+                          "fraunces",
+                          "katagami-text"
                         ]
                       },
                       "numerals": {
@@ -32475,7 +32481,8 @@
                             "bricolage-grotesque",
                             "schibsted-grotesk",
                             "newsreader",
-                            "fraunces"
+                            "fraunces",
+                            "katagami-text"
                           ],
                           "group": "Text",
                           "help": "A face from the font catalog by id; the theme’s face when absent."
@@ -32516,7 +32523,8 @@
                           "bricolage-grotesque",
                           "schibsted-grotesk",
                           "newsreader",
-                          "fraunces"
+                          "fraunces",
+                          "katagami-text"
                         ]
                       },
                       "numerals": {
@@ -33455,7 +33463,8 @@
                         "bricolage-grotesque",
                         "schibsted-grotesk",
                         "newsreader",
-                        "fraunces"
+                        "fraunces",
+                        "katagami-text"
                       ],
                       "group": "Text",
                       "help": "A face from the font catalog by id; the theme’s face when absent."
@@ -33496,7 +33505,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   },
                   "numerals": {
@@ -34121,7 +34131,8 @@
                         "bricolage-grotesque",
                         "schibsted-grotesk",
                         "newsreader",
-                        "fraunces"
+                        "fraunces",
+                        "katagami-text"
                       ],
                       "group": "Text",
                       "help": "A face from the font catalog by id; the theme’s face when absent."
@@ -34162,7 +34173,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   },
                   "numerals": {
@@ -35355,7 +35367,8 @@
                         "bricolage-grotesque",
                         "schibsted-grotesk",
                         "newsreader",
-                        "fraunces"
+                        "fraunces",
+                        "katagami-text"
                       ],
                       "group": "Text",
                       "help": "A face from the font catalog by id; the theme’s face when absent."
@@ -35396,7 +35409,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   },
                   "numerals": {
@@ -43135,7 +43149,8 @@
                         "bricolage-grotesque",
                         "schibsted-grotesk",
                         "newsreader",
-                        "fraunces"
+                        "fraunces",
+                        "katagami-text"
                       ],
                       "group": "Text",
                       "help": "A face from the font catalog by id; the theme’s face when absent."
@@ -43176,7 +43191,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   },
                   "numerals": {
@@ -44402,7 +44418,8 @@
                         "bricolage-grotesque",
                         "schibsted-grotesk",
                         "newsreader",
-                        "fraunces"
+                        "fraunces",
+                        "katagami-text"
                       ],
                       "group": "Text",
                       "help": "A face from the font catalog by id; the theme’s face when absent."
@@ -44443,7 +44460,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   },
                   "numerals": {
@@ -45773,7 +45791,8 @@
                         "bricolage-grotesque",
                         "schibsted-grotesk",
                         "newsreader",
-                        "fraunces"
+                        "fraunces",
+                        "katagami-text"
                       ],
                       "group": "Text",
                       "help": "A face from the font catalog by id; the theme’s face when absent."
@@ -45814,7 +45833,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   },
                   "numerals": {
@@ -52263,7 +52283,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   },
                   "text": {
@@ -52302,7 +52323,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   }
                 },
@@ -54023,7 +54045,8 @@
                             "bricolage-grotesque",
                             "schibsted-grotesk",
                             "newsreader",
-                            "fraunces"
+                            "fraunces",
+                            "katagami-text"
                           ]
                         },
                         "text": {
@@ -54062,7 +54085,8 @@
                             "bricolage-grotesque",
                             "schibsted-grotesk",
                             "newsreader",
-                            "fraunces"
+                            "fraunces",
+                            "katagami-text"
                           ]
                         }
                       },
@@ -63134,7 +63158,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   },
                   "text": {
@@ -63173,7 +63198,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   }
                 },
@@ -63484,7 +63510,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   },
                   "text": {
@@ -63523,7 +63550,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   }
                 },
@@ -63823,7 +63851,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   },
                   "text": {
@@ -63862,7 +63891,8 @@
                       "bricolage-grotesque",
                       "schibsted-grotesk",
                       "newsreader",
-                      "fraunces"
+                      "fraunces",
+                      "katagami-text"
                     ]
                   }
                 },
@@ -64065,7 +64095,8 @@
                     "bricolage-grotesque",
                     "schibsted-grotesk",
                     "newsreader",
-                    "fraunces"
+                    "fraunces",
+                    "katagami-text"
                   ]
                 },
                 "name": {
@@ -66631,7 +66662,8 @@
                         "bricolage-grotesque",
                         "schibsted-grotesk",
                         "newsreader",
-                        "fraunces"
+                        "fraunces",
+                        "katagami-text"
                       ]
                     },
                     "text": {
@@ -66670,7 +66702,8 @@
                         "bricolage-grotesque",
                         "schibsted-grotesk",
                         "newsreader",
-                        "fraunces"
+                        "fraunces",
+                        "katagami-text"
                       ]
                     }
                   },

@@ -397,13 +397,14 @@ function isDenied(error: unknown): boolean {
  * `authorize()` for a server function of this module, over the room's identity (security hotfix
  * H3, DATA-1: `saveVersion`, `listVersions`, `leaseSlide` and the long poll removed in HR-SD#1d
  * read or wrote any deck with no decision at all). A refusal and a deck the store does not hold
- * answer one sentence, `No deck <id>`, the one `writeDeck` answers.
+ * answer one sentence, `No deck <id>`, the one `writeDeck` answers, and one status, 404: without
+ * it next/dispatch.ts answered 500 and logged each refusal as a server failure.
  */
 async function admitDecision(deckId: string, capability: Capability, action: string) {
   const room = await import('./room');
   const identity = await room.requestIdentity(getRequest());
   const decision = await room.decideFor(identity, deckId, capability, action);
-  if (!decision.ok) throw new RangeError(`No deck ${deckId}`);
+  if (!decision.ok) throw Object.assign(new RangeError(`No deck ${deckId}`), { status: 404 });
   return { identity, decision };
 }
 

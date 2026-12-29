@@ -220,11 +220,15 @@ describe("the window's long poll of the version log (HR-SD#1d, watchDeckFn)", ()
       expect(answer).not.toContain('Figure 4471');
     }
     expect(watch).toBeUndefined();
-    // the window's version list stays the one answer of the log: refused to the viewer, read
-    // with the owner as a stand-in by the editor who may not share
-    await expect(as(people.viewer, () => write.listVersions({ deckId: DECK }))).rejects.toThrow(
-      `No deck ${DECK}`,
-    );
+    // the window's version list stays the one answer of the log: refused to the viewer as a
+    // missing deck is, with a 404 and no server failure, and read with the owner as a stand-in
+    // by the editor who may not share
+    for (const deckId of [DECK, 'no-such-deck'])
+      await expect(as(people.viewer, () => write.listVersions({ deckId }))).rejects.toMatchObject({
+        name: 'RangeError',
+        message: `No deck ${deckId}`,
+        status: 404,
+      });
     const listed = JSON.stringify(
       await as(people.editor, () => write.listVersions({ deckId: DECK })),
     );

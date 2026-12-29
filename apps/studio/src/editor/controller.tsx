@@ -1419,11 +1419,16 @@ export function createEditorController(init: {
     }, EXTERNAL_BANNER_MS);
   };
 
-  /** The History panel's version rows re-read from the log, once per burst of the calls that need it. */
+  /**
+   * The History panel's version rows re-read from the log, once per burst of the calls that need it.
+   * A reader without `history` holds no rows, so every checkpoint frame looks like a gap to them;
+   * the server refuses them the log, so the page does not ask.
+   */
   const refreshVersionsSoon = (): void => {
     if (versionsTimer !== undefined) clearTimeout(versionsTimer);
     versionsTimer = setTimeout(() => {
       versionsTimer = undefined;
+      if (!hasCapability('history')) return;
       backend
         .listVersions({ deckId })
         .then((versions) => publish({ versions }))

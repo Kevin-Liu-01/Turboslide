@@ -1786,37 +1786,6 @@
       },
       "inline": "resample-1280"
     },
-    "carved-arabic": {
-      "id": "carved-arabic",
-      "role": "other",
-      "alt": "The Arabic word for language, cut in stone",
-      "twins": {
-        "light": "assets/carved-arabic-light.webp",
-        "dark": "assets/carved-arabic-dark.webp"
-      },
-      "size": [
-        3200,
-        1800
-      ],
-      "scale": 2,
-      "source": {
-        "kind": "material",
-        "materialId": "glyph:carved-writing",
-        "uniforms": {
-          "u_word": "arabic"
-        },
-        "size": [
-          3200,
-          1800
-        ],
-        "timeMs": 900,
-        "backend": "angle-metal",
-        "renderer": "glyph",
-        "recipeKey": "glyph:carved-writing/arabic",
-        "frameKey": "sha256:d4e5fb9a8667fe6147821303be85e8ddfe429d9cbd2ee7686885d7b0ce0bbe9e"
-      },
-      "inline": "resample-1280"
-    },
     "carved-sumerian": {
       "id": "carved-sumerian",
       "role": "other",
@@ -1848,68 +1817,6 @@
       },
       "inline": "resample-1280"
     },
-    "carved-egyptian": {
-      "id": "carved-egyptian",
-      "role": "other",
-      "alt": "The hieroglyph of a scribe’s palette, water pot and reed, the Egyptian word for writing, cut in stone",
-      "twins": {
-        "light": "assets/carved-egyptian-light.webp",
-        "dark": "assets/carved-egyptian-dark.webp"
-      },
-      "size": [
-        3200,
-        1800
-      ],
-      "scale": 2,
-      "source": {
-        "kind": "material",
-        "materialId": "glyph:carved-writing",
-        "uniforms": {
-          "u_word": "egyptian"
-        },
-        "size": [
-          3200,
-          1800
-        ],
-        "timeMs": 900,
-        "backend": "angle-metal",
-        "renderer": "glyph",
-        "recipeKey": "glyph:carved-writing/egyptian",
-        "frameKey": "sha256:51cbcb7a9939539665272f7fd97898e37ebf2684f6714ce5e52fb025713156a6"
-      },
-      "inline": "resample-1280"
-    },
-    "carved-korean": {
-      "id": "carved-korean",
-      "role": "other",
-      "alt": "The Korean word for speech, cut in stone",
-      "twins": {
-        "light": "assets/carved-korean-light.webp",
-        "dark": "assets/carved-korean-dark.webp"
-      },
-      "size": [
-        3200,
-        1800
-      ],
-      "scale": 2,
-      "source": {
-        "kind": "material",
-        "materialId": "glyph:carved-writing",
-        "uniforms": {
-          "u_word": "korean"
-        },
-        "size": [
-          3200,
-          1800
-        ],
-        "timeMs": 900,
-        "backend": "angle-metal",
-        "renderer": "glyph",
-        "recipeKey": "glyph:carved-writing/korean",
-        "frameKey": "sha256:f384546726cbacd670191ee98c0b5e462e7bd8263b7fc8f65878ddd9c9f3f372"
-      },
-      "inline": "resample-1280"
-    },
     "carved-hindi": {
       "id": "carved-hindi",
       "role": "other",
@@ -1938,37 +1845,6 @@
         "renderer": "glyph",
         "recipeKey": "glyph:carved-writing/hindi",
         "frameKey": "sha256:3ef29b5349f319d21b9ceaaabeb4acf72bc954c08649bd1d9e412700cbe767b2"
-      },
-      "inline": "resample-1280"
-    },
-    "carved-thai": {
-      "id": "carved-thai",
-      "role": "other",
-      "alt": "The Thai word for language, cut in stone",
-      "twins": {
-        "light": "assets/carved-thai-light.webp",
-        "dark": "assets/carved-thai-dark.webp"
-      },
-      "size": [
-        3200,
-        1800
-      ],
-      "scale": 2,
-      "source": {
-        "kind": "material",
-        "materialId": "glyph:carved-writing",
-        "uniforms": {
-          "u_word": "thai"
-        },
-        "size": [
-          3200,
-          1800
-        ],
-        "timeMs": 900,
-        "backend": "angle-metal",
-        "renderer": "glyph",
-        "recipeKey": "glyph:carved-writing/thai",
-        "frameKey": "sha256:366a25277cc3ede61085e4400ea3c1e966bed0ce3be523c9d9bbdb03119be387"
       },
       "inline": "resample-1280"
     },
@@ -2204,6 +2080,158 @@
         "kind": "file"
       },
       "inline": "native"
+    },
+    "ground-smoke": {
+      "id": "ground-smoke",
+      "role": "other",
+      "alt": "White smoke turning over General Translation blue",
+      "twins": {
+        "light": "assets/ground-smoke-light.webp",
+        "dark": "assets/ground-smoke-dark.webp"
+      },
+      "size": [
+        3200,
+        1800
+      ],
+      "scale": 2,
+      "source": {
+        "kind": "material",
+        "materialId": "glyph:parted-smoke",
+        "uniforms": {
+          "u_colorA": "#2f5ce0",
+          "u_colorB": "#ffffff",
+          "u_colorC": "#86a8ff",
+          "u_centerX": 900,
+          "u_centerY": 380,
+          "u_width": 1500,
+          "u_openX": 137,
+          "u_openY": 640,
+          "u_openWidth": 320,
+          "u_openHeight": 165
+        },
+        "size": [
+          3200,
+          1800
+        ],
+        "timeMs": 0,
+        "backend": "angle-metal",
+        "renderer": "glyph",
+        "recipeKey": "glyph:parted-smoke/smoke",
+        "frameKey": "sha256:aa1d5ee8a1ddb7ae559e7d0cf20435e7ab3544fdec2a7b9197d0656a235fcabe"
+      },
+      "inline": "resample-1280"
+    },
+    "ground-flow": {
+      "id": "ground-flow",
+      "role": "other",
+      "alt": "Doubled flow lines in ink that part around the heading",
+      "twins": {
+        "light": "assets/ground-flow-light.webp",
+        "dark": "assets/ground-flow-dark.webp"
+      },
+      "size": [
+        3200,
+        1800
+      ],
+      "scale": 2,
+      "source": {
+        "kind": "material",
+        "materialId": "glyph:doubled-flow",
+        "uniforms": {
+          "u_openX": 137,
+          "u_openY": 490,
+          "u_openWidth": 510,
+          "u_openHeight": 310
+        },
+        "size": [
+          3200,
+          1800
+        ],
+        "timeMs": 8000,
+        "backend": "angle-metal",
+        "renderer": "glyph",
+        "recipeKey": "glyph:doubled-flow/flow",
+        "frameKey": "sha256:e9984d6db28ff97fda0fea3eec018e043dd6ad3b959c00a835c6129af4092c93"
+      },
+      "inline": "resample-1280"
+    },
+    "ground-fire": {
+      "id": "ground-fire",
+      "role": "other",
+      "alt": "Orange and yellow smoke turning over black",
+      "twins": {
+        "light": "assets/ground-fire-light.webp",
+        "dark": "assets/ground-fire-dark.webp"
+      },
+      "size": [
+        3200,
+        1800
+      ],
+      "scale": 2,
+      "source": {
+        "kind": "material",
+        "materialId": "glyph:parted-smoke",
+        "uniforms": {
+          "u_colorA": "#000000",
+          "u_colorB": "#fe5b16",
+          "u_colorC": "#f7ff61",
+          "u_layers": 3,
+          "u_innerBend": 0.6,
+          "u_outerBend": 0.8,
+          "u_innerGlow": 0.65,
+          "u_outerGlow": 1,
+          "u_centerX": 1000,
+          "u_centerY": 380,
+          "u_width": 1500,
+          "u_openX": 137,
+          "u_openY": 490,
+          "u_openWidth": 790,
+          "u_openHeight": 310
+        },
+        "size": [
+          3200,
+          1800
+        ],
+        "timeMs": 20000,
+        "backend": "angle-metal",
+        "renderer": "glyph",
+        "recipeKey": "glyph:parted-smoke/fire",
+        "frameKey": "sha256:0ba964b1bf2122e854553cbc62b71c0378f24317cee73ed1c47d1422a19f05b6"
+      },
+      "inline": "resample-1280"
+    },
+    "ground-metal": {
+      "id": "ground-metal",
+      "role": "other",
+      "alt": "A diamond of liquid metal with two bands that flow through it, printed in ink dots",
+      "twins": {
+        "light": "assets/ground-metal-light.webp",
+        "dark": "assets/ground-metal-dark.webp"
+      },
+      "size": [
+        3200,
+        1800
+      ],
+      "scale": 2,
+      "source": {
+        "kind": "material",
+        "materialId": "glyph:metal-diamond",
+        "uniforms": {
+          "u_centerX": 1200,
+          "u_centerY": 344,
+          "u_width": 550
+        },
+        "size": [
+          3200,
+          1800
+        ],
+        "timeMs": 0,
+        "backend": "angle-metal",
+        "renderer": "glyph",
+        "recipeKey": "glyph:metal-diamond/metal",
+        "frameKey": "sha256:eff33a9bb661bb34389cf30538d5d37753a9303c72914da6c4fcc752290503bb"
+      },
+      "inline": "resample-1280"
     }
   },
   "revision": 1,

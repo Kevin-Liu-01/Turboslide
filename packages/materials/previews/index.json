@@ -1,8 +1,14 @@
 {
-  "generatedAt": "2026-12-29T20:23:43.393Z",
+  "generatedAt": "2026-12-29T21:34:39.338Z",
   "anchor": 5500,
-  "size": [320, 200],
-  "tileSize": [96, 60],
+  "size": [
+    320,
+    200
+  ],
+  "tileSize": [
+    96,
+    60
+  ],
   "renderer": "Chrome for Testing 151.0.7922.34, ANGLE Metal, Apple M5 Max",
   "entries": [
     {
@@ -524,6 +530,47 @@
       "bytes": 20936
     },
     {
+      "materialId": "glyph:doubled-flow",
+      "preset": "accent",
+      "file": "glyph-doubled-flow--accent.webp",
+      "bytes": 1004
+    },
+    {
+      "materialId": "glyph:doubled-flow",
+      "preset": "brand-blue",
+      "file": "glyph-doubled-flow--brand-blue.webp",
+      "bytes": 1494
+    },
+    {
+      "materialId": "glyph:doubled-flow",
+      "preset": "caption",
+      "file": "glyph-doubled-flow--caption.webp",
+      "bytes": 1272
+    },
+    {
+      "materialId": "glyph:doubled-flow",
+      "preset": "hint",
+      "file": "glyph-doubled-flow--hint.webp",
+      "bytes": 1090
+    },
+    {
+      "materialId": "glyph:doubled-flow",
+      "preset": "ink-paper",
+      "file": "glyph-doubled-flow--ink-paper.webp",
+      "bytes": 1494
+    },
+    {
+      "materialId": "glyph:doubled-flow",
+      "preset": "paper-ink",
+      "file": "glyph-doubled-flow--paper-ink.webp",
+      "bytes": 1494
+    },
+    {
+      "materialId": "glyph:doubled-flow",
+      "file": "glyph-doubled-flow.webp",
+      "bytes": 16136
+    },
+    {
       "materialId": "glyph:galactic-rings",
       "preset": "accent",
       "file": "glyph-galactic-rings--accent.webp",
@@ -811,6 +858,47 @@
       "bytes": 9572
     },
     {
+      "materialId": "glyph:metal-diamond",
+      "preset": "accent",
+      "file": "glyph-metal-diamond--accent.webp",
+      "bytes": 434
+    },
+    {
+      "materialId": "glyph:metal-diamond",
+      "preset": "brand-blue",
+      "file": "glyph-metal-diamond--brand-blue.webp",
+      "bytes": 626
+    },
+    {
+      "materialId": "glyph:metal-diamond",
+      "preset": "caption",
+      "file": "glyph-metal-diamond--caption.webp",
+      "bytes": 484
+    },
+    {
+      "materialId": "glyph:metal-diamond",
+      "preset": "hint",
+      "file": "glyph-metal-diamond--hint.webp",
+      "bytes": 398
+    },
+    {
+      "materialId": "glyph:metal-diamond",
+      "preset": "ink-paper",
+      "file": "glyph-metal-diamond--ink-paper.webp",
+      "bytes": 552
+    },
+    {
+      "materialId": "glyph:metal-diamond",
+      "preset": "paper-ink",
+      "file": "glyph-metal-diamond--paper-ink.webp",
+      "bytes": 562
+    },
+    {
+      "materialId": "glyph:metal-diamond",
+      "file": "glyph-metal-diamond.webp",
+      "bytes": 4566
+    },
+    {
       "materialId": "glyph:nebula",
       "preset": "accent",
       "file": "glyph-nebula--accent.webp",
@@ -891,6 +979,47 @@
       "materialId": "glyph:orbit-gradient",
       "file": "glyph-orbit-gradient.webp",
       "bytes": 9102
+    },
+    {
+      "materialId": "glyph:parted-smoke",
+      "preset": "accent",
+      "file": "glyph-parted-smoke--accent.webp",
+      "bytes": 414
+    },
+    {
+      "materialId": "glyph:parted-smoke",
+      "preset": "brand-blue",
+      "file": "glyph-parted-smoke--brand-blue.webp",
+      "bytes": 482
+    },
+    {
+      "materialId": "glyph:parted-smoke",
+      "preset": "caption",
+      "file": "glyph-parted-smoke--caption.webp",
+      "bytes": 426
+    },
+    {
+      "materialId": "glyph:parted-smoke",
+      "preset": "hint",
+      "file": "glyph-parted-smoke--hint.webp",
+      "bytes": 490
+    },
+    {
+      "materialId": "glyph:parted-smoke",
+      "preset": "ink-paper",
+      "file": "glyph-parted-smoke--ink-paper.webp",
+      "bytes": 562
+    },
+    {
+      "materialId": "glyph:parted-smoke",
+      "preset": "paper-ink",
+      "file": "glyph-parted-smoke--paper-ink.webp",
+      "bytes": 664
+    },
+    {
+      "materialId": "glyph:parted-smoke",
+      "file": "glyph-parted-smoke.webp",
+      "bytes": 2730
     },
     {
       "materialId": "glyph:radiant-void",

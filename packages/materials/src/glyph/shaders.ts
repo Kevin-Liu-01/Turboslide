@@ -28,6 +28,9 @@ const GLYPH_PROGRAM_IDS = [
   'soft-register',
   'holo-cloth',
   'carved-writing',
+  'doubled-flow',
+  'metal-diamond',
+  'parted-smoke',
 ] as const;
 
 export type GlyphProgramId = (typeof GLYPH_PROGRAM_IDS)[number];
@@ -37,6 +40,47 @@ in vec2 a_position;
 
 void main() {
   gl_Position = vec4(a_position, 0.0, 1.0);
+}
+`;
+
+/** The 8 by 8 screen the two-colour programs print through. */
+const BAYER = `// The 8 by 8 Bayer threshold of a cell, 0 to 63.
+float bayer(ivec2 c) {
+  int value = 0;
+  for (int bit = 0; bit < 3; bit++) {
+    int x = (c.x >> bit) & 1;
+    int y = (c.y >> bit) & 1;
+    value += (((x ^ y) << 1) | y) << (2 * (2 - bit));
+  }
+  return float(value);
+}
+`;
+
+const SHEET_UNIT = `// Pixels per sheet unit, for a sheet 1600 by 900 that covers the box.
+float sheetUnit() {
+  return max(u_resolution.x / 1600.0, u_resolution.y / 900.0);
+}
+`;
+
+/** The dots of a two-colour program on a sheet 1600 by 900 that covers the box, 800 across. */
+const DOTS = `
+uniform vec3 u_srgb_a;
+uniform vec3 u_srgb_c;
+${BAYER}
+vec2 dotAt() {
+  float cell = max(1.0, floor(u_resolution.x / 800.0 + 0.5));
+  return floor(vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y) / cell);
+}
+
+${SHEET_UNIT}
+vec2 sheetAt() {
+  float cell = max(1.0, floor(u_resolution.x / 800.0 + 0.5));
+  return ((dotAt() + 0.5) * cell - u_resolution * 0.5) / sheetUnit() + vec2(800.0, 450.0);
+}
+
+void printTone(float tone) {
+  bool on = tone > (bayer(ivec2(mod(dotAt(), 8.0))) + 0.5) / 64.0;
+  fragColor = vec4(on ? mix(u_srgb_a, u_srgb_c, 0.92) : u_srgb_a, 1.0);
 }
 `;
 
@@ -763,17 +807,7 @@ uniform vec3 u_srgb_c;
 
 const float DEPTH = 0.055;
 
-// The 8 by 8 Bayer threshold of a cell, 0 to 63.
-float bayer(ivec2 c) {
-  int value = 0;
-  for (int bit = 0; bit < 3; bit++) {
-    int x = (c.x >> bit) & 1;
-    int y = (c.y >> bit) & 1;
-    value += (((x ^ y) << 1) | y) << (2 * (2 - bit));
-  }
-  return float(value);
-}
-
+${BAYER}
 float carved(vec2 uv, vec2 sheet, vec3 light, vec3 pool, float dark) {
   vec4 map = textureLod(u_map, uv, 0.0);
   vec2 tilt = map.rg * 2.0 - 1.0;
@@ -836,6 +870,213 @@ void main() {
   bool on = paperScreen > 0.5 ? tone <= threshold : tone > threshold && tone >= 0.012;
   float alpha = u_clay > 0.5 ? mix(0.85, 0.8, dark) : 0.92;
   fragColor = vec4(on ? mix(u_srgb_a, u_srgb_c, alpha) : u_srgb_a, 1.0);
+}`,
+  'doubled-flow': `
+${DOTS}
+// The opening's x, y, width and height on the sheet; a width of 0 has none.
+uniform vec4 u_open;
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 345.45));
+  p += dot(p, p + 34.345);
+  return fract(p.x * p.y);
+}
+
+float valueNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 q = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), q.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0)), q.x), q.y);
+}
+
+float drift(vec2 p) {
+  float value = 0.0;
+  float amplitude = 0.5;
+  for (int i = 0; i < 4; i++) {
+    value += amplitude * valueNoise(p);
+    p = p * 2.03 + vec2(11.7, 5.1);
+    amplitude *= 0.5;
+  }
+  return value;
+}
+
+const float LINE_GAP = 92.0;
+
+vec2 along(vec2 p) {
+  return mat2(cos(0.29), sin(0.29), -sin(0.29), cos(0.29)) * p / LINE_GAP;
+}
+
+float opened(vec2 p) {
+  if (u_open.z <= 0.0) return 1e6;
+  vec2 v = (p - u_open.xy - u_open.zw * 0.5) / (u_open.zw * vec2(0.7, 0.74));
+  return dot(v, v);
+}
+
+// The stream function of a current past an ellipse: its levels are the lines, so they part around the opening.
+float stream(vec2 p) {
+  float r2 = opened(p);
+  vec2 q = along(p);
+  float wander = (drift(q / vec2(6.5, 3.6) - vec2(u_time * 0.16, 0.0)) - 0.5) * 0.3
+    + (drift(q / vec2(14.0, 8.0) - vec2(u_time * 0.09, 0.0) + vec2(7.31, 2.17)) - 0.5) * 3.2;
+  return dot(p - u_open.xy - u_open.zw * 0.5, normalize(vec2(0.3, 1.0))) * (1.0 - 1.0 / max(r2, 0.32)) / LINE_GAP
+    + wander * smoothstep(1.0, 2.4, r2);
+}
+
+void main() {
+  const float GAUGE = 7.0;
+  const float APART = 13.0;
+  vec2 p = sheetAt();
+  float psi = stream(p);
+  float slope = max(length(vec2(stream(p + vec2(1.0, 0.0)), stream(p + vec2(0.0, 1.0))) - psi), 1e-6);
+  float away = abs(fract(psi) - 0.5) / slope;
+  float line = 1.0 - smoothstep(GAUGE * 0.5 - 0.6, GAUGE * 0.5 + 0.9, abs(away - APART * 0.5 - GAUGE * 0.25));
+  line *= smoothstep(22.0, 34.0, 1.0 / slope) * step(1.1, opened(p));
+  float shade = drift(along(p) / vec2(9.0, 5.0) - vec2(u_time * 0.12, 0.0) + vec2(3.7, 9.2));
+  printTone(line * mix(0.5, 1.1, smoothstep(0.3, 0.62, shade)));
+}`,
+  'metal-diamond': `
+${DOTS}
+// The diamond's centre and its width on the sheet.
+uniform vec3 u_place;
+
+vec3 permute(vec3 x) {
+  return mod(((x * 34.0) + 1.0) * x, 289.0);
+}
+
+float snoise(vec2 v) {
+  const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+  vec2 i = floor(v + dot(v, C.yy));
+  vec2 x0 = v - i + dot(i, C.xx);
+  vec2 i1 = x0.x > x0.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+  vec4 x12 = x0.xyxy + C.xxzz;
+  x12.xy -= i1;
+  i = mod(i, 289.0);
+  vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+  vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+  m *= m;
+  m *= m;
+  vec3 x = 2.0 * fract(p * C.www) - 1.0;
+  vec3 h = abs(x) - 0.5;
+  vec3 a0 = x - floor(x + 0.5);
+  m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+  return 130.0 * dot(m, vec3(a0.x * x0.x + h.x * x0.y, a0.yz * x12.xz + h.yz * x12.yw));
+}
+
+float rimOf(vec2 uv) {
+  vec2 s = mat2(0.70710678, 0.70710678, -0.70710678, 0.70710678) * (uv - 0.5) * 1.42 + 0.5;
+  vec2 mask = pow(smoothstep(0.0, 0.15, min(s, 1.0 - s)), vec2(0.25));
+  return clamp(1.0 - mask.x * mask.y, 0.0, 1.0);
+}
+
+// Where the bands sit at a point (x), and the widths of the two thin ones (y, z) with the bulge (w).
+vec4 bands(vec2 uv) {
+  const float CYCLE = 3.0;
+  const float CONTOUR = 0.6;
+  float t = 0.3 * (u_time + 2.8);
+  float edge = 1.8 * pow(rimOf(uv), 1.5);
+  float up = uv.x - uv.y;
+  float deep = smoothstep(0.5, 1.0, CONTOUR);
+  vec2 g = uv - 0.5;
+  float turn = (0.25 - 0.2 * up) * PI;
+  float bump = (1.0 - pow(1.8 * length(g + vec2(0.0, 0.2 * up)), 1.2)) * pow(uv.y, 0.3);
+  float noise = snoise(uv - t);
+  float w0 = 0.12 * (1.0 - 0.4 * bump);
+  float w1 = 0.07 * (1.0 + 0.4 * bump);
+  edge += (1.0 - edge) * 0.07 * noise;
+  float rim = smoothstep(0.0, 1.0, edge);
+  float way = (mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * g).x + up;
+  way -= 2.0 * noise * up * rim * (1.0 - rim);
+  way = way * mix(1.0, 1.0 - edge, deep) - 1.7 * edge * deep + 0.2 * pow(CONTOUR, 4.0) * (1.0 - rim);
+  bump *= clamp(pow(uv.y, 0.1), 0.3, 1.0);
+  way *= (0.1 + (1.1 - edge) * bump) * (0.4 + 0.6 * (1.0 - smoothstep(0.5, 1.0, edge)));
+  float under = 1.0 - uv.y;
+  way += 0.18 * smoothstep(0.1, 0.2, uv.y) * (1.0 - smoothstep(0.2, 0.4, uv.y));
+  way += 0.03 * smoothstep(0.1, 0.2, under) * (1.0 - smoothstep(0.2, 0.4, under));
+  way = way * (0.5 + 0.5 * uv.y * uv.y) * CYCLE - t;
+  return vec4(way, w0, w1 - 0.02 * smoothstep(0.0, 1.0, edge + bump), bump);
+}
+
+void main() {
+  const float LOW = 0.1;
+  const float HIGH = 0.98;
+  vec2 uv = (sheetAt() - u_place.xy) / u_place.z + 0.5;
+  if (rimOf(uv) >= 0.9) {
+    printTone(0.0);
+    return;
+  }
+  vec4 band = bands(uv);
+  float step_ = 2.0 / u_place.z;
+  float blur = 0.0033 + abs(bands(uv + vec2(step_, 0.0)).x - band.x) + abs(bands(uv + vec2(0.0, step_)).x - band.x);
+  float f = fract(band.x);
+  float both = band.y + band.z;
+  float wide = 1.0 - (0.19 - 0.02 * band.w) / 3.0;
+  float inner = band.y + 0.4 * (1.0 - band.w) * band.z;
+  float middle = band.y + 0.5 * (1.0 - band.w) * band.z;
+  float tone = mix(LOW, HIGH, smoothstep(0.0, 2.0 * blur, f));
+  tone = mix(tone, LOW, smoothstep(band.y, band.y + 2.0 * blur, f));
+  tone = mix(tone, HIGH, smoothstep(inner, inner + 2.0 * blur, f));
+  tone = mix(tone, LOW, smoothstep(middle, middle + 2.0 * blur, f));
+  tone = mix(tone, HIGH, smoothstep(both, both + 2.0 * blur, f));
+  tone = mix(tone, mix(HIGH, LOW, smoothstep(0.0, 1.0, (f - both) / wide)), smoothstep(both, both + 0.5 * blur, f));
+  printTone(clamp((tone - 0.06) / 0.92, 0.0, 1.0));
+}`,
+  'parted-smoke': `
+uniform vec3 u_srgb_a;
+uniform vec3 u_srgb_b;
+uniform vec3 u_srgb_c;
+// The opening's x, y, width and height on the sheet; a width of 0 has none.
+uniform vec4 u_open;
+// The glass shape's centre and its width on the sheet.
+uniform vec3 u_place;
+// How far the smoke bends inside and outside the shape, and how bright it is there.
+uniform vec4 u_smoke;
+uniform float u_layers;
+${SHEET_UNIT}
+float openness(vec2 p) {
+  if (u_open.z <= 0.0) return 1.0;
+  vec2 q = abs(p - u_open.xy - u_open.zw * 0.5) - u_open.zw * 0.5;
+  float away = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+  return mix(0.1, 1.0, smoothstep(-20.0, 230.0, away));
+}
+
+float sag(vec2 v) {
+  return 0.6 - smoothstep(0.0, 1.0, length(0.4 * v));
+}
+
+vec2 swirl(vec2 v, float amount) {
+  for (int i = 1; i < 5; i++) {
+    float f = float(i);
+    float stretch = max(length(dFdx(v)), length(dFdy(v))) * sheetUnit();
+    float k = amount / (1.0 + stretch * 8.0) / f;
+    v.x += k * cos(u_time + f * 2.9 * v.y);
+    v.y += k * cos(u_time + f * 1.5 * v.x);
+  }
+  return v;
+}
+
+void main() {
+  vec2 p = (vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y) - u_resolution * 0.5) / sheetUnit() + vec2(800.0, 450.0);
+  vec2 uv = (p - u_place.xy) / u_place.z;
+  float edge = 0.0;
+  for (int i = 0; i < 5; i++) {
+    float f = float(i);
+    float pace = 1.5 + 2.0 / 3.0 * sin(f * 12.345);
+    float a = -f * 1.5;
+    vec2 path = vec2(cos(a), sin(a)) * sin(u_time * pace + f * 1.23)
+      + vec2(cos(a + 1.57), sin(a + 1.0)) * cos(u_time * pace * 0.7 + f * 2.17);
+    edge += pow(1.0 - clamp(length(uv * 1.3 + 0.4 * path), 0.0, 1.0), 4.0);
+  }
+  edge = pow(1.0 - smoothstep(0.65, 0.9, edge), 4.0);
+  float inside = 1.0 - smoothstep(0.9 - 2.0 * fwidth(edge), 0.9, edge);
+  vec2 field = uv * vec2(1.6, -1.6);
+  vec2 inner = swirl(field + vec2(0.0, u_smoke.x * sag(field)), u_smoke.x * (1.0 - edge));
+  vec2 outer = swirl(field + vec2(0.0, u_smoke.y * sag(field)), u_smoke.y);
+  float body = exp(-1.5 * dot(inner, inner)) * (0.01 + 0.99 * u_smoke.z) * inside
+    + exp(-1.5 * dot(outer, outer)) * u_smoke.w * u_smoke.w * (1.0 - inside);
+  float m = body * u_layers * openness(p);
+  vec3 smoke = mix(mix(u_srgb_b, u_srgb_c, smoothstep(0.0, 1.0, m - 1.0)), vec3(1.0), smoothstep(0.0, 1.0, m - 2.0));
+  vec3 color = mix(u_srgb_a, smoke, smoothstep(0.0, 1.0, m));
+  fragColor = vec4(color + (hash12(gl_FragCoord.xy) - 0.5) / 256.0, 1.0);
 }`,
 };
 

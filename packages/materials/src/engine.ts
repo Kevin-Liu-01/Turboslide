@@ -59,6 +59,44 @@ export function glyphMapOf(entry: GlyphEntry, uniforms: MaterialUniforms): strin
   return entry.shader === 'carved-writing' ? carvingOf(uniforms.u_word).name : undefined;
 }
 
+/** The dots across a two-colour program's box, or undefined for a program that draws in full pixels. */
+function dotsAcross(entry: GlyphEntry, uniforms: MaterialUniforms): number | undefined {
+  if (entry.shader === 'doubled-flow' || entry.shader === 'metal-diamond') return 800;
+  if (entry.shader !== 'carved-writing') return undefined;
+  return carvingOf(uniforms.u_word).clay === true ? 1600 : 800;
+}
+
+/** The uniforms only one program reads, by GLSL name. */
+function ownUniforms(
+  entry: GlyphEntry,
+  uniforms: MaterialUniforms,
+  value: (name: string, fallback: number) => number,
+): GlyphFrame['own'] {
+  if (entry.shader === 'carved-writing') return carvingUniforms(carvingOf(uniforms.u_word));
+  const u_open = [
+    value('u_openX', 0),
+    value('u_openY', 0),
+    value('u_openWidth', 0),
+    value('u_openHeight', 300),
+  ];
+  const u_place = [value('u_centerX', 800), value('u_centerY', 450), value('u_width', 700)];
+  if (entry.shader === 'doubled-flow') return { u_open };
+  if (entry.shader === 'metal-diamond') return { u_place };
+  if (entry.shader === 'parted-smoke')
+    return {
+      u_open,
+      u_place,
+      u_smoke: [
+        value('u_innerBend', 0.8),
+        value('u_outerBend', 0.6),
+        value('u_innerGlow', 1),
+        value('u_outerGlow', 0.55),
+      ],
+      u_layers: [value('u_layers', 2)],
+    };
+  return undefined;
+}
+
 function colorOf(value: MaterialUniformValue | undefined, fallback: string): GlyphColor {
   const hex =
     typeof value === 'string' && isColorString(value) && value.startsWith('#') ? value : fallback;
@@ -107,9 +145,7 @@ export function glyphFrameOf(
       colour('u_colorB', '#8a8f98'),
       colour('u_colorC', '#f2f2f0'),
     ],
-    ...(entry.shader === 'carved-writing'
-      ? { own: carvingUniforms(carvingOf(uniforms.u_word)) }
-      : {}),
+    own: ownUniforms(entry, uniforms, value),
   };
 }
 
@@ -179,15 +215,15 @@ export function mountGlyph(
   let disposed = false;
   let mapName = glyphMapOf(entry, values);
   let mapReady = mapName === undefined;
-  if (!mapReady) canvas.style.imageRendering = 'pixelated';
+  if (dotsAcross(entry, values) !== undefined) canvas.style.imageRendering = 'pixelated';
 
   const pixels = () => {
     if (target !== null) return target;
-    if (mapName !== undefined) {
+    const dots = dotsAcross(entry, values);
+    if (dots !== undefined) {
       /* one canvas pixel per dot of the screen, at the size the box has on this display */
       const shown = host.getBoundingClientRect();
       const across = shown.width * (view.devicePixelRatio || 1);
-      const dots = carvingOf(values.u_word).clay === true ? 1600 : 800;
       const dot = Math.max(1, Math.round(across / dots));
       const width = Math.max(1, Math.round(across / dot));
       return { width, height: Math.max(1, Math.round((width * box.height) / box.width)) };

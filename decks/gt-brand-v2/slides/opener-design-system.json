@@ -8,21 +8,50 @@
   "slots": {
     "main": [
       {
-        "id": "stone",
+        "id": "ground",
         "type": "material",
-        "materialId": "glyph:carved-writing",
+        "materialId": "glyph:doubled-flow",
         "uniforms": {
-          "u_word": "egyptian"
+          "u_openX": 137,
+          "u_openY": 490,
+          "u_openWidth": 510,
+          "u_openHeight": 310
         },
-        "anchor": 900,
-        "alt": "The hieroglyph of a scribe’s palette, water pot and reed, the Egyptian word for writing, cut in stone",
-        "asset": "carved-egyptian",
+        "anchor": 8000,
+        "alt": "Doubled flow lines in ink that part around the heading",
+        "asset": "ground-flow",
         "pos": {
           "x": 0,
           "y": 0,
           "w": 1600,
           "h": 900,
           "z": 0
+        }
+      },
+      {
+        "id": "wordmark-ground",
+        "type": "box",
+        "fill": "paper",
+        "stroke": "paper",
+        "pos": {
+          "x": 66,
+          "y": 858,
+          "w": 40,
+          "h": 30,
+          "z": 1
+        }
+      },
+      {
+        "id": "counter-ground",
+        "type": "box",
+        "fill": "paper",
+        "stroke": "paper",
+        "pos": {
+          "x": 1466,
+          "y": 856,
+          "w": 74,
+          "h": 34,
+          "z": 2
         }
       },
       {
@@ -41,7 +70,7 @@
           "y": 476.6,
           "w": 538.8,
           "h": 302.4,
-          "z": 1
+          "z": 3
         }
       }
     ]

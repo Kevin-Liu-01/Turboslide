@@ -8,15 +8,30 @@
   "slots": {
     "main": [
       {
-        "id": "stone",
+        "id": "ground",
         "type": "material",
-        "materialId": "glyph:carved-writing",
+        "materialId": "glyph:parted-smoke",
         "uniforms": {
-          "u_word": "korean"
+          "u_colorA": "#000000",
+          "u_colorB": "#fe5b16",
+          "u_colorC": "#f7ff61",
+          "u_layers": 3,
+          "u_innerBend": 0.6,
+          "u_outerBend": 0.8,
+          "u_innerGlow": 0.65,
+          "u_outerGlow": 1,
+          "u_centerX": 1000,
+          "u_centerY": 380,
+          "u_width": 1500,
+          "u_openX": 137,
+          "u_openY": 490,
+          "u_openWidth": 790,
+          "u_openHeight": 310
         },
-        "anchor": 900,
-        "alt": "The Korean word for speech, cut in stone",
-        "asset": "carved-korean",
+        "palette": "custom",
+        "anchor": 20000,
+        "alt": "Orange and yellow smoke turning over black",
+        "asset": "ground-fire",
         "pos": {
           "x": 0,
           "y": 0,
@@ -46,5 +61,8 @@
       }
     ]
   },
-  "title": "Developer experience"
+  "title": "Developer experience",
+  "html": {
+    "css": ".free[data-free=\"heading\"] { color: #ffffff; }"
+  }
 }

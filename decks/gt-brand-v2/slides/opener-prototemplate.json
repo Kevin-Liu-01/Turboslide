@@ -8,15 +8,17 @@
   "slots": {
     "main": [
       {
-        "id": "stone",
+        "id": "ground",
         "type": "material",
-        "materialId": "glyph:carved-writing",
+        "materialId": "glyph:metal-diamond",
         "uniforms": {
-          "u_word": "thai"
+          "u_centerX": 1200,
+          "u_centerY": 344,
+          "u_width": 550
         },
-        "anchor": 900,
-        "alt": "The Thai word for language, cut in stone",
-        "asset": "carved-thai",
+        "anchor": 0,
+        "alt": "A diamond of liquid metal with two bands that flow through it, printed in ink dots",
+        "asset": "ground-metal",
         "pos": {
           "x": 0,
           "y": 0,

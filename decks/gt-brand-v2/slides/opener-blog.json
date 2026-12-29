@@ -8,15 +8,25 @@
   "slots": {
     "main": [
       {
-        "id": "stone",
+        "id": "ground",
         "type": "material",
-        "materialId": "glyph:carved-writing",
+        "materialId": "glyph:parted-smoke",
         "uniforms": {
-          "u_word": "arabic"
+          "u_colorA": "#2f5ce0",
+          "u_colorB": "#ffffff",
+          "u_colorC": "#86a8ff",
+          "u_centerX": 900,
+          "u_centerY": 380,
+          "u_width": 1500,
+          "u_openX": 137,
+          "u_openY": 640,
+          "u_openWidth": 320,
+          "u_openHeight": 165
         },
-        "anchor": 900,
-        "alt": "The Arabic word for language, cut in stone",
-        "asset": "carved-arabic",
+        "palette": "custom",
+        "anchor": 0,
+        "alt": "White smoke turning over General Translation blue",
+        "asset": "ground-smoke",
         "pos": {
           "x": 0,
           "y": 0,
@@ -46,5 +56,8 @@
       }
     ]
   },
-  "title": "Blog"
+  "title": "Blog",
+  "html": {
+    "css": ".free[data-free=\"heading\"] { color: #ffffff; }"
+  }
 }

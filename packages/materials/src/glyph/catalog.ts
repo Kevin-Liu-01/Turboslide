@@ -19,7 +19,7 @@ const GLYPH_LICENSE = 'MIT, Copyright 2026 Kevin Liu (Glyphfield; THIRD_PARTY_NO
 /** The kit's ground, the list's second colour and the figure (presets.ts `mid`). */
 const GLYPH_PALETTE: PaletteRoles = { back: 'u_colorA', mid: 'u_colorB', front: 'u_colorC' };
 
-const CARVED_PALETTE: PaletteRoles = { back: 'u_colorA', front: 'u_colorC' };
+const TWO_COLOURS: PaletteRoles = { back: 'u_colorA', front: 'u_colorC' };
 
 /** Glyphfield's look settings: the eleven controls in the prelude's units, plus its speed. */
 type Tuning = {
@@ -318,6 +318,27 @@ const SPECS: ReadonlyArray<Spec> = [
 ];
 
 /** The glyph:* entries by id, in the gallery's order. */
+const TWO_COLOUR_UNIFORMS: MaterialUniformSpec[] = [
+  { name: 'u_colorA', label: 'Ground', kind: 'color', default: '#070707' },
+  { name: 'u_colorC', label: 'Highlight', kind: 'color', default: '#f2f2f0' },
+];
+
+/** A place the pattern keeps clear for a heading. */
+const OPENING: MaterialUniformSpec[] = [
+  float('u_openX', 'Opening from the left', 0, 0, 1600, 1, 'In sheet pixels.'),
+  float('u_openY', 'Opening from the top', 0, 0, 900, 1, 'In sheet pixels.'),
+  float('u_openWidth', 'Opening width', 0, 0, 1600, 1, 'In sheet pixels; 0 leaves no opening.'),
+  float('u_openHeight', 'Opening height', 300, 1, 900, 1, 'In sheet pixels.'),
+];
+
+const FOLLOW_THEME: MaterialUniformSpec = {
+  name: 'u_followTheme',
+  label: 'Follow light and dark',
+  kind: 'bool',
+  default: 1,
+  help: 'Takes the slide’s own paper and ink while it plays, in place of the two colours.',
+};
+
 /** Carved writing reads a map and two colours, so it has none of the pattern controls. */
 const CARVED_WRITING: GlyphEntry = {
   ...glyph({
@@ -330,8 +351,7 @@ const CARVED_WRITING: GlyphEntry = {
   timeScale: 1,
   credit: 'Material: carved writing, General Translation',
   uniforms: [
-    { name: 'u_colorA', label: 'Ground', kind: 'color', default: '#070707' },
-    { name: 'u_colorC', label: 'Highlight', kind: 'color', default: '#f2f2f0' },
+    ...TWO_COLOUR_UNIFORMS,
     {
       name: 'u_word',
       label: 'Writing',
@@ -340,18 +360,80 @@ const CARVED_WRITING: GlyphEntry = {
       options: CARVINGS.map(({ name, value }) => ({ name, value })),
       help: 'The script the word is cut in, a wall of thirty-six scripts, or a clay tablet.',
     },
-    {
-      name: 'u_followTheme',
-      label: 'Follow light and dark',
-      kind: 'bool',
-      default: 1,
-      help: 'Takes the slide’s own paper and ink while it plays, in place of the two colours.',
-    },
+    FOLLOW_THEME,
   ],
-  presets: presetsFor('glyph:carved-writing', CARVED_PALETTE),
-  palette: CARVED_PALETTE,
+  presets: presetsFor('glyph:carved-writing', TWO_COLOURS),
+  palette: TWO_COLOURS,
+};
+
+/** The three title grounds of the General Translation brand deck, placed on the sheet in its pixels. */
+const DOUBLED_FLOW: GlyphEntry = {
+  ...glyph({
+    slug: 'doubled-flow',
+    label: 'Doubled flow',
+    doc: 'Pairs of lines that drift like a current and part around an opening left for a heading, in two colours.',
+    category: 'graphic',
+    featuredPreset: 'ink-paper',
+  }),
+  timeScale: 1,
+  credit: 'Material: doubled flow, General Translation',
+  uniforms: [...TWO_COLOUR_UNIFORMS, ...OPENING, FOLLOW_THEME],
+  presets: presetsFor('glyph:doubled-flow', TWO_COLOURS),
+  palette: TWO_COLOURS,
+};
+
+const METAL_DIAMOND: GlyphEntry = {
+  ...glyph({
+    slug: 'metal-diamond',
+    label: 'Metal diamond',
+    doc: 'A diamond of liquid metal with bands that slide through it, drawn in two colours.',
+    category: 'metal',
+    featuredPreset: 'ink-paper',
+  }),
+  timeScale: 1,
+  credit: 'Material: liquid metal, Paper Shaders, drawn in dots by General Translation',
+  license: 'Apache-2.0, Copyright 2026 Paper (THIRD_PARTY_NOTICES.md)',
+  uniforms: [
+    ...TWO_COLOUR_UNIFORMS,
+    float('u_centerX', 'Across', 800, 0, 1600, 1, 'The centre, in sheet pixels.'),
+    float('u_centerY', 'Down', 450, 0, 900, 1, 'The centre, in sheet pixels.'),
+    float('u_width', 'Width', 700, 100, 1600, 1, 'In sheet pixels.'),
+    FOLLOW_THEME,
+  ],
+  presets: presetsFor('glyph:metal-diamond', TWO_COLOURS),
+  palette: TWO_COLOURS,
+};
+
+const PARTED_SMOKE: GlyphEntry = {
+  ...glyph({
+    slug: 'parted-smoke',
+    label: 'Parted smoke',
+    doc: 'Coloured smoke inside and around a glass shape that thins over an opening left for a heading.',
+    category: 'fluid',
+    featuredPreset: 'brand-blue',
+  }),
+  timeScale: 0.3,
+  credit: 'Material: gem smoke, Paper Shaders, parted by General Translation',
+  license: 'Apache-2.0, Copyright 2026 Paper (THIRD_PARTY_NOTICES.md)',
+  uniforms: [
+    { name: 'u_colorA', label: 'Ground', kind: 'color', default: '#070707' },
+    { name: 'u_colorB', label: 'Smoke', kind: 'color', default: '#8a8f98' },
+    { name: 'u_colorC', label: 'Thick smoke', kind: 'color', default: '#f2f2f0' },
+    float('u_layers', 'Thickness', 2, 1, 3, 0.1, 'Above 2 the thickest smoke turns white.'),
+    float('u_innerBend', 'Bend inside', 0.8, 0, 1, 0.01, 'How far the smoke bends in the shape.'),
+    float('u_outerBend', 'Bend outside', 0.6, 0, 1, 0.01, 'How far it bends around the shape.'),
+    float('u_innerGlow', 'Glow inside', 1, 0, 1, 0.01, 'How bright the smoke is in the shape.'),
+    float('u_outerGlow', 'Glow outside', 0.55, 0, 1, 0.01, 'How bright it is around the shape.'),
+    float('u_centerX', 'Across', 800, 0, 1600, 1, 'The shape’s centre, in sheet pixels.'),
+    float('u_centerY', 'Down', 450, 0, 900, 1, 'The shape’s centre, in sheet pixels.'),
+    float('u_width', 'Width', 1000, 100, 3000, 1, 'In sheet pixels.'),
+    ...OPENING,
+  ],
 };
 
 export const GLYPH_MATERIALS: Readonly<Record<string, GlyphEntry>> = Object.fromEntries(
-  [...SPECS.map(glyph), CARVED_WRITING].map((entry) => [entry.id, entry]),
+  [...SPECS.map(glyph), CARVED_WRITING, DOUBLED_FLOW, METAL_DIAMOND, PARTED_SMOKE].map((entry) => [
+    entry.id,
+    entry,
+  ]),
 );

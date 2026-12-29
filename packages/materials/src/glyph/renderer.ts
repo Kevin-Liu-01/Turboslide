@@ -38,7 +38,7 @@ export type GlyphFrame = {
   scale: number;
   colors: readonly [GlyphColor, GlyphColor, GlyphColor];
   /** A program's own uniforms by GLSL name, one to four numbers each. */
-  own?: Readonly<Record<string, readonly number[]>>;
+  own?: Readonly<Record<string, readonly number[]>> | undefined;
 };
 
 export type GlyphRenderer = {
@@ -278,6 +278,7 @@ export function createGlyphRenderer(
     rotation: at('u_rotation'),
     scale: at('u_scale'),
     srgbA: at('u_srgb_a'),
+    srgbB: at('u_srgb_b'),
     srgbC: at('u_srgb_c'),
   };
   let map: WebGLTexture | null = null;
@@ -306,6 +307,7 @@ export function createGlyphRenderer(
       gl.uniform1f(where.rotation, frame.rotation);
       gl.uniform1f(where.scale, frame.scale);
       gl.uniform3fv(where.srgbA, a.srgb);
+      gl.uniform3fv(where.srgbB, b.srgb);
       gl.uniform3fv(where.srgbC, c.srgb);
       for (const [name, value] of Object.entries(frame.own ?? {})) {
         const [x = 0, y = 0, z = 0, w = 0] = value;

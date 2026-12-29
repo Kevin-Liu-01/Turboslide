@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T21:34:39.338Z",
+  "generatedAt": "2026-12-29T21:59:07.433Z",
   "anchor": 5500,
   "size": [
     320,
@@ -369,42 +369,42 @@
       "materialId": "glyph:carved-writing",
       "preset": "accent",
       "file": "glyph-carved-writing--accent.webp",
-      "bytes": 1014
+      "bytes": 1016
     },
     {
       "materialId": "glyph:carved-writing",
       "preset": "brand-blue",
       "file": "glyph-carved-writing--brand-blue.webp",
-      "bytes": 746
+      "bytes": 808
     },
     {
       "materialId": "glyph:carved-writing",
       "preset": "caption",
       "file": "glyph-carved-writing--caption.webp",
-      "bytes": 704
+      "bytes": 740
     },
     {
       "materialId": "glyph:carved-writing",
       "preset": "hint",
       "file": "glyph-carved-writing--hint.webp",
-      "bytes": 1114
+      "bytes": 1104
     },
     {
       "materialId": "glyph:carved-writing",
       "preset": "ink-paper",
       "file": "glyph-carved-writing--ink-paper.webp",
-      "bytes": 830
+      "bytes": 886
     },
     {
       "materialId": "glyph:carved-writing",
       "preset": "paper-ink",
       "file": "glyph-carved-writing--paper-ink.webp",
-      "bytes": 1474
+      "bytes": 1482
     },
     {
       "materialId": "glyph:carved-writing",
       "file": "glyph-carved-writing.webp",
-      "bytes": 6832
+      "bytes": 7050
     },
     {
       "materialId": "glyph:caustics",
@@ -533,19 +533,19 @@
       "materialId": "glyph:doubled-flow",
       "preset": "accent",
       "file": "glyph-doubled-flow--accent.webp",
-      "bytes": 1004
+      "bytes": 982
     },
     {
       "materialId": "glyph:doubled-flow",
       "preset": "brand-blue",
       "file": "glyph-doubled-flow--brand-blue.webp",
-      "bytes": 1494
+      "bytes": 1514
     },
     {
       "materialId": "glyph:doubled-flow",
       "preset": "caption",
       "file": "glyph-doubled-flow--caption.webp",
-      "bytes": 1272
+      "bytes": 1284
     },
     {
       "materialId": "glyph:doubled-flow",
@@ -557,18 +557,18 @@
       "materialId": "glyph:doubled-flow",
       "preset": "ink-paper",
       "file": "glyph-doubled-flow--ink-paper.webp",
-      "bytes": 1494
+      "bytes": 1488
     },
     {
       "materialId": "glyph:doubled-flow",
       "preset": "paper-ink",
       "file": "glyph-doubled-flow--paper-ink.webp",
-      "bytes": 1494
+      "bytes": 1488
     },
     {
       "materialId": "glyph:doubled-flow",
       "file": "glyph-doubled-flow.webp",
-      "bytes": 16136
+      "bytes": 16082
     },
     {
       "materialId": "glyph:galactic-rings",

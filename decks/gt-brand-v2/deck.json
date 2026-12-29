@@ -2084,7 +2084,7 @@
     "ground-smoke": {
       "id": "ground-smoke",
       "role": "other",
-      "alt": "White smoke turning over General Translation blue",
+      "alt": "The Arabic word for language, cut in stone over white smoke on General Translation blue",
       "twins": {
         "light": "assets/ground-smoke-light.webp",
         "dark": "assets/ground-smoke-dark.webp"
@@ -2107,7 +2107,8 @@
           "u_openX": 137,
           "u_openY": 640,
           "u_openWidth": 320,
-          "u_openHeight": 165
+          "u_openHeight": 165,
+          "u_word": "arabic"
         },
         "size": [
           3200,
@@ -2117,14 +2118,14 @@
         "backend": "angle-metal",
         "renderer": "glyph",
         "recipeKey": "glyph:parted-smoke/smoke",
-        "frameKey": "sha256:aa1d5ee8a1ddb7ae559e7d0cf20435e7ab3544fdec2a7b9197d0656a235fcabe"
+        "frameKey": "sha256:d6b7341d50bbae31aec228aa81fb064b70a4f8e6d59bba22fed921c3f600d4bb"
       },
       "inline": "resample-1280"
     },
     "ground-flow": {
       "id": "ground-flow",
       "role": "other",
-      "alt": "Doubled flow lines in ink that part around the heading",
+      "alt": "The hieroglyph of a scribe’s palette, water pot and reed, the Egyptian word for writing, cut in stone over doubled flow lines",
       "twins": {
         "light": "assets/ground-flow-light.webp",
         "dark": "assets/ground-flow-dark.webp"
@@ -2141,7 +2142,8 @@
           "u_openX": 137,
           "u_openY": 490,
           "u_openWidth": 510,
-          "u_openHeight": 310
+          "u_openHeight": 310,
+          "u_word": "egyptian"
         },
         "size": [
           3200,
@@ -2151,14 +2153,14 @@
         "backend": "angle-metal",
         "renderer": "glyph",
         "recipeKey": "glyph:doubled-flow/flow",
-        "frameKey": "sha256:e9984d6db28ff97fda0fea3eec018e043dd6ad3b959c00a835c6129af4092c93"
+        "frameKey": "sha256:eddca463c6ce43822114d283389c3a040585f705c3cdb0ec31914df2220b1668"
       },
       "inline": "resample-1280"
     },
     "ground-fire": {
       "id": "ground-fire",
       "role": "other",
-      "alt": "Orange and yellow smoke turning over black",
+      "alt": "The Korean word for speech, cut in stone over orange and yellow smoke on black",
       "twins": {
         "light": "assets/ground-fire-light.webp",
         "dark": "assets/ground-fire-dark.webp"
@@ -2186,7 +2188,8 @@
           "u_openX": 137,
           "u_openY": 490,
           "u_openWidth": 790,
-          "u_openHeight": 310
+          "u_openHeight": 310,
+          "u_word": "korean"
         },
         "size": [
           3200,
@@ -2196,7 +2199,7 @@
         "backend": "angle-metal",
         "renderer": "glyph",
         "recipeKey": "glyph:parted-smoke/fire",
-        "frameKey": "sha256:0ba964b1bf2122e854553cbc62b71c0378f24317cee73ed1c47d1422a19f05b6"
+        "frameKey": "sha256:65a4125d3908c4fe42883f8c25448abc27764cf54d8621a4cc12557590a514f5"
       },
       "inline": "resample-1280"
     },

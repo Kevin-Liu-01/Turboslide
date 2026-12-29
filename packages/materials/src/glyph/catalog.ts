@@ -12,7 +12,7 @@ import type { MaterialUniformSpec } from '@turboslide/schema/blocks/material';
 import type { GlyphEntry, ShaderCategory } from '../catalog.ts';
 import type { PaletteRoles } from '../presets.ts';
 import { presetsFor } from '../presets.ts';
-import { CARVINGS } from './carved.ts';
+import { CARVED_WORDS, CARVINGS } from './carved.ts';
 
 const GLYPH_LICENSE = 'MIT, Copyright 2026 Kevin Liu (Glyphfield; THIRD_PARTY_NOTICES.md)';
 
@@ -331,6 +331,19 @@ const OPENING: MaterialUniformSpec[] = [
   float('u_openHeight', 'Opening height', 300, 1, 900, 1, 'In sheet pixels.'),
 ];
 
+/** A word cut in stone in front of the pattern. */
+const WORD: MaterialUniformSpec = {
+  name: 'u_word',
+  label: 'Carved word',
+  kind: 'enum',
+  default: 'none',
+  options: [
+    { name: 'none', value: -1 },
+    ...CARVED_WORDS.map(({ name, value }) => ({ name, value })),
+  ],
+  help: 'The word for language or writing, cut in stone in front of the pattern, in one of nine scripts.',
+};
+
 const FOLLOW_THEME: MaterialUniformSpec = {
   name: 'u_followTheme',
   label: 'Follow light and dark',
@@ -377,7 +390,7 @@ const DOUBLED_FLOW: GlyphEntry = {
   }),
   timeScale: 1,
   credit: 'Material: doubled flow, General Translation',
-  uniforms: [...TWO_COLOUR_UNIFORMS, ...OPENING, FOLLOW_THEME],
+  uniforms: [...TWO_COLOUR_UNIFORMS, ...OPENING, WORD, FOLLOW_THEME],
   presets: presetsFor('glyph:doubled-flow', TWO_COLOURS),
   palette: TWO_COLOURS,
 };
@@ -428,6 +441,7 @@ const PARTED_SMOKE: GlyphEntry = {
     float('u_centerY', 'Down', 450, 0, 900, 1, 'The shape’s centre, in sheet pixels.'),
     float('u_width', 'Width', 1000, 100, 3000, 1, 'In sheet pixels.'),
     ...OPENING,
+    WORD,
   ],
 };
 

@@ -10,7 +10,8 @@
 import type { MaterialUniformValue, MaterialUniforms } from '@turboslide/schema/blocks/material';
 
 import type { GlyphEntry, ShaderEngineName } from './catalog.ts';
-import { carvingOf, carvingUniforms, carvingUrl } from './glyph/carved.ts';
+import type { Carving } from './glyph/carved.ts';
+import { CARVED_WORDS, carvingOf, carvingUniforms, carvingUrl } from './glyph/carved.ts';
 import { hexToSrgb, shaderColor } from './glyph/color.ts';
 import type { GlyphColor, GlyphFrame, GlyphProgramSpec, GlyphRenderer } from './glyph/renderer.ts';
 import { createGlyphRenderer } from './glyph/renderer.ts';
@@ -56,14 +57,29 @@ export function glyphProgramSpec(entry: GlyphEntry): GlyphProgramSpec {
 
 /** The carving a recipe shows, whose map the program reads; undefined for a program that reads none. */
 export function glyphMapOf(entry: GlyphEntry, uniforms: MaterialUniforms): string | undefined {
-  return entry.shader === 'carved-writing' ? carvingOf(uniforms.u_word).name : undefined;
+  return wordOf(entry, uniforms)?.name;
 }
 
-/** The dots across a two-colour program's box, or undefined for a program that draws in full pixels. */
-function dotsAcross(entry: GlyphEntry, uniforms: MaterialUniforms): number | undefined {
-  if (entry.shader === 'doubled-flow' || entry.shader === 'metal-diamond') return 800;
-  if (entry.shader !== 'carved-writing') return undefined;
-  return carvingOf(uniforms.u_word).clay === true ? 1600 : 800;
+/** Carved writing always shows a carving; the flow and the smoke run behind one when the recipe names it. */
+function wordOf(entry: GlyphEntry, uniforms: MaterialUniforms): Carving | undefined {
+  if (entry.shader === 'carved-writing') return carvingOf(uniforms.u_word);
+  if (entry.shader !== 'doubled-flow' && entry.shader !== 'parted-smoke') return undefined;
+  return CARVED_WORDS.find(
+    ({ name, value }) => uniforms.u_word === name || uniforms.u_word === value,
+  );
+}
+
+/** The dots across a sheet, each two pixels of its 1600. */
+const DOTS_ACROSS = 800;
+
+/** Whether a program prints nothing but dots, so one canvas pixel per dot holds its whole picture. */
+function printsDots(entry: GlyphEntry): boolean {
+  return ['carved-writing', 'doubled-flow', 'metal-diamond'].includes(entry.shader);
+}
+
+/** The dots across a box as wide as this on screen: two CSS pixels each, or a sheet's dots shrunk with it in a thumbnail. */
+function dotsShown(cssWidth: number): number {
+  return cssWidth < DOTS_ACROSS ? DOTS_ACROSS : cssWidth / 2;
 }
 
 /** The uniforms only one program reads, by GLSL name. */
@@ -71,8 +87,11 @@ function ownUniforms(
   entry: GlyphEntry,
   uniforms: MaterialUniforms,
   value: (name: string, fallback: number) => number,
+  dot: number,
 ): GlyphFrame['own'] {
-  if (entry.shader === 'carved-writing') return carvingUniforms(carvingOf(uniforms.u_word));
+  const u_cell = [dot];
+  if (entry.shader === 'carved-writing')
+    return { ...carvingUniforms(carvingOf(uniforms.u_word)), u_cell };
   const u_open = [
     value('u_openX', 0),
     value('u_openY', 0),
@@ -80,11 +99,14 @@ function ownUniforms(
     value('u_openHeight', 300),
   ];
   const u_place = [value('u_centerX', 800), value('u_centerY', 450), value('u_width', 700)];
-  if (entry.shader === 'doubled-flow') return { u_open };
-  if (entry.shader === 'metal-diamond') return { u_place };
+  const u_pool = wordOf(entry, uniforms)?.pool ?? [0, 0, 0];
+  if (entry.shader === 'doubled-flow') return { u_open, u_pool, u_cell };
+  if (entry.shader === 'metal-diamond') return { u_place, u_cell };
   if (entry.shader === 'parted-smoke')
     return {
       u_open,
+      u_pool,
+      u_cell,
       u_place,
       u_smoke: [
         value('u_innerBend', 0.8),
@@ -111,7 +133,7 @@ function numberOf(value: MaterialUniformValue | undefined, fallback: number): nu
 /**
  * The frame a glyph program draws for resolved recipe uniforms at `ms` (the recipe's clock, Paper's
  * unit): every control from the record or the entry's default, the colours in the three forms, and
- * the program's time in seconds at the entry's tuned rate.
+ * the program's time in seconds at the entry's tuned rate. `dot` is a dither dot in canvas pixels.
  */
 export function glyphFrameOf(
   entry: GlyphEntry,
@@ -119,6 +141,7 @@ export function glyphFrameOf(
   width: number,
   height: number,
   ms: number,
+  dot = Math.max(1, Math.round(width / DOTS_ACROSS)),
 ): GlyphFrame {
   const defaults = new Map(entry.uniforms.map((spec) => [spec.name, spec.default]));
   const value = (name: string, fallback: number) =>
@@ -145,7 +168,7 @@ export function glyphFrameOf(
       colour('u_colorB', '#8a8f98'),
       colour('u_colorC', '#f2f2f0'),
     ],
-    own: ownUniforms(entry, uniforms, value),
+    own: ownUniforms(entry, uniforms, value, dot),
   };
 }
 
@@ -215,16 +238,15 @@ export function mountGlyph(
   let disposed = false;
   let mapName = glyphMapOf(entry, values);
   let mapReady = mapName === undefined;
-  if (dotsAcross(entry, values) !== undefined) canvas.style.imageRendering = 'pixelated';
+  if (printsDots(entry)) canvas.style.imageRendering = 'pixelated';
 
   const pixels = () => {
     if (target !== null) return target;
-    const dots = dotsAcross(entry, values);
-    if (dots !== undefined) {
+    if (printsDots(entry)) {
       /* one canvas pixel per dot of the screen, at the size the box has on this display */
       const shown = host.getBoundingClientRect();
       const across = shown.width * (view.devicePixelRatio || 1);
-      const dot = Math.max(1, Math.round(across / dots));
+      const dot = Math.max(1, Math.round(across / dotsShown(shown.width)));
       const width = Math.max(1, Math.round(across / dot));
       return { width, height: Math.max(1, Math.round((width * box.height) / box.width)) };
     }
@@ -240,7 +262,9 @@ export function mountGlyph(
     if (disposed || box.width === 0 || !mapReady) return;
     const size = pixels();
     const colored = appearanceColors(view.getComputedStyle(host), values);
-    renderer.draw(glyphFrameOf(entry, colored, size.width, size.height, frame));
+    const across = target === null ? dotsShown(host.getBoundingClientRect().width) : DOTS_ACROSS;
+    const dot = Math.max(1, Math.round(size.width / across));
+    renderer.draw(glyphFrameOf(entry, colored, size.width, size.height, frame, dot));
   };
   /* the still under the canvas shows until the map is here */
   const loadMap = async (): Promise<void> => {

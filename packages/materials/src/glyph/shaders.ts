@@ -44,7 +44,10 @@ void main() {
 `;
 
 /** The 8 by 8 screen the two-colour programs print through. */
-const BAYER = `// The 8 by 8 Bayer threshold of a cell, 0 to 63.
+const BAYER = `
+// A dot of the screen, in canvas pixels.
+uniform float u_cell;
+// The 8 by 8 Bayer threshold of a cell, 0 to 63.
 float bayer(ivec2 c) {
   int value = 0;
   for (int bit = 0; bit < 3; bit++) {
@@ -68,19 +71,72 @@ uniform vec3 u_srgb_a;
 uniform vec3 u_srgb_c;
 ${BAYER}
 vec2 dotAt() {
-  float cell = max(1.0, floor(u_resolution.x / 800.0 + 0.5));
-  return floor(vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y) / cell);
+  return floor(vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y) / u_cell);
 }
 
 ${SHEET_UNIT}
 vec2 sheetAt() {
-  float cell = max(1.0, floor(u_resolution.x / 800.0 + 0.5));
-  return ((dotAt() + 0.5) * cell - u_resolution * 0.5) / sheetUnit() + vec2(800.0, 450.0);
+  return ((dotAt() + 0.5) * u_cell - u_resolution * 0.5) / sheetUnit() + vec2(800.0, 450.0);
 }
 
 void printTone(float tone) {
   bool on = tone > (bayer(ivec2(mod(dotAt(), 8.0))) + 0.5) / 64.0;
   fragColor = vec4(on ? mix(u_srgb_a, u_srgb_c, 0.92) : u_srgb_a, 1.0);
+}
+`;
+
+/** Reads a carving's map (glyph/carved.ts) and lights its cut; a pool without falloff is no carving. */
+const CARVED = `
+uniform sampler2D u_map;
+uniform vec3 u_pool;
+
+const float DEPTH = 0.055;
+
+float carved(vec2 uv, vec2 sheet, vec3 light, vec3 pool, float dark, float lod) {
+  vec4 map = textureLod(u_map, uv, lod);
+  vec2 tilt = map.rg * 2.0 - 1.0;
+  vec3 normal = vec3(tilt, sqrt(max(0.0, 1.0 - dot(tilt, tilt))));
+  float depth = map.b;
+  vec2 at = (uv - 0.5) * sheet;
+  vec3 toLight = normalize(light - vec3(at, -depth * DEPTH));
+  // March from the surface towards the light and stop at a wall that stands above the ray.
+  float lit = 1.0;
+  vec2 slope = toLight.xy / max(toLight.z, 0.05);
+  for (int i = 1; i <= 18; i++) {
+    float rise = float(i) * 0.0032;
+    float wall = -textureLod(u_map, uv + slope * rise / sheet, lod).b * DEPTH;
+    if (wall > -depth * DEPTH + rise + 0.0016) lit = 0.0;
+  }
+  float flatLight = max(light.z / length(light - vec3(at, 0.0)), 0.001);
+  float relative = max(dot(normal, toLight), 0.0) * mix(0.1, 1.0, lit) / flatLight;
+  vec2 offset = (at - pool.xy) / vec2(1.25, 1.0);
+  float glow = exp(-dot(offset, offset) * pool.z);
+  float cut = smoothstep(0.045, 0.1, depth);
+  if (dark > 0.5) return clamp(cut * mix(0.2, 0.98, smoothstep(0.15, 1.7, relative)) * (0.62 + 0.38 * glow), 0.0, 0.985);
+  return clamp(1.0 - cut * max((1.0 - smoothstep(0.02, 0.72, relative)) * (0.72 + 0.28 * glow), 0.2), 0.0, 1.0);
+}
+
+// Where the slow light stands at a time in seconds.
+vec2 spotAt(float seconds) {
+  return vec2(sin(seconds * 0.42 - 0.8) * 0.86, -0.46 + cos(seconds * 0.31) * 0.16);
+}
+
+// The map level whose texels are as large as a dot of a box this many dots across.
+float dotLod(float across) {
+  return log2(max(1.0, float(textureSize(u_map, 0).x) / across));
+}
+`;
+
+/** A carved word on a sheet 1600 by 900, for a program that runs behind it. */
+const WORD = `
+${CARVED}
+float cutAt(vec2 p) {
+  return u_pool.z > 0.0 ? smoothstep(0.045, 0.1, textureLod(u_map, p / vec2(1600.0, 900.0), 0.0).b) : 0.0;
+}
+
+float wordAt(vec2 p, float seconds, float dark) {
+  vec2 spot = spotAt(seconds);
+  return carved(p / vec2(1600.0, 900.0), vec2(16.0 / 9.0, 1.0), vec3(normalize(spot) * 2.2, 1.15), vec3(u_pool.xy + spot * 0.18, u_pool.z), dark, dotLod(800.0));
 }
 `;
 
@@ -798,71 +854,43 @@ void main() {
   writeColor(color);
 }`,
   'carved-writing': `
-uniform sampler2D u_map;
-uniform vec3 u_pool;
 uniform vec4 u_clear;
 uniform float u_clay;
 uniform vec3 u_srgb_a;
 uniform vec3 u_srgb_c;
 
-const float DEPTH = 0.055;
-
 ${BAYER}
-float carved(vec2 uv, vec2 sheet, vec3 light, vec3 pool, float dark) {
-  vec4 map = textureLod(u_map, uv, 0.0);
-  vec2 tilt = map.rg * 2.0 - 1.0;
-  vec3 normal = vec3(tilt, sqrt(max(0.0, 1.0 - dot(tilt, tilt))));
-  float depth = map.b;
-  vec2 at = (uv - 0.5) * sheet;
-  vec3 toLight = normalize(light - vec3(at, -depth * DEPTH));
-  // March from the surface towards the light and stop at a wall that stands above the ray.
-  float lit = 1.0;
-  vec2 slope = toLight.xy / max(toLight.z, 0.05);
-  for (int i = 1; i <= 18; i++) {
-    float rise = float(i) * 0.0032;
-    float wall = -textureLod(u_map, uv + slope * rise / sheet, 0.0).b * DEPTH;
-    if (wall > -depth * DEPTH + rise + 0.0016) lit = 0.0;
-  }
-  float flatLight = max(light.z / length(light - vec3(at, 0.0)), 0.001);
-  float relative = max(dot(normal, toLight), 0.0) * mix(0.1, 1.0, lit) / flatLight;
-  vec2 offset = (at - pool.xy) / vec2(1.25, 1.0);
-  float glow = exp(-dot(offset, offset) * pool.z);
-  float cut = smoothstep(0.045, 0.1, depth);
-  if (dark > 0.5) return clamp(cut * mix(0.2, 0.98, smoothstep(0.15, 1.7, relative)) * (0.62 + 0.38 * glow), 0.0, 0.985);
-  return clamp(1.0 - cut * max((1.0 - smoothstep(0.02, 0.72, relative)) * (0.72 + 0.28 * glow), 0.2), 0.0, 1.0);
-}
-
-float clay(vec2 uv, vec2 sheet, vec3 light, float dark) {
+${CARVED}
+float clay(vec2 uv, vec2 sheet, vec3 light, float dark, float lod) {
   vec2 texel = 1.6 / vec2(textureSize(u_map, 0));
-  float left = textureLod(u_map, uv - vec2(texel.x, 0.0), 0.0).r;
-  float right = textureLod(u_map, uv + vec2(texel.x, 0.0), 0.0).r;
-  float top = textureLod(u_map, uv - vec2(0.0, texel.y), 0.0).r;
-  float bottom = textureLod(u_map, uv + vec2(0.0, texel.y), 0.0).r;
+  float left = textureLod(u_map, uv - vec2(texel.x, 0.0), lod).r;
+  float right = textureLod(u_map, uv + vec2(texel.x, 0.0), lod).r;
+  float top = textureLod(u_map, uv - vec2(0.0, texel.y), lod).r;
+  float bottom = textureLod(u_map, uv + vec2(0.0, texel.y), lod).r;
   vec3 normal = normalize(vec3(left - right, top - bottom, 0.42));
   vec3 toLight = light - vec3((uv - 0.5) * sheet, 0.0);
   float away = length(toLight);
   float wash = clamp(0.34 + 1.25 / (1.0 + away * away * 1.5), 0.0, 1.15);
-  vec4 map = textureLod(u_map, uv, 0.0);
+  vec4 map = textureLod(u_map, uv, lod);
   float tone = clamp(map.r * wash * mix(0.55, 1.5, max(dot(normal, toLight / away), 0.0)), 0.0, 1.0);
   if (dark > 0.5) return tone;
   return mix(0.0, 1.0 - clamp(tone * 1.25, 0.0, 1.0), smoothstep(0.4, 0.6, map.b));
 }
 
 void main() {
-  // One screen cell is a dot two pixels wide on a sheet 1600 wide, and one on the tablet, whose signs are smaller.
-  float cell = max(1.0, floor(u_resolution.x / mix(800.0, 1600.0, u_clay) + 0.5));
-  vec2 cells = max(vec2(1.0), floor(u_resolution / cell));
-  vec2 at = floor(vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y) / cell);
+  vec2 cells = max(vec2(1.0), floor(u_resolution / u_cell));
+  vec2 at = floor(vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y) / u_cell);
   vec2 size = vec2(textureSize(u_map, 0));
   vec2 box = size * max(cells.x / size.x, cells.y / size.y);
   vec2 uv = (at + 0.5 - (cells - box) * 0.5) / box;
   vec2 sheet = vec2(size.x / size.y, 1.0);
   float dark = step(dot(u_srgb_a, vec3(0.299, 0.587, 0.114)), 0.5);
-  vec2 spot = vec2(sin(u_time * 0.42 - 0.8) * 0.86, -0.46 + cos(u_time * 0.31) * 0.16);
+  vec2 spot = spotAt(u_time);
+  float lod = dotLod(box.x);
   float paperScreen = (1.0 - u_clay) * (1.0 - dark);
   float tone = u_clay > 0.5
-    ? clay(uv, sheet, vec3(spot, 0.5), dark)
-    : carved(uv, sheet, vec3(normalize(spot) * 2.2, 1.15), vec3(u_pool.xy + spot * 0.18, u_pool.z), dark);
+    ? clay(uv, sheet, vec3(spot, 0.5), dark, lod)
+    : carved(uv, sheet, vec3(normalize(spot) * 2.2, 1.15), vec3(u_pool.xy + spot * 0.18, u_pool.z), dark, lod);
   vec2 cleared = smoothstep(u_clear.xy, u_clear.zw, uv);
   float open = u_clear.z > 0.0 ? clamp(max(cleared.x, 1.0 - cleared.y), 0.0, 1.0) : 1.0;
   tone = paperScreen > 0.5 ? 1.0 - (1.0 - tone) * open : tone * open;
@@ -873,6 +901,7 @@ void main() {
 }`,
   'doubled-flow': `
 ${DOTS}
+${WORD}
 // The opening's x, y, width and height on the sheet; a width of 0 has none.
 uniform vec4 u_open;
 
@@ -922,6 +951,18 @@ float stream(vec2 p) {
     + wander * smoothstep(1.0, 2.4, r2);
 }
 
+// The distance to the carved word, up to 170.
+float wordDistance(vec2 p) {
+  const float FAR = 170.0;
+  float near = FAR;
+  for (int i = 0; i < 90; i++) {
+    float turn = float(i) * 2.39996;
+    float r = FAR * sqrt(float(i) / 90.0);
+    if (cutAt(p + vec2(cos(turn), sin(turn)) * r) > 0.5) near = min(near, r);
+  }
+  return near;
+}
+
 void main() {
   const float GAUGE = 7.0;
   const float APART = 13.0;
@@ -932,7 +973,14 @@ void main() {
   float line = 1.0 - smoothstep(GAUGE * 0.5 - 0.6, GAUGE * 0.5 + 0.9, abs(away - APART * 0.5 - GAUGE * 0.25));
   line *= smoothstep(22.0, 34.0, 1.0 / slope) * step(1.1, opened(p));
   float shade = drift(along(p) / vec2(9.0, 5.0) - vec2(u_time * 0.12, 0.0) + vec2(3.7, 9.2));
-  printTone(line * mix(0.5, 1.1, smoothstep(0.3, 0.62, shade)));
+  line *= mix(0.5, 1.1, smoothstep(0.3, 0.62, shade));
+  if (u_pool.z > 0.0) line *= smoothstep(92.0, 170.0, wordDistance(p));
+  float dark = step(dot(u_srgb_a, vec3(0.299, 0.587, 0.114)), 0.5);
+  if (cutAt(p) > 0.0) {
+    float word = wordAt(p, u_time, dark);
+    line = dark > 0.5 ? word : 1.0 - word;
+  }
+  printTone(line * step(0.12, line));
 }`,
   'metal-diamond': `
 ${DOTS}
@@ -1032,6 +1080,8 @@ uniform vec3 u_place;
 uniform vec4 u_smoke;
 uniform float u_layers;
 ${SHEET_UNIT}
+${BAYER}
+${WORD}
 float openness(vec2 p) {
   if (u_open.z <= 0.0) return 1.0;
   vec2 q = abs(p - u_open.xy - u_open.zw * 0.5) - u_open.zw * 0.5;
@@ -1076,6 +1126,12 @@ void main() {
   float m = body * u_layers * openness(p);
   vec3 smoke = mix(mix(u_srgb_b, u_srgb_c, smoothstep(0.0, 1.0, m - 1.0)), vec3(1.0), smoothstep(0.0, 1.0, m - 2.0));
   vec3 color = mix(u_srgb_a, smoke, smoothstep(0.0, 1.0, m));
+  color = mix(color, u_srgb_a * 0.3, cutAt(p));
+  if (u_pool.z > 0.0) {
+    vec2 at = floor(vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y) / u_cell);
+    float word = wordAt(((at + 0.5) * u_cell - u_resolution * 0.5) / sheetUnit() + vec2(800.0, 450.0), u_time / 0.3, 1.0);
+    if (word > (bayer(ivec2(mod(at, 8.0))) + 0.5) / 64.0) color = mix(color, vec3(1.0), 0.92);
+  }
   fragColor = vec4(color + (hash12(gl_FragCoord.xy) - 0.5) / 256.0, 1.0);
 }`,
 };

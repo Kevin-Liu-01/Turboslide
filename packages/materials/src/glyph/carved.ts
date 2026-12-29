@@ -32,6 +32,9 @@ export const CARVINGS: ReadonlyArray<Carving> = [
   { name: 'tablet', value: 10, clay: true, pool: [0, 0, 1] },
 ];
 
+/** The nine carved words: every carving but the wall and the tablet. */
+export const CARVED_WORDS = CARVINGS.filter(({ name }) => name !== 'wall' && name !== 'tablet');
+
 export function carvingOf(value: MaterialUniformValue | undefined): Carving {
   const found = CARVINGS.find((carving) => carving.value === value || carving.name === value);
   const first = CARVINGS[0];

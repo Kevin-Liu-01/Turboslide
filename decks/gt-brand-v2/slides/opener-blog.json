@@ -21,11 +21,12 @@
           "u_openX": 137,
           "u_openY": 640,
           "u_openWidth": 320,
-          "u_openHeight": 165
+          "u_openHeight": 165,
+          "u_word": "arabic"
         },
         "palette": "custom",
         "anchor": 0,
-        "alt": "White smoke turning over General Translation blue",
+        "alt": "The Arabic word for language, cut in stone over white smoke on General Translation blue",
         "asset": "ground-smoke",
         "pos": {
           "x": 0,

@@ -26,11 +26,12 @@
           "u_openX": 137,
           "u_openY": 490,
           "u_openWidth": 790,
-          "u_openHeight": 310
+          "u_openHeight": 310,
+          "u_word": "korean"
         },
         "palette": "custom",
         "anchor": 20000,
-        "alt": "Orange and yellow smoke turning over black",
+        "alt": "The Korean word for speech, cut in stone over orange and yellow smoke on black",
         "asset": "ground-fire",
         "pos": {
           "x": 0,

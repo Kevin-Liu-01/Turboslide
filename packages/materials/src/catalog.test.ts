@@ -18,7 +18,7 @@ import {
   requireMaterial,
 } from './catalog.ts';
 import type { MaterialEntry, PaperEntry } from './catalog.ts';
-import { glyphFrameOf, glyphProgramSpec } from './engine.ts';
+import { glyphFrameOf, glyphMapOf, glyphProgramSpec } from './engine.ts';
 import {
   fragmentShaderFor,
   mipmapsFor,
@@ -322,6 +322,17 @@ describe('the glyph entries (the Glyphfield port, wave 3)', () => {
       expect(`${entry.label} ${entry.doc} ${entry.credit}`, entry.id).not.toMatch(
         /shaders\.com|evil rabbit|gradientool|grainient|design stud|holocloth|shadergradient/i,
       );
+  });
+
+  test('a carved word on the flow and the smoke brings its map and its pool of light', () => {
+    for (const id of ['glyph:doubled-flow', 'glyph:parted-smoke'] as const) {
+      const entry = GLYPH.find((e) => e.id === id)!;
+      expect(glyphMapOf(entry, {})).toBeUndefined();
+      expect(glyphFrameOf(entry, {}, 3200, 1800, 0).own?.u_pool).toEqual([0, 0, 0]);
+      expect(glyphMapOf(entry, { u_word: 'korean' })).toBe('korean');
+      const pool = glyphFrameOf(entry, { u_word: 'korean' }, 3200, 1800, 0).own?.u_pool;
+      expect((pool as number[])[2]).toBeGreaterThan(0);
+    }
   });
 
   test('every glyph entry is seekable: its frame is a function of the time alone', () => {

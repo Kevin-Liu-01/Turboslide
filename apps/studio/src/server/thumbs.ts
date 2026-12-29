@@ -79,6 +79,11 @@ export const DEFAULT_THUMB_WIDTH: ThumbWidth = 320;
  * the thumbnail grant or a session, so it is not one of `THUMB_WIDTHS`.
  */
 export const CARD_THUMB_WIDTH = DECK_CARD_SIZE.width;
+/**
+ * The sharp width of a deck's cover: the picture /decks draws over the 320 px one for the cover in
+ * the middle (page-parts/deck-card-parts.tsx).
+ */
+export const COVER_THUMB_WIDTH: ThumbWidth = 1280;
 /** Every width this module renders and stores: the thumbnails' and the card's. */
 type ThumbRenderWidth = ThumbWidth | typeof CARD_THUMB_WIDTH;
 
@@ -306,17 +311,59 @@ export function storedThumbIsPublic(
 /** A year: the stamp names the pixels, so the stored body never changes under its name (SPEC-4 0.31). */
 export const THUMB_BLOB_MAX_AGE_S = 31_536_000;
 
-async function writeThumb(
-  png: Uint8Array,
-  path: string,
+/**
+ * The widths one render of a slide stores. The first slide is the deck's cover, which /decks draws
+ * at 320 px and then at 1280 px, so a render for either keeps both: the screenshot is 1600 px wide
+ * whichever width asked for it, and a list opened after an edit has its sharp cover at once
+ * instead of asking for a second render. The sharp one comes first, so a reader that finds the
+ * small one finds the sharp one beside it.
+ */
+export function widthsToStore(
+  order: readonly string[],
+  slideId: string,
   width: ThumbRenderWidth,
-): Promise<Uint8Array<ArrayBuffer>> {
-  const image = await decodeImage(png);
-  const small = downsample(image, width);
-  const bytes = new Uint8Array(await encodePngRgba(small));
-  mkdirSync(join(path, '..'), { recursive: true });
-  writeFileSync(path, bytes);
-  return bytes;
+): ThumbRenderWidth[] {
+  const isCover = order[0] === slideId;
+  return isCover && (width === DEFAULT_THUMB_WIDTH || width === COVER_THUMB_WIDTH)
+    ? [COVER_THUMB_WIDTH, DEFAULT_THUMB_WIDTH]
+    : [width];
+}
+
+/**
+ * Downsizes one screenshot to every width of `widths`, on this instance's disk and in the store,
+ * and answers the asked width's PNG. `stored` is false when the store kept none of them (no store,
+ * or a frozen one). A width beside the asked one that fails is logged and costs the asked one
+ * nothing.
+ */
+async function writeThumbs(
+  screenshot: Uint8Array,
+  request: Pick<ThumbRequest, 'deckId' | 'slideId' | 'theme' | 'width'>,
+  widths: readonly ThumbRenderWidth[],
+  stamp: string,
+  blob: BlobClient | null,
+): Promise<{ png: Uint8Array<ArrayBuffer>; stored: boolean }> {
+  const { deckId, slideId, theme } = request;
+  const image = await decodeImage(screenshot);
+  let png: Uint8Array<ArrayBuffer> | undefined;
+  let stored = false;
+  for (const width of widths) {
+    try {
+      const bytes = new Uint8Array(await encodePngRgba(downsample(image, width)));
+      const path = thumbPath(deckId, stamp, theme, width, slideId);
+      mkdirSync(join(path, '..'), { recursive: true });
+      writeFileSync(path, bytes);
+      if (width === request.width) png = bytes;
+      if (blob !== null && (await putThumb(blob, { ...request, width }, stamp, bytes)))
+        stored = true;
+    } catch (error) {
+      if (width === request.width) throw error;
+      console.error(
+        `turboslide thumbs: ${deckId}/${slideId}@${width}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+  if (png === undefined) throw new Error(`no ${request.width} px picture of ${deckId}/${slideId}`);
+  return { png, stored };
 }
 
 /**
@@ -344,20 +391,10 @@ export async function putThumb(
   }
 }
 
-/** Puts a thumbnail to the store under its stamp and prunes the slide's older stamps after it. */
-async function storeThumb(
-  blob: BlobClient,
-  request: ThumbRequest,
-  stamp: string,
-  bytes: Uint8Array,
-): Promise<void> {
-  if (await putThumb(blob, request, stamp, bytes))
-    await pruneThumbs(blob, request.deckId, request.slideId, request.theme, THUMB_KEEP);
-}
-
-/** Renders the slide at the deck's current state, writes the disk cache under `stamp` and, with a store, puts it there. */
+/** Renders the slide at the deck's current state, writes the disk cache under `stamp` and, with a store, puts it there; `order` is the deck's slides, whose first keeps two widths (`widthsToStore`). */
 async function renderThumb(
   request: ThumbRequest,
+  order: readonly string[],
   stamp: string,
   blob: BlobClient | null,
 ): Promise<{ png: Uint8Array<ArrayBuffer>; record: RenderRecord }> {
@@ -368,11 +405,16 @@ async function renderThumb(
     theme: request.theme,
     scale: 1,
   });
-  const path = thumbPath(request.deckId, stamp, request.theme, request.width, request.slideId);
-  const png = await writeThumb(rendered.png, path, request.width);
   // the put is what other instances read; it is awaited so a 302 issued next answers, the prune
   // is retention and runs behind the response
-  if (blob !== null && (await putThumb(blob, request, stamp, png))) {
+  const { png, stored } = await writeThumbs(
+    rendered.png,
+    request,
+    widthsToStore(order, request.slideId, request.width),
+    stamp,
+    blob,
+  );
+  if (blob !== null && stored) {
     afterResponse(
       pruneThumbs(blob, request.deckId, request.slideId, request.theme, THUMB_KEEP),
       `prune ${request.deckId}/${request.slideId}`,
@@ -558,7 +600,7 @@ export async function getThumbnail(
       )[0];
       if (newest !== undefined) {
         afterResponse(
-          renderThumb(request, current, blob),
+          renderThumb(request, facts.order, current, blob),
           `refresh ${request.deckId}/${request.slideId}@${request.width}`,
         );
         if (redirects(newest.url)) {
@@ -593,7 +635,7 @@ export async function getThumbnail(
   // 4. the render: behind the response for a card on the blob tier, now otherwise
   if (options.renderBehind === true && named !== null && blob !== null) {
     afterResponse(
-      renderThumb(request, current, blob),
+      renderThumb(request, facts.order, current, blob),
       `render ${request.deckId}/${request.slideId}@${request.width}`,
     );
     return {
@@ -606,7 +648,7 @@ export async function getThumbnail(
       fresh: false,
     };
   }
-  const rendered = await renderThumb(request, stamp, blob);
+  const rendered = await renderThumb(request, facts.order, stamp, blob);
   return {
     kind: 'bytes',
     png: rendered.png,
@@ -784,17 +826,16 @@ export async function warmThumbs(
   const ready: string[] = [];
   const failed: WarmResult['failed'] = [];
   const missing: string[] = [];
+  const has = async (slideId: string, stamp: string, w: ThumbRenderWidth): Promise<boolean> =>
+    existsSync(thumbPath(input.deckId, stamp, input.theme, w, slideId)) ||
+    (blob !== null &&
+      (await blob.head(thumbPathname(input.deckId, stamp, input.theme, w, slideId))) !== null);
   for (const slideId of wanted) {
     const stamp = stampOf(slideId);
     if (stamp === null) continue;
-    if (existsSync(thumbPath(input.deckId, stamp, input.theme, width, slideId)))
-      ready.push(slideId);
-    else if (
-      blob !== null &&
-      (await blob.head(thumbPathname(input.deckId, stamp, input.theme, width, slideId))) !== null
-    )
-      ready.push(slideId);
-    else missing.push(slideId);
+    let all = true;
+    for (const w of widthsToStore(order, slideId, width)) all &&= await has(slideId, stamp, w);
+    (all ? ready : missing).push(slideId);
   }
   const cached = ready.length;
   if (missing.length > 0) {
@@ -828,7 +869,6 @@ export async function warmThumbs(
     for (const slideId of missing) {
       const stamp = stampOf(slideId);
       if (stamp === null) continue;
-      const path = thumbPath(input.deckId, stamp, input.theme, width, slideId);
       try {
         const record = byId.get(slideId);
         let png: Uint8Array | undefined;
@@ -842,15 +882,15 @@ export async function warmThumbs(
           });
           png = rendered.png;
         }
-        const bytes = await writeThumb(png, path, width);
-        if (blob !== null) {
-          await storeThumb(
-            blob,
-            { deckId: input.deckId, slideId, theme: input.theme, width },
-            stamp,
-            bytes,
-          );
-        }
+        const { stored } = await writeThumbs(
+          png,
+          { deckId: input.deckId, slideId, theme: input.theme, width },
+          widthsToStore(order, slideId, width),
+          stamp,
+          blob,
+        );
+        if (blob !== null && stored)
+          await pruneThumbs(blob, input.deckId, slideId, input.theme, THUMB_KEEP);
         ready.push(slideId);
       } catch (error) {
         failed.push({ slideId, error: error instanceof Error ? error.message : String(error) });

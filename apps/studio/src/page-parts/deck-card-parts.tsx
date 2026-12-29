@@ -1,5 +1,6 @@
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 
+import { FRESH_ASKS_MS, lateCover } from './late-cover';
 import type { DeckOpenFacts } from './recent';
 import type { DeckCard } from '../server/decks';
 
@@ -111,10 +112,10 @@ const THUMB_ASKS_PER_VIEW_MAX = 3;
 /**
  * The timed asks of a deck edited in the last FRESH_MS alone: its capture is being made behind the
  * first answer (server/thumbs.ts `renderBehind`), so the card asks again until it has it. A list
- * holds one or two such decks, so the count of asks stays small however long the list is.
+ * holds one or two such decks, so the count of asks stays small however long the list is. A card
+ * that draws the picture from before the edit asks the same way (./late-cover.ts).
  */
 const FRESH_MS = 10 * 60_000;
-const FRESH_ASKS_MS = [1500, 3000, 6000, 12_000];
 
 /** The sharp picture's further asks: one cover at a time has it, whatever the deck's age. */
 const SHARP_ASKS_MS = [3000, 8000];
@@ -161,7 +162,17 @@ export function Thumb({
   const wasOut = useRef(false);
   const box = useRef<HTMLSpanElement>(null);
   const base = plate ? null : cardThumbUrl(card, 320);
-  const url = base === null ? null : attempt === 0 ? base : `${base}&retry=${attempt}`;
+  /* the ask that answered with the current picture, for the base it was made for */
+  const [newer, setNewer] = useState<{ base: string; added: string } | null>(null);
+  const added = newer !== null && newer.base === base ? newer.added : '';
+  const url =
+    base === null
+      ? null
+      : added !== ''
+        ? `${base}${added}`
+        : attempt === 0
+          ? base
+          : `${base}&retry=${attempt}`;
   const { updatedAt } = card;
   useEffect(() => {
     const el = box.current;
@@ -200,14 +211,17 @@ export function Thumb({
     const timer = setTimeout(() => setLate(true), LATE_MS);
     return () => clearTimeout(timer);
   }, [loaded]);
-  const land = useCallback((ok: boolean) => {
+  /* the address of the picture on the card: the last one stands while the next one loads */
+  const [drawn, setDrawn] = useState<string | null>(null);
+  const land = useCallback((img: HTMLImageElement, ok: boolean) => {
     setLoaded(ok);
     setFailed(!ok);
+    setDrawn(ok ? img.getAttribute('src') : null);
   }, []);
   /* a picture the document asked for may have answered before React attached its handlers */
   const picture = useCallback(
     (img: HTMLImageElement | null) => {
-      if (img?.complete) land(img.naturalWidth > 0);
+      if (img?.complete) land(img, img.naturalWidth > 0);
     },
     [land],
   );
@@ -232,7 +246,34 @@ export function Thumb({
     }, wait);
     return () => clearTimeout(timer);
   }, [sharpFailed, sharpAsk]);
-  const sharpBase = capture && loaded && wasSharp && !sharpFailed ? cardThumbUrl(card, 1280) : null;
+  const sharpCover = plate ? null : cardThumbUrl(card, 1280);
+  const sharpBase =
+    capture && loaded && wasSharp && !sharpFailed && sharpCover !== null
+      ? `${sharpCover}${added}`
+      : null;
+  /* a deck edited just now may have answered with the picture from before the edit */
+  useEffect(() => {
+    if (base === null || url === null || drawn !== url || added !== '') return undefined;
+    if (!(Date.now() - Date.parse(updatedAt) < FRESH_MS)) return undefined;
+    let alive = true;
+    void lateCover(base, url).then(async (found) => {
+      if (found === null) return;
+      /* both sizes are ready before either changes, so the cover never blurs on the way */
+      const next = [`${base}${found}`];
+      if (wasSharp && sharpCover !== null) next.push(`${sharpCover}${found}`);
+      await Promise.all(
+        next.map((src) => {
+          const img = new Image();
+          img.src = src;
+          return img.decode().catch(() => undefined);
+        }),
+      );
+      if (alive) setNewer({ base, added: found });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [drawn, base, url, added, updatedAt, wasSharp, sharpCover]);
   const sharpUrl =
     sharpBase === null || sharpAsk === 0 ? sharpBase : `${sharpBase}&retry=${sharpAsk}`;
   return (
@@ -258,8 +299,8 @@ export function Thumb({
           alt=""
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
-          onLoad={() => land(true)}
-          onError={() => land(false)}
+          onLoad={(event) => land(event.currentTarget, true)}
+          onError={(event) => land(event.currentTarget, false)}
         />
       ) : null}
       {sharpUrl !== null ? (

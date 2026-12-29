@@ -423,6 +423,47 @@ async function renderThumb(
   return { png, record: rendered.record };
 }
 
+/** The renders this instance is making now, by picture: what `renderBehind` does not start twice. */
+const rendering = new Map<string, number>();
+
+function renderKey(request: Omit<ThumbRequest, 'r'>, order: readonly string[], stamp: string) {
+  const { deckId, slideId, theme, width } = request;
+  return [deckId, slideId, theme, stamp, ...widthsToStore(order, slideId, width)].join('/');
+}
+
+/** Runs `work` with `keys` marked as being rendered. */
+async function whileRendering<T>(keys: readonly string[], work: () => Promise<T>): Promise<T> {
+  for (const key of keys) rendering.set(key, (rendering.get(key) ?? 0) + 1);
+  try {
+    return await work();
+  } finally {
+    for (const key of keys) {
+      const left = (rendering.get(key) ?? 1) - 1;
+      if (left > 0) rendering.set(key, left);
+      else rendering.delete(key);
+    }
+  }
+}
+
+/**
+ * Renders behind the response, once: a list opened right after an edit asks for the cover several
+ * times while the save's own render runs, and each ask would start Chromium again.
+ */
+function renderBehind(
+  request: ThumbRequest,
+  order: readonly string[],
+  stamp: string,
+  blob: BlobClient,
+  what: string,
+): void {
+  const key = renderKey(request, order, stamp);
+  if (rendering.has(key)) return;
+  afterResponse(
+    whileRendering([key], () => renderThumb(request, order, stamp, blob)),
+    `${what} ${request.deckId}/${request.slideId}@${request.width}`,
+  );
+}
+
 /**
  * One thumbnail: the disk, the store, else the worker's render downsized and stored (SPEC-4 0.31).
  * `blob` is the store's client when the studio runs on the `blob` tier (root.ts exportBlobClient),
@@ -599,10 +640,7 @@ export async function getThumbnail(
         request.width,
       )[0];
       if (newest !== undefined) {
-        afterResponse(
-          renderThumb(request, facts.order, current, blob),
-          `refresh ${request.deckId}/${request.slideId}@${request.width}`,
-        );
+        renderBehind(request, facts.order, current, blob, 'refresh');
         if (redirects(newest.url)) {
           return {
             kind: 'stored',
@@ -634,10 +672,7 @@ export async function getThumbnail(
 
   // 4. the render: behind the response for a card on the blob tier, now otherwise
   if (options.renderBehind === true && named !== null && blob !== null) {
-    afterResponse(
-      renderThumb(request, facts.order, current, blob),
-      `render ${request.deckId}/${request.slideId}@${request.width}`,
-    );
+    renderBehind(request, facts.order, current, blob, 'render');
     return {
       kind: 'pending',
       stamp,
@@ -838,7 +873,11 @@ export async function warmThumbs(
     (all ? ready : missing).push(slideId);
   }
   const cached = ready.length;
-  if (missing.length > 0) {
+  // marked as being rendered, so the list's own asks for these pictures start no second render
+  const keys = missing.map((slideId) =>
+    renderKey({ ...input, width, slideId }, order, stampOf(slideId) ?? ''),
+  );
+  const render = async (): Promise<void> => {
     const w = worker();
     const byId = new Map<string, RenderRecord>();
     try {
@@ -857,14 +896,7 @@ export async function warmThumbs(
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       for (const slideId of missing) failed.push({ slideId, error: message });
-      return {
-        revision,
-        ready,
-        failed,
-        rendered: 0,
-        cached,
-        ms: Math.round(performance.now() - t),
-      };
+      return;
     }
     for (const slideId of missing) {
       const stamp = stampOf(slideId);
@@ -896,7 +928,8 @@ export async function warmThumbs(
         failed.push({ slideId, error: error instanceof Error ? error.message : String(error) });
       }
     }
-  }
+  };
+  if (missing.length > 0) await whileRendering(keys, render);
   return {
     revision,
     ready,

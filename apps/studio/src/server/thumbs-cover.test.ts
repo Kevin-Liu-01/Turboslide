@@ -13,7 +13,13 @@ import type { BlobClient } from '@turboslide/store/blob-store';
 import { thumbPathname } from '@turboslide/store/blob-store';
 import { memoryBlobClient } from '@turboslide/store/blob-fake';
 
-const state = vi.hoisted(() => ({ dir: '', shot: new Uint8Array(), renders: 0 }));
+const state = vi.hoisted(() => ({
+  dir: '',
+  shot: new Uint8Array(),
+  renders: 0,
+  shots: 0,
+  hold: Promise.resolve(),
+}));
 
 const DECK = 'q8wf2kzr0uyb3nxc5vlp1a7h2m';
 const slide = (id: string): Slide => ({ ...CONTENT_RULE, id });
@@ -42,8 +48,14 @@ vi.mock('@turboslide/render-worker/client', () => ({
       state.renders += 1;
       return Promise.resolve({ id: 'job' });
     },
-    wait: () => Promise.resolve({ id: 'job', status: 'done', result: { records: [] } }),
-    renderSlide: () => Promise.resolve({ png: state.shot, record: {} }),
+    wait: async () => {
+      await state.hold;
+      return { id: 'job', status: 'done', result: { records: [] } };
+    },
+    renderSlide: () => {
+      state.shots += 1;
+      return Promise.resolve({ png: state.shot, record: {} });
+    },
   }),
 }));
 
@@ -63,6 +75,8 @@ async function held(blob: BlobClient, slideId: string): Promise<[number, number]
 beforeEach(async () => {
   state.dir = mkdtempSync(join(tmpdir(), 'cover-thumbs-'));
   state.renders = 0;
+  state.shots = 0;
+  state.hold = Promise.resolve();
   state.shot = new Uint8Array(
     await encodePngRgba({
       width: 1600,
@@ -112,6 +126,38 @@ describe('the cover keeps its small and its sharp picture from one render', () =
     );
     expect((await decodeImage(answer.png ?? new Uint8Array())).width).toBe(320);
     expect((await held(blob, 'title')).map(([width]) => width)).toEqual([320, 1280]);
+  });
+
+  it('starts one render however often the list asks while it runs', async () => {
+    const blob = memoryBlobClient();
+    const ask = (width: 320 | 1280) =>
+      getThumbnail(
+        { deckId: DECK, slideId: 'title', theme: 'light', width, r: '3' },
+        { blob, renderBehind: true },
+      );
+    const answers = await Promise.all([ask(320), ask(1280), ask(320)]);
+    expect(answers.map((answer) => answer.kind)).toEqual(['pending', 'pending', 'pending']);
+    await vi.waitFor(async () => expect((await ask(1280)).fresh).toBe(true));
+    expect(state.shots).toBe(1);
+    expect((await ask(320)).fresh).toBe(true);
+    expect(state.shots).toBe(1);
+  });
+
+  it('starts no render of its own while the save renders the cover', async () => {
+    const blob = memoryBlobClient();
+    let finish: () => void = () => undefined;
+    state.hold = new Promise<void>((done) => (finish = done));
+    const save = warmThumbs({ deckId: DECK, theme: 'light', slideIds: ['title'] }, { blob });
+    await vi.waitFor(() => expect(state.renders).toBe(1));
+    const asked = await getThumbnail(
+      { deckId: DECK, slideId: 'title', theme: 'light', width: 320, r: '3' },
+      { blob, renderBehind: true },
+    );
+    expect(asked.kind).toBe('pending');
+    finish();
+    await save;
+    // the save's one screenshot, and none for the ask
+    expect(state.shots).toBe(1);
   });
 
   it('keeps the small picture when the sharp one cannot be stored', async () => {

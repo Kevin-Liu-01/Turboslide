@@ -1,16 +1,16 @@
 {
   "from": "/Users/kevinliu/repos/Prototemplate/.claude/worktrees/deck-upgrade/deck",
-  "into": "gt-brand-v2",
-  "importedAt": "2026-12-29T20:15:27.089Z",
-  "slides": 93,
+  "into": "gt-brand-v3",
+  "importedAt": "2026-12-29T21:10:30.159Z",
+  "slides": 81,
   "sections": 8,
-  "htmlBlocks": 30,
-  "blocks": 264,
-  "assets": 104,
-  "files": 180,
-  "filesCopied": 180,
-  "rulesConsumed": 352,
-  "rulesLeftOver": 27,
+  "htmlBlocks": 24,
+  "blocks": 236,
+  "assets": 64,
+  "files": 99,
+  "filesCopied": 99,
+  "rulesConsumed": 300,
+  "rulesLeftOver": 20,
   "slidesWithResidualCss": [
     "voice",
     "mark",
@@ -20,20 +20,15 @@
     "diagrams",
     "iso",
     "language-as-material",
-    "horizon",
     "nearest-page-routing",
-    "presenter-compare",
-    "archive",
+    "gem-smoke",
     "glyphfield-tools",
     "books-and-templates",
     "glyphfield-materials",
-    "state",
     "goals"
   ],
-  "inlineLeftOver": 11,
-  "warnings": [
-    "the imported deck does not validate (3 error(s)); written as mapped, run turboslide validate"
-  ],
+  "inlineLeftOver": 17,
+  "warnings": [],
   "rows": [
     {
       "n": 1,
@@ -437,10 +432,10 @@
     },
     {
       "n": 17,
-      "file": "17-previous-mark.html",
-      "id": "previous-mark",
+      "file": "17-construction.html",
+      "id": "construction",
       "kind": "content",
-      "layout": "cols 5/7",
+      "layout": "split",
       "blocks": [
         {
           "id": "h",
@@ -448,10 +443,6 @@
         },
         {
           "id": "p1",
-          "type": "paragraph"
-        },
-        {
-          "id": "p2",
           "type": "paragraph"
         },
         {
@@ -467,8 +458,8 @@
     },
     {
       "n": 18,
-      "file": "18-speed-lockup.html",
-      "id": "speed-lockup",
+      "file": "18-armillary.html",
+      "id": "armillary",
       "kind": "content",
       "layout": "stack",
       "blocks": [
@@ -477,116 +468,42 @@
           "type": "html"
         }
       ],
-      "rulesConsumed": 3,
+      "rulesConsumed": 0,
       "rulesLeftOver": [],
       "inlineLeftOver": [],
       "unhandled": [],
       "html": {
-        "reason": "no block for <svg> (section classes: sp17)"
+        "reason": "a standalone mark without width and height (section classes: s18)"
       }
     },
     {
       "n": 19,
-      "file": "19-speed-plate.html",
-      "id": "speed-plate",
+      "file": "19-armillary-lap.html",
+      "id": "armillary-lap",
       "kind": "content",
-      "layout": "stack",
+      "layout": "split",
       "blocks": [
         {
-          "id": "html",
-          "type": "html"
+          "id": "h",
+          "type": "heading"
+        },
+        {
+          "id": "p1",
+          "type": "paragraph"
+        },
+        {
+          "id": "dia1",
+          "type": "dia"
         }
       ],
-      "rulesConsumed": 1,
+      "rulesConsumed": 0,
       "rulesLeftOver": [],
       "inlineLeftOver": [],
       "unhandled": [],
-      "html": {
-        "reason": "no block for <svg> (section classes: sp18)"
-      }
+      "html": null
     },
     {
       "n": 20,
-      "file": "20-speed-double-cut.html",
-      "id": "speed-double-cut",
-      "kind": "content",
-      "layout": "stack",
-      "blocks": [
-        {
-          "id": "html",
-          "type": "html"
-        }
-      ],
-      "rulesConsumed": 1,
-      "rulesLeftOver": [],
-      "inlineLeftOver": [],
-      "unhandled": [],
-      "html": {
-        "reason": "no block for <svg> (section classes: sp19)"
-      }
-    },
-    {
-      "n": 21,
-      "file": "21-speed-livery.html",
-      "id": "speed-livery",
-      "kind": "content",
-      "layout": "stack",
-      "blocks": [
-        {
-          "id": "html",
-          "type": "html"
-        }
-      ],
-      "rulesConsumed": 1,
-      "rulesLeftOver": [],
-      "inlineLeftOver": [],
-      "unhandled": [],
-      "html": {
-        "reason": "no block for <svg> (section classes: sp20)"
-      }
-    },
-    {
-      "n": 22,
-      "file": "22-speed-dithered.html",
-      "id": "speed-dithered",
-      "kind": "content",
-      "layout": "stack",
-      "blocks": [
-        {
-          "id": "html",
-          "type": "html"
-        }
-      ],
-      "rulesConsumed": 1,
-      "rulesLeftOver": [],
-      "inlineLeftOver": [],
-      "unhandled": [],
-      "html": {
-        "reason": "no block for <svg> (section classes: sp21)"
-      }
-    },
-    {
-      "n": 23,
-      "file": "23-speed-ascii.html",
-      "id": "speed-ascii",
-      "kind": "content",
-      "layout": "stack",
-      "blocks": [
-        {
-          "id": "html",
-          "type": "html"
-        }
-      ],
-      "rulesConsumed": 1,
-      "rulesLeftOver": [],
-      "inlineLeftOver": [],
-      "unhandled": [],
-      "html": {
-        "reason": "no block for <svg> (section classes: sp22)"
-      }
-    },
-    {
-      "n": 24,
       "file": "24-opener-design-system.html",
       "id": "opener-design-system",
       "kind": "content",
@@ -606,7 +523,7 @@
       }
     },
     {
-      "n": 25,
+      "n": 21,
       "file": "25-compression.html",
       "id": "compression",
       "kind": "content",
@@ -632,7 +549,7 @@
       "html": null
     },
     {
-      "n": 26,
+      "n": 22,
       "file": "26-color.html",
       "id": "color",
       "kind": "content",
@@ -664,7 +581,7 @@
       "html": null
     },
     {
-      "n": 27,
+      "n": 23,
       "file": "27-type.html",
       "id": "type",
       "kind": "content",
@@ -693,7 +610,7 @@
       "html": null
     },
     {
-      "n": 28,
+      "n": 24,
       "file": "28-multilingual.html",
       "id": "multilingual",
       "kind": "content",
@@ -713,7 +630,7 @@
       }
     },
     {
-      "n": 29,
+      "n": 25,
       "file": "29-ladder.html",
       "id": "ladder",
       "kind": "content",
@@ -741,7 +658,7 @@
       "html": null
     },
     {
-      "n": 30,
+      "n": 26,
       "file": "30-lines.html",
       "id": "lines",
       "kind": "content",
@@ -771,7 +688,7 @@
       "html": null
     },
     {
-      "n": 31,
+      "n": 27,
       "file": "31-doubled-line.html",
       "id": "doubled-line",
       "kind": "content",
@@ -799,7 +716,7 @@
       "html": null
     },
     {
-      "n": 32,
+      "n": 28,
       "file": "32-mood-calligraphy.html",
       "id": "mood-calligraphy",
       "kind": "content",
@@ -819,7 +736,7 @@
       }
     },
     {
-      "n": 33,
+      "n": 29,
       "file": "33-diagrams.html",
       "id": "diagrams",
       "kind": "content",
@@ -880,27 +797,44 @@
       "html": null
     },
     {
-      "n": 34,
+      "n": 30,
       "file": "34-dither.html",
       "id": "dither",
       "kind": "content",
-      "layout": "stack",
+      "layout": "split",
       "blocks": [
         {
-          "id": "html",
-          "type": "html"
+          "id": "h",
+          "type": "heading"
+        },
+        {
+          "id": "p1",
+          "type": "paragraph"
+        },
+        {
+          "id": "group",
+          "type": "composite"
+        },
+        {
+          "id": "dither",
+          "type": "dither"
+        },
+        {
+          "id": "matrix",
+          "type": "matrix"
         }
       ],
       "rulesConsumed": 0,
       "rulesLeftOver": [],
-      "inlineLeftOver": [],
+      "inlineLeftOver": [
+        "dither#dither style=\"display:block;width:100%;height:392px\"",
+        "dither#group style=\"grid-template-rows:392px;gap:0 40px\""
+      ],
       "unhandled": [],
-      "html": {
-        "reason": "no block for <canvas>"
-      }
+      "html": null
     },
     {
-      "n": 35,
+      "n": 31,
       "file": "35-iso.html",
       "id": "iso",
       "kind": "content",
@@ -928,7 +862,7 @@
       "html": null
     },
     {
-      "n": 36,
+      "n": 32,
       "file": "36-language-as-material.html",
       "id": "language-as-material",
       "kind": "content",
@@ -960,7 +894,7 @@
       "html": null
     },
     {
-      "n": 37,
+      "n": 33,
       "file": "38-motion.html",
       "id": "motion",
       "kind": "content",
@@ -986,7 +920,7 @@
       "html": null
     },
     {
-      "n": 38,
+      "n": 34,
       "file": "39-avoid.html",
       "id": "avoid",
       "kind": "content",
@@ -1012,7 +946,7 @@
       "html": null
     },
     {
-      "n": 39,
+      "n": 35,
       "file": "40-opener-website.html",
       "id": "opener-website",
       "kind": "content",
@@ -1032,7 +966,7 @@
       }
     },
     {
-      "n": 40,
+      "n": 36,
       "file": "41-surfaces.html",
       "id": "surfaces",
       "kind": "content",
@@ -1058,7 +992,7 @@
       "html": null
     },
     {
-      "n": 41,
+      "n": 37,
       "file": "42-site.html",
       "id": "site",
       "kind": "content",
@@ -1084,7 +1018,7 @@
       "html": null
     },
     {
-      "n": 42,
+      "n": 38,
       "file": "43-dark-mode.html",
       "id": "dark-mode",
       "kind": "content",
@@ -1110,7 +1044,7 @@
       "html": null
     },
     {
-      "n": 43,
+      "n": 39,
       "file": "44-pages-a.html",
       "id": "pages-a",
       "kind": "content",
@@ -1132,7 +1066,7 @@
       "html": null
     },
     {
-      "n": 44,
+      "n": 40,
       "file": "45-pages-b.html",
       "id": "pages-b",
       "kind": "content",
@@ -1154,7 +1088,7 @@
       "html": null
     },
     {
-      "n": 45,
+      "n": 41,
       "file": "46-mood-papyrus.html",
       "id": "mood-papyrus",
       "kind": "content",
@@ -1174,7 +1108,7 @@
       }
     },
     {
-      "n": 46,
+      "n": 42,
       "file": "47-details.html",
       "id": "details",
       "kind": "content",
@@ -1200,7 +1134,7 @@
       "html": null
     },
     {
-      "n": 47,
+      "n": 43,
       "file": "48-details-two.html",
       "id": "details-two",
       "kind": "content",
@@ -1242,7 +1176,7 @@
       "html": null
     },
     {
-      "n": 48,
+      "n": 44,
       "file": "49-shell-numbers.html",
       "id": "shell-numbers",
       "kind": "content",
@@ -1272,40 +1206,7 @@
       "html": null
     },
     {
-      "n": 49,
-      "file": "50-horizon.html",
-      "id": "horizon",
-      "kind": "content",
-      "layout": "cols 4/8",
-      "blocks": [
-        {
-          "id": "h",
-          "type": "heading"
-        },
-        {
-          "id": "p1",
-          "type": "paragraph"
-        },
-        {
-          "id": "group",
-          "type": "composite"
-        },
-        {
-          "id": "fig",
-          "type": "shot"
-        }
-      ],
-      "rulesConsumed": 13,
-      "rulesLeftOver": [
-        ".s32 figure { width }",
-        ".s32 figcaption { font-size, line-height, color }"
-      ],
-      "inlineLeftOver": [],
-      "unhandled": [],
-      "html": null
-    },
-    {
-      "n": 50,
+      "n": 45,
       "file": "51-opener-documentation.html",
       "id": "opener-documentation",
       "kind": "content",
@@ -1325,7 +1226,7 @@
       }
     },
     {
-      "n": 51,
+      "n": 46,
       "file": "52-docs.html",
       "id": "docs",
       "kind": "content",
@@ -1351,7 +1252,7 @@
       "html": null
     },
     {
-      "n": 52,
+      "n": 47,
       "file": "53-nearest-page-routing.html",
       "id": "nearest-page-routing",
       "kind": "content",
@@ -1388,7 +1289,7 @@
       "html": null
     },
     {
-      "n": 53,
+      "n": 48,
       "file": "55-docs-for-agents.html",
       "id": "docs-for-agents",
       "kind": "content",
@@ -1418,7 +1319,7 @@
       "html": null
     },
     {
-      "n": 54,
+      "n": 49,
       "file": "56-opener-blog.html",
       "id": "opener-blog",
       "kind": "content",
@@ -1438,7 +1339,7 @@
       }
     },
     {
-      "n": 55,
+      "n": 50,
       "file": "57-blog-index.html",
       "id": "blog-index",
       "kind": "content",
@@ -1464,7 +1365,7 @@
       "html": null
     },
     {
-      "n": 56,
+      "n": 51,
       "file": "58-blog-covers.html",
       "id": "blog-covers",
       "kind": "content",
@@ -1490,7 +1391,7 @@
       "html": null
     },
     {
-      "n": 57,
+      "n": 52,
       "file": "59-mood-devanagari.html",
       "id": "mood-devanagari",
       "kind": "content",
@@ -1510,11 +1411,11 @@
       }
     },
     {
-      "n": 58,
+      "n": 53,
       "file": "60-gem-smoke.html",
       "id": "gem-smoke",
       "kind": "content",
-      "layout": "split",
+      "layout": "cols 4/8",
       "blocks": [
         {
           "id": "h",
@@ -1525,18 +1426,41 @@
           "type": "paragraph"
         },
         {
-          "id": "pair",
-          "type": "pair"
+          "id": "group",
+          "type": "composite"
+        },
+        {
+          "id": "fig",
+          "type": "shot"
+        },
+        {
+          "id": "fig2",
+          "type": "shot"
+        },
+        {
+          "id": "fig3",
+          "type": "shot"
+        },
+        {
+          "id": "fig4",
+          "type": "shot"
         }
       ],
-      "rulesConsumed": 0,
-      "rulesLeftOver": [],
-      "inlineLeftOver": [],
+      "rulesConsumed": 13,
+      "rulesLeftOver": [
+        ".s38 .four { width }"
+      ],
+      "inlineLeftOver": [
+        "gem-smoke#fig style=\"gap:10px\"",
+        "gem-smoke#fig2 style=\"gap:10px\"",
+        "gem-smoke#fig3 style=\"gap:10px\"",
+        "gem-smoke#fig4 style=\"gap:10px\""
+      ],
       "unhandled": [],
       "html": null
     },
     {
-      "n": 59,
+      "n": 54,
       "file": "61-blog-vision.html",
       "id": "blog-vision",
       "kind": "content",
@@ -1566,7 +1490,7 @@
       "html": null
     },
     {
-      "n": 60,
+      "n": 55,
       "file": "62-content-rule.html",
       "id": "content-rule",
       "kind": "content",
@@ -1592,7 +1516,7 @@
       "html": null
     },
     {
-      "n": 61,
+      "n": 56,
       "file": "63-two-registers.html",
       "id": "two-registers",
       "kind": "content",
@@ -1618,7 +1542,7 @@
       "html": null
     },
     {
-      "n": 62,
+      "n": 57,
       "file": "64-mood-hangul.html",
       "id": "mood-hangul",
       "kind": "content",
@@ -1638,7 +1562,7 @@
       }
     },
     {
-      "n": 63,
+      "n": 58,
       "file": "65-off-the-site.html",
       "id": "off-the-site",
       "kind": "content",
@@ -1664,7 +1588,7 @@
       "html": null
     },
     {
-      "n": 64,
+      "n": 59,
       "file": "66-opener-developer-experience.html",
       "id": "opener-developer-experience",
       "kind": "content",
@@ -1684,7 +1608,7 @@
       }
     },
     {
-      "n": 65,
+      "n": 60,
       "file": "67-dx.html",
       "id": "dx",
       "kind": "content",
@@ -1716,7 +1640,7 @@
       "html": null
     },
     {
-      "n": 66,
+      "n": 61,
       "file": "68-mood-kana.html",
       "id": "mood-kana",
       "kind": "content",
@@ -1736,7 +1660,7 @@
       }
     },
     {
-      "n": 67,
+      "n": 62,
       "file": "69-cli.html",
       "id": "cli",
       "kind": "content",
@@ -1768,7 +1692,7 @@
       "html": null
     },
     {
-      "n": 68,
+      "n": 63,
       "file": "70-opener-prototemplate.html",
       "id": "opener-prototemplate",
       "kind": "content",
@@ -1788,7 +1712,7 @@
       }
     },
     {
-      "n": 69,
+      "n": 64,
       "file": "71-lab.html",
       "id": "lab",
       "kind": "content",
@@ -1814,7 +1738,7 @@
       "html": null
     },
     {
-      "n": 70,
+      "n": 65,
       "file": "72-knowledge-base.html",
       "id": "knowledge-base",
       "kind": "content",
@@ -1840,7 +1764,7 @@
       "html": null
     },
     {
-      "n": 71,
+      "n": 66,
       "file": "73-skills-marks.html",
       "id": "skills-marks",
       "kind": "content",
@@ -1866,7 +1790,7 @@
       "html": null
     },
     {
-      "n": 72,
+      "n": 67,
       "file": "74-viewer-shell.html",
       "id": "viewer-shell",
       "kind": "content",
@@ -1896,33 +1820,7 @@
       "html": null
     },
     {
-      "n": 73,
-      "file": "75-shell-views.html",
-      "id": "shell-views",
-      "kind": "content",
-      "layout": "split",
-      "blocks": [
-        {
-          "id": "h",
-          "type": "heading"
-        },
-        {
-          "id": "p1",
-          "type": "paragraph"
-        },
-        {
-          "id": "grid",
-          "type": "details"
-        }
-      ],
-      "rulesConsumed": 17,
-      "rulesLeftOver": [],
-      "inlineLeftOver": [],
-      "unhandled": [],
-      "html": null
-    },
-    {
-      "n": 74,
+      "n": 68,
       "file": "76-line-law.html",
       "id": "line-law",
       "kind": "content",
@@ -1962,86 +1860,7 @@
       "html": null
     },
     {
-      "n": 75,
-      "file": "77-presenter-compare.html",
-      "id": "presenter-compare",
-      "kind": "content",
-      "layout": "split gap 40",
-      "blocks": [
-        {
-          "id": "h",
-          "type": "heading"
-        },
-        {
-          "id": "p1",
-          "type": "paragraph"
-        },
-        {
-          "id": "pair",
-          "type": "pair"
-        }
-      ],
-      "rulesConsumed": 4,
-      "rulesLeftOver": [
-        ".s53f figure { margin, display, gap }",
-        ".s53f img { display, width, height, border, background }"
-      ],
-      "inlineLeftOver": [],
-      "unhandled": [],
-      "html": null
-    },
-    {
-      "n": 76,
-      "file": "78-dossier.html",
-      "id": "dossier",
-      "kind": "content",
-      "layout": "cols 5/7",
-      "blocks": [
-        {
-          "id": "h",
-          "type": "heading"
-        },
-        {
-          "id": "p1",
-          "type": "paragraph"
-        },
-        {
-          "id": "rows",
-          "type": "rows"
-        },
-        {
-          "id": "fig",
-          "type": "shot"
-        }
-      ],
-      "rulesConsumed": 0,
-      "rulesLeftOver": [],
-      "inlineLeftOver": [],
-      "unhandled": [],
-      "html": null
-    },
-    {
-      "n": 77,
-      "file": "79-directions.html",
-      "id": "directions",
-      "kind": "content",
-      "layout": "stack",
-      "blocks": [
-        {
-          "id": "html",
-          "type": "html"
-        }
-      ],
-      "rulesConsumed": 2,
-      "rulesLeftOver": [],
-      "inlineLeftOver": [],
-      "unhandled": [],
-      "html": {
-        "reason": "a tile grid of 7 columns (section classes: s46)"
-      }
-    },
-    {
-      "n": 78,
+      "n": 69,
       "file": "80-mood-scroll.html",
       "id": "mood-scroll",
       "kind": "content",
@@ -2061,44 +1880,7 @@
       }
     },
     {
-      "n": 79,
-      "file": "81-archive.html",
-      "id": "archive",
-      "kind": "content",
-      "layout": "cols 5/7",
-      "blocks": [
-        {
-          "id": "h",
-          "type": "heading"
-        },
-        {
-          "id": "p1",
-          "type": "paragraph"
-        },
-        {
-          "id": "refs",
-          "type": "refs"
-        },
-        {
-          "id": "code",
-          "type": "panel"
-        },
-        {
-          "id": "fig",
-          "type": "shot"
-        }
-      ],
-      "rulesConsumed": 7,
-      "rulesLeftOver": [
-        ".s55a .refs { gap }",
-        ".s55a .refs span { padding }"
-      ],
-      "inlineLeftOver": [],
-      "unhandled": [],
-      "html": null
-    },
-    {
-      "n": 80,
+      "n": 70,
       "file": "82-engines.html",
       "id": "engines",
       "kind": "content",
@@ -2124,37 +1906,7 @@
       "html": null
     },
     {
-      "n": 81,
-      "file": "83-build-log.html",
-      "id": "build-log",
-      "kind": "content",
-      "layout": "cols 5/7",
-      "blocks": [
-        {
-          "id": "h",
-          "type": "heading"
-        },
-        {
-          "id": "p1",
-          "type": "paragraph"
-        },
-        {
-          "id": "list",
-          "type": "plain"
-        },
-        {
-          "id": "fig",
-          "type": "shot"
-        }
-      ],
-      "rulesConsumed": 8,
-      "rulesLeftOver": [],
-      "inlineLeftOver": [],
-      "unhandled": [],
-      "html": null
-    },
-    {
-      "n": 82,
+      "n": 71,
       "file": "84-glyphfield.html",
       "id": "glyphfield",
       "kind": "content",
@@ -2180,7 +1932,7 @@
       "html": null
     },
     {
-      "n": 83,
+      "n": 72,
       "file": "85-glyphfield-tools.html",
       "id": "glyphfield-tools",
       "kind": "content",
@@ -2208,7 +1960,7 @@
       "html": null
     },
     {
-      "n": 84,
+      "n": 73,
       "file": "86-books-and-templates.html",
       "id": "books-and-templates",
       "kind": "content",
@@ -2236,7 +1988,7 @@
       "html": null
     },
     {
-      "n": 85,
+      "n": 74,
       "file": "87-glyphfield-materials.html",
       "id": "glyphfield-materials",
       "kind": "content",
@@ -2272,7 +2024,7 @@
       "html": null
     },
     {
-      "n": 86,
+      "n": 75,
       "file": "88-agent-api.html",
       "id": "agent-api",
       "kind": "content",
@@ -2306,7 +2058,7 @@
       "html": null
     },
     {
-      "n": 87,
+      "n": 76,
       "file": "89-opener-status.html",
       "id": "opener-status",
       "kind": "content",
@@ -2326,32 +2078,7 @@
       }
     },
     {
-      "n": 88,
-      "file": "90-state.html",
-      "id": "state",
-      "kind": "content",
-      "layout": "split gap 32",
-      "blocks": [
-        {
-          "id": "h",
-          "type": "heading"
-        },
-        {
-          "id": "board",
-          "type": "board"
-        }
-      ],
-      "rulesConsumed": 22,
-      "rulesLeftOver": [
-        ".s80 .board > div > span:last-child { text-wrap }",
-        ".s80 .board small { display, font-size, line-height, color, margin-top }"
-      ],
-      "inlineLeftOver": [],
-      "unhandled": [],
-      "html": null
-    },
-    {
-      "n": 89,
+      "n": 77,
       "file": "91-mood-codex.html",
       "id": "mood-codex",
       "kind": "content",
@@ -2371,7 +2098,7 @@
       }
     },
     {
-      "n": 90,
+      "n": 78,
       "file": "92-identity-project.html",
       "id": "identity-project",
       "kind": "content",
@@ -2397,62 +2124,30 @@
       "html": null
     },
     {
-      "n": 91,
+      "n": 79,
       "file": "93-fixed-points.html",
       "id": "fixed-points",
       "kind": "content",
-      "layout": "cols 5/7",
+      "layout": "stack",
       "blocks": [
         {
-          "id": "h",
-          "type": "heading"
-        },
-        {
-          "id": "p1",
-          "type": "paragraph"
-        },
-        {
-          "id": "group3",
-          "type": "composite"
-        },
-        {
-          "id": "group",
-          "type": "composite"
-        },
-        {
-          "id": "h2",
-          "type": "heading"
-        },
-        {
-          "id": "rows",
-          "type": "rows"
-        },
-        {
-          "id": "group2",
-          "type": "composite"
-        },
-        {
-          "id": "h3",
-          "type": "heading"
-        },
-        {
-          "id": "list",
-          "type": "plain"
+          "id": "html",
+          "type": "html"
         }
       ],
-      "rulesConsumed": 7,
+      "rulesConsumed": 14,
       "rulesLeftOver": [],
       "inlineLeftOver": [
-        "fixed-points#h2 style=\"font-size:26px;line-height:1.2;font-weight:500;letter-spacing:-0.015em;margin:0 0 14px\"",
-        "fixed-points#h3 style=\"font-size:26px;line-height:1.2;font-weight:500;letter-spacing:-0.015em;margin:0 0 14px\""
+        "fixed-points#h2 style=\"text-wrap:wrap\"",
+        "fixed-points#h3 style=\"text-wrap:wrap\""
       ],
-      "unhandled": [
-        "<h3> mapped to an h2 heading with its rule inline"
-      ],
-      "html": null
+      "unhandled": [],
+      "html": {
+        "reason": "a flex row <div class=\"row\"> (section classes: s83)"
+      }
     },
     {
-      "n": 92,
+      "n": 80,
       "file": "94-goals.html",
       "id": "goals",
       "kind": "content",
@@ -2483,11 +2178,15 @@
           "type": "dia"
         },
         {
+          "id": "code",
+          "type": "panel"
+        },
+        {
           "id": "fig",
           "type": "shot"
         }
       ],
-      "rulesConsumed": 14,
+      "rulesConsumed": 23,
       "rulesLeftOver": [
         ".s84 .bench use { fill }",
         ".s84 .plain { line-height }"
@@ -2499,7 +2198,7 @@
       "html": null
     },
     {
-      "n": 93,
+      "n": 81,
       "file": "95-closing.html",
       "id": "closing",
       "kind": "content",

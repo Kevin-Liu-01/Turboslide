@@ -24,13 +24,9 @@
         "mood-tablet",
         "naming",
         "mark",
-        "previous-mark",
-        "speed-lockup",
-        "speed-plate",
-        "speed-double-cut",
-        "speed-livery",
-        "speed-dithered",
-        "speed-ascii"
+        "construction",
+        "armillary",
+        "armillary-lap"
       ]
     },
     {
@@ -67,8 +63,7 @@
         "mood-papyrus",
         "details",
         "details-two",
-        "shell-numbers",
-        "horizon"
+        "shell-numbers"
       ]
     },
     {
@@ -116,15 +111,9 @@
         "knowledge-base",
         "skills-marks",
         "viewer-shell",
-        "shell-views",
         "line-law",
-        "presenter-compare",
-        "dossier",
-        "directions",
         "mood-scroll",
-        "archive",
         "engines",
-        "build-log",
         "glyphfield",
         "glyphfield-tools",
         "books-and-templates",
@@ -133,11 +122,10 @@
       ]
     },
     {
-      "id": "status",
-      "name": "Status",
+      "id": "decisions",
+      "name": "Decisions",
       "slideIds": [
         "opener-status",
-        "state",
         "mood-codex",
         "identity-project",
         "fixed-points",
@@ -147,40 +135,6 @@
     }
   ],
   "assets": {
-    "cover-fumadocs": {
-      "id": "cover-fumadocs",
-      "role": "other",
-      "alt": "The Fumadocs grantee cover in orange",
-      "twins": {
-        "neutral": "assets/cover-fumadocs.png"
-      },
-      "size": [
-        960,
-        540
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
-    "cover-gt-open-source": {
-      "id": "cover-gt-open-source",
-      "role": "other",
-      "alt": "The General Translation open-source cover in blue",
-      "twins": {
-        "neutral": "assets/cover-gt-open-source.png"
-      },
-      "size": [
-        960,
-        540
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
     "detail-404-copy": {
       "id": "detail-404-copy",
       "role": "detail",
@@ -578,7 +532,7 @@
     "detail-nav-mark": {
       "id": "detail-nav-mark",
       "role": "detail",
-      "alt": "The navigation bar with the previous logo",
+      "alt": "The navigation bar with the logo",
       "twins": {
         "light": "assets/detail-nav-mark-light.jpg",
         "dark": "assets/detail-nav-mark-dark.jpg"
@@ -650,492 +604,6 @@
           "page": "pricing, recut 2026-12-29"
         }
       }
-    },
-    "dir-apadana-grid": {
-      "id": "dir-apadana-grid",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-apadana-grid-light.jpg",
-        "dark": "assets/dir-apadana-grid-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-aurora-paper": {
-      "id": "dir-aurora-paper",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-aurora-paper-light.jpg",
-        "dark": "assets/dir-aurora-paper-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-brick-lattice": {
-      "id": "dir-brick-lattice",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-brick-lattice-light.jpg",
-        "dark": "assets/dir-brick-lattice-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-calendar-rings": {
-      "id": "dir-calendar-rings",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-calendar-rings-light.jpg",
-        "dark": "assets/dir-calendar-rings-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-chroma-flow": {
-      "id": "dir-chroma-flow",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-chroma-flow-light.jpg",
-        "dark": "assets/dir-chroma-flow-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-clay-tablet": {
-      "id": "dir-clay-tablet",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-clay-tablet-light.jpg",
-        "dark": "assets/dir-clay-tablet-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-dither-field": {
-      "id": "dir-dither-field",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-dither-field-light.jpg",
-        "dark": "assets/dir-dither-field-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-event-horizon": {
-      "id": "dir-event-horizon",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-event-horizon-light.jpg",
-        "dark": "assets/dir-event-horizon-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-glazed-bond": {
-      "id": "dir-glazed-bond",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-glazed-bond-light.jpg",
-        "dark": "assets/dir-glazed-bond-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-glyph-rain": {
-      "id": "dir-glyph-rain",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-glyph-rain-light.jpg",
-        "dark": "assets/dir-glyph-rain-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-hourglass": {
-      "id": "dir-hourglass",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-hourglass-light.jpg",
-        "dark": "assets/dir-hourglass-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-lens-gate": {
-      "id": "dir-lens-gate",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-lens-gate-light.jpg",
-        "dark": "assets/dir-lens-gate-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-paper-foundry": {
-      "id": "dir-paper-foundry",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-paper-foundry-light.jpg",
-        "dark": "assets/dir-paper-foundry-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-prism": {
-      "id": "dir-prism",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-prism-light.jpg",
-        "dark": "assets/dir-prism-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-production": {
-      "id": "dir-production",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-production-light.jpg",
-        "dark": "assets/dir-production-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-raking-relief": {
-      "id": "dir-raking-relief",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-raking-relief-light.jpg",
-        "dark": "assets/dir-raking-relief-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-screenfold-codex": {
-      "id": "dir-screenfold-codex",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-screenfold-codex-light.jpg",
-        "dark": "assets/dir-screenfold-codex-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-singularity": {
-      "id": "dir-singularity",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-singularity-light.jpg",
-        "dark": "assets/dir-singularity-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-singularity-dossier": {
-      "id": "dir-singularity-dossier",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-singularity-dossier-light.jpg",
-        "dark": "assets/dir-singularity-dossier-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-singularity-orbit": {
-      "id": "dir-singularity-orbit",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-singularity-orbit-light.jpg",
-        "dark": "assets/dir-singularity-orbit-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-singularity-signal": {
-      "id": "dir-singularity-signal",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-singularity-signal-light.jpg",
-        "dark": "assets/dir-singularity-signal-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-stepped-fret": {
-      "id": "dir-stepped-fret",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-stepped-fret-light.jpg",
-        "dark": "assets/dir-stepped-fret-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-talud-tablero": {
-      "id": "dir-talud-tablero",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-talud-tablero-light.jpg",
-        "dark": "assets/dir-talud-tablero-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-terminus-board": {
-      "id": "dir-terminus-board",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-terminus-board-light.jpg",
-        "dark": "assets/dir-terminus-board-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-textile-block": {
-      "id": "dir-textile-block",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-textile-block-light.jpg",
-        "dark": "assets/dir-textile-block-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-toolchain": {
-      "id": "dir-toolchain",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-toolchain-light.jpg",
-        "dark": "assets/dir-toolchain-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
-    },
-    "dir-wide-rule": {
-      "id": "dir-wide-rule",
-      "role": "thumb",
-      "alt": "",
-      "twins": {
-        "light": "assets/dir-wide-rule-light.jpg",
-        "dark": "assets/dir-wide-rule-dark.jpg"
-      },
-      "size": [
-        520,
-        292
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "pass-through"
     },
     "gh-gt": {
       "id": "gh-gt",
@@ -1274,24 +742,6 @@
       },
       "inline": "resample-1280"
     },
-    "gt-careers": {
-      "id": "gt-careers",
-      "role": "capture",
-      "alt": "The careers page horizon field",
-      "twins": {
-        "light": "assets/gt-careers-light.jpg",
-        "dark": "assets/gt-careers-dark.jpg"
-      },
-      "size": [
-        1440,
-        900
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
     "logo-ge": {
       "id": "logo-ge",
       "role": "logo",
@@ -1326,42 +776,6 @@
       },
       "inline": "pass-through"
     },
-    "proto-archive-record": {
-      "id": "proto-archive-record",
-      "role": "capture",
-      "alt": "The archive stage for Blueprint Atlas: the record row with the version, the capture date, the source address and the last commit, the note, and the first fold of the archived page",
-      "twins": {
-        "light": "assets/proto-archive-record-light.jpg",
-        "dark": "assets/proto-archive-record-dark.jpg"
-      },
-      "size": [
-        1676,
-        1318
-      ],
-      "scale": 2,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
-    "proto-brand": {
-      "id": "proto-brand",
-      "role": "capture",
-      "alt": "The brand page on prototemplate.com",
-      "twins": {
-        "light": "assets/proto-brand-light.jpg",
-        "dark": "assets/proto-brand-dark.jpg"
-      },
-      "size": [
-        1440,
-        900
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
     "proto-brand-head": {
       "id": "proto-brand-head",
       "role": "capture",
@@ -1373,42 +787,6 @@
       "size": [
         2292,
         684
-      ],
-      "scale": 2,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
-    "proto-compare": {
-      "id": "proto-compare",
-      "role": "capture",
-      "alt": "The compare page with Dossier on the left and Signal on the right",
-      "twins": {
-        "light": "assets/proto-compare-light.jpg",
-        "dark": "assets/proto-compare-dark.jpg"
-      },
-      "size": [
-        2880,
-        1800
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
-    "proto-docs-entry": {
-      "id": "proto-docs-entry",
-      "role": "capture",
-      "alt": "The horizon field entry in the build log: heading, prose, the plate running the lensing shader and the source path",
-      "twins": {
-        "light": "assets/proto-docs-entry-light.jpg",
-        "dark": "assets/proto-docs-entry-dark.jpg"
-      },
-      "size": [
-        1768,
-        1086
       ],
       "scale": 2,
       "source": {
@@ -1429,24 +807,6 @@
         512
       ],
       "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
-    "proto-engine-doubled-line-detail": {
-      "id": "proto-engine-doubled-line-detail",
-      "role": "capture",
-      "alt": "Doubled line",
-      "twins": {
-        "light": "assets/proto-engine-doubled-line-detail-light.jpg",
-        "dark": "assets/proto-engine-doubled-line-detail-dark.jpg"
-      },
-      "size": [
-        420,
-        130
-      ],
-      "scale": 2,
       "source": {
         "kind": "file"
       },
@@ -1477,42 +837,6 @@
       "twins": {
         "light": "assets/proto-engine-glyph-field-light.jpg",
         "dark": "assets/proto-engine-glyph-field-dark.jpg"
-      },
-      "size": [
-        1656,
-        512
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
-    "proto-engine-glyph-reassembler-detail": {
-      "id": "proto-engine-glyph-reassembler-detail",
-      "role": "capture",
-      "alt": "Glyph reassembler",
-      "twins": {
-        "light": "assets/proto-engine-glyph-reassembler-detail-light.jpg",
-        "dark": "assets/proto-engine-glyph-reassembler-detail-dark.jpg"
-      },
-      "size": [
-        900,
-        278
-      ],
-      "scale": 2,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
-    "proto-engine-horizon-field": {
-      "id": "proto-engine-horizon-field",
-      "role": "capture",
-      "alt": "Horizon field",
-      "twins": {
-        "light": "assets/proto-engine-horizon-field-light.jpg",
-        "dark": "assets/proto-engine-horizon-field-dark.jpg"
       },
       "size": [
         1656,
@@ -1578,24 +902,6 @@
       },
       "inline": "resample-1280"
     },
-    "proto-engine-prismatic-field": {
-      "id": "proto-engine-prismatic-field",
-      "role": "capture",
-      "alt": "Prismatic field",
-      "twins": {
-        "light": "assets/proto-engine-prismatic-field-light.jpg",
-        "dark": "assets/proto-engine-prismatic-field-dark.jpg"
-      },
-      "size": [
-        1656,
-        512
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
     "proto-engine-reveal-seam-detail": {
       "id": "proto-engine-reveal-seam-detail",
       "role": "capture",
@@ -1632,42 +938,6 @@
       },
       "inline": "resample-1280"
     },
-    "proto-grid-tiles": {
-      "id": "proto-grid-tiles",
-      "role": "capture",
-      "alt": "Two of the four grid columns under the Shipped heading",
-      "twins": {
-        "light": "assets/proto-grid-tiles-light.jpg",
-        "dark": "assets/proto-grid-tiles-dark.jpg"
-      },
-      "size": [
-        1470,
-        1470
-      ],
-      "scale": 2,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
-    "proto-index-panel": {
-      "id": "proto-index-panel",
-      "role": "capture",
-      "alt": "The top of the index panel with its first three rows",
-      "twins": {
-        "light": "assets/proto-index-panel-light.jpg",
-        "dark": "assets/proto-index-panel-dark.jpg"
-      },
-      "size": [
-        916,
-        918
-      ],
-      "scale": 2,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
     "proto-marks": {
       "id": "proto-marks",
       "role": "capture",
@@ -1681,59 +951,6 @@
         1136
       ],
       "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
-    "proto-present": {
-      "id": "proto-present",
-      "role": "capture",
-      "alt": "The presenter's title screen",
-      "twins": {
-        "neutral": "assets/proto-present.jpg"
-      },
-      "size": [
-        1440,
-        900
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
-    "proto-search-card": {
-      "id": "proto-search-card",
-      "role": "capture",
-      "alt": "The search palette card",
-      "twins": {
-        "light": "assets/proto-search-card-light.jpg",
-        "dark": "assets/proto-search-card-dark.jpg"
-      },
-      "size": [
-        1276,
-        1256
-      ],
-      "scale": 2,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
-    "proto-shell-corner": {
-      "id": "proto-shell-corner",
-      "role": "capture",
-      "alt": "The corner where the sidebar meets the toolbar, at two times scale, with the sidebar in thumbnail density and the complete Gallery row with its thumbnail",
-      "twins": {
-        "light": "assets/proto-shell-corner-light.jpg",
-        "dark": "assets/proto-shell-corner-dark.jpg"
-      },
-      "size": [
-        520,
-        340
-      ],
-      "scale": 2,
       "source": {
         "kind": "file"
       },
@@ -1970,32 +1187,6 @@
       },
       "inline": "resample-1280"
     },
-    "site-blog-oss": {
-      "id": "site-blog-oss",
-      "role": "capture",
-      "alt": "The blog post announcing the open-source grant program",
-      "twins": {
-        "light": "assets/site-blog-oss-light.jpg",
-        "dark": "assets/site-blog-oss-dark.jpg"
-      },
-      "size": [
-        1440,
-        900
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "capture",
-        "url": "https://generaltranslation.com/blog/supporting-open-source-software",
-        "viewport": [
-          1440,
-          900
-        ],
-        "scale": 2,
-        "theme": "both",
-        "recipe": "gt-site"
-      },
-      "inline": "resample-1280"
-    },
     "site-blog-post": {
       "id": "site-blog-post",
       "role": "capture",
@@ -2038,32 +1229,6 @@
       "source": {
         "kind": "capture",
         "url": "https://generaltranslation.com/contact",
-        "viewport": [
-          1440,
-          900
-        ],
-        "scale": 2,
-        "theme": "both",
-        "recipe": "gt-site"
-      },
-      "inline": "resample-1280"
-    },
-    "site-dash": {
-      "id": "site-dash",
-      "role": "capture",
-      "alt": "The dashboard sign-in page",
-      "twins": {
-        "light": "assets/site-dash-light.jpg",
-        "dark": "assets/site-dash-dark.jpg"
-      },
-      "size": [
-        1440,
-        900
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "capture",
-        "url": "https://dash.generaltranslation.com/",
         "viewport": [
           1440,
           900
@@ -2228,32 +1393,6 @@
       },
       "inline": "resample-1280"
     },
-    "site-proto-dossier": {
-      "id": "site-proto-dossier",
-      "role": "capture",
-      "alt": "The Dossier direction on prototemplate.com, with the previous mark in its header and hero",
-      "twins": {
-        "light": "assets/site-proto-dossier-light.jpg",
-        "dark": "assets/site-proto-dossier-dark.jpg"
-      },
-      "size": [
-        1440,
-        900
-      ],
-      "scale": 1,
-      "source": {
-        "kind": "capture",
-        "url": "https://generaltranslation.com/proto-dossier",
-        "viewport": [
-          1440,
-          900
-        ],
-        "scale": 2,
-        "theme": "both",
-        "recipe": "gt-site"
-      },
-      "inline": "resample-1280"
-    },
     "site-report-card": {
       "id": "site-report-card",
       "role": "capture",
@@ -2331,32 +1470,14 @@
     "dither-picture": {
       "id": "dither-picture",
       "role": "other",
-      "alt": "Carved letters lit from one side, printed in dither",
+      "alt": "A ramp from solid ink to sparse dots, drawn with the 8 by 8 screen",
       "twins": {
         "light": "assets/dither-picture-light.webp",
         "dark": "assets/dither-picture-dark.webp"
       },
       "size": [
         1788,
-        600
-      ],
-      "scale": 2,
-      "source": {
-        "kind": "file"
-      },
-      "inline": "resample-1280"
-    },
-    "dither-picture-2": {
-      "id": "dither-picture-2",
-      "role": "other",
-      "alt": "A ramp from solid ink to sparse dots",
-      "twins": {
-        "light": "assets/dither-picture-2-light.webp",
-        "dark": "assets/dither-picture-2-dark.webp"
-      },
-      "size": [
-        1788,
-        144
+        784
       ],
       "scale": 2,
       "source": {
@@ -2943,6 +2064,146 @@
         "frameKey": "sha256:e5bc357f2e95bf275c945c65d75fabcdd75bc1bfa5192bcdd5b461053e4b9180"
       },
       "inline": "resample-1280"
+    },
+    "cover-paraglide": {
+      "id": "cover-paraglide",
+      "role": "other",
+      "alt": "The Paraglide JS cover: both logos over an orange material",
+      "twins": {
+        "neutral": "assets/cover-paraglide.jpg"
+      },
+      "size": [
+        1920,
+        1080
+      ],
+      "scale": 1,
+      "source": {
+        "kind": "file"
+      },
+      "inline": "resample-1280"
+    },
+    "cover-cuelume": {
+      "id": "cover-cuelume",
+      "role": "other",
+      "alt": "The Cuelume cover: the logo and name over a green material",
+      "twins": {
+        "neutral": "assets/cover-cuelume.jpg"
+      },
+      "size": [
+        1920,
+        1080
+      ],
+      "scale": 1,
+      "source": {
+        "kind": "file"
+      },
+      "inline": "resample-1280"
+    },
+    "cover-v12": {
+      "id": "cover-v12",
+      "role": "other",
+      "alt": "The gt v12 cover: the logo and v12 reflected in blue water",
+      "twins": {
+        "neutral": "assets/cover-v12.jpg"
+      },
+      "size": [
+        1920,
+        1080
+      ],
+      "scale": 1,
+      "source": {
+        "kind": "file"
+      },
+      "inline": "resample-1280"
+    },
+    "cover-fluidvoice": {
+      "id": "cover-fluidvoice",
+      "role": "other",
+      "alt": "The FluidVoice cover: the name over a blue material",
+      "twins": {
+        "neutral": "assets/cover-fluidvoice.jpg"
+      },
+      "size": [
+        1920,
+        1080
+      ],
+      "scale": 1,
+      "source": {
+        "kind": "file"
+      },
+      "inline": "resample-1280"
+    },
+    "cover-icu": {
+      "id": "cover-icu",
+      "role": "other",
+      "alt": "The cover of the post A TypeScript-native approach to ICU",
+      "twins": {
+        "light": "assets/cover-icu-light.jpg",
+        "dark": "assets/cover-icu-dark.jpg"
+      },
+      "size": [
+        1920,
+        1080
+      ],
+      "scale": 1,
+      "source": {
+        "kind": "file"
+      },
+      "inline": "resample-1280"
+    },
+    "proto-shell-seam": {
+      "id": "proto-shell-seam",
+      "role": "capture",
+      "alt": "The corner where the sidebar meets the toolbar, at two times scale, with each line drawn once",
+      "twins": {
+        "light": "assets/proto-shell-seam-light.jpg",
+        "dark": "assets/proto-shell-seam-dark.jpg"
+      },
+      "size": [
+        520,
+        112
+      ],
+      "scale": 1,
+      "source": {
+        "kind": "file"
+      },
+      "inline": "resample-1280"
+    },
+    "armillary": {
+      "id": "armillary",
+      "role": "other",
+      "alt": "The General Translation logo turning as an armillary sphere",
+      "twins": {
+        "light": "assets/armillary-light.svg",
+        "dark": "assets/armillary-dark.svg"
+      },
+      "size": [
+        640,
+        640
+      ],
+      "scale": 1,
+      "source": {
+        "kind": "file"
+      },
+      "inline": "native"
+    },
+    "armillary-still": {
+      "id": "armillary-still",
+      "role": "other",
+      "alt": "The General Translation logo",
+      "twins": {
+        "light": "assets/armillary-still-light.svg",
+        "dark": "assets/armillary-still-dark.svg"
+      },
+      "size": [
+        640,
+        640
+      ],
+      "scale": 1,
+      "source": {
+        "kind": "file"
+      },
+      "inline": "native"
     }
   },
   "revision": 1,

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "armillary",
+  "kind": "content",
+  "layout": {
+    "type": "freeform"
+  },
+  "slots": {
+    "main": [
+      {
+        "id": "heading",
+        "type": "heading",
+        "level": "h2",
+        "text": "The armillary",
+        "typography": {
+          "size": 72,
+          "weight": 500,
+          "tracking": -0.034,
+          "leading": 1.02
+        },
+        "pos": {
+          "x": 137,
+          "y": 129,
+          "w": 523.5,
+          "h": 73.4,
+          "z": 0
+        }
+      },
+      {
+        "id": "text",
+        "type": "paragraph",
+        "text": "An armillary sphere is a model of the sky made of turning rings. The logo is one seen from the front, so its two ovals can turn as rings. This is how the logo moves.",
+        "typography": {
+          "size": 25,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.44
+        },
+        "pos": {
+          "x": 137,
+          "y": 627,
+          "w": 522.5,
+          "h": 144,
+          "z": 1
+        }
+      },
+      {
+        "id": "logo",
+        "type": "picture",
+        "asset": "armillary",
+        "pos": {
+          "x": 823,
+          "y": 130,
+          "w": 640,
+          "h": 640,
+          "z": 2
+        }
+      },
+      {
+        "id": "logo-still",
+        "type": "picture",
+        "asset": "armillary-still",
+        "pos": {
+          "x": 823,
+          "y": 130,
+          "w": 640,
+          "h": 640,
+          "z": 3
+        }
+      }
+    ]
+  },
+  "html": {
+    "css": ".free[data-free=\"logo-still\"] { display: none; }\n@media (prefers-reduced-motion: reduce) { .free[data-free=\"logo\"] { display: none; } .free[data-free=\"logo-still\"] { display: block; } }"
+  }
+}

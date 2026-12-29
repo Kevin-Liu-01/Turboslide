@@ -32,51 +32,81 @@
         "items": [
           {
             "key": "Landing",
+            "icon": {
+              "name": "home"
+            },
             "value": "[generaltranslation.com](https://generaltranslation.com)",
             "ext": true
           },
           {
             "key": "Pricing",
+            "icon": {
+              "name": "tag"
+            },
             "value": "[/pricing](https://generaltranslation.com/pricing) and [/pricing/usage](https://generaltranslation.com/pricing/usage)",
             "ext": true
           },
           {
             "key": "Enterprise",
+            "icon": {
+              "name": "building-office-2"
+            },
             "value": "[/enterprise](https://generaltranslation.com/enterprise)",
             "ext": true
           },
           {
             "key": "Careers",
+            "icon": {
+              "name": "briefcase"
+            },
             "value": "[/careers](https://generaltranslation.com/careers)",
             "ext": true
           },
           {
             "key": "Documentation",
+            "icon": {
+              "name": "book-open"
+            },
             "value": "[/docs](https://generaltranslation.com/docs)",
             "ext": true
           },
           {
             "key": "Tools",
+            "icon": {
+              "name": "wrench-screwdriver"
+            },
             "value": "[/report-card](https://generaltranslation.com/report-card) and [/supported-locales](https://generaltranslation.com/supported-locales)",
             "ext": true
           },
           {
             "key": "Publications",
+            "icon": {
+              "name": "newspaper"
+            },
             "value": "[/blog](https://generaltranslation.com/blog), [/atlas](https://generaltranslation.com/atlas) and [/kb](https://generaltranslation.com/kb)",
             "ext": true
           },
           {
             "key": "Contact and legal",
+            "icon": {
+              "name": "envelope"
+            },
             "value": "[/contact](https://generaltranslation.com/contact) and [/legal](https://generaltranslation.com/legal)",
             "ext": true
           },
           {
             "key": "Dashboard",
+            "icon": {
+              "name": "squares-2x2"
+            },
             "value": "[dash.generaltranslation.com](https://dash.generaltranslation.com)",
             "ext": true
           },
           {
             "key": "Social",
+            "icon": {
+              "name": "chat-bubble-left-right"
+            },
             "value": "[X](https://x.com/generaltxn), [LinkedIn](https://linkedin.com/company/generaltranslation), [GitHub](https://github.com/generaltranslation/gt)",
             "ext": true
           }

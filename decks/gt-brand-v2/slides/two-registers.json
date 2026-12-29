@@ -29,18 +29,30 @@
         "items": [
           {
             "key": "Site copy",
+            "icon": {
+              "name": "document-text"
+            },
             "value": "Declarative sentences, sentence-case headings and short captions."
           },
           {
             "key": "Founder posts",
+            "icon": {
+              "name": "chat-bubble-left-right"
+            },
             "value": "Lowercase, terse and first person. A post any founder could write is not ready."
           },
           {
             "key": "Both",
+            "icon": {
+              "name": "arrows-right-left"
+            },
             "value": "No clichés, and no claim without a number, a mechanism or an artifact."
           },
           {
             "key": "Checks",
+            "icon": {
+              "name": "clipboard-document-check"
+            },
             "value": "Only General Translation could have written it, and it cites evidence."
           }
         ]

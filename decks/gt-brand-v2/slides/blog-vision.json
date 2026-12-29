@@ -27,14 +27,23 @@
         "items": [
           {
             "key": "Release notes",
+            "icon": {
+              "name": "tag"
+            },
             "value": "Each note has four sections and one headline."
           },
           {
             "key": "Essays",
+            "icon": {
+              "name": "pencil-square"
+            },
             "value": "Each essay argues one point with code and numbers."
           },
           {
             "key": "Profiles",
+            "icon": {
+              "name": "user-circle"
+            },
             "value": "Each interview is built on the subject's own words."
           }
         ]
@@ -44,7 +53,7 @@
       {
         "id": "fig",
         "type": "shot",
-        "asset": "site-blog-oss",
+        "asset": "cover-icu",
         "fit": "fit"
       }
     ]

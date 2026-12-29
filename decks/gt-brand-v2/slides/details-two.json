@@ -31,16 +31,16 @@
             "blocks": [
               {
                 "id": "fig",
-                "type": "shot",
-                "asset": "detail-nav-mark",
-                "fit": "width",
-                "caption": "One hairline closes the navigation bar.",
-                "captionSize": 15,
                 "ext": {
                   "import": {
                     "style": "gap:10px"
                   }
-                }
+                },
+                "type": "shot",
+                "asset": "detail-nav-mark",
+                "fit": "width",
+                "caption": "One hairline closes the navigation bar.",
+                "captionSize": 15
               }
             ]
           },
@@ -48,16 +48,16 @@
             "blocks": [
               {
                 "id": "fig2",
-                "type": "shot",
-                "asset": "detail-cross",
-                "fit": "width",
-                "caption": "A cross marks where the rail meets the hero.",
-                "captionSize": 15,
                 "ext": {
                   "import": {
                     "style": "gap:10px"
                   }
-                }
+                },
+                "type": "shot",
+                "asset": "detail-cross",
+                "fit": "width",
+                "caption": "A cross marks where the rail meets the hero.",
+                "captionSize": 15
               }
             ]
           },
@@ -65,16 +65,16 @@
             "blocks": [
               {
                 "id": "fig3",
-                "type": "shot",
-                "asset": "detail-code-panel",
-                "fit": "width",
-                "caption": "A short underline marks the active tab.",
-                "captionSize": 15,
                 "ext": {
                   "import": {
                     "style": "gap:10px"
                   }
-                }
+                },
+                "type": "shot",
+                "asset": "detail-code-panel",
+                "fit": "width",
+                "caption": "A short underline marks the active tab.",
+                "captionSize": 15
               }
             ]
           }

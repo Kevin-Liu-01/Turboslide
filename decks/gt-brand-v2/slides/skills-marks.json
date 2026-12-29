@@ -3,8 +3,7 @@
   "id": "skills-marks",
   "kind": "content",
   "layout": {
-    "type": "split",
-    "gap": 36
+    "type": "split"
   },
   "slots": {
     "head": [
@@ -17,13 +16,14 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "The skills page is built from 24 published skill files. The marks page holds 172 marks and opens on the two in production."
+        "text": "The skills page is built from 24 published skill files. The marks page opens on the two marks in production."
       }
     ],
     "body": [
       {
         "id": "pair",
         "type": "pair",
+        "captionSize": 15,
         "figures": [
           {
             "assets": [
@@ -37,8 +37,7 @@
             ],
             "caption": "The logo and the Locadex mark are in production."
           }
-        ],
-        "captionSize": 15
+        ]
       }
     ]
   }

@@ -28,22 +28,37 @@
         "items": [
           {
             "key": "Engineering-first",
+            "icon": {
+              "name": "code-bracket"
+            },
             "value": "Engineers build it for engineering teams."
           },
           {
             "key": "Craft",
+            "icon": {
+              "name": "paint-brush"
+            },
             "value": "The attention reaches single hairlines."
           },
           {
             "key": "Infrastructure-grade",
+            "icon": {
+              "name": "server"
+            },
             "value": "Enterprises depend on its speed and security."
           },
           {
             "key": "International",
+            "icon": {
+              "name": "globe-alt"
+            },
             "value": "Language is both the subject and the market."
           },
           {
             "key": "Designed",
+            "icon": {
+              "name": "swatch"
+            },
             "value": "Each surface is designed on its own."
           }
         ]

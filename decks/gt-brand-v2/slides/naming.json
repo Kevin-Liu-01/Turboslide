@@ -47,30 +47,51 @@
         "items": [
           {
             "key": "General Translation",
+            "icon": {
+              "name": "building-office-2"
+            },
             "value": "The company. Text always writes it in full."
           },
           {
             "key": "gt",
+            "icon": {
+              "name": "command-line"
+            },
             "value": "The open-source library and the CLI."
           },
           {
             "key": "gt-⁠next, gt-⁠react, gt-⁠vue, gt-⁠node, gt-⁠flask",
+            "icon": {
+              "name": "cube"
+            },
             "value": "The framework packages."
           },
           {
             "key": "Locadex",
+            "icon": {
+              "name": "bolt"
+            },
             "value": "The AI agent."
           },
           {
             "key": "generaltranslation.com",
+            "icon": {
+              "name": "globe-alt"
+            },
             "value": "The website."
           },
           {
             "key": "prototemplate.com",
+            "icon": {
+              "name": "beaker"
+            },
             "value": "The brand and design lab."
           },
           {
             "key": "glyphfield.com",
+            "icon": {
+              "name": "wrench-screwdriver"
+            },
             "value": "The design tools."
           }
         ]

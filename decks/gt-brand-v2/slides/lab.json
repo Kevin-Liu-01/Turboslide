@@ -3,8 +3,7 @@
   "id": "lab",
   "kind": "content",
   "layout": {
-    "type": "split",
-    "gap": 44
+    "type": "split"
   },
   "slots": {
     "head": [
@@ -17,7 +16,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "Prototemplate holds the brand rules, the documents, the agent skills, the marks and every design direction. Each direction is a built page."
+        "text": "Prototemplate holds the brand rules, the documents, the agent skills and the marks. Each one is a page that people and agents can read."
       }
     ],
     "body": [

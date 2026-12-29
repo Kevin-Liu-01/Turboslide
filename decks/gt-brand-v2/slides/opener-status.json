@@ -29,7 +29,7 @@
         "id": "heading",
         "type": "heading",
         "level": "h1",
-        "text": "Status",
+        "text": "Decisions",
         "typography": {
           "size": 168,
           "weight": 500,
@@ -39,7 +39,7 @@
         "pos": {
           "x": 131,
           "y": 627.8,
-          "w": 472.5,
+          "w": 714.6,
           "h": 151.2,
           "z": 1
         }

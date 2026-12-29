@@ -21,6 +21,7 @@
       },
       {
         "id": "dia1",
+        "alt": "The frame: a sidebar on the left, a toolbar with search and the mode switch across the top, the stage, an index panel on the right, a hover preview card beside a sidebar row and the progress line along the bottom",
         "type": "dia",
         "fit": {
           "viewBox": [
@@ -30,8 +31,7 @@
             280
           ]
         },
-        "svg": "<svg class=\"dia\" viewBox=\"0 0 522 280\" aria-label=\"The frame: a sidebar on the left, a toolbar with search and the mode switch across the top, the stage, an index panel on the right, a hover preview card beside a sidebar row and the progress line along the bottom\">\n            <rect x=\"0.5\" y=\"0.5\" width=\"521\" height=\"279\" fill=\"none\" class=\"hair\" stroke-width=\"1\"></rect>\n            <rect x=\"1\" y=\"128\" width=\"119\" height=\"32\" fill=\"var(--plate)\"></rect>\n            <g class=\"hair\" stroke-width=\"1\" fill=\"none\">\n              <path d=\"M8 98.5 H112 M8 128.5 H112 M8 160.5 H112 M8 190.5 H112 M8 220.5 H112\"></path>\n              <path d=\"M352 80.5 H509 M352 124.5 H509 M352 164.5 H509 M352 204.5 H509\"></path>\n              <path d=\"M260 277.5 H521\"></path>\n            </g>\n            <g class=\"ink\" stroke-width=\"1\" fill=\"none\">\n              <path d=\"M120.5 0.5 V279.5\"></path>\n              <path d=\"M0.5 40.5 H521.5\"></path>\n              <path d=\"M340.5 40.5 V279.5\"></path>\n            </g>\n            <rect x=\"120\" y=\"276\" width=\"140\" height=\"3\" fill=\"var(--ink)\"></rect>\n            <rect x=\"132.5\" y=\"128.5\" width=\"96\" height=\"54\" fill=\"var(--paper)\" class=\"mid\" stroke-width=\"1\"></rect>\n            <g fill=\"var(--ink-2)\">\n              <use href=\"#i-bars-3\" x=\"12\" y=\"54\" width=\"20\" height=\"20\"></use>\n              <use href=\"#i-magnifying-glass\" x=\"132\" y=\"11\" width=\"20\" height=\"20\"></use>\n              <use href=\"#i-squares-2x2\" x=\"300\" y=\"11\" width=\"20\" height=\"20\"></use>\n              <use href=\"#i-presentation-chart-bar\" x=\"132\" y=\"56\" width=\"20\" height=\"20\"></use>\n              <use href=\"#i-list-bullet\" x=\"348\" y=\"53\" width=\"20\" height=\"20\"></use>\n              <use href=\"#i-photo\" x=\"132\" y=\"196\" width=\"20\" height=\"20\"></use>\n            </g>\n            <text x=\"38\" y=\"70\">Sidebar</text>\n            <text x=\"158\" y=\"27\">Search, Cmd K</text>\n            <text x=\"326\" y=\"27\">Live, grid, book</text>\n            <text x=\"158\" y=\"72\">Stage</text>\n            <text x=\"374\" y=\"69\">Index panel, R</text>\n            <text x=\"158\" y=\"212\">Hover preview</text>\n            <text x=\"132\" y=\"256\">Progress line</text>\n          </svg>",
-        "alt": "The frame: a sidebar on the left, a toolbar with search and the mode switch across the top, the stage, an index panel on the right, a hover preview card beside a sidebar row and the progress line along the bottom"
+        "svg": "<svg class=\"dia\" viewBox=\"0 0 522 280\" aria-label=\"The frame: a sidebar on the left, a toolbar with search and the mode switch across the top, the stage, an index panel on the right, a hover preview card beside a sidebar row and the progress line along the bottom\">\n            <rect x=\"0.5\" y=\"0.5\" width=\"521\" height=\"279\" fill=\"none\" class=\"hair\" stroke-width=\"1\"></rect>\n            <rect x=\"1\" y=\"128\" width=\"119\" height=\"32\" fill=\"var(--plate)\"></rect>\n            <g class=\"hair\" stroke-width=\"1\" fill=\"none\">\n              <path d=\"M8 98.5 H112 M8 128.5 H112 M8 160.5 H112 M8 190.5 H112 M8 220.5 H112\"></path>\n              <path d=\"M352 80.5 H509 M352 124.5 H509 M352 164.5 H509 M352 204.5 H509\"></path>\n              <path d=\"M260 277.5 H521\"></path>\n            </g>\n            <g class=\"ink\" stroke-width=\"1\" fill=\"none\">\n              <path d=\"M120.5 0.5 V279.5\"></path>\n              <path d=\"M0.5 40.5 H521.5\"></path>\n              <path d=\"M340.5 40.5 V279.5\"></path>\n            </g>\n            <rect x=\"120\" y=\"276\" width=\"140\" height=\"3\" fill=\"var(--ink)\"></rect>\n            <rect x=\"132.5\" y=\"128.5\" width=\"96\" height=\"54\" fill=\"var(--paper)\" class=\"mid\" stroke-width=\"1\"></rect>\n            <g fill=\"var(--ink-2)\">\n              <use href=\"#i-bars-3\" x=\"12\" y=\"54\" width=\"20\" height=\"20\"></use>\n              <use href=\"#i-magnifying-glass\" x=\"132\" y=\"11\" width=\"20\" height=\"20\"></use>\n              <use href=\"#i-squares-2x2\" x=\"300\" y=\"11\" width=\"20\" height=\"20\"></use>\n              <use href=\"#i-presentation-chart-bar\" x=\"132\" y=\"56\" width=\"20\" height=\"20\"></use>\n              <use href=\"#i-list-bullet\" x=\"348\" y=\"53\" width=\"20\" height=\"20\"></use>\n              <use href=\"#i-photo\" x=\"132\" y=\"196\" width=\"20\" height=\"20\"></use>\n            </g>\n            <text x=\"38\" y=\"70\">Sidebar</text>\n            <text x=\"158\" y=\"27\">Search, Cmd K</text>\n            <text x=\"326\" y=\"27\">Live, grid, book</text>\n            <text x=\"158\" y=\"72\">Stage</text>\n            <text x=\"374\" y=\"69\">Index panel, R</text>\n            <text x=\"158\" y=\"212\">Hover preview</text>\n            <text x=\"132\" y=\"256\">Progress line</text>\n          </svg>"
       }
     ],
     "right": [
@@ -43,26 +43,44 @@
         "items": [
           {
             "key": "Sidebar",
+            "icon": {
+              "name": "bars-3"
+            },
             "value": "Seven groups, as an outline or as thumbnails."
           },
           {
             "key": "Search",
-            "value": "Cmd K opens every page, heading, direction and slide."
+            "icon": {
+              "name": "magnifying-glass"
+            },
+            "value": "Cmd K opens every page, heading and slide."
           },
           {
             "key": "Index",
+            "icon": {
+              "name": "list-bullet"
+            },
             "value": "R lists every page with a picture and an address."
           },
           {
             "key": "Modes",
+            "icon": {
+              "name": "squares-2x2"
+            },
             "value": "Live, grid and book show the same content three ways."
           },
           {
             "key": "Previews",
+            "icon": {
+              "name": "photo"
+            },
             "value": "A pause on any row opens a picture of its page."
           },
           {
             "key": "Keys",
+            "icon": {
+              "name": "command-line"
+            },
             "value": "Arrows move, D switches the theme, and ? lists the rest."
           }
         ]

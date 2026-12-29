@@ -21,13 +21,13 @@
       },
       {
         "id": "code",
-        "type": "panel",
-        "code": "npm i gt-next\nnpm i -D gt\n\nnpx gt init\n\nnpx gt translate",
         "ext": {
           "import": {
             "style": "margin-top:8px"
           }
-        }
+        },
+        "type": "panel",
+        "code": "npm i gt-next\nnpm i -D gt\n\nnpx gt init\n\nnpx gt translate"
       }
     ],
     "right": [
@@ -39,22 +39,37 @@
         "items": [
           {
             "key": "Install",
+            "icon": {
+              "name": "cube"
+            },
             "value": "gt-next runs in the app, and gt is the CLI."
           },
           {
             "key": "Configure",
+            "icon": {
+              "name": "cog-6-tooth"
+            },
             "value": "The wizard detects the framework and writes gt.config.json."
           },
           {
             "key": "Wrap",
+            "icon": {
+              "name": "code-bracket"
+            },
             "value": "T wraps text where it is written. Var marks values that stay as they are."
           },
           {
             "key": "Translate",
+            "icon": {
+              "name": "language"
+            },
             "value": "The command writes every locale into the project."
           },
           {
             "key": "Build",
+            "icon": {
+              "name": "rocket-launch"
+            },
             "value": "CI runs the same command before the build."
           }
         ]

@@ -29,7 +29,7 @@
       {
         "id": "text",
         "type": "paragraph",
-        "text": "Twelve engines from the Libraries page, each published beside the call that mounts it. They pause off screen and hold one frame when motion is off.",
+        "text": "The website runs these eight engines, and the Libraries page publishes each one beside the call that mounts it. They pause off screen and hold one frame when motion is off.",
         "typography": {
           "size": 25,
           "weight": 400,
@@ -47,41 +47,6 @@
       {
         "id": "picture",
         "type": "picture",
-        "asset": "proto-engine-horizon-field",
-        "position": "top",
-        "frame": {
-          "weight": 1,
-          "color": "hair"
-        },
-        "pos": {
-          "x": 137,
-          "y": 325,
-          "w": 316.5,
-          "h": 99.2,
-          "z": 2
-        }
-      },
-      {
-        "id": "label",
-        "type": "text",
-        "text": "Horizon field",
-        "typography": {
-          "size": 20,
-          "weight": 500,
-          "tracking": -0.01,
-          "leading": 1.2
-        },
-        "pos": {
-          "x": 137,
-          "y": 428.2,
-          "w": 316.5,
-          "h": 24,
-          "z": 3
-        }
-      },
-      {
-        "id": "picture-2",
-        "type": "picture",
         "asset": "proto-engine-glyph-field",
         "position": "top",
         "frame": {
@@ -89,15 +54,15 @@
           "color": "hair"
         },
         "pos": {
-          "x": 473.5,
-          "y": 325,
-          "w": 316.5,
-          "h": 99.2,
-          "z": 4
+          "x": 137,
+          "y": 385.6,
+          "w": 313.5,
+          "h": 98.3,
+          "z": 2
         }
       },
       {
-        "id": "label-2",
+        "id": "label",
         "type": "text",
         "text": "Glyph field",
         "typography": {
@@ -107,15 +72,15 @@
           "leading": 1.2
         },
         "pos": {
-          "x": 473.5,
-          "y": 428.2,
-          "w": 316.5,
+          "x": 137,
+          "y": 487.9,
+          "w": 313.5,
           "h": 24,
-          "z": 5
+          "z": 3
         }
       },
       {
-        "id": "picture-3",
+        "id": "picture-2",
         "type": "picture",
         "asset": "proto-engine-ink-field",
         "position": "top",
@@ -124,15 +89,15 @@
           "color": "hair"
         },
         "pos": {
-          "x": 810,
-          "y": 325,
-          "w": 316.5,
-          "h": 99.2,
-          "z": 6
+          "x": 474.5,
+          "y": 385.6,
+          "w": 313.5,
+          "h": 98.3,
+          "z": 4
         }
       },
       {
-        "id": "label-3",
+        "id": "label-2",
         "type": "text",
         "text": "Ink field",
         "typography": {
@@ -142,50 +107,15 @@
           "leading": 1.2
         },
         "pos": {
-          "x": 810,
-          "y": 428.2,
-          "w": 316.5,
+          "x": 474.5,
+          "y": 487.9,
+          "w": 313.5,
           "h": 24,
-          "z": 7
+          "z": 5
         }
       },
       {
-        "id": "picture-4",
-        "type": "picture",
-        "asset": "proto-engine-prismatic-field",
-        "position": "top",
-        "frame": {
-          "weight": 1,
-          "color": "hair"
-        },
-        "pos": {
-          "x": 1146.5,
-          "y": 325,
-          "w": 316.5,
-          "h": 99.2,
-          "z": 8
-        }
-      },
-      {
-        "id": "label-4",
-        "type": "text",
-        "text": "Prismatic field",
-        "typography": {
-          "size": 20,
-          "weight": 500,
-          "tracking": -0.01,
-          "leading": 1.2
-        },
-        "pos": {
-          "x": 1146.5,
-          "y": 428.2,
-          "w": 316.5,
-          "h": 24,
-          "z": 9
-        }
-      },
-      {
-        "id": "picture-5",
+        "id": "picture-3",
         "type": "picture",
         "asset": "proto-engine-dither",
         "position": "top",
@@ -194,15 +124,15 @@
           "color": "hair"
         },
         "pos": {
-          "x": 137,
-          "y": 460.2,
-          "w": 316.5,
-          "h": 99.2,
-          "z": 10
+          "x": 812,
+          "y": 385.6,
+          "w": 313.5,
+          "h": 98.3,
+          "z": 6
         }
       },
       {
-        "id": "label-5",
+        "id": "label-3",
         "type": "text",
         "text": "Dither",
         "typography": {
@@ -212,15 +142,15 @@
           "leading": 1.2
         },
         "pos": {
-          "x": 137,
-          "y": 563.5,
-          "w": 316.5,
-          "h": 24.1,
-          "z": 11
+          "x": 812,
+          "y": 487.9,
+          "w": 313.5,
+          "h": 24,
+          "z": 7
         }
       },
       {
-        "id": "picture-6",
+        "id": "picture-4",
         "type": "picture",
         "asset": "proto-engine-studio-field",
         "position": "top",
@@ -229,15 +159,15 @@
           "color": "hair"
         },
         "pos": {
-          "x": 473.5,
-          "y": 460.2,
-          "w": 316.5,
-          "h": 99.2,
-          "z": 12
+          "x": 1149.5,
+          "y": 385.6,
+          "w": 313.5,
+          "h": 98.3,
+          "z": 8
         }
       },
       {
-        "id": "label-6",
+        "id": "label-4",
         "type": "text",
         "text": "Studio field",
         "typography": {
@@ -247,15 +177,15 @@
           "leading": 1.2
         },
         "pos": {
-          "x": 473.5,
-          "y": 563.5,
-          "w": 316.5,
-          "h": 24.1,
-          "z": 13
+          "x": 1149.5,
+          "y": 487.9,
+          "w": 313.5,
+          "h": 24,
+          "z": 9
         }
       },
       {
-        "id": "picture-7",
+        "id": "picture-5",
         "type": "picture",
         "asset": "proto-engine-iso",
         "position": "top",
@@ -264,15 +194,15 @@
           "color": "hair"
         },
         "pos": {
-          "x": 810,
-          "y": 460.2,
-          "w": 316.5,
-          "h": 99.2,
-          "z": 14
+          "x": 137,
+          "y": 535.9,
+          "w": 313.5,
+          "h": 98.3,
+          "z": 10
         }
       },
       {
-        "id": "label-7",
+        "id": "label-5",
         "type": "text",
         "text": "Iso",
         "typography": {
@@ -282,50 +212,15 @@
           "leading": 1.2
         },
         "pos": {
-          "x": 810,
-          "y": 563.5,
-          "w": 316.5,
+          "x": 137,
+          "y": 638.3,
+          "w": 313.5,
           "h": 24.1,
-          "z": 15
+          "z": 11
         }
       },
       {
-        "id": "picture-8",
-        "type": "picture",
-        "asset": "proto-engine-doubled-line-detail",
-        "position": "top",
-        "frame": {
-          "weight": 1,
-          "color": "hair"
-        },
-        "pos": {
-          "x": 1146.5,
-          "y": 460.2,
-          "w": 316.5,
-          "h": 99.3,
-          "z": 16
-        }
-      },
-      {
-        "id": "label-8",
-        "type": "text",
-        "text": "Doubled line",
-        "typography": {
-          "size": 20,
-          "weight": 500,
-          "tracking": -0.01,
-          "leading": 1.2
-        },
-        "pos": {
-          "x": 1146.5,
-          "y": 563.6,
-          "w": 316.5,
-          "h": 24,
-          "z": 17
-        }
-      },
-      {
-        "id": "picture-9",
+        "id": "picture-6",
         "type": "picture",
         "asset": "proto-engine-edge-globe",
         "position": "top",
@@ -334,15 +229,15 @@
           "color": "hair"
         },
         "pos": {
-          "x": 137,
-          "y": 595.6,
-          "w": 316.5,
-          "h": 99.2,
-          "z": 18
+          "x": 474.5,
+          "y": 535.9,
+          "w": 313.5,
+          "h": 98.3,
+          "z": 12
         }
       },
       {
-        "id": "label-9",
+        "id": "label-6",
         "type": "text",
         "text": "Edge globe",
         "typography": {
@@ -352,15 +247,15 @@
           "leading": 1.2
         },
         "pos": {
-          "x": 137,
-          "y": 698.9,
-          "w": 316.5,
+          "x": 474.5,
+          "y": 638.3,
+          "w": 313.5,
           "h": 24.1,
-          "z": 19
+          "z": 13
         }
       },
       {
-        "id": "picture-10",
+        "id": "picture-7",
         "type": "picture",
         "asset": "proto-engine-locale-tag-detail",
         "position": "top",
@@ -369,15 +264,15 @@
           "color": "hair"
         },
         "pos": {
-          "x": 473.5,
-          "y": 595.6,
-          "w": 316.5,
-          "h": 99.4,
-          "z": 20
+          "x": 812,
+          "y": 535.9,
+          "w": 313.5,
+          "h": 98.5,
+          "z": 14
         }
       },
       {
-        "id": "label-10",
+        "id": "label-7",
         "type": "text",
         "text": "Locale tag",
         "typography": {
@@ -387,15 +282,15 @@
           "leading": 1.2
         },
         "pos": {
-          "x": 473.5,
-          "y": 699,
-          "w": 316.5,
+          "x": 812,
+          "y": 638.4,
+          "w": 313.5,
           "h": 24,
-          "z": 21
+          "z": 15
         }
       },
       {
-        "id": "picture-11",
+        "id": "picture-8",
         "type": "picture",
         "asset": "proto-engine-reveal-seam-detail",
         "position": "top",
@@ -404,15 +299,15 @@
           "color": "hair"
         },
         "pos": {
-          "x": 810,
-          "y": 595.6,
-          "w": 316.5,
-          "h": 99.2,
-          "z": 22
+          "x": 1149.5,
+          "y": 535.9,
+          "w": 313.5,
+          "h": 98.3,
+          "z": 16
         }
       },
       {
-        "id": "label-11",
+        "id": "label-8",
         "type": "text",
         "text": "Reveal seam",
         "typography": {
@@ -422,46 +317,11 @@
           "leading": 1.2
         },
         "pos": {
-          "x": 810,
-          "y": 698.9,
-          "w": 316.5,
+          "x": 1149.5,
+          "y": 638.3,
+          "w": 313.5,
           "h": 24.1,
-          "z": 23
-        }
-      },
-      {
-        "id": "picture-12",
-        "type": "picture",
-        "asset": "proto-engine-glyph-reassembler-detail",
-        "position": "top",
-        "frame": {
-          "weight": 1,
-          "color": "hair"
-        },
-        "pos": {
-          "x": 1146.5,
-          "y": 595.6,
-          "w": 316.5,
-          "h": 99.1,
-          "z": 24
-        }
-      },
-      {
-        "id": "label-12",
-        "type": "text",
-        "text": "Glyph reassembler",
-        "typography": {
-          "size": 20,
-          "weight": 500,
-          "tracking": -0.01,
-          "leading": 1.2
-        },
-        "pos": {
-          "x": 1146.5,
-          "y": 698.8,
-          "w": 316.5,
-          "h": 24.2,
-          "z": 25
+          "z": 17
         }
       }
     ]

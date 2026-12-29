@@ -1,12 +1,19 @@
 {
   "schemaVersion": 1,
   "id": "gem-smoke",
+  "ext": {
+    "import": {
+      "css": ".ts-x-gem-smoke .four { width: 100%; }",
+      "scope": "s38"
+    }
+  },
   "kind": "content",
   "layout": {
-    "type": "split"
+    "type": "cols",
+    "ratio": "4/8"
   },
   "slots": {
-    "head": [
+    "left": [
       {
         "id": "h",
         "type": "heading",
@@ -16,28 +23,92 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "Partner covers use one material from Glyphfield, called gem smoke. Each cover changes only its color and its logo."
+        "text": "A launch or a partner post gets a designed cover. Each one sets a name over a dithered material, and only the material and its color change."
       }
     ],
-    "body": [
+    "right": [
       {
-        "id": "pair",
-        "type": "pair",
-        "figures": [
+        "id": "group",
+        "ext": {
+          "import": {
+            "classes": [
+              "four"
+            ]
+          }
+        },
+        "type": "composite",
+        "tracks": "1fr 1fr",
+        "gap": 24,
+        "cells": [
           {
-            "assets": [
-              "cover-gt-open-source"
-            ],
-            "caption": "The open-source grants, with the previous logo"
+            "blocks": [
+              {
+                "id": "fig",
+                "ext": {
+                  "import": {
+                    "style": "gap:10px"
+                  }
+                },
+                "type": "shot",
+                "asset": "cover-v12",
+                "fit": "width",
+                "caption": "The gt v12 release"
+              }
+            ]
           },
           {
-            "assets": [
-              "cover-fumadocs"
-            ],
-            "caption": "The Fumadocs profile, with the previous logo"
+            "blocks": [
+              {
+                "id": "fig2",
+                "ext": {
+                  "import": {
+                    "style": "gap:10px"
+                  }
+                },
+                "type": "shot",
+                "asset": "cover-paraglide",
+                "fit": "width",
+                "caption": "Paraglide JS"
+              }
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "id": "fig3",
+                "ext": {
+                  "import": {
+                    "style": "gap:10px"
+                  }
+                },
+                "type": "shot",
+                "asset": "cover-fluidvoice",
+                "fit": "width",
+                "caption": "FluidVoice, an open-source grantee"
+              }
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "id": "fig4",
+                "ext": {
+                  "import": {
+                    "style": "gap:10px"
+                  }
+                },
+                "type": "shot",
+                "asset": "cover-cuelume",
+                "fit": "width",
+                "caption": "Cuelume, an open-source grantee"
+              }
+            ]
           }
         ]
       }
     ]
+  },
+  "html": {
+    "css": ".cols > .composite { align-content: center; }\n.composite figure { gap: 10px; }"
   }
 }

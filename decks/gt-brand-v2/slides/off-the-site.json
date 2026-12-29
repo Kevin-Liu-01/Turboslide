@@ -16,13 +16,17 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "The brand also appears where developers and customers already are. The X banner sets the sign-in globe beside the customer logos."
+        "text": "The brand also appears where developers and customers already are. The X banner sets a dithered globe beside the customer logos."
       }
     ],
     "body": [
       {
         "id": "pair",
         "type": "pair",
+        "ratio": {
+          "left": 27,
+          "right": 16
+        },
         "figures": [
           {
             "assets": [
@@ -36,11 +40,7 @@
             ],
             "caption": "The library on GitHub"
           }
-        ],
-        "ratio": {
-          "left": 27,
-          "right": 16
-        }
+        ]
       }
     ]
   }

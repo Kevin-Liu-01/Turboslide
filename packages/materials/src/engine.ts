@@ -172,14 +172,15 @@ export function glyphFrameOf(
   };
 }
 
-/** The slide's own two colours over the recipe's, for a recipe that follows the appearance. */
+/** The slide's paper and its ink or accent over the recipe's colours, for a recipe that follows the appearance. */
 function appearanceColors(
   style: CSSStyleDeclaration,
   uniforms: MaterialUniforms,
 ): MaterialUniforms {
-  if (uniforms.u_followTheme !== 1 && uniforms.u_followTheme !== 'true') return uniforms;
+  const on = (name: string) => uniforms[name] === 1 || uniforms[name] === 'true';
+  if (!on('u_followTheme')) return uniforms;
   const paper = style.getPropertyValue('--paper').trim();
-  const ink = style.getPropertyValue('--ink').trim();
+  const ink = style.getPropertyValue(on('u_followAccent') ? '--accent' : '--ink').trim();
   if (!isColorString(paper) || !isColorString(ink)) return uniforms;
   return { ...uniforms, u_colorA: paper, u_colorC: ink };
 }

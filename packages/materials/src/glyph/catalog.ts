@@ -352,6 +352,14 @@ const FOLLOW_THEME: MaterialUniformSpec = {
   help: 'Takes the slide’s own paper and ink while it plays, in place of the two colours.',
 };
 
+const FOLLOW_ACCENT: MaterialUniformSpec = {
+  name: 'u_followAccent',
+  label: 'Use the accent',
+  kind: 'bool',
+  default: 0,
+  help: 'Takes the deck’s accent in place of its ink while it follows light and dark.',
+};
+
 /** Carved writing reads a map and two colours, so it has none of the pattern controls. */
 const CARVED_WRITING: GlyphEntry = {
   ...glyph({
@@ -374,6 +382,7 @@ const CARVED_WRITING: GlyphEntry = {
       help: 'The script the word is cut in, a wall of thirty-six scripts, or a clay tablet.',
     },
     FOLLOW_THEME,
+    FOLLOW_ACCENT,
   ],
   presets: presetsFor('glyph:carved-writing', TWO_COLOURS),
   palette: TWO_COLOURS,

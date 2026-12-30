@@ -88,6 +88,7 @@ export function sanitizeUploadSvg(bytes: Uint8Array): { svg: string; removed: st
   const sanitized = sanitizeLogoSvg(bytes, {
     maxBytes: SVG_UPLOAD_MAX_BYTES,
     words: SVG_UPLOAD_WORDS,
+    motion: true,
   });
   return { svg: sanitized.svg, removed: sanitized.removed };
 }

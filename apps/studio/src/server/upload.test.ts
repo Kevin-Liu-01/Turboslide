@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { setSecurityLogSink } from './log';
+import { sanitizeLogoSvg } from './logo-sanitize';
 import {
   SVG_UPLOAD_MAX_BYTES,
   SVG_UPLOAD_WORDS,
@@ -111,6 +112,54 @@ describe('the seller’s reason of a refused upload', () => {
     expect(() =>
       sanitizeUploadSvg(new Uint8Array(readFileSync(join(fixtures, 'broken.svg')))),
     ).toThrow('Turboslide can’t read this SVG file');
+  });
+
+  it('keeps motion that only moves a shape, and drops every other animation', () => {
+    const clean = (inner: string, cleaner = sanitizeUploadSvg) =>
+      cleaner(
+        new TextEncoder().encode(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path id="a" d="M0 0h1">${inner}</path></svg>`,
+        ),
+      );
+    const plain =
+      '<animate attributeName="d" calcMode="discrete" dur="3.5s" repeatCount="indefinite" values="M0 0h1;M0 0h2"/>';
+    expect(clean(plain)).toMatchObject({ svg: expect.stringContaining(plain), removed: [] });
+    expect(clean(plain, sanitizeLogoSvg).svg).not.toContain('animate');
+    for (const unsafe of [
+      '<animate attributeName="href" values="javascript:alert(1)" dur="1s"/>',
+      '<animate attributeName="xlink:href" to="https://evil.example" dur="1s"/>',
+      '<animate attributeName="onclick" to="alert" dur="1s"/>',
+      '<animate attributeName="style" to="x" dur="1s"/>',
+      '<animate attributeName="fill" values="url(https://evil.example/x)" dur="1s"/>',
+      '<animate attributeName="d" values="url(https://evil.example/x)" dur="1s"/>',
+      '<animate attributeName="d" values="M0 0" dur="1s" href="#a"/>',
+      '<animate attributeName="d" values="M0 0" dur="1s" begin="a.click"/>',
+      '<animate attributeName="d" values="M0 0" dur="1s" onbegin="alert(1)"/>',
+      '<animate attributeName="d" values="M0 0" dur="1s"><script>alert(1)</script></animate>',
+      '<animate values="M0 0" dur="1s"/>',
+      '<set attributeName="d" to="M0 0"/>',
+      '<animateTransform attributeName="transform" type="rotate" values="0;9" dur="1s"/>',
+      '<animateMotion path="M0 0h9" dur="1s"/>',
+    ]) {
+      const out = clean(unsafe);
+      expect(out.svg, unsafe).not.toMatch(/<(animate|set|script)/i);
+      expect(out.removed, unsafe).toHaveLength(1);
+    }
+  });
+
+  it('keeps every movement of the brand deck’s turning logo', () => {
+    const count = (svg: string) => svg.match(/<animate /g)?.length;
+    for (const theme of ['light', 'dark']) {
+      const bytes = readFileSync(
+        join(import.meta.dirname, `../../../../decks/gt-brand/assets/armillary-${theme}.svg`),
+      );
+      const out = sanitizeUploadSvg(new Uint8Array(bytes));
+      expect(count(out.svg)).toBe(34);
+      expect(out.svg.match(/ values="[^"]*"/g)).toEqual(
+        bytes.toString('utf8').match(/ values="[^"]*"/g),
+      );
+      expect(out.removed).toEqual([]);
+    }
   });
 
   it('answers the unfinished sentence for a token the PUT cannot verify', async () => {

@@ -70,6 +70,7 @@ const HOSTILE_SEEDS = [
   `${ROOT_OPEN}<defs><linearGradient id="a"><stop offset="0" stop-color="#000"/></linearGradient></defs><path d="M0 0h8v8z" fill="url(#a)"/><style>path{fill:#111}</style><text x="1" y="20">Acme</text></svg>`,
   `<?xml version="1.0" encoding="UTF-8"?><!-- a comment --><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24"><symbol id="s"><circle r="4"/></symbol><use xlink:href="#s" x="4" y="4"/><image width="2" height="2" href="data:image/png;base64,iVBORw0KGgo="/></svg>`,
   `${ROOT_OPEN}<title>A &amp; B</title><desc><![CDATA[a <b> c]]></desc><g clip-path="url(#c)"><clipPath id="c"><rect width="4" height="4"/></clipPath><path d="M1 1h2v2z"/></g><filter id="f"><feGaussianBlur stdDeviation="1"/></filter><text><textPath href="#p">Arc</textPath></text></svg>`,
+  `${ROOT_OPEN}<path id="p" d="M0 0h1"><animate attributeName="d" values="M0 0h1;M0 0h2" dur="1s" repeatCount="indefinite"/><animate attributeName="opacity" from="0" to="1" dur="250ms" fill="freeze"/></path><circle r="1"><animate attributeName="visibility" calcMode="discrete" values="hidden;visible" keyTimes="0;.5" dur="2s"/></circle></svg>`,
 ];
 
 const HOSTILE_ELEMENTS = [
@@ -83,6 +84,12 @@ const HOSTILE_ELEMENTS = [
   '<image href=" data:image/gif;base64,R0lGODlh" width="4" height="4"/>',
   '<animate attributeName="href" values="javascript:alert(1)"/>',
   '<set attributeName="onload" to="alert(1)"/>',
+  '<animate attributeName="d" values="M0 0h1;M0 0h2" dur="1s" repeatCount="indefinite"/>',
+  '<animate attributeName="opacity" from="0" to="1" dur="1s" begin="a.click"/>',
+  '<animate attributeName="opacity" values="0;1" dur="1s" href="#a"/>',
+  '<animate attributeName="visibility" values="hidden;visible" dur="1s"><script>alert(1)</script></animate>',
+  '<animateTransform attributeName="transform" type="rotate" values="0;360" dur="1s"/>',
+  '<animateMotion path="M0 0h9" dur="1s"/>',
   '<iframe src="https://evil.example"/>',
   '<use href="https://evil.example/defs.svg#a"/>',
   '<use xlink:href="//evil.example/defs.svg#a"/>',
@@ -480,8 +487,19 @@ const NOT_CSS = new Set([
 const RASTER_DATA = /^\s*data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=\s]*$/i;
 const WORD_HOLDERS = new Set(['title', 'desc', 'style', 'text', 'tspan', 'textPath']);
 
+/** Why a kept `<animate>` does more than move its own shape on a clock, or null. */
+function motionReach(element: SvgElement): string | null {
+  const names = element.attributes.map(([name]) => name);
+  if (names.some((name) => /href|begin|end|^on|:/i.test(name))) return names.join(' ');
+  for (const [name, value] of element.attributes) if (/[^\w\s.,;+-]/.test(value)) return name;
+  const moved = element.attributes.find(([name]) => name === 'attributeName')?.[1] ?? '';
+  if (moved === '' || /href|style|class|^on|^fill$|^stroke$|filter|mask|clip/i.test(moved))
+    return `attributeName ${moved}`;
+  return element.children.length > 0 ? 'children' : null;
+}
+
 /** Every way the output breaks the invariant; empty when it holds. */
-function violations(svg: string): string[] {
+function violations(svg: string, motion = false): string[] {
   const out: string[] = [];
   for (const ch of svg)
     if (!isXmlChar(ch.codePointAt(0) ?? 0)) {
@@ -498,6 +516,11 @@ function violations(svg: string): string[] {
   const walk = (element: SvgElement, depth: number): void => {
     const { name } = element;
     if (depth > 0 && name === 'svg') out.push('a nested <svg>');
+    if (motion && name === 'animate') {
+      const reach = motionReach(element);
+      if (reach !== null) out.push(`an <animate> reaches out: ${reach}`);
+      return;
+    }
     if (!KEPT_ELEMENTS.has(name) && name !== 'image') out.push(`the element <${name}>`);
     for (const [attribute, value] of element.attributes) {
       if (/^on/i.test(attribute)) out.push(`the handler ${attribute}`);
@@ -553,10 +576,11 @@ describe('the logo sanitizer under generated input (HR-N#2)', () => {
     for (const text of seedTexts) expect(violations(sanitizeLogoSvg(text).svg)).toEqual([]);
   });
 
-  it(
-    'refuses each of 20,000 cases with its own two errors, or answers a file that keeps the rules',
+  it.each([false, true])(
+    'refuses each of 20,000 cases with its own two errors, or answers a file that keeps the rules (motion %s)',
     { timeout: 1_200_000 },
-    () => {
+    (motion) => {
+      let moved = 0;
       const failures: Failure[] = [];
       let accepted = 0;
       let refused = 0;
@@ -577,7 +601,7 @@ describe('the logo sanitizer under generated input (HR-N#2)', () => {
           const before = process.cpuUsage();
           let svg: string;
           try {
-            svg = sanitizeLogoSvg(input, { maxBytes: MAX_BYTES }).svg;
+            svg = sanitizeLogoSvg(input, { maxBytes: MAX_BYTES, motion }).svg;
           } catch (error) {
             if (error instanceof LogoBrokenError || error instanceof LogoTooLargeError) {
               refused += 1;
@@ -591,9 +615,10 @@ describe('the logo sanitizer under generated input (HR-N#2)', () => {
             calls += 1;
           }
           accepted += 1;
-          const why = violations(svg);
+          if (svg.includes('<animate')) moved += 1;
+          const why = violations(svg, motion);
           try {
-            const again = sanitizeLogoSvg(svg, { maxBytes: MAX_BYTES }).svg;
+            const again = sanitizeLogoSvg(svg, { maxBytes: MAX_BYTES, motion }).svg;
             if (again !== svg) why.push('a second sanitize changes the output');
           } catch (error) {
             why.push(`a second sanitize refuses the output: ${String(error).slice(0, 200)}`);
@@ -608,6 +633,8 @@ describe('the logo sanitizer under generated input (HR-N#2)', () => {
       expect(failures).toEqual([]);
       expect(accepted).toBeGreaterThan(1_000);
       expect(refused).toBeGreaterThan(1_000);
+      if (motion) expect(moved).toBeGreaterThan(100);
+      else expect(moved).toBe(0);
     },
   );
 

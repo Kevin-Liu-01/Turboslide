@@ -6,7 +6,7 @@
 // walk keeps the listed elements and attributes, drops every `on*` attribute, every `href` that
 // does not start with `#`, every `url(` that is not `url(#<id>)`, a `style` attribute or element
 // that imports or reaches out, `script`, `foreignObject`, `a`, `iframe`, the animation elements
-// and every element off the list, and records the drop. `text`, `tspan` and `textPath` are kept
+// (an upload keeps the plain ones, `isPlainMotion`) and every element off the list, and records the drop. `text`, `tspan` and `textPath` are kept
 // with their words and their font attributes since the polish round (docs/archive/rounds/POLISH.md item 32;
 // audit-objects item 15: a pasted svg lost its wordmark's text while the uploaded copy kept it),
 // so a wordmark set in type survives and the mono tint recolours it like a path; a `textPath`'s
@@ -44,6 +44,8 @@ export const LOGO_SANITIZE_WORDS: SanitizeWords = {
 export type SanitizeOptions = {
   maxBytes?: number;
   words?: SanitizeWords;
+  /** keeps an `<animate>` that `isPlainMotion` passes; off for the logo picker */
+  motion?: boolean;
 };
 
 /** An `image` href the walk keeps (docs/archive/rounds/VECTOR.md 4.2): a raster data URI, base64, of the four formats. */
@@ -269,6 +271,64 @@ export const KEPT_ATTRIBUTES: ReadonlySet<string> = new Set([
   'spacing',
   'side',
 ]);
+
+/** What a kept `<animate>` may move: a shape's geometry, its line, its opacity and its visibility. */
+const MOVED_ATTRIBUTES: ReadonlySet<string> = new Set([
+  'd',
+  'points',
+  'x',
+  'y',
+  'x1',
+  'y1',
+  'x2',
+  'y2',
+  'cx',
+  'cy',
+  'r',
+  'rx',
+  'ry',
+  'width',
+  'height',
+  'opacity',
+  'fill-opacity',
+  'stroke-opacity',
+  'stroke-width',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'visibility',
+]);
+
+/** Numbers, path letters and words: no bracket, colon, quote or `#`, so no url, script or colour. */
+const MOTION_VALUES = /^[0-9A-Za-z\s.,;+-]*$/;
+const MOTION_NUMBERS = /^[0-9\s.,;]*$/;
+
+/** The attributes of a kept `<animate>` and the values each may hold. */
+const MOTION_ATTRIBUTES: ReadonlyMap<string, (value: string) => boolean> = new Map([
+  ['attributeName', (value: string) => MOVED_ATTRIBUTES.has(value)],
+  ['values', (value: string) => MOTION_VALUES.test(value)],
+  ['from', (value: string) => MOTION_VALUES.test(value)],
+  ['to', (value: string) => MOTION_VALUES.test(value)],
+  ['dur', (value: string) => /^[0-9]+(\.[0-9]+)?(ms|s)$/.test(value)],
+  ['repeatCount', (value: string) => /^(indefinite|[0-9]+(\.[0-9]+)?)$/.test(value)],
+  ['calcMode', (value: string) => /^(discrete|linear|paced|spline)$/.test(value)],
+  ['keyTimes', (value: string) => MOTION_NUMBERS.test(value)],
+  ['keySplines', (value: string) => MOTION_NUMBERS.test(value)],
+  ['fill', (value: string) => value === 'freeze' || value === 'remove'],
+]);
+
+/**
+ * True for an `<animate>` that only moves its own shape on a clock. One attribute off the list
+ * (an `href` to another element, a `begin` on an event) refuses the whole element, since the
+ * element without it would do something else.
+ */
+export function isPlainMotion(element: SvgElement): boolean {
+  return (
+    element.name === 'animate' &&
+    element.children.every((child) => child.kind === 'text' && child.text.trim() === '') &&
+    element.attributes.some(([name]) => name === 'attributeName') &&
+    element.attributes.every(([name, value]) => MOTION_ATTRIBUTES.get(name)?.(value) === true)
+  );
+}
 
 /** A file that does not parse (4.7): the sentence is the seller's, the caller's words when given. */
 export class LogoBrokenError extends Error {
@@ -681,9 +741,13 @@ function imageHrefOf(element: SvgElement): string | undefined {
  * children; every other element leaves with its subtree and is recorded; a `<style>` whose text
  * imports or reaches out leaves too (its rules drew colours, so it counts as a draw); an `image`
  * stays only with a raster data URI href (docs/archive/rounds/VECTOR.md 4.2) and leaves as a draw otherwise;
- * words stay inside `title`, `desc`, `style` and the text elements (item 32).
+ * words stay inside `title`, `desc`, `style` and the text elements (item 32). With `motion` an
+ * `<animate>` that `isPlainMotion` passes stays; every other animation element leaves.
  */
-export function sanitizeTree(root: SvgElement): {
+export function sanitizeTree(
+  root: SvgElement,
+  options: Pick<SanitizeOptions, 'motion'> = {},
+): {
   root: SvgElement;
   removed: string[];
   draws: boolean;
@@ -716,6 +780,10 @@ export function sanitizeTree(root: SvgElement): {
           continue;
         }
         children.push(walk(child));
+        continue;
+      }
+      if (options.motion === true && isPlainMotion(child)) {
+        children.push({ ...child, children: [] });
         continue;
       }
       if (!KEPT_ELEMENTS.has(child.name)) {
@@ -771,7 +839,7 @@ export function sanitizeLogoSvg(
   let walked: ReturnType<typeof sanitizeTree>;
   try {
     parsed = parseSvg(text);
-    walked = sanitizeTree(parsed);
+    walked = sanitizeTree(parsed, options);
   } catch (error) {
     // the parser's and the walk's refusals carry the default sentence; the caller's words replace it
     if (error instanceof LogoBrokenError) throw broken(error.detail ?? error.message);

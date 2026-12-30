@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "1/1",
-    "gap": 72,
-    "align": "center"
+    "ratio": "5/7"
   },
   "slots": {
     "left": [
@@ -19,24 +17,24 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "Machine translation has a reputation for low quality. GT needs to be seen as high quality. The product delivers native-level translation quality at high speed, and the brand has to communicate that on every surface, at every size, and in every script.",
+        "text": "Machine translation is known for low quality. General Translation delivers native-level translation at high speed, and every surface has to show it.",
         "role": "lead"
       }
     ],
     "right": [
       {
         "id": "dia1",
-        "alt": "Machine translation as perceived and GT placed on a quality and speed field",
         "type": "dia",
         "fit": {
           "viewBox": [
             0,
             0,
-            620,
-            400
+            731,
+            642
           ]
         },
-        "svg": "<svg class=\"dia\" viewBox=\"0 0 620 400\" aria-label=\"Machine translation as perceived and GT placed on a quality and speed field\">\n          <rect x=\"150\" y=\"40\" width=\"460\" height=\"300\" fill=\"none\" class=\"hair\" stroke-width=\"1\"></rect>\n          <text x=\"130\" y=\"52\" text-anchor=\"end\">Native level</text>\n          <text x=\"130\" y=\"340\" text-anchor=\"end\">Low quality</text>\n          <text x=\"150\" y=\"372\">Slow</text>\n          <text x=\"610\" y=\"372\" text-anchor=\"end\">Fast</text>\n          <path d=\"M550 85.5 V294.5\" class=\"mid\" stroke-width=\"1\" fill=\"none\"></path>\n          <rect x=\"544.5\" y=\"74.5\" width=\"11\" height=\"11\" fill=\"var(--ink)\"></rect>\n          <use href=\"#gt-mark\" x=\"499.94\" y=\"69.96\" width=\"30.26\" height=\"19.24\" fill=\"var(--ink)\"></use>\n          <rect x=\"544.5\" y=\"294.5\" width=\"11\" height=\"11\" fill=\"var(--ink)\"></rect>\n          <text x=\"530\" y=\"307\" text-anchor=\"end\">Machine translation as perceived</text>\n        </svg>"
+        "svg": "<svg class=\"dia\" viewBox=\"0 0 731 642\" aria-label=\"Machine translation as people see it and General Translation, both fast, at the bottom and the top of a quality scale\">\n          <rect x=\"0.5\" y=\"0.5\" width=\"730\" height=\"600\" fill=\"none\" class=\"hair\" stroke-width=\"1\"></rect>\n          <path d=\"M0.5 150.5 H730.5 M0.5 300.5 H730.5 M0.5 450.5 H730.5\" class=\"hair\" stroke-width=\"1\" fill=\"none\"></path>\n          <text x=\"24\" y=\"42\">Native level</text>\n          <text x=\"24\" y=\"580\">Low quality</text>\n          <text x=\"0\" y=\"636\">Slow</text>\n          <text x=\"731\" y=\"636\" text-anchor=\"end\">Fast</text>\n          <path d=\"M650.5 118 V520\" class=\"ink\" stroke-width=\"1.5\" fill=\"none\"></path>\n          <use href=\"#gt-mark\" x=\"602.5\" y=\"26\" width=\"96\" height=\"96\" fill=\"var(--ink)\"></use>\n          <text class=\"lab\" x=\"578\" y=\"84\" text-anchor=\"end\" style=\"font-size:32px\">General Translation</text>\n          <rect x=\"639.5\" y=\"514.5\" width=\"22\" height=\"22\" fill=\"var(--ink)\"></rect>\n          <text class=\"lab\" x=\"612\" y=\"536\" text-anchor=\"end\" style=\"font-size:32px\">Machine translation</text>\n        </svg>",
+        "alt": "Machine translation as people see it and General Translation, both fast, at the bottom and the top of a quality scale"
       }
     ]
   }

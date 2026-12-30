@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "4/8",
-    "gap": 72,
-    "align": "center"
+    "ratio": "4/8"
   },
   "slots": {
     "left": [
@@ -19,15 +17,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "These three crops are shown at 1.4 times their size on a 1440px screen. The hairline under the header, the rail and the arms of the cross are 1px on the site, and at this size each line is visible on its own.",
-        "measure": 56
-      },
-      {
-        "id": "p2",
-        "type": "paragraph",
-        "text": "The install panel is from the docs. Its plate is light in light mode and near-black in dark mode, and the deck's own code panel rule does not apply to it.",
-        "role": "cap",
-        "measure": 56
+        "text": "These crops are 1.4 times their size on the site, so each 1 pixel line is visible."
       }
     ],
     "right": [
@@ -49,7 +39,7 @@
                 "type": "shot",
                 "asset": "detail-nav-mark",
                 "fit": "width",
-                "caption": "The navigation bar carries the mark and four text links and is closed by one hairline, where the left page rail starts.",
+                "caption": "One hairline closes the navigation bar.",
                 "captionSize": 15
               }
             ]
@@ -66,7 +56,7 @@
                 "type": "shot",
                 "asset": "detail-cross",
                 "fit": "width",
-                "caption": "A registration cross marks the point where the left rail meets the rule that closes the hero band.",
+                "caption": "A cross marks where the rail meets the hero.",
                 "captionSize": 15
               }
             ]
@@ -83,7 +73,7 @@
                 "type": "shot",
                 "asset": "detail-code-panel",
                 "fit": "width",
-                "caption": "The install panel keeps the package manager tabs on a plate above the code and marks the active tab with a short underline.",
+                "caption": "A short underline marks the active tab.",
                 "captionSize": 15
               }
             ]
@@ -91,5 +81,8 @@
         ]
       }
     ]
+  },
+  "html": {
+    "css": ".cols > .composite { align-content: center; }"
   }
 }

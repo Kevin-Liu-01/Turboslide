@@ -245,50 +245,35 @@ describe('templates and deck heads', () => {
     expect([b, a].sort(byNewest).map((head) => head.id)).toEqual(['a', 'b']);
   });
 
-  it('the committed GT template record names an assets folder that exists and 95 slides', () => {
+  it('the committed GT template record names an assets folder that exists and 81 slides', () => {
     const template = readTemplate(REPO_TEMPLATE);
     expect(template.record.id).toBe('gt-brand');
-    expect(template.record.sections.reduce((sum, section) => sum + section.slides, 0)).toBe(95);
+    expect(template.record.sections.reduce((sum, section) => sum + section.slides, 0)).toBe(81);
     expect(existsSync(join(REPO_TEMPLATE, template.record.assets))).toBe(true);
     expect(existsSync(join(REPO_TEMPLATE, template.record.deck))).toBe(true);
     expect(template.record.archetypes.map((entry) => entry.id)).toContain('rows');
   });
 });
 
-/** The seven speed mark slides of the Prototemplate deck; the template draws their marks as diagram blocks. */
-const SPEED_SLIDES = [
-  'speed-ascii',
-  'speed-dithered',
-  'speed-double-cut',
-  'speed-livery',
-  'speed-lockup',
-  'speed-monogram',
-  'speed-plate',
-];
-
-describe('the committed GT template is the 95 slide import', () => {
-  // decks/templates/gt-brand is the Prototemplate deck imported on 2026-10-02 (docs/NEXT.md 4.1.3
-  // item 24; round1/build/b4.md); decks/gt-brand keeps the 85 slide deck, so production's stored
-  // copy and a fresh store's seed stay the same (question 29). The template names the seed deck's
-  // assets folder, so every twin it names lives there. Every slide is typed: the seven speed mark
-  // slides draw their marks as diagram blocks (b4.md correction 5). The chain's import of the live
-  // deck keeps them as html blocks until the importer maps an inline svg (b4.md request 6).
+describe('the committed GT template is the built in brand deck', () => {
+  // decks/templates/gt-brand carries the slides of decks/gt-brand and names its assets folder, so
+  // a new deck from the template opens as the deck people see at /deck/gt-brand.
   const templateManifest = readJsonFile<Manifest>(join(REPO_TEMPLATE, 'deck.json'));
   const deckManifest = readJsonFile<Manifest>(join(REPO_DECK, 'deck.json'));
 
-  it('holds 95 slides with no html block, and the speed mark slides draw diagram blocks', () => {
+  it('holds the 81 slides of the seed deck, in its sections, with no html block', () => {
     const files = slideFiles(join(REPO_TEMPLATE, 'slides'));
-    expect(files.length).toBe(95);
-    expect(slideFiles(join(REPO_DECK, 'slides')).length).toBe(85);
+    expect(files.length).toBe(81);
+    expect(files).toEqual(slideFiles(join(REPO_DECK, 'slides')));
+    for (const file of files)
+      expect(readFileSync(join(REPO_TEMPLATE, 'slides', file), 'utf8'), file).toBe(
+        readFileSync(join(REPO_DECK, 'slides', file), 'utf8'),
+      );
+    expect(templateManifest.sections).toEqual(deckManifest.sections);
     const withHtml = files
       .filter((file) => countBlocks(readJsonFile(join(REPO_TEMPLATE, 'slides', file)), 'html') > 0)
       .map((file) => file.replace(/\.json$/, ''));
     expect(withHtml).toEqual([]);
-    for (const id of SPEED_SLIDES)
-      expect(
-        countBlocks(readJsonFile(join(REPO_TEMPLATE, 'slides', `${id}.json`)), 'dia'),
-        id,
-      ).toBeGreaterThan(0);
   });
 
   it('names every twin under the seed deck and every section count in template.json', () => {
@@ -305,7 +290,7 @@ describe('the committed GT template is the 95 slide import', () => {
     );
   });
 
-  it('deck.create over the committed record yields 95 slides, every asset twin and no html block', () => {
+  it('deck.create over the committed record yields 81 slides, every asset twin and no html block', () => {
     const scratch = mkdtempSync(join(tmpdir(), 'turboslide-gt-template-'));
     const decks = join(scratch, 'decks');
     mkdirSync(join(decks, 'templates'), { recursive: true });
@@ -321,7 +306,7 @@ describe('the committed GT template is the 95 slide import', () => {
       );
       expect(result.revision).toBe(0);
       expect(result.counts).toEqual({
-        slides: 95,
+        slides: 81,
         sections: 8,
         assets: Object.keys(templateManifest.assets).length,
       });

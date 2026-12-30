@@ -109,11 +109,11 @@ describe('the blank template draws a plain slide (B4a)', () => {
     }
   });
 
-  it('keeps the frame and the counter for the GT template, a General Translation deck without a kit', () => {
+  it('keeps the frame and the counter for the GT template, whose kit sets its typeface and colors alone', () => {
     const gt = loadTemplate('gt-brand');
     expect(gt.deck.theme).toBe('general-translation');
-    expect(gt.deck.brand).toBeUndefined();
-    expect(themeCss(gt.deck)).toBe('');
+    expect(Object.keys(gt.deck.brand ?? {}).sort()).toEqual(['colors', 'fonts']);
+    expect(themeCss(gt.deck)).toContain('--display:');
     expect(deckCounter(gt.deck)).toBe('on');
   });
 });

@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "5/7",
-    "gap": 72,
-    "align": "center"
+    "ratio": "5/7"
   },
   "slots": {
     "left": [
@@ -19,8 +17,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "Every page uses these measurements, so a new page can be checked against them.",
-        "measure": 56
+        "text": "Every page uses these measurements."
       },
       {
         "id": "dia1",
@@ -49,49 +46,49 @@
             "icon": {
               "name": "view-columns"
             },
-            "value": "The ruled column is 1104px wide, with one hairline rail at each edge and nothing outside it."
+            "value": "1104 pixels wide, with one hairline rail at each edge."
           },
           {
             "key": "Navigation",
             "icon": {
               "name": "bars-3"
             },
-            "value": "The navigation bar is 58px tall and uses the same column."
+            "value": "58 pixels tall, on the same column."
           },
           {
             "key": "Cross",
             "icon": {
               "name": "plus"
             },
-            "value": "A 9px registration cross with 1px arms sits at every point where a seam meets a rail."
+            "value": "9 pixels, wherever a line meets a rail."
           },
           {
             "key": "Breakpoint",
             "icon": {
               "name": "device-phone-mobile"
             },
-            "value": "The layout has one breakpoint, 1023px. Below it every row is one column and hairlines stay 1px."
+            "value": "Ruled rows become one column at 1023 pixels."
           },
           {
             "key": "Hero type",
             "icon": {
               "name": "language"
             },
-            "value": "The hero type has its own threshold at 720px, below which it is fixed at 2.5rem."
+            "value": "2.1rem to 2.7rem below 720 pixels."
           },
           {
             "key": "Hatch",
             "icon": {
               "name": "squares-2x2"
             },
-            "value": "A hatch strip, 45 degree hairlines every 8px, separates rows where the topic changes."
+            "value": "45 degree hairlines every 8 pixels, between topics."
           },
           {
             "key": "Seam",
             "icon": {
               "name": "arrows-right-left"
             },
-            "value": "The slide-to-compare handle is the doubled line in CSS: two 1px borders and one grip element."
+            "value": "The compare handle is the doubled line."
           }
         ]
       }

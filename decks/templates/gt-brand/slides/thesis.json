@@ -1,7 +1,31 @@
 {
   "schemaVersion": 1,
   "id": "thesis",
-  "kind": "statement",
-  "big": "Every product in every language",
-  "measure": 22
+  "kind": "content",
+  "layout": {
+    "type": "freeform"
+  },
+  "slots": {
+    "main": [
+      {
+        "id": "heading",
+        "type": "heading",
+        "level": "big",
+        "text": "Every product\nin every\nlanguage",
+        "typography": {
+          "size": 200,
+          "weight": 500,
+          "tracking": -0.05,
+          "leading": 0.9
+        },
+        "pos": {
+          "x": 128,
+          "y": 245,
+          "w": 1188.9,
+          "h": 540,
+          "z": 0
+        }
+      }
+    ]
+  }
 }

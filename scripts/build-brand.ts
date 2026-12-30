@@ -40,7 +40,7 @@
 // circle), icons/icon-mono-512.png (`monochrome`, the mark as alpha), icons/icon-dark-192.png and
 // icon-dark-512.png (the paper plate, the inverse of the manifest icons), manifest.webmanifest
 // (start_url /home, the paper colours), robots.txt, og/turboslide.png (the card),
-// brand/mood-earth-{dark,light}.jpg (the mood picture of site.ts MOOD_PICTURES, from the GT deck),
+// brand/mood-earth-{dark,light}.jpg (the mood picture of site.ts MOOD_PICTURES),
 // brand/{hero,figure,notfound}-{dark,light}.png and brand/og-screen-{dark,light}.png (the twins),
 // brand/cover/gt-brand-dark-<hash>.png (the GT template card's cover on /decks),
 // brand-manifest.json; and under packages/theme/brand the SVG sources (mark.svg, the master

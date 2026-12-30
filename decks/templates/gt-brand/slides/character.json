@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "5/7",
-    "gap": 72,
-    "align": "center"
+    "ratio": "5/7"
   },
   "slots": {
     "left": [
@@ -19,15 +17,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "The brand is both creative and technically rigorous. It delivers on time, exceeds the specification, and stays aware of what customers value.",
-        "measure": 56
-      },
-      {
-        "id": "p2",
-        "type": "paragraph",
-        "text": "These readings come from the shipped system and will be confirmed or adjusted in the identity project.",
-        "role": "cap",
-        "measure": 56
+        "text": "The brand is creative and technically rigorous. It exceeds the specification and stays aware of what customers value."
       }
     ],
     "right": [

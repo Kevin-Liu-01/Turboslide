@@ -28,8 +28,8 @@ const CHECKOUT =
   process.env.TURBOSLIDE_PROTOTEMPLATE_DECK ?? '/Users/kevinliu/repos/Prototemplate/deck';
 
 /**
- * The Prototemplate commit decks/gt-brand was imported from: the last commit to touch the deck
- * before the import of 2026-09-13 (gt-brand/import-report.json `importedAt`). Its import gives
+ * The Prototemplate commit decks/fixture/brand-2026-09 was imported from: the last commit to touch the deck
+ * before the import of 2026-09-13 (docs/gslides-parity/round1/build/b4.md). Its import gives
  * gt-brand's slide ids, sections and import-ids.json exactly; the parent of d0f6c7e9 does not
  * (95 slides against gt-brand's 85).
  */
@@ -575,7 +575,16 @@ const SPEED_MARK_SLIDES = [
 describe.skipIf(!hasDeck)('the Prototemplate deck gt-brand came from', () => {
   const out = mkdtempSync(join(tmpdir(), 'turboslide-import-'));
   afterAll(() => rmSync(out, { recursive: true, force: true }));
-  const seed = join(import.meta.dirname, '..', '..', '..', '..', 'decks', 'gt-brand');
+  const seed = join(
+    import.meta.dirname,
+    '..',
+    '..',
+    '..',
+    '..',
+    'decks',
+    'fixture',
+    'brand-2026-09',
+  );
 
   it(`imports ${GT_BRAND_SOURCE} as gt-brand: 85 slides in 8 sections with no html block, its ids and sections`, () => {
     const report = importDeck({
@@ -613,7 +622,7 @@ describe.skipIf(!hasDeck)('the Prototemplate deck gt-brand came from', () => {
     expect(Object.keys(deck.assets).length).toBeGreaterThan(100);
     expect(existsSync(join(out, 'gt-brand/slides/content-rule.json'))).toBe(true);
     expect(existsSync(join(out, 'gt-brand/import-report.json'))).toBe(true);
-    // the committed seed deck is this import: the same slides in the same sections, the same ids
+    // the frozen sample deck is this import: the same slides in the same sections, the same ids
     const committed = JSON.parse(readFileSync(join(seed, 'deck.json'), 'utf8')) as Sections;
     expect(deck.sections.map((s) => [s.id, s.slideIds])).toEqual(
       committed.sections.map((s) => [s.id, s.slideIds]),

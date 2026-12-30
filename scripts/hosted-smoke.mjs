@@ -22,7 +22,7 @@
 // rows join: `deck.info` over /api/actions carries `counts.snapshots` on the Blob store, and, with
 // `--export-batch`, the batched Perfect export of the deck runs to its end (the plan, every batch
 // in turn, the merge) and the row records the batch count, each batch's time, the merge's time
-// and its peak memory. The GT deck's 85 slides are two batches at the size of 60; pass
+// and its peak memory. The GT deck's 81 slides are two batches at the size of 60; pass
 // `--slides <n>` to export the first n slides of the play list instead. The export row can take
 // several minutes; the timeout of its requests is 15 minutes.
 //
@@ -760,8 +760,8 @@ function securityChecks(base, deck, args) {
     });
   }
   rows.push({
-    name: 'json asset attachment',
-    path: `/decks/${deck}/assets/${args.jsonAsset ?? 'liquid-metal-diamond.recipe.json'}`,
+    name: 'svg asset attachment',
+    path: `/decks/${deck}/assets/${args.jsonAsset ?? 'armillary-dark.svg'}`,
     expect:
       'a 200 attachment with nosniff and a sandboxing policy, or 404 when the deck has no such file',
     pass: (r) =>

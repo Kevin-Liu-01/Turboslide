@@ -1,37 +1,51 @@
 {
   "schemaVersion": 1,
   "id": "closing",
-  "kind": "closing",
-  "picture": {
-    "asset": "opener-closing",
-    "fit": "cover"
+  "kind": "content",
+  "layout": {
+    "type": "freeform"
   },
-  "plate": {
-    "side": "upper-left",
-    "maxWidth": 720,
-    "blocks": [
+  "slots": {
+    "main": [
       {
-        "id": "h",
+        "id": "stone",
+        "type": "material",
+        "materialId": "glyph:carved-writing",
+        "uniforms": {
+          "u_word": "japanese",
+          "u_followAccent": 1
+        },
+        "anchor": 900,
+        "alt": "The Japanese word for words, cut in stone",
+        "asset": "carved-japanese",
+        "pos": {
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "z": 0
+        }
+      },
+      {
+        "id": "heading",
         "type": "heading",
-        "level": "big",
-        "text": "Every product in every language"
-      },
-      {
-        "id": "p1",
-        "type": "paragraph",
-        "text": "generaltranslation.com, prototemplate.com, glyphfield.com",
-        "measure": 56,
-        "marginTop": 14
-      },
-      {
-        "id": "credit",
-        "type": "credit",
-        "text": "Material: Singularity, a Prototemplate direction"
+        "level": "h1",
+        "text": "Every product\nin every language",
+        "typography": {
+          "size": 128,
+          "weight": 500,
+          "tracking": -0.045,
+          "leading": 0.9
+        },
+        "pos": {
+          "x": 131,
+          "y": 548.6,
+          "w": 973.2,
+          "h": 230.4,
+          "z": 1
+        }
       }
     ]
   },
-  "mark": {
-    "w": 138,
-    "h": 88
-  }
+  "title": "Every productin every language"
 }

@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "4/8",
-    "gap": 72,
-    "align": "center"
+    "ratio": "4/8"
   },
   "slots": {
     "left": [
@@ -19,7 +17,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "Engineers use GT and executives buy it. Most users see GT in code before they see the website."
+        "text": "Engineers use General Translation and executives buy it. Most users meet it in code first."
       },
       {
         "id": "dia1",
@@ -33,35 +31,35 @@
       {
         "id": "rows",
         "type": "rows",
-        "key": 180,
+        "key": 200,
         "items": [
           {
             "key": "Users",
             "icon": {
               "name": "user-group"
             },
-            "value": "Users are engineering and growth teams at scaling startups."
+            "value": "Engineering and growth teams at scaling startups use it."
           },
           {
             "key": "Buyers",
             "icon": {
               "name": "briefcase"
             },
-            "value": "Buyers are technical and product executives who need consistency, security, and a review process they can defend."
+            "value": "Technical and product executives need consistency, security and review."
           },
           {
             "key": "Customers",
             "icon": {
               "name": "building-office-2"
             },
-            "value": "Auth0 translates its docs. Sierra translates marketing and sales material. Ramp translates its core dashboard."
+            "value": "Cursor, Ramp, Sierra, Partiful and Profound run it in production."
           },
           {
             "key": "Competition",
             "icon": {
               "name": "scale"
             },
-            "value": "Legacy translation management systems bill per seat and cover only part of the stack."
+            "value": "Older translation management systems bill per seat and cover part of the stack."
           }
         ]
       }

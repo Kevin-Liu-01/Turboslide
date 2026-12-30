@@ -6,7 +6,7 @@
 // same lineage as V8's (cbrt, used only by DSSIM, is libm's CORE-MATH port); this file is where
 // that claim is measured.
 //
-// Inputs. The deck's fifteen two-tone assets (decks/gt-brand/deck.json, treatment.kind
+// Inputs. The deck's fifteen two-tone assets (decks/fixture/brand-2026-09/deck.json, treatment.kind
 // 'two-tone') are run from their recorded parameters. Their source photographs and renders are
 // not in the repository (the `scratchpad/photo` copies named in Asset.source were cleared on
 // 2026-09-10, slides report), so the input for each asset is its own dark twin JPEG at 1600 by
@@ -43,7 +43,7 @@ import type { TwoToneParams } from './two-tone.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..', '..');
-const DECK_DIR = join(REPO, 'decks', 'gt-brand');
+const DECK_DIR = join(REPO, 'decks', 'fixture', 'brand-2026-09');
 const FIXTURES = join(HERE, '..', 'fixtures');
 const REPORT_DIR = join(REPO, '.turboslide', 'parity');
 const SOURCES = process.env.TURBOSLIDE_TWO_TONE_SOURCES;

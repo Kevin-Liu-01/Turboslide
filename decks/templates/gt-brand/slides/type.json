@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "5/7",
-    "gap": 72,
-    "align": "center"
+    "ratio": "5/7"
   },
   "slots": {
     "left": [
@@ -19,15 +17,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "Inter is the one typeface for display, interface and text, loaded as one variable file with an optical size axis. Headings use weight 500 at most. Long-form text and documentation are set at weight 400. Monospace is used only for code, tokens, and technical labels.",
-        "measure": 56
-      },
-      {
-        "id": "p2",
-        "type": "paragraph",
-        "text": "This is the working typeface going into the identity project. It is not a final decision. Alternatives remain open if they cover the required scripts.",
-        "role": "cap",
-        "measure": 56
+        "text": "Katagami Text sets display, interface and text. Headings stop at weight 500, and long text uses weight 400. Monospace is for code."
       }
     ],
     "right": [
@@ -42,9 +32,14 @@
           700,
           800
         ],
-        "sample": "Inter",
-        "textRow": "Long-form reading, documentation, captions, table cells."
+        "sample": "Katagami"
       }
     ]
+  },
+  "ext": {
+    "import": {
+      "css": ".ts-x-type .spec { height: 100%; justify-content: space-between; }\n.ts-x-type .spec .w { font-size: 74px; white-space: nowrap; line-height: 1; letter-spacing: -0.035em; }",
+      "scope": "s15"
+    }
   }
 }

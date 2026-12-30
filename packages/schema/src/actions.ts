@@ -1295,7 +1295,7 @@ export const ACTIONS: Readonly<Record<ActionId, ActionSpec>> = {
       from: slugSchema
         .optional()
         .describe(
-          "A template id of the index (template.list): 'blank' writes one title slide in the Simple theme; 'gt-brand' copies the General Translation brand deck (95 slides, 8 sections, the assets); a saved template copies its folder. The deployment default (template.list `default`) when absent",
+          "A template id of the index (template.list): 'blank' writes one title slide in the Simple theme; 'gt-brand' copies the General Translation brand deck (81 slides, 8 sections, the assets); a saved template copies its folder. The deployment default (template.list `default`) when absent",
         ),
       id: slugSchema
         .optional()

@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "5/7",
-    "gap": 72,
-    "align": "center"
+    "ratio": "5/7"
   },
   "slots": {
     "left": [
@@ -17,52 +15,9 @@
         "text": "The name"
       },
       {
-        "id": "group",
-        "type": "composite",
-        "tracks": "1fr",
-        "gap": 0,
-        "cells": [
-          {
-            "blocks": [
-              {
-                "id": "p1",
-                "type": "paragraph",
-                "text": "The name General Translation was chosen for three reasons, in priority order.",
-                "measure": 56
-              }
-            ]
-          },
-          {
-            "blocks": [
-              {
-                "id": "p2",
-                "type": "paragraph",
-                "text": "The first is ambition. As with General Motors or General Electric, the name signals the intent to be the leading company in the category.",
-                "measure": 56
-              }
-            ]
-          },
-          {
-            "blocks": [
-              {
-                "id": "p3",
-                "type": "paragraph",
-                "text": "The second is generality. General AI models understand context and follow instructions better than specialized translation models.",
-                "measure": 56
-              }
-            ]
-          },
-          {
-            "blocks": [
-              {
-                "id": "p4",
-                "type": "paragraph",
-                "text": "The third is distinction. Most other localization companies have names beginning with L.",
-                "measure": 56
-              }
-            ]
-          }
-        ]
+        "id": "p1",
+        "type": "paragraph",
+        "text": "The name states the intent to lead a category, as General Motors and General Electric did. Most other localization companies have names that begin with L."
       },
       {
         "id": "logos",
@@ -93,24 +48,19 @@
           {
             "key": "General Translation",
             "icon": {
-              "name": "building-office-2",
-              "color": "info"
+              "name": "building-office-2"
             },
-            "value": "The company."
-          },
-          {
-            "key": "GT",
-            "value": "The short form and the mark."
+            "value": "The company. Text always writes it in full."
           },
           {
             "key": "gt",
             "icon": {
               "name": "command-line"
             },
-            "value": "The open-source library and CLI."
+            "value": "The open-source library and the CLI."
           },
           {
-            "key": "gt-⁠next, gt-⁠react, gt-⁠vue, gt-⁠node, gt-⁠python",
+            "key": "gt-⁠next, gt-⁠react, gt-⁠vue, gt-⁠node, gt-⁠flask",
             "icon": {
               "name": "cube"
             },
@@ -121,31 +71,34 @@
             "icon": {
               "name": "bolt"
             },
-            "value": "The AI agent product."
+            "value": "The AI agent."
           },
           {
             "key": "generaltranslation.com",
             "icon": {
               "name": "globe-alt"
             },
-            "value": "The domain."
+            "value": "The website."
           },
           {
             "key": "prototemplate.com",
             "icon": {
               "name": "beaker"
             },
-            "value": "The design lab and the brand handoff site."
+            "value": "The brand and design lab."
           },
           {
             "key": "glyphfield.com",
             "icon": {
               "name": "wrench-screwdriver"
             },
-            "value": "The companion tooling site."
+            "value": "The design tools."
           }
         ]
       }
     ]
+  },
+  "html": {
+    "css": ".cols > .stack > .lineage { grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: auto; width: 100%; }\n.lineage .plate { width: auto; height: 128px; }\n.lineage .plate img { height: 76px; width: auto; }\n.lineage .plate svg { width: 76px; height: 76px; }"
   }
 }

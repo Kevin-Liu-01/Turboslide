@@ -25776,7 +25776,7 @@
           "description": "The deck title; the id is its slug unless `id` is given"
         },
         "from": {
-          "description": "A template id of the index (template.list): 'blank' writes one title slide in the Simple theme; 'gt-brand' copies the General Translation brand deck (95 slides, 8 sections, the assets); a saved template copies its folder. The deployment default (template.list `default`) when absent",
+          "description": "A template id of the index (template.list): 'blank' writes one title slide in the Simple theme; 'gt-brand' copies the General Translation brand deck (81 slides, 8 sections, the assets); a saved template copies its folder. The deployment default (template.list `default`) when absent",
           "type": "string",
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
         },
@@ -53422,7 +53422,7 @@
             "description": "The deck title; the id is its slug unless `id` is given"
           },
           "from": {
-            "description": "A template id of the index (template.list): 'blank' writes one title slide in the Simple theme; 'gt-brand' copies the General Translation brand deck (95 slides, 8 sections, the assets); a saved template copies its folder. The deployment default (template.list `default`) when absent",
+            "description": "A template id of the index (template.list): 'blank' writes one title slide in the Simple theme; 'gt-brand' copies the General Translation brand deck (81 slides, 8 sections, the assets); a saved template copies its folder. The deployment default (template.list `default`) when absent",
             "type": "string",
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },

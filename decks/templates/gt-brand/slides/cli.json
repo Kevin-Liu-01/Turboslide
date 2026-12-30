@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "5/7",
-    "gap": 72,
-    "align": "center"
+    "ratio": "5/7"
   },
   "slots": {
     "left": [
@@ -19,8 +17,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "The CLI is the gt package, the same name as the library family. Four commands and one component take a project from a fresh install to a production build in every configured locale. The same CLI also translates JSON, YAML, Markdown, and MDX files in projects that do not use the libraries.",
-        "measure": 56
+        "text": "Four commands and one component take a project from install to a build in every locale. The CLI also translates JSON, YAML, Markdown and MDX files."
       },
       {
         "id": "code",
@@ -45,35 +42,35 @@
             "icon": {
               "name": "cube"
             },
-            "value": "gt-next runs in the app and gt is the CLI, installed as a dev dependency."
+            "value": "gt-next runs in the app, and gt is the CLI."
           },
           {
             "key": "Configure",
             "icon": {
               "name": "cog-6-tooth"
             },
-            "value": "The setup wizard detects the framework, writes gt.config.json, and can create the credentials."
+            "value": "The wizard detects the framework and writes gt.config.json."
           },
           {
             "key": "Wrap",
             "icon": {
               "name": "code-bracket"
             },
-            "value": "Text is wrapped in T where it is written. Var marks the values that are left as they are."
+            "value": "T wraps text where it is written. Var marks values that stay as they are."
           },
           {
             "key": "Translate",
             "icon": {
               "name": "language"
             },
-            "value": "The translate command writes every configured locale into the project, ready to build."
+            "value": "The command writes every locale into the project."
           },
           {
             "key": "Build",
             "icon": {
               "name": "rocket-launch"
             },
-            "value": "In CI the same command runs before the build, so every locale ships with the deploy."
+            "value": "CI runs the same command before the build."
           }
         ]
       }

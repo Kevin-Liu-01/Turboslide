@@ -23,7 +23,7 @@ import { openMenu } from './open-menu';
 const ROOT = join(import.meta.dirname, '..', '..', '..');
 const SOURCE = 'gt-brand';
 const COPY = `e2e-presence-${Date.now().toString(36)}`;
-const SLIDE = 'mood-compass';
+const SLIDE = 'mood-rosetta';
 
 type Participant = {
   clientId: string;

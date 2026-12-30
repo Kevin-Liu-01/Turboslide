@@ -47,7 +47,7 @@ import './decks-templates.css';
  * Blank carries Use for new presentations alone, which restores today's draft. The menus are the
  * template manager's (`gallery.manage`, server/template-manager.ts: the deployment admin, or
  * anyone on a checkout's open localhost); every other viewer's cards carry no menu button. On
- * General Translation's deployment the 85 slide GT brand deck is listed under Your organisation
+ * General Translation's deployment the GT brand deck is listed under Your organisation
  * under its own name, "General Translation brand deck", never as a Turboslide template. The
  * /decks strip's
  * link, `/decks#templates` and File > New > From template gallery point here (the requests to B1

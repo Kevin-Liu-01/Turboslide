@@ -1,34 +1,52 @@
 {
   "schemaVersion": 1,
   "id": "opener-prototemplate",
-  "kind": "opener",
-  "sectionId": "prototemplate-and-glyphfield",
-  "picture": {
-    "asset": "opener-prototemplate",
-    "fit": "cover"
+  "kind": "content",
+  "layout": {
+    "type": "freeform"
   },
-  "plate": {
-    "side": "lower-left",
-    "maxWidth": 740,
-    "blocks": [
+  "slots": {
+    "main": [
       {
-        "id": "h",
+        "id": "ground",
+        "type": "material",
+        "materialId": "glyph:metal-diamond",
+        "uniforms": {
+          "u_centerX": 1200,
+          "u_centerY": 344,
+          "u_width": 550
+        },
+        "anchor": 0,
+        "alt": "A diamond of liquid metal with two bands that flow through it, printed in ink dots",
+        "asset": "ground-metal",
+        "pos": {
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "z": 0
+        }
+      },
+      {
+        "id": "heading",
         "type": "heading",
-        "level": "big",
-        "text": "Prototemplate and Glyphfield"
-      },
-      {
-        "id": "p1",
-        "type": "paragraph",
-        "text": "This section covers prototemplate.com, the design lab and knowledge base, and glyphfield.com, the tooling behind it.",
-        "measure": 56,
-        "marginTop": 14
-      },
-      {
-        "id": "credit",
-        "type": "credit",
-        "text": "Material: liquid metal, Paper Shaders, rendered in Glyphfield"
+        "level": "h1",
+        "text": "Prototemplate",
+        "typography": {
+          "size": 168,
+          "weight": 500,
+          "tracking": -0.045,
+          "leading": 0.9
+        },
+        "pos": {
+          "x": 131,
+          "y": 627.8,
+          "w": 1019.8,
+          "h": 151.2,
+          "z": 1
+        }
       }
     ]
-  }
+  },
+  "title": "Prototemplate"
 }

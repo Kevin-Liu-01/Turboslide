@@ -3,12 +3,7 @@
   "id": "pages-a",
   "kind": "content",
   "layout": {
-    "type": "split",
-    "gap": 56,
-    "head": "single",
-    "body": {
-      "align": "center"
-    }
+    "type": "split"
   },
   "slots": {
     "head": [
@@ -28,13 +23,13 @@
             "assets": [
               "site-pricing"
             ],
-            "caption": "The pricing page sets the Starter and Enterprise cards on one shared seam under the hero rule, and the Enterprise card is the only surface with a dotted plate and an accent border."
+            "caption": "The two plans share one vertical line, and only Enterprise has a dotted ground."
           },
           {
             "assets": [
               "site-enterprise"
             ],
-            "caption": "The enterprise page pairs the headline column with a ruled customer list, one single-ink logo per row at a fixed cap height and the locale count on the right, and closes the band with a customer quote."
+            "caption": "Customers are ruled rows with one logo each and the number of locales."
           }
         ]
       }

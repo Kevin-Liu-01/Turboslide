@@ -252,7 +252,9 @@ describe('recipe resolution', () => {
 
 describe('the recipe key', () => {
   test('reproduces the digests deck.json records for the imported material openers', () => {
-    const deck = JSON.parse(readFileSync(join(REPO, 'decks/gt-brand/deck.json'), 'utf8')) as {
+    const deck = JSON.parse(
+      readFileSync(join(REPO, 'decks/fixture/brand-2026-09/deck.json'), 'utf8'),
+    ) as {
       assets: Record<string, Asset>;
     };
     for (const id of ['opener-prototemplate', 'opener-blog', 'opener-developer-experience']) {

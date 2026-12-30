@@ -32,7 +32,7 @@ import type { RenderOptions } from '../slide.ts';
 import { contentSlide, deck as testDeck } from './fixtures.ts';
 
 const REPO = resolve(import.meta.dirname, '../../../..');
-const GT_DIR = join(REPO, 'decks/gt-brand');
+const GT_DIR = join(REPO, 'decks/fixture/brand-2026-09');
 const FIXTURE_DIR = join(REPO, 'decks/fixture/gslides');
 const WALK_DIR = join(REPO, 'apps/cli/src/commands/__fixtures__/canvas-walk');
 const themes: Theme[] = ['light', 'dark'];

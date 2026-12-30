@@ -1,34 +1,51 @@
 {
   "schemaVersion": 1,
   "id": "opener-brand",
-  "kind": "opener",
-  "sectionId": "brand",
-  "picture": {
-    "asset": "opener-brand",
-    "fit": "cover"
+  "kind": "content",
+  "layout": {
+    "type": "freeform"
   },
-  "plate": {
-    "side": "lower-left",
-    "maxWidth": 740,
-    "blocks": [
+  "slots": {
+    "main": [
       {
-        "id": "h",
+        "id": "stone",
+        "type": "material",
+        "materialId": "glyph:carved-writing",
+        "uniforms": {
+          "u_word": "sumerian",
+          "u_followAccent": 1
+        },
+        "anchor": 900,
+        "alt": "The cuneiform sign eme, the Sumerian word for tongue and language, cut in stone",
+        "asset": "carved-sumerian",
+        "pos": {
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "z": 0
+        }
+      },
+      {
+        "id": "heading",
         "type": "heading",
-        "level": "big",
-        "text": "Brand"
-      },
-      {
-        "id": "p1",
-        "type": "paragraph",
-        "text": "This section covers the company, its values, its voice, the name, and the mark.",
-        "measure": 56,
-        "marginTop": 14
-      },
-      {
-        "id": "credit",
-        "type": "credit",
-        "text": "Material: Event Horizon, a Prototemplate direction"
+        "level": "h1",
+        "text": "Brand",
+        "typography": {
+          "size": 168,
+          "weight": 500,
+          "tracking": -0.045,
+          "leading": 0.9
+        },
+        "pos": {
+          "x": 131,
+          "y": 627.8,
+          "w": 446.1,
+          "h": 151.2,
+          "z": 1
+        }
       }
     ]
-  }
+  },
+  "title": "Brand"
 }

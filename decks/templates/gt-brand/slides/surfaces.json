@@ -6,9 +6,7 @@
     "type": "cols",
     "ratio": {
       "left": 390
-    },
-    "gap": 72,
-    "align": "center"
+    }
   },
   "slots": {
     "left": [
@@ -21,8 +19,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "The brand is live on these surfaces today. The surface index in the viewer, under Surfaces in the toolbar or the R key, lists each one with a preview and a link. [prototemplate.com](https://prototemplate.com) holds the brand directives and every exploration. [glyphfield.com](https://glyphfield.com) holds the design and motion tooling.",
-        "measure": 56
+        "text": "The brand is live on every surface here. Prototemplate holds the brand rules, and Glyphfield holds the design tools."
       }
     ],
     "right": [
@@ -74,19 +71,19 @@
             "ext": true
           },
           {
-            "key": "Report card",
+            "key": "Tools",
             "icon": {
-              "name": "clipboard-document-check"
+              "name": "wrench-screwdriver"
             },
-            "value": "[/report-card](https://generaltranslation.com/report-card)",
+            "value": "[/report-card](https://generaltranslation.com/report-card) and [/supported-locales](https://generaltranslation.com/supported-locales)",
             "ext": true
           },
           {
-            "key": "Blog and changelog",
+            "key": "Publications",
             "icon": {
               "name": "newspaper"
             },
-            "value": "[/blog](https://generaltranslation.com/blog)",
+            "value": "[/blog](https://generaltranslation.com/blog), [/atlas](https://generaltranslation.com/atlas) and [/kb](https://generaltranslation.com/kb)",
             "ext": true
           },
           {
@@ -110,7 +107,7 @@
             "icon": {
               "name": "chat-bubble-left-right"
             },
-            "value": "[x.com/generaltxn](https://x.com/generaltxn), [linkedin.com/company/generaltranslation](https://linkedin.com/company/generaltranslation), [github.com/generaltranslation/gt](https://github.com/generaltranslation/gt)",
+            "value": "[X](https://x.com/generaltxn), [LinkedIn](https://linkedin.com/company/generaltranslation), [GitHub](https://github.com/generaltranslation/gt)",
             "ext": true
           }
         ]

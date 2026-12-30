@@ -3,12 +3,7 @@
   "id": "inspirations",
   "kind": "content",
   "layout": {
-    "type": "split",
-    "gap": 56,
-    "head": "single",
-    "body": {
-      "align": "center"
-    }
+    "type": "split"
   },
   "slots": {
     "head": [
@@ -21,9 +16,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "The primary influence is International Style typography and grids, with Art Deco as a secondary influence. The visual vocabulary is Swiss grids, blueprints, and rectangular forms with no rounded corners. Water and the ocean are a recurring theme. The only texture is an ordered dither.",
-        "measure": 56,
-        "marginTop": 18
+        "text": "International Style type and grids come first, and Art Deco second. The vocabulary is Swiss grids, blueprints, water and square corners."
       }
     ],
     "body": [
@@ -79,12 +72,12 @@
             "label": "Olympic stamp, 1964"
           }
         ],
-        "more": "The list continues with Powers of Ten, vintage National Geographic maps, Borges' Library of Babel, NYRB Classics, and materialarchiv.ch."
+        "more": "Also Powers of Ten, National Geographic maps and Borges' Library of Babel."
       },
       {
         "id": "p2",
         "type": "paragraph",
-        "text": "The companies referenced for craft are Vercel, Resend, Stripe Press, Linear, and Cursor. The photographs come from Wikimedia Commons and are shown in grayscale.",
+        "text": "The photographs come from Wikimedia Commons and are shown in grayscale.",
         "role": "cap",
         "marginTop": 16
       }

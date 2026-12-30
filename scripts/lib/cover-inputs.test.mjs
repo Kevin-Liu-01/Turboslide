@@ -15,7 +15,7 @@ import { coverInputs } from './cover-inputs.mjs';
 
 const SEED = fileURLToPath(new URL(`../../decks/${GT_COVER.deck}`, import.meta.url));
 const SLIDE = `slides/${GT_COVER.slide}.json`;
-const PICTURE = 'assets/opener-brand-dark.jpg';
+const PICTURE = 'assets/blue-carved-sumerian-dark.webp';
 
 describe('the GT cover against its seed deck', () => {
   it('was rendered from the deck as it is now (run node scripts/build-brand.ts --cover otherwise)', () => {
@@ -40,7 +40,7 @@ describe('what the digest reads (coverInputs)', () => {
       SLIDE,
       'slides/title.json',
       PICTURE,
-      'assets/opener-brand-light.jpg',
+      'assets/blue-carved-sumerian-light.webp',
     ])
       copyFileSync(join(SEED, relative), join(dir, relative));
   });
@@ -77,7 +77,7 @@ describe('what the digest reads (coverInputs)', () => {
     const before = digest();
     const seen = new Set([before]);
     const slide = json(SLIDE);
-    write(SLIDE, { ...slide, plate: { ...slide.plate, maxWidth: slide.plate.maxWidth + 1 } });
+    write(SLIDE, { ...slide, title: `${slide.title} edited` });
     seen.add(digest());
     write(SLIDE, slide);
     expect(digest()).toBe(before);
@@ -91,7 +91,10 @@ describe('what the digest reads (coverInputs)', () => {
     const deck = json('deck.json');
     write('deck.json', {
       ...deck,
-      assets: { ...deck.assets, 'opener-brand': { ...deck.assets['opener-brand'], gamma: 1 } },
+      assets: {
+        ...deck.assets,
+        'carved-sumerian': { ...deck.assets['carved-sumerian'], gamma: 1 },
+      },
     });
     seen.add(digest());
     write('deck.json', { ...deck, theme: 'gt-ink-paper' });

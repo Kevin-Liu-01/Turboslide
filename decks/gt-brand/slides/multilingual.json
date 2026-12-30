@@ -3,76 +3,637 @@
   "id": "multilingual",
   "kind": "content",
   "layout": {
-    "type": "split",
-    "gap": 56,
-    "head": "single",
-    "body": {
-      "align": "center"
-    }
+    "type": "freeform"
   },
   "slots": {
-    "head": [
+    "main": [
       {
-        "id": "h",
+        "id": "heading",
         "type": "heading",
         "level": "h2",
-        "text": "Scripts"
+        "text": "Scripts",
+        "typography": {
+          "size": 72,
+          "weight": 500,
+          "tracking": -0.034,
+          "leading": 1.02
+        },
+        "pos": {
+          "x": 137,
+          "y": 129,
+          "w": 1327,
+          "h": 73.4,
+          "z": 0
+        }
       },
       {
-        "id": "p1",
-        "type": "paragraph",
-        "text": "Headlines, interface text, and marks have to hold up in CJK, RTL, and Indic scripts as well as Latin.",
-        "measure": 56,
-        "marginTop": 18
-      }
-    ],
-    "body": [
+        "id": "line",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair",
+        "pos": {
+          "x": 137,
+          "y": 246.4,
+          "w": 522.5,
+          "h": 1,
+          "z": 1
+        }
+      },
       {
-        "id": "lang",
-        "type": "lang",
-        "items": [
-          {
-            "script": "en",
-            "text": "Every product in every language.",
-            "label": "English"
-          },
-          {
-            "script": "ja",
-            "text": "全製品を、全言語で。",
-            "label": "Japanese"
-          },
-          {
-            "script": "de",
-            "text": "Jedes Produkt in jeder Sprache.",
-            "label": "German"
-          },
-          {
-            "script": "zh-Hans",
-            "text": "每一个产品，每一种语言。",
-            "label": "Chinese"
-          },
-          {
-            "script": "es",
-            "text": "Cada producto en cada idioma.",
-            "label": "Spanish"
-          },
-          {
-            "script": "ko",
-            "text": "모든 제품을 모든 언어로.",
-            "label": "Korean"
-          },
-          {
-            "script": "hi",
-            "text": "हर उत्पाद, हर भाषा में।",
-            "label": "Hindi"
-          },
-          {
-            "script": "ar",
-            "text": "كل منتج بكل لغة.",
-            "label": "Arabic"
-          }
-        ]
+        "id": "line-2",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 311.9,
+          "w": 522.5,
+          "h": 1,
+          "z": 2
+        }
+      },
+      {
+        "id": "label",
+        "type": "text",
+        "text": "Every product in every language",
+        "typography": {
+          "size": 27,
+          "weight": 500,
+          "tracking": -0.012,
+          "leading": 1.2
+        },
+        "pos": {
+          "x": 137,
+          "y": 263.5,
+          "w": 398.4,
+          "h": 32.4,
+          "z": 3
+        }
+      },
+      {
+        "id": "label-2",
+        "type": "text",
+        "text": "English",
+        "typography": {
+          "size": 17,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.2,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 597.1,
+          "y": 269.5,
+          "w": 62.4,
+          "h": 20.4,
+          "z": 4
+        }
+      },
+      {
+        "id": "line-3",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 377.3,
+          "w": 522.5,
+          "h": 1,
+          "z": 5
+        }
+      },
+      {
+        "id": "label-3",
+        "type": "text",
+        "text": "全製品を、全言語で",
+        "typography": {
+          "size": 27,
+          "weight": 500,
+          "tracking": -0.012,
+          "leading": 1.2
+        },
+        "pos": {
+          "x": 137,
+          "y": 328.9,
+          "w": 246.1,
+          "h": 32.4,
+          "z": 6
+        }
+      },
+      {
+        "id": "label-4",
+        "type": "text",
+        "text": "Japanese",
+        "typography": {
+          "size": 17,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.2,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 577.8,
+          "y": 334.9,
+          "w": 81.7,
+          "h": 20.4,
+          "z": 7
+        }
+      },
+      {
+        "id": "line-4",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 442.8,
+          "w": 522.5,
+          "h": 1,
+          "z": 8
+        }
+      },
+      {
+        "id": "label-5",
+        "type": "text",
+        "text": "每一个产品，每一种语言",
+        "typography": {
+          "size": 27,
+          "weight": 500,
+          "tracking": -0.012,
+          "leading": 1.2
+        },
+        "pos": {
+          "x": 137,
+          "y": 394.4,
+          "w": 300.1,
+          "h": 32.4,
+          "z": 9
+        }
+      },
+      {
+        "id": "label-6",
+        "type": "text",
+        "text": "Chinese",
+        "typography": {
+          "size": 17,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.2,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 590.1,
+          "y": 400.4,
+          "w": 69.4,
+          "h": 20.4,
+          "z": 10
+        }
+      },
+      {
+        "id": "line-5",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 508.2,
+          "w": 522.5,
+          "h": 1,
+          "z": 11
+        }
+      },
+      {
+        "id": "label-7",
+        "type": "text",
+        "text": "모든 제품을 모든 언어로",
+        "typography": {
+          "size": 27,
+          "weight": 500,
+          "tracking": -0.012,
+          "leading": 1.2
+        },
+        "pos": {
+          "x": 137,
+          "y": 459.8,
+          "w": 262.3,
+          "h": 32.4,
+          "z": 12
+        }
+      },
+      {
+        "id": "label-8",
+        "type": "text",
+        "text": "Korean",
+        "typography": {
+          "size": 17,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.2,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 598.5,
+          "y": 465.8,
+          "w": 61,
+          "h": 20.4,
+          "z": 13
+        }
+      },
+      {
+        "id": "line-6",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 573.7,
+          "w": 522.5,
+          "h": 1,
+          "z": 14
+        }
+      },
+      {
+        "id": "label-9",
+        "type": "text",
+        "text": "Jedes Produkt in jeder Sprache",
+        "typography": {
+          "size": 27,
+          "weight": 500,
+          "tracking": -0.012,
+          "leading": 1.2
+        },
+        "pos": {
+          "x": 137,
+          "y": 525.2,
+          "w": 385.8,
+          "h": 32.4,
+          "z": 15
+        }
+      },
+      {
+        "id": "label-10",
+        "type": "text",
+        "text": "German",
+        "typography": {
+          "size": 17,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.2,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 591.5,
+          "y": 531.2,
+          "w": 68,
+          "h": 20.4,
+          "z": 16
+        }
+      },
+      {
+        "id": "line-7",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 639.1,
+          "w": 522.5,
+          "h": 1,
+          "z": 17
+        }
+      },
+      {
+        "id": "label-11",
+        "type": "text",
+        "text": "Cada producto en cada idioma",
+        "typography": {
+          "size": 27,
+          "weight": 500,
+          "tracking": -0.012,
+          "leading": 1.2
+        },
+        "pos": {
+          "x": 137,
+          "y": 590.7,
+          "w": 377.9,
+          "h": 32.4,
+          "z": 18
+        }
+      },
+      {
+        "id": "label-12",
+        "type": "text",
+        "text": "Spanish",
+        "typography": {
+          "size": 17,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.2,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 591.5,
+          "y": 596.7,
+          "w": 68,
+          "h": 20.4,
+          "z": 19
+        }
+      },
+      {
+        "id": "line-8",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 704.6,
+          "w": 522.5,
+          "h": 1,
+          "z": 20
+        }
+      },
+      {
+        "id": "label-13",
+        "type": "text",
+        "text": "हर उत्पाद, हर भाषा में",
+        "typography": {
+          "size": 27,
+          "weight": 500,
+          "tracking": -0.012,
+          "leading": 1.2
+        },
+        "pos": {
+          "x": 137,
+          "y": 656.1,
+          "w": 210.5,
+          "h": 32.4,
+          "z": 21
+        }
+      },
+      {
+        "id": "label-14",
+        "type": "text",
+        "text": "Hindi",
+        "typography": {
+          "size": 17,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.2,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 613.4,
+          "y": 662.1,
+          "w": 46.1,
+          "h": 20.4,
+          "z": 22
+        }
+      },
+      {
+        "id": "line-9",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 770,
+          "w": 522.5,
+          "h": 1,
+          "z": 23
+        }
+      },
+      {
+        "id": "label-15",
+        "type": "text",
+        "text": "كل منتج بكل لغة",
+        "typography": {
+          "size": 27,
+          "weight": 500,
+          "tracking": -0.012,
+          "leading": 1.2
+        },
+        "pos": {
+          "x": 137,
+          "y": 721.6,
+          "w": 156.5,
+          "h": 32.4,
+          "z": 24
+        }
+      },
+      {
+        "id": "label-16",
+        "type": "text",
+        "text": "Arabic",
+        "typography": {
+          "size": 17,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.2,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 603.4,
+          "y": 727.6,
+          "w": 56.1,
+          "h": 20.4,
+          "z": 25
+        }
+      },
+      {
+        "id": "picture",
+        "type": "picture",
+        "asset": "multilingual-picture",
+        "pos": {
+          "x": 731.5,
+          "y": 246.4,
+          "w": 230.5,
+          "h": 217.6,
+          "z": 26
+        }
+      },
+      {
+        "id": "label-17",
+        "type": "text",
+        "text": "Proto-cuneiform",
+        "typography": {
+          "size": 17,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.45
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 731.5,
+          "y": 474.1,
+          "w": 230.5,
+          "h": 24.6,
+          "z": 27
+        }
+      },
+      {
+        "id": "picture-2",
+        "type": "picture",
+        "asset": "multilingual-picture-2",
+        "pos": {
+          "x": 982,
+          "y": 246.4,
+          "w": 230.5,
+          "h": 217.6,
+          "z": 28
+        }
+      },
+      {
+        "id": "label-18",
+        "type": "text",
+        "text": "Hieroglyphs",
+        "typography": {
+          "size": 17,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.45
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 982,
+          "y": 474.1,
+          "w": 230.5,
+          "h": 24.6,
+          "z": 29
+        }
+      },
+      {
+        "id": "picture-3",
+        "type": "picture",
+        "asset": "multilingual-picture-3",
+        "pos": {
+          "x": 1232.5,
+          "y": 246.4,
+          "w": 230.5,
+          "h": 217.6,
+          "z": 30
+        }
+      },
+      {
+        "id": "label-19",
+        "type": "text",
+        "text": "Chinese running script",
+        "typography": {
+          "size": 17,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.45
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 1232.5,
+          "y": 474.1,
+          "w": 230.5,
+          "h": 24.6,
+          "z": 31
+        }
+      },
+      {
+        "id": "picture-4",
+        "type": "picture",
+        "asset": "multilingual-picture-4",
+        "pos": {
+          "x": 731.5,
+          "y": 518.7,
+          "w": 230.5,
+          "h": 217.6,
+          "z": 32
+        }
+      },
+      {
+        "id": "label-20",
+        "type": "text",
+        "text": "Kana",
+        "typography": {
+          "size": 17,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.45
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 731.5,
+          "y": 746.4,
+          "w": 230.5,
+          "h": 24.6,
+          "z": 33
+        }
+      },
+      {
+        "id": "picture-5",
+        "type": "picture",
+        "asset": "multilingual-picture-5",
+        "pos": {
+          "x": 982,
+          "y": 518.7,
+          "w": 230.5,
+          "h": 217.6,
+          "z": 34
+        }
+      },
+      {
+        "id": "label-21",
+        "type": "text",
+        "text": "Tibetan",
+        "typography": {
+          "size": 17,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.45
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 982,
+          "y": 746.4,
+          "w": 230.5,
+          "h": 24.6,
+          "z": 35
+        }
+      },
+      {
+        "id": "picture-6",
+        "type": "picture",
+        "asset": "multilingual-picture-6",
+        "pos": {
+          "x": 1232.5,
+          "y": 518.7,
+          "w": 230.5,
+          "h": 217.6,
+          "z": 36
+        }
+      },
+      {
+        "id": "label-22",
+        "type": "text",
+        "text": "Hangul",
+        "typography": {
+          "size": 17,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.45
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 1232.5,
+          "y": 746.4,
+          "w": 230.5,
+          "h": 24.6,
+          "z": 37
+        }
       }
     ]
-  }
+  },
+  "title": "Scripts"
 }

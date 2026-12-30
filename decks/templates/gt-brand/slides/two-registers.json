@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "4/8",
-    "gap": 72,
-    "align": "center"
+    "ratio": "4/8"
   },
   "slots": {
     "left": [
@@ -19,8 +17,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "The two differ in case, length, and person. Both follow the same rule on evidence and pass the same three checks before publishing.",
-        "measure": 56
+        "text": "The two differ in case, length and person. Both follow the same rule on evidence."
       }
     ],
     "right": [
@@ -35,28 +32,28 @@
             "icon": {
               "name": "document-text"
             },
-            "value": "Site copy uses declarative sentences, sentence-case headings, Title Case button labels, and short captions."
+            "value": "Declarative sentences, sentence-case headings and short captions."
           },
           {
             "key": "Founder posts",
             "icon": {
               "name": "chat-bubble-left-right"
             },
-            "value": "Founder posts are lowercase, terse, and first person. A post that any founder account could have written is not ready to publish."
+            "value": "Lowercase, terse and first person. A post any founder could write is not ready."
           },
           {
             "key": "Both",
             "icon": {
               "name": "arrows-right-left"
             },
-            "value": "Both avoid founder clichés such as thrilled to announce and make no claim without a number, a mechanism, or an artifact."
+            "value": "No clichés, and no claim without a number, a mechanism or an artifact."
           },
           {
             "key": "Checks",
             "icon": {
               "name": "clipboard-document-check"
             },
-            "value": "Three checks run before posting: only GT could have written it, it cites concrete evidence, and it supports the reputation for quality."
+            "value": "Only General Translation could have written it, and it cites evidence."
           }
         ]
       }

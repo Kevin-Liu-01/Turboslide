@@ -10,9 +10,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "1/1",
-    "gap": 72,
-    "align": "center"
+    "ratio": "1/1"
   },
   "slots": {
     "left": [
@@ -25,8 +23,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "Text is the primary animated element. The signature animations are built from characters. A headline breaks into individual glyphs and reassembles as the same sentence in the next language, using the same number of particles. A particle field of characters from eight writing systems resolves into the word for language in each script in turn.",
-        "measure": 56
+        "text": "Text is the main animated element. A headline breaks into its characters and forms the same sentence in the next language."
       },
       {
         "id": "dia1",
@@ -55,21 +52,21 @@
             "icon": {
               "name": "language"
             },
-            "value": "The morphing unit is one shaped text node. Per-⁠character spans break Arabic joining."
+            "value": "The unit is one shaped run of text, so Arabic letters stay joined."
           },
           {
             "key": "Width",
             "icon": {
               "name": "arrows-right-left"
             },
-            "value": "A hidden probe in the word's language sets the width. Only container width animates."
+            "value": "A hidden copy in the next language sets the width."
           },
           {
             "key": "Clock",
             "icon": {
               "name": "clock"
             },
-            "value": "The component has no timer. The host page drives it, so every animation shares one clock."
+            "value": "The page drives every animation from one clock."
           }
         ]
       }

@@ -1,6 +1,6 @@
 {
   "generator": "scripts/build-brand.ts --facts",
-  "writtenAt": "2026-11-17",
+  "writtenAt": "2026-12-30",
   "actions": {
     "count": 202,
     "source": "packages/schema/src/actions.ts ACTION_IDS; packages/agent/generated/manifest.json actionCount"
@@ -22,7 +22,7 @@
     "source": "packages/schema/src/shapes.ts SHAPE_PRESETS"
   },
   "materials": {
-    "count": 41,
+    "count": 45,
     "source": "packages/materials/src/catalog.ts MATERIAL_IDS"
   },
   "checkSteps": {

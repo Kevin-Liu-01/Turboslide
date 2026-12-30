@@ -309,14 +309,15 @@ const steps = [
     cmd: 'pnpm build && node scripts/check-client-bundle.mjs apps/studio/.next && node scripts/check.mjs --greps',
   },
   {
-    cmd: `pnpm exec turboslide import ${PROTOTEMPLATE_DECK} --into gt-brand --json > .turboslide/import.json`,
+    // into a scratch folder: decks/gt-brand is edited after its import, so an import never replaces it
+    cmd: `pnpm exec turboslide import ${PROTOTEMPLATE_DECK} --into gt-brand --decks .turboslide/import-decks --json > .turboslide/import.json`,
     needs: 'prototemplate',
   },
-  // The Prototemplate deck of 2026-10-01 holds 95 slides in 8 sections; its seven speed mark
-  // slides import as html blocks until the importer maps an inline <svg> to a typed block
+  // The Prototemplate deck of 2026-12-29 holds 81 slides in 8 sections; its drawings import as html
+  // blocks until the importer maps an inline <svg> to a typed block
   // (docs/gslides-parity/round1/build/b4.md request 6).
   {
-    cmd: `node -e "const r=require('./.turboslide/import.json'); if(r.slides!==95||r.sections!==8||r.htmlBlocks!==7) process.exit(1)"`,
+    cmd: `node -e "const r=require('./.turboslide/import.json'); if(r.slides!==81||r.sections!==8||r.htmlBlocks!==24) process.exit(1)"`,
     needs: 'prototemplate',
   },
   { cmd: 'pnpm exec turboslide validate decks/gt-brand' },
@@ -324,11 +325,11 @@ const steps = [
     cmd: 'pnpm exec turboslide render all --theme light,dark --scale 1 --out .turboslide/render --json',
   },
   {
-    // two renders per slide of decks/gt-brand, whose count step 7's import may change
+    // two renders per slide of decks/gt-brand
     cmd: `node -e "const n=require('./decks/gt-brand/deck.json').sections.reduce((a,s)=>a+s.slideIds.length,0); const r=require('./.turboslide/render/render.json'); if(r.length!==2*n||r.some(x=>x.pageErrors.length)) process.exit(1)"`,
   },
   {
-    cmd: `node scripts/compare-to-shoot.mjs --deck decks/gt-brand --render .turboslide/render --shoot ${PROTOTEMPLATE_DECK} --max-mismatch 0.005`,
+    cmd: `pnpm exec turboslide render all --deck .turboslide/import-decks/gt-brand --theme light,dark --scale 1 --out .turboslide/import-render --json && node scripts/compare-to-shoot.mjs --deck .turboslide/import-decks/gt-brand --render .turboslide/import-render --shoot ${PROTOTEMPLATE_DECK} --max-mismatch 0.005`,
     needs: 'prototemplate',
   },
   { cmd: 'pnpm exec turboslide sheet all --cols 4 --thumb 480 --numbered --out .turboslide/sheet' },

@@ -105,7 +105,7 @@ describe('decks/templates/templates.json (docs/archive/rounds/PRODUCT.md 4.3)', 
       name: 'General Translation brand deck',
       organisation: true,
       cover: 'opener-brand',
-      slides: 95,
+      slides: 81,
       theme: 'general-translation',
     });
     expect(gt?.name).not.toContain('GT brand deck');

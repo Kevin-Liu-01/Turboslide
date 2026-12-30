@@ -49,7 +49,7 @@ import type { TwoToneParams } from './two-tone.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..', '..');
-const DECK_DIR = join(REPO, 'decks', 'gt-brand');
+const DECK_DIR = join(REPO, 'decks', 'fixture', 'brand-2026-09');
 const PILLOW_SRC = join(HERE, '..', 'fixtures', 'pillow', 'src.png');
 const SOURCES = process.env.TURBOSLIDE_TWO_TONE_SOURCES;
 

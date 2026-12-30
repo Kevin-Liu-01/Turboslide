@@ -80,7 +80,7 @@ export type MoodPicture = {
 /**
  * The mood pictures outside a deck (docs/NEXT.md 4.1.2 and question 5: the card, Not found and the
  * empty /decks state, never /home's first screen; B2's day 0 request 3): each a dark and a light
- * twin under /brand, 1600 by 900 like the deck's own copies, re-encoded by scripts/build-brand.ts
+ * twin under /brand, 1600 by 900, re-encoded from the sources beside this file by scripts/build-brand.ts
  * under 200 KB. Only a picture whose licence was read on its source page is listed here, and
  * docs/brand.md section 8 carries its line for the brand lint's credits check.
  */
@@ -91,7 +91,7 @@ export const MOOD_PICTURES = {
     credit: 'Image: NASA, Reto Stöckli, 2007, public domain',
     license: 'Public domain (PD-USGov-NASA); attribution not required',
     source: 'https://commons.wikimedia.org/wiki/File:Blue_Marble_Western_Hemisphere.jpg',
-    from: 'decks/gt-brand/assets/mood-earth',
+    from: 'packages/theme/brand/mood-earth',
     dark: '/brand/mood-earth-dark.jpg',
     light: '/brand/mood-earth-light.jpg',
   },
@@ -115,8 +115,8 @@ export const GT_COVER = {
   theme: 'dark',
   width: 320,
   height: 180,
-  path: '/brand/cover/gt-brand-dark-da677625.png',
-  inputs: '9c67dc861b313bbb',
+  path: '/brand/cover/gt-brand-dark-16496819.png',
+  inputs: '94bd9ed4a5271748',
 } as const;
 
 /** A twin's size: 1600 by 900 at 2 px cells, shown at that size and cropped, never scaled. */

@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "4/8",
-    "gap": 72,
-    "align": "center"
+    "ratio": "4/8"
   },
   "slots": {
     "left": [
@@ -19,8 +17,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "The index uses a split-flap display: two tickers cycle the word for news through fifteen languages above and below the headline. The changelog is a horizontal strip of release cards. Below the changelog, posts are listed in a card grid and filtered by four categories: Engineering, Craft, Community, and News.",
-        "measure": 56
+        "text": "Two split-flap boards cycle the word for news through fifteen languages. The changelog runs in one strip, and posts are filtered by five categories."
       }
     ],
     "right": [
@@ -29,9 +26,9 @@
         "type": "shot",
         "asset": "site-blog",
         "fit": "width",
-        "caption": "The blog index runs the two tickers above and below the headline, sets the changelog strip between two registration crosses on the left rail, and starts the post grid under the category filter.",
-        "captionSize": 16,
-        "width": 768
+        "caption": "The blog index in December 2026.",
+        "width": 768,
+        "captionSize": 16
       }
     ]
   }

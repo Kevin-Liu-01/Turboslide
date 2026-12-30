@@ -3,29 +3,20 @@
   "id": "off-the-site",
   "kind": "content",
   "layout": {
-    "type": "split",
-    "gap": 56,
-    "head": {
-      "cols": "5/7"
-    },
-    "body": {
-      "align": "center"
-    }
+    "type": "split"
   },
   "slots": {
-    "headLeft": [
+    "head": [
       {
         "id": "h",
         "type": "heading",
         "level": "h2",
         "text": "Brand assets outside the site"
-      }
-    ],
-    "headRight": [
+      },
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "The X banner uses the sign-in page's dithered globe and glyph field next to the customer logo grid. The open-source announcement reel cuts between twelve shader materials at 0.2 seconds each and ends on the grant amount. Both were produced with Prototemplate and Glyphfield. The social share card still uses pure black (#000000) and weight 800, outside the current rules, and has not been updated yet."
+        "text": "The brand also appears where developers and customers already are. The X banner sets a dithered globe beside the customer logos."
       }
     ],
     "body": [
@@ -41,13 +32,13 @@
             "assets": [
               "x-banner"
             ],
-            "caption": "The X banner is 1500 by 500 pixels."
+            "caption": "The X banner"
           },
           {
             "assets": [
-              "reel-poster"
+              "gh-gt"
             ],
-            "caption": "The reel ends on this frame with the grant amount."
+            "caption": "The library on GitHub"
           }
         ]
       }

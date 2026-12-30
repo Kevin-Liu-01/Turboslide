@@ -26,7 +26,7 @@ import { assertAllowedHost, assetIdFrom, fullTreatment, plateBoxFor, slugify } f
 import { ditherAsset, readTwinBits, screenMetrics } from './twins.ts';
 
 const REPO = join(import.meta.dirname, '..', '..', '..', '..');
-const GT_BRAND = join(REPO, 'decks', 'gt-brand');
+const GT_BRAND = join(REPO, 'decks', 'fixture', 'brand-2026-09');
 
 function listening(port: number): Promise<boolean> {
   return new Promise((resolve) => {

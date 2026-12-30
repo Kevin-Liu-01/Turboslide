@@ -6,9 +6,9 @@
       "sha256": "1f4ab3a4a95c861c21a16fbffdbe60509d0d294ac687565d07d1af0e3a83f9c5",
       "kind": "built"
     },
-    "apps/studio/public/brand/cover/gt-brand-dark-da677625.png": {
-      "bytes": 19451,
-      "sha256": "da677625f01d781c69cddf86c2d400b103241dc93ab0b18b8447d397a326cd72",
+    "apps/studio/public/brand/cover/gt-brand-dark-16496819.png": {
+      "bytes": 9089,
+      "sha256": "1649681934084c09cc26a81bfdeb5db6f1de8ddf6a39e14ed6e50989cfd423e2",
       "kind": "rendered"
     },
     "apps/studio/public/brand/figure-dark.png": {
@@ -123,7 +123,7 @@
     },
     "packages/theme/brand/facts.json": {
       "bytes": 37283,
-      "sha256": "ea545323c947d6315cc37d03475b888ce358ebc29c9c32edf9b4c5718b459982",
+      "sha256": "2f239a6b736a6d1f59fcd078b9d8640333fa6484dd6cf1746762176ba7aff128",
       "kind": "facts"
     },
     "packages/theme/brand/hero.recipe.json": {

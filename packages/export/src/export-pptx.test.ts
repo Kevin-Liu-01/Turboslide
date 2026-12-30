@@ -36,7 +36,7 @@ import { loadFontsCatalog } from './pptx/fonts-map.ts';
 import { spcOf, spcPtsOf, szOf } from './units.ts';
 
 const REPO = resolve(import.meta.dirname, '../../..');
-const DECK_DIR = join(REPO, 'decks/gt-brand');
+const DECK_DIR = join(REPO, 'decks/fixture/brand-2026-09');
 const VENV_PYTHON = join(REPO, '.turboslide/venv/bin/python');
 const skip =
   process.env.TURBOSLIDE_SKIP_BROWSER_TESTS === '1' ||

@@ -3,12 +3,7 @@
   "id": "compression",
   "kind": "content",
   "layout": {
-    "type": "split",
-    "gap": 56,
-    "head": "single",
-    "body": {
-      "align": "center"
-    }
+    "type": "split"
   },
   "slots": {
     "head": [
@@ -21,9 +16,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "Developers see the brand in a terminal as often as on the website. The mark has to work as a favicon, in a CLI banner, in a README header, on an npm page, and on the website.",
-        "measure": 56,
-        "marginTop": 18
+        "text": "Developers see the logo in a terminal as often as on the website, so it has to hold from 16 to 256 pixels."
       }
     ],
     "body": [

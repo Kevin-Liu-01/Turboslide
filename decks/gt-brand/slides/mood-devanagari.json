@@ -1,31 +1,93 @@
 {
   "schemaVersion": 1,
   "id": "mood-devanagari",
-  "kind": "mood",
-  "picture": {
-    "asset": "mood-devanagari",
-    "fit": "cover"
+  "kind": "content",
+  "layout": {
+    "type": "freeform"
   },
-  "plate": {
-    "side": "lower-right",
-    "maxWidth": 560,
-    "blocks": [
+  "slots": {
+    "main": [
       {
-        "id": "h",
-        "type": "heading",
-        "level": "title",
-        "text": "A Devanagari manuscript"
+        "id": "picture",
+        "type": "picture",
+        "asset": "mood-devanagari-picture",
+        "pos": {
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "z": 0
+        }
       },
       {
-        "id": "p1",
-        "type": "paragraph",
-        "text": "A page of the Prashna Upanishad, copied by hand so the text could travel. The company's writing exists to travel the same way, between scripts and readers.",
-        "marginTop": 12
+        "id": "wordmark-ground",
+        "type": "box",
+        "fill": "paper",
+        "stroke": "paper",
+        "pos": {
+          "x": 66,
+          "y": 858,
+          "w": 40,
+          "h": 30,
+          "z": 1
+        }
+      },
+      {
+        "id": "counter-ground",
+        "type": "box",
+        "fill": "paper",
+        "stroke": "paper",
+        "pos": {
+          "x": 1474,
+          "y": 856,
+          "w": 60,
+          "h": 28,
+          "z": 2
+        }
+      },
+      {
+        "id": "box",
+        "type": "box",
+        "fill": "paper",
+        "stroke": "paper",
+        "pos": {
+          "x": 767,
+          "y": 568.4,
+          "w": 720,
+          "h": 218.6,
+          "z": 3
+        }
+      },
+      {
+        "id": "heading",
+        "type": "heading",
+        "level": "title",
+        "text": "A Devanagari manuscript",
+        "typography": {
+          "size": 64,
+          "weight": 500,
+          "tracking": -0.034,
+          "leading": 1
+        },
+        "pos": {
+          "x": 797,
+          "y": 594.4,
+          "w": 661,
+          "h": 128,
+          "z": 4
+        }
       },
       {
         "id": "credit",
         "type": "credit",
-        "text": "Photograph: Ms Sarah Welch, CC BY-SA 4.0"
+        "text": "Photograph: Ms Sarah Welch, CC BY-SA 4.0",
+        "pos": {
+          "x": 797,
+          "y": 738.4,
+          "w": 660,
+          "h": 24.6,
+          "z": 5
+        }
       }
     ]
   }

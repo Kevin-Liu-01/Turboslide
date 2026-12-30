@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "1/1",
-    "gap": 72,
-    "align": "center"
+    "ratio": "1/1"
   },
   "slots": {
     "left": [
@@ -19,8 +17,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "Every line of copy states a number or a mechanism. The rule from the product video review: if a line could appear unchanged in a competitor's video, cut it. The same test applies to site copy, docs introductions, blog posts, README and CLI text, and posts on X, LinkedIn, GitHub, and Discord.",
-        "measure": 56
+        "text": "Every line of copy states a number or a mechanism. If a competitor could publish the same line, it is cut."
       }
     ],
     "right": [
@@ -36,7 +33,7 @@
             }
           },
           {
-            "text": "With GT: one pull request.",
+            "text": "With General Translation: one pull request.",
             "icon": {
               "name": "check-circle",
               "color": "ok"

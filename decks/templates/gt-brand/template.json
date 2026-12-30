@@ -6,7 +6,7 @@
   "category": "work",
   "appearance": "dark",
   "cover": "opener-brand",
-  "description": "The General Translation brand deck in 95 slides: the company and its marks, the design system, the website, the docs, the blog, the developer experience, Prototemplate and Glyphfield, and the plan.",
+  "description": "The General Translation brand deck in 81 slides: the company and its marks, the design system, the website, the docs, the blog, the developer experience, Prototemplate and Glyphfield, and the plan.",
   "theme": "general-translation",
   "deck": "deck.json",
   "slides": "slides",
@@ -15,26 +15,26 @@
     {
       "id": "brand",
       "name": "Brand",
-      "slides": 23
+      "slides": 19
     },
     {
       "id": "design-system",
       "name": "Design system",
-      "slides": 16
+      "slides": 15
     },
     {
       "id": "website",
       "name": "Website",
-      "slides": 11
+      "slides": 10
     },
     {
       "id": "documentation",
       "name": "Documentation",
-      "slides": 5
+      "slides": 4
     },
     {
-      "id": "blog-and-content",
-      "name": "Blog and content",
+      "id": "blog",
+      "name": "Blog",
       "slides": 10
     },
     {
@@ -43,14 +43,14 @@
       "slides": 4
     },
     {
-      "id": "prototemplate-and-glyphfield",
-      "name": "Prototemplate and Glyphfield",
-      "slides": 19
+      "id": "prototemplate",
+      "name": "Prototemplate",
+      "slides": 13
     },
     {
-      "id": "status-and-plan",
-      "name": "Status and plan",
-      "slides": 7
+      "id": "decisions",
+      "name": "Decisions",
+      "slides": 6
     }
   ],
   "archetypes": [
@@ -174,8 +174,7 @@
       "id": "board",
       "label": "Status board",
       "kind": "content",
-      "layout": "split",
-      "source": "state"
+      "layout": "split"
     },
     {
       "id": "matrix",

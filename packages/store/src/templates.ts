@@ -503,9 +503,8 @@ export function templateEntry(decksDir: string, id: string): TemplateIndexEntry 
 /**
  * The twins a template's own manifest names that its assets folder lacks, when that folder is a
  * seed deck's (`decks/templates/gt-brand/template.json` names `../../gt-brand/assets`). A hosted
- * tier's copy of the seed deck's manifest can name fewer pictures than the template does: the
- * stored GT deck keeps its 85 slides while the template carries the 95 slide import (docs/NEXT.md
- * 4.1.4, question 29). The answer names the seed deck, the folder and the missing files as
+ * tier's stored copy of the seed deck can name fewer pictures than the template does, because an
+ * edit to the stored deck or a newer template moves one without the other. The answer names the seed deck, the folder and the missing files as
  * `assets/<file>`; null for a template that is not on disk or keeps its own assets folder.
  */
 export function missingTemplateTwins(

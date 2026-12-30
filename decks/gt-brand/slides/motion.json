@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "1/1",
-    "gap": 72,
-    "align": "center"
+    "ratio": "1/1"
   },
   "slots": {
     "left": [
@@ -43,35 +41,35 @@
             "icon": {
               "name": "arrow-up"
             },
-            "value": "Content enters once with a 16px rise. It does not re-animate when scrolling back up."
+            "value": "Content rises 16 pixels once and stays."
           },
           {
             "key": "Paused by default",
             "icon": {
               "name": "pause-circle"
             },
-            "value": "Every loop starts paused and plays only while its section and tab are visible."
+            "value": "A loop plays only while it is on screen."
           },
           {
             "key": "Timeline",
             "icon": {
               "name": "adjustments-horizontal"
             },
-            "value": "Multi-step choreography runs on one timeline so steps cannot drift out of sync."
+            "value": "All steps run on one timeline."
           },
           {
             "key": "Reduced motion",
             "icon": {
               "name": "eye-slash"
             },
-            "value": "Under prefers-reduced-motion, nothing is animated. The markup is the final frame."
+            "value": "Nothing moves, and the page shows its final frame."
           },
           {
             "key": "Native scroll",
             "icon": {
               "name": "arrows-up-down"
             },
-            "value": "The browser scrolls. No library adds smooth scrolling, scroll hijacking, or inertia."
+            "value": "The browser scrolls. Nothing changes its speed."
           }
         ]
       }

@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "5/7",
-    "gap": 72,
-    "align": "center"
+    "ratio": "5/7"
   },
   "slots": {
     "left": [
@@ -19,8 +17,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "None of these appears on any GT surface.",
-        "measure": 56
+        "text": "The brand avoids each of these."
       }
     ],
     "right": [
@@ -29,63 +26,63 @@
         "type": "plain",
         "items": [
           {
-            "text": "Monospace is not the brand typeface.",
+            "text": "Monospace as the brand typeface",
             "icon": {
               "name": "x-circle",
               "color": "no"
             }
           },
           {
-            "text": "Eyebrow labels are not used as decoration.",
+            "text": "Small labels above headings",
             "icon": {
               "name": "x-circle",
               "color": "no"
             }
           },
           {
-            "text": "Smooth scrolling and scroll hijacking are not used.",
+            "text": "Smooth scrolling and scroll hijacking",
             "icon": {
               "name": "x-circle",
               "color": "no"
             }
           },
           {
-            "text": "Robot and sparkle iconography is not used to represent AI.",
+            "text": "Robots and sparkles for AI",
             "icon": {
               "name": "x-circle",
               "color": "no"
             }
           },
           {
-            "text": "Flags are not used except as SVG chips next to locale codes.",
+            "text": "Flags, except beside locale codes",
             "icon": {
               "name": "x-circle",
               "color": "no"
             }
           },
           {
-            "text": "Iridescent gradients are not used outside the horizon ring.",
+            "text": "Rainbow gradients",
             "icon": {
               "name": "x-circle",
               "color": "no"
             }
           },
           {
-            "text": "Glassmorphism is not used.",
+            "text": "Glass panels",
             "icon": {
               "name": "x-circle",
               "color": "no"
             }
           },
           {
-            "text": "Em dashes do not appear in rendered text.",
+            "text": "Em dashes",
             "icon": {
               "name": "x-circle",
               "color": "no"
             }
           },
           {
-            "text": "Exclamation marks are not used.",
+            "text": "Exclamation marks",
             "icon": {
               "name": "x-circle",
               "color": "no"

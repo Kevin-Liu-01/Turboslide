@@ -1382,7 +1382,7 @@ test(title('export.download.mode-sentence'), async () => {
   expect(facts.native, 'with a table on the deck Editable text is preselected').toBe('true');
 });
 
-/** A copy of the General Translation brand deck (85 slides, 115 assets) on a fresh identity, for the two measurement rows. */
+/** A copy of the General Translation brand deck (81 slides, 93 assets) on a fresh identity, for the two measurement rows. */
 let large: {
   context: BrowserContext;
   page: Page;

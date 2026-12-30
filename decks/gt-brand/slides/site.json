@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "4/8",
-    "gap": 72,
-    "align": "center"
+    "ratio": "4/8"
   },
   "slots": {
     "left": [
@@ -14,13 +12,12 @@
         "id": "h",
         "type": "heading",
         "level": "h2",
-        "text": "The production site"
+        "text": "The live site"
       },
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "The site shown is the production build in September 2026. generaltranslation.com was rebuilt page by page on one layout system: a single ruled column, hairline seams between sections, registration crosses at junctions, and one display face at one weight. The Dossier direction on prototemplate.com was the reference, and the production codebase set the constraints.",
-        "measure": 56
+        "text": "generaltranslation.com runs on one layout system. It has one ruled column, a hairline between sections, a cross at each junction and one typeface."
       }
     ],
     "right": [
@@ -29,7 +26,7 @@
         "type": "shot",
         "asset": "site-home",
         "fit": "width",
-        "caption": "The home page at 1440 by 900 shows the navigation bar closed by one hairline, the hero inside the rails, the product demo, and the customer logo row in ruled cells.",
+        "caption": "The home page in December 2026.",
         "captionSize": 16
       }
     ]

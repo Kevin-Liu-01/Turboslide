@@ -224,7 +224,9 @@ describe('toCanvas', () => {
   });
 
   it('converts the closing with its mark inside the plate group before the heading', () => {
-    const closing = slidesOf(join(DECKS, 'gt-brand')).find((slide) => slide.kind === 'closing')!;
+    const closing = slidesOf(join(DECKS, 'fixture', 'brand-2026-09')).find(
+      (slide) => slide.kind === 'closing',
+    )!;
     const { slide } = toCanvas(closing, boxesFor(closing))!;
     expect(main(slide).map((block) => block.id)).toEqual([
       'picture',
@@ -265,6 +267,7 @@ describe('toCanvas', () => {
   it('keeps the ids a conversion creates free on every stored slide of that kind (GT deck and templates)', () => {
     const dirs = [
       join(DECKS, 'gt-brand'),
+      join(DECKS, 'fixture', 'brand-2026-09'),
       join(DECKS, 'templates', 'gt-brand'),
       join(DECKS, 'templates', 'blank'),
     ];
@@ -354,7 +357,9 @@ describe('fromCanvas', () => {
       expect(back?.lossless, source.id).toBe(true);
       expect(back?.slide, source.id).toEqual(source);
     }
-    const closing = slidesOf(join(DECKS, 'gt-brand')).find((slide) => slide.kind === 'closing')!;
+    const closing = slidesOf(join(DECKS, 'fixture', 'brand-2026-09')).find(
+      (slide) => slide.kind === 'closing',
+    )!;
     const back = fromCanvas(toCanvas(closing, boxesFor(closing))!.slide);
     expect(back?.lossless).toBe(true);
     expect(back?.slide).toEqual(closing);

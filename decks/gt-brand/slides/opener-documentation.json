@@ -1,34 +1,51 @@
 {
   "schemaVersion": 1,
   "id": "opener-documentation",
-  "kind": "opener",
-  "sectionId": "documentation",
-  "picture": {
-    "asset": "opener-documentation",
-    "fit": "cover"
+  "kind": "content",
+  "layout": {
+    "type": "freeform"
   },
-  "plate": {
-    "side": "lower-left",
-    "maxWidth": 740,
-    "blocks": [
+  "slots": {
+    "main": [
       {
-        "id": "h",
+        "id": "stone",
+        "type": "material",
+        "materialId": "glyph:carved-writing",
+        "uniforms": {
+          "u_word": "hindi",
+          "u_followAccent": 1
+        },
+        "anchor": 900,
+        "alt": "The Hindi word for language, cut in stone",
+        "asset": "carved-hindi",
+        "pos": {
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 900,
+          "z": 0
+        }
+      },
+      {
+        "id": "heading",
         "type": "heading",
-        "level": "big",
-        "text": "Documentation"
-      },
-      {
-        "id": "p1",
-        "type": "paragraph",
-        "text": "This section covers the docs: 393 pages in eight sections served in eight locales, the routing that sends a mistyped URL to the nearest page, and the markdown twins published for agents.",
-        "measure": 56,
-        "marginTop": 14
-      },
-      {
-        "id": "credit",
-        "type": "credit",
-        "text": "Material: Lens Gate, a Prototemplate direction"
+        "level": "h1",
+        "text": "Documentation",
+        "typography": {
+          "size": 168,
+          "weight": 500,
+          "tracking": -0.045,
+          "leading": 0.9
+        },
+        "pos": {
+          "x": 131,
+          "y": 627.8,
+          "w": 1108.4,
+          "h": 151.2,
+          "z": 1
+        }
       }
     ]
-  }
+  },
+  "title": "Documentation"
 }

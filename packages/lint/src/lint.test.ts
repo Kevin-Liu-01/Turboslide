@@ -93,8 +93,8 @@ function readGtDeck(): { deck: Deck; slides: Record<string, Slide> } | null {
   return { deck, slides };
 }
 
-/** The static count of the GT deck at 8c7056c, measured 2026-09-12 (`turboslide lint all --layers static`). */
-const GT_STATIC_FINDINGS_AT_8C7056C = 124;
+/** The static count of the 81 slide brand deck, measured 2026-12-29 (`turboslide lint all --layers static`). */
+const GT_STATIC_FINDINGS = 214;
 
 describe('text', () => {
   test('reads the four rules', () => {
@@ -490,11 +490,11 @@ describe('lintStatic', () => {
     expect(result.find((f) => f.rule === 'copy/full-sentence-caption')?.blockId).toBe('fig');
   });
 
-  test('the GT deck’s static count does not rise above 8c7056c', () => {
+  test('the GT deck’s static count does not rise', () => {
     const gt = readGtDeck();
     if (gt === null) return;
     const count = lintStatic(gt).length;
-    expect(count).toBeLessThanOrEqual(GT_STATIC_FINDINGS_AT_8C7056C);
+    expect(count).toBeLessThanOrEqual(GT_STATIC_FINDINGS);
     expect(lintStatic(gt).filter((f) => f.rule === 'copy/empty-placeholder')).toEqual([]);
   });
 

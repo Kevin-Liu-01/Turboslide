@@ -1,80 +1,476 @@
 {
   "schemaVersion": 1,
   "id": "ladder",
+  "kind": "content",
+  "layout": {
+    "type": "freeform"
+  },
+  "slots": {
+    "main": [
+      {
+        "id": "heading",
+        "type": "heading",
+        "level": "h2",
+        "text": "Type scale",
+        "typography": {
+          "size": 72,
+          "weight": 500,
+          "tracking": -0.034,
+          "leading": 1.02
+        },
+        "pos": {
+          "x": 137,
+          "y": 129,
+          "w": 523.5,
+          "h": 73.4,
+          "z": 0
+        }
+      },
+      {
+        "id": "text",
+        "type": "paragraph",
+        "text": "Each page uses one scale. Headings use weight 500 with tighter spacing. Below 720 pixels the hero scales between 2.1rem and 2.7rem, and the other sizes come from this list.",
+        "typography": {
+          "size": 25,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.44
+        },
+        "pos": {
+          "x": 731.5,
+          "y": 129,
+          "w": 731.5,
+          "h": 108,
+          "z": 1
+        }
+      },
+      {
+        "id": "line",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair",
+        "pos": {
+          "x": 137,
+          "y": 346.7,
+          "w": 1326,
+          "h": 1,
+          "z": 2
+        }
+      },
+      {
+        "id": "line-2",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 436.5,
+          "w": 1326,
+          "h": 1,
+          "z": 3
+        }
+      },
+      {
+        "id": "label",
+        "type": "text",
+        "text": "Scale to every language",
+        "typography": {
+          "size": 68,
+          "weight": 500,
+          "tracking": -0.038,
+          "leading": 1.1
+        },
+        "pos": {
+          "x": 137,
+          "y": 354.3,
+          "w": 702.5,
+          "h": 74.8,
+          "z": 4
+        }
+      },
+      {
+        "id": "label-2",
+        "type": "text",
+        "text": "hero up to 3.4rem on desktop",
+        "typography": {
+          "size": 15,
+          "weight": 500,
+          "tracking": 0,
+          "leading": 1.1,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 1137,
+          "y": 403.7,
+          "w": 326,
+          "h": 16.5,
+          "z": 5
+        }
+      },
+      {
+        "id": "line-3",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 497.7,
+          "w": 1326,
+          "h": 1,
+          "z": 6
+        }
+      },
+      {
+        "id": "label-3",
+        "type": "text",
+        "text": "Scale to every language",
+        "typography": {
+          "size": 42,
+          "weight": 500,
+          "tracking": -0.015,
+          "leading": 1.1
+        },
+        "pos": {
+          "x": 137,
+          "y": 443.9,
+          "w": 458.4,
+          "h": 46.2,
+          "z": 7
+        }
+      },
+      {
+        "id": "label-4",
+        "type": "text",
+        "text": "heading 2.25rem / 1.18",
+        "typography": {
+          "size": 15,
+          "weight": 500,
+          "tracking": 0,
+          "leading": 1.1,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 1137,
+          "y": 469.5,
+          "w": 326,
+          "h": 16.5,
+          "z": 8
+        }
+      },
+      {
+        "id": "line-4",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 541.3,
+          "w": 1326,
+          "h": 1,
+          "z": 9
+        }
+      },
+      {
+        "id": "label-5",
+        "type": "text",
+        "text": "Scale to every language",
+        "typography": {
+          "size": 26,
+          "weight": 500,
+          "tracking": -0.015,
+          "leading": 1.1
+        },
+        "pos": {
+          "x": 137,
+          "y": 504.9,
+          "w": 286.1,
+          "h": 28.6,
+          "z": 10
+        }
+      },
+      {
+        "id": "label-6",
+        "type": "text",
+        "text": "subheading 1.375rem / 1.3",
+        "typography": {
+          "size": 15,
+          "weight": 500,
+          "tracking": 0,
+          "leading": 1.1,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 1137,
+          "y": 515.7,
+          "w": 326,
+          "h": 16.5,
+          "z": 11
+        }
+      },
+      {
+        "id": "line-5",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 579.3,
+          "w": 1326,
+          "h": 1,
+          "z": 12
+        }
+      },
+      {
+        "id": "label-7",
+        "type": "text",
+        "text": "Scale to every language",
+        "typography": {
+          "size": 21,
+          "weight": 500,
+          "tracking": -0.015,
+          "leading": 1.1
+        },
+        "pos": {
+          "x": 137,
+          "y": 549.2,
+          "w": 232.2,
+          "h": 23.1,
+          "z": 13
+        }
+      },
+      {
+        "id": "label-8",
+        "type": "text",
+        "text": "title 1.125rem / 1.35",
+        "typography": {
+          "size": 15,
+          "weight": 500,
+          "tracking": 0,
+          "leading": 1.1,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 1137,
+          "y": 555.3,
+          "w": 326,
+          "h": 16.5,
+          "z": 14
+        }
+      },
+      {
+        "id": "line-6",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 616.3,
+          "w": 1326,
+          "h": 1,
+          "z": 15
+        }
+      },
+      {
+        "id": "label-9",
+        "type": "text",
+        "text": "Scale to every language",
+        "typography": {
+          "size": 20,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.1
+        },
+        "pos": {
+          "x": 137,
+          "y": 587.3,
+          "w": 225.5,
+          "h": 22,
+          "z": 16
+        }
+      },
+      {
+        "id": "label-10",
+        "type": "text",
+        "text": "lead 17px / 1.55",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.1,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 1137,
+          "y": 592.3,
+          "w": 326,
+          "h": 16.5,
+          "z": 17
+        }
+      },
+      {
+        "id": "line-7",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 652.2,
+          "w": 1326,
+          "h": 1,
+          "z": 18
+        }
+      },
+      {
+        "id": "label-11",
+        "type": "text",
+        "text": "Scale to every language",
+        "typography": {
+          "size": 19,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.1
+        },
+        "pos": {
+          "x": 137,
+          "y": 623.4,
+          "w": 214.6,
+          "h": 20.9,
+          "z": 19
+        }
+      },
+      {
+        "id": "label-12",
+        "type": "text",
+        "text": "body 16px / 1.6",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.1,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 1137,
+          "y": 627.3,
+          "w": 326,
+          "h": 16.5,
+          "z": 20
+        }
+      },
+      {
+        "id": "line-8",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 684.8,
+          "w": 1326,
+          "h": 1,
+          "z": 21
+        }
+      },
+      {
+        "id": "label-13",
+        "type": "text",
+        "text": "Scale to every language",
+        "typography": {
+          "size": 16,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.1
+        },
+        "pos": {
+          "x": 137,
+          "y": 659.4,
+          "w": 181.6,
+          "h": 17.6,
+          "z": 22
+        }
+      },
+      {
+        "id": "label-14",
+        "type": "text",
+        "text": "small 14px / 1.55",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.1,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 1137,
+          "y": 661.2,
+          "w": 326,
+          "h": 16.5,
+          "z": 23
+        }
+      },
+      {
+        "id": "line-9",
+        "type": "rule",
+        "orientation": "horizontal",
+        "color": "hair-soft",
+        "pos": {
+          "x": 137,
+          "y": 716.3,
+          "w": 1326,
+          "h": 1,
+          "z": 24
+        }
+      },
+      {
+        "id": "label-15",
+        "type": "text",
+        "text": "Scale to every language",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.1
+        },
+        "pos": {
+          "x": 137,
+          "y": 692.1,
+          "w": 170.6,
+          "h": 16.5,
+          "z": 25
+        }
+      },
+      {
+        "id": "label-16",
+        "type": "text",
+        "text": "label 13px",
+        "typography": {
+          "size": 15,
+          "weight": 400,
+          "tracking": 0,
+          "leading": 1.1,
+          "align": "right"
+        },
+        "color": "titanium",
+        "pos": {
+          "x": 1137,
+          "y": 692.8,
+          "w": 326,
+          "h": 16.5,
+          "z": 26
+        }
+      }
+    ]
+  },
   "ext": {
     "import": {
       "css": ".ts-x-ladder .ladder > div:nth-child(1) { letter-spacing: -0.038em; }",
       "scope": "s17"
     }
-  },
-  "kind": "content",
-  "layout": {
-    "type": "split",
-    "gap": 56,
-    "head": {
-      "cols": "5/7",
-      "align": "baseline"
-    },
-    "body": {
-      "align": "center"
-    }
-  },
-  "slots": {
-    "headLeft": [
-      {
-        "id": "h",
-        "type": "heading",
-        "level": "h2",
-        "text": "Type scale"
-      }
-    ],
-    "headRight": [
-      {
-        "id": "p1",
-        "type": "paragraph",
-        "text": "Each page uses one type scale. Headings use weight 500 with negative letter-spacing. On desktop the hero headline scales with the viewport up to 3.7rem. The accent color is never applied to a heading; emphasis is a doubled underline in the text color. Below 720px the hero is fixed at 2.5rem and every other size comes from the token ladder shown here."
-      }
-    ],
-    "body": [
-      {
-        "id": "ladder",
-        "type": "ladder",
-        "rows": [
-          {
-            "size": 68,
-            "label": "hero 3.7rem desktop, 2.5rem below 720px"
-          },
-          {
-            "size": 42,
-            "label": "heading 2.25rem / 1.18"
-          },
-          {
-            "size": 26,
-            "label": "subheading 1.375rem / 1.3"
-          },
-          {
-            "size": 21,
-            "label": "title 1.125rem / 1.35"
-          },
-          {
-            "size": 20,
-            "label": "lead 17px / 1.55"
-          },
-          {
-            "size": 19,
-            "label": "body 16px / 1.6"
-          },
-          {
-            "size": 16,
-            "label": "small 14px / 1.55"
-          },
-          {
-            "size": 15,
-            "label": "label 13px"
-          }
-        ],
-        "valueWidth": 320
-      }
-    ]
   }
 }

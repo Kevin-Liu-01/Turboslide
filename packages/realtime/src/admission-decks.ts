@@ -1,6 +1,6 @@
 // The decks and the seeded writes of the admission's parity and bench tests (hardening HR-RT#5a,
-// RUST-1; docs/hardening/research/rust.md section 4): GT is decks/gt-brand (85 slides), x10 the
-// same deck ten times over with new slide and section ids (850 slides), and a mulberry32 stream
+// RUST-1; docs/hardening/research/rust.md section 4): GT is decks/gt-brand (81 slides), x10 the
+// same deck ten times over with new slide and section ids (810 slides), and a mulberry32 stream
 // of entries over a document: typing, marks, block and slide writes, block inserts, removes and
 // moves, slide replaces, and now and then a write of the deck, some of them refused on purpose.
 // Imported by the tests alone (admission-parity.test.ts, admission.bench.test.ts).

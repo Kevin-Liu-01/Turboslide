@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "4/8",
-    "gap": 72,
-    "align": "center"
+    "ratio": "4/8"
   },
   "slots": {
     "left": [
@@ -14,12 +12,12 @@
         "id": "h",
         "type": "heading",
         "level": "h2",
-        "text": "Why the redesign"
+        "text": "Brand requirements"
       },
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "Three reasons drove the redesign of the site. Each row states one reason and the requirement that followed from it."
+        "text": "Every surface answers to these three requirements."
       }
     ],
     "right": [
@@ -29,25 +27,25 @@
         "key": 240,
         "items": [
           {
-            "key": "Launch readiness",
+            "key": "First impression",
             "icon": {
               "name": "rocket-launch"
             },
-            "value": "The site is the first contact point for customers, candidates, and partners. It needed to be ready before the next launch."
+            "value": "The site is the first thing customers, candidates and partners see."
           },
           {
-            "key": "Differentiation",
+            "key": "Recognition",
             "icon": {
               "name": "finger-print"
             },
-            "value": "The previous site looked like the default shadcn theme. The identity needs to be recognizably ours."
+            "value": "Every page is recognizable as General Translation without the logo."
           },
           {
-            "key": "Perceived quality",
+            "key": "Quality",
             "icon": {
               "name": "eye"
             },
-            "value": "Visitors should perceive quality before reading any copy."
+            "value": "Visitors see the quality before they read a word."
           }
         ]
       }

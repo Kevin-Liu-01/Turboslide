@@ -17,9 +17,9 @@
     "id": "gt-brand",
     "name": "General Translation brand deck",
     "category": "work",
-    "description": "The General Translation brand deck in 95 slides: the company and its marks, the design system, the website, the docs, the blog, the developer experience, Prototemplate and Glyphfield, and the plan.",
+    "description": "The General Translation brand deck in 81 slides: the company and its marks, the design system, the website, the docs, the blog, the developer experience, Prototemplate and Glyphfield, and the plan.",
     "cover": "opener-brand",
-    "slides": 95,
+    "slides": 81,
     "theme": "general-translation",
     "appearance": "dark",
     "organisation": true

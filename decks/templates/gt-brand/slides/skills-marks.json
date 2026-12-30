@@ -3,12 +3,7 @@
   "id": "skills-marks",
   "kind": "content",
   "layout": {
-    "type": "split",
-    "gap": 36,
-    "head": "single",
-    "body": {
-      "align": "center"
-    }
+    "type": "split"
   },
   "slots": {
     "head": [
@@ -21,8 +16,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "Both pages run in the same viewer and read pure data files. The skills page is built from the frontmatter of every published SKILL.md; the marks page presents the seven speed marks and the two kept from the earlier round, Two-way and Globe G, each on paper and on ink at every size. Both crops follow the deck theme.",
-        "marginTop": 10
+        "text": "The skills page is built from 24 published skill files. The marks page opens on the two marks in production."
       }
     ],
     "body": [
@@ -35,13 +29,13 @@
             "assets": [
               "proto-skills-rows"
             ],
-            "caption": "261 skills in three groups: 209 engineering and 39 productivity skills from the wiki and 13 from the General Translation repository, each row a number, a name and a description."
+            "caption": "Each row is a skill with its name and description."
           },
           {
             "assets": [
-              "proto-marks-speed"
+              "proto-marks"
             ],
-            "caption": "The presentation field of the marks page: the seven speed marks and the two kept marks, Two-way and Globe G, together at one height, positive; the page repeats the field reversed on ink. Every file is one color in currentColor with a tight viewBox."
+            "caption": "The logo and the Locadex mark are in production."
           }
         ]
       }

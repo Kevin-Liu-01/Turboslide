@@ -37,16 +37,16 @@ type ToCanvasResult = {
 type Recording = { deck: string; slideId: string; objects: Record<string, Position> };
 
 const REPO = join(import.meta.dirname, '..', '..', '..', '..');
-const GT_DECK = join(REPO, 'decks', 'gt-brand');
+const GT_DECK = join(REPO, 'decks', 'fixture', 'brand-2026-09');
 const COMMITTED = join(import.meta.dirname, '__fixtures__', 'canvas-walk');
 const WALK = join(REPO, '.turboslide', 'canvas-walk');
-/** One slide of every kind of the GT deck, the six the walk of 11.8 converts. */
+/** One slide of every kind of the frozen brand deck, the six the walk of 11.8 converts. */
 const KINDS = ['title', 'thesis', 'opener-brand', 'mood-earth', 'closing', 'content-rule'];
 
 let root: string;
 let deckDir: string;
 
-/** A copy of the GT deck without its version log, so the temp deck starts at the committed revision. */
+/** A copy of the frozen brand deck without its version log, so the temp deck starts at the committed revision. */
 function copyDeck(to: string): void {
   mkdirSync(join(to, 'slides'), { recursive: true });
   mkdirSync(join(to, 'assets'), { recursive: true });

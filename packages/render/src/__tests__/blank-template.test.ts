@@ -2,7 +2,7 @@
 // `brand.template.blank-no-gt-mark`): since the design round (docs/DESIGN.md 7.3, DR-D3#2) its
 // record names the Simple theme, which has no logo, and no kit, so the title slide, a body slide,
 // the frame band and the print document (the PDF's source) carry no `#gt-mark` reference, while
-// the GT template, a General Translation deck without a kit, keeps the GT band. After
+// the GT template, whose kit names no logo, keeps the GT band. After
 // the first write the title slide is a canvas whose `mark` block still sits in the document (the
 // schema requires the title's mark box); the renderer writes no element for it, so nothing on the
 // stage, in the print document or in the exporter's scene stands for it (Round 1 verification
@@ -97,10 +97,10 @@ describe('the blank template draws no GT mark (H6)', () => {
     }
   });
 
-  it('keeps the GT band for the GT template, a deck without a record', () => {
+  it('keeps the GT band for the GT template, whose kit names no logo', () => {
     const gt = loadTemplate('gt-brand');
-    expect(gt.deck.brand).toBeUndefined();
-    expect(frameBandOf(gt.deck, 'light')).toBe(GT_BAND);
+    expect(gt.deck.brand?.footer).toBeUndefined();
+    expect(frameBandHtml(frameBandOf(gt.deck, 'light'))).toMatch(GT_REFERENCE);
     expect(frameBandHtml(GT_BAND)).toMatch(GT_REFERENCE);
   });
 });

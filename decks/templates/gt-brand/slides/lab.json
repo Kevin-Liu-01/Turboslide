@@ -3,29 +3,20 @@
   "id": "lab",
   "kind": "content",
   "layout": {
-    "type": "split",
-    "gap": 44,
-    "head": {
-      "cols": "4/8"
-    },
-    "body": {
-      "align": "center"
-    }
+    "type": "split"
   },
   "slots": {
-    "headLeft": [
+    "head": [
       {
         "id": "h",
         "type": "heading",
         "level": "h2",
         "text": "Prototemplate"
-      }
-    ],
-    "headRight": [
+      },
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "Prototemplate is the General Translation knowledge base at prototemplate.com. It serves the brand book, the brand directives, the repository documents, the agent skills, the mark explorations, the design lab and the archive as live pages in one viewer; every direction is a built page, and there are no mockups."
+        "text": "Prototemplate holds the brand rules, the documents, the agent skills and the marks. Each one is a page that people and agents can read."
       }
     ],
     "body": [
@@ -34,7 +25,6 @@
         "type": "shot",
         "asset": "proto-brand-head",
         "fit": "width",
-        "caption": "The brand directives page opens on the identity canon in ten sections and draws the mark as dashed contours beside the lede; the crop follows the deck theme. The site is the handoff surface for the identity project: the directives, this deck and every exploration are read from the same address.",
         "captionSize": 16
       }
     ]

@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "4/8",
-    "gap": 72,
-    "align": "center"
+    "ratio": "4/8"
   },
   "slots": {
     "left": [
@@ -19,15 +17,7 @@
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "The docs have 393 pages in eight sections and are served in eight locales from one English source. The palette is neutral gray with hairlines instead of shadows and one accent color for the active sidebar row and the table-of-contents indicator. Sidebar indentation is drawn as vertical rails, and the controls sit in one floating toolbar.",
-        "measure": 56
-      },
-      {
-        "id": "p2",
-        "type": "paragraph",
-        "text": "The palette follows Vercel's Geist grays. The sidebar rails use Fumadocs' own table-of-contents indicator technique, related pages follow the Next.js docs convention, and the markdown versions follow llmstxt.org.",
-        "role": "cap",
-        "measure": 56
+        "text": "The docs have 620 pages in ten sections, served in eight locales. Hairlines show the structure, and one accent color marks the current page."
       }
     ],
     "right": [
@@ -36,7 +26,7 @@
         "type": "shot",
         "asset": "site-docs",
         "fit": "width",
-        "caption": "The docs front page hangs each sidebar group from a vertical hairline, marks the active row and the active table-of-contents entry in the accent color, and lists the quickstarts as cards with a 1px border.",
+        "caption": "The docs front page in December 2026.",
         "captionSize": 16
       }
     ]

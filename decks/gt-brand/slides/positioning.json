@@ -4,9 +4,7 @@
   "kind": "content",
   "layout": {
     "type": "cols",
-    "ratio": "5/7",
-    "gap": 72,
-    "align": "center"
+    "ratio": "5/7"
   },
   "slots": {
     "left": [
@@ -14,29 +12,28 @@
         "id": "h",
         "type": "heading",
         "level": "h2",
-        "text": "Open source and platform"
+        "text": "The full stack"
       },
       {
         "id": "p1",
         "type": "paragraph",
-        "text": "GT builds both the open-source libraries and the closed platform. The positioning is the Vercel model applied to localization. Because GT owns the whole stack, it can deliver consistent translation quality across a company's apps, docs, and websites, with integration time measured in hours.",
-        "measure": 56
+        "text": "General Translation builds the open-source libraries and the hosted infrastructure under them. One system keeps quality consistent across a company's apps, docs and websites."
       }
     ],
     "right": [
       {
         "id": "dia1",
-        "alt": "Customer apps, docs, and websites above the two GT layers, the open-source libraries and the platform",
         "type": "dia",
         "fit": {
           "viewBox": [
             0,
             0,
-            730,
-            300
+            731,
+            642
           ]
         },
-        "svg": "<svg class=\"dia\" viewBox=\"0 0 730 300\" aria-label=\"Customer apps, docs, and websites above the two GT layers, the open-source libraries and the platform\">\n          <rect x=\"120\" y=\"80\" width=\"610\" height=\"210\" fill=\"var(--plate)\"></rect>\n          <rect x=\"120\" y=\"0\" width=\"610\" height=\"290\" fill=\"none\" class=\"hair\" stroke-width=\"1\"></rect>\n          <path d=\"M120 80 H730\" class=\"hair\" stroke-width=\"1\" fill=\"none\"></path>\n          <path d=\"M120 185 H730\" class=\"hair\" stroke-width=\"1\" fill=\"none\"></path>\n          <path d=\"M104 80 V290 M96 80 H112 M96 290 H112\" class=\"ink\" stroke-width=\"1\" fill=\"none\"></path>\n          <text x=\"0\" y=\"47\">Customer</text>\n          <use href=\"#gt-mark\" x=\"-0.15\" y=\"177.35\" width=\"23.28\" height=\"14.8\" fill=\"var(--ink-2)\"></use>\n          <text x=\"144\" y=\"47\">Apps, docs, and websites</text>\n          <text x=\"144\" y=\"124\" class=\"lab\">Open-source libraries</text>\n          <text x=\"144\" y=\"162\">gt, gt-next, gt-react, gt-vue, gt-node, gt-python</text>\n          <text x=\"144\" y=\"229\" class=\"lab\">Platform</text>\n          <text x=\"144\" y=\"267\">API, versioning, review, Locadex</text>\n        </svg>"
+        "svg": "<svg class=\"dia\" viewBox=\"0 0 731 642\" aria-label=\"Customer apps, docs and websites above the two General Translation layers, the open-source libraries and the infrastructure\">\n          <rect x=\"0.5\" y=\"160.5\" width=\"730\" height=\"481\" fill=\"var(--plate)\"></rect>\n          <rect x=\"0.5\" y=\"0.5\" width=\"730\" height=\"641\" fill=\"none\" class=\"hair\" stroke-width=\"1\"></rect>\n          <path d=\"M0.5 160.5 H730.5 M0.5 401.5 H730.5\" class=\"hair\" stroke-width=\"1\" fill=\"none\"></path>\n          <text class=\"lab\" x=\"32\" y=\"66\" style=\"font-size:36px\">Your product</text>\n          <text x=\"32\" y=\"108\" style=\"font-size:24px\">Apps, docs and websites</text>\n          <text class=\"lab\" x=\"32\" y=\"234\" style=\"font-size:36px\">Open-source libraries</text>\n          <text x=\"32\" y=\"276\" style=\"font-size:24px\">gt, gt-next, gt-react, gt-vue, gt-svelte, gt-node, gt-flask</text>\n          <use href=\"#gt-mark\" x=\"635\" y=\"186\" width=\"64\" height=\"64\" fill=\"var(--ink)\"></use>\n          <text class=\"lab\" x=\"32\" y=\"475\" style=\"font-size:36px\">Infrastructure</text>\n          <text x=\"32\" y=\"517\" style=\"font-size:24px\">API, versioning, review, Locadex</text>\n          <use href=\"#gt-mark\" x=\"635\" y=\"427\" width=\"64\" height=\"64\" fill=\"var(--ink)\"></use>\n        </svg>",
+        "alt": "Customer apps, docs and websites above the two General Translation layers, the open-source libraries and the infrastructure"
       }
     ]
   }

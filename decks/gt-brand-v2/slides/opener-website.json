@@ -12,7 +12,8 @@
         "type": "material",
         "materialId": "glyph:carved-writing",
         "uniforms": {
-          "u_word": "chinese"
+          "u_word": "chinese",
+          "u_followAccent": 1
         },
         "anchor": 900,
         "alt": "The character for language in Chinese and Japanese, cut in stone",

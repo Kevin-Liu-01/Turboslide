@@ -12,7 +12,8 @@
         "type": "material",
         "materialId": "glyph:carved-writing",
         "uniforms": {
-          "u_word": "sumerian"
+          "u_word": "sumerian",
+          "u_followAccent": 1
         },
         "anchor": 900,
         "alt": "The cuneiform sign eme, the Sumerian word for tongue and language, cut in stone",

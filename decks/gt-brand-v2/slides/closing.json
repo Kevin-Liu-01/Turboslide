@@ -12,7 +12,8 @@
         "type": "material",
         "materialId": "glyph:carved-writing",
         "uniforms": {
-          "u_word": "japanese"
+          "u_word": "japanese",
+          "u_followAccent": 1
         },
         "anchor": 900,
         "alt": "The Japanese word for words, cut in stone",

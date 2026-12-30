@@ -12,7 +12,8 @@
         "type": "material",
         "materialId": "glyph:carved-writing",
         "uniforms": {
-          "u_word": "wall"
+          "u_word": "wall",
+          "u_followAccent": 1
         },
         "anchor": 900,
         "alt": "A stone wall cut with the letters of thirty-six writing systems, one from each",

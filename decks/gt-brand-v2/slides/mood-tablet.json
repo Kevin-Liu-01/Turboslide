@@ -12,7 +12,8 @@
         "type": "material",
         "materialId": "glyph:carved-writing",
         "uniforms": {
-          "u_word": "tablet"
+          "u_word": "tablet",
+          "u_followAccent": 1
         },
         "anchor": 900,
         "alt": "A clay tablet pressed with proto-cuneiform signs, about 3100 BC",

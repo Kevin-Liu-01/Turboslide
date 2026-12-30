@@ -1441,8 +1441,8 @@
       "role": "other",
       "alt": "The Japanese word for words, cut in stone",
       "twins": {
-        "light": "assets/carved-japanese-light.webp",
-        "dark": "assets/carved-japanese-dark.webp"
+        "light": "assets/blue-carved-japanese-light.webp",
+        "dark": "assets/blue-carved-japanese-dark.webp"
       },
       "size": [
         3200,
@@ -1453,7 +1453,8 @@
         "kind": "material",
         "materialId": "glyph:carved-writing",
         "uniforms": {
-          "u_word": "japanese"
+          "u_word": "japanese",
+          "u_followAccent": 1
         },
         "size": [
           3200,
@@ -1463,7 +1464,7 @@
         "backend": "angle-metal",
         "renderer": "glyph",
         "recipeKey": "glyph:carved-writing/japanese",
-        "frameKey": "sha256:8a4804727ff4c30b815fdb1494aec2ad77690c65f9be45cee98531ed6e2b6b17"
+        "frameKey": "sha256:d7171efeafc2170307209b21474a5270bba375bab42c9d1161bfdb7330111d39"
       },
       "inline": "resample-1280"
     },
@@ -1490,8 +1491,8 @@
       "role": "other",
       "alt": "A calligraphy exercise sheet by Ahmed Karahisari, 16th century",
       "twins": {
-        "light": "assets/mood-calligraphy-picture-light.webp",
-        "dark": "assets/mood-calligraphy-picture-dark.webp"
+        "light": "assets/blue-mood-calligraphy-picture-light.webp",
+        "dark": "assets/blue-mood-calligraphy-picture-dark.webp"
       },
       "size": [
         3200,
@@ -1508,8 +1509,8 @@
       "role": "other",
       "alt": "Maya glyphs and bar-and-dot numbers painted on bark paper",
       "twins": {
-        "light": "assets/mood-codex-picture-light.webp",
-        "dark": "assets/mood-codex-picture-dark.webp"
+        "light": "assets/blue-mood-codex-picture-light.webp",
+        "dark": "assets/blue-mood-codex-picture-dark.webp"
       },
       "size": [
         3200,
@@ -1526,8 +1527,8 @@
       "role": "other",
       "alt": "A Prashna Upanishad manuscript page in Devanagari script",
       "twins": {
-        "light": "assets/mood-devanagari-picture-light.webp",
-        "dark": "assets/mood-devanagari-picture-dark.webp"
+        "light": "assets/blue-mood-devanagari-picture-light.webp",
+        "dark": "assets/blue-mood-devanagari-picture-dark.webp"
       },
       "size": [
         3200,
@@ -1544,8 +1545,8 @@
       "role": "other",
       "alt": "NASA's Blue Marble, the Earth with the Western Hemisphere in daylight",
       "twins": {
-        "light": "assets/mood-earth-picture-light.webp",
-        "dark": "assets/mood-earth-picture-dark.webp"
+        "light": "assets/blue-mood-earth-picture-light.webp",
+        "dark": "assets/blue-mood-earth-picture-dark.webp"
       },
       "size": [
         3200,
@@ -1562,8 +1563,8 @@
       "role": "other",
       "alt": "An open spread of the Hunminjeongeum Haerye, the new Hangul letters printed over columns of Chinese characters",
       "twins": {
-        "light": "assets/mood-hangul-picture-light.webp",
-        "dark": "assets/mood-hangul-picture-dark.webp"
+        "light": "assets/blue-mood-hangul-picture-light.webp",
+        "dark": "assets/blue-mood-hangul-picture-dark.webp"
       },
       "size": [
         3200,
@@ -1580,8 +1581,8 @@
       "role": "other",
       "alt": "Japanese poems in flowing kana on decorated paper",
       "twins": {
-        "light": "assets/mood-kana-picture-light.webp",
-        "dark": "assets/mood-kana-picture-dark.webp"
+        "light": "assets/blue-mood-kana-picture-light.webp",
+        "dark": "assets/blue-mood-kana-picture-dark.webp"
       },
       "size": [
         3200,
@@ -1598,8 +1599,8 @@
       "role": "other",
       "alt": "A papyrus painted with hieroglyphs and the weighing of the heart",
       "twins": {
-        "light": "assets/mood-papyrus-picture-light.webp",
-        "dark": "assets/mood-papyrus-picture-dark.webp"
+        "light": "assets/blue-mood-papyrus-picture-light.webp",
+        "dark": "assets/blue-mood-papyrus-picture-dark.webp"
       },
       "size": [
         3200,
@@ -1616,8 +1617,8 @@
       "role": "other",
       "alt": "The Rosetta Stone, its three scripts carved in rows",
       "twins": {
-        "light": "assets/mood-rosetta-picture-light.webp",
-        "dark": "assets/mood-rosetta-picture-dark.webp"
+        "light": "assets/blue-mood-rosetta-picture-light.webp",
+        "dark": "assets/blue-mood-rosetta-picture-dark.webp"
       },
       "size": [
         3200,
@@ -1634,8 +1635,8 @@
       "role": "other",
       "alt": "Large Chinese characters in Mi Fu’s running script",
       "twins": {
-        "light": "assets/mood-scroll-picture-light.webp",
-        "dark": "assets/mood-scroll-picture-dark.webp"
+        "light": "assets/blue-mood-scroll-picture-light.webp",
+        "dark": "assets/blue-mood-scroll-picture-dark.webp"
       },
       "size": [
         3200,
@@ -1652,8 +1653,8 @@
       "role": "other",
       "alt": "A clay tablet pressed with proto-cuneiform signs, about 3100 BC",
       "twins": {
-        "light": "assets/carved-tablet-light.webp",
-        "dark": "assets/carved-tablet-dark.webp"
+        "light": "assets/blue-carved-tablet-light.webp",
+        "dark": "assets/blue-carved-tablet-dark.webp"
       },
       "size": [
         3200,
@@ -1664,7 +1665,8 @@
         "kind": "material",
         "materialId": "glyph:carved-writing",
         "uniforms": {
-          "u_word": "tablet"
+          "u_word": "tablet",
+          "u_followAccent": 1
         },
         "size": [
           3200,
@@ -1674,7 +1676,7 @@
         "backend": "angle-metal",
         "renderer": "glyph",
         "recipeKey": "glyph:carved-writing/tablet",
-        "frameKey": "sha256:57146c379f701ed97ab3996b56ac72ecc0adcf40832239515b1d963b79e5a62d"
+        "frameKey": "sha256:90b6b270759b573674477ad7a98baba48a0e3dab5a1776ff56866a1514694dec"
       },
       "inline": "resample-1280"
     },
@@ -1683,8 +1685,8 @@
       "role": "other",
       "alt": "Proto-cuneiform signs pressed in clay",
       "twins": {
-        "light": "assets/multilingual-picture-light.webp",
-        "dark": "assets/multilingual-picture-dark.webp"
+        "light": "assets/blue-multilingual-picture-light.webp",
+        "dark": "assets/blue-multilingual-picture-dark.webp"
       },
       "size": [
         461,
@@ -1701,8 +1703,8 @@
       "role": "other",
       "alt": "Hieroglyphs on a papyrus",
       "twins": {
-        "light": "assets/multilingual-picture-2-light.webp",
-        "dark": "assets/multilingual-picture-2-dark.webp"
+        "light": "assets/blue-multilingual-picture-2-light.webp",
+        "dark": "assets/blue-multilingual-picture-2-dark.webp"
       },
       "size": [
         461,
@@ -1719,8 +1721,8 @@
       "role": "other",
       "alt": "Chinese running script",
       "twins": {
-        "light": "assets/multilingual-picture-3-light.webp",
-        "dark": "assets/multilingual-picture-3-dark.webp"
+        "light": "assets/blue-multilingual-picture-3-light.webp",
+        "dark": "assets/blue-multilingual-picture-3-dark.webp"
       },
       "size": [
         461,
@@ -1737,8 +1739,8 @@
       "role": "other",
       "alt": "Japanese kana written with a brush",
       "twins": {
-        "light": "assets/multilingual-picture-4-light.webp",
-        "dark": "assets/multilingual-picture-4-dark.webp"
+        "light": "assets/blue-multilingual-picture-4-light.webp",
+        "dark": "assets/blue-multilingual-picture-4-dark.webp"
       },
       "size": [
         461,
@@ -1755,8 +1757,8 @@
       "role": "other",
       "alt": "Lines of Tibetan script from a manuscript",
       "twins": {
-        "light": "assets/multilingual-picture-5-light.webp",
-        "dark": "assets/multilingual-picture-5-dark.webp"
+        "light": "assets/blue-multilingual-picture-5-light.webp",
+        "dark": "assets/blue-multilingual-picture-5-dark.webp"
       },
       "size": [
         461,
@@ -1773,8 +1775,8 @@
       "role": "other",
       "alt": "The first printed explanation of Hangul",
       "twins": {
-        "light": "assets/multilingual-picture-6-light.webp",
-        "dark": "assets/multilingual-picture-6-dark.webp"
+        "light": "assets/blue-multilingual-picture-6-light.webp",
+        "dark": "assets/blue-multilingual-picture-6-dark.webp"
       },
       "size": [
         461,
@@ -1791,8 +1793,8 @@
       "role": "other",
       "alt": "The cuneiform sign eme, the Sumerian word for tongue and language, cut in stone",
       "twins": {
-        "light": "assets/carved-sumerian-light.webp",
-        "dark": "assets/carved-sumerian-dark.webp"
+        "light": "assets/blue-carved-sumerian-light.webp",
+        "dark": "assets/blue-carved-sumerian-dark.webp"
       },
       "size": [
         3200,
@@ -1803,7 +1805,8 @@
         "kind": "material",
         "materialId": "glyph:carved-writing",
         "uniforms": {
-          "u_word": "sumerian"
+          "u_word": "sumerian",
+          "u_followAccent": 1
         },
         "size": [
           3200,
@@ -1813,7 +1816,7 @@
         "backend": "angle-metal",
         "renderer": "glyph",
         "recipeKey": "glyph:carved-writing/sumerian",
-        "frameKey": "sha256:9290b81e0de267624d2b3a2e7fdb0b49199d8680260168b9f2d455d39d64467e"
+        "frameKey": "sha256:3c36505698f56843c99649b8681108d0e44e260c9242b1c2893211f3b46d0418"
       },
       "inline": "resample-1280"
     },
@@ -1822,8 +1825,8 @@
       "role": "other",
       "alt": "The Hindi word for language, cut in stone",
       "twins": {
-        "light": "assets/carved-hindi-light.webp",
-        "dark": "assets/carved-hindi-dark.webp"
+        "light": "assets/blue-carved-hindi-light.webp",
+        "dark": "assets/blue-carved-hindi-dark.webp"
       },
       "size": [
         3200,
@@ -1834,7 +1837,8 @@
         "kind": "material",
         "materialId": "glyph:carved-writing",
         "uniforms": {
-          "u_word": "hindi"
+          "u_word": "hindi",
+          "u_followAccent": 1
         },
         "size": [
           3200,
@@ -1844,7 +1848,7 @@
         "backend": "angle-metal",
         "renderer": "glyph",
         "recipeKey": "glyph:carved-writing/hindi",
-        "frameKey": "sha256:3ef29b5349f319d21b9ceaaabeb4acf72bc954c08649bd1d9e412700cbe767b2"
+        "frameKey": "sha256:97663c331bcfe6e1e4973847a96598a955c240fa4545d2c7743b32ba6072de48"
       },
       "inline": "resample-1280"
     },
@@ -1853,8 +1857,8 @@
       "role": "other",
       "alt": "The Hebrew word for language, cut in stone",
       "twins": {
-        "light": "assets/carved-hebrew-light.webp",
-        "dark": "assets/carved-hebrew-dark.webp"
+        "light": "assets/blue-carved-hebrew-light.webp",
+        "dark": "assets/blue-carved-hebrew-dark.webp"
       },
       "size": [
         3200,
@@ -1865,7 +1869,8 @@
         "kind": "material",
         "materialId": "glyph:carved-writing",
         "uniforms": {
-          "u_word": "hebrew"
+          "u_word": "hebrew",
+          "u_followAccent": 1
         },
         "size": [
           3200,
@@ -1875,7 +1880,7 @@
         "backend": "angle-metal",
         "renderer": "glyph",
         "recipeKey": "glyph:carved-writing/hebrew",
-        "frameKey": "sha256:ee7302e129fee1d7cd795ac2fc66b10c2981fdf270e7e5c238a4b10e1ebd42f9"
+        "frameKey": "sha256:36cdb5b9fb5183a35e88aa11ff575d6ef5234b331a4cca06ba5b4dd4fb203080"
       },
       "inline": "resample-1280"
     },
@@ -1884,8 +1889,8 @@
       "role": "other",
       "alt": "The character for language in Chinese and Japanese, cut in stone",
       "twins": {
-        "light": "assets/carved-chinese-light.webp",
-        "dark": "assets/carved-chinese-dark.webp"
+        "light": "assets/blue-carved-chinese-light.webp",
+        "dark": "assets/blue-carved-chinese-dark.webp"
       },
       "size": [
         3200,
@@ -1896,7 +1901,8 @@
         "kind": "material",
         "materialId": "glyph:carved-writing",
         "uniforms": {
-          "u_word": "chinese"
+          "u_word": "chinese",
+          "u_followAccent": 1
         },
         "size": [
           3200,
@@ -1906,7 +1912,7 @@
         "backend": "angle-metal",
         "renderer": "glyph",
         "recipeKey": "glyph:carved-writing/chinese",
-        "frameKey": "sha256:4df39cae7040791e28e2c1cdd680ccc79c2b270f36839fd5aacb1bad20678228"
+        "frameKey": "sha256:71b6acc03c5b53c7ed73ed1381b1375df5e012a6b370cf490daeb904fde77c1b"
       },
       "inline": "resample-1280"
     },
@@ -1915,8 +1921,8 @@
       "role": "other",
       "alt": "A stone wall cut with the letters of thirty-six writing systems, one from each",
       "twins": {
-        "light": "assets/carved-wall-light.webp",
-        "dark": "assets/carved-wall-dark.webp"
+        "light": "assets/blue-carved-wall-light.webp",
+        "dark": "assets/blue-carved-wall-dark.webp"
       },
       "size": [
         3200,
@@ -1927,7 +1933,8 @@
         "kind": "material",
         "materialId": "glyph:carved-writing",
         "uniforms": {
-          "u_word": "wall"
+          "u_word": "wall",
+          "u_followAccent": 1
         },
         "size": [
           3200,
@@ -1937,7 +1944,7 @@
         "backend": "angle-metal",
         "renderer": "glyph",
         "recipeKey": "glyph:carved-writing/wall",
-        "frameKey": "sha256:e5bc357f2e95bf275c945c65d75fabcdd75bc1bfa5192bcdd5b461053e4b9180"
+        "frameKey": "sha256:6be7a2050aac1620464ad51e9fb62e9765f6ad0f7b25fdff2b119b3c252db660"
       },
       "inline": "resample-1280"
     },
@@ -2118,7 +2125,7 @@
         "backend": "angle-metal",
         "renderer": "glyph",
         "recipeKey": "glyph:parted-smoke/smoke",
-        "frameKey": "sha256:d6b7341d50bbae31aec228aa81fb064b70a4f8e6d59bba22fed921c3f600d4bb"
+        "frameKey": "sha256:bcaaeacec880cad84c57008628adfcefcaf820ad433fdc82c78ff41b6cc553d7"
       },
       "inline": "resample-1280"
     },
@@ -2153,7 +2160,7 @@
         "backend": "angle-metal",
         "renderer": "glyph",
         "recipeKey": "glyph:doubled-flow/flow",
-        "frameKey": "sha256:eddca463c6ce43822114d283389c3a040585f705c3cdb0ec31914df2220b1668"
+        "frameKey": "sha256:c2e62c4afe1ce367f1e902e3434058e72f0736b8d05580ab5143e50ff9797051"
       },
       "inline": "resample-1280"
     },
@@ -2199,7 +2206,7 @@
         "backend": "angle-metal",
         "renderer": "glyph",
         "recipeKey": "glyph:parted-smoke/fire",
-        "frameKey": "sha256:65a4125d3908c4fe42883f8c25448abc27764cf54d8621a4cc12557590a514f5"
+        "frameKey": "sha256:ea5589b9b8ec9c26cb2bdf534091be469a400a4f89c55cc28d2a8faa30c019b8"
       },
       "inline": "resample-1280"
     },
@@ -2232,7 +2239,7 @@
         "backend": "angle-metal",
         "renderer": "glyph",
         "recipeKey": "glyph:metal-diamond/metal",
-        "frameKey": "sha256:eff33a9bb661bb34389cf30538d5d37753a9303c72914da6c4fcc752290503bb"
+        "frameKey": "sha256:0df279b54297973334d3f8a0ca5ca76409f06dd0ef1ba9428987f3249e53909a"
       },
       "inline": "resample-1280"
     }
@@ -2248,6 +2255,9 @@
     "colors": {
       "light": {
         "hint": "#6e737c"
+      },
+      "dark": {
+        "accent": "#86a8ff"
       }
     }
   },

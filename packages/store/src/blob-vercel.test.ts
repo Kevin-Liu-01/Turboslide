@@ -42,6 +42,34 @@ const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
  */
 const TIMING_TEST_MS = 20_000;
 
+describe('a delete of more paths than Vercel Blob takes at once', () => {
+  it('goes out in parts of 1,000 and names every path once', async () => {
+    const parts: string[][] = [];
+    const server = createServer((request, response) => {
+      let body = '';
+      request.on('data', (chunk) => (body += String(chunk)));
+      request.on('end', () => {
+        parts.push((JSON.parse(body) as { urls: string[] }).urls);
+        response.writeHead(200, { 'content-type': 'application/json' });
+        response.end('null');
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const before = process.env.VERCEL_BLOB_API_URL;
+    process.env.VERCEL_BLOB_API_URL = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      const paths = Array.from({ length: 2300 }, (_, i) => `decks/x/ops/${i}.json`);
+      await vercelBlobClient({ BLOB_READ_WRITE_TOKEN: TOKEN }).del(paths);
+      expect(parts.map((part) => part.length)).toEqual([1000, 1000, 300]);
+      expect(parts.flat()).toEqual(paths);
+    } finally {
+      if (before === undefined) delete process.env.VERCEL_BLOB_API_URL;
+      else process.env.VERCEL_BLOB_API_URL = before;
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+});
+
 describe('the Vercel client under the store deadline', () => {
   let server: Server;
   let hits = 0;

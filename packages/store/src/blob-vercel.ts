@@ -47,6 +47,9 @@ type Access = 'public' | 'private';
  */
 export const PUBLIC_DOCUMENT_MAX_AGE_S = 60;
 
+/** The most paths Vercel Blob takes in one delete. */
+const DELETE_MAX = 1000;
+
 /** A year for a twin: its name carries its digest and is never overwritten (SPEC-3 0.26). */
 export const TWIN_MAX_AGE_S = 31_536_000;
 
@@ -329,7 +332,8 @@ export function vercelBlobClient(
     },
     async del(pathnames, options) {
       if (pathnames.length === 0) return;
-      await del([...pathnames], { token, abortSignal: options?.signal });
+      for (let i = 0; i < pathnames.length; i += DELETE_MAX)
+        await del(pathnames.slice(i, i + DELETE_MAX), { token, abortSignal: options?.signal });
     },
   };
 }

@@ -189,6 +189,7 @@ describe('the catalog as the gallery reads it', () => {
       'glyph:iridescent-foil',
       'glyph:architectural-chrome',
       'glyph:chrome-glares',
+      'glyph:metal-diamond',
     ]);
     expect(shaderGalleryEntries('meta').map((entry) => entry.id)).toEqual([
       'paper:liquid-metal',
@@ -197,6 +198,7 @@ describe('the catalog as the gallery reads it', () => {
       'glyph:iridescent-foil',
       'glyph:architectural-chrome',
       'glyph:chrome-glares',
+      'glyph:metal-diamond',
     ]);
     expect(shaderGalleryEntries('Paper Shaders')).toHaveLength(
       GALLERY_MATERIAL_IDS.filter((id) => id.startsWith('paper:')).length,
@@ -214,11 +216,12 @@ describe('the catalog as the gallery reads it', () => {
     expect(shaderGalleryEntries('  metal   liquid ').map((entry) => entry.id)).toEqual([
       'paper:liquid-metal',
       'glyph:liquid-glass',
+      'glyph:metal-diamond',
     ]);
-    /* the category is searched too: every card under the Fluid chip answers "fluid paper" */
+    /* the category is searched too: every card under the Fluid chip answers "fluid" */
     const fluid = shaderGalleryEntries('', 'fluid').map((entry) => entry.id);
     expect(fluid.length).toBeGreaterThan(1);
-    expect(shaderGalleryEntries('fluid paper').map((entry) => entry.id)).toEqual(
+    expect(shaderGalleryEntries('fluid').map((entry) => entry.id)).toEqual(
       expect.arrayContaining(fluid),
     );
     expect(shaderGalleryEntries('liquid zzqx')).toEqual([]);
@@ -228,6 +231,7 @@ describe('the catalog as the gallery reads it', () => {
     expect(shaderGalleryEntries('liquid', 'metal').map((entry) => entry.id)).toEqual([
       'paper:liquid-metal',
       'glyph:liquid-glass',
+      'glyph:metal-diamond',
     ]);
   });
 
@@ -377,8 +381,8 @@ describe('the Shader gallery dialog', () => {
     const search = control('dialog.shader.search') as HTMLInputElement;
     fireEvent.change(search, { target: { value: 'metal' } });
     let grid = control('dialog.shader.grid') as HTMLElement;
-    /* Paper's liquid metal and Glyphfield's four Metal cards, as shaderGalleryEntries('metal') reads */
-    expect(grid.dataset.count).toBe('5');
+    /* Paper's liquid metal and Glyphfield's five Metal cards, as shaderGalleryEntries('metal') reads */
+    expect(grid.dataset.count).toBe('6');
     expect(grid.dataset.query).toBe('metal');
     expect(cards().map((card) => card.dataset.material)).toEqual([
       'paper:liquid-metal',
@@ -386,6 +390,7 @@ describe('the Shader gallery dialog', () => {
       'glyph:iridescent-foil',
       'glyph:architectural-chrome',
       'glyph:chrome-glares',
+      'glyph:metal-diamond',
     ]);
     fireEvent.change(search, { target: { value: '' } });
     fireEvent.click(control('dialog.shader.category.graphic') as HTMLElement);

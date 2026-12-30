@@ -24,7 +24,7 @@ export type SiteFacts = {
   themes: number;
   /**
    * the animated patterns Insert > Animated pattern lists (`GALLERY_MATERIAL_IDS`): the catalog's
-   * 41 less Paper's three placeholders, which `material.list` and saved decks keep
+   * 45 less Paper's three placeholders, which `material.list` and saved decks keep
    */
   materials: number;
 };
@@ -37,5 +37,5 @@ export const SITE_FACTS: SiteFacts = {
   page: 186,
   layouts: 22,
   themes: 9,
-  materials: 38,
+  materials: 42,
 };

@@ -140,8 +140,8 @@
       "role": "detail",
       "alt": "The copy and buttons on the 404 page",
       "twins": {
-        "light": "assets/detail-404-copy-light.jpg",
-        "dark": "assets/detail-404-copy-dark.jpg"
+        "light": "assets/v2-detail-404-copy-light.jpg",
+        "dark": "assets/v2-detail-404-copy-dark.jpg"
       },
       "size": [
         850,
@@ -178,8 +178,8 @@
       "role": "detail",
       "alt": "The install panel in the docs",
       "twins": {
-        "light": "assets/detail-code-panel-light.jpg",
-        "dark": "assets/detail-code-panel-dark.jpg"
+        "light": "assets/v2-detail-code-panel-light.jpg",
+        "dark": "assets/v2-detail-code-panel-dark.jpg"
       },
       "size": [
         1400,
@@ -216,8 +216,8 @@
       "role": "detail",
       "alt": "A registration cross on the left rail",
       "twins": {
-        "light": "assets/detail-cross-light.jpg",
-        "dark": "assets/detail-cross-dark.jpg"
+        "light": "assets/v2-detail-cross-light.jpg",
+        "dark": "assets/v2-detail-cross-dark.jpg"
       },
       "size": [
         1200,
@@ -254,8 +254,8 @@
       "role": "detail",
       "alt": "The heading and opening paragraph of a docs page served in Japanese, at 2x",
       "twins": {
-        "light": "assets/detail-docs-ja-light.jpg",
-        "dark": "assets/detail-docs-ja-dark.jpg"
+        "light": "assets/v2-detail-docs-ja-light.jpg",
+        "dark": "assets/v2-detail-docs-ja-dark.jpg"
       },
       "size": [
         1540,
@@ -292,8 +292,8 @@
       "role": "detail",
       "alt": "The docs table of contents",
       "twins": {
-        "light": "assets/detail-docs-toc-light.jpg",
-        "dark": "assets/detail-docs-toc-dark.jpg"
+        "light": "assets/v2-detail-docs-toc-light.jpg",
+        "dark": "assets/v2-detail-docs-toc-dark.jpg"
       },
       "size": [
         765,
@@ -330,8 +330,8 @@
       "role": "detail",
       "alt": "The top left corner of the footer",
       "twins": {
-        "light": "assets/detail-footer-corner-light.jpg",
-        "dark": "assets/detail-footer-corner-dark.jpg"
+        "light": "assets/v2-detail-footer-corner-light.jpg",
+        "dark": "assets/v2-detail-footer-corner-dark.jpg"
       },
       "size": [
         850,
@@ -386,8 +386,8 @@
       "role": "detail",
       "alt": "The brand book page index and the first two rows of page thumbnails",
       "twins": {
-        "light": "assets/detail-glyph-book-light.jpg",
-        "dark": "assets/detail-glyph-book-dark.jpg"
+        "light": "assets/v2-detail-glyph-book-light.jpg",
+        "dark": "assets/v2-detail-glyph-book-dark.jpg"
       },
       "size": [
         1636,
@@ -404,8 +404,8 @@
       "role": "detail",
       "alt": "The brand book toolbar with the zoom slider, Overview, Read and Export PDF",
       "twins": {
-        "light": "assets/detail-glyph-book-bar-light.jpg",
-        "dark": "assets/detail-glyph-book-bar-dark.jpg"
+        "light": "assets/v2-detail-glyph-book-bar-light.jpg",
+        "dark": "assets/v2-detail-glyph-book-bar-dark.jpg"
       },
       "size": [
         1160,
@@ -496,8 +496,8 @@
       "role": "detail",
       "alt": "Two cells of the customer logo row",
       "twins": {
-        "light": "assets/detail-logo-row-light.jpg",
-        "dark": "assets/detail-logo-row-dark.jpg"
+        "light": "assets/v2-detail-logo-row-light.jpg",
+        "dark": "assets/v2-detail-logo-row-dark.jpg"
       },
       "size": [
         850,
@@ -534,8 +534,8 @@
       "role": "detail",
       "alt": "The navigation bar with the logo",
       "twins": {
-        "light": "assets/detail-nav-mark-light.jpg",
-        "dark": "assets/detail-nav-mark-dark.jpg"
+        "light": "assets/v2-detail-nav-mark-light.jpg",
+        "dark": "assets/v2-detail-nav-mark-dark.jpg"
       },
       "size": [
         1200,
@@ -572,8 +572,8 @@
       "role": "detail",
       "alt": "The line between the two pricing plans",
       "twins": {
-        "light": "assets/detail-pricing-seam-light.jpg",
-        "dark": "assets/detail-pricing-seam-dark.jpg"
+        "light": "assets/v2-detail-pricing-seam-light.jpg",
+        "dark": "assets/v2-detail-pricing-seam-dark.jpg"
       },
       "size": [
         850,
@@ -610,7 +610,7 @@
       "role": "capture",
       "alt": "The gt repository on GitHub",
       "twins": {
-        "neutral": "assets/gh-gt.jpg"
+        "neutral": "assets/v2-gh-gt.jpg"
       },
       "size": [
         1440,
@@ -627,8 +627,8 @@
       "role": "capture",
       "alt": "The glyphfield.com landing page: the navigation, the headline and a capture of the animation tool",
       "twins": {
-        "light": "assets/glyph-home-hero-light.jpg",
-        "dark": "assets/glyph-home-hero-dark.jpg"
+        "light": "assets/v2-glyph-home-hero-light.jpg",
+        "dark": "assets/v2-glyph-home-hero-dark.jpg"
       },
       "size": [
         2288,
@@ -781,8 +781,8 @@
       "role": "capture",
       "alt": "The head of the brand page: the title with the logo beside it, the lede and the page facts",
       "twins": {
-        "light": "assets/proto-brand-head-light.jpg",
-        "dark": "assets/proto-brand-head-dark.jpg"
+        "light": "assets/v2-proto-brand-head-light.jpg",
+        "dark": "assets/v2-proto-brand-head-dark.jpg"
       },
       "size": [
         2292,
@@ -961,8 +961,8 @@
       "role": "capture",
       "alt": "The first rows of the skills page, each with a number, a name and a description",
       "twins": {
-        "light": "assets/proto-skills-rows-light.jpg",
-        "dark": "assets/proto-skills-rows-dark.jpg"
+        "light": "assets/v2-proto-skills-rows-light.jpg",
+        "dark": "assets/v2-proto-skills-rows-dark.jpg"
       },
       "size": [
         1320,
@@ -1166,8 +1166,8 @@
       "role": "capture",
       "alt": "The blog index",
       "twins": {
-        "light": "assets/site-blog-light.jpg",
-        "dark": "assets/site-blog-dark.jpg"
+        "light": "assets/v2-site-blog-light.jpg",
+        "dark": "assets/v2-site-blog-dark.jpg"
       },
       "size": [
         1440,
@@ -1192,8 +1192,8 @@
       "role": "capture",
       "alt": "The gt-rrweb 0.2.0 release note with its generated cover",
       "twins": {
-        "light": "assets/site-blog-post-light.jpg",
-        "dark": "assets/site-blog-post-dark.jpg"
+        "light": "assets/v2-site-blog-post-light.jpg",
+        "dark": "assets/v2-site-blog-post-dark.jpg"
       },
       "size": [
         1440,
@@ -1218,8 +1218,8 @@
       "role": "capture",
       "alt": "The contact page",
       "twins": {
-        "light": "assets/site-contact-light.jpg",
-        "dark": "assets/site-contact-dark.jpg"
+        "light": "assets/v2-site-contact-light.jpg",
+        "dark": "assets/v2-site-contact-dark.jpg"
       },
       "size": [
         1440,
@@ -1244,8 +1244,8 @@
       "role": "capture",
       "alt": "The docs front page",
       "twins": {
-        "light": "assets/site-docs-light.jpg",
-        "dark": "assets/site-docs-dark.jpg"
+        "light": "assets/v2-site-docs-light.jpg",
+        "dark": "assets/v2-site-docs-dark.jpg"
       },
       "size": [
         1440,
@@ -1270,8 +1270,8 @@
       "role": "capture",
       "alt": "The enterprise page",
       "twins": {
-        "light": "assets/site-enterprise-light.jpg",
-        "dark": "assets/site-enterprise-dark.jpg"
+        "light": "assets/v2-site-enterprise-light.jpg",
+        "dark": "assets/v2-site-enterprise-dark.jpg"
       },
       "size": [
         1440,
@@ -1296,8 +1296,8 @@
       "role": "capture",
       "alt": "The home page at 1440 by 900",
       "twins": {
-        "light": "assets/site-home-light.jpg",
-        "dark": "assets/site-home-dark.jpg"
+        "light": "assets/v2-site-home-light.jpg",
+        "dark": "assets/v2-site-home-dark.jpg"
       },
       "size": [
         1440,
@@ -1322,7 +1322,7 @@
       "role": "capture",
       "alt": "The home page in the dark theme",
       "twins": {
-        "neutral": "assets/site-home-dark.jpg"
+        "neutral": "assets/v2-site-home-dark.jpg"
       },
       "size": [
         1440,
@@ -1347,7 +1347,7 @@
       "role": "capture",
       "alt": "The home page in the light theme",
       "twins": {
-        "neutral": "assets/site-home-light.jpg"
+        "neutral": "assets/v2-site-home-light.jpg"
       },
       "size": [
         1440,
@@ -1372,8 +1372,8 @@
       "role": "capture",
       "alt": "The pricing page",
       "twins": {
-        "light": "assets/site-pricing-light.jpg",
-        "dark": "assets/site-pricing-dark.jpg"
+        "light": "assets/v2-site-pricing-light.jpg",
+        "dark": "assets/v2-site-pricing-dark.jpg"
       },
       "size": [
         1440,
@@ -1398,8 +1398,8 @@
       "role": "capture",
       "alt": "The report card page",
       "twins": {
-        "light": "assets/site-report-card-light.jpg",
-        "dark": "assets/site-report-card-dark.jpg"
+        "light": "assets/v2-site-report-card-light.jpg",
+        "dark": "assets/v2-site-report-card-dark.jpg"
       },
       "size": [
         1440,
@@ -2237,7 +2237,7 @@
       "inline": "resample-1280"
     }
   },
-  "revision": 1,
+  "revision": 28,
   "createdAt": "2026-12-29T20:15:27.089Z",
   "updatedAt": "2026-12-29T20:15:27.089Z",
   "brand": {

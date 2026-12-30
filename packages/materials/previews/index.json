@@ -1,14 +1,8 @@
 {
   "generatedAt": "2026-12-29T21:59:07.433Z",
   "anchor": 5500,
-  "size": [
-    320,
-    200
-  ],
-  "tileSize": [
-    96,
-    60
-  ],
+  "size": [320, 200],
+  "tileSize": [96, 60],
   "renderer": "Chrome for Testing 151.0.7922.34, ANGLE Metal, Apple M5 Max",
   "entries": [
     {

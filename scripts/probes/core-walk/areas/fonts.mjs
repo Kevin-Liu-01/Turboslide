@@ -77,8 +77,10 @@ export const FEATURES_FONT_IDS = [
   'newsreader',
   'fraunces',
 ];
-/** The catalog the rows count: 34 families since the features round. */
-export const CATALOG_IDS = [...FONT_IDS, ...FEATURES_FONT_IDS];
+/** The brand deck's own face (`packages/schema/src/fonts.ts`), added with the 81-slide deck. */
+const BRAND_FONT_IDS = ['katagami-text'];
+/** The catalog the rows count: 35 families since the brand deck's face. */
+export const CATALOG_IDS = [...FONT_IDS, ...FEATURES_FONT_IDS, ...BRAND_FONT_IDS];
 const LANE = 'B5a';
 
 /** The path of a request to the fonts route (a face file or a face stylesheet), else null. */
@@ -392,7 +394,7 @@ export async function run(t) {
   await t.step(
     'fonts.more-fonts.licence',
     'More fonts at the foot of the dropdown',
-    'the dialog lists every family of the catalog (34 with the features round) with a licence line and a link each',
+    'the dialog lists every family of the catalog (35 with the brand deck face) with a licence line and a link each',
     async () => {
       const f = await openDropdown();
       if (f.state !== 'live' || !f.open) return notLive(f);
@@ -492,7 +494,7 @@ export async function run(t) {
   await t.step(
     'fonts.agent.font-list',
     'font.list on the window API, then over HTTP with the bearer',
-    'every family of the catalog (34 with the features round) with a licence each way',
+    'every family of the catalog (35 with the brand deck face) with a licence each way',
     async () => {
       const actions = await t.windowActions();
       if (!actions.has('font.list'))

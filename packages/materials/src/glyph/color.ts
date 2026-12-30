@@ -4,8 +4,11 @@
 
 type Vec3 = readonly [number, number, number];
 
+/** Reads #rgb and #rgba too, since a built stylesheet shortens a deck's #ffffff to #fff. */
 export function hexToSrgb(hex: string): Vec3 {
-  const value = Number.parseInt(hex.replace('#', '').slice(0, 6), 16);
+  const digits = hex.replace('#', '');
+  const full = digits.length < 6 ? digits.replace(/./g, '$&$&') : digits;
+  const value = Number.parseInt(full.slice(0, 6), 16);
   return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
 }
 

@@ -93,6 +93,15 @@ export function listCommitFiles(root: string, ref: string, paths: readonly strin
   return out.stdout.split('\n').filter(Boolean).sort();
 }
 
+/**
+ * Throws when the checkout has no commit `ref`: `git cat-file` answers "missing" for its files as
+ * for a file the commit lacks, so a shallow clone read nothing and passed.
+ */
+function assertCommit(root: string, ref: string): void {
+  const out = spawnSync('git', ['-C', root, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
+  if (out.status !== 0) throw new Error(`no commit ${ref} in this checkout`);
+}
+
 /** The text of each of `files` at `ref`, read in one `git cat-file --batch`; a missing file is absent. */
 export function readCommitFiles(
   root: string,
@@ -168,6 +177,7 @@ export function runBrandLint(options: BrandLintOptions): BrandLintResult {
   const rules =
     options.rules ?? new Set<BrandRuleId>([...SOURCE_RULES, ...CSS_RULES, 'brand/credits']);
   const { ref } = options;
+  if (ref) assertCommit(root, ref);
   const committed = new Map<string, string>();
   const list = (paths: readonly string[]): string[] => {
     if (!ref) return listFiles(root, paths);

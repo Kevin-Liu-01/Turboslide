@@ -34,6 +34,8 @@ import { assetFiles, replaceInText } from '../store-actions.ts';
 
 type Run = { code: number; stdout: string; stderr: string; json: unknown };
 
+/** A browser measures or captures in some tests here; the GitHub check has none. */
+const skipBrowser = process.env.TURBOSLIDE_SKIP_BROWSER !== undefined;
 const REPO_DECKS = join(import.meta.dirname, '..', '..', '..', '..', 'decks');
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 /** An svg picture of the vector round in the worked deck (docs/archive/rounds/VECTOR.md 4.1): its sanitized source beside its PNG twin. */
@@ -433,63 +435,66 @@ describe('the Google Slides parity actions on a local decks folder', () => {
     }
   });
 
-  test('block duplicate copies a block after its original, offset on a freeform slide (block.duplicate)', async () => {
-    const result = await run([
-      'block',
-      'duplicate',
-      'big-number-1',
-      '--blocks',
-      'p1',
-      '--deck',
-      deckDir,
-    ]);
-    expect(result.code, result.stderr).toBe(0);
-    expect((result.json as { blockIds: string[] }).blockIds).toEqual(['p1-2']);
-    const slide = slideFile('big-number-1');
-    expect(slide.kind === 'content' && slide.slots.main?.map((block) => block.id)).toEqual([
-      'h',
-      'p1',
-      'p1-2',
-    ]);
-    const free = await run([
-      'slide',
-      'new',
-      '--layout',
-      'blank',
-      '--after',
-      'big-number-1',
-      '--deck',
-      deckDir,
-    ]);
-    expect(free.code).toBe(0);
-    const freeId = (free.json as { slide: Slide }).slide.id;
-    const box = await run([
-      'block',
-      'insert',
-      freeId,
-      '--slot',
-      'main',
-      '--file',
-      writeJson('box.json', {
-        id: 'b',
-        type: 'box',
-        text: 'A box',
-        pos: { x: 137, y: 129, w: 320, h: 120, z: 0 },
-      }),
-      '--deck',
-      deckDir,
-    ]);
-    expect(box.code, box.stderr).toBe(0);
-    const copied = await run(['block', 'duplicate', freeId, '--blocks', 'b', '--deck', deckDir]);
-    expect(copied.code, copied.stderr).toBe(0);
-    const stored = slideFile(freeId);
-    expect(stored.kind === 'content' && stored.slots.main?.[1]).toMatchObject({
-      id: 'b-2',
-      pos: { x: 153, y: 145, w: 320, h: 120, z: 1 },
-    });
-    await validates();
-    expect((await run(['slide', 'remove', freeId, '--deck', deckDir])).code).toBe(0);
-  });
+  test.skipIf(skipBrowser)(
+    'block duplicate copies a block after its original, offset on a freeform slide (block.duplicate)',
+    async () => {
+      const result = await run([
+        'block',
+        'duplicate',
+        'big-number-1',
+        '--blocks',
+        'p1',
+        '--deck',
+        deckDir,
+      ]);
+      expect(result.code, result.stderr).toBe(0);
+      expect((result.json as { blockIds: string[] }).blockIds).toEqual(['p1-2']);
+      const slide = slideFile('big-number-1');
+      expect(slide.kind === 'content' && slide.slots.main?.map((block) => block.id)).toEqual([
+        'h',
+        'p1',
+        'p1-2',
+      ]);
+      const free = await run([
+        'slide',
+        'new',
+        '--layout',
+        'blank',
+        '--after',
+        'big-number-1',
+        '--deck',
+        deckDir,
+      ]);
+      expect(free.code).toBe(0);
+      const freeId = (free.json as { slide: Slide }).slide.id;
+      const box = await run([
+        'block',
+        'insert',
+        freeId,
+        '--slot',
+        'main',
+        '--file',
+        writeJson('box.json', {
+          id: 'b',
+          type: 'box',
+          text: 'A box',
+          pos: { x: 137, y: 129, w: 320, h: 120, z: 0 },
+        }),
+        '--deck',
+        deckDir,
+      ]);
+      expect(box.code, box.stderr).toBe(0);
+      const copied = await run(['block', 'duplicate', freeId, '--blocks', 'b', '--deck', deckDir]);
+      expect(copied.code, copied.stderr).toBe(0);
+      const stored = slideFile(freeId);
+      expect(stored.kind === 'content' && stored.slots.main?.[1]).toMatchObject({
+        id: 'b-2',
+        pos: { x: 153, y: 145, w: 320, h: 120, z: 1 },
+      });
+      await validates();
+      expect((await run(['slide', 'remove', freeId, '--deck', deckDir])).code).toBe(0);
+    },
+  );
 
   test('slide import copies slides and their assets from another deck under decks/ (slide.import)', async () => {
     const result = await run([

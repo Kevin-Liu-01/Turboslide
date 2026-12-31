@@ -21,6 +21,8 @@ import {
   runBrandLint,
 } from './run.ts';
 
+// The tests below read three old commits by name. The GitHub check has the newest commit alone, so
+// .github/workflows/check.yml fetches those three: a commit named here is named there too.
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 
 const finding = (over: Partial<BrandFinding>): BrandFinding => ({
@@ -181,6 +183,13 @@ describe('the brand lint run', () => {
     expect(result.broken).toEqual([]);
   });
 
+  test('a commit this checkout does not have is an error, never a clean run', () => {
+    const files = ['packages/viewer/src/BookView.css'];
+    expect(() =>
+      runBrandLint({ root: ROOT, mode: 'enforce', ref: '0'.repeat(39) + '1', files }),
+    ).toThrow(/no commit 0+1 in this checkout/);
+  });
+
   test('the generated brand HTML and SVG are read as text by css/chrome-alternates', () => {
     const files = ['packages/theme/brand/og-template.html', 'packages/theme/brand/wordmark.svg'];
     const result = runBrandLint({ root: ROOT, mode: 'enforce', files, accepted: [] });
@@ -200,13 +209,13 @@ describe('the brand lint run', () => {
   });
 
   test('a run narrowed to named files weighs only the acceptances of those files', () => {
-    // 2108dad4 is the tree B5b#20 read: Toolbar.tsx holds two sentence case labels, TitleRow.tsx
-    // none. Both left the list when their labels were set in Title Case, so on that tree they are
-    // open findings, and no acceptance of another file is stale.
+    // 644726fd has the two files as B5b#20 read them: Toolbar.tsx holds two sentence case labels,
+    // TitleRow.tsx none. Both left the list when their labels were set in Title Case, so on that
+    // tree they are open findings, and no acceptance of another file is stale.
     const toolbar = runBrandLint({
       root: ROOT,
       mode: 'enforce',
-      ref: '2108dad4',
+      ref: '644726fd',
       files: ['packages/chrome/src/Toolbar.tsx'],
     });
     expect(toolbar.accepted).toEqual([]);
@@ -218,7 +227,7 @@ describe('the brand lint run', () => {
     const clean = runBrandLint({
       root: ROOT,
       mode: 'enforce',
-      ref: '2108dad4',
+      ref: '644726fd',
       files: ['packages/chrome/src/TitleRow.tsx'],
     });
     expect(clean.stale).toEqual([]);
@@ -226,14 +235,14 @@ describe('the brand lint run', () => {
   });
 
   test('enforce mode fails on a finding a lane fixed in Round 1 if it came back', () => {
-    // ea5fec35 is the tree before B3b#10 squared the thirteen radii and dropped the book view's
+    // c992a219 is the tree before B3b#10 squared the thirteen radii and dropped the book view's
     // smooth scroll; read in enforce mode with today's acceptances, those findings are open, and
     // since DR-D1#5 so is Slideshow's 8 px, the named exception of those days. The design round's
     // five rules also read that tree's old z-index, figures and alternates; they are left out here
     const before = runBrandLint({
       root: ROOT,
       mode: 'enforce',
-      ref: 'ea5fec35',
+      ref: 'c992a219',
       files: ['packages/chrome/src/TitleRow.css', 'packages/viewer/src/BookView.css'],
       rules: new Set<BrandRuleId>(['css/no-smooth-scroll', 'css/radius']),
     });

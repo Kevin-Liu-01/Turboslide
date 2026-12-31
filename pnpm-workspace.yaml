@@ -145,6 +145,9 @@ overrides:
   'zod@>=4.0.0 <4.6.6': 4.6.7
   'vite@>=8.2.0 <8.2.5': 8.2.6
   'parse5@>=8.0.0 <8.1.1': 8.1.1
+  # 2026-12-30: js-yaml (GHSA-2xrw-5p2q-h55j) through TanStack Start's build plugin, by way of
+  # better-auth's optional peer.
+  'js-yaml@>=4.0.0 <4.3.3': 4.3.3
 
 # The Glyphfield port (wave 1.1): Paper Shaders 0.0.78's ShaderMount pools two disposed WebGL
 # contexts with their compiled programs, keyed by the context attributes, and its dispose no longer

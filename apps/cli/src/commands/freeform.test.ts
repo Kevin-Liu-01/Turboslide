@@ -22,6 +22,9 @@ import { runCli } from '../cli.ts';
 type Run = { code: number; stdout: string; stderr: string; json: unknown };
 type SlideResult = { slide: Slide; revision: number; findings: { rule: string }[] };
 
+/** A browser measures or captures in some tests here; the GitHub check has none. */
+const skipBrowser = process.env.TURBOSLIDE_SKIP_BROWSER !== undefined;
+
 let deckDir: string;
 let root: string;
 
@@ -111,6 +114,9 @@ describe('turboslide freeform commands', () => {
     expect(missing.stderr).toContain('No positioned block "nope"');
     const badEdge = await run(['block', 'align', 'free', '--blocks', 'p1', '--edge', 'diagonal']);
     expect(badEdge.code).toBe(2);
+  });
+
+  test.skipIf(skipBrowser)('block align on a grammar slide converts it first', async () => {
     // a canvas write on a grammar slide converts it first and travels the conversion in the same
     // write (gslides-parity SPEC-2 1.6, 0.73): one revision, the slide on the freeform layout, and
     // one block aligns to the sheet's edge (block.align defaults `to` to sheet for one block, 0.80)
@@ -239,85 +245,95 @@ describe('turboslide freeform commands', () => {
     expect(posOf(after, 'ic').z).toBe(9);
   });
 
-  test('slide set-layout moves a grammar slide to freeform and back with the blocks refiled', async () => {
-    const free = await run(['slide', 'set-layout', 'content-rule', '--type', 'freeform', '--json']);
-    expect(free.code, free.stderr).toBe(0);
-    const slide = (free.json as SlideResult).slide;
-    expect(slide.kind === 'content' && slide.layout).toEqual({ type: 'freeform' });
-    expect(mainBlocks(slide).map((b) => b.id)).toEqual(['h', 'p1', 'list']);
-    // the measured conversion (gslides-parity SPEC-2 1.6): every block takes the box the sheet
-    // draws it at, so the columns' x and width are the layout's and the heights are the text's
-    expect(posOf(slide, 'h')).toMatchObject({ x: 137, w: 627, z: 0 });
-    expect(posOf(slide, 'p1')).toMatchObject({ x: 137, w: 627, z: 1 });
-    expect(posOf(slide, 'list')).toMatchObject({ x: 836, w: 627, z: 2 });
-    for (const block of mainBlocks(slide)) {
-      expect(block.pos?.h, block.id).toBeGreaterThan(0);
-      // the measured value at the measurer's 1/64 px, never the pixel (SPEC-2 1.3; b2.md R2)
-      expect(Number.isInteger((block.pos?.y ?? 0) * 64), block.id).toBe(true);
-    }
-    expect(slide.grammar).toMatchObject({
-      kind: 'content',
-      layout: { type: 'cols', ratio: '1/1' },
-    });
-    expect((free.json as SlideResult).findings.some((f) => f.rule === 'layout/freeform')).toBe(
-      true,
-    );
-    // set-layout freeform on a canvas slide writes nothing and keeps the object order
-    const again = await run([
-      'slide',
-      'set-layout',
-      'content-rule',
-      '--type',
-      'freeform',
-      '--json',
-    ]);
-    expect(again.code).toBe(0);
-    expect((again.json as SlideResult).revision).toBe((free.json as SlideResult).revision);
-    expect(mainBlocks((again.json as SlideResult).slide).map((b) => b.id)).toEqual([
-      'h',
-      'p1',
-      'list',
-    ]);
-    const back = await run([
-      'slide',
-      'set-layout',
-      'content-rule',
-      '--type',
-      'cols',
-      '--ratio',
-      '1/1',
-      '--json',
-    ]);
-    expect(back.code).toBe(0);
-    const cols = (back.json as SlideResult).slide;
-    expect(cols.kind === 'content' && cols.layout).toEqual({
-      type: 'cols',
-      ratio: '1/1',
-      gap: 72,
-      align: 'center',
-    });
-    expect(cols.kind === 'content' && cols.slots.left?.map((b) => b.id)).toEqual(['h', 'p1']);
-    expect(cols.kind === 'content' && cols.slots.right?.map((b) => b.id)).toEqual(['list']);
-    expect(cols.kind === 'content' && cols.slots.right?.[0]?.pos).toBeUndefined();
-    const json = await run([
-      'slide',
-      'set-layout',
-      'content-rule',
-      '--layout',
-      '{"type":"split","gap":44,"head":{"cols":"4/8"}}',
-      '--json',
-    ]);
-    expect(json.code).toBe(0);
-    // between grammar layouts the slots map by index: left to headLeft, right to headRight
-    const split = (json.json as SlideResult).slide;
-    expect(split.kind === 'content' && Object.keys(split.slots).sort()).toEqual([
-      'headLeft',
-      'headRight',
-    ]);
-    expect((await run(['slide', 'set-layout', 'content-rule', '--type', 'nope'])).code).toBe(2);
-    expect((await run(['slide', 'set-layout', 'thesis', '--type', 'freeform'])).code).toBe(2);
-    expect((await run(['slide', 'set-layout', 'content-rule'])).code).toBe(2);
-  });
+  test.skipIf(skipBrowser)(
+    'slide set-layout moves a grammar slide to freeform and back with the blocks refiled',
+    async () => {
+      const free = await run([
+        'slide',
+        'set-layout',
+        'content-rule',
+        '--type',
+        'freeform',
+        '--json',
+      ]);
+      expect(free.code, free.stderr).toBe(0);
+      const slide = (free.json as SlideResult).slide;
+      expect(slide.kind === 'content' && slide.layout).toEqual({ type: 'freeform' });
+      expect(mainBlocks(slide).map((b) => b.id)).toEqual(['h', 'p1', 'list']);
+      // the measured conversion (gslides-parity SPEC-2 1.6): every block takes the box the sheet
+      // draws it at, so the columns' x and width are the layout's and the heights are the text's
+      expect(posOf(slide, 'h')).toMatchObject({ x: 137, w: 627, z: 0 });
+      expect(posOf(slide, 'p1')).toMatchObject({ x: 137, w: 627, z: 1 });
+      expect(posOf(slide, 'list')).toMatchObject({ x: 836, w: 627, z: 2 });
+      for (const block of mainBlocks(slide)) {
+        expect(block.pos?.h, block.id).toBeGreaterThan(0);
+        // the measured value at the measurer's 1/64 px, never the pixel (SPEC-2 1.3; b2.md R2)
+        expect(Number.isInteger((block.pos?.y ?? 0) * 64), block.id).toBe(true);
+      }
+      expect(slide.grammar).toMatchObject({
+        kind: 'content',
+        layout: { type: 'cols', ratio: '1/1' },
+      });
+      expect((free.json as SlideResult).findings.some((f) => f.rule === 'layout/freeform')).toBe(
+        true,
+      );
+      // set-layout freeform on a canvas slide writes nothing and keeps the object order
+      const again = await run([
+        'slide',
+        'set-layout',
+        'content-rule',
+        '--type',
+        'freeform',
+        '--json',
+      ]);
+      expect(again.code).toBe(0);
+      expect((again.json as SlideResult).revision).toBe((free.json as SlideResult).revision);
+      expect(mainBlocks((again.json as SlideResult).slide).map((b) => b.id)).toEqual([
+        'h',
+        'p1',
+        'list',
+      ]);
+      const back = await run([
+        'slide',
+        'set-layout',
+        'content-rule',
+        '--type',
+        'cols',
+        '--ratio',
+        '1/1',
+        '--json',
+      ]);
+      expect(back.code).toBe(0);
+      const cols = (back.json as SlideResult).slide;
+      expect(cols.kind === 'content' && cols.layout).toEqual({
+        type: 'cols',
+        ratio: '1/1',
+        gap: 72,
+        align: 'center',
+      });
+      expect(cols.kind === 'content' && cols.slots.left?.map((b) => b.id)).toEqual(['h', 'p1']);
+      expect(cols.kind === 'content' && cols.slots.right?.map((b) => b.id)).toEqual(['list']);
+      expect(cols.kind === 'content' && cols.slots.right?.[0]?.pos).toBeUndefined();
+      const json = await run([
+        'slide',
+        'set-layout',
+        'content-rule',
+        '--layout',
+        '{"type":"split","gap":44,"head":{"cols":"4/8"}}',
+        '--json',
+      ]);
+      expect(json.code).toBe(0);
+      // between grammar layouts the slots map by index: left to headLeft, right to headRight
+      const split = (json.json as SlideResult).slide;
+      expect(split.kind === 'content' && Object.keys(split.slots).sort()).toEqual([
+        'headLeft',
+        'headRight',
+      ]);
+      expect((await run(['slide', 'set-layout', 'content-rule', '--type', 'nope'])).code).toBe(2);
+      expect((await run(['slide', 'set-layout', 'thesis', '--type', 'freeform'])).code).toBe(2);
+      expect((await run(['slide', 'set-layout', 'content-rule'])).code).toBe(2);
+    },
+  );
 
   test('block align with one block lands on the sheet edge itself, never the grid past it', async () => {
     // VERIFICATION-2 finding 7: the sheet's bottom is 900, the grid would say 904; every sheet edge

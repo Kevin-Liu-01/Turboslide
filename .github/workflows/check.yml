@@ -35,6 +35,16 @@ jobs:
         with:
           persist-credentials: false
 
+      # the three old commits packages/lint/src/brand/run.test.ts reads by name: the checkout above
+      # has the newest commit alone. The filter leaves the files out, and git fetches the few the
+      # tests read when they read them
+      - name: Old commits the brand lint tests read
+        run: >-
+          git fetch --depth=1 --filter=blob:none origin
+          0d75ab9013c2b5ae6752fb5316a0670ae6f959a4
+          644726fd75810a39b2e983161623617038dc25f9
+          c992a2198650f5318ff8d67b626872c0a5b5d607
+
       # Node first, so pnpm 11 runs on the Node the workspace's engines name, not the runner's own
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:

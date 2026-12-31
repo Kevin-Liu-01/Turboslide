@@ -35,6 +35,9 @@ type Slide = {
   >;
 };
 
+/** A browser measures or captures in some tests here; the GitHub check has none. */
+const skipBrowser = process.env.TURBOSLIDE_SKIP_BROWSER !== undefined;
+
 let root: string;
 let deckDir: string;
 
@@ -196,145 +199,156 @@ describe('turboslide block dither, picture materialize and slide background-pict
     await validates();
   }, 60_000);
 
-  test('slide background-picture --asset --dither puts a covering picture at the back of each slide in one write and replaces it', async () => {
-    const before = JSON.parse(readFileSync(join(deckDir, 'deck.json'), 'utf8')) as {
-      revision: number;
-    };
-    const result = await run([
-      'slide',
-      'background-picture',
-      'title,breaks',
-      '--asset',
-      'fixture-photo',
-      '--dither',
-    ]);
-    expect(result.code, result.stderr).toBe(0);
-    const answer = result.json as {
-      revision: number;
-      assetId: string;
-      slides: { slideId: string; blockId: string }[];
-      findings: unknown[];
-    };
-    expect(answer.assetId).toBe('fixture-photo');
-    expect(answer.slides.map((row) => row.slideId)).toEqual(['title', 'breaks']);
-    expect(answer.revision).toBe(before.revision + 1);
-    for (const row of answer.slides) {
-      const rows = blocks(row.slideId);
-      const picture = rows.find((block) => block.id === row.blockId);
-      expect(picture?.type).toBe('picture');
-      expect(picture?.asset).toBe('fixture-photo');
-      expect(picture?.pos).toMatchObject({ x: 0, y: 0, w: 1600, h: 900 });
-      expect(picture?.dither).toEqual(DITHER_PHOTOGRAPH_VALUE);
-      // at the back of the stack: the lowest z on the slide
-      const lowest = Math.min(...rows.map((block) => block.pos?.z ?? 0));
-      expect(picture?.pos?.z ?? 0).toBe(lowest);
-    }
-    const neutral = await run([
-      'slide',
-      'background-picture',
-      'title',
-      '--asset',
-      'fixture-photo',
-      '--dither=neutral',
-    ]);
-    expect(neutral.code, neutral.stderr).toBe(0);
-    const covering = blocks('title').filter(
-      (block) => block.type === 'picture' && block.pos?.x === 0 && block.pos.w === 1600,
-    );
-    expect(covering).toHaveLength(1);
-    expect(covering[0]?.dither).toEqual(DITHER_TOGGLE_VALUE);
-    const kept = await run([
-      'slide',
-      'background-picture',
-      'title',
-      '--asset',
-      'fixture-photo',
-      '--no-replace',
-    ]);
-    expect(kept.code, kept.stderr).toBe(0);
-    expect(
-      blocks('title').filter((block) => block.type === 'picture' && block.pos?.w === 1600),
-    ).toHaveLength(2);
-    const missing = await run(['slide', 'background-picture', 'title', '--asset', 'nowhere']);
-    expect(missing.code).toBe(2);
-    const two = await run([
-      'slide',
-      'background-picture',
-      'title',
-      '--asset',
-      'fixture-photo',
-      '--url',
-      'https://example.com/x.jpg',
-    ]);
-    expect(two.code).toBe(2);
-    const badDither = await run([
-      'slide',
-      'background-picture',
-      'title',
-      '--asset',
-      'fixture-photo',
-      '--dither=loud',
-    ]);
-    expect(badDither.code).toBe(2);
-    await validates();
-  }, 30_000);
-
-  test('version diff groups the mutations of a revision window by author and slide', async () => {
-    const manifest = JSON.parse(readFileSync(join(deckDir, 'deck.json'), 'utf8')) as {
-      revision: number;
-    };
-    const result = await run([
-      'version',
-      'diff',
-      String(manifest.revision - 2),
-      String(manifest.revision),
-    ]);
-    expect(result.code, result.stderr).toBe(0);
-    const answer = result.json as {
-      from: number;
-      to: number;
-      mutations: { op: string }[];
-      byAuthor: { author: { name: string }; blocks: { slideId: string }[] }[];
-    };
-    expect(answer.from).toBe(manifest.revision - 2);
-    expect(answer.to).toBe(manifest.revision);
-    expect(answer.mutations.length).toBeGreaterThan(0);
-    expect(answer.byAuthor).toHaveLength(1);
-    expect(answer.byAuthor[0]?.author.name).toBe('tester');
-    expect(answer.byAuthor[0]?.blocks.some((row) => row.slideId === 'title')).toBe(true);
-    const backwards = await run(['version', 'diff', String(manifest.revision), '1']);
-    expect(backwards.code).toBe(2);
-  });
-
-  test('slide background-material captures a frame through the materials pipeline or names it', async () => {
-    const result = await run([
-      'slide',
-      'background-material',
-      'title',
-      'paper:liquid-metal',
-      '--preset',
-      'diamond',
-      '--anchor',
-      '5500',
-      '--dither',
-    ]);
-    // the capture needs the headless renderer; a scratch tree without it says so with exit 2,
-    // a full one writes the covering picture with the material recipe on its asset
-    if (result.code === 0) {
+  test.skipIf(skipBrowser)(
+    'slide background-picture --asset --dither puts a covering picture at the back of each slide in one write and replaces it',
+    async () => {
+      const before = JSON.parse(readFileSync(join(deckDir, 'deck.json'), 'utf8')) as {
+        revision: number;
+      };
+      const result = await run([
+        'slide',
+        'background-picture',
+        'title,breaks',
+        '--asset',
+        'fixture-photo',
+        '--dither',
+      ]);
+      expect(result.code, result.stderr).toBe(0);
       const answer = result.json as {
+        revision: number;
         assetId: string;
         slides: { slideId: string; blockId: string }[];
+        findings: unknown[];
       };
-      expect(answer.slides.map((row) => row.slideId)).toEqual(['title']);
+      expect(answer.assetId).toBe('fixture-photo');
+      expect(answer.slides.map((row) => row.slideId)).toEqual(['title', 'breaks']);
+      expect(answer.revision).toBe(before.revision + 1);
+      for (const row of answer.slides) {
+        const rows = blocks(row.slideId);
+        const picture = rows.find((block) => block.id === row.blockId);
+        expect(picture?.type).toBe('picture');
+        expect(picture?.asset).toBe('fixture-photo');
+        expect(picture?.pos).toMatchObject({ x: 0, y: 0, w: 1600, h: 900 });
+        expect(picture?.dither).toEqual(DITHER_PHOTOGRAPH_VALUE);
+        // at the back of the stack: the lowest z on the slide
+        const lowest = Math.min(...rows.map((block) => block.pos?.z ?? 0));
+        expect(picture?.pos?.z ?? 0).toBe(lowest);
+      }
+      const neutral = await run([
+        'slide',
+        'background-picture',
+        'title',
+        '--asset',
+        'fixture-photo',
+        '--dither=neutral',
+      ]);
+      expect(neutral.code, neutral.stderr).toBe(0);
+      const covering = blocks('title').filter(
+        (block) => block.type === 'picture' && block.pos?.x === 0 && block.pos.w === 1600,
+      );
+      expect(covering).toHaveLength(1);
+      expect(covering[0]?.dither).toEqual(DITHER_TOGGLE_VALUE);
+      const kept = await run([
+        'slide',
+        'background-picture',
+        'title',
+        '--asset',
+        'fixture-photo',
+        '--no-replace',
+      ]);
+      expect(kept.code, kept.stderr).toBe(0);
       expect(
-        blocks('title').find((block) => block.id === answer.slides[0]?.blockId)?.dither,
-      ).toEqual(DITHER_PHOTOGRAPH_VALUE);
+        blocks('title').filter((block) => block.type === 'picture' && block.pos?.w === 1600),
+      ).toHaveLength(2);
+      const missing = await run(['slide', 'background-picture', 'title', '--asset', 'nowhere']);
+      expect(missing.code).toBe(2);
+      const two = await run([
+        'slide',
+        'background-picture',
+        'title',
+        '--asset',
+        'fixture-photo',
+        '--url',
+        'https://example.com/x.jpg',
+      ]);
+      expect(two.code).toBe(2);
+      const badDither = await run([
+        'slide',
+        'background-picture',
+        'title',
+        '--asset',
+        'fixture-photo',
+        '--dither=loud',
+      ]);
+      expect(badDither.code).toBe(2);
       await validates();
-    } else {
-      expect(result.code).toBe(2);
-      expect(result.stderr).toMatch(/material/i);
-    }
-    const noMaterial = await run(['slide', 'background-material', 'title']);
-    expect(noMaterial.code).toBe(2);
-  }, 60_000);
+    },
+    30_000,
+  );
+
+  test.skipIf(skipBrowser)(
+    'version diff groups the mutations of a revision window by author and slide',
+    async () => {
+      const manifest = JSON.parse(readFileSync(join(deckDir, 'deck.json'), 'utf8')) as {
+        revision: number;
+      };
+      const result = await run([
+        'version',
+        'diff',
+        String(manifest.revision - 2),
+        String(manifest.revision),
+      ]);
+      expect(result.code, result.stderr).toBe(0);
+      const answer = result.json as {
+        from: number;
+        to: number;
+        mutations: { op: string }[];
+        byAuthor: { author: { name: string }; blocks: { slideId: string }[] }[];
+      };
+      expect(answer.from).toBe(manifest.revision - 2);
+      expect(answer.to).toBe(manifest.revision);
+      expect(answer.mutations.length).toBeGreaterThan(0);
+      expect(answer.byAuthor).toHaveLength(1);
+      expect(answer.byAuthor[0]?.author.name).toBe('tester');
+      expect(answer.byAuthor[0]?.blocks.some((row) => row.slideId === 'title')).toBe(true);
+      const backwards = await run(['version', 'diff', String(manifest.revision), '1']);
+      expect(backwards.code).toBe(2);
+    },
+  );
+
+  test.skipIf(skipBrowser)(
+    'slide background-material captures a frame through the materials pipeline or names it',
+    async () => {
+      const result = await run([
+        'slide',
+        'background-material',
+        'title',
+        'paper:liquid-metal',
+        '--preset',
+        'diamond',
+        '--anchor',
+        '5500',
+        '--dither',
+      ]);
+      // the capture needs the headless renderer; a scratch tree without it says so with exit 2,
+      // a full one writes the covering picture with the material recipe on its asset
+      if (result.code === 0) {
+        const answer = result.json as {
+          assetId: string;
+          slides: { slideId: string; blockId: string }[];
+        };
+        expect(answer.slides.map((row) => row.slideId)).toEqual(['title']);
+        expect(
+          blocks('title').find((block) => block.id === answer.slides[0]?.blockId)?.dither,
+        ).toEqual(DITHER_PHOTOGRAPH_VALUE);
+        await validates();
+      } else {
+        expect(result.code).toBe(2);
+        expect(result.stderr).toMatch(/material/i);
+      }
+      const noMaterial = await run(['slide', 'background-material', 'title']);
+      expect(noMaterial.code).toBe(2);
+    },
+    60_000,
+  );
 });

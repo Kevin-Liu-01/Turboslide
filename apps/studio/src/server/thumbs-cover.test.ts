@@ -137,9 +137,9 @@ describe('the cover keeps its small and its sharp picture from one render', () =
       );
     const answers = await Promise.all([ask(320), ask(1280), ask(320)]);
     expect(answers.map((answer) => answer.kind)).toEqual(['pending', 'pending', 'pending']);
-    await vi.waitFor(async () => expect((await ask(1280)).fresh).toBe(true));
-    expect(state.shots).toBe(1);
-    expect((await ask(320)).fresh).toBe(true);
+    // the sharp picture is stored first and the small one after it, so each is waited for
+    for (const width of [1280, 320] as const)
+      await vi.waitFor(async () => expect((await ask(width)).fresh).toBe(true), 10_000);
     expect(state.shots).toBe(1);
   });
 
